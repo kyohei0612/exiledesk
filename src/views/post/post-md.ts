@@ -4,7 +4,7 @@
  * 描くのは blog-md.ts の blogHtml の ugc の形 (共通 = ジン部長)。書く画面で開く時も同じ関数で HTML にして Tiptap に入れる (md → 書く画面の写しを別に作らない)
  */
 import type { JSONContent } from "@tiptap/core";
-import { blogHtml } from "../../services/blog/blog-md";
+import { blogHtml, UGC_POST_LINK } from "../../services/blog/blog-md";
 
 type Mark = { type: string; attrs?: Record<string, unknown> };
 const hrefOf = (m: Mark[] | undefined): string | null => {
@@ -97,8 +97,13 @@ export function plainChars(md: string): number {
     .replace(/\*\*|\\$/gm, "")
     .replace(/\s/g, "").length;
 }
-/** 外へのリンクの数 (P-37 の links。画像は数えない) */
-export const linkCount = (md: string): number => [...md.matchAll(/(?<!!)\[[^\]]*\]\(([^)]*)\)/g)].length;
+const linkTargets = (md: string): string[] => [...md.matchAll(/(?<!!)\[[^\]]*\]\(([^)]*)\)/g)].map((m) => m[1]!.trim());
+/** 外へのリンクの数 (P-37 の links。画像と人の記事へのリンク P-28 は数えない) */
+export const linkCount = (md: string): number => linkTargets(md).filter((h) => !UGC_POST_LINK.test(h)).length;
+/** 人の記事へのリンクの数 (P-28、1 記事 20 本まで) */
+export const postLinkCount = (md: string): number => linkTargets(md).filter((h) => UGC_POST_LINK.test(h)).length;
+/** 人の記事へのリンクの先 (P-28)。読むページの URL と同じ形 (UGC_POST_LINK) */
+export const postLinkHref = (id: string): string => `https://exiledesk.com/blog/u/${id}/`;
 /** 画像の数 */
 export const imageCount = (md: string): number => [...md.matchAll(/!\[[^\]]*\]\(i\/\d+\)/g)].length;
 

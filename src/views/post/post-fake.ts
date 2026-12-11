@@ -38,7 +38,7 @@ function check(p: Post): string[] {
   const w = nickWidth(p.title.trim());
   if (!w || w > 80) why.push("title");
   if (plainChars(p.md) < 200) why.push("too-short");
-  if (p.md.length > 20000) why.push("too-long");
+  if (p.md.length > 40000) why.push("too-long");
   if (linkCount(p.md) > 5 || /\]\((?!https?:\/\/|i\/\d)/.test(p.md)) why.push("links");
   const imgs = [...p.md.matchAll(/!\[[^\]]*\]\(i\/(\d+)\)/g)].map((m) => Number(m[1]));
   if (imgs.length > 10 || imgs.some((n) => !p.images.some((i) => i.n === n))) why.push("images");

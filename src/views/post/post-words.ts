@@ -36,7 +36,7 @@ export function whyText(code: string): string {
     tag: () => tr("タグ (初心者向け・上級者向け・稼ぎ紹介) を 1 つ選ぶ", "Pick a tag (Beginner, Advanced or Farming)"),
     title: () => tr("題は 1 字以上、全角 40 字 (半角 80 字) まで", "The title must be 1–80 characters (40 for Japanese/CJK)"),
     "too-short": () => tr("本文が短い。200 字以上にする", "The text is too short. Write at least 200 characters"),
-    "too-long": () => tr("本文が長い。20,000 字までにする", "The text is too long. Keep it within 20,000 characters"),
+    "too-long": () => tr("本文が長い。40,000 字までにする", "The text is too long. Keep it within 40,000 characters"),
     "bad-word": () => tr("使えない言葉が入っている", "The post contains a banned word"),
     links: () => tr("外へのリンクは 5 本まで (http・https だけ)", "Up to 5 links (http/https only)"),
     images: () => tr("画像は 10 枚まで (この記事に足した画像だけ)", "Up to 10 images (only images added to this post)"),

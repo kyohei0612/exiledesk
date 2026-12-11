@@ -1,6 +1,6 @@
 <!--
   PostEditor.vue — 記事を書く画面 (post.md P-04、note と同じ感じ)。上に題の欄 (大きな字・1 行)、下に本文の見たままの欄 (Tiptap)。
-  字を選ぶとその上に小さな帯 (太字・リンク・見出し 2/3・引用)、空の行の頭に「＋」(画像・区切り線・箇条書き・番号)。書ける物は P-20 の 9 つだけ (post-editor.ts)。
+  字を選ぶとその上に小さな帯 (太字・リンク・見出し 2/3・引用)、空の行の頭に「＋」(画像・区切り線・箇条書き・番号・記事へのリンク P-28)。書ける物は P-20 の 9 つだけ (post-editor.ts)。
   上の帯に「下書き保存」「プレビュー」「投稿」。開いた時にタグが無ければ、最初にタグを選ぶ窓 (P-24、選ぶまで題と本文の欄を出さない)。紙面は運営の記事と同じ白い紙面 (post-paper.css)。保存の決まりは post-draft.ts (P-05)
 -->
 <script setup lang="ts">
@@ -13,11 +13,12 @@ import { nickWidth } from "../daily/daily-api";
 import { addImage, imageUrl, isErr, POST_TAGS, type PostTag } from "./post-api";
 import { usePostDraft } from "./post-draft";
 import { isHttp, postExtensions } from "./post-editor";
-import { editorHtml, imageCount, linkCount, plainChars, postHtml, toPostMd } from "./post-md";
+import { editorHtml, imageCount, linkCount, plainChars, postHtml, postLinkCount, postLinkHref, toPostMd } from "./post-md";
 import { shrinkImage } from "./post-image";
 import { errText, statusLabel, statusTone, tagLabel, whyText } from "./post-words";
 import PostSubmitDialog from "./PostSubmitDialog.vue";
 import PostThumbPick from "./PostThumbPick.vue";
+import PostLinkPick from "./PostLinkPick.vue";
 import ModalShell from "../../components/ui/ModalShell.vue";
 import { flag } from "../../web/release-flags";
 import "./post-paper.css";
@@ -26,7 +27,7 @@ const props = defineProps<{ id: string | null }>();
 const emit = defineEmits<{ list: []; adopt: [id: string] }>();
 const d = usePostDraft((id) => emit("adopt", id));
 
-const MIN_CHARS = 200, MAX_MD = 20_000, MAX_LINKS = 5, MAX_IMAGES = 10, TITLE_W = 80;
+const MIN_CHARS = 200, MAX_MD = 40_000, MAX_LINKS = 5, MAX_POST_LINKS = 20, MAX_IMAGES = 10, TITLE_W = 80;
 
 const editor = useEditor({
   extensions: postExtensions(() => tr("本文を書く (字を選ぶと太字・リンク・見出し、空の行の頭の＋で画像・区切り線・箇条書き)", "Write here (select text for bold, links and headings; use + on an empty line for images, dividers and lists)")),
@@ -79,10 +80,11 @@ function restore(yes: boolean): void {
 // ── 数 (④・P-37。サーバーが正、ここは書く人への目安) ──
 const chars = computed(() => plainChars(d.md.value));
 const links = computed(() => linkCount(d.md.value));
+const postLinks = computed(() => postLinkCount(d.md.value));
 const imgs = computed(() => imageCount(d.md.value));
 const need = computed(() => Math.max(0, MIN_CHARS - chars.value));
 const titleW = computed(() => nickWidth(d.title.value.trim()));
-const over = computed(() => titleW.value > TITLE_W || d.md.value.length > MAX_MD || links.value > MAX_LINKS || imgs.value > MAX_IMAGES);
+const over = computed(() => titleW.value > TITLE_W || d.md.value.length > MAX_MD || links.value > MAX_LINKS || postLinks.value > MAX_POST_LINKS || imgs.value > MAX_IMAGES);
 const canSubmit = computed(() => !!d.tag.value && !!d.title.value.trim() && !need.value && !over.value && !d.saving.value && !d.wait.value);
 
 // ── 題 ──
@@ -172,6 +174,17 @@ function plus(what: "hr" | "ul" | "ol"): void {
   else if (what === "ul") c?.toggleBulletList().run();
   else c?.toggleOrderedList().run();
 }
+/** ＋の「記事へのリンク」(P-28): 選んだ記事の題でその記事へのリンクの段落を入れ、次の行へ */
+const linkPickOpen = ref(false);
+function openLinkPick(): void { plusOpen.value = false; linkPickOpen.value = true; }
+function insertPostLink(p: { id: string; title: string }): void {
+  linkPickOpen.value = false;
+  const text = p.title.trim() || tr("(題なし)", "(No title)");
+  editor.value?.chain().focus().insertContent([
+    { type: "paragraph", content: [{ type: "text", text, marks: [{ type: "link", attrs: { href: postLinkHref(p.id) } }] }] },
+    { type: "paragraph" },
+  ]).run();
+}
 
 // ── 上の帯 ──
 const preview = ref(false);
@@ -253,8 +266,9 @@ function onLang(): void { d.changed(); }
 
       <!-- 下: 数 (④) -->
       <p data-post-count class="flex flex-wrap gap-x-4 gap-y-1 px-1 text-[12px] opacity-80">
-        <span :class="d.md.value.length > MAX_MD ? 'text-red-300' : ''">{{ tr(`本文 ${chars.toLocaleString()} 字 / 20,000`, `${chars.toLocaleString()} / 20,000 characters`) }}</span>
+        <span :class="d.md.value.length > MAX_MD ? 'text-red-300' : ''">{{ tr(`本文 ${chars.toLocaleString()} 字 / 40,000`, `${chars.toLocaleString()} / 40,000 characters`) }}</span>
         <span :class="links > MAX_LINKS ? 'text-red-300' : ''">{{ tr(`リンク ${links} / 5`, `Links ${links} / 5`) }}</span>
+        <span v-if="postLinks" :class="postLinks > MAX_POST_LINKS ? 'text-red-300' : ''">{{ tr(`記事へのリンク ${postLinks} / 20`, `Post links ${postLinks} / 20`) }}</span>
         <span :class="imgs > MAX_IMAGES ? 'text-red-300' : ''">{{ tr(`画像 ${imgs} / 10`, `Images ${imgs} / 10`) }}</span>
         <span v-if="busyImg" class="text-amber-200">{{ tr("画像を縮めて送っています…", "Shrinking and uploading…") }}</span>
         <span v-if="imgFail" class="text-red-300" data-post-img-fail>{{ imgFail }}</span>
@@ -296,10 +310,12 @@ function onLang(): void { d.changed(); }
           <button type="button" @click="plus('hr')">{{ tr("区切り線", "Divider") }}</button>
           <button type="button" @click="plus('ul')">{{ tr("箇条書き", "List") }}</button>
           <button type="button" @click="plus('ol')">{{ tr("番号", "Numbered") }}</button>
+          <button type="button" data-post-plus-postlink @click="openLinkPick">{{ tr("記事へのリンク", "Link a post") }}</button>
         </div>
       </div>
     </FloatingMenu>
 
+    <PostLinkPick v-if="linkPickOpen" :self="d.id.value" :lang="d.postLang.value" @close="linkPickOpen = false" @pick="insertPostLink" />
     <PostSubmitDialog v-if="submitOpen" :draft="d" @close="submitOpen = false" />
     <ModalShell v-if="thumbOpen" :open="true" :title="tr('サムネ背景設定', 'Thumbnail background')" width="w-[760px] max-w-[96vw]" body-class="p-4" @close="thumbOpen = false">
       <PostThumbPick :id="d.id.value ?? 'new'" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" :value="d.thumb.value" @pick="pickThumb" />

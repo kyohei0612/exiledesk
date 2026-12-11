@@ -132,14 +132,23 @@ function chartSvg(kind: string, title: string, body: string[]): string {
   return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><title>${esc(title)}</title>${parts.join("")}</svg>${title ? `<figcaption>${esc(title)}</figcaption>` : ""}</figure>`;
 }
 
+/** 人の記事の読むページの URL (P-28 の記事へのリンク)。サイトの中なので nofollow・別のタブにしない */
+export const UGC_POST_LINK = /^https:\/\/exiledesk\.com\/blog\/u\/[A-Za-z0-9]{1,32}\/$/;
 /** 人の記事 (ugc) の 1 行: 太字と http / https のリンクだけ (post.md P-20・P-21)。ほかの書き方・HTML の字は全部字のまま */
 function ugcInline(s: string): string {
   // 太字が先 (リンクの先の ** に <strong> が入ったら下の形に合わず字だけになる)
   let out = esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/(!?)\[([^\]]+)\]\(([^)\s]+)\)/g, (all, bang: string, t: string, href: string) =>
-    bang ? all : /^https?:\/\/[^\s"'<>]+$/i.test(href) ? `<a href="${href}" rel="ugc nofollow noopener" target="_blank">${t}</a>` : t);
+    bang ? all : UGC_POST_LINK.test(href) ? `<a href="${href}" class="ugc-post-link">${t}</a>`
+      : /^https?:\/\/[^\s"'<>]+$/i.test(href) ? `<a href="${href}" rel="ugc nofollow noopener" target="_blank">${t}</a>` : t);
   return out;
 }
+/** 記事へのリンク 1 本だけの段落 (P-28) → 箱の形の札 */
+const ugcCard = (p: string[]): string | null => {
+  if (p.length !== 1) return null;
+  const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(p[0]!.trim());
+  return m && UGC_POST_LINK.test(m[2]!) ? `<p class="ugc-post-card">${ugcInline(p[0]!.trim())}</p>` : null;
+};
 
 /** 人の記事 (ugc) の段落・引用の中身: 行末の \ は改行、ほかの行の切れ目は空白 (P-20 の hardBreak) */
 const ugcLines = (ls: string[]): string => ls.map((x, k) => (k < ls.length - 1 && /\\$/.test(x) ? `${ugcInline(x.replace(/\\$/, "").trimEnd())}<br>` : `${ugcInline(x)} `)).join("").trimEnd();
@@ -180,7 +189,7 @@ function ugcHtml(md: string, img: (src: string) => string): string {
     const p: string[] = [l.trim()];
     i++;
     while (i < lines.length && lines[i]!.trim() && !isBlock(lines[i]!)) { p.push(lines[i]!.trim()); i++; }
-    out.push(`<p>${ugcLines(p)}</p>`);
+    out.push(ugcCard(p) ?? `<p>${ugcLines(p)}</p>`);
   }
   return out.join("\n");
 }

@@ -57,3 +57,13 @@
 .post-tag-wait { color: #f0c870; border-color: rgb(240 200 112 / 0.5); background: rgb(240 200 112 / 0.1); }
 .post-tag-ng { color: #ff9b8a; border-color: rgb(255 155 138 / 0.5); background: rgb(255 155 138 / 0.1); }
 .post-tag-draft { color: #bbb; border-color: rgb(255 255 255 / 0.25); background: rgb(255 255 255 / 0.05); }
+
+/* 記事へのリンク (P-28): プレビューは読むページと同じ箱の札 (scripts/_blog-ugc-react.css の .ugc-post-card を写した物)。
+   書く画面 (Tiptap) は段落に印が付かないので、先が人の記事のリンクを同じ色の枠の札で見せる */
+.post-body .ugc-post-card a, .post-body .ProseMirror a[href^="https://exiledesk.com/blog/u/"] {
+  display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px;
+  background: var(--soft); color: var(--ink); font-weight: 700; line-height: 1.6; text-decoration: none;
+}
+.post-body .ugc-post-card a { display: flex; padding: 14px 18px; }
+.post-body .ugc-post-card a::after, .post-body .ProseMirror a[href^="https://exiledesk.com/blog/u/"]::after { content: "›"; margin-left: auto; color: var(--accent); font-size: 26px; line-height: 1; }
+.post-body .ugc-post-card a:hover { border-color: var(--accent); background: #fffaf0; }

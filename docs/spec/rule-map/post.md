@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 56 (印 54・口 2・表 0)。印のある行 54・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 58 (印 56・口 2・表 0)。印のある行 56・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -21,6 +21,8 @@
 | P-08 | 印 | server/live/src/post/api.ts:TitleTag・server/web/blog-u.js:(頭)・server/web/blog-u.js:authorsOf・server/web/blog-u.js:postPage |
 | P-09 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:ugcHead・scripts/build-blog-pages.mjs:body ほか 2 |
 | P-09b | 印 | src/views/post/post-api.ts:publishedPosts・src/web/SideReads.vue:<template>・src/web/WebApp.vue:SideReads |
+| P-28 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:check・src/services/blog/blog-md.ts:UGC_POST_LINK・src/services/blog/blog-md.ts:ugcCard ほか 7 |
+| P-29 | 印 | scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:store・src/views/post/PostNewMark.vue:<template>・src/views/post/post-new.ts:(頭)・src/views/post/post-seen.ts:SEEN |
 | P-24 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/blog-post-tag-fill.mjs:(頭)・scripts/build-blog-pages.mjs:ugcHead・server/live/src/post/api.ts:tag・server/live/src/post/model.ts:PostTag ほか 5 |
 | P-25 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-mine.js:(頭)・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:RULES・server/web/blog-u.js:editHref |
 | P-26 | 印 | scripts/_blog-cur-data.mjs:(頭)・scripts/_blog-cur.js:(頭)・scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:RULES・src/web/release-flags.ts:RELEASED |

@@ -45,3 +45,8 @@ ol.cmts .cform{margin:12px 0 6px}
 .ugc-nick-x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;border-radius:6px;background:none;color:var(--sub);font-size:20px;line-height:1;cursor:pointer}.ugc-nick-x:hover{background:var(--soft);color:var(--ink)}
 .ugc-nick-foot{display:flex;justify-content:flex-end;margin:12px 0 0}
 @media (max-width:767px){.cform{padding:12px}.ugc-comments h2{font-size:19px}ol.cmts.replies{padding-left:12px;margin-left:2px}.cact button{padding:6px 8px}}
+/* 記事へのリンク (post.md P-28): 1 本だけの段落は箱の形の札、文の途中はふつうのリンク。書く画面のプレビューは src/views/post/post-paper.css に同じ形 */
+.ugc-post-card{margin:0 0 2em}
+.ugc-post-card a{display:flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid var(--line);border-left:4px solid var(--accent,#c8922a);border-radius:6px;background:var(--soft,#f6f6f4);color:var(--ink);font-weight:700;line-height:1.6;text-decoration:none;transition:border-color .15s,background .15s}
+.ugc-post-card a::after{content:"›";margin-left:auto;color:var(--accent,#c8922a);font-size:26px;line-height:1}
+.ugc-post-card a:hover{border-color:var(--accent,#c8922a);background:#fffaf0}
