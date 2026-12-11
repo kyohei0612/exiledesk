@@ -19,6 +19,7 @@ import { markHelp } from "../../services/craft-stage/mark-help";
 import { lang, tr } from "../../i18n/lang";
 import { jaOfOmen, jaOfPriceKey } from "../../services/htc/game-names";
 import { OMEN_KEY } from "../../services/craft-stage/spec/omen-keys";
+import { MARK_FLOOR_RATIO } from "../../services/craft-stage/spec/desecrate-specs";
 import { emotionNameOf } from "../../services/craft-stage/apply-emotion";
 import { jewelEmotionsOf } from "../../services/htc/patch";
 import { EXTRA_HELP, EXTRA_HELP_EN } from "./craft-stage-help-text";
@@ -215,7 +216,7 @@ function stageHelpBase(key: string, data: PatchData | null, item: StageItem | nu
     if (hasRawFamily(t.mod, ABYSS_FAMILY) && isEn()) {
       return [
         "Removes 1 mod from a **Rare** and adds the **Mark of the Abyssal Lord** on that side",
-        `The next Abyssal Bone (Desecration) always **replaces the Mark** with an Unrevealed Desecrated mod. Its options are only tiers above the removed mod's level × 0.4 (rounded) (e.g. removing a level ${MARK_EXAMPLE_FROM} mod → mod level ${markFloorOf({ markFrom: MARK_EXAMPLE_FROM })}+; the description only says "higher tier"; the multiplier is a community report, no official value)`,
+        `The next Abyssal Bone (Desecration) always **replaces the Mark** with an Unrevealed Desecrated mod. Its options are only tiers above the removed mod's level × ${MARK_FLOOR_RATIO} (rounded) (e.g. removing a level ${MARK_EXAMPLE_FROM} mod → mod level ${markFloorOf({ markFrom: MARK_EXAMPLE_FROM })}+; the description only says "higher tier"; the multiplier is a community report, no official value)`,
         "With an **Unrevealed** Desecrated mod it can be used and the Mark **replaces that Unrevealed mod**. Can't be used once the Desecrated mod is revealed. The Mark is a crafted mod too (2 allowed with Astrid's Creativity)",
         "Omens: Sinistral / Dextral Crystallisation (removed side = Mark side)",
       ];
@@ -223,7 +224,7 @@ function stageHelpBase(key: string, data: PatchData | null, item: StageItem | nu
     if (hasRawFamily(t.mod, ABYSS_FAMILY)) {
       return [
         "**レア** の MOD を 1 つ消して、空いている側 (プレ / サフィ) から等しく選んで **アビサルロードの紋章** を付ける (プレを消してもサフィに付く事がある)",
-        `次の骨 (冒涜) は必ず **印を置き換えて** 未発現の冒涜 MOD になる。候補は、消された元の MOD の MOD レベル × 0.4 (四捨五入) より上のティアだけ (例: MOD レベル ${MARK_EXAMPLE_FROM} を消すと ${markFloorOf({ markFrom: MARK_EXAMPLE_FROM })} 以上。説明文は「より高い段」だけ。掛け率はコミュニティの報告で、公式の値は出ていない)`,
+        `次の骨 (冒涜) は必ず **印を置き換えて** 未発現の冒涜 MOD になる。候補は、消された元の MOD の MOD レベル × ${MARK_FLOOR_RATIO} (四捨五入) より上のティアだけ (例: MOD レベル ${MARK_EXAMPLE_FROM} を消すと ${markFloorOf({ markFrom: MARK_EXAMPLE_FROM })} 以上。説明文は「より高い段」だけ。掛け率はコミュニティの報告で、公式の値は出ていない)`,
         "**未発現** の冒涜 MOD があれば打てて、印は **その未発現に入れ替わる**。発現済みの冒涜 MOD があると打てない。印もクラフト MOD (アストリッドの創造性で 2 つまで持てる)",
         "お告げ: 左右の結晶化 (消す側だけ決まる。印の付く側は消した後に空いている側から等しく)",
       ];

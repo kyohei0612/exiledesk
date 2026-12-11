@@ -140,7 +140,7 @@ export function essenceShelf(data: PatchData | null, item: StageItem | null): Sh
 export const markShelf = (): ShelfGroup[] => { const keys = markKeys(); return keys.length ? [{ kind: "marks", get label() { return tr("フォージマーク・ブラッドヴァイアル", "Forgemarks & Bloodvials"); }, keys }] : []; };
 /** キーの英語名 (相場の行を引く鍵)。骨は装備で種類が決まる */
 export function enOf(key: string, item: StageItem | null): string {
-  if (key.startsWith("essence:") && ESS[key]) return ESS[key].en;
+  if (parseKey(key).type === "essence" && ESS[key]) return ESS[key].en;
   if (isEmotion(key)) return emotionNameOf(key);
   if (isRune(key)) return runeEnNow(runeNameOf(key)); // 1.0 の英語名 (runes100On の間だけ。金曜に名前が替わる 2 つの相場の行と画面の名前をそろえる)
   if (isMark(key)) return key.slice(MARK_PREFIX.length);

@@ -9,6 +9,7 @@
 -->
 <script setup lang="ts">
 import { parseKey, planSpec, socketCapOf } from "../../../services/craft-stage/engine";
+import { parseRuneKey } from "../../../services/craft-stage/stage-runes";
 import { emotionKeysFor } from "../../../services/craft-stage/apply-emotion";
 import { scrollBoxOf } from "../../../utils/keep-place";
 import { hoverStack } from "../../../state/hover-stack";
@@ -215,7 +216,7 @@ const otherSecs = computed(() => {
   const all = otherRunes.value;
   const of = (kinds: string[]) => all.filter((g) => kinds.includes(g.kind)).flatMap((g) => g.keys);
   const special = of(["special"]);
-  const legacy = special.filter((k) => k.startsWith("rune:Legacy of"));
+  const legacy = special.filter((k) => !!parseRuneKey(k)?.en.startsWith("Legacy of"));
   return [
     { label: tr("ルーン", "Runes"), keys: [...of(["lesser", "normal", "greater", "perfect"]), ...special.filter((k) => !legacy.includes(k))], kind: "rune-families" },
     { label: tr("遺産", "Legacies"), keys: legacy, kind: "legacy" },
@@ -259,16 +260,18 @@ function essByRarity(ks: string[]): string[] {
  * まとめたアイコンに使う鍵: 使える段のうち一番上 (レアならパーフェクト)。どれも使えなければ普通の段
  * (2026-10-10 オーナー「使える奴があるならグレーアウトは間違ってる」: 普通の段を出していて、レアで灰色になっていた)
  */
+/** 普通の段のエッセンスの鍵か (鍵の読みはエンジンの parseKey) */
+const isNormalEssence = (k: string): boolean => { const p = parseKey(k); return p.type === "essence" && p.tier === "normal"; };
 function groupRep(id: string): string {
   const ks = groupKeys(id);
   const usableKs = ks.filter((k) => !craftStage.usable(k));
   if (usableKs.length) return usableKs[usableKs.length - 1]!;
-  return (id.startsWith("rf:") ? ks.find((k) => RUNE_ORDER(k) === 1) : ks.find((k) => k.startsWith("essence:normal:"))) ?? ks[0] ?? id;
+  return (id.startsWith("rf:") ? ks.find((k) => RUNE_ORDER(k) === 1) : ks.find(isNormalEssence)) ?? ks[0] ?? id;
 }
 /** 段の欄の見出し: 種類の名前 (普通の段の名前。無ければ使う鍵の名前)。アイコンの名前は今使える一番上の段 (2026-10-10 オーナー「今使えるエッセンスの最上位を表に」) */
 function groupLabel(id: string): string {
   const ks = groupKeys(id);
-  const base = id.startsWith("rf:") ? ks.find((k) => RUNE_ORDER(k) === 1) : ks.find((k) => k.startsWith("essence:normal:"));
+  const base = id.startsWith("rf:") ? ks.find((k) => RUNE_ORDER(k) === 1) : ks.find(isNormalEssence);
   return nameOf(base ?? groupRep(id));
 }
 /** 節の中身 (ルーンは段をまとめた id、エッセンスは種類、ほかは鍵そのまま) */

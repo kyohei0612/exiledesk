@@ -75,7 +75,7 @@ export function stageAdds(key: string, data: PatchData | null, item: StageItem |
     const eff = runeEffectFor(runeOf(key)!, item.cls.category);
     return eff ? { head: tr(`付く MOD (${eff.catJa})`, `Adds (${eff.cat})`), lines: (isEn() ? eff.en : eff.ja).split("\n").map((x) => x.trim()).filter(Boolean) } : null;
   }
-  if (key.startsWith("essence:") && data) {
+  if (parseKey(key).type === "essence" && data) {
     const t = essenceTarget(data, item, key);
     if (!t || hasRawFamily(t.mod, ABYSS_FAMILY)) return null;
     const tier = essenceTierOf(t);
@@ -207,7 +207,7 @@ const SPECIAL_ESSENCE_EN: Record<string, SpecialEssence> = {
   },
 };
 export function specialEssence(key: string, item: StageItem | null) {
-  if (!key.startsWith("essence:")) return null;
+  if (parseKey(key).type !== "essence") return null;
   const en = enOf(key, item);
   const sp = (isEn() ? SPECIAL_ESSENCE_EN[en] : null) ?? SPECIAL_ESSENCE[en] ?? null;
   if (!sp?.parts) return sp;
@@ -219,7 +219,7 @@ export function specialEssence(key: string, item: StageItem | null) {
 export function shelfTag(key: string, data: PatchData | null, item: StageItem | null): string[] | null {
   const sp = specialEssence(key, item);
   if (sp?.short) return [sp.short];
-  if (key.startsWith("essence:")) {
+  if (parseKey(key).type === "essence") {
     // 無限のエッセンス: 付きうる能力値を全部 (エンジンが打つ時に等しく 1 つ引く元の一覧 infiniteChoices = もう付いている系統は外れている、E-50)。
     // 文は付いた 1 つの文に直してから短くする (oneOfMod = MOD 一覧と同じ。データの文は 3 つとも説明文「筋力、器用さまたは知性」のまま)。
     // 前は鍵の MOD 1 つだけ聞いて説明文のまま 1 行で出していた (開発版の画面では「・筋力、器用さまたは知性」) (U-13e、スイッチ infiniteTagAll。オーナー 11-12「アだけど、知性選んでも器用さって出るのバグだろ」)

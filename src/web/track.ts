@@ -8,6 +8,7 @@ import { watch } from "vue";
 import { craftStage } from "../state/craft-stage";
 import { noLog } from "../utils/no-log";
 import { randId } from "../utils/rand-id";
+import { parseKey } from "../services/craft-stage/engine";
 import { lang, langFrom } from "../i18n/lang";
 import { logRecord } from "../utils/log-record";
 import { onSim, simLeave, simOp, simPage } from "./sim-trail";
@@ -201,7 +202,7 @@ export function startTracking(): void {
     if (!p || p === lastStep || !p.out.applied) { lastStep = p ?? null; return; }
     lastStep = p;
     const cur = p.out.currency;
-    if (cur.startsWith("force:") || cur.startsWith("reveal")) return;
+    if (cur.startsWith("force:") || parseKey(cur).type === "reveal") return;
     stepTally++;
     const b = p.before.baseJa || p.before.base;
     baseTally.set(b, (baseTally.get(b) ?? 0) + 1);

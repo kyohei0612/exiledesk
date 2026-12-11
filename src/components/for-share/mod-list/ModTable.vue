@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { flag } from "../../../web/release-flags";
-import { isEssenceGroup, modListFor, tagLabel, type ListRow, type ListTier, type ModGroup, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { isEssenceGroup, modListFor, sameModId, tagLabel, type ListRow, type ListTier, type ModGroup, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { FACTION_TAGS, factionOf, groupLabelOf, runeEnOf, shownTags, TAG_STYLE } from "../../../services/craft-stage/mod-list";
 import { fmtPct } from "../../../utils/format-pct";
 import { tr } from "../../../i18n/lang";
@@ -160,7 +160,7 @@ useDismiss(() => !!expanded.value, [() => (expanded.value ? listEl.value?.queryS
 const flashKey = ref<string | null>(null);
 let flashTimer: ReturnType<typeof setTimeout> | undefined;
 const jumped = ref<{ key: string; modId: string; rank: string | null } | null>(null);
-const isJumpTier = (key: string, modId: string, rank: string): boolean => !!jumped.value && jumped.value.key === key && jumped.value.modId === modId && jumped.value.rank === rank;
+const isJumpTier = (key: string, modId: string, rank: string): boolean => !!jumped.value && jumped.value.key === key && sameModId(jumped.value.modId, modId) && jumped.value.rank === rank;
 
 const SHOWN_TIERS = 3;
 const moreOpen = ref<string | null>(null);
@@ -304,7 +304,7 @@ const tierFaction = (r: ListRow, t: ListTier): string | null => {
   const m = props.data?.mods.get(t.modId);
   return m ? factionOf([...(m.displayTags ?? []), ...m.tags]) : null;
 };
-const tierTags = (r: ListRow, t: ListTier): string[] => { if (!t.modId || t.modId === r.id && r.tiers.every((u) => u.modId === t.modId)) return []; const m = props.data?.mods.get(t.modId); return m ? shownTags(m.displayTags ?? m.tags) : []; };
+const tierTags = (r: ListRow, t: ListTier): string[] => { if (!t.modId || sameModId(t.modId, r.id) && r.tiers.every((u) => sameModId(u.modId ?? "", t.modId!))) return []; const m = props.data?.mods.get(t.modId); return m ? shownTags(m.displayTags ?? m.tags) : []; };
 
 /**
  * その MOD の行のある節・行を探して開き、一気に送って少し光らせる (カードの MOD を押した時。2026-10-10 オーナー「MOD をクリックしたらその MOD のあるとこまでスクロール」)。
@@ -312,7 +312,7 @@ const tierTags = (r: ListRow, t: ListTier): string[] => { if (!t.modId || t.modI
  */
 function jumpTo(modId: string, rank: string | null): boolean {
   query.value = "";
-  const hit = sections.value.flatMap((sec) => sec.columns.flatMap((c) => c.items.map((r) => ({ sec, r })))).find(({ r }) => r.id === modId || r.tiers.some((t) => (t.modId ?? r.id) === modId));
+  const hit = sections.value.flatMap((sec) => sec.columns.flatMap((c) => c.items.map((r) => ({ sec, r })))).find(({ r }) => sameModId(r.id, modId) || r.tiers.some((t) => sameModId(t.modId ?? r.id, modId)));
   if (!hit) return false;
   const key = `${hit.sec.sid}:${hit.r.id}`;
   if (phone && secClosed.value.has(hit.sec.sid)) toggleSec(hit.sec.sid);

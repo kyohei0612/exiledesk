@@ -11,8 +11,7 @@
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
 import { tierIdOf } from "../../services/emulator/emu-engine";
-import { aimRangeText } from "./aim-text";
-import { type ListRow, type ListTier, type ModGroup, aimLabel, tierRankLabel, tierRankOf } from "../../services/craft-stage/engine";
+import { type ListRow, type ListTier, type ModGroup, aimLabel, aimRangeText, sameModId, tierRankLabel, tierRankOf } from "../../services/craft-stage/engine";
 import { fmtPct } from "../../utils/format-pct";
 import { computed, onMounted, ref } from "vue";
 import { AIM_MAX, craftStage as s, type AimPick } from "../../state/craft-stage";
@@ -33,15 +32,15 @@ const listItem = s.aimPicker.value?.item ?? s.item.value;
 /** 選べる数: スパムシミュレーターは ROUTES_MAX (3 つ、M-60)、次の手で狙うは AIM_MAX まで */
 const MAX = forRoutes ? ROUTES_MAX : AIM_MAX;
 const draft = ref<AimPick[]>(forRoutes ? (routesTarget.value ?? []).map((t) => ({ ...t, label: "" })) : [...s.aims.value].slice(0, MAX));
-if (seed && !draft.value.some((a) => a.modId === seed.modId)) draft.value = [...draft.value, seed].slice(-MAX);
-else if (seed) draft.value = draft.value.map((a) => (a.modId === seed.modId ? seed : a));
+if (seed && !draft.value.some((a) => sameModId(a.modId, seed.modId))) draft.value = [...draft.value, seed].slice(-MAX);
+else if (seed) draft.value = draft.value.map((a) => (sameModId(a.modId, seed.modId) ? seed : a));
 
 // 狙えるのは打って付く種類 (ルーンは差すだけなので外す)
 // スパムシミュレーターではルーンの特殊 MOD も狙える (嵌めて打つ。2026-10-19 オーナー「ルーン嵌めた状態でスパムシミュレーター」)
 const GROUPS: ModGroup[] = forRoutes ? ["normal", "rune", "essence", "desecrated", "otherworldly"] : ["normal", "essence", "desecrated", "otherworldly"];
 
 const idOf = (r: ListRow, t: ListTier): { modId: string; idx: number } => tierIdOf(s.data.value, r, t);
-const pickedOf = (r: ListRow): AimPick | undefined => draft.value.find((a) => r.tiers.some((t) => (t.modId ?? r.id) === a.modId));
+const pickedOf = (r: ListRow): AimPick | undefined => draft.value.find((a) => r.tiers.some((t) => sameModId(t.modId ?? r.id, a.modId)));
 const pickOf = (r: ListRow, t: ListTier): AimPick | null => {
   const { modId, idx } = idOf(r, t);
   return idx < 0 ? null : { modId, minTierIndex: idx, label: `${t.text} (${tierRankLabel(t.tier)})`, at: `${modId}:${t.rank}` };
@@ -73,8 +72,8 @@ function pickTier(r: ListRow, t: ListTier): void {
   if (!p) return;
   draft.value = cur ? draft.value.map((a) => (a === cur ? p : a)) : [...draft.value, p];
 }
-const isPickedTier = (r: ListRow, t: ListTier): boolean => { const c = pickedOf(r), { modId, idx } = idOf(r, t); return !!c && c.modId === modId && c.minTierIndex === idx; };
-const isCoveredTier = (r: ListRow, t: ListTier): boolean => { const c = pickedOf(r), { modId, idx } = idOf(r, t); return !!c && c.modId === modId && idx >= c.minTierIndex; };
+const isPickedTier = (r: ListRow, t: ListTier): boolean => { const c = pickedOf(r), { modId, idx } = idOf(r, t); return !!c && sameModId(c.modId, modId) && c.minTierIndex === idx; };
+const isCoveredTier = (r: ListRow, t: ListTier): boolean => { const c = pickedOf(r), { modId, idx } = idOf(r, t); return !!c && sameModId(c.modId, modId) && idx >= c.minTierIndex; };
 /** 選んだ札の文。スパムシミュは当たりになる値の幅全部で (ページの狙いの札と同じ。モンキーテスト 10-23 の 6) */
 function chipOf(a: AimPick): string {
   const m = forRoutes ? s.data.value?.mods.get(a.modId) : undefined;

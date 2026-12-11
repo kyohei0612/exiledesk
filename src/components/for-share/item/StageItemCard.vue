@@ -9,7 +9,7 @@
   poe2db の Quality)。ユニーク (名前と色)・未鑑定 (MOD を隠す)・壊れた・ソケットの絵・スキルジェムのサポート枠。
 -->
 <script setup lang="ts">
-import { type StageItem, type StageMod, bondedFor, isGem, allMods, unfracturable, classLabel, tagLabel, cardTierName, craftedKindOf, isEmotionMod } from "../../../services/craft-stage/engine";
+import { type StageItem, type StageMod, bondedFor, isGem, allMods, unfracturable, classLabel, tagLabel, cardTierName, craftedKindOf, isEmotionMod, sameModId } from "../../../services/craft-stage/engine";
 import STAT_ORDER from "../../../data/stat-order.json";
 import { fmtChance, isRareChance } from "../../../utils/format-pct";
 import { modText, nameOf, baseNameOf, tr } from "../../../i18n/lang";
@@ -52,7 +52,7 @@ const tagOf = (m: StageMod): RowTag | undefined => (m.convertedFrom ? props.rowT
 const ROW_TAG_TONE: Record<RowTag["tone"], string> = { bad: "bg-rose-500/25 text-rose-200", warn: "bg-amber-500/25 text-amber-100", good: "bg-emerald-500/25 text-emerald-200", info: "bg-sky-500/20 text-sky-100" };
 /** replace の札を行の名前にする時の文字の色 */
 const ROW_TAG_TEXT: Record<RowTag["tone"], string> = { bad: "text-orange-400" /* 外れ MOD はオレンジ (11-10 オーナー「外れＭＯＤもあと色変えてあっげ無いとねオレンジに」、消える候補は赤 = stage-doomed) */, warn: "text-amber-200", good: "text-emerald-300", info: "text-sky-200" };
-const isDoomed = (m: StageMod): boolean => !!props.doomed?.includes(m.modId);
+const isDoomed = (m: StageMod): boolean => !!props.doomed?.some((id) => sameModId(id, m.modId));
 /** 行の × (rowRemove)。removable の × がある時・持っている時・未発現には出さない */
 const rowX = (m: StageMod): boolean => !!props.rowRemove && !props.removable && !props.holding && !m.unrevealed;
 const ROW_X = "rounded px-1 text-[12px] leading-none text-rose-300/80 opacity-0 transition-opacity hover:bg-rose-500/20 hover:text-rose-200 focus-visible:opacity-100 vo:px-2 vo:py-1 vo:text-[15px] vo:opacity-50";
@@ -69,7 +69,7 @@ const openTitle = computed(() => ((props.open?.prefix ?? 0) && (props.open?.suff
 /**
  * スポットライト (POE2Tube 要望 ⑪-2、URL の focus=<MOD の id か系統>): その MOD の行だけ光らせて少し大きく、他は暗く
  */
-const isFocus = (m: StageMod): boolean => !!props.focus && (m.modId === props.focus || m.modId.endsWith(`/${props.focus}`) || m.family === props.focus);
+const isFocus = (m: StageMod): boolean => !!props.focus && (sameModId(m.modId, props.focus) || m.modId.endsWith(`/${props.focus}`) || m.family === props.focus);
 const anyFocus = computed(() => !!props.focus && [...props.item.prefixes, ...props.item.suffixes].some(isFocus));
 const emit = defineEmits<{ use: []; socket: [n: number]; unsocket: [n: number]; remove: [modId: string]; fracture: [m: StageMod]; jump: [modId: string]; toggle: [modId: string]; implicit: [line: number, values: number[]] }>();
 /** 暗黙の値の幅 (「6–9 から 11–15」、英語は「6–9 to 11–15」) */
@@ -145,7 +145,7 @@ const chances = computed(() => {
 const chanceOf = (m: { modId: string }): number | null => (props.chances ?? chances.value).get(m.modId) ?? null;
 // 暗黙の MOD: 振った値・中身のタグ・カタリストの品質で伸びた値 (stage-props の implicitRows、2026-10-12)
 const implicits = computed(() => implicitRows(props.item).map((r) => ({ ...r, tags: props.showTags ? shownTags(r.tags) : [] })));
-const isNew = (m: StageMod): boolean => props.added.some((a) => a.modId === m.modId && !!a.fractured === !!m.fractured);
+const isNew = (m: StageMod): boolean => props.added.some((a) => sameModId(a.modId, m.modId) && !!a.fractured === !!m.fractured);
 /** 今付いた珍しい段 (付いた瞬間の確率 ≤ 0.2%)。神のオーブのフィルターのような枠・光の柱・文字の光を一瞬 (2026-10-16 オーナー「神のフィルターでエフェクト付きで」「一瞬文字光的なやつ」) */
 const tierLabel = (m: StageMod): string => (craftStage.data.value ? cardTierName(craftStage.data.value, m) : m.tierName ?? "");
 const tierNo = (m: StageMod): string => tierLabel(m).replace(/^T/, "");
@@ -241,7 +241,7 @@ function onRowClick(e: MouseEvent, m: StageMod): void {
 /** フラクチャーの印をまとめた行 (印の MOD が 2 つ以上付いている時だけ)。まとめた MOD は下の行から外す */
 const fracRows = computed(() => {
   const g = props.fractureGroup;
-  const hit = g?.length ? rows.value.filter((r) => g.includes(r.m.modId)) : [];
+  const hit = g?.length ? rows.value.filter((r) => g.some((id) => sameModId(id, r.m.modId))) : [];
   return hit.length >= 2 ? hit : [];
 });
 /** ✦ のまとめ行・小窓の行の名前: 札が行の名前を替える時 (「いずれかの元素耐性」、S-10h2 ④) は札の文、無ければ MOD の文 */ const fracText = (r: { m: StageMod; text: string }): string => (tagOf(r.m)?.replace ? tagOf(r.m)!.text : r.text);

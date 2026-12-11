@@ -9,6 +9,7 @@
  */
 import { ref } from "vue";
 import { parseKey } from "../services/craft-stage/key";
+import { parseRuneKey } from "../services/craft-stage/stage-runes";
 
 /** 小さめ (ゲームの音は 0 dB まで出ているので、そのままだと大きい) */
 const VOLUME = 0.12;
@@ -43,11 +44,11 @@ function sfxOf(key: string): string {
   const p = parseKey(key);
   // 骨 (5 通りからランダム) と発現 (アビスの UI の音)
   if (p.type === "bone") return `bone-${1 + Math.floor(Math.random() * BONES)}`;
-  if (p.type === "reveal") return key.startsWith("reveal:") ? "reveal" : "orb";
+  if (p.type === "reveal") return p.index !== null ? "reveal" : "orb";
   if (p.type !== "currency") return "orb";
   if (key === "jeweller_greater") return "jeweller-greater";
   if (key.startsWith("vaal_infuser")) return "vaal-infuser";
-  if (key.startsWith("rune:")) return /Soul Core/i.test(key) ? "soulcore" : "rune";
+  if (parseRuneKey(key)) return /Soul Core/i.test(key) ? "soulcore" : "rune";
   return SFX_OF_KIND[p.kind] ?? "orb";
 }
 

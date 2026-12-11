@@ -6,6 +6,7 @@
  *   kind: open (開いた) / page (ページが替わった) / click / right / press (押したが click にならない = 無効のボタン・ドラッグ) / key / change / 各画面が devLog で足す物
  */
 import { watch } from "vue";
+import { randId } from "../utils/rand-id";
 
 const FLUSH_MS = 2_000;
 const FLUSH_LINES = 50;
@@ -85,7 +86,7 @@ const editing = (t: EventTarget | null): boolean => t instanceof HTMLElement && 
 /** 入口で 1 回、画面を出す前に。window の capture なので、途中で止められる押下・鍵 (枠の外の 1 押し・窓の Esc) も拾う */
 export function startDevLog(page: () => string): void {
   if (!import.meta.env.DEV) return;
-  sid = Math.random().toString(36).slice(2, 8);
+  sid = randId().slice(0, 6);
   auto = navigator.webdriver || /HeadlessChrome/.test(navigator.userAgent);
   pageNow = page;
   const on = { capture: true, passive: true };
