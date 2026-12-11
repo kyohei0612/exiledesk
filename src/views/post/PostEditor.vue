@@ -87,6 +87,17 @@ const need = computed(() => Math.max(0, MIN_CHARS - chars.value));
 const titleW = computed(() => nickWidth(d.title.value.trim()));
 const over = computed(() => titleW.value > TITLE_W || d.md.value.length > MAX_MD || links.value > MAX_LINKS || postLinks.value > MAX_POST_LINKS || imgs.value > MAX_IMAGES);
 const canSubmit = computed(() => !!d.tag.value && !!d.title.value.trim() && !need.value && !over.value && !d.saving.value && !d.wait.value);
+const minText = computed(() => tr(`本文は ${MIN_CHARS} 字以上で投稿できます`, `Posts need at least ${MIN_CHARS} characters`));
+const needText = computed(() => tr(`あと ${need.value} 字で投稿できます`, `${need.value} more characters to post`));
+/** 投稿が押せない訳 (ボタンの title) */
+const submitWhy = computed(() => {
+  if (canSubmit.value || d.saving.value) return "";
+  if (d.wait.value) return tr(`${d.wait.value} 秒後に投稿できます`, `You can post in ${d.wait.value}s`);
+  if (!d.title.value.trim()) return tr("題を入れると投稿できます", "Add a title to post");
+  if (need.value) return `${minText.value} (${needText.value})`;
+  if (over.value) return tr("赤い数 (上限を超えた所) を直すと投稿できます", "Fix the counts in red (over the limit) to post");
+  return "";
+});
 
 // ── 題 ──
 const titleEl = ref<HTMLTextAreaElement | null>(null);
@@ -223,8 +234,8 @@ function onLang(): void { d.changed(); }
         <span class="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" data-post-save class="g-btn sm max-md:min-h-10" :disabled="d.saving.value || d.wait.value > 0" @click="d.save()">{{ d.wait.value > 0 ? tr(`下書き保存 (${d.wait.value} 秒)`, `Save draft (${d.wait.value}s)`) : tr("下書き保存", "Save draft") }}</button>
           <button type="button" data-post-preview class="g-btn sm max-md:min-h-10" :class="preview ? 'on' : ''" @click="preview = !preview">{{ preview ? tr("編集に戻る", "Edit") : tr("プレビュー", "Preview") }}</button>
-          <span v-if="need" class="text-[12px] opacity-70" data-post-need>{{ tr(`あと ${need} 字`, `${need} more characters`) }}</span>
-          <button type="button" data-post-submit class="g-btn-red sm max-md:min-h-10" :disabled="!canSubmit" @click="submitOpen = true">{{ d.wait.value > 0 ? tr(`投稿 (${d.wait.value} 秒)`, `Post (${d.wait.value}s)`) : tr("投稿", "Post") }}</button>
+          <span v-if="need" class="text-[12px] opacity-70" data-post-need :title="minText">{{ needText }}</span>
+          <button type="button" data-post-submit class="g-btn-red sm max-md:min-h-10" :disabled="!canSubmit" :title="submitWhy || undefined" @click="submitOpen = true">{{ d.wait.value > 0 ? tr(`投稿 (${d.wait.value} 秒)`, `Post (${d.wait.value}s)`) : tr("投稿", "Post") }}</button>
         </span>
       </div>
 
@@ -268,6 +279,7 @@ function onLang(): void { d.changed(); }
       <!-- 下: 数 (④) -->
       <p data-post-count class="flex flex-wrap gap-x-4 gap-y-1 px-1 text-[12px] opacity-80">
         <span :class="d.md.value.length > MAX_MD ? 'text-red-300' : ''">{{ tr(`本文 ${chars.toLocaleString()} 字 / 40,000`, `${chars.toLocaleString()} / 40,000 characters`) }}</span>
+        <span v-if="need" class="text-amber-200" data-post-min>{{ minText }}</span>
         <span :class="links > MAX_LINKS ? 'text-red-300' : ''">{{ tr(`リンク ${links} / 5`, `Links ${links} / 5`) }}</span>
         <span v-if="postLinks" :class="postLinks > MAX_POST_LINKS ? 'text-red-300' : ''">{{ tr(`記事へのリンク ${postLinks} / 20`, `Post links ${postLinks} / 20`) }}</span>
         <span :class="imgs > MAX_IMAGES ? 'text-red-300' : ''">{{ tr(`画像 ${imgs} / 20`, `Images ${imgs} / 20`) }}</span>
