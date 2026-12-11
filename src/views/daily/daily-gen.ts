@@ -6,7 +6,7 @@
 import { freshItem, mulberry32, sideOfMod, type PatchData } from "../../services/craft-stage/engine";
 import { modListFor, tiersOfMod, type ListRow } from "../../services/craft-stage/mod-list";
 import { baseStatsOf } from "../../services/craft-stage/stage-bases";
-import { clientClassOf, ENGINE_CATEGORIES, handsOf, inGroup, kindOf } from "../../services/mods/item-classes";
+import { clientClassOf, ENGINE_CATEGORIES, handsOf, inGroup } from "../../services/mods/item-classes";
 import { goalBlock } from "../../services/simulator/sim-engine";
 import { sharesFamily } from "../../services/mods/mod-rules";
 import { lang } from "../../i18n/lang";
@@ -38,7 +38,7 @@ export function aimTextsOf(data: PatchData, base: string, ilvl: number): (modId:
   };
   const ja = rowsIn("ja"), en = rowsIn("en");
   const textOf = (rows: ListRow[], modId: string, tier: number): string | null => {
-    for (const r of rows) { const t = r.tiers.find((x) => (x.modId ?? r.id) === modId && x.tier === tier); if (t) return t.text; }
+    for (const r of rows) { const t = tiersOfMod(r, modId).find((x) => x.tier === tier); if (t) return t.text; } // その MOD の段はエンジンの tiersOfMod で引く
     return null;
   };
   return (modId, tier) => { const j = textOf(ja, modId, tier), e = textOf(en, modId, tier); return j && e ? { ja: j, en: e } : null; };
@@ -46,8 +46,8 @@ export function aimTextsOf(data: PatchData, base: string, ilvl: number): (modId:
 
 /** 曜日の部位の中身 (D-05)。部位は item-classes のまとまりで見て、名前を手で並べない。曜日と札は表 daily-rows-table.ts の WEEK_SLOTS */
 const SLOT_HAS: Record<SlotId, (category: string) => boolean> = {
-  oneHand: (c) => kindOf(c) === "weapon" && handsOf(c) === 1,
-  twoHand: (c) => kindOf(c) === "weapon" && handsOf(c) === 2,
+  oneHand: (c) => inGroup(c, "weapon") && handsOf(c) === 1,
+  twoHand: (c) => inGroup(c, "weapon") && handsOf(c) === 2,
   offHand: (c) => inGroup(c, "quiver") || inGroup(c, "shieldLike"), // ジュエルは 11-14 から出さない (noNormalBase)
   headHands: (c) => ["Helmet", "Gloves"].includes(clientClassOf(c) ?? ""),
   body: (c) => inGroup(c, "bodyArmour"),
