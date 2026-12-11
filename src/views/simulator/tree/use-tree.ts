@@ -6,7 +6,7 @@ import { computed, ref, shallowRef, watch } from "vue";
 import { craftStage as s } from "../../../state/craft-stage"; import { autoDone, clearAutoDone } from "./tree-hand-done"; import { jewelBlocked, jewelLockOf } from "./tree-jewel-lock";
 import { priceOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { makeBaseCost } from "./use-tree-cost"; import { makeAimLabels } from "./use-tree-labels";
-import { freshItem, modListFor, rowOfModId, sameModId } from "../../../services/craft-stage/engine";
+import { freshItem, modListFor, rowOfModId, sameModId, tiersOfMod } from "../../../services/craft-stage/engine";
 import { minIlvlFor } from "../../../services/craft-stage/engine";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
 import { carryAims, retext } from "../../../services/simulator/sim-engine";
@@ -465,7 +465,7 @@ const rows = computed((): ModRow[] => {
 const rowOfMod = (modId: string): ModRow | undefined => rowOfModId(rows.value, modId);
 
 // 当たりの札・始まりの MOD の文は use-tree-labels.ts (1 ファイル 500 行まで、11-16 整理 ③)
-const tiersOf = (r: ModRow, modId: string): ModRow["tiers"] => r.tiers.filter((x) => sameModId((x.modId ?? r.id), modId)); // 行のうちその MOD の段 (まとめ行は段ごとに modId)
+const tiersOf = (r: ModRow, modId: string): ModRow["tiers"] => tiersOfMod(r, modId); // 行のうちその MOD の段 (まとめ行は段ごとに modId)
 const { aimLabel, aimShort, boxAimLabel, startModLabel } = makeAimLabels(rowOfMod, tiersOf, (id, x) => (s.data.value ? eleDailyText(s.data.value, doc.value, id, x) : x), () => doc.value.memoAims ?? [], (g, m) => !!s.data.value && sameAim(s.data.value, { modId: g.modId, tier: g.tier }, m)); // 「いずれか」2 本以上は ①② (S-10h2 ⑥)・始まりの MOD も「いずれか」の札 (S-10h2 ④)
 
 /** ツリーのベースのアイテム (値段の鍵を引く。骨は部位で顎骨・肋骨・鎖骨が変わる) */

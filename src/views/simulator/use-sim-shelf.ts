@@ -8,7 +8,7 @@ import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 import { cardStopped, maint } from "../../web/maint";
 import { craftStage as s } from "../../state/craft-stage";
 import { provideShelf, simHidden } from "../../state/for-share/shelf-context";
-import { OMEN_KEY, toggleOmen as toggleHeld, useReason, type StageItem } from "../../services/craft-stage/engine";
+import { OMEN_KEY, toggleOmen as toggleHeld, useReason, type StageItem, isOmenKey } from "../../services/craft-stage/engine";
 import { isMark } from "../../services/craft-stage/apply-mark";
 import { tr } from "../../i18n/lang";
 
@@ -87,7 +87,7 @@ export function useSimShelf(item: Ref<StageItem | null>, held: Ref<string | null
     toggleOmen,
     // 予見したアイテム (ヒネコラの後、S-39) の棚は今打てるカレンシーだけ (エンジンの useReason が通す物。お告げは持った手の欄で決まるので除く。
     // 11-05 オーナー「その枠の状態でさせるカレンシー ただしエミュで動く奴限定で」)
-    hidden: (k) => treeHidden(k, item.value) || (!!item.value?.foreseen && !k.startsWith("Omen") && usableWith(k, []) !== null),
+    hidden: (k) => treeHidden(k, item.value) || (!!item.value?.foreseen && !isOmenKey(k) && usableWith(k, []) !== null),
     runeFirst,
   });
   return { held, omens, toggleOmen, release, onHold, onShelfDown };
