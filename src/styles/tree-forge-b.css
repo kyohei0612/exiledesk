@@ -233,7 +233,7 @@ html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][da
 html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-main] { row-gap: 6px !important; }
 /* 板の高さは窓の下まで流して埋める (measureRow の ROW_BOTTOM 24 と、一度はみ出すと戻らない trim の残りで 15px ほど余っていた)。ページ・盤・左の区画を縦の flex にし、段 (data-tree-row) を残りいっぱいに */
 @media (min-height: 481px) {
-  html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] { display: flex !important; flex-direction: column; min-height: 0; }
+  html:root:root:root[data-flag-treeroom] body [data-tree-room][data-tree-page][data-sim-forge][data-tree-look-b] { display: flex !important; flex-direction: column; min-height: 0; }
   html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel:not([hidden]) { flex: 1 1 0; min-height: 0; margin-bottom: 0 !important; }
   html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-main] { min-height: 0; }
   html:root:root:root[data-flag-treeroom] body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-row] { flex: 1 1 0 !important; height: auto !important; min-height: 200px; }

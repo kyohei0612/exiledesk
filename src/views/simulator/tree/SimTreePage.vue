@@ -362,7 +362,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
 
 <template>
   <!-- スマホは左右の余白を詰める (ページ 16 + 枠の絵 18 + 中 12 で木の枠が 375 中 281px しかなく、左右の箱が切れ上の帯が 6 段になった、10-24 モンキー初めての人の回 3) -->
-  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :data-tree-look-b="simForgeHere && flag('treeLookB') ? '' : undefined" :data-tree-bar="!simForgeHere ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2" :class="room ? 'flex min-h-0 flex-col' : ''">
+  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :data-tree-look-b="simForgeHere && flag('treeLookB') ? '' : undefined" :data-tree-bar="!simForgeHere ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2" :data-tree-room="room && !t.goalInline.value ? '' : undefined" :class="room && !t.goalInline.value ? 'flex min-h-0 flex-col' : ''"><!-- 縦の flex は木を出している時だけ: ベース選びの段に掛けると銘板 (折り返して幅いっぱい) がタブと一覧を右の外へ押し出した (12-11 本番 0.1.903) -->
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
     <TreeLoadingCover /><!-- 開いて組み直している間の「レシピ読み込み中…」(PC・スマホ共通、S-196。頁の外枠 WebApp にもある時はそちらだけ描く = run F6) -->
