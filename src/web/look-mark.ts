@@ -50,6 +50,7 @@ export function startLookMark(): void {
   if (!flag("forgeLook")) return;
   watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
   startCardMotion();
-  // ① 画面の移り (U-49e): 移った後の描き終わりで出し直す (印の無い画面では enterPage が何もしない)
-  watch(page, () => requestAnimationFrame(enterPage), { flush: "post" });
+  // ① 画面の移り (U-49e): 移った画面を描いた直後・絵になる前 (同じコマ) に出し直す (印の無い画面では enterPage が何もしない)。
+  // 前は requestAnimationFrame で次のコマに付けたので、新しい画面が 1 コマ出てから動きの頭に戻ってチラついた (12-11 オーナー「一回チラつく」)
+  watch(page, () => enterPage(), { flush: "post" });
 }

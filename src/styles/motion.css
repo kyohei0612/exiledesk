@@ -5,13 +5,16 @@
  * ツリーの箱と線 (U-49e の ④) は木の画面に印を付ける時に足す (箱が 60 を超える時は切る)。
  * ============================================================ */
 
-/* ① 画面の移り: 中の面が下から 60ms ずつ遅れて出る */
+/* ① 画面の移り: 中の面が下から 60ms ずつ遅れて少し上がる (薄くはしない)。
+   前は不透明度 0 から出し、look-mark.ts が移った後の次のコマで .fx-enter を付けていたので、新しい画面が 1 コマ全部描かれてから消えて薄く出直した
+   (12-11 オーナー 本番 0.1.902「エミュからしみゅへってなった時一回チラつくんよな画面」。開発版でコマを数えた: シミュ → エミュで 1 コマ目 不透明度 1・2 コマ目 0)。
+   今は印を描く前 (同じコマ) に付け、動きは位置だけ */
 :root[data-look="forge"] main.fx-enter .g-panel,
 :root[data-look="forge"] main.fx-enter [data-stage-table] { animation: fx-rise var(--exile-motion-slow) var(--exile-ease-out) both; }
 :root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(2) { animation-delay: 60ms; }
 :root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(3) { animation-delay: 120ms; }
 :root[data-look="forge"] main.fx-enter .g-panel:nth-of-type(n+4) { animation-delay: 180ms; }
-@keyframes fx-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fx-rise { from { transform: translateY(10px); } }
 
 /* ② 打った手ごたえ: カードが一瞬沈んで戻り、縁が光る・押した所の輪 */
 :root[data-look="forge"] .fx-hit { animation: fx-squash 260ms var(--exile-ease-out), fx-flash 600ms var(--exile-ease-out); }
@@ -45,7 +48,8 @@
 @keyframes fx-tree-pop-grow { from { transform: scale(var(--tree-pop-k, 0.6)); } }
 
 /* ⑤ 窓と浮かぶ説明: 下から */
-:root[data-look="forge"] :is([role="dialog"], [role="tooltip"], [data-hover-card]) { animation: fx-pop var(--exile-motion-base) var(--exile-ease-out) both; }
+/* 画面いっぱいの面 (シミュの完成形の設定をページの中に出す時の role="dialog" の g-panel) は窓ではないので出さない (画面の移りで一度消えて見えた、12-11) */
+:root[data-look="forge"] :is([role="dialog"], [role="tooltip"], [data-hover-card]):not(.g-panel.w-full) { animation: fx-pop var(--exile-motion-base) var(--exile-ease-out) both; }
 @keyframes fx-pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 
 /* ⑥ 読み込み: 上の細い線 */
