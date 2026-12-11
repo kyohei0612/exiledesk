@@ -26,7 +26,7 @@ describe("エッセンスのティア (普通の MOD の何段に当たるか)",
     for (const lv of ["lesser", "normal", "greater"]) {
       const a = stageAdds(`essence:${lv}:Rings/Essence_LightningResistance`, data, ring);
       out.push(`${lv}: ${a?.lines.join(" ")} → ${a?.tier}`);
-      expect(a?.tier).toMatch(/^普通の MOD の T\d/);
+      expect(a?.tier).toMatch(/^一般 MOD の T\d/);
     }
   });
 });

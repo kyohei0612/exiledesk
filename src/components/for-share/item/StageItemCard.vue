@@ -385,7 +385,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
             <span class="shrink-0" :class="modsOnly ? leftColW : sideColW" />
           </p>
           <div data-fracture-pop class="space-y-0.5 rounded border border-stage-frame-rare bg-stage-pop-bg/95 px-2 py-1.5 text-[12px]" :class="fracSplit ? ['mx-1 mt-0.5', fracOpen ? 'block' : 'hidden group-hover/fg:block'] : ['absolute left-1/2 top-full z-30 w-max min-w-[260px] max-w-[440px] -translate-x-1/2 shadow-[0_6px_20px_rgba(0,0,0,0.7)]', fracOpen ? 'visible' : 'invisible group-hover/fg:visible']">
-            <p class="pb-0.5 text-[11px] text-white/45">{{ fracSplit ? tr("この中のどれか 1 つが固定され、残りはフラクチャー無しの普通の MOD", "One of these gets fractured; the rest are normal (unfractured) mods") : tr("この中のどれか 1 つが固定される", "One of these gets fractured") }}</p>
+            <p class="pb-0.5 text-[11px] text-white/45">{{ fracSplit ? tr("この中のどれか 1 つが固定され、残りはフラクチャー無しの一般 MOD", "One of these gets fractured; the rest are normal (unfractured) mods") : tr("この中のどれか 1 つが固定される", "One of these gets fractured") }}</p>
             <p v-for="r in fracRows" :key="r.key" data-fracture-member :data-card-mod="r.m.modId" class="group/fm flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-mod-fractured hover:bg-white/[0.06]" :title="canFracture(r.m) ? tr('右クリックでフラクチャーの印を外す', 'Right-click to remove the fracture mark') : undefined" @click.stop="emit('jump', r.m.modId)" @contextmenu="onFracture($event, r.m)">
               <span class="min-w-7 shrink-0 whitespace-nowrap text-left font-bold tabular-nums" :class="r.side === 'プレフィックス' ? 'text-stage-prefix' : 'text-stage-suffix'">{{ sideTier(r) }}</span>
               <span class="min-w-0 flex-1">{{ fracText(r) }}</span>

@@ -26,7 +26,7 @@ const isEn = (): boolean => lang.value === "en";
  * 分かりやすい色にそこだけ変えよう」「付く MOD だけ箇条書きで書いてあげたい」)。今のアイテムの部位での物。無い物は空
  */
 /**
- * エッセンスの値が普通の MOD (同じ系統・同じ側) のどのティアに当たるか (2026-10-05 オーナー「エッセンスはティアも一応欲しいな、
+ * エッセンスの値が一般 MOD (同じ系統・同じ側) のどのティアに当たるか (2026-10-05 オーナー「エッセンスはティアも一応欲しいな、
  * ここからここまでのティアみたいな、もしティア間で被るなら」)。1 つ目の値の範囲が重なるティアを全部。T1 が一番上
  */
 function essenceTierSpan(data: PatchData, item: StageItem, mod: Mod, range: readonly number[] | undefined): string | null {
@@ -47,10 +47,10 @@ function essenceTierSpan(data: PatchData, item: StageItem, mod: Mod, range: read
     });
     if (!hit.length) {
       const top = m.tiers[n - 1]!.ranges[0];
-      return top && lo > Math.max(top[0]!, top[1]!) ? tr(`普通の MOD の T1 (全 ${n} ${TIER}) より上`, `Above normal T1 (of ${n} tiers)`) : null;
+      return top && lo > Math.max(top[0]!, top[1]!) ? tr(`一般 MOD の T1 (全 ${n} ${TIER}) より上`, `Above normal T1 (of ${n} tiers)`) : null;
     }
     const best = Math.min(...hit), worst = Math.max(...hit);
-    return tr(`普通の MOD の ${best === worst ? `T${best}` : `T${worst}〜T${best}`} 相当 (全 ${n} ${TIER})`, `≈ normal ${best === worst ? `T${best}` : `T${worst}-T${best}`} (of ${n} tiers)`);
+    return tr(`一般 MOD の ${best === worst ? `T${best}` : `T${worst}〜T${best}`} 相当 (全 ${n} ${TIER})`, `≈ normal ${best === worst ? `T${best}` : `T${worst}-T${best}`} (of ${n} tiers)`);
   }
   return null;
 }

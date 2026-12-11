@@ -17,6 +17,8 @@ import { JEWELLER_TO, QUALITY_MAX, QUALITY_STEP, QUALITY_TARGET, SHARD_TO_ORB, S
 import { isMark } from "../../services/craft-stage/apply-mark";
 import { markHelp } from "../../services/craft-stage/mark-help";
 import { lang, tr } from "../../i18n/lang";
+import { jaOfOmen, jaOfPriceKey } from "../../services/htc/game-names";
+import { OMEN_KEY } from "../../services/craft-stage/spec/omen-keys";
 import { emotionNameOf } from "../../services/craft-stage/apply-emotion";
 import { jewelEmotionsOf } from "../../services/htc/patch";
 import { EXTRA_HELP, EXTRA_HELP_EN } from "./craft-stage-help-text";
@@ -50,7 +52,7 @@ export function stageFloor(key: string): number | null {
   const f = orbFloor(p.kind, p.strength);
   return f > 0 ? f : null;
 }
-const ADD = "付く MOD は、その側の普通の MOD の置き場から、付いている系統を除き、アイテムレベル以下のティアの重みで引く";
+const ADD = "付く MOD は、その側の一般 MOD の置き場から、付いている系統を除き、アイテムレベル以下のティアの重みで引く";
 const add = (): string => tr(ADD, "New mods are rolled by weight from that side's normal mod pool, excluding groups already on the item and tiers above the Item Level");
 
 export function stageHelp(key: string, data: PatchData | null, item: StageItem | null): string[] {
@@ -136,8 +138,8 @@ function stageHelpBase(key: string, data: PatchData | null, item: StageItem | nu
       return [
         "**レア** に **未発現の冒涜 MOD** を 1 つ付ける (冒涜の MOD はアイテムに 1 つまで)",
         "付く側: 両側が空いていれば **半々**、片側だけ空いていればその側。両側が埋まっていれば、フラクチャー以外の MOD から **等しく 1 つ** 消して、消した側に付ける (Craft of Exile・poe2wiki)",
-        `発現で **候補 3 つから 1 つ選ぶ**。冒涜専用の MOD は ${exPct(() => " 個")} (必ず 1 個は入る)、残りは普通の MOD から重みで (系統の被りなし)`,
-        key === "desecrate_ancient" ? `古びた骨: 候補は MOD レベル ${ANCIENT_BONE_FLOOR} 以上のティアだけ` : "",
+        `発現で **候補 3 つから 1 つ選ぶ**。冒涜専用の MOD は ${exPct(() => " 個")} (必ず 1 個は入る)、残りは一般 MOD から重みで (系統の被りなし)`,
+        key === "desecrate_ancient" ? `${(item && jaOfPriceKey(key, item.cls)) || "古代の骨"}: 候補は MOD レベル ${ANCIENT_BONE_FLOOR} 以上のティアだけ` : "",
         key === "desecrate_gnawed" ? `噛み切られた骨: **アイテムレベル ${GNAWED_MAX_ILVL} 以下** にだけ使える (クライアントの表)。候補は保存された骨と同じ` : "",
         key === "desecrate_altered" ? "変質した鎖骨: 候補に **異界の MOD** も入る (アクセサリーだけ)" : "",
         bone ? `このベースで使う骨: ${bone}` : "",
@@ -202,7 +204,7 @@ function stageHelpBase(key: string, data: PatchData | null, item: StageItem | nu
       // 上限はベースの最大品質 + MOD の「品質の最大値 +N%」(ブリーチのエッセンス) なので「このベースで」ではなく「今のアイテムで」
       `**${pk.jewel ? "ジュエル" : "指輪・アミュレット"}** の品質を 1 個で **+1% か +2%** 上げる (ランダム、半々。公式の値は出ていない。上限は今のアイテムで ${max}%)`,
       "品質の種類はカタリストで決まる。**別の種類を使うと品質は 0 からやり直し**",
-      "触媒の高貴のお告げと組むと、その種類の MOD が付きやすくなる (品質は使い切る)。大いなる高貴のお告げも重ねると 2 つとも付きやすくなる",
+      `${jaOfOmen(OMEN_KEY.catalysing) ?? ""}と組むと、その種類の MOD が付きやすくなる (品質は使い切る)。${jaOfOmen(OMEN_KEY.greater) ?? ""}も重ねると 2 つとも付きやすくなる`,
     ];
   }
   if (pk.type === "essence" && data && item) {
