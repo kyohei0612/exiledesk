@@ -65,6 +65,9 @@ const STEPS = [
   { g: "fixes", name: "タグの直し (poe2db-tag-fixes.json、E-16)", cmd: n("audit-poe2db-tags.mjs", "--write"), needs: ["poe2db-pages"] },
   { g: "fixes", name: "暗黙の直し (poe2db-implicit-fixes.json)", cmd: n("audit-poe2db-implicits.mjs", "--write"), needs: ["poe2db-pages"] },
   { g: "fixes", name: "ルーンの食い違いを見る (書かない)", cmd: n("audit-poe2db-runes.mjs"), needs: ["poe2db-extra"], net: true, soft: true },
+  // クライアント 1.0.0.1 の差 (スイッチ client100、E-10 の 1.0 の行)。poe2db に合わせる直しの後のデータと比べるので fixes の後。1.0 の書き出しは ExileDesk の外 (引数で替える)
+  { g: "client100", name: "1.0 の MOD の値・段のレベル (client-100.json)", cmd: n("build-client-100.mjs"), needs: ["client-export-mods", "client-export"] },
+  { g: "client100", name: "1.0 のカレンシーの説明文の重ね (currency-hover-100-ja/en.json)", cmd: n("build-client-100-hover.mjs"), needs: ["client-export-currency-hover"] },
   { g: "trade", name: "トレードに並ぶベース (tradeable-bases.json、照らすだけ = E-01)", cmd: n("build-tradeable-bases.mjs"), needs: ["trade2-items.json"], net: true },
   { g: "trade", name: "トレードの stat の対応 (取りに行く)", cmd: n("build-trade2-stat-mapping.mjs"), needs: [], net: true },
   { g: "trade", name: "トレードの stat の文", cmd: n("build-trade2-stat-text.mjs"), needs: ["trade2-stats.json"] },

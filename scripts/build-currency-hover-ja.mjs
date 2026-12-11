@@ -13,15 +13,16 @@
 //   値: { n: 日本語名, e: 説明の行, s: "1 / 最大スタック", g: [{ h: 見出し, l: 行 }] }
 //     g の例: エッセンス / 合金 = 装備の種類ごとに付く MOD、フラグメント = 付くモッド、ヴェリシウム = 作れる物
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // --en で英語版 (src/i18n/currency-hover-en.json、2026-10-10 Web の英語版)。表は English、MOD の文は mods.en.json
 const EN = process.argv.includes("--en");
 const L = EN ? "English" : "Japanese";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DIR = "data-cache/client-export-currency-hover/tables";
-const T = (lang, name) => JSON.parse(readFileSync(join(root, DIR, lang, `${name}.json`), "utf8"));
+// HOVER_DIR = 別の書き出しの tables (1.0 のクライアント、12-11 ジン)。HOVER_OUT = 書き出し先 (build-client-100-hover.mjs が 1.0 の差の表を作る時に使う)
+const DIR = process.env.HOVER_DIR ?? "data-cache/client-export-currency-hover/tables";
+const T = (lang, name) => JSON.parse(readFileSync(resolve(root, DIR, lang, `${name}.json`), "utf8"));
 const NL = String.fromCharCode(10);
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const strip = (t) => (t ?? "").replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1").replace(/\r/g, "");
@@ -129,6 +130,6 @@ bE.forEach((b, i) => {
   if (e && t) e.e = [EN ? `Opens an Area Level ${t.Level} map in the Map Device` : `マップデバイスで使うと、エリアレベル${t.Level}のマップを開く`];
 });
 
-writeFileSync(join(root, EN ? "src/i18n/currency-hover-en.json" : "src/i18n/currency-hover-ja.json"), JSON.stringify(out) + NL);
+writeFileSync(process.env.HOVER_OUT ?? join(root, EN ? "src/i18n/currency-hover-en.json" : "src/i18n/currency-hover-ja.json"), JSON.stringify(out) + NL);
 const withG = Object.values(out).filter((x) => x.g?.length).length;
 console.log(`書き出し ${Object.keys(out).length} 件 (見出し付き ${withG})`);

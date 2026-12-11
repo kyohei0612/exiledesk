@@ -42,7 +42,7 @@ const ADDED = P.added ?? {};
 
 /**
  * 画面・手順の文・値段の鍵に出す今の英語名。鍵 (en) は 0.4 の英語名のまま (手順・URL の鍵を変えない)。
- * runes100On() の間だけ 1.0 の名前 (解放のルーン = Rune of Liberation・ルーンファザーの眼の遺産 = Legacy of Eyes of the Runefather、パッチノート 1.0.0)、
+ * runes100On() の間だけ 1.0 の名前 (解放のルーン = Rune of Liberation・ルーンファーザーの目の遺産 = Legacy of Eyes of the Runefather、パッチノート 1.0.0)、
  * 偽の間と名前の変わらない物は en のまま。呼ぶ所: run-plan.ts の手の英語の文・棚 (craft-stage-shelf.ts の enOf・priceOfKey)・シミュ (TreeGoalRunes.vue)
  */
 export const runeEnNow = (en: string): string => (runes100On() ? P.rows[en]?.enNow ?? en : en);

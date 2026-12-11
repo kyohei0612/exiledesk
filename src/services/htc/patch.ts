@@ -31,6 +31,7 @@ import { applyPoe2dbValueFixes } from "./poe2db-value-fixes";
 import { applyPoe2dbImplicitFixes, implicitStatOrder } from "./poe2db-implicit-fixes";
 import { applyImplicits100, implicitStats100 } from "./implicits-100";
 import { applySoulMods100 } from "./soul-mods-100";
+import { applyClient100 } from "./client-100";
 import runeWeights from "./rune-weights.json"; // E-03 公開値の無い重みは CoE (ルーンの特殊 MOD)
 import runeWeightsHand from "./rune-weights-hand.json"; // E-03b オーナーの決めた重み (コルの狩り 11-14)。CoE の後に重ねる
 import modStats from "./mod-stats.json";
@@ -309,7 +310,8 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // 1.0.0 で無くなったエッセンス・合金の行は置き場から外す (E-51 の 1.0 の行、gone-in-100.ts)。付く物が変わった合金の行は差し替える (changed-in-100.ts)
   // 1.0.0 で置き場から無くなった MOD・段と、段が 1 つだけの MOD の値は表で当てる (E-10 の 1.0 の行、pools-100.ts)
   // 創生の樹の MOD は指輪・アミュレット・ベルトの置き場にだけ残す (E-18a、poe2db の Wombgifts、オーナー 12-11、genesis-pools.ts)
-  return genesisPools(pools100(swapLines100(dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data)))))))))));
+  // クライアント 1.0.0.1 の MOD の値・段のレベル (E-10 の 1.0 の行、スイッチ client100 の間だけ。client-100.ts)
+  return applyClient100(genesisPools(pools100(swapLines100(dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data))))))))))));
 }
 
 type Poe2dbFixes = {

@@ -11,6 +11,7 @@ import { shallowRef } from "vue";
 import { lang, type Lang } from "../../i18n/lang";
 import { markHoverEntries } from "./currency-hover-marks";
 import { BOUND_IN_100_EN } from "../craft-stage/augment-bound-100";
+import { client100On } from "../htc/client-100-on";
 
 interface CurrencyHover {
   /** 日本語名 */
@@ -30,9 +31,12 @@ const loading: Partial<Record<Lang, Promise<void>>> = {};
 
 /** 今の言語の辞書を読み込む (英語の画面では currency-hover-en.json、2026-10-10 英語版) */
 export function loadCurrencyHover(l: Lang = lang.value): Promise<void> {
-  loading[l] ??= (l === "en" ? import("../../i18n/currency-hover-en.json") : import("../../i18n/currency-hover-ja.json")).then((m) => {
+  // クライアント 1.0.0.1 の説明文・増えた品 (スイッチ client100 の間だけ。scripts/build-client-100-hover.mjs の重ね表、engine E-10 の 1.0 の行)
+  const v100 = () => (client100On() ? (l === "en" ? import("../../i18n/currency-hover-100-en.json") : import("../../i18n/currency-hover-100-ja.json")) : Promise.resolve(null));
+  loading[l] ??= Promise.all([l === "en" ? import("../../i18n/currency-hover-en.json") : import("../../i18n/currency-hover-ja.json"), v100()]).then(([m, o]) => {
     // 1.0 の素材 6 品は表を作り直しても消えないよう別に組んで足す (currency-hover-marks.ts)
-    const d = { ...(m.default ?? m) as unknown as Record<string, CurrencyHover>, ...markHoverEntries(l) };
+    const over = (o ? (o.default ?? o) : {}) as unknown as Record<string, CurrencyHover>;
+    const d = { ...(m.default ?? m) as unknown as Record<string, CurrencyHover>, ...over, ...markHoverEntries(l) };
     boundIn100Text(d, l, BOUND_IN_100_EN);
     dict[l].value = d;
   });
