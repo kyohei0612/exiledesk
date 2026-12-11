@@ -80,3 +80,42 @@
   pointer-events: none;
   background: var(--ef-sep) center / 100% 100%;
 }
+
+/* ---------- 共通の面 (12-12 オーナー「全前縁があって使われてる所に採用ね今一貫性がないから」、ブラックの順の 2 つ目) ----------
+   右の列の箱 (新しい記事・チャンネル = .bg-panel-side、中の空き 10px なので区画と同じ細さ) と窓 (role="dialog" の .g-panel = 要望・お知らせ ほか)。
+   形はエミュの面と同じ: 枠は箱にひも付けて前、地は枠の棒の内側の後ろ。窓は自分の地と古い縁の絵を持つので、縁の絵だけ消して枠を前に重ねる */
+:root:root:root:root:root:root[data-emu-frame] .bg-panel-side {
+  position: relative;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+:root:root:root:root:root:root[data-emu-frame] .bg-panel-side::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: var(--ef-bg-in-sec);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ef-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+:root:root:root:root:root:root[data-emu-frame] :is(.bg-panel-side, [role="dialog"].g-panel)::after {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: none;
+  border-style: solid;
+  border-width: var(--ef-w-sec);
+  border-image-source: var(--ef-img);
+  border-image-slice: var(--ef-slice);
+  border-image-width: var(--ef-w-sec);
+  border-image-repeat: stretch;
+}
+:root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel::after { border-width: var(--ef-w); border-image-width: var(--ef-w); }
+:root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel { border-image: none !important; border-color: transparent !important; }
