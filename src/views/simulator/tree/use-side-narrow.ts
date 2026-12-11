@@ -30,6 +30,17 @@ function headNeed(panel: HTMLElement): number {
   return kids.reduce((a, k) => { const m = getComputedStyle(k); return a + Math.max(k.scrollWidth, k.getBoundingClientRect().width) + (k.hasAttribute("data-tree-flow") ? 0 : parseFloat(m.marginLeft) || 0) + (parseFloat(m.marginRight) || 0); }, 0)
     + gap * Math.max(0, kids.length - 1) + (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
 }
+/** (U-54c) 帯の 2 行目 (data-tree-bar-two、1 行で折らない = view B1) を並べるのに要る幅。中身の右の端 − 帯の左の端 (左詰めで縮まない物の並びなので、右の列を畳んでも開いても同じ値)。
+ * デイリーの挑戦の木は頭の段が幅 0 なので、帯の分を見ないと帯が入らないのに畳まなかった (844 幅、daily-drawer-844) */
+function barNeed(panel: HTMLElement): number {
+  const bar = panel.querySelector<HTMLElement>("[data-tree-bar-two]");
+  if (!bar) return 0;
+  const left = bar.getBoundingClientRect().left; let right = left;
+  // 横に送る所 (data-tree-bar-scroll) と道具の置き場は display: contents なので中へ降りる。浮かせた物 (absolute = 足りない所の一覧の窓) は数えない
+  const walk = (el: Element): void => { for (const k of el.children) { const m = getComputedStyle(k); if (m.display === "contents") walk(k); else if (m.position !== "absolute") right = Math.max(right, k.getBoundingClientRect().right + (parseFloat(m.marginRight) || 0)); } };
+  walk(bar);
+  return right - left + (parseFloat(getComputedStyle(bar).paddingRight) || 0);
+}
 
 export function useSideNarrow(row: Ref<HTMLElement | null>) {
   /** 木の列が狭い (右の列を並べると木が潰れる) */
@@ -45,10 +56,10 @@ export function useSideNarrow(row: Ref<HTMLElement | null>) {
     ro = new ResizeObserver(() => {
       const w = panel.getBoundingClientRect().width - (panel === el ? 0 : 24), grid = flag("sideGrid");
       // (U-54c) 頭の段の中身 (タブ名・手順の札) は後から入って幅が変わるので、その札も測る (同じ物を何度 observe しても 1 つ)
-      if (grid) panel.querySelectorAll<HTMLElement>("[data-tree-tabs] > *, [data-tree-flow] > *").forEach((k) => ro?.observe(k));
+      if (grid) panel.querySelectorAll<HTMLElement>("[data-tree-tabs] > *, [data-tree-flow] > *, [data-tree-bar-two], [data-tree-bar-tools]").forEach((k) => ro?.observe(k));
       // 区画の作りでは板の縁 (border) と余白を正しく引く (中身の幅 = clientWidth − 左右の padding)
       const pc = getComputedStyle(panel), inner = panel.clientWidth - (parseFloat(pc.paddingLeft) || 0) - (parseFloat(pc.paddingRight) || 0);
-      narrow.value = grid ? inner - sideColW(panel) - (parseFloat(pc.columnGap) || 0) < Math.max(360, headNeed(panel)) : w < SIDE_NARROW_PX;
+      narrow.value = grid ? inner - sideColW(panel) - (parseFloat(pc.columnGap) || 0) < Math.max(360, headNeed(panel), barNeed(panel)) : w < SIDE_NARROW_PX;
     });
     ro.observe(panel);
   }, { immediate: true });
