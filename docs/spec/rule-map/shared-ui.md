@@ -134,7 +134,7 @@
 | U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:barNeed・src/views/simulator/tree/use-side-narrow.ts:measure・src/views/simulator/tree/use-side-narrow.ts:mo |
 | U-54d | 口 | — |
 | U-54e | 口 | — |
-| U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
+| U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
 | U-60 | 口 | — |
 | U-61 | 口 | — |
 | U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |

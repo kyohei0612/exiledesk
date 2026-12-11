@@ -16,7 +16,7 @@ import Icon from "../../../components/ui/Icon.vue";
 import TreeCanvasTools from "./TreeCanvasTools.vue"; import TreeTopTools from "./TreeTopTools.vue"; import TreeRunSum from "./TreeRunSum.vue"; import TreeUnsetBar from "./TreeUnsetBar.vue";
 import ModeTabs from "../../../components/for-share/ModeTabs.vue";
 import SiteSkinPicker from "../../../components/for-share/SiteSkinPicker.vue";
-import TreeJewelNote from "./TreeJewelNote.vue"; import { SIM_FORGE_VARS, simForgeHere } from "./sim-forge"; import TreeLoadingCover from "./TreeLoadingCover.vue"; import TreeDailyPast from "./TreeDailyPast.vue"; import TreeOldRecipe from "./TreeOldRecipe.vue"; import { guardOldRecipe } from "./tree-old-recipe";
+import TreeJewelNote from "./TreeJewelNote.vue"; import TreeInfoChips from "./TreeInfoChips.vue"; import { SIM_FORGE_VARS, simForgeHere } from "./sim-forge"; import TreeLoadingCover from "./TreeLoadingCover.vue"; import TreeDailyPast from "./TreeDailyPast.vue"; import TreeOldRecipe from "./TreeOldRecipe.vue"; import { guardOldRecipe } from "./tree-old-recipe";
 import { isViewOnly, useViewOnly } from "../../../utils/view-only"; import { guideOn } from "../../../utils/phone-pc-view";
 import TreeBox from "./TreeBox.vue"; import { useTreeDraft } from "./use-tree-draft"; import { useActLog } from "./act-log";
 import TreeOverlays from "./TreeOverlays.vue"; import TreeRowBook from "./TreeRowBook.vue"; import SimTutorialGuide from "../tutorial/SimTutorialGuide.vue"; import TreeGoalCard from "./TreeGoalCard.vue"; import { simAct, simOp } from "../../../web/track";
@@ -131,8 +131,11 @@ const rowH = ref(480);
  * trim は増えるだけ (窓の高さが変わった時だけ 0 に戻す) なので、出る・消えるのくり返しにならない
  */
 const ROW_BOTTOM = 24;
+/** (スイッチ treeRoom) 板を窓の下まで flex で埋め、説明の 1 行は板の右上の札 (TreeInfoChips) */
+const room = flag("treeRoom");
 let trim = 0, trimH = 0;
 function measureRow(): void {
+  if (room) return; // (スイッチ treeRoom) 段は flex で窓の下まで埋める (測らない・trim も無い)
   const el = row.value;
   // 木の欄が隠れている間 (ベース選び・完成形の設定の画面 = goalInline で .g-panel が display:none) は測らない。
   // 前はその間のページのはみ出し (長いベースの一覧) を trim に積み、木に移ると欄が 200px ほどに潰れたまま戻らなかった (11-11 オーナー、デイリーの挑戦中にシミュのタブへ移った時の絵)
@@ -359,7 +362,7 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
 
 <template>
   <!-- スマホは左右の余白を詰める (ページ 16 + 枠の絵 18 + 中 12 で木の枠が 375 中 281px しかなく、左右の箱が切れ上の帯が 6 段になった、10-24 モンキー初めての人の回 3) -->
-  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :data-tree-look-b="simForgeHere && flag('treeLookB') ? '' : undefined" :data-tree-bar="!simForgeHere ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2">
+  <section data-tree-page :data-sim-forge="simForgeHere ? '' : undefined" :data-tree-look-b="simForgeHere && flag('treeLookB') ? '' : undefined" :data-tree-bar="!simForgeHere ? '' : undefined" :style="simForgeHere ? SIM_FORGE_VARS : undefined" class="min-w-0 flex-1 p-4 vo:px-2" :class="room ? 'flex min-h-0 flex-col' : ''">
     <!-- チュートリアルの札と光る枠 (PC もスマホも。札は body へ出す) -->
     <SimTutorialGuide v-if="!viewPhone && !PHONE_GOAL" />
     <TreeLoadingCover /><!-- 開いて組み直している間の「レシピ読み込み中…」(PC・スマホ共通、S-196。頁の外枠 WebApp にもある時はそちらだけ描く = run F6) -->
@@ -371,13 +374,13 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
     <h1 v-if="t.goalInline.value && t.goalPage.value === 1" data-sim-base-band class="g-tabbar g-brush mb-3 flex min-w-0 items-center px-8 text-[22px] vo:!min-h-[40px] vo:px-6 vo:text-[17px] tracking-[0.18em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]"><span class="g-plate">{{ tr("ベースを選ぶ", "Choose a base") }}</span></h1>
     <!-- (start A1) エミュレーター / シミュレーター β の切り替え (エミュの画面の帯と同じ共通の部品、10-23 オーナー「帯を 1 つにして両方に」) -->
     <div class="mb-3 flex flex-wrap items-center gap-2"><ModeTabs /><SiteSkinPicker class="ml-auto" /></div><!-- 色はタブの行の右端 (U-49) -->
-    <TreeJewelNote /><!-- ジュエルの木を開かなかった時の 1 行 (start C9) -->
+    <TreeJewelNote v-if="!room" /><!-- ジュエルの木を開かなかった時の 1 行 (start C9) -->
     <TreeOverlays /><TreeRowBook /><TreeHandPage v-if="panel?.kind === 'hand' && panelBox" :key="`h-${panel.id}`" :box-id="panel.id" :current="panelBox.hand" @pick="pickHand" @skip="skipChaos" @clear="clearHandOf" @close="closeHand" @done="() => { const b = panelBox; panel = null; if (b) onDone(b); }" @aim="panel = { kind: 'aim', id: panel!.id }" />
     <TreePanelPage v-else-if="panel && panelBox" :key="`${panel.kind}-${panel.id}`" :kind="panel.kind === 'split' || panel.kind === 'note' ? panel.kind : 'aim'" :box-id="panel.id" :current="panelBox.aim" @pick="pickAim" @close="simOp('cancel', panel?.kind === 'aim' ? 'aim-pick' : panel?.kind ?? ''); panel = null" />
-    <div v-show="!t.goalInline.value" :data-tree-panel="!sideGrid ? '' : undefined" :data-tree-side-open="!sideGrid && !t.needBase.value && !sideClosed ? '' : undefined" :data-tree-side-col="sideGrid ? '' : undefined" :inert="t.loading.value || undefined" :data-tree-loading="t.loading.value ? '' : undefined" class="g-panel flex gap-2 px-3 pb-0.5 pt-2 vo:px-0.5" :class="[full ? '!fixed inset-0 z-[60] !m-0 rounded-none' : '-mb-3.5', sideGrid ? '' : 'flex-col']" :style="sideNarrow ? NARROW_PANEL : undefined"><Wrap :on="sideGrid" data-tree-main class="flex min-h-0 min-w-0 flex-1 flex-col gap-2"><!-- (U-54 ①) 左の区画 = 頭・帯・木の段。スイッチの外は包まない (前の DOM のまま) -->
+    <div v-show="!t.goalInline.value" :data-tree-panel="!sideGrid ? '' : undefined" :data-tree-side-open="!sideGrid && !t.needBase.value && !sideClosed ? '' : undefined" :data-tree-side-col="sideGrid ? '' : undefined" :inert="t.loading.value || undefined" :data-tree-loading="t.loading.value ? '' : undefined" class="g-panel flex gap-2 px-3 pb-0.5 pt-2 vo:px-0.5" :class="[full ? '!fixed inset-0 z-[60] !m-0 rounded-none' : room ? 'min-h-0 flex-[1_1_0%]' : '-mb-3.5', sideGrid ? '' : 'flex-col']" :style="sideNarrow ? NARROW_PANEL : undefined"><Wrap :on="sideGrid" data-tree-main class="flex min-h-0 min-w-0 flex-1 flex-col gap-2"><!-- (U-54 ①) 左の区画 = 頭・帯・木の段。スイッチの外は包まない (前の DOM のまま) -->
       <!-- 流れの 4 段の帯 (今どこにいるか、10-24 オーナー): 上のタブの下、木の枠の中の一番上に小さく (10-26 夜オーナー「普通出すのはタブの下」「ここは枠内でしょ」)。右上の「← 戻る」は置かない -->
       <!-- 11-11 オーナー「上も余りまくってるし」「1行でいいだろこんなん」: 手順の段と下の帯を 1 行に並べる。入りきらない幅だけ帯が次の行へ折り返す (帯の basis は道具が全部見える幅 950px、帯の中は今までどおり横に送る) -->
-      <TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (recipe C1) --><TreeOldRecipe /><!-- 古いレシピ (S-104e) -->
+      <template v-if="!room"><TreeDailyPast /><!-- デイリーの順位から開いた木の提出した時の数 (recipe C1) --><TreeOldRecipe /></template><!-- 古いレシピ (S-104e)。スイッチ treeRoom の中は板の右上の札 (TreeInfoChips) -->
       <div data-tree-head class="flex min-w-0 items-center gap-x-3 gap-y-1.5" :class="'flex-col !items-start'">
       <div class="flex shrink-0 flex-wrap items-center gap-2 [&_[data-tree-flow-step]]:!min-h-[26px] [&_[data-tree-flow-step]]:!text-[12px] w-full">
         <TreeFlowSteps v-if="!simForgeHere" :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" />
@@ -415,11 +418,13 @@ const setLines = (on: boolean): void => { for (const c of surfs.values()) c.line
       <TreeTabs v-if="simForgeHere" forge @switched="onSwitched"><TreeFlowSteps data-sim-forge-flow :current="t.reportOpen.value ? 4 : 3" :no-base="t.needBase.value" @go="onFlow" /></TreeTabs></div><!-- (S-94n) 鍛冶場の火のタブの段と手順の 1〜4 -->
       <!-- PC の形 (1280 以上、U-53) だけ。1100px 未満で右の列を木の下へ回す分かれ道は消した -->
       <!-- relative は狭い窓の引き出しの間だけ (S-94hx2)。広い窓で付けると右の列の基準が板からこの段へ移り、「右の列を上まで通す形」(side-top.css) が崩れて列が帯の下へ下がった (0.1.831〜0.1.835) -->
-      <div ref="row" :data-tree-row="rowId" class="flex min-h-0 gap-2 h-[var(--row-h)]" :class="[full ? 'flex-1' : '', sideNarrow ? 'relative' : '']" :style="full ? {} : { '--row-h': `${rowH}px` }">
+      <div ref="row" :data-tree-row="rowId" class="flex min-h-0 gap-2" :class="[full ? 'flex-1' : room ? 'min-h-[200px] flex-[1_1_0%]' : 'h-[var(--row-h)]', sideNarrow ? 'relative' : '']" :style="full || room ? {} : { '--row-h': `${rowH}px` }">
         <!-- ツリー (暗い地 + ドットの格子、見本の 1)。枠の上・左に浮かぶ物は置かない (完成形の窓・道具・ミニマップは右の列、10-26 夜オーナー) -->
         <!-- (layout H3) 木の面は枠で切る (左に描かない)。overflow-clip: hidden だと枠の外の箱にフォーカス・寄せが来た時にブラウザが枠ごとスクロールし、枠が上へずれて下が描かれなかった (11-06、未設定の「次へ」の後) -->
         <!-- 段の札の列も木の枠と同じくページの zoom を打ち消す (送りと倍率は枠の中の座標。打ち消さないと札が zoom 倍に伸び、下の段ほどずれた、11-08 ayqOgcD9 オーナー「段がバグってる」) -->
         <div data-tree-frame class="relative min-w-0 flex-1 overflow-clip rounded-lg border border-white/[0.06] bg-[#0c0a08]">
+        <!-- (スイッチ treeRoom) 1 回だけの説明は板の右上の札 (段の字の列の下。押すと全文の小窓) -->
+        <div v-if="room" data-tree-info-at class="absolute right-2 top-[30px] z-[25] flex max-w-[calc(100%-16px)] justify-end"><TreeInfoChips /></div>
         <!-- 段の札の列は木の面 (点々の地) の左端に重ねる (11-11 オーナー「完成形から左側は全部下も含めてツリーの中に収めてくれこの点線をツリー中として」「段目と未設定だけ外に分けてるでしょ今」。前は枠の外の左の列 = 11-08)。ページの zoom を打ち消すのは木の面と同じ -->
         <button v-if="!t.needBase.value && sideOff" type="button" data-tree-side-toggle aria-expanded="false" :class="[SIDE_BTN, 'absolute right-2 top-2 z-20']" :title="tr('右の列 (完成形・保存・ミニマップ) を出す', 'Show the side column (final item, save, minimap)')" @click="sideNarrow ? (sidePeek = true) : (sideClosed = false)"><Icon name="chevron-right" class="size-3.5 -scale-x-100" />{{ tr("完成形", "Final item") }}</button>
         <!-- ベースが無い時の空の形 (白紙の木でベースを選ばずに閉じた時): 木は出さず真ん中に「ベースを選ぶ」1 つ (10-23 オーナー、use-tree の needBase) -->
