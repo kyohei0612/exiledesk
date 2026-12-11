@@ -144,7 +144,7 @@ watch(() => s.modJump.value, (j) => {
         </template>
         <!-- 骨を持っているのに冒涜の節が無い部位 (セプターなど): 候補が普通の MOD だけになる事を書く (2026-10-11 オーナー「ないなら注意書きいる」) -->
         <template #notes>
-          <p v-if="noDesecrated" class="-mt-2 mb-3 text-[11px] text-amber-200/80">{{ tr("この部位には冒涜専用の MOD が無いので、発現の候補 3 つは普通の MOD から選ばれる", "This item class has no Desecrated-only mods, so all 3 reveal options are normal mods") }}</p>
+          <p v-if="noDesecrated" class="-mt-2 mb-3 text-[11px] text-amber-200/80">{{ tr("この部位には冒涜専用の MOD が無いので、発現の候補 3 つは一般 MOD から選ばれる", "This item class has no Desecrated-only mods, so all 3 reveal options are normal mods") }}</p>
         </template>
         <!-- チェック欄の上の ? (狙いは複数選べる。要望 c9dee700) -->
         <template #col-lead>

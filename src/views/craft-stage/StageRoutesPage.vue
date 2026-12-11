@@ -48,7 +48,7 @@ const STEP_TEXT: Partial<Record<RouteStepId | `${RouteKind}:start`, [string, str
   "chaos:start": ["MOD 1 つのレアから始める (狙いでない MOD が 1 つ。作る費用は入れない)", "Start from a rare with 1 mod (not the target; its cost is not included)"],
   chaos: ["狙いが付くまで同じカオスを打ち続ける (1 つ消えて 1 つ付くので、MOD はずっと 1 つ)", "Keep using the same Chaos Orb until the target rolls (one out, one in, so it stays at 1 mod)"],
   "exalt:start": ["MOD 0 のレアから始める (作る費用は入れない)", "Start from a rare with 0 mods (its cost is not included)"],
-  exaltPair: ["高貴 + 偉大な高貴のお告げで 2 つ付ける (どちらの側に付くかは運)", "Exalt with Omen of Greater Exaltation to add 2 mods (sides are random)"],
+  exaltPair: ["高貴 + 偉大なる高貴なお告げで 2 つ付ける (どちらの側に付くかは運)", "Exalt with Omen of Greater Exaltation to add 2 mods (sides are random)"],
   annulBack: ["外れたら消去 2 回で MOD 0 に戻して 2 から繰り返す", "On a miss, annul twice back to 0 mods and repeat from 2"],
   fromItem: ["今のクラフトのアイテムから始める (フラクチャー・品質・ルーンもそのまま、狙いのルーンが足りなければ嵌める。カオスで消えるのはフラクチャー以外。フラクチャーだけなら先に高貴 1 回で 1 つ足す)", "Start from the current craft item (fractures, quality and runes kept, adding the target's rune if missing; Chaos only removes non-fractured mods. If only fractured mods, one Exalted Orb adds a mod first)"],
 };

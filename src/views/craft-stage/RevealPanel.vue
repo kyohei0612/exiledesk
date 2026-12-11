@@ -68,7 +68,7 @@ function confirm(): void {
   if (mustReroll() && !rerolled.value) {
     lessonErr.value = canReroll()
       ? tr("お告げを使用する: 右下の回る矢印で候補を引き直してから発現", "Use the omen: reroll the options with the arrow at the bottom right, then Reveal")
-      : tr("お告げを使用する: 先に反響のお告げのボタンを押して掛ける", "Use the omen: press the Omen of Abyssal Echoes button first");
+      : tr(`お告げを使用する: 先に${jaOfOmen(OMEN_KEY.echoes) ?? "アビスの反響のお告げ"}のボタンを押して掛ける`, "Use the omen: press the Omen of Abyssal Echoes button first");
     return;
   }
   // ループの手で狙いの MOD (スピリット +50) が候補に出ている時は、それを選ばせる (2026-10-18 オーナー「それ以外の選択肢クリックはスピリット 50 を選択としてエラー」)
