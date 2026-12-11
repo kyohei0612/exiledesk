@@ -2,7 +2,7 @@
 // 本物の上の帯 ([data-tree-head]) は見えなくして残し、こちらの帯のボタンを押すと本物のボタンを押す (動きは本物のまま)。
 // 字・押せるか・選んでいる段は本物から毎回写す。見た目は bar.css が html[data-bar] ごとに変える。絵 (ui-art) は使わない
 const pick = localStorage.getItem("tree-bar-pick") ?? "a";
-const NAMES = { a: "案 A 鍛えた鉄の一本帯", b: "案 B 炉の計器盤", c: "案 C 静かな刻印", d: "案 D 道のりが主役", now: "今のまま" };
+const NAMES = { a: "案 A 鍛えた鉄の一本帯", b: "案 B 炉の計器盤", c: "案 C 静かな刻印", d: "案 D 道のりが主役", now: "今のまま", main: "本線の B (tree-forge-b.css)" };
 document.documentElement.dataset.bar = pick;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -96,7 +96,7 @@ function draw(s) {
 
 let bar = null, last = "";
 function render() {
-  if (pick === "now") return;
+  if (pick === "now" || pick === "main") return;
   const head = $("[data-tree-head]"); if (!head) return;
   if (!bar || !bar.isConnected) {
     bar = document.createElement("div"); bar.className = "xb"; bar.dataset.xb = pick;
@@ -133,3 +133,19 @@ const mo = new MutationObserver(() => { cancelAnimationFrame(t); t = requestAnim
 const start = () => { if (!$("[data-tree-head]")) return setTimeout(start, 200); render(); mo.observe($("[data-tree-page]") ?? document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "disabled", "aria-current"] }); };
 start(); picker();
 window.__xb = { read, render };
+
+// ?bar=main = 本線の tree-forge-b.css (src/styles/) をそのまま当てて見る (シミュ部長が根の印と段の番号の印を入れる前の確かめ用)。
+// 根の印 data-tree-look-b と段の番号の <b data-flow-n> をここで足す (本線では SimTreePage.vue・TreeFlowSteps.vue が出す)
+if (pick === "main") {
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/src/styles/tree-forge-b.css?v=" + Date.now(); document.head.appendChild(l);
+  const mark = () => {
+    const page = document.querySelector("[data-tree-page][data-sim-forge]"); if (page && !page.hasAttribute("data-tree-look-b")) page.setAttribute("data-tree-look-b", "");
+    for (const st of document.querySelectorAll("[data-tree-flow-step]")) {
+      if (st.querySelector("[data-flow-n]")) continue;
+      const tn = [...st.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!tn) continue;
+      const m = tn.textContent.match(/^\s*(\d)\s*([\s\S]*)$/); if (!m) continue;
+      const nb = document.createElement("b"); nb.setAttribute("data-flow-n", ""); nb.textContent = m[1]; st.insertBefore(nb, tn); tn.textContent = ` ${m[2].trim()} `;
+    }
+  };
+  new MutationObserver(mark).observe(document.body, { subtree: true, childList: true }); mark();
+}
