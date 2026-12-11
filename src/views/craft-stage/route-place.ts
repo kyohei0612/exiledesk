@@ -3,7 +3,7 @@
  * 運試しの欄 (StageRouteLuck.vue) と道のカード (StageRoutesPage.vue) が使う。クラフト台の形が変わるのはこれだけ (「← クラフトへ戻る」は開いた時のまま)。
  * 起点 = スパムシミュを開いた時のクラフト台 (開いている間は変わらない) の後ろに 1 行 (2026-10-22 オーナー)
  */
-import { mulberry32, type StageItem } from "../../services/craft-stage/engine";
+import { mulberry32, randomSeed, type StageItem } from "../../services/craft-stage/engine";
 import { craftStage as s, priceOf } from "../../state/craft-stage";
 import { routesLuck, routesOpen, routesTarget } from "../../state/web-page";
 import { routeRun } from "../../services/craft-stage/engine";
@@ -41,7 +41,7 @@ export async function hitItemOf(row: RaceRow, targets: readonly RaceTarget[], il
   // 先に 1 回画面を返す (押してすぐ読み込み中の札が出る。200 手より前に当たる時も)
   await new Promise((r) => setTimeout(r, 0));
   for (let k = 0; k < 5; k++) {
-    const run = routeRun(d, s.base.value, ilvl, targets, row.route, row.grade, mulberry32((Math.random() * 2 ** 31) | 0), priceOf, prep, from ?? undefined);
+    const run = routeRun(d, s.base.value, ilvl, targets, row.route, row.grade, mulberry32(randomSeed()), priceOf, prep, from ?? undefined);
     if (!run) return null;
     while (run.n < maxSteps && !run.hit()) {
       if (!run.step()) break;

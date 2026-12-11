@@ -6,7 +6,7 @@
   打ち始める前 (始めの状態を組む時) は addStartMod、打ち始めた後は指名の手 (force:…、費用 0・1 手戻すで外せる)
 -->
 <script setup lang="ts">
-import { forceKey, forceReason, type ForceFlag, type ModGroup } from "../../services/craft-stage/engine";
+import { forceKey, forceReason, startForceOf, type ForceFlag, type ModGroup } from "../../services/craft-stage/engine";
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import { craftStage as s } from "../../state/craft-stage";
 import { tr } from "../../i18n/lang";
@@ -39,7 +39,7 @@ const ways = computed<Way[]>(() => {
     const r = d && it ? forceReason(d, it, key) : null;
     if (r) return { flag, label, why: r.text, way: r.way, run: () => {} };
     if (startable.value) {
-      const run = (): void => s.addStartMod({ mod: props.modId, tier: props.rank, ...(flag === "f" ? { fractured: true } : flag === "d" ? { desecrated: true } : {}) });
+      const run = (): void => s.addStartMod(startForceOf(props.modId, props.rank, flag));
       return { flag, label, why: null, way: false, run };
     }
     return { flag, label, why: s.replay.value ? tr("再生中は打てない", "Cannot use during replay") : s.usable(key), way: false, run: () => s.use(key) };

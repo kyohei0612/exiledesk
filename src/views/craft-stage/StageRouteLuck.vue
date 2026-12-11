@@ -6,7 +6,7 @@
   かなりの強運 (上位 10%) は計算機と同じ銅色の演出と音 (styles/spam-lucky.css)。X のシェアは計算機と同じカード (/s/<id>) に、題と主のカレンシーの絵を足す
 -->
 <script setup lang="ts">
-import { mulberry32, sameStageMod, type StageItem, type StageMod } from "../../services/craft-stage/engine";
+import { mulberry32, randomSeed, sameStageMod, type StageItem, type StageMod } from "../../services/craft-stage/engine";
 import { medianOf, type SpamStats } from "../../services/emulator/emu-engine";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { usePhone } from "../../utils/use-phone";
@@ -60,7 +60,7 @@ const noPlace = ref(false);
 function fresh(): void {
   stop();
   item.value = null;
-  run = routeRun(s.data.value!, s.base.value, props.ilvl, props.targets, props.row.route, props.row.grade, mulberry32((Math.random() * 2 ** 31) | 0), priceOf, props.prep, props.from ?? undefined);
+  run = routeRun(s.data.value!, s.base.value, props.ilvl, props.targets, props.row.route, props.row.grade, mulberry32(randomSeed()), priceOf, props.prep, props.from ?? undefined);
   // 暗黙の値の種はエミュレーターと同じ (「ここから開始」で置いた時に暗黙の値がずれないように)。今のアイテムからの時は元の種のまま
   if (run && !props.from) run.item = { ...run.item, rollSeed: s.seed.value - 1 };
   sync();

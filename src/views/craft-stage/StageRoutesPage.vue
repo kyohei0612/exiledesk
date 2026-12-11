@@ -9,8 +9,7 @@
 -->
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
-import { type StageItem, type RouteKind, freshItem, stageRuneIds } from "../../services/craft-stage/engine";
-import { aimRangeText } from "./aim-text";
+import { type StageItem, type RouteKind, aimRangeText, freshItem, randomSeed, stageRuneIds } from "../../services/craft-stage/engine";
 import { runePrep } from "../../services/emulator/emu-engine";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
 import { craftStage as s, iconOf, nameOf, priceOf } from "../../state/craft-stage";
@@ -138,7 +137,7 @@ let runId = 0;
  * 100 人の乱数の種。開くたび・狙いを変えるたび・「再計算」のたびに毎回ばらばら (2026-10-19 オーナー「再計算ボタンもあればいいね、疑ってる人多いからな」
  * 「全てにおいて乱数は頼むでな」)
  */
-const newSeed = (): number => 1 + Math.floor(Math.random() * 2 ** 30);
+const newSeed = randomSeed;
 const seed = ref(newSeed());
 /** 何回目の 100 人か (1 = 最初) */
 const round = ref(1);

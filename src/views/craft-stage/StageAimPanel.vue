@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
 import { REVEAL } from "../../services/emulator/emu-engine";
-import { OMEN_KEY, aimChainMode, omensAllowedFor, stepCost, aimChain, aimCombos, aimDone, type AimCombo, type AimOdd, aimLabel } from "../../services/craft-stage/engine";
+import { OMEN_KEY, aimChainMode, omensAllowedFor, stepCost, aimChain, aimCombos, aimDone, randomSeed, type AimCombo, type AimOdd, aimLabel } from "../../services/craft-stage/engine";
 import { recNext } from "../../utils/rec-mode";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { fmtPct } from "../../utils/format-pct";
@@ -154,7 +154,7 @@ const keyOf = (r: AimOdd): string => r.currency + "|" + r.omens.join("+");
 function roll(r: AimOdd): void {
   const d = s.data.value, it = s.item.value, t = s.aims.value;
   if (!d || !it || !t.length) return;
-  const p = aimChain(d, it, t, r, rollN.value, (recNext() ?? Math.floor(Math.random() * 1e9)), hitOf(d));
+  const p = aimChain(d, it, t, r, rollN.value, (recNext() ?? randomSeed()), hitOf(d));
   const hit = Math.round(p * rollN.value);
   rolled.value = { key: keyOf(r), n: rollN.value, hit };
   logAim("aim_roll", { combo: keyOf(r), n: rollN.value, hit, odds: r.p });
