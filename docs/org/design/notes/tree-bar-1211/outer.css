@@ -1,0 +1,120 @@
+/* 案 B 炉の計器盤の言葉で、木の外の枠も自前の見た目にする (モック、12-11・デザイン部長。オーナー 12-11「案Bかな」)。
+   絵 (ui-art の webp) は使わない。木の中のカードは触らない (右の欄の完成形のカードの見出しだけ、ここで CSS に置き換える)。
+   盤 = 持ち上げた鉄の板 / 窓 = 彫り込んだ黒い窓 / 鍵 = 押し込めるボタン / 溶けた鉄 = 一番大事な 1 つ */
+html[data-bar="b"] {
+  --b-plate: linear-gradient(#2a231e, #1c1815);
+  --b-plate-sh: inset 0 1px 0 rgba(255, 226, 180, .14), 0 0 0 1px #0a0807, 0 6px 16px rgba(0, 0, 0, .45);
+  --b-well: #0c0a08;
+  --b-well-sh: inset 0 2px 8px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 226, 180, .08);
+  --b-key: linear-gradient(#3a3129, #241e19);
+  --b-key-sh: inset 0 1px 0 rgba(255, 226, 180, .18), 0 2px 0 #0b0908, 0 3px 6px rgba(0, 0, 0, .4);
+  --b-key-on: linear-gradient(#ffc76e, #f2832e 55%, #c4511a);
+  --b-tx: #ece2d2; --b-dim: #9e917d; --b-gold: #dcb76c; --b-ember: #ffb04a;
+}
+
+/* ---- 木の画面の大きな板 (上の帯・木の板・右の欄をまとめる枠) ---- */
+html[data-bar="b"]:root:root body [data-tree-page] > .g-panel {
+  background: radial-gradient(140% 60% at 50% -10%, rgba(255, 160, 80, .05), transparent 60%), linear-gradient(#211c18, #171310) !important;
+  border: 0 !important; border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 226, 180, .12), inset 0 -1px 0 rgba(0, 0, 0, .6), 0 0 0 1px #0a0807, 0 10px 30px rgba(0, 0, 0, .5) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-page] > .g-panel::before,
+html[data-bar="b"]:root:root body [data-tree-page] > .g-panel::after { display: none !important; }
+
+/* ---- 木の板 = 彫り込んだ窓 (中の点の地と木はそのまま) ---- */
+html[data-bar="b"]:root:root body [data-tree-frame] {
+  border: 0 !important; border-radius: 10px !important; background-color: var(--b-well) !important;
+  box-shadow: var(--b-well-sh) !important;
+}
+
+/* ---- 寄せ引き (右下) = 鍵を並べた小さな盤。倍率は黒い読み出し窓に橙の字 ---- */
+html[data-bar="b"]:root:root body [data-tree-tools] > * {
+  border: 0 !important; border-radius: 10px !important; padding: 5px !important; gap: 4px !important;
+  background: var(--b-plate) !important; box-shadow: var(--b-plate-sh) !important; backdrop-filter: none !important;
+}
+html[data-bar="b"]:root:root body [data-tree-tools] button {
+  min-width: 32px !important; height: 30px !important; border-radius: 7px !important; color: var(--b-tx) !important;
+  background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important; border: 0 !important;
+}
+html[data-bar="b"]:root:root body [data-tree-tools] button:hover { color: #f4dfa6 !important; }
+html[data-bar="b"]:root:root body [data-tree-tools] button:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 226, 180, .1), 0 1px 0 #0b0908 !important; }
+html[data-bar="b"]:root:root body [data-tree-tools] button[data-tree-zoom-reset] {
+  min-width: 54px !important; background: #0b0908 !important; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .08) !important;
+  color: var(--b-ember) !important; font-family: ui-monospace, "Cascadia Mono", monospace !important; text-shadow: 0 0 8px rgba(255, 140, 50, .5);
+}
+
+/* ---- 右の欄を閉じる鍵 ---- */
+html[data-bar="b"]:root:root body [data-tree-side-toggle] {
+  height: 28px !important; padding: 0 10px !important; border-radius: 8px !important; color: var(--b-tx) !important;
+  background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important; border: 0 !important;
+}
+
+/* ---- 右の完成形の設定の欄 = 持ち上げた盤。見出しは盤の縁の札、カードは彫り込んだ窓の中 ---- */
+html[data-bar="b"]:root:root body [data-tree-goal] {
+  border: 0 !important; border-radius: 12px !important; padding: 0 8px 8px !important;
+  background: var(--b-plate) !important; box-shadow: var(--b-plate-sh) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal-fold] {
+  height: 40px !important; margin: 0 -8px 6px !important; padding: 0 12px !important; width: calc(100% + 16px) !important;
+  border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid rgba(0, 0, 0, .65) !important;
+  box-shadow: 0 1px 0 rgba(255, 226, 180, .06), inset 0 2px 0 var(--b-ember) !important; color: var(--b-tx) !important;
+  background: linear-gradient(#3a2f25, #2a231d) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal-fold] > span:first-child {
+  width: 24px !important; height: 24px !important; border-radius: 50% !important; color: #2a1104 !important;
+  background: radial-gradient(circle at 50% 35%, #fff0c0, #ff9f3e 60%, #c4511a) !important; box-shadow: 0 0 0 1.5px #ffd18a, 0 0 12px rgba(255, 130, 40, .5) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal-tier] {
+  height: 28px !important; border: 0 !important; border-radius: 8px !important; color: var(--b-tx) !important;
+  background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal] > div:has(> div > [data-stage-card]) {
+  padding: 8px !important; border-radius: 10px !important; background: var(--b-well) !important; box-shadow: var(--b-well-sh) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal] .st-card {
+  border: 0 !important; border-radius: 8px !important; background: linear-gradient(#15110e, #0f0c0a) !important; box-shadow: inset 0 0 0 1px rgba(220, 183, 108, .22) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal] .st-card::before,
+html[data-bar="b"]:root:root body [data-tree-goal] .st-card::after { display: none !important; }
+/* アイテムの名前の札 (今は ihead-rare の webp) を CSS の面取りの札に。レアの黄色の字はそのまま */
+html[data-bar="b"]:root:root body [data-tree-goal] .st-head {
+  border-image: none !important; border: 0 !important; background-image: none !important;
+  background: linear-gradient(#3b3020, #231b11) !important; margin: 6px 6px 2px !important; padding: 6px 16px !important;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 170, .25), inset 0 -1px 0 rgba(0, 0, 0, .6) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal] .st-head::before,
+html[data-bar="b"]:root:root body [data-tree-goal] .st-head::after { display: none !important; }
+html[data-bar="b"]:root:root body [data-tree-goal] .st-sep {
+  background: linear-gradient(90deg, transparent, rgba(220, 183, 108, .55), transparent) center / 100% 1px no-repeat !important; border-image: none !important;
+}
+/* エミュレーターで試す = この欄の溶けた鉄 (上の帯の「100 人回す」と同じ) */
+html[data-bar="b"]:root:root body [data-tree-goal-emu] {
+  height: 38px !important; margin-top: 8px !important; border: 0 !important; border-image: none !important; border-radius: 19px !important;
+  color: #2a1104 !important; font-weight: 700 !important; font-size: 14px !important; letter-spacing: .04em !important;
+  background: var(--b-key-on) !important; box-shadow: inset 0 1px 0 rgba(255, 245, 210, .8), 0 2px 0 #6b2608, 0 0 22px rgba(255, 120, 40, .35) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-goal-emu]::before,
+html[data-bar="b"]:root:root body [data-tree-goal-emu]::after { display: none !important; }
+
+/* ---- 保存の帯 = 盤に「保存の状態」の読み出し窓と鍵 ---- */
+html[data-bar="b"]:root:root body [data-tree-side-recipe] {
+  padding: 6px 8px !important; gap: 8px !important; border-radius: 12px !important;
+  background: var(--b-plate) !important; box-shadow: var(--b-plate-sh) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-side-recipe] button {
+  height: 32px !important; padding: 0 12px !important; border: 0 !important; border-image: none !important; border-radius: 8px !important;
+  color: var(--b-tx) !important; font-weight: 700 !important; background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important;
+}
+html[data-bar="b"]:root:root body [data-tree-side-recipe] button:hover { color: #f4dfa6 !important; }
+html[data-bar="b"]:root:root body [data-tree-side-recipe] [data-tree-recipe-bar] > span:first-child:not(:has(button)) {
+  height: 32px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 6px;
+  background: #0b0908; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .08); color: var(--b-ember);
+}
+
+@media (max-width: 1000px) {
+  html[data-bar="b"]:root:root body [data-tree-tools] button { min-width: 28px !important; height: 28px !important; }
+}
+html[data-bar="b"]:root:root body [data-tree-side-recipe],
+html[data-bar="b"]:root:root body [data-tree-side-recipe] [data-tree-recipe-bar] { flex-wrap: nowrap !important; }
+html[data-bar="b"]:root:root body [data-tree-side-recipe] button { padding: 0 10px !important; }

@@ -24,6 +24,8 @@
     // (Vite が new URL(`…`) の ?v= を固定にするので字は変数で作る)
     const base = import.meta.url.replace(/index\.html.*$/, "");
     const css = document.createElement("link"); css.rel = "stylesheet"; css.href = base + "bar.css?v=" + Date.now(); document.head.appendChild(css);
+    // 木の外の枠 (案 B の言葉。html[data-bar="b"] の時だけ当たる)
+    const outer = document.createElement("link"); outer.rel = "stylesheet"; outer.href = base + "outer.css?v=" + Date.now(); document.head.appendChild(outer);
     await import(/* @vite-ignore */ base + "bar.js?v=" + Date.now());
   </script>
 </body>
