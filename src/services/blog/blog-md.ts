@@ -137,7 +137,7 @@ export const UGC_POST_LINK = /^https:\/\/exiledesk\.com\/blog\/u\/[A-Za-z0-9]{1,
 /**
  * 人の md に残ってはいけない運営の部品の書き方 (P-37 の markup)。運営の描き方 (blogHtml の ugc でない形) が部品として読む所だけ:
  * 行の頭の `:::`・行の頭の `<svg`・引用の頭の `[!…]` (日英どちらの名前も)。文の途中の「<svg」は字のまま通す。
- * 偽の口 (post-fake.ts) が読む。サーバー (server/live/src/post/check.ts) にも同じ形の写しがある (1 か所にするのはサーバー管理人の持ち物の直し)。
+ * 形はここの 1 か所。偽の口 (post-fake.ts) とサーバー (server/live/src/post/check.ts) の両方がこれを import して読む。
  * 書く画面の書き出し (post-md.ts の safeHead・引用の行) はこれに当たる頭を逃がす
  */
 export const UGC_MARKUP_LEFT = /^\s*(?::::|<svg[\s>]|>\s*\[![^\]\n]+\])/im;
