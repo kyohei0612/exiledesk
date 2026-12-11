@@ -24,3 +24,5 @@ console.log(`同じ ${out.same}・違う ${out.differ.length}・poe2db は前の
 for (const l of [...out.differ.slice(0, 8), ...out.dbUnchanged.slice(0, 8)]) console.log("  " + l);
 const o = argOf("out", "");
 if (o) writeFileSync(o, JSON.stringify(out, null, 1));
+// 見張り (check-all、監査部長 12-11 の案): クライアントの値と poe2db 1.0 の値が違う段が 1 つでもあれば落ちる (今は 0。poe2db が前のまま・無くなった段は知らせだけ)
+if (out.differ.length) { console.log(`NG: クライアントと poe2db 1.0 で値の違う段 ${out.differ.length}`); process.exit(1); }

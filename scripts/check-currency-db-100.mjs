@@ -108,3 +108,5 @@ if (process.argv.includes("--fix")) {
   writeFileSync(resolve(ROOT, OVER_JA), JSON.stringify(overJa) + "\n");
   console.log(`→ ${OVER}・${OVER_JA} に ${Object.keys(fixes).length} 品 (日本語の無い行 ${noJa.length}: ${noJa.slice(0, 8).join(" / ")})`);
 }
+// 見張り (check-all、監査部長 12-11 の案): --fix 無しで回した時、説明・スタック・一覧が poe2db 1.0 と違う品が 1 つでもあれば落ちる (今は 0。辞書に無い名前は知らせだけ)。直すのは --fix
+if (!process.argv.includes("--fix") && res.stack.length + res.desc.length + res.list.length) { console.log(`NG: poe2db 1.0 と違う品 (--fix で直す)`); process.exit(1); }
