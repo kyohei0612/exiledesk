@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 1.0 のデータ (RELEASED に client100。オーナー 12-11「バージョン1.0として世に出すか」「準備にいれておｋ」、版は v1.0.0 にする。ゲームの 1.0 (12-12) の後、オーナーのエミュの手での確かめ (docs/org/emulator/notes/2026-12-12-client100-owner-check.md) と「出して」の後。シミュへの 1.0 の動き・フォージマークとコラプトは木に入れない = 別) | dbf55f936〜0df3982bb (ジン部長、差の紙 docs/org/emulator/notes/2026-12-11-client-100-diff.md) | ゲームの 1.0 に対応: MOD の値・段・置き場を poe2db 1.0 に (891 MOD・新しい 343)、新しい部位 片手剣・両手剣・短剣・トラップ、盾がタワーシールド・タージ・クレストシールドに、新しいベース 71、カレンシーの説明を 1.0 の文に・増えた品、フォージマークの素材 17 品 (印の数の上限なし・アップグレードは段 +1 で固定)。重みは未公開の物を推定 (後で更新) | Updated for PoE2 1.0: mod values, tiers and pools from poe2db 1.0 (891 mods, 343 new); new One/Two Hand Swords, Daggers and Traps; shields split into Tower Shield, Targe and Crest Shield; 71 new bases; 1.0 currency descriptions and new items; 17 forge materials (unlimited marks, upgrade = tier +1 and fractured). Unpublished weights are estimated and will be updated. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
