@@ -72,11 +72,12 @@ const TABLES = ["scripts/daily-rules-table.mjs", "scripts/daily-rows-table.mjs",
 // MOD のデータと置き場 = src/vendor/poe2htc・src/services/htc・src/services/mods、テストの道具 = tests/held-odds-all・tests/helpers、回し方 = vitest.config・package.json・pnpm-lock
 const HELD_ODDS_TRIGGERS = /^(src\/services\/craft-stage\/|src\/vendor\/poe2htc\/|src\/services\/htc\/|src\/services\/mods\/|tests\/held-odds-all\/|tests\/helpers\/|vitest\.config\.ts$|package\.json$|pnpm-lock\.yaml$)/;
 const CHECKS = [
-  ...MAP_PAPERS.map(([p, x]) => [`地図 ${p}`, [run("scripts/rule-map.mjs"), "--root", tree, "--paper", p, "--prefix", x, "--check"], 120]),
+  // 地図は --fresh = 「③ 地図の紙が古い」も赤 (無いと知らせだけで終わりの値 0 になり、古い地図を見逃した。12-11 エミュ部長の知らせ)
+  ...MAP_PAPERS.map(([p, x]) => [`地図 ${p}`, [run("scripts/rule-map.mjs"), "--root", tree, "--paper", p, "--prefix", x, "--check", "--fresh"], 120]),
   ...TABLES.map((t) => [`表 ${path.basename(t, ".mjs")}`, [run(t), "--check", "--root", tree], 120]),
   ["表 tree-shown-guard", [run("scripts/tree-shown-guard.mjs"), "--check", "--root", tree], 300],
   ["出す前の表 pre-deploy-guard --check", [run("scripts/pre-deploy-guard.mjs"), "--check", "--root", tree], 120],
-  ["sim-rule-map", [run("scripts/sim-rule-map.mjs"), "--root", tree, "--check"], 120],
+  ["sim-rule-map", [run("scripts/sim-rule-map.mjs"), "--root", tree, "--check", "--fresh"], 120],
   ["check-sim-rows", [run("scripts/check-sim-rows.mjs"), "--root", tree], 120],
   ["check-sim-rules --all", [run("scripts/check-sim-rules.mjs"), "--root", tree, "--all"], 120],
   ["check-engine-entry (G-40)", [run("scripts/check-engine-entry.mjs")], 180],
