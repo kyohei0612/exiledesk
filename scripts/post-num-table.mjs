@@ -31,6 +31,7 @@ const SAY = {
   postMinChars: (v) => [["P-37", `${n(v)} 字以上`]],
   postMaxChars: (v) => [["P-37", `${n(v)} 字まで`]],
   postMaxLinks: (v) => [["P-37", `リンクが ${v} 本まで`]],
+  postLinks: (v) => [["P-28", `別に 1 記事 ${v} 本まで`], ["P-37", `別に ${v} 本まで`]],
   postImagesPerPost: (v) => [["P-41", `1 記事 ${v} 枚`], ["P-37", `画像が ${v} 枚まで`]],
   postImagesPerDay: (v) => [["P-41", `24 時間 ${v} 枚`]],
   postImageMaxBytes: (v) => [["P-41", `${n(v)} バイト`]],
