@@ -1,5 +1,47 @@
 [
  {
+  "v": "1.0.1",
+  "date": "2026-12-12",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "画面の枠を PoE2 1.0 の UI に合わせた青銅の隅飾りに揃えました (エミュ・シミュ・デイリー・窓・右の列)",
+    "en": "Panels across the site now share a bronze corner frame inspired by the PoE2 1.0 UI (Emulator, Simulator, Daily, dialogs and the side column)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事の外へのリンクを 1 記事 5 本から 20 本まで使えるようにしました (ツールの紹介などに)",
+    "en": "Posts can now include up to 20 outside links (was 5), handy for tool introductions"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "X や Discord に記事の URL を貼った時のカードが、その記事のサムネ (題の入った絵) になりました",
+    "en": "When you share a post on X or Discord, the card now shows that post's own thumbnail"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事を投稿して公開された直後の窓から、そのまま X にポストできるようにしました",
+    "en": "Right after publishing a post, you can share it on X from the same window"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターのタブから「β」を外しました",
+    "en": "Removed the “β” mark from the Simulator tab"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "チュートリアルの入口のアイコンのずれを直しました",
+    "en": "Fixed the off-center icon on the Tutorial button"
+   }
+  ]
+ },
+ {
   "v": "1.0.0",
   "date": "2026-12-12",
   "items": [
@@ -854,18 +896,6 @@
     "area": "",
     "text": "MOD 一覧の合金とアビスのエッセンスの札を、パーフェクトエッセンスと同じ金の枠にしました",
     "en": "In the Mod List, Alloy and Essence of the Abyss tags now have the same gold frame as Perfect Essences"
-   }
-  ]
- },
- {
-  "v": "0.1.867",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "中の決まりの整理と古い切り替えの片付けをしました (見た目と計算は変わりません)",
-    "en": "Internal rule cleanup and removal of old switches (no change to the look or the calculations)"
    }
   ]
  }

@@ -1,4 +1,12 @@
 {
+  "1.0.1": [
+    "Panels across the site now share a bronze corner frame inspired by the PoE2 1.0 UI (Emulator, Simulator, Daily, dialogs and the side column)",
+    "Posts can now include up to 20 outside links (was 5), handy for tool introductions",
+    "When you share a post on X or Discord, the card now shows that post's own thumbnail",
+    "Right after publishing a post, you can share it on X from the same window",
+    "Removed the “β” mark from the Simulator tab",
+    "Fixed the off-center icon on the Tutorial button"
+  ],
   "1.0.0": [
     "Updated for PoE2 1.0: mod values, tiers and pools now follow poe2db 1.0 (891 mods, 343 new).",
     "Added One Hand Swords, Two Hand Swords, Daggers and Traps, plus 71 new bases. Shields are now split into Tower Shield, Targe and Crest Shield.",
