@@ -221,6 +221,11 @@
     --exile-color-panel-pop:                #0d0b10;
     --exile-color-surface-raised:           #16130f;
     --exile-color-route-pin:                #1a140c;
+    /* 面の枠 g2「青銅の隅飾り」の地・カードの縁 (styles/emu-frame.css、U-49f) */
+    --exile-color-eframe-bg-top:            #181614;
+    --exile-color-eframe-bg-bottom:         #100f0d;
+    --exile-color-eframe-card:              #6b5a48;
+    --exile-color-eframe-card-gap:          #1a1816;
     --exile-color-btn-hover-text:           #f3e2b8;
     --exile-color-btn-on-text:              #ffd7cf;
     --exile-color-ad-paper:                 #efece6;

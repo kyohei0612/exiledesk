@@ -20,8 +20,8 @@
   --ef-w-sec: 16px;
   --ef-bg-in: 3px;
   --ef-bg-in-sec: 2px;
-  --ef-bg: linear-gradient(180deg, #181614, #100f0d);
-  --ef-card: #6b5a48;
+  --ef-bg: linear-gradient(180deg, var(--exile-color-eframe-bg-top), var(--exile-color-eframe-bg-bottom));
+  --ef-card: var(--exile-color-eframe-card);
   --ef-sep: url("/ui-art/emu-frame/sep-v.webp");
   --ef-sep-w: 12px;
 }
@@ -66,7 +66,7 @@
 }
 :root:root:root:root:root:root[data-emu-frame] main [data-mod-sec]::after { border-width: var(--ef-w-sec); border-image-width: var(--ef-w-sec); }
 /* アイテムのカード: 型の色の細い縁 */
-:root:root:root:root:root:root[data-emu-frame] main [data-stage-card] { box-shadow: 0 0 0 2px #1a1816, 0 0 0 3px var(--ef-card), 0 0 30px rgba(0, 0, 0, 0.6); }
+:root:root:root:root:root:root[data-emu-frame] main [data-stage-card] { box-shadow: 0 0 0 2px var(--exile-color-eframe-card-gap), 0 0 0 3px var(--ef-card), 0 0 30px rgba(0, 0, 0, 0.6); }
 /* プレフィックス | サフィックスの間の仕切り (溝 12px の中、右の列の左の外) */
 :root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] .grid > div + div { position: relative; }
 :root:root:root:root:root:root[data-emu-frame] main [data-mod-sec] .grid > div + div::before {

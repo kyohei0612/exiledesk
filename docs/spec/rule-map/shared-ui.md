@@ -115,7 +115,7 @@
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
 | U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/utils/tab-arrive.ts:justArrivedByTab・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on ほか 2 |
-| U-49f | 印 | scripts/build-blog-pages.mjs:FRAME_CSS・scripts/check-emu-frame.mjs:(頭)・src/styles/emu-frame.css:<style>・src/web/look-mark.ts:EMU_FRAME |
+| U-49f | 印 | scripts/build-blog-pages.mjs:FRAME_CSS・scripts/check-emu-frame.mjs:(頭)・src/style.css:<style>・src/styles/emu-frame.css:<style>・src/web/look-mark.ts:EMU_FRAME |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
 | U-51 | 印 | src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |
