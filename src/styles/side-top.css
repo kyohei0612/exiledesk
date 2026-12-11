@@ -52,3 +52,10 @@
   z-index: 2;
   padding: 2px;
 }
+/* (U-54 ①、スイッチ sideGrid) 右の区画は中身の高さで板を伸ばさず列の中を送るので、背の低い窓 (デイリーの挑戦 1280×720) では一番下の倍率の道具が送らないと見えなかった。
+   道具の段 (TreeCanvasTools の外の箱) を列の下に貼り付ける (sticky)。中身が収まる時は今と同じ所 */
+html[data-flag-sidegrid] [data-tree-side-col] [data-tree-side] > div:has(> [data-tree-tools]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
