@@ -66,3 +66,29 @@
 - パッチのサーバー `patch.pathofexile2.com:13060` (2 バイト `01 07` を送ると配信の URL が返る)。配信 `https://patch-poe2.poecdn.com/1.0.0.1/Bundles2/_.index.bin` (HEAD だけ)。
 - 道具: github.com/SnosMe/poe-dat-viewer (`lib/` = npm `pathofexile-dat`)。表の形: github.com/poe-tool-dev/dat-schema (releases の latest/schema.min.json、12-11 09:23 UTC)。https://poe-versions.obsoleet.org は 12-11 に PoE2 が `"error"` (使えない)。
 - エミュ側: `src/i18n/currency-hover-en/ja.json`、アプリと同じデータ (`scripts/_audit-poe2db-entry.ts` の `loadPatchSync`)。poe2db: `data-cache/poe2db-pages-us-2026-12-09/`。前のクライアント: `data-cache/client-export-mods/` (9 月の書き出し)。
+
+## 追加 (12-11 夜、オーナー「クライアントもやしdbも　まぁあればだけど」): 他の DB・ダンプ
+調べた時刻は 12-11 19 時ごろ (JST)。取った物は `ExileDesk-outside-keep\datamine-2026-12-11\others\` (データの JSON だけ、どれも回していない)。照らしは上の 50 件 (`compare50.json`) と同じ行で。
+
+| 出どころ | 中身 | 新しさ (12-11) | 1.0 の日に追いつくか | 決まり・規約 | 照らし |
+|---|---|---|---|---|---|
+| **クライアント** (上の節) | MOD の値・段・置き場 (0/1)・ベース・カレンシー・英日の文・MOD の文の原本 | **1.0.0.1** | 当日 (表の形の dat-schema も当日に追いついた) | GGG の規約: 入れ物を書き換えない・読むだけ | 上の節 |
+| **RePoE** (repoe-fork.github.io/poe2、GitHub repoe-fork/repoe) | mods (重みは 0/1 = クライアントと同じ)・base_items・stat_translations・uniques・augments ほか。repo は前から使っている (`extract-mods-bundle.mjs`・`data-cache/mods.en.json`) | **0.5.5.10**、頁の更新は 11-19、台本は 12-04 | 数日〜の遅れ (0.4 の写しは別の repo で残す運用) | ライセンスの表示なし (GitHub は NOASSERTION) | 50 件中 47 件が Id で引けた (無い 3 = 1.0 で増えた・名前が変わった物)。数値は 44 合う・3 違う (毎分と毎秒など表示の倍率の差と見られる。中身は見ていない)。重みは 47/47 が 0/1 |
+| **Craft of Exile** (beta.craftofexile.com/json/poe2/0.5.5.5/data.json) | **重み** (classmods = 部位 → MOD → 重み、MOD は GGG の Id)・MOD・エッセンス・ソケット品・値段 | **0.5.5.5**、データは 11-26 | 重みは手の実測なので遅れる (更新履歴は 12-08 まで PoE1 が中心)。手元の写し `data-cache/coe-beta-data.json` は 10-09 | 規約の表示なし。重みの元は Krakenbul ほか (メモ craft-weight-sources)。repo は前からルーンの重みに使っている | 50 件中 47 件が引けた。**poe2db の重みと 47/47 合う** (同じ出どころ)。エミュとは 42 合う・5 違う (全部ルビーのジュエル: CoE 1・エミュ 1000、全部同じ重みなので割合は同じ) |
+| **公式の取引所の静的データ** (`/api/trade2/data/static`・`stats`・`items`、www と jp) | カレンシー・ルーン・エッセンスほかの品の名前 (英日)・取引の MOD の文 (英日、explicit 3,075・desecrated 747 ほか)・ベースの一覧。重み・段は無い | **もう 1.0 の物が入っている** (分類に Forgemarks 18・Verisium 25 がある) | 当日 (GGG の本物) | GGG の API。文書の無い窓口なので、名前の入った UA で少しだけ・頻度を抑える (Y-52) | 品の日本語名 601 件で エミュと **600 合う・1 違う** = またソウルコア (取引所も「クイポラトル」)。エミュに無い品 61 |
+| **poe2db** (poe2db.tw) | 重み (DropChance)・段・置き場・英日の文。今の `pnpm poe2db:crawl` で取っている | 12-09 は 1.0 前のまま (上の節と README の 12-11 の節) | 数日 (手で直す所がある) | 公開の API・書き出しは無い (`/api` は 404)。robots.txt は `/*/marked`・`/*/markdown_history` だけ禁止 | 上の 50 件の基準 |
+| **poe2wiki** (www.poe2wiki.net の cargo の API) | mods の表 (Id・名前・レベル・文)。重みの表 (spawn_weights) は問い合わせると 500 が返る | IncreasedLife9 がまだ 120-149 (= 1.0 前)。編集は 12-09 まで | 人手なので遅れる | 中身は CC BY-NC-SA と思われる (確かめていない) | 1 件だけ見た |
+| **Path of Building (PoE2)** (GitHub PathOfBuildingCommunity/PathOfBuilding-PoE2) | `src/Data` の MOD・ベース (クライアントからの書き出し) | MOD の表は 09-10 の「0.5.5 を書き出し」が最後。repo 自体は 12-11 に動いている | 1.0 の書き出しは数日 | GitHub は NOASSERTION | 見ていない (repo のメモで「PoB は古い、確認は db」) |
+| **GGG 公式のパッシブツリー** (GitHub grindinggear/poe2-skilltree-export) | パッシブツリーの JSON | **12-11 に更新** (1.0) | 当日 | GGG の公開物 | 見ていない (シミュ・パッシブ向け) |
+| ほかの GitHub | LocalIdentity/poe2-datconverter (MIT、2024 で止まっている)・adamthedash/poe_data_tools (Apache-2.0、10-09)・rajtik76/poe2-toolkit (MIT、12-01) は道具で、版ごとの書き出しは出していない。poe.ninja は値段だけ | — | — | — | — |
+
+読み:
+1. **1.0 の当日に使えるのは クライアント と 公式の取引所 だけ。** RePoE・PoB・wiki・CoE・poe2db は 0.5.5 のまま (12-11)。RePoE はクライアントの写しなので、うちはクライアントを直に読めば RePoE を待つ理由が無い。
+2. **重みの出どころは CoE と poe2db の 2 つ (中身は同じ)。** 50 件で一度も食い違わなかった。1.0 の重みはどちらかが実測で直すのを待つ。CoE の `data.json` は 1 ファイル 3MB で、版の名前 (今 0.5.5.5) が変わったら取れる。poe2db の回し (todo 34) と並べて「CoE の版が 1.0 になったか」も毎日 1 回見ると、重みの直しが早く分かる。
+3. **ソウルコアの名前は 3 つの出どころで「クイポラトル」** (クライアント 1.0.0.1・取引所の jp・うちの前の名前)。「キポラトル」は公式の日本語のパッチノートだけ。
+4. 取引所の jp の `stats` (MOD の文、英日) は、エミュの MOD の日本語の文 (`mod-text-ja*.json`) の照らしに使える (今回は見ていない)。
+
+### 1.0 の段取り (上の案に足す)
+- 当日: クライアント (表と文) + 取引所の static・stats (英日) を取る。名前と文はこの 2 つが合えば決まり。
+- 毎日 1 回: poe2db の回しと一緒に CoE の版の名前 (beta.craftofexile.com のトップの `json/poe2/<版>/data.json`) を見る。1.0 になったら data.json を 1 回取り、重みの差 (classmods) を出す → ジン部長への差の紙に「重み」の節として足す。
+- RePoE・PoB・wiki は使わない (遅く、クライアントの写しなので)。
