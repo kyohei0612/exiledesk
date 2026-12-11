@@ -135,7 +135,7 @@ async function postPage(request, env, id) {
   // P-98 OGP の絵 = 投稿の時に送った自動のサムネの PNG (出した記事だけ)。無ければ今の形 (最初の画像 → サイトの既定の絵、P-52)。列が無い (0007 の前) 時も今の形
   let ogAt = null;
   if (pub) { try { ogAt = (await env.POSTS.prepare("SELECT og_at FROM blog_posts WHERE id = ? AND og_png IS NOT NULL").bind(r.id).first())?.og_at ?? null; } catch { ogAt = null; } }
-  const og = ogAt ? { type: "article", image: `${SITE}${path}og.png?v=${ogAt}`, w: 1200, h: 630 } : { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png` };
+  const og = ogAt ? { type: "article", image: `${SITE}${path}og.png?v=${ogAt}`, w: 1200, h: 630 } : { type: "article", image: cover ? `${SITE}${path}i/${cover[1]}` : `${SITE}/web/og.png?v=3` };
   const desc = excerpt(body);
   const ld = pub ? {
     "@context": "https://schema.org", "@type": "Article", headline: title, description: desc, inLanguage: lang,
@@ -198,7 +198,7 @@ async function listPage(request, env, url) {
   const canonical = q(p).replace(/&amp;/g, "&");
   const page = shell(lang, {
     title: p > 1 ? `${l.listTitle} (${p})` : l.listTitle, desc: l.listDesc, canonical, robots: "",
-    og: { type: "website", image: `${SITE}/web/og.png` },
+    og: { type: "website", image: `${SITE}/web/og.png?v=3` },
     body: `<div class="bhead"><h1>${l.listH1}</h1><a class="postbtn" href="${writeHref(lang)}">${l.write}</a></div>
 ${rows.length ? `<ul class="posts">\n${items}\n</ul>` : `<p>${l.none}</p>`}
 ${nav ? `<p class="pager">${nav}</p>` : ""}`,
