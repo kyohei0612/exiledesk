@@ -51,7 +51,7 @@
 | M-42 | 印 | src/views/craft-stage/CraftStage.vue:fx・src/views/craft-stage/StagePhoneBar.vue:<template> |
 | M-43 | 印 | scripts/_emu-case-entry.ts:(頭)・scripts/_emu-case-entry.ts:heldCases・scripts/emu-case-table.mjs:(頭)・scripts/emu-case-table.mjs:codeGaps・src/state/emulator/emu-case-table.ts:HELD_STATES ほか 3 |
 | M-43a | 印 | scripts/emu-case-table.mjs:(頭)・src/components/for-share/mod-list/level-rows.ts:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/components/for-share/mod-list/use-held-shares.ts:tierFreeShare・src/services/craft-stage/mod-list.ts:ListTier ほか 3 |
-| M-43b | 印 | scripts/_emu-case-entry.ts:UNSEEN・scripts/_emu-case-entry.ts:boneHeld・src/views/craft-stage/StageModList.vue:canStart |
+| M-43b | 印 | scripts/_emu-case-entry.ts:SCENES・scripts/_emu-case-entry.ts:UNSEEN・scripts/_emu-case-entry.ts:boneHeld・src/views/craft-stage/StageModList.vue:canStart |
 | M-43c | 印 | scripts/_emu-case-entry.ts:boneHeld・src/views/craft-stage/StageModList.vue:canStart |
 | M-44 | 印 | src/views/craft-stage/StageAimPanel.vue:pct |
 | M-45 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
