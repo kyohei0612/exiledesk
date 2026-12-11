@@ -1,14 +1,12 @@
 {
   "bad": {},
   "paperOnly": [],
-  "noWatch": 13,
+  "noWatch": 11,
   "noWatchRows": [
     "AU-01",
     "AU-02",
     "AU-03",
     "AU-04",
-    "AU-10",
-    "AU-11",
     "AU-12",
     "AU-13",
     "AU-14",
