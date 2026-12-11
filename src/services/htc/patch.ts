@@ -23,6 +23,7 @@ import { applyAbyssSuffix } from "./poe2db-abyss-fix";
 import { dropGoneIn100 } from "./gone-in-100";
 import { jewels100, swapLines100, swapStats100 } from "./changed-in-100";
 import { pools100, swapStatsPools100 } from "./pools-100";
+import { genesisPools } from "./genesis-pools";
 import { applySpellTags } from "./spell-tags";
 import { applyEssenceFamilies } from "./essence-families";
 import { withBloodMods } from "../craft-stage/blood-mods";
@@ -307,7 +308,8 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // カオス・高貴などの一般の抽選には出ず、血の小瓶のリフォージ (apply-mark.ts の fixMark) だけが付ける。× で外す・MOD 一覧などは id でここから引く。中身の差し替えは blood-mods.ts の 1 か所
   // 1.0.0 で無くなったエッセンス・合金の行は置き場から外す (E-51 の 1.0 の行、gone-in-100.ts)。付く物が変わった合金の行は差し替える (changed-in-100.ts)
   // 1.0.0 で置き場から無くなった MOD・段と、段が 1 つだけの MOD の値は表で当てる (E-10 の 1.0 の行、pools-100.ts)
-  return pools100(swapLines100(dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data))))))))));
+  // 創生の樹の MOD は指輪・アミュレット・ベルトの置き場にだけ残す (E-18a、poe2db の Wombgifts、オーナー 12-11、genesis-pools.ts)
+  return genesisPools(pools100(swapLines100(dropGoneIn100(withBloodMods(applyEssenceFamilies(applySpellTags(applyPoe2dbValueFixes(abyss(applyPoe2dbTagFixes(applyPoe2dbFixes(splitMixedRuneMods(applyWeightOverrides({ patch: data.patch, mods, bases }).data, extra.statTags ?? {}).data)))))))))));
 }
 
 type Poe2dbFixes = {

@@ -38,7 +38,7 @@
 | E-16 | 印 | scripts/audit-poe2db-tags.mjs:now・src/services/htc/patch.ts:loadHtcPatch |
 | E-17 | 印 | src/vendor/poe2htc/engine/pool.ts:occupiedFamiliesOf |
 | E-18 | 印 | src/services/craft-stage/spec/judge.ts:stateBlock・src/services/craft-stage/spec/judge.ts:modlessBlock |
-| E-18a | 印 | src/services/simulator/paste/item-text.ts:i |
+| E-18a | 印 | src/services/htc/genesis-pools.ts:(頭)・src/services/htc/patch.ts:applyExtras・src/services/simulator/paste/item-text.ts:i・tests/genesis-pools.test.ts:(頭) |
 | E-18b | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:startRarityOf・src/views/simulator/tree/tree-jewel-lock.ts:(頭) ほか 1 |
 | E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 7 |
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
@@ -148,9 +148,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 93
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 92
 
-E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11e・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-16・E-17・E-18・E-18a・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-40・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-105・E-107・E-109・E-110・E-111・E-112・E-113・E-95・E-96・E-96b・E-97・E-98a
+E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11e・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-16・E-17・E-18・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-40・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-105・E-107・E-109・E-110・E-111・E-112・E-113・E-95・E-96・E-96b・E-97・E-98a
 
 ## コードだけ (紙に無い行の名前)
 

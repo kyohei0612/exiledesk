@@ -51,7 +51,7 @@ describe("1.0 のフォージマーク・ブラッドマーク", () => {
     expect(markBlock(spear(65), "mark:Crimson Iron")).toMatch(/64/);
     expect(markBlock({ ...spear(60), rarity: "magic" }, "mark:Crimson Iron")).not.toBeNull();
   });
-  it("ブラッドマーク: サフィックスだけ選べる (レベルは問わない)・リフォージで付くのは MOD レベル 65 以上のサフィックス", () => {
+  it("ブラッドマーク: サフィックスだけ選べる (選ぶ MOD のレベルは問わない)・リフォージで付くのは MOD レベル 65 以上のサフィックス", () => {
     expect(A(spear(82), "mark:Bloodvial of Komaki", "LocalPhysicalDamagePercent").applied).toBe(false);
     const m = A(spear(82), "mark:Bloodvial of Komaki", "LocalIncreasedAttackSpeed");
     expect(m.applied).toBe(true);
@@ -69,6 +69,45 @@ describe("1.0 のフォージマーク・ブラッドマーク", () => {
       if (mod.tiers.some((t) => t.ilvl >= 65 && t.ilvl <= 82 && t.weight > 0)) expect(mod.tiers[add.tierIndex]!.ilvl).toBeGreaterThanOrEqual(65);
     }
     expect(blood).toBeGreaterThan(0); // 専用のブラッド MOD (仮) も候補に入っている
+  });
+  it("小瓶はアイテムレベル 65 未満の品には打てない (S4 = 付く MOD の保証)", () => {
+    expect(markBlock(spear(64), "mark:Bloodvial of Komaki")).toMatch(/65/);
+    expect(markBlock(spear(65), "mark:Bloodvial of Komaki")).toBeNull();
+  });
+  it("素材 1 個で次のリフォージまで付け外し自由: 同じ素材の 2 つ目・外すのは費用 0 (フォージマークは 64 まで・小瓶は 65 から なので 1 品に別の素材は並ばない)", () => {
+    const one = A(spear(60), "mark:Crimson Iron", "LocalColdDamage");
+    expect(one.applied).toBe(true);
+    expect(one.count ?? 1).toBe(1);
+    const two = A(one.item, "mark:Crimson Iron", "LocalPhysicalDamagePercent");
+    expect(two.applied).toBe(true);
+    expect(two.count).toBe(0);
+    const off = A(two.item, "mark:Crimson Iron", "LocalColdDamage");
+    expect(off.applied).toBe(true);
+    expect(off.count).toBe(0);
+    expect(mods(off.item).find((x) => x.modId === "Spears/LocalColdDamage")?.mark).toBeUndefined();
+  });
+  it("印は 1 回のリフォージの前に 3 つまで (S6)・印ごとに固定が 1 つ付き、リフォージ後の品には付かない (S2)", () => {
+    const four: StageItem = { ...placeStartMods(data, freshItem(data, "Hunting Spear", 60), [
+      { mod: "Spears/LocalPhysicalDamagePercent", tierIndex: 0 },
+      { mod: "Spears/LocalColdDamage", tierIndex: 0 },
+      { mod: "Spears/LocalIncreasedAttackSpeed", tierIndex: 0 },
+      { mod: "Spears/LocalAccuracyRating", tierIndex: 0 },
+    ], mulberry32(1)), rarity: "rare" };
+    let it3 = four;
+    for (const f of ["LocalPhysicalDamagePercent", "LocalColdDamage", "LocalIncreasedAttackSpeed"]) {
+      const r = A(it3, "mark:Crimson Iron", f);
+      expect(r.applied).toBe(true);
+      it3 = r.item;
+    }
+    const fourth = A(it3, "mark:Crimson Iron", "LocalAccuracyRating");
+    expect(fourth.applied).toBe(false);
+    expect(fourth.reason ?? "").toMatch(/3/);
+    const r = A(it3, REFORGE, undefined, 5);
+    expect(r.applied).toBe(true);
+    expect(r.removed).toHaveLength(3);
+    expect(r.added).toHaveLength(3);
+    expect(mods(r.item).filter((x) => x.fractured)).toHaveLength(3);
+    expect(markBlock(r.item, "mark:Crimson Iron")).not.toBeNull();
   });
   it("フォージマーク: 一般の MOD だけ (ブラッド MOD は付かない)", () => {
     const m = A(spear(60), "mark:Crimson Iron", "LocalColdDamage");
