@@ -119,3 +119,44 @@
 }
 :root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel::after { border-width: var(--ef-w); border-image-width: var(--ef-w); }
 :root:root:root:root:root:root[data-emu-frame] [role="dialog"].g-panel { border-image: none !important; border-color: transparent !important; }
+
+/* ---------- デイリーの板 (12-12、ブラックの順の 4 つ目) ----------
+   板 .daily-board の地はエミュと同じ茶にして、枠の棒の内側の後ろへ移す。枠は前 (エミュと同じ形)。
+   挑戦中の木 ([data-daily-play]) は触らない */
+:root:root:root:root:root:root[data-emu-frame] .daily-root .daily-board.g-panel {
+  position: relative;
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+:root:root:root:root:root:root[data-emu-frame] .daily-root .daily-board.g-panel::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: var(--ef-bg-in);
+  z-index: -1;
+  pointer-events: none;
+  /* デイリーの「今日の色」の飾り (daily-skin.css の ::before の縁の絵・色) は消して、地はエミュと同じ茶 */
+  border: none !important;
+  border-image: none !important;
+  outline: none !important;
+  background: var(--ef-bg) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+}
+:root:root:root:root:root:root[data-emu-frame] .daily-root .daily-board.g-panel::after {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: none;
+  border-style: solid;
+  border-width: var(--ef-w);
+  border-image-source: var(--ef-img);
+  border-image-slice: var(--ef-slice);
+  border-image-width: var(--ef-w);
+  border-image-repeat: stretch;
+}

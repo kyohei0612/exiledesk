@@ -16,8 +16,8 @@ import "../styles/emu-frame.css";
 /** エミュの面の枠の型 (U-49f、スイッチ emuFrame)。替える時は styles/emu-frame.css に変数の組を足して、ここをその名前にするだけ (オーナー 12-12「枠だけ即反映できるようにねまた変える時」)。g2 = 青銅の隅飾り */
 const EMU_FRAME = "g2";
 /** 枠を広げた画面 (オーナー 12-12「全前縁があって使われてる所に採用ね」、ブラックの順 = エミュ → 共通の面 → 記事 → デイリー → シミュ)。
- *  今はシミュ (page=sim-*) とデイリー (page=daily*) の外 = エミュ・要望・使い方などのページと右の列・窓。シミュとデイリーは自分の段で外す */
-const frameOn = (p: string): boolean => !p.startsWith("page=sim-") && !p.startsWith("page=daily");
+ *  今はシミュ (page=sim-*) の外 = エミュ・デイリーの板・要望・使い方などのページと右の列・窓。シミュはオーナーに聞いてから */
+const frameOn = (p: string): boolean => !p.startsWith("page=sim-");
 /** 印: 枠を広げた画面の時だけ <html data-emu-frame="<型>"> */
 function markEmuFrame(on: boolean): void {
   if (on) document.documentElement.setAttribute("data-emu-frame", EMU_FRAME);
