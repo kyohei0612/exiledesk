@@ -13,7 +13,7 @@ import StageItemCard from "../../../components/for-share/item/StageItemCard.vue"
 import CurrencyShelf from "../../../components/for-share/shelf/CurrencyShelf.vue"; // 節の全部が打てない時の訳 1 行は共通の棚のまま (hand A5)
 import HeldOmens from "../../../components/for-share/shelf/HeldOmens.vue";
 import HeldCursor from "../../../components/for-share/shelf/HeldCursor.vue";
-import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
+import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod, sameModId, modIdSet } from "../../../services/craft-stage/engine";
 import { omensFor, unrevealedOf } from "../../../services/craft-stage/engine";
 import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands";
 import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
@@ -69,7 +69,7 @@ const rowTags = (it: StageItem | null) => { if (!s.data.value || !it) return nul
  */
 /** 残したい MOD・消えうる候補の見分け (品の MOD の modId で引く。前の removeTags の keep・cand と同じ) */
 // (S-27i、スイッチ goneMiss) 候補 1 つの手は、札も打つ手と同じ残す MOD (loneKeep = ネームド全部) で見る
-const keepOf = () => { const keep = new Set(loneGone.value ? loneKeep.value.map((a) => a.modId) : [...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = new Set(k.choices.value.map((c) => c.mod.modId)); return { kept: (m: StageMod) => keep.has(m.modId), cand: (m: StageMod) => cand.has(m.modId), n: k.choices.value.length }; };
+const keepOf = () => { const keep = modIdSet(loneGone.value ? loneKeep.value.map((a) => a.modId) : [...k.aims.value.map((a) => a.modId), ...k.keptMods.value]), cand = modIdSet(k.choices.value.map((c) => c.mod.modId)); return { kept: (m: StageMod) => keep.holds(m.modId), cand: (m: StageMod) => cand.holds(m.modId), n: k.choices.value.length }; };
 const removeTags = (it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> => heldTags(s.data.value!, t.doc.value, it, tags, { ask: keepAsk.value, ...keepOf(), light: !!held.value && isLightAnnul(s.data.value!, { currency: held.value, omens: omens.value }, it) }, props.boxId);
 /** 当たりの MOD が決まっていない当たりの箱 (棚は出さずに先に MOD を選ばせる、tree-hand-plan の needAimOf) */
 const needAim = computed(() => needAimOf(t.doc.value, props.boxId, sample.value?.note));

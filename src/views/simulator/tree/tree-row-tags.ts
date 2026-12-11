@@ -4,7 +4,7 @@
  * × の印 (前の試し打ちで付けた物) の行は「× 要らない」が先、フラクチャーは付けない。
  * box = その見本の箱。同じ側の「どれか」の当たりの箱 (anyOf) なら、一覧に当たる MOD の行を「A か B」で出す (10-26 オーナー「アイテム枠の中には狙いモッド2種を１MODの中においてどっちかみたいな話でいいんじゃない前みたく」)
  */
-import { craftedKindOf, type PatchData, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
+import { craftedKindOf, type PatchData, type StageItem, type StageMod, sameModId, modIdSet } from "../../../services/craft-stage/engine";
 import { essenceTierVerdict } from "../../../services/craft-stage/apply-essence";
 import { isAimMod } from "../../../services/simulator/tree/tree-aim";
 import { aimedList, aimedMiss, eleClaimOf, isMissMod, missAims } from "../../../services/simulator/tree/tree-miss";
@@ -40,10 +40,10 @@ import { cellOf, namedModIdsOf, rowVerdictOf, type RowCell, type RowClass, type 
  * エッセンス・合金で付いた行は「外れ MOD」にまとめず MOD の名前で出す: 完成形の狙いはふつうの色、ほかは外れ MOD と同じ赤 (ブリーチも赤。前のブリーチ・途中で消える MOD の特例は 11-07 に撤回 = S-31・S-30)。それ以外の札はそのまま
  */
 export function routeRowTags(d: PatchData, doc: TreeDoc, it: StageItem, tags: Map<string, RowTag>): Map<string, RowTag> {
-  const out = new Map(tags), goalMiss = aimedMiss(d, doc), mid = new Set(midAims(d, doc).map((a) => a.modId));
+  const out = new Map(tags), goalMiss = aimedMiss(d, doc), mid = modIdSet(midAims(d, doc).map((a) => a.modId));
   for (const m of [...it.prefixes, ...it.suffixes]) {
     // 完成形に無いエッセンスの MOD は札が無い (hand G2) ので、ここでは外れと同じ赤の名前に拾う
-    const tag = out.get(m.modId) ?? (mid.has(m.modId) ? missTag(d, doc, m, modText(m)) ?? undefined : undefined);
+    const tag = out.get(m.modId) ?? (mid.holds(m.modId) ? missTag(d, doc, m, modText(m)) ?? undefined : undefined);
     // 表の列 route (box B): その行の種類の答えが craftName の時だけ (外れの色の札の種類 = 印あり・印なし・同系統・低ティア・ネームレス)
     const c = classOfTag(tag);
     if (!tag || !c || cellOf(c, "route").look !== "craftName" || m.fractured || !(m.crafted || craftedKindOf(d, m))) continue;
@@ -184,7 +184,9 @@ export function keepCandsAt(d: PatchData, doc: TreeDoc, pid: string, px?: StageI
   if (!h) return [];
   const it = px ?? shapeSampleWithNote(d, doc, pid).item, ms = [...it.prefixes, ...it.suffixes].filter((m) => !m.fractured);
   const gone = goneOf(d, it, h.currency, h.omens, aimedList(d, doc, aimedOfCard(d, doc, pid, it) ?? sampleAimed(d, doc, pid, 1)), goalCut(d, doc));
-  return gone ? ms.filter((m) => gone.has(m.modId)) : ms;
+  if (!gone) return ms;
+  const goneIds = modIdSet(gone);
+  return ms.filter((m) => goneIds.holds(m.modId));
 }
 export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly string[], it: StageItem, box?: { id?: string; out?: OutKind | "start"; anyOf?: Aim[]; hand?: Hand | null } | null, markId?: string): Map<string, RowTag> {
   // ルーンの手の「打った後」の箱は親の箱と同じ見方 (ルーンは接頭・接尾の MOD を変えない。外れの側に数えると、親で狙いのエッセンスの MOD が「外れ MOD」と出た、S-31e。スイッチ runeHand)

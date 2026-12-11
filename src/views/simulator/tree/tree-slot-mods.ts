@@ -5,7 +5,7 @@
  * 完成形のカードは枠を増やす MOD を先に付けてからほかの狙いを付ける (後に付けると 3 つ目のサフィが枠の外に落ちた)。
  * 「途中で消える」(S-30) の枠を増やす MOD も先に付けて最後に外す: 増えた枠に付けた狙いは残る (エンジンの上限を超えた状態、E-11e の侮蔑の例)
  */
-import { freshItem, limitOf, mulberry32, SIDES, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
+import { freshItem, limitOf, mulberry32, SIDES, type PatchData, type StageItem, modIdSet } from "../../../services/craft-stage/engine";
 import { placeMods } from "../../../services/simulator/sim-engine";
 import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
 
@@ -40,7 +40,7 @@ export function placeWithSlots(data: PatchData, base: string, itemLevel: number,
   const order = [...wayFirst, ...aims.filter(adds), ...aims.filter((m) => !adds(m))];
   const r = placeMods(data, base, itemLevel, order, rng, {}, runes);
   if (!wayFirst.length) return r;
-  const gone = new Set(wayFirst.map((m) => m.modId));
-  const item: StageItem = { ...r.item, prefixes: r.item.prefixes.filter((m) => !gone.has(m.modId)), suffixes: r.item.suffixes.filter((m) => !gone.has(m.modId)) };
-  return { item, left: r.left.filter((x) => !gone.has(x.modId)) };
+  const gone = modIdSet(wayFirst.map((m) => m.modId));
+  const item: StageItem = { ...r.item, prefixes: r.item.prefixes.filter((m) => !gone.holds(m.modId)), suffixes: r.item.suffixes.filter((m) => !gone.holds(m.modId)) };
+  return { item, left: r.left.filter((x) => !gone.holds(x.modId)) };
 }

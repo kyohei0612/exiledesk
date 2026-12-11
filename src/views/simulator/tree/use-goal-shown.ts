@@ -4,7 +4,7 @@
  * 品質が欲しい人は自分で木にブリーチを打つ。前は上限を 11% 以上超える時に「途中で消える」の行を自動で足していた)
  */
 import { computed } from "vue";
-import { aimHits, limitOf, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
+import { aimHits, limitOf, type StageItem, type StageMod, sameModId, modIdSet } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { useTree } from "./use-tree";
@@ -24,19 +24,20 @@ export function useGoalShown() {
   const desecrated = computed(() => (s.data.value ? desecratedBundle(s.data.value, t.doc.value) : null));
   /** 束に入っている狙いの MOD (カードに全部出し、枠の外の一覧からは除く) */
   const bundled = computed(() => new Set([...(bundle.value?.aims ?? []), ...(desecrated.value ?? [])].map((a) => a.modId)));
+  const bundledIds = computed(() => modIdSet(bundled.value));
   const bundleRows = computed((): StageMod[] => {
     const d = s.data.value, g = t.goalItem.value?.item;
     if (!d || !g || !bundled.value.size) return [];
-    const on = new Set([...g.prefixes, ...g.suffixes].map((m) => m.modId));
+    const on = modIdSet([...g.prefixes, ...g.suffixes].map((m) => m.modId));
     // 冒涜専用 MOD の行はエミュと同じ冒涜の枠で出す (S-82 と同じ見た目)
-    return aimRows(d, t.doc.value, (t.doc.value.memoAims ?? []).filter((a) => bundled.value.has(a.modId) && !on.has(a.modId))).map((m) => (d.mods.get(m.modId)?.source === "desecrated" ? { ...m, desecrated: true } : m));
+    return aimRows(d, t.doc.value, (t.doc.value.memoAims ?? []).filter((a) => bundledIds.value.holds(a.modId) && !on.holds(a.modId))).map((m) => (d.mods.get(m.modId)?.source === "desecrated" ? { ...m, desecrated: true } : m));
   });
   /** 枠に乗らない狙いもカードの中に、ほかと同じふつうの行で (start E3。カードの行 = ツリーで選べる狙い)。束の物は bundleRows で出すので除く。木の判定は替えない */
   const overRows = computed((): StageMod[] => {
     const d = s.data.value, l = t.goalItem.value?.left ?? [];
     if (!d || !l.length) return [];
-    const over = l.filter((a) => !bundled.value.has(a.modId)), frac = new Set(over.filter((a) => a.fractured).map((a) => a.modId));
-    return aimRows(d, t.doc.value, over).map((m) => (frac.has(m.modId) ? { ...m, fractured: true } : m));
+    const over = l.filter((a) => !bundledIds.value.holds(a.modId)), frac = modIdSet(over.filter((a) => a.fractured).map((a) => a.modId));
+    return aimRows(d, t.doc.value, over).map((m) => (frac.holds(m.modId) ? { ...m, fractured: true } : m));
   });
   /** 「いずれかの元素耐性」の置いた本 (並びの順。カードには本の数だけ行を出し、行ごとに札) */
   const eleAll = computed(() => (t.doc.value.memoAims ?? []).filter((a) => a.anyEle));
@@ -59,10 +60,10 @@ export function useGoalShown() {
     // 付け方が冒涜の狙いは 1 つ目から冒涜の行 = エミュと同じ枠・一番下 (S-10b。見せるだけで木の判定は替えない)
     const d = s.data.value;
     if (!d) return it;
-    const ids = new Set((doc.memoAims ?? []).filter((a) => !a.fractured && isDesecratedAim(d, a)).map((a) => a.modId));
-    const mark = (ms: readonly StageMod[]): StageMod[] => ms.map((m) => (ids.has(m.modId) ? { ...m, desecrated: true } : m));
+    const ids = modIdSet((doc.memoAims ?? []).filter((a) => !a.fractured && isDesecratedAim(d, a)).map((a) => a.modId));
+    const mark = (ms: readonly StageMod[]): StageMod[] => ms.map((m) => (ids.holds(m.modId) ? { ...m, desecrated: true } : m));
     // 「いずれかの元素耐性」は本の数だけ行を出す (「× n」の 1 行では 1 つで完成と読めるため、11-20 オーナー。E-112・S-10h ①。見せるだけで木の判定は替えない)
-    const it2 = ids.size ? { ...it, prefixes: mark(it.prefixes), suffixes: mark(it.suffixes) } : it;
+    const it2 = ids.ids().length ? { ...it, prefixes: mark(it.prefixes), suffixes: mark(it.suffixes) } : it;
     // 「いずれか」の見本の数 (S-10h ⑪): ふつうで 1 本だけ置いた時、カードに同じ行を足す (サフィの空きがある時だけ)。見せるだけ
     const one = eleAll.value.length === 1 ? eleAll.value[0]! : null;
     const twin = flag("eleSample" as Flag) && one?.show && !one.fractured && !one.via ? it2.suffixes.find((m) => sameModId(m.modId, one.modId)) : undefined;

@@ -5,7 +5,7 @@
  * 置いた後の番号・札の modId は木を変えた時に揃う (tree-ele-any の tidyEleAny)
  */
 import { computed } from "vue";
-import { anyEleMod, limitOf, modListFor, tierRankLabel, type ListRow } from "../../../services/craft-stage/engine";
+import { anyEleMod, limitOf, modListFor, tierRankLabel, type ListRow, modIdSet } from "../../../services/craft-stage/engine";
 import { craftStage as s } from "../../../state/craft-stage";
 import { eleAnyText } from "../../../services/simulator/tree/tree-ele-any";
 import { migrateStart, startRarity, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -80,8 +80,8 @@ export function useEleFold() {
    * 元素を決めて選んだ狙いは「付いている」のまま出したいので、元素耐性を全部外す withoutAnyEle は使わない)
    */
   const listItem = computed(() => {
-    const it = t.goalItem.value?.item, ids = new Set(placed.value.map((a) => a.modId));
-    return it && ids.size ? { ...it, suffixes: it.suffixes.filter((m) => !ids.has(m.modId)) } : it ?? null;
+    const it = t.goalItem.value?.item, ids = modIdSet(placed.value.map((a) => a.modId));
+    return it && ids.ids().length ? { ...it, suffixes: it.suffixes.filter((m) => !ids.holds(m.modId)) } : it ?? null;
   });
   /** 完成形に置く時の MOD (一番上の元素の行。耐性フラックスの行のボタン TreeFluxPick が変わるかを見る、S-31k) */
   const lead = computed((): string | undefined => rows.value[0]?.tiers[0]?.modId ?? rows.value[0]?.id);

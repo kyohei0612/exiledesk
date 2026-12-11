@@ -12,7 +12,7 @@ import type { Aim } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";
 import { jaTypeName } from "../../../i18n/item-names-ja";
 import { craftStage as s } from "../../../state/craft-stage";
-import { freshItem, modListFor, type ModGroup, sameModId } from "../../../services/craft-stage/engine";
+import { freshItem, modListFor, type ModGroup, sameModId, modIdSet } from "../../../services/craft-stage/engine";
 import { tierRankLabel } from "../../../services/craft-stage/engine";
 import { aimHeldOn } from "../../../services/simulator/tree/tree-aim";
 import { sampleOf } from "../../../services/simulator/tree/tree-sample";
@@ -80,13 +80,13 @@ const heldBefore = computed(() => {
  * 親の箱の手で付きうる狙い (modId の組。手を置く時の当たりの候補 hitAimsOf と同じ = エンジンの付きうる狙い)。見ない手 (消す・品質など) は null。
  * これに無い狙いは灰色で選べない (例 オーブの下のエッセンスの MOD、10-24 オーナー)
  */
-const reach = computed((): Set<string> | null => {
+const reach = computed((): ReturnType<typeof modIdSet> | null => {
   const d = s.data.value, b = props.boxId ? t.doc.value.boxes[props.boxId] : null, p = b?.parent ? t.doc.value.boxes[b.parent] : null;
   if (!fromGoals.value || !d || !p?.hand || !REACH_KINDS.includes(kindOf(p.hand))) return null;
   const it = sampleOf(d, t.doc.value, p.id, 1).item;
-  return new Set(hitAimsOf(d, t.doc.value, p.id, it, p.hand, t.goals.value).map((a) => a.modId));
+  return modIdSet(hitAimsOf(d, t.doc.value, p.id, it, p.hand, t.goals.value).map((a) => a.modId));
 });
-const cantReach = (a: Aim): boolean => !!reach.value && !heldBefore.value.has(aimKey(a)) && !reach.value.has(a.modId);
+const cantReach = (a: Aim): boolean => !!reach.value && !heldBefore.value.has(aimKey(a)) && !reach.value.holds(a.modId);
 /** 横の箱 (同じ手の結果の当たり) でもう選んでいる狙い = 選べない (この箱の今の狙いは除く)、tree-side-aims と同じ決め */
 const beside = computed(() => (fromGoals.value && props.boxId ? takenBeside(t.doc.value, props.boxId, props.boxId) : new Set<string>()));
 const tierLabel = (tier: number): string => tierRankLabel(tier, props.mode !== "start");

@@ -26,7 +26,7 @@ import { anyEleNameOf } from "../../../services/simulator/tree/tree-mod-kind";
 import { aimedList, eleClaimOf, missAims } from "../../../services/simulator/tree/tree-miss";
 import { goalCut, whittleSafeOf } from "../../../services/simulator/tree/tree-whittle";
 import { markOf } from "../../../services/simulator/tree/tree-ele-mark";
-import { sameModId } from "../../../services/craft-stage/engine";
+import { modIdSet, sameModId } from "../../../services/craft-stage/engine";
  import { eleShown } from "../../../services/simulator/tree/tree-ele-any";
 
 const aimOn = (d: PatchData, m: StageMod, g: Aim): boolean => isAimMod(m, targetsOf(d, [g]), aimOpts(d));
@@ -71,8 +71,8 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
   const picks = computed(() => {
     const d = s.data.value, it = o.item.value;
     if (!d || !it) return [];
-    const am = new Set([...aimedNow(d, it), ...keepablesOf(d, t.doc.value, o.boxId, it)]);
-    return choices.value.filter((c) => !!c.aim.anyEle || am.has(c.mod.modId)); // 「いずれか」の候補は ☑ の印の札 (wanted) が取った物だけ (eleChoices)
+    const am = modIdSet([...aimedNow(d, it), ...keepablesOf(d, t.doc.value, o.boxId, it)]);
+    return choices.value.filter((c) => !!c.aim.anyEle || am.holds(c.mod.modId)); // 「いずれか」の候補は ☑ の印の札 (wanted) が取った物だけ (eleChoices)
   });
   /** 残したい MOD の欄を出すか = 聞く手で、選べる狙いが 1 つ以上 (0 なら欄を出さず全部消えてよい) */
   const show = computed(() => ask.value && picks.value.length > 0);

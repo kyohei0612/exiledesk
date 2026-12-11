@@ -6,7 +6,7 @@ import { treeOrder } from "../../../services/simulator/tree/tree-order"; import 
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";
 import { afterHandSet } from "../../../services/simulator/tree/tree-same-frame";
 import { foldMisses } from "../../../services/simulator/tree/tree-foresee"; import { fluxBlock } from "../../../services/simulator/tree/tree-flux";
-import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod, sameModId } from "../../../services/craft-stage/engine";
+import { addOddsBySpec, craftedKindOf, isEmotion, omensFor, reachOmens, runeOf, socketCapOf, tierRankOf, unfracturable, type PatchData, type StageItem, type StageMod, sameModId, modIdSet } from "../../../services/craft-stage/engine";
 import { craftStage } from "../../../state/craft-stage"; import { emotionKeysFor } from "../../../services/craft-stage/apply-emotion"; // 棚 (CurrencyShelf) と同じ口
 import { bonesFor, essenceShelf, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { treeHidden } from "../use-sim-shelf";
@@ -67,8 +67,8 @@ export function keepChoicesOf(data: PatchData, item: StageItem, currency?: strin
   // 消去でない手 (S-27d) は打てなければ候補無し (消去は前のまま、打てない時は全部を出す)
   const gone = (currency ? goneOf(data, item, currency, omens, wanted, goal) : null) ?? (currency && effectOf(currency) !== "remove" ? new Set<string>() : null);
   // (hand D14) 同じ MOD の 2 つ目以降の候補は札に何番目か (nth) を持つ = 別々に ☑ できる (前は札が同じで片方を押すと両方に ☑ が付いた)
-  const seen = new Map<string, number>();
-  return all.filter((m) => !gone || gone.has(m.modId)).map((m) => { const n = (seen.get(m.modId) ?? 0) + 1; seen.set(m.modId, n); return { aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex), ...(n >= 2 ? { nth: n } : {}) }, mod: m }; });
+  const seen = new Map<string, number>(), goneIds = gone && modIdSet(gone);
+  return all.filter((m) => !goneIds || goneIds.holds(m.modId)).map((m) => { const n = (seen.get(m.modId) ?? 0) + 1; seen.set(m.modId, n); return { aim: { modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex), ...(n >= 2 ? { nth: n } : {}) }, mod: m }; });
 }
 /**
  * 残したい MOD を聞く手か = 消えうる MOD が 2 つ以上 (S-27b)。消去と では消去でない消える手 (カオス・パーフェクトエッセンス・満杯の側の骨、S-27d) も。
@@ -112,8 +112,8 @@ export const kindOf = (h: Hand): HandKind => kindOfHand(h, effectOf(h.currency))
  */
 /** エッセンスで付きうる MOD (エンジンの結果で新しく付いた MOD、段はエッセンス自身の段)。無限のエッセンスは筋力・器用さ・知性のうち付きうる物 (棚で ☑ させる、10-27 オーナー) */
 export function essenceAimsOf(data: PatchData, item: StageItem, h: Hand): Aim[] {
-  const before = new Set([...item.prefixes, ...item.suffixes].map((m) => m.modId));
-  const got = (stepOutcomes(data, item, h.currency, engineOmens(h)) ?? []).filter((o) => !o.void).flatMap((o) => [...o.item.prefixes, ...o.item.suffixes].filter((m) => !before.has(m.modId)));
+  const before = modIdSet([...item.prefixes, ...item.suffixes].map((m) => m.modId));
+  const got = (stepOutcomes(data, item, h.currency, engineOmens(h)) ?? []).filter((o) => !o.void).flatMap((o) => [...o.item.prefixes, ...o.item.suffixes].filter((m) => !before.holds(m.modId)));
   const out: Aim[] = [];
   // 段はエッセンス自身の段 (T1 = グレーター、完成形の設定の表・poe2db と同じ。10-24 オーナー「エッセンスの MOD と一般 MOD は別物」)
   for (const m of got) if (!out.some((a) => sameModId(a.modId, m.modId))) out.push({ modId: m.modId, tier: tierRankOf(data, m.modId, m.tierIndex) });
@@ -211,7 +211,7 @@ export function hitChoicesOf(data: PatchData, doc: TreeDoc, boxId: string, item:
 export function pickedHits(choices: readonly Aim[], checked: readonly string[], held: string, spam: boolean): { aims: Aim[]; free: boolean } | null {
   if (!FREE_EFFECTS.includes(effectOf(held))) return null;
   if (isFixedHand(held)) return { aims: [], free: false }; // 確定の手 (フラックス S-31h) は ☑ が無く、狙い無しでもない
-  const aims = choices.filter((a) => checked.includes(a.modId));
+  const on = modIdSet(checked), aims = choices.filter((a) => on.holds(a.modId));
   // チェックした物だけが当たりの箱 (TreeHandShelf の hitAims と同じ。10-27 朝に f468861b の (a) を戻した)
   if (aims.length) return { aims, free: false };
   return { aims: [], free: !spam };

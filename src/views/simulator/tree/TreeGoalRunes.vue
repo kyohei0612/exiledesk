@@ -6,7 +6,7 @@
 -->
 <script setup lang="ts">
 import { computed } from "vue";
-import { applyCurrency, freshItem, mulberry32, RUNES, runeEffectFor, socketCapOf } from "../../../services/craft-stage/engine";
+import { applyCurrency, freshItem, mulberry32, RUNES, RUNE_PREFIX, runeEffectFor, socketCapOf } from "../../../services/craft-stage/engine";
 import { runeEnNow } from "../../../services/craft-stage/stage-runes-data";
 import { GOAL_RUNE_MAX, requiredRunes } from "../../../services/simulator/sim-engine";
 import { CRAFT_RUNE_KEYS } from "../../../state/for-share/craft-stage-shelf";
@@ -26,7 +26,7 @@ const choices = computed(() => {
   const d = s.data.value, it = fresh.value;
   if (!d || !it || !cap.value) return [];
   return Object.entries(RUNES).filter(([en, r]) => r.available !== false && applyCurrency(d, { ...it, sockets: 1 }, `rune:${en}`, mulberry32(1)).applied)
-    .map(([en, rune]) => { const e = runeEffectFor(rune, it.cls.category); return { en, kind: rune.kind, craft: CRAFT_RUNE_KEYS.includes(`rune:${en}`), name: nameOf({ en: runeEnNow(en), ja: rune.ja }), effect: e ? tr(e.ja, e.en) : "" }; });
+    .map(([en, rune]) => { const e = runeEffectFor(rune, it.cls.category); return { en, kind: rune.kind, craft: CRAFT_RUNE_KEYS.includes(`${RUNE_PREFIX}${en}`), name: nameOf({ en: runeEnNow(en), ja: rune.ja }), effect: e ? tr(e.ja, e.en) : "" }; });
 });
 const craftChoices = computed(() => choices.value.filter((c) => c.craft));
 const otherChoices = computed(() => choices.value.filter((c) => !c.craft && c.kind === "rune"));
