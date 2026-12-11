@@ -48,7 +48,7 @@ export async function postGet(db: D1Database, body: Record<string, unknown>, nic
 export async function postSave(db: D1Database, body: Record<string, unknown>, nickId: string, ip: string, now: number): Promise<{ post: PostSummary } | Fail> {
   const { title, md, lang } = body;
   const tag = isTag(body.tag) ? body.tag : null; // 3 つの外・無しは前の値のまま (P-24)
-  // サムネ (P-27): 20 通りの名前は置く・"" はおまかせ (null) に戻す・無い / ほかの値は前のまま
+  // サムネ (P-27): 66 通り (isThumbChoice) の名前は置く・"" はおまかせ (null) に戻す・無い / ほかの値は前のまま
   const thumbIn: string | null | undefined = isThumbChoice(body.thumb) ? body.thumb : body.thumb === "" ? null : undefined;
   if (typeof title !== "string" || typeof md !== "string" || !isLang(lang)) return { error: "bad" };
   if (title.length > 400 || [...md].length > LIMITS.postMaxChars.v * 2) return { error: "too-big" };

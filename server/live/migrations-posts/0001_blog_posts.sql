@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS blog_post_images (
   PRIMARY KEY (post_id, n)
 );
 CREATE INDEX IF NOT EXISTS blog_post_images_nick ON blog_post_images (nick_id, created);
--- 出来事の控え: 1 人 1 日 3 回の投稿 (P-40) を数える・出す / 隠すの跡を残す。消さない (小さい)
+-- 出来事の控え: 投稿の間 (P-40、今は 1 人 前の投稿から 60 秒。12-06 までは 1 日 3 回) を数える・出す / 隠すの跡を残す。消さない (小さい)
 -- act = create|submit|no|publish|hide|unhide|delete|image (image = 画像を足した。why に番号。番号を使い回さない (P-32) と 1 人 1 日 30 枚 (P-41) を消した画像も含めて数える)
 CREATE TABLE IF NOT EXISTS blog_post_log (
   post_id TEXT NOT NULL, nick_id TEXT NOT NULL,

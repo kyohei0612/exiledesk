@@ -25,9 +25,11 @@ export const SLOW_UNDO: Record<string, string> = { topic: "お題を前の品で
  * 止まった行の片付け (Y-119): 止まった行 (fail・途中) の後に「同じ種類・同じ先」へ通った行 (✓、戻しの行は除く) があれば「直して通過」。
  * 返り = 止まった行の id → 通った行 (一番早く通った物)。手の解決済みは l.resolved
  */
+/** 記録から戻した行 (scripts/admin/write.mjs の undo はどの種類も what に「(戻す <元の記録の id>)」を入れる) */
+export const isUndoRow = (l: LogEntry) => /\(戻す [^)\s]+\)/.test(l.what);
 export function fixedMap(all: LogEntry[]): Map<string, LogEntry> {
   const m = new Map<string, LogEntry>();
-  const oks = all.filter((x) => x.state === "ok" && !x.what.startsWith("戻した:"));
+  const oks = all.filter((x) => x.state === "ok" && !isUndoRow(x));
   for (const l of all) {
     if (l.state === "ok") continue;
     const later = oks.filter((x) => x.kind === l.kind && x.target === l.target && x.at > l.at).sort((a, b) => (a.at < b.at ? -1 : 1))[0];

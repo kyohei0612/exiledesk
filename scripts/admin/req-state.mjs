@@ -18,10 +18,17 @@ const save = (f, o) => { ensureDir(); writeFileSync(f, JSON.stringify(o)); };
 
 /** 済みにする・外す (外した物は「返事済み・まだ」か「返事なし」に戻る)。記録に 1 行 (kind done、記録から戻せる) */
 export function setDone(ids, on, by = "admin", what = "") {
+  return setDoneMap(Object.fromEntries(ids.map((id) => [id, on])), by, what || `要望 ${ids.length} 件を${on ? "済みに" : "済みから外す"}`);
+}
+
+/** id ごとに済み (true)・外す (false) を決めて書く。記録から戻す (write.mjs の undo の kind done) もここを通る */
+export function setDoneMap(want, by, what) {
   const d = readDone(), op = readOpen();
+  const ids = Object.keys(want);
   const before = Object.fromEntries(ids.map((id) => [id, !!d[id]]));
-  const logId = logBefore({ by, kind: "done", what: what || `要望 ${ids.length} 件を${on ? "済みに" : "済みから外す"}`, target: "done.json", before, after: Object.fromEntries(ids.map((id) => [id, on])) });
+  const logId = logBefore({ by, kind: "done", what, target: "done.json", before, after: Object.fromEntries(ids.map((id) => [id, !!want[id]])) });
   for (const id of ids) {
+    const on = !!want[id];
     if (on) { d[id] = d[id] ?? Date.now(); delete op[id]; }
     else { delete d[id]; op[id] = op[id] ?? Date.now(); } // 外した返事済みの物は「返事済み・まだ」へ (返事なしの物は open があっても見え方は変わらない)
   }

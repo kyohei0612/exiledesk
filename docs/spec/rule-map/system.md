@@ -97,7 +97,7 @@
 | Y-117 | 印 | scripts/admin/release-copy.mjs:(頭)・scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-summary.mjs:(頭)・scripts/admin/release.mjs:(頭)・scripts/admin/server.mjs:get |
 | Y-118 | 印 | scripts/admin/announce.mjs:(頭)・scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/write.mjs:tag ほか 8 |
 | Y-119 | 印 | scripts/admin/log.mjs:(頭)・scripts/admin/log.mjs:logResolve・scripts/admin/log.mjs:byId・scripts/admin/server.mjs:post |
-| Y-120 | 印 | scripts/admin/read.mjs:readHolds・scripts/admin/req-state.mjs:(頭)・scripts/admin/write.mjs:done・scripts/reply-put.mjs:(頭)・scripts/reply-put.mjs:reached ほか 1 |
+| Y-120 | 印 | scripts/admin/read.mjs:readHolds・scripts/admin/req-state.mjs:(頭)・scripts/admin/write.mjs:done・scripts/admin/write.mjs:logId・scripts/reply-put.mjs:(頭) ほか 2 |
 | Y-120b | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:threads |
 | Y-120c | 印 | scripts/admin/fake.mjs:plan・scripts/admin/read.mjs:openOf・src/state/craft-stage.ts:raw |
 | Y-100 | 印 | scripts/_blog-ugc-react.js:(頭)・server/live/src/daily/live.ts:(頭)・server/live/src/post/views.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost ほか 5 |

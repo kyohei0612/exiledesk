@@ -8,9 +8,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ADMIN_DIR, ensureDir, logBefore, logDone, readLog } from "./log.mjs";
-import { ID_RE, POST_ID_RE, doneFile, holdFile, readDone, readHolds, topicList } from "./read.mjs";
+import { ID_RE, POST_ID_RE, holdFile, readHolds, topicList } from "./read.mjs";
 import { LOCAL, dropCache } from "./wr.mjs";
-import { setDone } from "./req-state.mjs";
+import { setDone, setDoneMap } from "./req-state.mjs";
 import { bgClear, bgFail, bgRunning, bgStart } from "./reply-bg.mjs";
 export { bgBusy, bgList } from "./reply-bg.mjs";
 
@@ -252,12 +252,8 @@ export async function undo(ctx, logId) {
     return boxWrite(ctx, bid, { ...before, status: r.status }, e.before, `箱を戻す ${tag}`, ctx.now());
   }
   if (e.kind === "done") {
-    const d = readDone();
-    const logId = logBefore({ by: by(ctx), kind: "done", what: `済みを戻す ${tag}`, target: "done.json", before: e.after, after: e.before });
-    for (const [id, was] of Object.entries(e.before ?? {})) { if (was) d[id] = d[id] ?? Date.now(); else delete d[id]; }
-    ensureDir();
-    writeFileSync(doneFile(), JSON.stringify(d));
-    logDone(logId, true);
+    // 書く口は req-state.mjs 1 か所 (Y-120): 外した物は open.json にも戻り「返事済み・まだ」へ
+    const logId = setDoneMap(e.before ?? {}, by(ctx), `済みを戻す ${tag}`);
     return { ok: true, logId };
   }
   if (e.kind === "plan") {
@@ -283,7 +279,7 @@ export async function undo(ctx, logId) {
   }
   if (e.kind === "topic" && Array.isArray(e.after?.aims)) {
     // 細かい設定を戻す = 前の段・印・品質で直し直す (お題が替わっていれば topicTune が止める)
-    return topicTune(ctx, { topicId: String(e.target ?? "").replace(/^daily_topics:/, ""), aims: (e.before?.aims ?? []).map((a) => ({ modId: a.modId, tier: a.tier, ...(a.noFrac ? { noFrac: 1 } : {}) })), quality: e.before?.quality ?? null });
+    return topicTune(ctx, { topicId: String(e.target ?? "").replace(/^daily_topics:/, ""), aims: (e.before?.aims ?? []).map((a) => ({ modId: a.modId, tier: a.tier, ...(a.noFrac ? { noFrac: 1 } : {}) })), quality: e.before?.quality ?? null }, tag);
   }
   if (e.kind === "topic") {
     // お題の差し替えを戻す = 前のお題の品で組み直す (前が箱の投稿ならその投稿、無ければ予定のベース)
@@ -347,7 +343,7 @@ export async function planSave(ctx, day, b) {
  * 次のお題の細かい設定 (Y-113 ⑥・D-59 の --tune、オーナー 12-06「次に出るお題の修正をすんねんここでは…ティアとか細かい設定はここでやる予定」):
  * 段・聖別の印 (noFrac)・品質だけを直して組み直す。品と MOD は替えない。知らせ (D-85b) は台本が止める。出る 10 分前 (15:50) まで
  */
-export async function topicTune(ctx, b) {
+export async function topicTune(ctx, b, tag = "") {
   const now = ctx.now();
   const { tuneClosed } = await import("../_daily-tune.mjs");
   const { next, canChange } = await topicList(ctx.src, true, now);
@@ -364,7 +360,7 @@ export async function topicTune(ctx, b) {
   if (q != null && !(typeof q.tag === "string" && /^[A-Za-z_]{1,40}$/.test(q.tag) && Number.isInteger(q.value) && q.value > 0 && q.value <= 40)) throw bad("品質は {tag, value} (1〜40 の整数) か空");
   const tune = { aims: aims.map((a) => ({ modId: a.modId, tier: a.tier, ...(a.noFrac ? { noFrac: 1 } : {}) })), quality: q == null ? null : { tag: q.tag, value: q.value } };
   const before = { day: next.day, boxId: next.boxId, aims: next.aims, quality: next.quality ?? null };
-  const logId = logBefore({ by: by(ctx), kind: "topic", what: "次のお題の細かい設定 (段・聖別・品質)", target: `daily_topics:${next.id}`, before, after: tune, bookmark: await ctx.src.bookmark("exiledesk-logs") });
+  const logId = logBefore({ by: by(ctx), kind: "topic", what: `次のお題の細かい設定 (段・聖別・品質)${tag ? ` ${tag}` : ""}`, target: `daily_topics:${next.id}`, before, after: tune, bookmark: await ctx.src.bookmark("exiledesk-logs") });
   let out;
   try { out = await withWrite(ctx, "topic", () => ctx.src.redo(["--day", next.day, "--tune", JSON.stringify(tune)])); }
   catch (e) { logDone(logId, false, e.message); dropCache("topics", "box", "plan"); throw new HttpError(409, e.message); }

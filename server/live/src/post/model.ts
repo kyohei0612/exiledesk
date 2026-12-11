@@ -51,7 +51,7 @@ export function newPostId(): string {
   return Array.from(a, (x) => ID_ABC[x % ID_ABC.length]).join("");
 }
 
-/** サムネの型と色の名前か (P-27、20 通り。画面と同じ表 src/views/post/post-thumb.ts) */
+/** サムネの型と色の名前か (P-27、66 通り = 暗い 20・明るい 20・白 15・無地 11。画面と同じ表 src/views/post/post-thumb.ts) */
 export { isThumbChoice };
 export const isLang = (v: unknown): v is Lang => v === "ja" || v === "en";
 export const urlOf = (id: string): string => `/blog/u/${id}/`;

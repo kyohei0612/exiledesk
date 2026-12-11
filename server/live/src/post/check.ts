@@ -9,6 +9,12 @@ import { UGC_POST_LINK } from "../../../../src/services/blog/blog-md";
 
 export type WhyCode = "tag" | "title" | "too-short" | "too-long" | "bad-word" | "links" | "images" | "markup";
 
+/**
+ * 人の md に残ってはいけない運営の部品の書き方 (P-37 の markup)。運営の描き方 (blog-md.ts の blogHtml の ugc でない形) が部品として読む所だけ:
+ * 行の頭の `:::`・行の頭の `<svg`・引用の頭の `[!…]` (日英どちらの名前も)。文の途中の「<svg」は字のまま通す (人の記事の描き方 ugc は字を全部逃がす)
+ */
+export const UGC_MARKUP_LEFT = /^\s*(?::::|<svg[\s>]|>\s*\[![^\]\n]+\])/im;
+
 /** リンク (`[字](先)`、画像の `![..](..)` は除く) の先。人の記事へのリンク (P-28) も入る */
 export const linkTargetsOf = (md: string): string[] => [...md.matchAll(/(?<!!)\[[^\]]*\]\(([^)]*)\)/g)].map((m) => m[1]!.trim());
 
@@ -32,6 +38,6 @@ export function checkPost(title: string, md: string, have: ReadonlySet<number>, 
   const imgs = [...md.matchAll(/!\[[^\]]*\]\(([^)]*)\)/g)].map((m) => m[1]!.trim());
   const nums = imageNumsOf(md);
   if (imgs.length > LIMITS.postImagesPerPost.v || nums.length !== imgs.length || nums.some((n) => !have.has(n))) why.push("images");
-  if (/^\s*:::/m.test(md) || /<svg/i.test(md) || /^\s*>\s*\[![a-z]+\]/im.test(md)) why.push("markup");
+  if (UGC_MARKUP_LEFT.test(md)) why.push("markup");
   return why;
 }
