@@ -1,4 +1,9 @@
 {
+  "0.1.905": [
+    "Fixed the held currency icon appearing away from the cursor in the Simulator's step window.",
+    "Removed the flicker-like effect (slide-up and loading line) when switching between the Emulator, Simulator and Daily tabs.",
+    "Updated some Japanese item names to match the game's 1.0 text."
+  ],
   "0.1.904": [
     "Fixed the Simulator base picker showing only its title, with the tabs and base list pushed off-screen."
   ],
