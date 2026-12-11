@@ -76,7 +76,7 @@
 | U-18 | 印 | src/components/for-share/item/RuneforgedRows.vue:WARD_NOTE・src/components/for-share/item/RuneforgedRows.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf・src/components/for-share/mod-list/stage-mod-list-look.ts:weightNote・src/components/for-share/mod-list/stage-mod-list-look.ts:sectionNote ほか 4 |
 | U-19 | 印 | src/components/for-share/item/RuneforgedRows.vue:<template> |
 | U-19b | 印 | scripts/_pre-deploy-design.ts:(頭)・src/components/art/base-art.ts:runeBase・src/web/release-flags.ts:RELEASED |
-| U-20 | 印 | src/web/ForceUpdateAsk.vue:<template> |
+| U-20 | 印 | src/views/simulator/tree/TreeRecipeBar.vue:endRename・src/views/simulator/tree/TreeRecipeBar.vue:closeAll・src/views/simulator/tree/TreeRecipeBar.vue:<template>・src/web/ForceUpdateAsk.vue:<template> |
 | U-21 | 印 | src/views/simulator/StageRecipesPage.vue:back・src/views/simulator/tree/SimTreePage.vue:escOff・src/views/simulator/tree/TreeAttachPick.vue:close・src/views/simulator/tree/TreeGoalPage.vue:askEl・src/views/simulator/tree/TreeRecipeBar.vue:closeAll ほか 2 |
 | U-22 | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
 | U-23 | 印 | src/utils/use-armed.ts:(頭)・src/views/post/PostList.vue:<template>・src/views/simulator/tree/SimTreePage.vue:clearArm |
@@ -134,7 +134,7 @@
 | U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:barNeed・src/views/simulator/tree/use-side-narrow.ts:measure・src/views/simulator/tree/use-side-narrow.ts:mo |
 | U-54d | 口 | — |
 | U-54e | 口 | — |
-| U-55 | 印 | src/styles/tap44.css:<style> |
+| U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
 | U-60 | 口 | — |
 | U-61 | 口 | — |
 | U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |

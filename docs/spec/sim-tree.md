@@ -296,7 +296,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-197 | スマホ | → sim-rules-run A11 |
 | S-198 | 完成の後の案内 | → sim-rules-run A6・sim-rules-run A7・sim-rules-run A8・sim-rules-run A9 ほか |
 | S-78 | 右の列の完成形の窓は 1.2 倍 | → sim-rules-view A0 |
-| S-78b | レシピ ▾ の小窓は帯・画面の端にかぶらない | → sim-rules-view A12 |
+| S-78b | レシピの小窓 (帯の名前を押す) は帯・画面の端にかぶらない | → sim-rules-view A12・sim-rules-view A12b・sim-rules-view A12c |
 | S-78c | 完成形の札は送り棒を出さず全部見せる | → sim-rules-view A0 |
 | S-78d | 右の列は木の板の上まで | → sim-rules-view A1 |
 | S-78e | 完成形の札にベースの札を出さず、ティア調整は札の頭の右 | → sim-rules-view A4 |

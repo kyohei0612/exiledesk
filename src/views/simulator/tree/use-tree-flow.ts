@@ -19,7 +19,7 @@ import { drawnBoxes, treeBounds } from "../../../services/simulator/tree/tree-dr
 import { drawnKids } from "../../../services/simulator/tree/tree-row-tops";
 import { pageZoom } from "../../../utils/zoom";
 import { isViewOnly } from "../../../utils/view-only";
-import { BAR_H, CALM_Z, FIT_MIN, LEFT_PAD, NEXT_H, OPEN_MIN, OPEN_QUIET, PAD_MIN, PHONE_MIN, VIEW_ONLY, WHEEL_RATE, WHEEL_STEP, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, edgeLimit, fitZoom, laneClear, levelsWith, openPlace, snapTo, zoomAt, type Area } from "./tree-cam-math";
+import { BAR_H, CALM_Z, FIT_MIN, LEFT_PAD, NEXT_H, OPEN_MIN, OPEN_QUIET, PAD_MIN, PHONE_MIN, VIEW_ONLY, WHEEL_RATE, WHEEL_STEP, ZOOM_LEVELS, ZOOM_MAX, ZOOM_MIN, colClear, colTopAt, edgeLimit, fitZoom, laneClear, levelsWith, openPlace, snapTo, zoomAt, type Area } from "./tree-cam-math";
 import { useTreeCamFollow } from "./use-tree-cam-follow";
 import { laneSize } from "./tree-lane-band";
 
@@ -70,7 +70,14 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   const laneOn = (): boolean => !isViewOnly();
   function zoomPut(x: number, y: number, zoom: number): Promise<unknown> {
     if (!laneOn()) return put(x, y, zoom);
-    return put(laneX(x, y, zoom), y, zoom);
+    const lx = laneX(x, y, zoom);
+    return put(lx, colY(lx, y, zoom), zoom);
+  }
+  /** 視点 (x, y, zoom) で上の列の札の帯にかぶる箱を縦だけ帯の外へ出す視点の y (layout I15b の colClear。左の laneX と同じ決まり) */
+  function colY(x: number, y: number, zoom: number): number {
+    const band = inRoot("[data-tree-cols]") ? Math.ceil(laneSize(zoom) * 1.5) : 0;
+    const bs = f.getNodes.value.filter((n) => !n.hidden).map((n) => ({ x: n.position.x, y: n.position.y, h: n.dimensions.height || BOX_H }));
+    return colClear(bs, { x, y, zoom }, band, laneWAt(zoom), f.dimensions.value.width);
   }
   /** 視点 (x, y, zoom) で段の札の帯にかぶる箱を横だけ帯の外へ出す視点の x (layout I15 の laneClear) */
   function laneX(x: number, y: number, zoom: number): number {
@@ -104,7 +111,8 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     void stepZoom(dir, { x: e.clientX, y: e.clientY });
   }
   /** 一番上の箱を置く高さ (0 完成形の設定は枠の左上の札、10-23。スマホは札 (高さ約 110px) の下へ) */
-  const topY = (): number => (isViewOnly() ? 130 : 40);
+  // PC は列の札の帯 (A・B…) の下 + 箱の上の札のはみ出し + 間 (倍率で変わる。40 の決め打ちだと倍率 0.8 から上の札が帯の下に入った、12-11 オーナー「上にここも縦軸と同じルールで」、layout I15b)
+  const topY = (z = f.viewport.value.zoom): number => (isViewOnly() ? 130 : Math.max(40, colTopAt(laneSize(z), z)));
   /**
    * 木の下の端 (ツリーの座標)。箱の高さは Vue Flow が測った物 (中のアイテムの枠で BOX_H より高い) + 下の＋の分
    * (前は BOX_H で数え、全体表示でも下の段の箱が枠の外に 124px 切れた、10-26 モンキー 8 の 1)
@@ -146,7 +154,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   /** 開いた時の置き場を段 lv で (式は tree-cam-math の openPlace。完成形の窓は木の枠の外の右の列へ移したので、窓を避けて下げる処理は外した、10-26 夜) */
   function placeOf(lv: number, left = false): { x: number; y: number; z: number } {
     const lw = laneW();
-    return openPlace(openBounds(), startX(), lw, f.dimensions.value.width - lw, lv * pageZ.value, topY(), true, left);
+    return openPlace(openBounds(), startX(), lw, f.dimensions.value.width - lw, lv * pageZ.value, topY(lv * pageZ.value), true, left);
   }
   /**
    * fitAll = 下の段が枠の外に出るなら、収まるまで倍率を 1 段ずつ下げる (全体表示だけ。PC は木の全体が入る倍率まで layout I14、スマホは FIT_MIN まで)。
@@ -296,7 +304,7 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
     const ns = f.getNodes.value, sk = key.split("|", 3).join("|");
     if (!edgeMemo || edgeMemo.tick !== docTick || edgeMemo.ns !== ns || edgeMemo.sk !== sk) edgeMemo = { tick: docTick, ns, sk, b: openBounds() };
     const b = edgeMemo.b;
-    const x0 = Math.min(b.x, ...ns.map((n) => n.position.x)), { mx, my } = edgeLimit(b, x0, Math.min(b.y, ...ns.map((n) => n.position.y)), lw, w, z, topY());
+    const x0 = Math.min(b.x, ...ns.map((n) => n.position.x)), { mx, my } = edgeLimit(b, x0, Math.min(b.y, ...ns.map((n) => n.position.y)), lw, w, z, topY(z));
     if (x > mx + 0.5 || y > my + 0.5) void put(Math.min(x, mx), Math.min(y, my), z);
   }, { flush: "sync" });
   async function toggleFull(): Promise<void> { full.value = !full.value; }
@@ -326,18 +334,25 @@ export function useTreeFlow(doc: Ref<TreeDoc>, id = FLOW_ID, root?: () => Elemen
   window.addEventListener("resize", onResize);
   // 窓の幅を変える前に見えていた木の左端が、変えた後に枠の左の外へ出たら左端が見える所まで寄せる (S-147b。真ん中を保つ送りと倍率の保ちが重なって、
   // r/VeImcb7b を 1920 で開いて 1280 へ縮めると左の箱が切れた)。縦と倍率はそのまま、揺れの終わりに 1 回
-  let leftWas: boolean | null = null, leftT = 0;
+  // 上の端も同じ (12-11 オーナー: 1280 で開いて 1920 へ広げると、倍率の保ちで縦がずれ、始まりの箱が列の札の帯 (A・B…) の下に入った)。
+  // 変える前に木の上が帯の下に見えていて、変えた後に帯の下へ隠れたら、上が帯のすぐ下に来るよう縦だけ送る
+  let leftWas: boolean | null = null, topWas: boolean | null = null, leftT = 0;
   const leftEdge = (): number | null => (doc.value.boxes.start ? Math.min(openBounds().x, ...f.getNodes.value.map((n) => n.position.x)) : null);
+  const topEdge = (): number | null => (doc.value.boxes.start ? Math.min(openBounds().y, ...f.getNodes.value.map((n) => n.position.y)) : null);
   const leftAt = (z: number): number => (laneOn() ? laneWAt(z) : laneW()) + LEFT_PAD;
   const leftSeen = (): boolean => { const x0 = leftEdge(), { x, zoom: z } = f.viewport.value; return x0 != null && x0 * z + x >= leftAt(z) - 1; };
+  const topSeen = (): boolean => { const y0 = topEdge(), { y, zoom: z } = f.viewport.value; return y0 != null && y0 * z + y >= topY(z) - 1; };
   const onResizeLeft = (): void => {
     if (isViewOnly()) return;
     leftWas ??= leftSeen();
+    topWas ??= topSeen();
     clearTimeout(leftT);
     leftT = window.setTimeout(() => {
-      const was = leftWas, x0 = leftEdge(), { x, y, zoom: z } = f.viewport.value;
-      leftWas = null;
-      if (was && x0 != null && x0 * z + x < leftAt(z) - 1) void put(leftAt(z) - x0 * z, y, z);
+      const was = leftWas, wasTop = topWas, x0 = leftEdge(), y0 = topEdge(), { x, y, zoom: z } = f.viewport.value;
+      leftWas = null; topWas = null;
+      const nx = was && x0 != null && x0 * z + x < leftAt(z) - 1 ? leftAt(z) - x0 * z : x;
+      const ny = wasTop && y0 != null && y0 * z + y < topY(z) - 1 ? topY(z) - y0 * z : y;
+      if (nx !== x || ny !== y) void put(nx, ny, z);
     }, 300);
   };
   window.addEventListener("resize", onResizeLeft);

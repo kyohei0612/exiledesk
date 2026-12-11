@@ -1,7 +1,10 @@
 <!--
   TreeRecipeBar.vue — ツリーの上の帯のレシピ (2026-10-21 オーナー 10-22「ツリー形式に変えてから無くなった物を足さないと」。工程式の SimRecipeBar と同じ役):
-  今のレシピの名前 (押すと名前を変える)・● 未保存・保存 (開いているレシピへ上書き、無ければ新しく)・「レシピ ▾」の窓
-  (保存したレシピから開く・共有された URL を貼る・別名で保存・URL をコピー・レシピのページへ)。一覧は state/simulator/tree-recipes.ts
+  1 行目 = 今のレシピの名前 (押すとレシピの窓)・● 未保存、2 行目 = 保存 (開いているレシピへ上書き、無ければ新しく)・名前を変える (1 行目がその場で欄)・シェア。
+  レシピの窓 = 保存したレシピから開く・共有された URL を貼る・別名で保存・レシピのページへ。一覧は state/simulator/tree-recipes.ts
+  12-11 オーナー「名前クリックでレシピ表示でいいのではわざわざレシピボタンつけんでも」「下行目余ってるならそこで名前変更ボタン追加したらいいかそっちに」
+  「てなるとレシピはなくなるね、名前クリックでレシピ一覧が出る話になるから　導線考えて実装で」
+  (帯の「レシピ ▾」は名前の無い形 = 完成形の設定の右端・ベースが無い空の形だけに残す)
   10-27 オーナー: 「1 行で行けるはず」(名前・保存・レシピ・シェアを 1 行)「名前を付けて保存だね」(保存前は「(未保存)」、保存で名前の窓 = 既定はベースの名前と日時)
   「シェアボタンも」(短い URL をコピー・X に出す。窓の中の「URL をコピー」はシェアへ寄せた)「レシピ一覧に行かなくても削除できるように」(窓の行の ×)「(窓が) 切れる。枠内で出すように」
 -->
@@ -39,11 +42,21 @@ const SMALL = "g-plain inline-flex h-8 shrink-0 items-center gap-1 whitespace-no
 const btn = computed(() => props.flat ?? SMALL);
 /** 小窓の置き場 (完成形の設定の右端は右寄せ 340px、スマホの上の帯は左寄せ 340px、PC の列は帯の幅いっぱい = 列の中) */
 /**
- * (view A12) 小窓の縦の置き場と最大の高さ (開く時に測る)。PC の右の列は overflow-hidden なので、列 (無ければ画面) の下までの空きと上までの空きを比べ、
+ * (view A12c) 小窓の縦の置き場と最大の高さ (開く時に測る)。PC の右の列は overflow-hidden なので、列 (無ければ画面) の下までの空きと上までの空きを比べ、
  * 広い方へ開いてその空きまで (中は送る)。レシピが 8 つあると窓が 1254px になり、列の下で切れた (10-27 オーナー「切れる。枠内で出すように」)
  */
 const popV = ref<{ up: boolean; max: number }>({ up: false, max: 9999 });
-function placePop(): void {
+/** 窓を上へ開くのに要る上の空き (CSS px)。窓の題・一覧 1 行・URL の欄・下のボタンが入る高さ */
+const POP_MIN = 200;
+/** 帯を入れて縦に送れる一番近い入れ物 (右の列の送り)。無ければ null */
+function scroller(el: HTMLElement | null | undefined): HTMLElement | null {
+  for (let p = el?.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight) return p;
+  }
+  return null;
+}
+function placePop(again = false): void {
   // スマホの帯では外枠が display: contents (大きさが 0) なので、押した「レシピ ▾」のボタンで測る (外枠で測ると空きが画面いっぱいになり、窓が画面の下へはみ出した、11-08)
   const r0 = root.value?.getBoundingClientRect(), menu = root.value?.querySelector("[data-tree-recipe-menu]")?.getBoundingClientRect();
   const r = r0 && (r0.width || r0.height) ? r0 : menu;
@@ -53,13 +66,21 @@ function placePop(): void {
   // 測った空きは実ピクセル、窓の max-height は拡大前の CSS ピクセル (html の zoom、utils/zoom)。割らずに使うと zoom が 1 より大きい幅で窓が空きより高くなり、
   // 列 (overflow-hidden) の上で切れて一番上のレシピが上の帯に隠れた (11-08 オーナー「上枠下枠しっかり設定してないからだろうな」)
   const below = toCss(bottom - r.bottom - 8), above = toCss(r.top - top - 8);
-  popV.value = below >= 320 || below >= above ? { up: false, max: Math.max(160, below) } : { up: true, max: Math.max(160, above) };
+  // 上も下も狭い時 (844 横 = 1280x592 で列を下まで送った) は、列を送って帯を列の下の端へ寄せてから測り直す。窓を 160 の高さで上へ開くと、
+  // 題と一覧の 1 行目が列の上の端で切れた (12-11 デザイン部長。右の列は貼り付けをやめ、帯は札と一緒に列の 1 つの送りで動く)
+  if (!again && above < POP_MIN && below < POP_MIN) {
+    const sc = scroller(root.value), d = bottom - 8 - r.bottom;
+    if (sc && d > 1 && sc.scrollTop > 0) { sc.scrollTop -= d; placePop(true); return; }
+  }
+  // 向きはそろえる (12-11 オーナー・デザイン部長: 1280・1440 は上、1920 は下とまちまちだった)。いつも上へ開き (開いている間は完成形の札に重なる)、
+  // 上が狭く下の方が広い時だけ下へ。高さは空きまで (空きより高い下限を付けると列の端で切れる)
+  popV.value = above >= POP_MIN || above >= below ? { up: true, max: Math.max(0, above) } : { up: false, max: Math.max(0, below) };
   // 窓は外の枠の端から出るので、ボタンで測った空きとずれる (スマホの帯で 21px 画面の下へ出た)。出した後に窓の実際の端から測り直す
   void nextTick(() => {
     const el = root.value?.querySelector<HTMLElement>("[data-tree-recipe-pop], [data-tree-recipe-save-pop], [data-tree-recipe-share-pop]");
     if (!el) return;
     const p = el.getBoundingClientRect(), room = toCss(popV.value.up ? p.bottom - top - 8 : bottom - p.top - 8);
-    if (room < popV.value.max) popV.value = { ...popV.value, max: Math.max(160, room) };
+    if (room < popV.value.max) popV.value = { ...popV.value, max: Math.max(0, room) };
   });
 }
 const popPlace = computed(() => `${props.menuOnly ? "right-0 w-[340px] max-w-[calc(100vw-2rem)]" : props.flat || bare.value ? "left-0 w-[340px] max-w-[calc(100vw-2rem)]" : "inset-x-0 min-w-0"} ${popV.value.up ? "bottom-full mb-1" : "top-full mt-1"}`);
@@ -79,10 +100,15 @@ const note = ref("");
 let noteT = 0;
 function say(text: string, ms = 3_000): void { note.value = text; clearTimeout(noteT); noteT = window.setTimeout(() => { note.value = ""; }, ms); }
 
-// 名前を変える (その場で。保存していない木は名前を付けて保存)
+// 名前を変える = 帯の 2 行目の「名前を変える」で、1 行目の名前がその場で欄になる (保存したレシピの名前も変わる。保存していない木は名前を付けて保存)。
+// 12-11 オーナー「下行目余ってるならそこで名前変更ボタン追加したらいいかそっちに」。名前を変えている間は窓を閉じ、窓を開くと名前の書き換えはやめる (取り合わない)
 const renaming = ref(false);
 const nameInput = ref<HTMLInputElement | null>(null);
-function startRename(): void { renaming.value = true; void nextTick(() => nameInput.value?.select()); }
+/** (view A12b) 1 行目の名前をその場で欄にする */
+function startRename(): void { pop.value = false; naming.value = false; share.value = false; askDel.value = null; renaming.value = true; void nextTick(() => nameInput.value?.select()); }
+/** 2 行目のボタン: 名前を変えていない時は「名前を変える」、変えている時は「決める」 */
+function onRenameBtn(): void { if (renaming.value) endRename(nameInput.value?.value ?? ""); else startRename(); }
+/** 決めるのは Enter と「決める」だけ。外を押す・Esc は書き換える前に戻す (U-20) */
 function endRename(v: string): void {
   if (!renaming.value) return;
   renaming.value = false;
@@ -98,6 +124,7 @@ const naming = ref(false);
 const saveName = ref("");
 const saveInput = ref<HTMLInputElement | null>(null);
 function save(): void {
+  renaming.value = false; // 名前の書き換えの途中で保存を押した = 書き換えはやめて今の名前で保存
   // 開いているレシピが無い・別のタブが書き換えた (S-100b ②、スイッチ recipeFrozen) 時は名前の窓 (別名で保存)
   if (!currentTreeRecipe.value || !canOverwrite(currentTreeRecipe.value.id)) { saveName.value = defaultName(); naming.value = true; pop.value = false; share.value = false; void nextTick(() => saveInput.value?.select()); return; }
   simAct("save");
@@ -112,13 +139,13 @@ function saveNamed(): void {
   const d = t.doc.value;
   withRoom(() => { saveTreeRecipe(v, d); track("tree-recipe:save"); void nextTick(() => { savedNow.value = true; }); }); // 15 個ある時は 1 つ消してから (S-101b ①)
 }
-/** 名前の押し口: 保存したレシピなら名前を変える、まだなら名前の窓 */
-function onName(): void { if (currentTreeRecipe.value) startRename(); else save(); }
+/** 名前の押し口 = レシピの窓を開け閉めする (前の「レシピ ▾」の役。12-11 オーナー) */
+function togglePop(): void { if (pop.value) closeAll(); else { renaming.value = false; pop.value = true; naming.value = false; share.value = false; } }
 function saveAs(): void {
   simAct("save");
   const name = currentTreeRecipe.value ? `${currentTreeRecipe.value.name}${tr(" のコピー", " (copy)")}` : defaultName(), d = t.doc.value;
   pop.value = false;
-  withRoom(() => { saveTreeRecipe(name, d); track("tree-recipe:save-as"); startRename(); }); // 15 個ある時は 1 つ消してから (S-101b ①)
+  withRoom(() => { saveTreeRecipe(name, d); track("tree-recipe:save-as"); startRename(); }); // 15 個ある時は 1 つ消してから (S-101b ①)。保存の後は帯の名前がその場で欄になる
 }
 /**
  * (S-101b ③、スイッチ shareSaveAsk) 一度も保存していない木のシェアは、先に「保存して共有しますか？」。保存した後に変えた木は聞かない。
@@ -126,7 +153,7 @@ function saveAs(): void {
  */
 const askShare = ref(false);
 function openShare(): void {
-  share.value = !share.value; pop.value = false; naming.value = false;
+  share.value = !share.value; pop.value = false; naming.value = false; renaming.value = false;
   askShare.value = share.value && !currentTreeRecipe.value && !props.view;
 }
 function saveThenShare(): void {
@@ -184,10 +211,13 @@ async function shareX(): Promise<void> {
   if (w) w.location.href = to; else window.open(to, "_blank");
 }
 /** 小窓 (レシピ・名前・シェア) を全部閉じる */
-function closeAll(): void { pop.value = false; naming.value = false; share.value = false; askDel.value = null; }
+function closeAll(): void {
+  // 名前を書き換えている間に外を押した = 書き換える前に戻す (U-20)
+  renaming.value = false; pop.value = false; naming.value = false; share.value = false; askDel.value = null;
+}
 // 小窓の外を押す・Esc で全部閉じる = 共通の useDismiss (U-21: Esc は一番後に開いた 1 つだけ。前は window の捕まえる段で先に取り、後から開いた窓より先に効いていた)。
 // 押した物にはそのまま届ける (swallow: false、前と同じ)
-useDismiss(() => pop.value || naming.value || share.value, [root], closeAll, { swallow: false });
+useDismiss(() => pop.value || naming.value || share.value || renaming.value, [root], closeAll, { swallow: false });
 /**
  * Ctrl+S (Mac は Cmd+S) = 保存 (ブラウザの「ページを保存」は止める。文字の欄に入力中でも効く)。PC のツリーの帯だけ (スマホ・完成形の設定の右端の「レシピ ▾」だけの帯では効かない)。
  * 10-26 オーナー「コントロールSだっけホットキー保存させよう」
@@ -205,18 +235,24 @@ onBeforeUnmount(() => { window.removeEventListener("keydown", onKey, true); clea
 
 <template>
   <span ref="root" data-tree-recipe-bar class="relative flex min-w-0 flex-wrap items-center gap-1.5">
-    <input v-if="renaming && !bare" ref="nameInput" data-tree-recipe-name-input :value="currentTreeRecipe?.name ?? defaultName()" class="h-8 w-56 vo:order-last vo:w-full rounded border border-amber-400/60 bg-black/50 px-1.5 text-[13px] font-bold outline-none" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()" @keydown.esc.stop="renaming = false" @blur="endRename(($event.target as HTMLInputElement).value)" />
-    <!-- 名前 (保存前は「(未保存)」、押すと保存したレシピは名前を変える・まだなら名前を付けて保存)。… で切らず折り返す -->
+    <!-- 名前を変えている間は名前の所がその場で欄 (2 行目の「名前を変える」から。Enter・「決める」で決める、Esc・外で前の名前のまま = U-20) -->
+    <input v-if="renaming && !bare && !view" ref="nameInput" data-tree-recipe-name-input :value="currentTreeRecipe?.name ?? defaultName()" type="text" spellcheck="false" autocomplete="off" :aria-label="tr('レシピの名前', 'Recipe name')" class="h-8 min-w-0 flex-1 basis-full rounded border border-amber-400/60 bg-black/50 px-2 text-center text-[13px] font-bold outline-none" @keydown.enter.prevent="endRename(($event.target as HTMLInputElement).value)" @keydown.esc.stop="renaming = false" />
+    <!-- (view A12) 名前 (保存前は「(未保存)」)。押すとレシピの窓 = 保存したレシピから開く・URL を貼る・別名で保存・一覧へ (12-11 オーナー「名前クリックでレシピ表示」「導線考えて」)。
+         押せると分かるように左に本の絵・右に ▾・title に「レシピを開く・切り替える」と名前の全部。指の端末は縦に押せる所を広げる (tap-y、U-55) -->
     <b v-else-if="view" data-tree-recipe-name class="flex h-10 min-w-0 flex-1 items-center break-words px-1 text-[13px] text-amber-200">{{ currentTreeRecipe?.name ?? defaultName() }}</b>
-    <button v-else-if="!bare" type="button" data-tree-recipe-name class="flex min-w-0 items-center gap-1.5 rounded px-1 text-left text-[13px] hover:bg-white/[0.06]" :class="flat ? 'h-10 max-w-[240px] max-[359px]:max-w-none max-[359px]:basis-full max-[359px]:justify-center' : 'min-h-8'" :title="currentTreeRecipe ? tr('名前を変える', 'Rename') : tr('名前を付けて保存', 'Save with a name')" @click="onName">
+    <button v-else-if="!bare" type="button" data-tree-recipe-name class="tap-y flex min-w-0 cursor-pointer items-center gap-1.5 rounded px-1 text-left text-[13px] hover:bg-white/[0.06]" :class="flat ? 'h-10 max-w-[240px] max-[359px]:max-w-none max-[359px]:basis-full max-[359px]:justify-center' : 'min-h-8'" aria-haspopup="dialog" :aria-expanded="pop" :title="`${currentTreeRecipe?.name ?? tr('(未保存)', '(Unsaved)')}\n${tr('押すとレシピを開く・切り替える', 'Click to open or switch recipes')}`" @click="togglePop">
+      <Icon name="book" data-tree-recipe-name-icon class="size-3.5 shrink-0 opacity-70" />
       <b class="min-w-0 break-words" :class="currentTreeRecipe ? '' : 'font-normal opacity-70'">{{ currentTreeRecipe?.name ?? tr("(未保存)", "(Unsaved)") }}</b>
+      <span data-tree-recipe-name-caret class="shrink-0 text-[11px] opacity-70" aria-hidden="true">▾</span>
       <span v-if="dirty" data-tree-recipe-dirty class="size-2 shrink-0 rounded-full bg-amber-400" :title="tr('保存していない変更がある', 'Unsaved changes')" />
       <span v-else-if="savedNow && !fullNotice" data-tree-recipe-saved class="shrink-0 whitespace-nowrap text-[12px] font-bold text-emerald-300">✓ {{ tr("保存しました", "Saved") }}</span>
     </button>
-    <!-- 保存・レシピ・シェア (スマホは差し込みのメモ・白紙も) を 1 組にして一緒に折り返す (名前が長い・幅が狭い時は名前だけ 1 行目)。PC の列は平たい小さなボタン (SMALL) で 248px に 1 行 -->
+    <!-- 保存・名前を変える・シェア (名前の無い所はレシピ ▾。スマホは差し込みのメモ・白紙も) を 1 組にして一緒に折り返す (名前が長い・幅が狭い時は名前だけ 1 行目)。PC の列は平たい小さなボタン (SMALL) で 248px に 1 行 -->
     <span class="flex max-w-full shrink-0 flex-wrap items-center justify-center gap-1">
       <button v-if="!bare && !view" type="button" data-tree-recipe-save :class="btn" :aria-expanded="naming" :title="currentTreeRecipe ? tr('開いているレシピに上書き保存 (Ctrl+S)', 'Save to the open recipe (Ctrl+S)') : tr('名前を付けて保存 (Ctrl+S)', 'Save with a name (Ctrl+S)')" @click="save"><Icon v-if="flat" name="save" class="size-4" />{{ tr("保存", "Save") }}</button>
-      <button type="button" data-tree-recipe-menu :class="menuOnly ? 'g-btn sm inline-flex shrink-0 items-center gap-1' : btn" :aria-expanded="pop" @click="pop = !pop; naming = false; share = false"><Icon v-if="flat" name="book" class="size-4" />{{ tr("レシピ", "Recipes") }} ▾</button>
+      <!-- 名前を変える (12-11 オーナー「下行目余ってるならそこで名前変更ボタン」)。押すと 1 行目の名前がその場で欄、その間はこのボタンが「決める」 -->
+      <button v-if="!bare && !view" type="button" data-tree-recipe-rename :class="[btn, 'tap-y']" :aria-pressed="renaming" :title="renaming ? tr('この名前にする (Enter)', 'Use this name (Enter)') : tr('レシピの名前を変える', 'Rename this recipe')" @click="onRenameBtn"><Icon v-if="flat" name="pencil" class="size-4" />{{ renaming ? tr("決める", "OK") : tr("名前を変える", "Rename") }}</button>
+      <button v-if="bare || view" type="button" data-tree-recipe-menu :class="menuOnly ? 'g-btn sm inline-flex shrink-0 items-center gap-1' : btn" :aria-expanded="pop" @click="pop = !pop; naming = false; share = false"><Icon v-if="flat" name="book" class="size-4" />{{ tr("レシピ", "Recipes") }} ▾</button>
       <button v-if="!bare" type="button" data-tree-recipe-share :class="btn" :aria-expanded="share" :title="tr('このツリーを人に見せる (短い URL をコピー・X に出す)', 'Share this tree (copy a short URL or post to X)')" @click="openShare"><Icon v-if="flat" name="share" class="size-4" />{{ tr("シェア", "Share") }}</button>
       <slot name="after" />
     </span>

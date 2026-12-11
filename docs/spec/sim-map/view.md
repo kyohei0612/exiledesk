@@ -17,7 +17,9 @@
 | A9 | ○ | — | src/views/simulator/tree/SimTreePage.vue:row (S-94hx2 ほか 1 行)・src/views/simulator/tree/SimTreePage.vue:<template> (S-94hx2 ほか 1 行)・src/views/simulator/tree/use-side-narrow.ts:(頭) (S-94hx2 ほか 1 行)・src/web/release-flags.ts:RELEASED (S-94hx2 ほか 1 行) |
 | A10 | ○ | — | src/views/simulator/tree/SimTreePage.vue:row (S-94hx2 ほか 1 行)・src/views/simulator/tree/SimTreePage.vue:<template> (S-94hx2 ほか 1 行)・src/views/simulator/tree/use-side-narrow.ts:(頭) (S-94hx2 ほか 1 行)・src/web/release-flags.ts:RELEASED (S-94hx2 ほか 1 行) |
 | A11 | 口 | — | — |
-| A12 | ○ | src/views/simulator/tree/TreeRecipeBar.vue:popV | — |
+| A12 | ○ | src/views/simulator/tree/TreeRecipeBar.vue:<template> | — |
+| A12b | ○ | src/views/simulator/tree/TreeRecipeBar.vue:startRename | — |
+| A12c | ○ | src/views/simulator/tree/TreeRecipeBar.vue:popV | — |
 | A13 | ○ | src/views/daily/DailySaveRecipe.vue:<template>・src/views/daily/daily-save.ts:dailySavedNow | — |
 | B1 | ○ | src/views/simulator/tree/SimTreePage.vue:<template>・src/views/simulator/tree/TreeRunSum.vue:props・src/views/simulator/tree/TreeRunSum.vue:holding・src/views/simulator/tree/TreeRunSum.vue:<template>・src/views/simulator/tree/TreeTabs.vue:emit・src/views/simulator/tree/use-side-narrow.ts:barNeed | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:(頭) (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |
 | B2 | ○ | src/views/simulator/tree/TreeRunBar.vue:props・src/views/simulator/tree/TreeRunBar.vue:<template> | src/views/simulator/tree/SimTreePage.vue:<template> (S-94k3 ほか 6 行)・src/views/simulator/tree/TreeRunSum.vue:props (S-94k3 ほか 6 行)・src/views/simulator/tree/sim-forge.ts:(頭) (S-94k3 ほか 6 行)・src/web/release-flags.ts:RELEASED (S-94k3 ほか 6 行) |

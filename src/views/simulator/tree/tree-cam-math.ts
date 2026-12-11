@@ -74,6 +74,25 @@ export function laneClear(boxes: readonly { x: number; y: number; h: number }[],
   return byMove.find((x) => !hits(x).length) ?? byMove[0]!;
 }
 
+/** 箱の上の端からはみ出す札 (「スタート」・「100 人」、倍率 1 で 14px) の分 (ツリーの座標) */
+export const TOP_TAG = 16;
+/**
+ * 上の端の列の札の帯 (A・B…、TreeColTags) にかぶる箱を、縦だけ動きの小さい方へ送った y (layout I15b。左の段の札の帯の laneClear と同じ決まり。
+ * 12-11 オーナー「上にここも縦軸と同じルールでいかせないようにしたい」)。帯の下へ出す (箱の上の札の上 = 帯の下 + LANE_GAP) か、枠の上の外へ逃がす
+ * (箱の下の端 = 0) の 2 つから、送った後にかぶる箱が無い方の小さい動き。band = 帯の高さ (0 = 帯が無い → 動かさない)、lw・w = 横に見ている範囲 (段の札の帯の右から枠の右)
+ */
+export function colClear(boxes: readonly { x: number; y: number; h: number }[], vp: Vp, band: number, lw: number, w: number): number {
+  const z = vp.zoom, sw = BOX_W * z, tag = TOP_TAG * z;
+  const hits = (y: number) => boxes.filter((b) => { const sx = b.x * z + vp.x, sy = b.y * z + y; return sx + sw > lw && sx < w && sy - tag < band && sy + b.h * z > 0; });
+  const now = hits(vp.y);
+  if (!band || !now.length) return vp.y;
+  const down = vp.y + Math.max(...now.map((b) => band + LANE_GAP + tag - (b.y * z + vp.y))), up = vp.y - Math.max(...now.map((b) => b.y * z + vp.y + b.h * z));
+  const byMove = [down, up].sort((a, c) => Math.abs(a - vp.y) - Math.abs(c - vp.y));
+  return byMove.find((y) => !hits(y).length) ?? byMove[0]!;
+}
+/** 列の札の帯の高さ (TreeColTags の bandH と同じ式: 字の大きさ laneSize(倍率) × 1.5)。開いた時・端の止めの上の位置 = 帯の下 + 札のはみ出し + LANE_GAP */
+export const colTopAt = (laneSizeAtZ: number, z: number): number => Math.ceil(laneSizeAtZ * 1.5) + TOP_TAG * z + LANE_GAP;
+
 /**
  * 木 (範囲 b、下の端 bottom) が枠 (幅 w・高さ h、上は top を空ける) に入る一番大きい倍率 (段に丸めない・ページの zoom を割る前)。
  * 左右は始まりの箱 (左の端 startX) の真ん中から遠い方の端まで (始まりを真ん中に置くので、片側に伸びた木はその側の分を両側に取る)。
