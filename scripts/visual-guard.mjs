@@ -179,10 +179,35 @@ const prepDaily = async (scene) => {
   await settle();
   return (await passCheck()) ? null : "100 人回すが押せない";
 };
-/** 下ごしらえ: シミュの木を開くだけ (simOpen = W) / 最終チェックを通して 100 人回し、結果のまとめが出るまで (simReport = X)。U-87 の 12-11 の場面 */
+/** 本物のマウスで見える物の真ん中を押す (count 2 = ダブルクリック) */
+const realPress = async (sel, count = 1) => {
+  const r = await c.ev(`(() => { ${VIS} const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => vis(x) && !x.disabled); if (!e) return null; e.scrollIntoView({ block: "center", inline: "nearest" }); const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; })()`);
+  if (!r) return false;
+  await sleep(150);
+  await c.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: r.x, y: r.y });
+  for (let i = 1; i <= count; i++) for (const type of ["mousePressed", "mouseReleased"]) await c.send("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: i });
+  return true;
+};
+const seenSel = (sel) => `(() => { ${VIS} return [...document.querySelectorAll(${JSON.stringify(sel)})].some(vis); })()`;
+/** 下ごしらえ (U-87 の 12-11 の場面): simOpen = シミュの木を開くだけ (W) / simReport = 最終チェックを通して 100 人回し、結果のまとめが出るまで (X) /
+ *  操作の後 (キ): simTabs = 木の「写す」でタブを足し、1 つ目へ切り替えてダブルクリックで名前の欄を開く / simSide = 右の列を閉じて開き直す (狭い窓は木の上の引き出し) */
 const prepSimStep = async (s) => {
-  const why = await prepSim(s.prep === "simOpen", s);
+  const why = await prepSim(s.prep !== "simReport", s);
   if (why || s.prep === "simOpen") return why;
+  if (s.prep === "simTabs") {
+    if (!(await realPress("[data-tree-tab-copy]"))) return "タブの写すが押せない";
+    if (!(await c.until(`[...document.querySelectorAll("[data-tree-tab]")].filter((e) => e.getBoundingClientRect().width > 0).length >= 2`, 15000))) return "タブが 2 つにならない";
+    await settle();
+    if (!(await realPress('[data-tree-tab][data-tab-i="0"]'))) return "1 つ目のタブが押せない";
+    await settle();
+    await realPress('[data-tree-tab][data-tab-i="0"]', 2);
+    return (await c.until(seenSel("[data-tree-tab-name-input]"), 10000)) ? (await settle(), null) : "名前の欄が出ない";
+  }
+  if (s.prep === "simSide") {
+    if (await c.ev(seenSel('[data-tree-side-toggle][aria-expanded="true"]'))) { await realPress('[data-tree-side-toggle][aria-expanded="true"]'); await settle(); }
+    if (!(await realPress('[data-tree-side-toggle][aria-expanded="false"]'))) return "右の列を出すボタンが無い";
+    return (await c.until(seenSel("[data-tree-side]"), 10000)) ? (await settle(), null) : "右の列が出ない";
+  }
   const h = await runPhases([]);
   if (h.err) return h.err;
   return (await c.until(`(() => { ${VIS} return [...document.querySelectorAll("[data-tree-run-report]")].some(vis); })()`, 15000)) ? null : "結果のまとめが出ない";
@@ -196,6 +221,8 @@ const prepEmu = async (s) => {
     if (!(await c.until(`(() => { ${VIS} return [...document.querySelectorAll("[data-stage-root]")].some(vis); })()`, 30000))) return "クラフト台が開かない";
     await settle();
     // スパムシミュは道 (?page=routes) を変えて popstate を送る (web/page.ts の戻る・進むと同じ道。ボタンの字で探すと別の物を押した、12-04 回し 14)
+    // modeSwitch (12-11 キ): クラフト台からエミュ ⇄ シミュの切り替え (ModeTabs) でシミュへ。本物のマウス
+    if (s.prep === "modeSwitch" && !(await realPress("[data-mode-tab=sim]"))) return "シミュのタブが押せない";
     if (s.prep === "emuRoutes") await c.ev(`(() => { history.pushState(null, "", location.pathname + "?page=routes&rec=1"); dispatchEvent(new PopStateEvent("popstate")); return true; })()`);
   }
   if (!(await c.until(mark, 30000))) return `${s.at.has} が出ない`;
@@ -247,7 +274,8 @@ mkdirSync(SNAP, { recursive: true });
 // 幅は場面ごと (widths、3 つ目 = スマホ)。持たない場面は VG_WIDTHS
 const widthsOf = (id) => VG_SCENES[id].widths ?? VG_WIDTHS;
 const unitOn = (id, w) => !units || units.includes(`${id}@${w}`);
-const ALL_W = [...new Map(scenes.flatMap((id) => widthsOf(id).filter((x) => unitOn(id, x[0]))).map((x) => [x[0], x])).values()];
+// 窓は幅 × 高さで分ける (12-11: 背の低い窓 1280×592・1280×460 は 1280×720 と別に開く。組の名前は場面 @ 幅のまま = 背の低い窓は別の場面にする)
+const ALL_W = [...new Map(scenes.flatMap((id) => widthsOf(id).filter((x) => unitOn(id, x[0]))).map((x) => [`${x[0]}x${x[1]}`, x])).values()];
 log(`始め: ${ORIGIN}・決まり ${rules.map(([id]) => id).join(",")}・場面 ${scenes.join(",")}・幅 ${ALL_W.map(([w]) => w).join("/")}`);
 const res = []; const shape = {}; const took = {};
 /** 型 ⑦ の窓: open を押せるまで待って押し、sel が出たら測る */
@@ -260,7 +288,7 @@ const openAndMeasure = async (r) => {
 for (const [w, h, mobile] of ALL_W) {
   await c.size(w, h, !!mobile);
   const got = {};
-  const here = scenes.filter((id) => widthsOf(id).some((x) => x[0] === w) && unitOn(id, w));
+  const here = scenes.filter((id) => widthsOf(id).some((x) => x[0] === w && x[1] === h) && unitOn(id, w));
   for (const id of here) {
     const s = VG_SCENES[id];
     const tS = Date.now();
@@ -268,8 +296,8 @@ for (const [w, h, mobile] of ALL_W) {
     const e0 = c.errors.length;
     await open(s);
     const simWin = s.prep in SIM_WIN_PREPS; // シミュの窓 = 木を開いて押して窓を出すだけ (回さない)
-    const simStep = s.prep === "simOpen" || s.prep === "simReport"; // シミュの木を開くだけ / 回して結果を出す (場面 W・X、測りはエミュと同じ下ごしらえの直後)
-    const emu = ["plain", "emuCraft", "emuRoutes", ...EMU_PREPS].includes(s.prep) || simWin || simStep;
+    const simStep = ["simOpen", "simReport", "simTabs", "simSide"].includes(s.prep); // シミュの木を開く・回して結果・タブ・右の列 (12-11 の場面、測りはエミュと同じ下ごしらえの直後)
+    const emu = ["plain", "emuCraft", "emuRoutes", "modeSwitch", ...EMU_PREPS].includes(s.prep) || simWin || simStep;
     // 2 段目のエミュの下ごしらえ (本物のマウス・打つ間の型 ②) は visual-guard-emu.mjs
     let still2 = null;
     const why = EMU_PREPS.includes(s.prep) ? await prepEmu2(s, rules.filter(([, r]) => r.type === 2 && r.scenes.includes(id)), { c, sleep, settle, toCraft: () => prepEmu({ ...s, prep: "emuCraft", wait: undefined, at: { file: s.at.file, has: "data-stage-root" } }) }).then((x) => { still2 = x.still ?? null; return x.why; }) : simWin ? await prepSimWin(s, { c, sleep, settle, prepSim: () => prepSim(false, s) }) : simStep ? await prepSimStep(s) : emu ? await prepEmu(s) : s.prep === "dailyTree" ? await prepDaily(s) : await prepSim(s.prep === "simTreeHint", s);

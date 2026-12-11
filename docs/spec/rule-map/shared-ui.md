@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 137 (印 119・口 18・表 0)。印のある行 125・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 137 (印 119・口 18・表 0)。印のある行 126・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -135,7 +135,7 @@
 | U-54d | 口 | — |
 | U-54e | 口 | — |
 | U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
-| U-60 | 口 | — |
+| U-60 | 口 | src/web/visual-scene-table.ts:VG_SCENES |
 | U-61 | 口 | — |
 | U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |
 | U-80 | 印 | src/utils/overflow-guard.ts:MARK |

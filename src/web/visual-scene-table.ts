@@ -28,7 +28,7 @@ export interface VgScene {
   /** 開く道 (台本が ?rec=1 を足す)。{today} = 見本の daily.json の今日のお題の id、{yesterday} = 見本の daily.json の昨日 (締めた日)、{tree} = 見本の木 (オーナーの 12-03 のデイリーの木 r/s0hIXAlm、今日のお題と同じ品) の共有の中身 */
   url: string;
   /** 下ごしらえの名前 (台本の中の手順) */
-  prep: "simTree" | "dailyTree" | "simTreeHint" | "plain" | "emuCraft" | "emuRoutes" | "emuUse" | "emuModList" | "emuPhoneHold" | "emuPhonePin" | "simHand" | "simGoalMods" | "simTier" | "simOpen" | "simReport";
+  prep: "simTree" | "dailyTree" | "simTreeHint" | "plain" | "emuCraft" | "emuRoutes" | "emuUse" | "emuModList" | "emuPhoneHold" | "emuPhonePin" | "simHand" | "simGoalMods" | "simTier" | "simOpen" | "simReport" | "simTabs" | "simSide" | "modeSwitch";
   /** 測る印 (今ある data-*) の置き場 */
   at: { file: string; has: string };
   /** 開いた後に待つ中身の印 (通信の後に出る物。plain の場面だけ) */
@@ -43,16 +43,23 @@ export interface VgScene {
 export const VG_WIDTHS: ReadonlyArray<readonly [number, number]> = [[1920, 1080], [1280, 720]];
 /** シミュの 4 段の幅 (12-11)。スマホ横 844 は木を作らない (SimTreePage の viewPhone = 見るだけの形) ので、844 はベース選び (U) だけ */
 const SIM_STEP_W = [[1280, 720], [1440, 900]] as const;
+/** 12-11 の抜け埋め (オーナー「おけすすめて」= ア〜キ): 1 幅だけの場面の幅。背の低い窓は 1280×720 と別の場面にする (組の名前は場面 @ 幅) */
+const W1280 = [[1280, 720]] as const;
+const LOW = [[1280, 592]] as const; // ブックマークの帯・タスクバーで背が減った窓 (481〜760 の間)
+const TINY = [[1280, 460]] as const; // PC の幅で 480 以下 (木の計器は番号だけの形)
+const MID = [[1100, 800]] as const; // 1280 未満の PC の窓 (タッチ無し) = スマホの形 vo: を PC で
+const PAGE_W = [[1280, 720], [390, 844, true]] as const; // 場面の無かったページ (PC とスマホ縦)
+const WITH_PHONE = [[1920, 1080], [1280, 720], [390, 844, true]] as const; // 今の 2 幅 + スマホ縦
 
 export const VG_SCENES = {
   A: { owner: "simulator", ja: "シミュの木 (見本の木、100 人回しの前・中・後)", url: "/web.html#recipe={tree}", prep: "simTree", at: { file: "src/views/simulator/tree/SimTreePage.vue", has: "data-tree-head" } },
   B: { owner: "daily", ja: "デイリーの木 (見本の daily.json と同じ見本の木を挑戦の始めで返す、100 人回しの前・中・後)", url: "/web.html?page=daily-start&q={today}", prep: "dailyTree", at: { file: "src/views/daily/DailyTreeTabs.vue", has: "data-tree-head" } },
   C: { owner: "design", ja: "A で「割合・費用は目安」に本物のマウスを乗せた所", url: "/web.html#recipe={tree}", prep: "simTreeHint", at: { file: "src/components/ui/DataNote.vue", has: "data-site-note-tip" } },
   // D〜G = 操作の画面 (広告の枠を置かない面。オーナー 12-04「ア」= コードが正、WebApp の textPage の外)
-  D: { owner: "emu", ja: "ベース選び (まだ選んでいない所)", url: "/web.html?page=base", prep: "plain", at: { file: "src/views/craft-stage/StageBasePage.vue", has: "data-base-page" } },
+  D: { owner: "emu", ja: "ベース選び (まだ選んでいない所)", url: "/web.html?page=base", prep: "plain", widths: WITH_PHONE,at: { file: "src/views/craft-stage/StageBasePage.vue", has: "data-base-page" } },
   E: { owner: "emu", ja: "クラフト台 (ベース選びの「金の指輪ですぐ試す」の後)", url: "/web.html?page=base", prep: "emuCraft", at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-stage-root" } },
-  F: { owner: "emu", ja: "スパムシミュレーター (E から棚の「スパムシミュレーター」)", url: "/web.html?page=base", prep: "emuRoutes", at: { file: "src/views/craft-stage/StageRoutesPage.vue", has: "data-routes-page" } },
-  G: { owner: "design", ja: "要望・バグを送る", url: "/web.html?page=feedback", prep: "plain", at: { file: "src/web/WebApp.vue", has: "data-feedback-page" } },
+  F: { owner: "emu", ja: "スパムシミュレーター (E から棚の「スパムシミュレーター」)", url: "/web.html?page=base", prep: "emuRoutes", widths: WITH_PHONE, at: { file: "src/views/craft-stage/StageRoutesPage.vue", has: "data-routes-page" } },
+  G: { owner: "design", ja: "要望・バグを送る", url: "/web.html?page=feedback", prep: "plain", widths: WITH_PHONE,at: { file: "src/web/WebApp.vue", has: "data-feedback-page" } },
   // 2 段目 (12-04 デイリー部長の紙 vg-scenes-daily.md): D-37n 枠からはみ出たボタン・D-50j 一覧の折り方・D-35e2 一言の行の高さ・D-70 スマホは一覧
   H: { owner: "daily", ja: "デイリーの一覧 (今週のお題・昨日のお題・遊び方)", url: "/web.html?page=daily", prep: "plain", wait: "[data-daily-page] [data-daily-start], [data-daily-slot]", at: { file: "src/views/daily/DailyPage.vue", has: "data-daily-page" } },
   I: { owner: "daily", ja: "締めた日 (見本の昨日、作った一言 2 行入り) のお題と順位の表", url: "/web.html?page=daily&q={yesterday}", prep: "plain", at: { file: "src/views/daily/DailyRank.vue", has: "data-daily-rank-row" } },
@@ -74,6 +81,30 @@ export const VG_SCENES = {
   V: { owner: "simulator", ja: "シミュの完成の MOD (見本の木で流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", widths: SIM_STEP_W, at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: "data-tree-goal-steps" } },
   W: { owner: "simulator", ja: "シミュのツリー (見本の木を開いただけ、回さない)", url: "/web.html#recipe={tree}", prep: "simOpen", widths: SIM_STEP_W, at: { file: "src/views/simulator/tree/SimTreePage.vue", has: "data-tree-room" } },
   X: { owner: "simulator", ja: "シミュの結果 (見本の木を 100 人回した後のまとめ)", url: "/web.html#recipe={tree}", prep: "simReport", widths: SIM_STEP_W, at: { file: "src/views/simulator/tree/TreeRunReport.vue", has: "data-tree-run-report" } },
+  // 12-11 の抜け埋め (オーナー「おけすすめて」、ブラック 269 の案 ア〜キ。照らし合わせ = 共有の紙 visual-guard-coverage.md)。watch は付けない
+  // イ 英語 (?lang=en、U-60。英語の字は長く崩れやすいのに 0 場面だった)
+  enD: { owner: "emu", ja: "英語のエミュのベース選び", url: "/web.html?page=base&lang=en", prep: "plain", widths: W1280, at: { file: "src/views/craft-stage/StageBasePage.vue", has: "data-base-page" } },
+  enU: { owner: "simulator", ja: "英語のシミュのベース選び", url: "/web.html?page=sim-base&lang=en", prep: "plain", wait: "[data-rec=tree-goal] [data-tree-base-pick]", widths: W1280, at: { file: "src/views/simulator/tree/TreeBasePick.vue", has: "data-tree-base-pick" } },
+  enG: { owner: "design", ja: "英語の要望・バグを送る", url: "/web.html?page=feedback&lang=en", prep: "plain", widths: W1280, at: { file: "src/web/WebApp.vue", has: "data-feedback-page" } },
+  enH: { owner: "daily", ja: "英語のデイリーの一覧", url: "/web.html?page=daily&lang=en", prep: "plain", wait: "[data-daily-page] [data-daily-start], [data-daily-slot]", widths: W1280, at: { file: "src/views/daily/DailyPage.vue", has: "data-daily-page" } },
+  // ウ 背の低い窓 (0.1.903 の崩れも高さで効く CSS だった)
+  lowU: { owner: "simulator", ja: "背の低い窓 1280×592 のシミュのベース選び", url: "/web.html?page=sim-base", prep: "plain", wait: "[data-rec=tree-goal] [data-tree-base-pick]", widths: LOW, at: { file: "src/views/simulator/tree/TreeBasePick.vue", has: "data-tree-base-pick" } },
+  lowW: { owner: "simulator", ja: "背の低い窓 1280×592 のシミュのツリー", url: "/web.html#recipe={tree}", prep: "simOpen", widths: LOW, at: { file: "src/views/simulator/tree/SimTreePage.vue", has: "data-tree-room" } },
+  lowE: { owner: "emu", ja: "背の低い窓 1280×592 のクラフト台", url: "/web.html?page=base", prep: "emuCraft", widths: LOW, at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-stage-root" } },
+  tinyW: { owner: "simulator", ja: "背の低い窓 1280×460 (480 以下) のシミュのツリー", url: "/web.html#recipe={tree}", prep: "simOpen", widths: TINY, at: { file: "src/views/simulator/tree/SimTreePage.vue", has: "data-tree-room" } },
+  // エ 1280 未満の PC の窓 (タッチ無し、スマホの形 vo: を PC で)
+  midU: { owner: "simulator", ja: "1100×800 の PC の窓のシミュのベース選び", url: "/web.html?page=sim-base", prep: "plain", wait: "[data-rec=tree-goal] [data-tree-base-pick]", widths: MID, at: { file: "src/views/simulator/tree/TreeBasePick.vue", has: "data-tree-base-pick" } },
+  midD: { owner: "emu", ja: "1100×800 の PC の窓のエミュのベース選び", url: "/web.html?page=base", prep: "plain", widths: MID, at: { file: "src/views/craft-stage/StageBasePage.vue", has: "data-base-page" } },
+  midE: { owner: "emu", ja: "1100×800 の PC の窓のクラフト台", url: "/web.html?page=base", prep: "emuCraft", widths: MID, at: { file: "src/views/craft-stage/CraftStage.vue", has: "data-stage-root" } },
+  // オ 場面の無かったページ (PC とスマホ縦)。記事は書く画面 (名前は見張りが入れる、記事を読む &id= は本番のサーバーの中身が要るので外す)
+  guide: { owner: "design", ja: "使い方・コツ ?page=guide (コースの一覧)", url: "/web.html?page=guide", prep: "plain", wait: "[data-courses]", widths: PAGE_W, at: { file: "src/views/tutorial/StageCourses.vue", has: "data-courses" } },
+  recipes: { owner: "simulator", ja: "シミュのレシピ ?page=recipes", url: "/web.html?page=recipes", prep: "plain", wait: "[data-recipes-page]", widths: PAGE_W, at: { file: "src/views/simulator/StageRecipesPage.vue", has: "data-recipes-page" } },
+  skins: { owner: "design", ja: "コスメティック ?page=skins", url: "/web.html?page=skins", prep: "plain", wait: "[data-skins-list]", widths: PAGE_W, at: { file: "src/views/skins/SkinsPage.vue", has: "data-skins-list" } },
+  postEd: { owner: "design", ja: "記事を書く ?page=post&new=1", url: "/web.html?page=post&new=1", prep: "plain", wait: "[data-post-editor]", widths: PAGE_W, at: { file: "src/views/post/PostEditor.vue", has: "data-post-editor" } },
+  // キ 操作の後 (タブの写す・切り替え・名前の欄 / 右の列の閉じて開く / エミュ → シミュの切り替え)
+  tabW: { owner: "simulator", ja: "シミュの木でタブを写して足し、1 つ目へ切り替えて名前の欄を開いた所", url: "/web.html#recipe={tree}", prep: "simTabs", widths: W1280, at: { file: "src/views/simulator/tree/TreeTabs.vue", has: "data-tree-tab-name-input" } },
+  sideW: { owner: "simulator", ja: "シミュの木で右の列を閉じて開き直した所 (狭い窓は木の上の引き出し)", url: "/web.html#recipe={tree}", prep: "simSide", widths: W1280, at: { file: "src/views/simulator/tree/SimTreePage.vue", has: "data-tree-side-toggle" } },
+  modeE: { owner: "design", ja: "クラフト台からエミュ ⇄ シミュの切り替えでシミュへ移った所", url: "/web.html?page=base", prep: "modeSwitch", wait: "[data-tree-base-pick], [data-tree-head]", widths: W1280, at: { file: "src/components/for-share/ModeTabs.vue", has: "data-mode-tab" } },
 } as const satisfies Record<string, VgScene>;
 export type VgSceneId = keyof typeof VG_SCENES;
 
@@ -116,7 +147,7 @@ export const VG_RULES = {
   // 本番は審査まで枠そのものを出さない (ADS_LIVE = false) ので、効くのは開発版 (枠の場所を出す版) で回した時
   noAd: { type: 11, ja: "操作の画面 (A・B・D〜G・K〜N・T) に広告の枠 (data-ad-slot) が 0 個", scenes: ["A", "B", "D", "E", "F", "G", "K", "L", "M", "N", "T"], sel: "[data-ad-slot]", tol: 0 },
   // 2 段目 デイリー (12-04 デイリー部長の紙)。B は場面を足さず決まりを 2 つ (時計は回す前、提出の窓は回した後)
-  dailyListFit: { type: 4, ja: "デイリーの一覧・お題の頁に横のはみ出しが無い (html と [data-daily-page] の scrollWidth − 見える幅)", scenes: ["H", "I", "J"], sel: "[data-daily-page]", tol: 0 },
+  dailyListFit: { type: 4, ja: "デイリーの一覧・お題の頁に横のはみ出しが無い (html と [data-daily-page] の scrollWidth − 見える幅)", scenes: ["H", "I", "J", "enH"], sel: "[data-daily-page]", tol: 0 },
   dailyBtnText: { type: 5, ja: "デイリーの頁の枠付きボタンの字が枠の内側 (scrollWidth/Height ≤ client + 1、D-37n)", scenes: ["H", "I", "J"], sel: "[data-daily-page] button:not([data-daily-rank-open]), [data-daily-page] a.g-btn", tol: 0 },
   // オーナー 12-04「なぜかプレフィックスとサフィックス逆転してる」(デイリーの完成形のカードがサフィ → プレの順だった。D-37e、1017e629f でシミュの完成形と同じ 全部プレ → 全部サフィ)。デイリー部長の紙 vg-scenes-daily.md。
   // 今の見本の昨日のお題 (矢筒) は狙いに説明文の表に無いエッセンスがあり、直す前の並べ方でもプレ → サフィに分かれるので直す前でも 0 (効くのは見本のお題を説明文の順でサフィが先に来る品 = 手袋などにした時。見本の差し替えは形の控えの書き直し = G-48 の印が要る)
@@ -153,4 +184,17 @@ export const VG_RULES = {
   simModsIn: { type: 12, ja: "V の完成の MOD のタブの帯・流れの帯・頁が見えていて窓の左右の外へ出ない", scenes: ["V"], sel: "", parts: ["[data-mode-tabs]", "[data-tree-goal-steps]", "[data-rec=tree-goal]"], tol: 1 },
   simTreeIn: { type: 12, ja: "W のツリーの上の帯・タブ・左の区画・木の板が見えていて窓の左右の外へ出ない", scenes: ["W"], sel: "", parts: ["[data-tree-head]", "[data-tree-tabs]", "[data-tree-main]", "[data-tree-row]"], tol: 1 },
   simReportIn: { type: 12, ja: "X の結果のまとめ・上の帯・タブが見えていて窓の左右の外へ出ない", scenes: ["X"], sel: "", parts: ["[data-tree-run-report]", "[data-tree-head]", "[data-tree-tabs]"], tol: 1 },
+  // 12-11 の抜け埋め (ア〜キ)。ア = 全部の場面でサイトの上の帯 (header) と中身の入れ物 (main) が見えていて窓の左右の外へ出ない (測るだけ、秒 0)
+  siteIn: { type: 12, ja: "全部の場面でサイトの上の帯と中身の入れ物 (main) が見えていて窓の左右の外へ出ない", scenes: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "Q", "R", "S", "T", "U", "V", "W", "X", "enD", "enU", "enG", "enH", "lowU", "lowW", "lowE", "tinyW", "midU", "midD", "midE", "guide", "recipes", "skins", "postEd", "tabW", "sideW", "modeE"], sel: "", parts: ["[data-rec-part=header]", "main"], tol: 1 },
+  simBaseMore: { type: 12, ja: "英語・背の低い窓・1100 の窓のシミュのベース選びのタブの帯・流れの帯・上の行・一覧が窓の中", scenes: ["enU", "lowU", "midU"], sel: "", parts: ["[data-mode-tabs]", "[data-tree-goal-steps]", "[data-tree-base-pick]", "[data-rec=tree-goal] [data-base-group-head]"], tol: 1 },
+  simTreeMore: { type: 12, ja: "背の低い窓 (592・460) のシミュのツリーの上の帯・タブ・左の区画・木の板が窓の中", scenes: ["lowW", "tinyW"], sel: "", parts: ["[data-tree-head]", "[data-tree-tabs]", "[data-tree-main]", "[data-tree-row]"], tol: 1 },
+  baseIn: { type: 12, ja: "エミュのベース選び (D・英語・1100 の窓) の頁とタブの帯が窓の中", scenes: ["D", "enD", "midD"], sel: "", parts: ["[data-base-page]", "[data-mode-tabs]"], tol: 1 },
+  stageIn: { type: 12, ja: "クラフト台 (E・K・背の低い窓・1100 の窓) の台・棚・カードが窓の中", scenes: ["E", "K", "lowE", "midE"], sel: "", parts: ["[data-stage-root]", "[data-shelf-root]", "[data-stage-card]"], tol: 1 },
+  feedbackIn: { type: 12, ja: "要望の頁 (G・英語) が窓の中", scenes: ["G", "enG"], sel: "", parts: ["[data-feedback-page]"], tol: 1 },
+  pageRootIn: { type: 12, ja: "場面の無かったページの中身 (使い方のコース一覧・レシピ・コスメティックの一覧・記事を書く) が窓の中", scenes: ["guide", "recipes", "skins", "postEd"], sel: "", parts: ["main :is([data-courses], [data-recipes-page], [data-skins-list], [data-post-editor])"], tol: 1 },
+  pageSpill: { type: 4, ja: "英語・1100 の窓・場面の無かったページの頁に横のはみ出しが無い", scenes: ["enD", "enU", "enG", "midU", "midD", "midE", "guide", "recipes", "skins", "postEd"], sel: "html", tol: 0 },
+  tabIn: { type: 12, ja: "タブを写して切り替え、名前の欄を開いた所で上の帯・タブ・名前の欄・木の板が窓の中", scenes: ["tabW"], sel: "", parts: ["[data-tree-head]", "[data-tree-tabs]", "[data-tree-tab-name-input]", "[data-tree-row]"], tol: 1 },
+  sideIn: { type: 12, ja: "右の列を閉じて開き直した所で右の列・上の帯・木の板が窓の中", scenes: ["sideW"], sel: "", parts: ["[data-tree-side]", "[data-tree-head]", "[data-tree-row]"], tol: 1 },
+  modeIn: { type: 12, ja: "エミュ → シミュの切り替えの後にタブの帯とシミュの頁が窓の中", scenes: ["modeE"], sel: "", parts: ["[data-mode-tabs]", "[data-tree-page]"], tol: 1 },
+  moreNoErr: { type: 10, ja: "12-11 に足した場面で JS のエラー 0", scenes: ["enD", "enU", "enG", "enH", "lowU", "lowW", "lowE", "tinyW", "midU", "midD", "midE", "guide", "recipes", "skins", "postEd", "tabW", "sideW", "modeE"], sel: "", tol: 0 },
 } as const satisfies Record<string, VgRule>;
