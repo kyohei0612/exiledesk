@@ -335,13 +335,7 @@ process.stdin.on("end", () => {
       // 古いスイッチ (G-56)。止めず知らせるだけ
       const fa = more.flagAgeBreaks(root, list, { all, amend, pending });
       if (fa.length) notes.push(`古いスイッチ (G-56): ${fa.slice(0, 3).join(" / ")}`);
-      // 枝の突き合わせを回す知らせ (G-51): エンジンの挙動か木の分け方の commit で、このセッションに sim-watch/branch を回した跡が無ければ 1 行
-      const engine = ci().engineFiles(list, root) || [];
-      if (engine.length || list.some((f) => /src\/services\/simulator\/tree\/tree-(outcome|model|shape|hands)\.ts$/.test(f))) {
-        let ran = false;
-        try { ran = fs.readFileSync(String(input.transcript_path || ""), "utf8").includes("sim-watch/branch/vitest.config"); } catch { ran = false; }
-        if (!ran) notes.push("エンジンの挙動か木の分け方を変えた: 枝の突き合わせを変えた手で回す (S-210、KEY=<変えた手> … scripts/sim-watch/branch/README.md)。回さないなら訳を報告に 1 行");
-      }
+      // G-51 の枝の突き合わせの知らせは 12-11 に外した (オーナー「もう重い奴は削除したでしょ？そのルートや台本」)
     }
 
     // 出しの見張り (G-38・44・42) は、heredoc の中身と -m の文を除いたコマンドで見る (commit の文に「deploy:web」と書いただけで止めない、11-07)

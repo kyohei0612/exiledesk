@@ -22,7 +22,7 @@
 | G-08 | 印 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |
 | G-21 | 口 | — |
-| G-22 | 印 | scripts/sim-watch/branch/sweep.ts:(頭)・tests/action-class.test.ts:(頭)・tests/engine-rules.test.ts:(頭)・tests/omen-layer.test.ts:(頭)・tests/step-outcomes-all/sweep.ts:(頭) |
+| G-22 | 印 | tests/action-class.test.ts:(頭)・tests/engine-rules.test.ts:(頭)・tests/omen-layer.test.ts:(頭)・tests/step-outcomes-all/sweep.ts:(頭) |
 | G-22b | 口 | — |
 | G-22c | 口 | — |
 | G-23 | 口 | — |
@@ -58,7 +58,7 @@
 | G-48 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs ほか 19 |
 | G-49 | 口 | — |
 | G-50 | 口 | — |
-| G-51 | 印 | .claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:notes・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:engine・scripts/commit-index.cjs:srcRel |
+| G-51 | 印 | .claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:notes・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:rp・scripts/commit-index.cjs:srcRel |
 | G-52 | 印 | .claude/hooks/exiledesk-guard.cjs:raw |
 | G-53 | 印 | .claude/hooks/exiledesk-guard.cjs:ownerSend・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:ui・.claude/hooks/owner-send.cjs:fs ほか 2 |
 | G-54 | 印 | .claude/hooks/exiledesk-guard.cjs:longOut・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:tp・.claude/hooks/exiledesk-habits.cjs:HEAD_MAX・.claude/hooks/long-output.cjs:fs ほか 2 |

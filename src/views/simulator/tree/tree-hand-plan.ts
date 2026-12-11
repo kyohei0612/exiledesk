@@ -1,6 +1,6 @@
 /**
- * tree-hand-plan.ts — 箱の次に打つ手の決め方 (TreeHandShelf.vue から分けた、2026-10-24)。棚の画面 (TreeHandShelf)・手を決めた時の組み替え (SimTreePage の pickHand)・
- * 枝の突き合わせの台本 (scripts/sim-watch/branch の sweep) が同じ関数を呼ぶ (別の打ち方を作らない、メモ feedback-sim-no-own-logic)。中身はエンジンの入口と木の関数を呼ぶだけ
+ * tree-hand-plan.ts — 箱の次に打つ手の決め方 (TreeHandShelf.vue から分けた、2026-10-24)。棚の画面 (TreeHandShelf)・手を決めた時の組み替え (SimTreePage の pickHand) が
+ * 同じ関数を呼ぶ (別の打ち方を作らない、メモ feedback-sim-no-own-logic)。中身はエンジンの入口と木の関数を呼ぶだけ
  */
 import { treeOrder } from "../../../services/simulator/tree/tree-order"; import { ELE_FAMILIES, eleMarkOf, nextEleOnly } from "../../../services/simulator/tree/tree-ele-any"; import { withEleReuse } from "../../../services/simulator/tree/tree-ele-reuse";
 import { mergeOpenSame } from "../../../services/simulator/tree/tree-merge-open";

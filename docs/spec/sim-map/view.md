@@ -78,7 +78,7 @@
 | F2 | ○ | src/utils/phone-pc-view.ts:(頭)・src/views/simulator/phone/phone-goal-steps.ts:(頭)・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/WebApp.vue:fitZoom | — |
 | F3 | ○ | src/views/craft-stage/StageSettings.vue:TO_SIM_ON・src/views/simulator/phone/phone-goal-steps.ts:(頭)・src/views/simulator/tree/SimTreePage.vue:PHONE_GOAL | — |
 | F4 | ○ | src/views/simulator/StageRecipesPage.vue:viewWidth・src/views/simulator/tree/TreeRecipeBar.vue:props | — |
-| G1 | ○ | scripts/tree-checks.mjs:(頭)・scripts/tree-checks.mjs:files・src/services/simulator/tree/tree-hit-way.ts:hitWayTail・src/services/simulator/tree/tree-model.ts:setHand | scripts/sim-watch/branch/branch.test.ts:(頭) (S-210)・scripts/sim-watch/branch/sweep.ts:(頭) (S-210)・scripts/sim-watch/branch/vitest.config.ts:(頭) (S-210) |
+| G1 | 口 | scripts/tree-checks.mjs:(頭)・scripts/tree-checks.mjs:files・src/services/simulator/tree/tree-hit-way.ts:hitWayTail・src/services/simulator/tree/tree-model.ts:setHand | — |
 | G2 | 口 | — | — |
 | G3 | ○ | — | src/state/craft-stage.ts:it (S-211 ほか 1 行)・src/state/for-share/sim-links.ts:openEmuWithGoals (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:emuOk (S-211 ほか 1 行)・src/views/simulator/tree/TreeGoalCard.vue:<template> (S-211 ほか 1 行) |
 | G4 | ○ | src/views/simulator/tree/TreeGoalCard.vue:<template> | — |

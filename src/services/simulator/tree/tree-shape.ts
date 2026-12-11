@@ -2,7 +2,7 @@
  * tree-shape.ts — ツリーの形合わせの残り (分かれ目・結果の箱・道の狙いの組・まとめ)。tree-run.ts から分けた (シミュ部長 25 本目、2026-10-25、1 ファイル 500 行まで)。
  * 回す所 (tree-run)・精査 (tree-check)・配置 (tree-frame)・画面が同じ物を読む。
  * 箱の比べ (行き先・つなぎ・まとめ) は tree-judge の judgeMemo 1 本 (box A0)。前の世代の形の鍵の判定 (shapesOf・matchBox・settle・matchItem・matchTargets・linkSameShape と、
- * その下の形の鍵・体の比べ) は、台本 2 本 (_tree-patterns-ui・_tree-autolink-probe) を今の判定 (applyPick・runTree) へ移したので 11-07 に消した
+ * その下の形の鍵・体の比べ) は、台本を今の判定 (applyPick・runTree) へ移したので 11-07 に消した (その台本も 12-11 までに消した)
  */
 import { parseKey, sameModId, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { missAims } from "./tree-miss";

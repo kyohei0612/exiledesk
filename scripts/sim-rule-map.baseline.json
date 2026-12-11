@@ -314,7 +314,7 @@
   },
   "bad": {},
   "paperOnly": [],
-  "noWatch": 713,
+  "noWatch": 715,
   "noWatchRows": [
     "box A0",
     "box A1",
@@ -1028,6 +1028,8 @@
     "view H5",
     "view H6",
     "view H7",
-    "view H8"
+    "view H8",
+    "hand A9",
+    "hand H3"
   ]
 }
