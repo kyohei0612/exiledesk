@@ -1,5 +1,41 @@
 [
  {
+  "v": "1.0.0",
+  "date": "2026-12-12",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ゲーム PoE2 1.0 に対応しました: MOD の値・段・置き場を poe2db 1.0 に合わせました (891 MOD、うち新しい物 343)。",
+    "en": "Updated for PoE2 1.0: mod values, tiers and pools now follow poe2db 1.0 (891 mods, 343 new)."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "新しい部位の片手剣・両手剣・短剣・トラップと、新しいベース 71 種を追加しました。盾はタワーシールド・タージ・クレストシールドに分かれます。",
+    "en": "Added One Hand Swords, Two Hand Swords, Daggers and Traps, plus 71 new bases. Shields are now split into Tower Shield, Targe and Crest Shield."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "カレンシーの説明を 1.0 の文に直し、増えた品を追加しました。フォージマークの素材 17 品も使えます (印の数の上限なし・アップグレードは段 +1 で固定)。",
+    "en": "Updated currency descriptions to the 1.0 text and added the new items, including 17 forge materials (unlimited marks; upgrade = tier +1 and fractured)."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "重みが公開されていない物は推定です。分かり次第、更新します。",
+    "en": "Unpublished weights are estimated and will be updated."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの段の番号 (1 ベース〜4 結果) が二重に重なって見えたのを直しました。",
+    "en": "Fixed the Simulator step numbers (1 Base to 4 Result) appearing doubled."
+   }
+  ]
+ },
+ {
   "v": "0.1.905",
   "date": "2026-12-12",
   "items": [
@@ -830,24 +866,6 @@
     "area": "",
     "text": "中の決まりの整理と古い切り替えの片付けをしました (見た目と計算は変わりません)",
     "en": "Internal rule cleanup and removal of old switches (no change to the look or the calculations)"
-   }
-  ]
- },
- {
-  "v": "0.1.866",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "スパムシミュレーターの運試しのシェアに、同じ所からの連投の制限 (10 分に 20 本) を足しました",
-    "en": "Spam Simulator luck shares now have a posting limit from the same connection (20 per 10 minutes)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "中の決まりの整理をしました (見た目と計算は変わりません)",
-    "en": "Internal rule cleanup (no change to the look or the calculations)"
    }
   ]
  }

@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 1.0.0 ゲーム PoE2 1.0 のデータ (MOD・重み・ベース・新しい部位・盾の 3 区分・カレンシーの説明・印の素材 17 品、client100、dbf55f936〜0df3982bb)。オーナー 12-12「バージョン1.0に上げておk」「出して」、ブラック 269
+  "client100",
   // 0.1.903 シミュの木の板を広く (treeRoom、7af5f58e0・39febd1d5)。オーナー 12-11「出して」、ブラック 269
   "treeRoom",
   // 0.1.902 一新 B「夜の鍛冶場」(forgeLook)・シミュの木の帯と枠「炉の計器盤」(treeLookB)・右の列を木の横に並べる (sideGrid)・デイリーの挑戦の帯の道具 (dailyBarTools)。オーナー 12-11「完了したらそのままチェック長に渡して出して」、ブラック 269

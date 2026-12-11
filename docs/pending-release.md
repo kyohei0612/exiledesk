@@ -6,11 +6,11 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| 1.0 のデータ (RELEASED に client100。オーナー 12-11「バージョン1.0として世に出すか」「準備にいれておｋ」、版は v1.0.0 にする。ゲームの 1.0 (12-12) の後、オーナーのエミュの手での確かめ (docs/org/emulator/notes/2026-12-12-client100-owner-check.md) と「出して」の後。シミュへの 1.0 の動き・フォージマークとコラプトは木に入れない = 別) | dbf55f936〜0df3982bb (ジン部長、差の紙 docs/org/emulator/notes/2026-12-11-client-100-diff.md) | ゲームの 1.0 に対応: MOD の値・段・置き場を poe2db 1.0 に (891 MOD・新しい 343)、新しい部位 片手剣・両手剣・短剣・トラップ、盾がタワーシールド・タージ・クレストシールドに、新しいベース 71、カレンシーの説明を 1.0 の文に・増えた品、フォージマークの素材 17 品 (印の数の上限なし・アップグレードは段 +1 で固定)。重みは未公開の物を推定 (後で更新) | Updated for PoE2 1.0: mod values, tiers and pools from poe2db 1.0 (891 mods, 343 new); new One/Two Hand Swords, Daggers and Traps; shields split into Tower Shield, Targe and Crest Shield; 71 new bases; 1.0 currency descriptions and new items; 17 forge materials (unlimited marks, upgrade = tier +1 and fractured). Unpublished weights are estimated and will be updated. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
 
+済み (RELEASED に client100、2026-12-12、v1.0.0、最終チェック長、オーナー 12-12「バージョン1.0に上げておk」「出して」、ブラック 269): ゲーム PoE2 1.0 のデータ (dbf55f936〜0df3982bb、差の紙 docs/org/emulator/notes/2026-12-11-client-100-diff.md)。オーナーのエミュの手での確かめは飛ばして出した (オーナー 12-12)。いっしょに乗った物 = シミュの段の番号の二重の直し (2f1e41460)。更新内容 日英 各 5 行。
 済み (スイッチ無し、2026-12-12、v0.1.905、最終チェック長、オーナー 12-12「直した２つは出そう」「出して」、ブラック 269): シミュの手の窓で持ったカレンシーの絵のずれ (b53dd971f)・上のタブの移りの動きと読み込みの線をやめる (3afdbafba)。いっしょに乗った物 = 1.0 の辞書の日本語名と火力チェックの候補の並び (2a3c3f122)。client100 は出していない。更新内容 日英 各 3 行。
 済み (スイッチ無し、2026-12-11、v0.1.904、最終チェック長、オーナー 12-11「至急修正後出し直し」、ブラック 269): 0.1.903 の treeRoom でシミュのベース選びのタブと一覧が画面の右の外へ出たのを直す (ecc459231)。更新内容 日英 各 1 行。
 済み (RELEASED に treeRoom、2026-12-11、v0.1.903、最終チェック長、オーナー 12-11「出して」、ブラック 269): 古いレシピのページの送り (215427dbe)・保存の帯のレシピの小窓と名前を変える (bd66087f7)・右の列と木の見た目と作る順の線 (9003e31d1・0055f4501)・記事の本文の下限の表示 (e425a5cda)・タブの移りのチラつき (a8cb2eaac)・木の板を広く (7af5f58e0・39febd1d5)。更新内容 日英 各 6 行。

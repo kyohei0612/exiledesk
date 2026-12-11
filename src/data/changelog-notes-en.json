@@ -1,4 +1,11 @@
 {
+  "1.0.0": [
+    "Updated for PoE2 1.0: mod values, tiers and pools now follow poe2db 1.0 (891 mods, 343 new).",
+    "Added One Hand Swords, Two Hand Swords, Daggers and Traps, plus 71 new bases. Shields are now split into Tower Shield, Targe and Crest Shield.",
+    "Updated currency descriptions to the 1.0 text and added the new items, including 17 forge materials (unlimited marks; upgrade = tier +1 and fractured).",
+    "Unpublished weights are estimated and will be updated.",
+    "Fixed the Simulator step numbers (1 Base to 4 Result) appearing doubled."
+  ],
   "0.1.905": [
     "Fixed the held currency icon appearing away from the cursor in the Simulator's step window.",
     "Removed the flicker-like effect (slide-up and loading line) when switching between the Emulator, Simulator and Daily tabs.",
