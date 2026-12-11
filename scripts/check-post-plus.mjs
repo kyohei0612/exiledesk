@@ -1,7 +1,7 @@
 /**
  * check-post-plus.mjs — 人の記事の 12-11 の強化の見張り (post.md P-28・P-29)。
  *   P-28: 記事へのリンク `[題](https://exiledesk.com/blog/u/<id>/)` は同じタブの .ugc-post-link (nofollow・target 無し)、
- *         1 本だけの段落は .ugc-post-card、それ以外の先・形の崩れた先はふつうの外へのリンク。外へのリンクの数 (5 本) に数えない
+ *         1 本だけの段落は .ugc-post-card、それ以外の先・形の崩れた先はふつうの外へのリンク。外へのリンクの数 (gates.ts の postMaxLinks) に数えない
  *   P-29: 端末の時刻 (exiledesk.blog.seen) より後の記事だけ新しい・初めての端末は光らせない・同じページで 2 回呼んでも同じ・時刻は戻らない
  *   node scripts/check-post-plus.mjs
  */

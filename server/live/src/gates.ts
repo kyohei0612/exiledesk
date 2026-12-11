@@ -46,7 +46,7 @@ export const LIMITS = {
   postTitleWidth: { v: 80, unit: "幅", rule: "P-37", what: "人の記事の題 (全角 40 字 = 半角 80)" },
   postMinChars: { v: 200, unit: "字", rule: "P-37", what: "人の記事の本文 (記号を除いた字) の下限" },
   postMaxChars: { v: 40_000, unit: "字", rule: "P-37", what: "人の記事の本文の md" }, // 12-11 に 20,000 から倍に
-  postMaxLinks: { v: 5, unit: "本", rule: "P-37", what: "人の記事の外へのリンク (人の記事へのリンクは数えない)" },
+  postMaxLinks: { v: 20, unit: "本", rule: "P-37", what: "人の記事の外へのリンク (人の記事へのリンクは数えない)" }, // 12-12 にツールの紹介で足りないので 5 から
   postLinks: { v: 20, unit: "本", rule: "P-28", what: "人の記事へのリンク (exiledesk.com/blog/u/<id>/)" },
   postImagesPerPost: { v: 20, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 記事に" }, // 12-11 オーナー決め ア で 10 から
   postImagesPerDay: { v: 30, unit: "枚", rule: "P-41", what: "人の記事の画像: 1 人 24 時間に (消した物も数える)" },
