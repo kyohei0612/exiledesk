@@ -23,7 +23,7 @@
 | B5 | ○ | — | src/views/simulator/tutorial/tut-data.ts:TutStepDef (S-53 ほか 5 行) |
 | B6 | ○ | src/views/simulator/tree/TreeBox.vue:<template> | src/views/simulator/tutorial/tut-data.ts:TutStepDef (S-53 ほか 5 行) |
 | B7 | ○ | — | src/views/simulator/tutorial/tut-data.ts:TutStepDef (S-53 ほか 5 行) |
-| B8 | ○ | src/views/simulator/tree/TreeBox.vue:canDone・src/views/simulator/tree/TreeBox.vue:tagText | src/views/simulator/tutorial/tut-data.ts:TutStepDef (S-53 ほか 5 行) |
+| B8 | ○ | src/views/simulator/tree/TreeBox.vue:canDone | src/views/simulator/tutorial/tut-data.ts:TutStepDef (S-53 ほか 5 行) |
 | B9 | ○ | src/views/simulator/tree/TreeBox.vue:free | — |
 | B10 | ○ | src/services/simulator/tree/tree-model.ts:setBack・src/views/simulator/tree/TreeBox.vue:parentCant・src/views/simulator/tree/tree-hand-done.ts:(頭) | scripts/tree-reopen-guard.probe.ts:edit (S-54 ほか 11 行)・src/services/simulator/tree/tree-check.ts:openText (S-54 ほか 11 行)・src/services/simulator/tree/tree-check.ts:noDoneTipText (S-54 ほか 11 行)・src/services/simulator/tree/tree-done-rule.ts:(頭) (S-54 ほか 11 行) ほか 12 |
 | B11 | ○ | src/services/simulator/tree/tree-done-rule.ts:setDone | scripts/tree-reopen-guard.probe.ts:edit (S-54 ほか 11 行)・src/services/simulator/tree/tree-check.ts:openText (S-54 ほか 11 行)・src/services/simulator/tree/tree-check.ts:noDoneTipText (S-54 ほか 11 行)・src/services/simulator/tree/tree-done-rule.ts:(頭) (S-54 ほか 11 行) ほか 12 |
