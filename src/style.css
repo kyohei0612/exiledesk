@@ -169,6 +169,52 @@
     --exile-color-fx-top:                   #fbbf24;
     --exile-color-fx-corrupt:               #ff2a2a;
 
+    /* ---------- 炉の計器盤 (U-86b treeLookB の tree-forge-b.css と forge-tools.css の合格の札)。名前は色そのまま (12-11) ---------- */
+    --exile-color-forgeb-0a0807: #0a0807;
+    --exile-color-forgeb-0b0908: #0b0908;
+    --exile-color-forgeb-0c0a08: #0c0a08;
+    --exile-color-forgeb-0f0c0a: #0f0c0a;
+    --exile-color-forgeb-120f0d: #120f0d;
+    --exile-color-forgeb-15110e: #15110e;
+    --exile-color-forgeb-15120f: #15120f;
+    --exile-color-forgeb-171310: #171310;
+    --exile-color-forgeb-1c1815: #1c1815;
+    --exile-color-forgeb-1e1a16: #1e1a16;
+    --exile-color-forgeb-1e3d27: #1e3d27;
+    --exile-color-forgeb-201b17: #201b17;
+    --exile-color-forgeb-211c18: #211c18;
+    --exile-color-forgeb-231b11: #231b11;
+    --exile-color-forgeb-241a0c: #241a0c;
+    --exile-color-forgeb-241e19: #241e19;
+    --exile-color-forgeb-2a1104: #2a1104;
+    --exile-color-forgeb-2a231d: #2a231d;
+    --exile-color-forgeb-2a231e: #2a231e;
+    --exile-color-forgeb-2b241e: #2b241e;
+    --exile-color-forgeb-2e2721: #2e2721;
+    --exile-color-forgeb-2f5a3a: #2f5a3a;
+    --exile-color-forgeb-3a2f25: #3a2f25;
+    --exile-color-forgeb-3a3129: #3a3129;
+    --exile-color-forgeb-3b3020: #3b3020;
+    --exile-color-forgeb-3b3129: #3b3129;
+    --exile-color-forgeb-6b2608: #6b2608;
+    --exile-color-forgeb-6b5428: #6b5428;
+    --exile-color-forgeb-8a7a66: #8a7a66;
+    --exile-color-forgeb-8d7243: #8d7243;
+    --exile-color-forgeb-9e917d: #9e917d;
+    --exile-color-forgeb-b88f48: #b88f48;
+    --exile-color-forgeb-c4511a: #c4511a;
+    --exile-color-forgeb-dcb76c: #dcb76c;
+    --exile-color-forgeb-e6f5df: #e6f5df;
+    --exile-color-forgeb-ece2d2: #ece2d2;
+    --exile-color-forgeb-f2832e: #f2832e;
+    --exile-color-forgeb-f3dca0: #f3dca0;
+    --exile-color-forgeb-f4dfa6: #f4dfa6;
+    --exile-color-forgeb-ff9f3e: #ff9f3e;
+    --exile-color-forgeb-ffb04a: #ffb04a;
+    --exile-color-forgeb-ffc76e: #ffc76e;
+    --exile-color-forgeb-ffd18a: #ffd18a;
+    --exile-color-forgeb-fff0c0: #fff0c0;
+
     /* ---------- 1.10 パネル・窓 ---------- */
     --exile-color-panel-toc:                #120f0c;
     --exile-color-panel-side:               #15120d;

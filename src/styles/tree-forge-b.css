@@ -7,19 +7,19 @@
  * 今の鍛冶場の火 (sim-forge.css・styles/forge-*.css) は html:root:root body … の強い当て方なので、こちらは印を重ねて !important で上に乗せる
  */
 [data-tree-page][data-tree-look-b] {
-  --b-plate: linear-gradient(#2a231e, #1c1815);
-  --b-plate-sh: inset 0 1px 0 rgba(255, 226, 180, .14), 0 0 0 1px #0a0807, 0 6px 16px rgba(0, 0, 0, .45);
-  --b-well: #0c0a08;
+  --b-plate: linear-gradient(var(--exile-color-forgeb-2a231e), var(--exile-color-forgeb-1c1815));
+  --b-plate-sh: inset 0 1px 0 rgba(255, 226, 180, .14), 0 0 0 1px var(--exile-color-forgeb-0a0807), 0 6px 16px rgba(0, 0, 0, .45);
+  --b-well: var(--exile-color-forgeb-0c0a08);
   --b-well-sh: inset 0 2px 8px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 226, 180, .08);
-  --b-key: linear-gradient(#3a3129, #241e19);
-  --b-key-sh: inset 0 1px 0 rgba(255, 226, 180, .18), 0 2px 0 #0b0908, 0 3px 6px rgba(0, 0, 0, .4);
-  --b-key-down: inset 0 1px 0 rgba(255, 226, 180, .1), 0 1px 0 #0b0908;
-  --b-hot: linear-gradient(#ffc76e, #f2832e 55%, #c4511a);
-  --b-hot-sh: inset 0 1px 0 rgba(255, 245, 210, .8), 0 2px 0 #6b2608, 0 0 22px rgba(255, 120, 40, .35);
-  --b-gauge: radial-gradient(circle at 50% 35%, #2b241e, #120f0d);
-  --b-gauge-done: radial-gradient(circle at 50% 35%, #f3dca0, #b88f48);
-  --b-gauge-on: radial-gradient(circle at 50% 35%, #fff0c0, #ff9f3e 60%, #c4511a);
-  --b-tx: #ece2d2; --b-dim: #9e917d; --b-gold: #dcb76c; --b-gold2: #f4dfa6; --b-ember: #ffb04a;
+  --b-key: linear-gradient(var(--exile-color-forgeb-3a3129), var(--exile-color-forgeb-241e19));
+  --b-key-sh: inset 0 1px 0 rgba(255, 226, 180, .18), 0 2px 0 var(--exile-color-forgeb-0b0908), 0 3px 6px rgba(0, 0, 0, .4);
+  --b-key-down: inset 0 1px 0 rgba(255, 226, 180, .1), 0 1px 0 var(--exile-color-forgeb-0b0908);
+  --b-hot: linear-gradient(var(--exile-color-forgeb-ffc76e), var(--exile-color-forgeb-f2832e) 55%, var(--exile-color-forgeb-c4511a));
+  --b-hot-sh: inset 0 1px 0 rgba(255, 245, 210, .8), 0 2px 0 var(--exile-color-forgeb-6b2608), 0 0 22px rgba(255, 120, 40, .35);
+  --b-gauge: radial-gradient(circle at 50% 35%, var(--exile-color-forgeb-2b241e), var(--exile-color-forgeb-120f0d));
+  --b-gauge-done: radial-gradient(circle at 50% 35%, var(--exile-color-forgeb-f3dca0), var(--exile-color-forgeb-b88f48));
+  --b-gauge-on: radial-gradient(circle at 50% 35%, var(--exile-color-forgeb-fff0c0), var(--exile-color-forgeb-ff9f3e) 60%, var(--exile-color-forgeb-c4511a));
+  --b-tx: var(--exile-color-forgeb-ece2d2); --b-dim: var(--exile-color-forgeb-9e917d); --b-gold: var(--exile-color-forgeb-dcb76c); --b-gold2: var(--exile-color-forgeb-f4dfa6); --b-ember: var(--exile-color-forgeb-ffb04a);
 }
 
 /* ================= 上の帯 ================= */
@@ -33,15 +33,15 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-pane
 /* 木のタブ = 盤の縁に差したつまみ。今の木は上の縁が溶けた鉄の線、番号が火の色 */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab {
   border-radius: 10px 10px 0 0 !important; color: var(--b-dim) !important; border: 0 !important; border-image: none !important;
-  background: linear-gradient(#1e1a16, #15120f) !important; box-shadow: inset 0 1px 0 rgba(255, 222, 176, .10), inset -1px 0 0 rgba(0, 0, 0, .5) !important;
+  background: linear-gradient(var(--exile-color-forgeb-1e1a16), var(--exile-color-forgeb-15120f)) !important; box-shadow: inset 0 1px 0 rgba(255, 222, 176, .10), inset -1px 0 0 rgba(0, 0, 0, .5) !important;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab.on {
-  color: var(--b-tx) !important; background: linear-gradient(#3a2f25, #2a231d) !important;
+  color: var(--b-tx) !important; background: linear-gradient(var(--exile-color-forgeb-3a2f25), var(--exile-color-forgeb-2a231d)) !important;
   box-shadow: inset 0 2px 0 var(--b-ember), inset 0 1px 12px rgba(255, 150, 60, .12), inset 1px 0 0 rgba(255, 226, 180, .08) !important;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab::before,
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab::after { display: none !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab .dn { color: #8d7243 !important; text-shadow: none !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab .dn { color: var(--exile-color-forgeb-8d7243) !important; text-shadow: none !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab.on .dn { color: var(--b-ember) !important; text-shadow: 0 0 10px rgba(255, 140, 50, .6) !important; }
 /* ＋・コピー = 字だけの鍵 (地は無く、触れると金) */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] :is(.forge-add, .forge-copy) { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; color: var(--b-dim) !important; border-radius: 8px !important; }
@@ -50,7 +50,7 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] :is(.forg
 
 /* 作る順 4 段 = 丸い計器を線でつなぐ。済んだ段は金、今の段は溶けた鉄、先の段は暗い鉄 (番号は TreeFlowSteps の data-flow-n) */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] { column-gap: 0 !important; align-items: center !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { font-size: 0 !important; width: 22px; height: 2px; margin: 0 -14px; transform: translateY(-8px); background: #3b3129; opacity: 1 !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { font-size: 0 !important; width: 22px; height: 2px; margin: 0 -14px; transform: translateY(-8px); background: var(--exile-color-forgeb-3b3129); opacity: 1 !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] {
   display: grid !important; grid-template-columns: auto auto; justify-items: center; align-content: center; column-gap: 3px; row-gap: 2px;
   min-width: 70px; min-height: 0 !important; height: auto !important; padding: 0 4px !important; border: 0 !important; border-image: none !important;
@@ -58,14 +58,14 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] [data-flow-n] {
   grid-column: 1 / -1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 400 14px "Zen Antique", serif;
-  color: var(--b-dim); background: var(--b-gauge); box-shadow: 0 0 0 1.5px #3b3129, inset 0 2px 3px rgba(0, 0, 0, .7);
+  color: var(--b-dim); background: var(--b-gauge); box-shadow: 0 0 0 1.5px var(--exile-color-forgeb-3b3129), inset 0 2px 3px rgba(0, 0, 0, .7);
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step="1"] > span { display: none; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] > span { margin: 0 !important; font-size: 10px !important; padding: 0 4px !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]:not(.on):not(:disabled) { color: var(--b-gold) !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]:not(.on):not(:disabled) [data-flow-n] { color: #241a0c; background: var(--b-gauge-done); box-shadow: 0 0 0 1.5px #6b5428; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]:not(.on):not(:disabled) [data-flow-n] { color: var(--exile-color-forgeb-241a0c); background: var(--b-gauge-done); box-shadow: 0 0 0 1.5px var(--exile-color-forgeb-6b5428); }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step].on { color: var(--b-tx) !important; font-weight: 700 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step].on [data-flow-n] { color: #2a1104; background: var(--b-gauge-on); box-shadow: 0 0 0 2px #ffd18a, 0 0 18px rgba(255, 130, 40, .7); }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step].on [data-flow-n] { color: var(--exile-color-forgeb-2a1104); background: var(--b-gauge-on); box-shadow: 0 0 0 2px var(--exile-color-forgeb-ffd18a), 0 0 18px rgba(255, 130, 40, .7); }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]:disabled { opacity: .55 !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]:hover:not(:disabled):not(.on) { color: var(--b-gold2) !important; }
 
@@ -81,24 +81,24 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] > div:not(.forge-tabs) button:disabled { opacity: .45 !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] [data-tree-run] {
   border: 0 !important; border-image: none !important; border-radius: 999px !important; padding: 0 18px !important; font-weight: 700 !important;
-  color: #2a1104 !important; background: var(--b-hot) !important; box-shadow: var(--b-hot-sh) !important; filter: none !important;
+  color: var(--exile-color-forgeb-2a1104) !important; background: var(--b-hot) !important; box-shadow: var(--b-hot-sh) !important; filter: none !important;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] [data-tree-run]::before,
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] [data-tree-run]::after { display: none !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] [data-tree-run]:disabled { opacity: 1 !important; color: #8a7a66 !important; background: linear-gradient(#2e2721, #201b17) !important; box-shadow: inset 0 1px 0 rgba(255, 226, 180, .08), 0 2px 0 #0b0908 !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] [data-tree-run]:disabled { opacity: 1 !important; color: var(--exile-color-forgeb-8a7a66) !important; background: linear-gradient(var(--exile-color-forgeb-2e2721), var(--exile-color-forgeb-201b17)) !important; box-shadow: inset 0 1px 0 rgba(255, 226, 180, .08), 0 2px 0 var(--exile-color-forgeb-0b0908) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b][data-tree-look-b] [data-tree-head] [data-tree-run]:hover:not(:disabled) { filter: brightness(1.08) !important; }
 /* 結果の札 = 黒い読み出し窓に橙の字 (回した後の「100 人: …」) */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-head] [data-tree-run-hold] {
-  padding: 2px 10px; border-radius: 6px; background: #0b0908; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .08);
+  padding: 2px 10px; border-radius: 6px; background: var(--exile-color-forgeb-0b0908); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .08);
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-head] [data-tree-run-hold] [data-tree-run-sum] { color: var(--b-ember) !important; text-shadow: 0 0 8px rgba(255, 140, 50, .45); font-variant-numeric: tabular-nums; }
 
 /* ================= 木の外の枠 ================= */
 /* 木の画面の大きな板 = 盤 (今の枠の飾りは消す) */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel {
-  background: radial-gradient(140% 60% at 50% -10%, rgba(255, 160, 80, .05), transparent 60%), linear-gradient(#211c18, #171310) !important;
+  background: radial-gradient(140% 60% at 50% -10%, rgba(255, 160, 80, .05), transparent 60%), linear-gradient(var(--exile-color-forgeb-211c18), var(--exile-color-forgeb-171310)) !important;
   border: 0 !important; border-image: none !important; border-radius: 14px !important;
-  box-shadow: inset 0 1px 0 rgba(255, 226, 180, .12), inset 0 -1px 0 rgba(0, 0, 0, .6), 0 0 0 1px #0a0807, 0 10px 30px rgba(0, 0, 0, .5) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 226, 180, .12), inset 0 -1px 0 rgba(0, 0, 0, .6), 0 0 0 1px var(--exile-color-forgeb-0a0807), 0 10px 30px rgba(0, 0, 0, .5) !important;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel::before,
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel::after { display: none !important; }
@@ -112,7 +112,7 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button:hover { color: var(--b-gold2) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button:active { transform: translateY(1px); box-shadow: var(--b-key-down) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button[data-tree-zoom-reset] {
-  min-width: 54px !important; background: #0b0908 !important; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .08) !important;
+  min-width: 54px !important; background: var(--exile-color-forgeb-0b0908) !important; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 226, 180, .08) !important;
   color: var(--b-ember) !important; font-family: ui-monospace, "Cascadia Mono", monospace !important; text-shadow: 0 0 8px rgba(255, 140, 50, .5);
 }
 /* 右の列を閉じる・開く・ティア調整 = 鍵 */
@@ -123,17 +123,17 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] :is([data
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] { border: 0 !important; border-radius: 12px !important; padding: 0 8px 8px !important; background: var(--b-plate) !important; box-shadow: var(--b-plate-sh) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal-fold] {
   height: 40px !important; margin: 0 -8px 6px !important; padding: 0 12px !important; width: calc(100% + 16px) !important; color: var(--b-tx) !important;
-  border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid rgba(0, 0, 0, .65) !important; background: linear-gradient(#3a2f25, #2a231d) !important;
+  border-radius: 12px 12px 0 0 !important; border-bottom: 1px solid rgba(0, 0, 0, .65) !important; background: linear-gradient(var(--exile-color-forgeb-3a2f25), var(--exile-color-forgeb-2a231d)) !important;
   box-shadow: 0 1px 0 rgba(255, 226, 180, .06), inset 0 2px 0 var(--b-ember) !important;
 }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal-fold] > span:first-child { width: 24px !important; height: 24px !important; border-radius: 50% !important; color: #2a1104 !important; background: var(--b-gauge-on) !important; box-shadow: 0 0 0 1.5px #ffd18a, 0 0 12px rgba(255, 130, 40, .5) !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal-fold] > span:first-child { width: 24px !important; height: 24px !important; border-radius: 50% !important; color: var(--exile-color-forgeb-2a1104) !important; background: var(--b-gauge-on) !important; box-shadow: 0 0 0 1.5px var(--exile-color-forgeb-ffd18a), 0 0 12px rgba(255, 130, 40, .5) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] > div:has(> div > [data-stage-card]) { padding: 8px !important; border-radius: 10px !important; background: var(--b-well) !important; box-shadow: var(--b-well-sh) !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] .st-card { border: 0 !important; border-radius: 8px !important; background: linear-gradient(#15110e, #0f0c0a) !important; box-shadow: inset 0 0 0 1px rgba(220, 183, 108, .22) !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] .st-card { border: 0 !important; border-radius: 8px !important; background: linear-gradient(var(--exile-color-forgeb-15110e), var(--exile-color-forgeb-0f0c0a)) !important; box-shadow: inset 0 0 0 1px rgba(220, 183, 108, .22) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] .st-card::before,
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] .st-card::after { display: none !important; }
 /* 完成形のカードの名前の札 (今は ihead の webp) を CSS の面取りの札に。右の欄のカードだけ (木の中のカードは今のまま)。字の色はそのまま */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] .st-head {
-  border-image: none !important; border: 0 !important; background: linear-gradient(#3b3020, #231b11) !important; margin: 6px 6px 2px !important; padding: 6px 16px !important;
+  border-image: none !important; border: 0 !important; background: linear-gradient(var(--exile-color-forgeb-3b3020), var(--exile-color-forgeb-231b11)) !important; margin: 6px 6px 2px !important; padding: 6px 16px !important;
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%); box-shadow: inset 0 1px 0 rgba(255, 230, 170, .25), inset 0 -1px 0 rgba(0, 0, 0, .6) !important;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal] .st-head::before,
@@ -142,7 +142,7 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
 /* エミュレーターで試す = この欄の溶けた鉄 */
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal-emu] {
   height: 38px !important; margin-top: 8px !important; border: 0 !important; border-image: none !important; border-radius: 19px !important;
-  color: #2a1104 !important; font-weight: 700 !important; font-size: 14px !important; background: var(--b-hot) !important; box-shadow: var(--b-hot-sh) !important;
+  color: var(--exile-color-forgeb-2a1104) !important; font-weight: 700 !important; font-size: 14px !important; background: var(--b-hot) !important; box-shadow: var(--b-hot-sh) !important;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal-emu]::before,
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-goal-emu]::after { display: none !important; }

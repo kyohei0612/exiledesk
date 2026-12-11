@@ -145,7 +145,7 @@
 | U-84 | 印 | src/views/craft-stage/StageBasePicker.vue:<template> |
 | U-85 | 口 | — |
 | U-86 | 印 | src/styles/forge-more.css:<style>・src/styles/forge-tabs.css:<style>・src/styles/forge-tools.css:<style>・src/views/daily/daily-forge.css:<style>・src/views/daily/daily-play.css:<style> ほか 3 |
-| U-86b | 印 | scripts/check-tree-forge-b.mjs:(頭)・src/styles/tree-forge-b.css:<style>・src/views/simulator/tree/sim-forge.ts:simForgeHere |
+| U-86b | 印 | scripts/check-tree-forge-b.mjs:(頭)・src/style.css:<style>・src/styles/tree-forge-b.css:<style>・src/views/simulator/tree/sim-forge.ts:simForgeHere |
 | U-87 | 口 | scripts/_visual-guard-tree-entry.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/visual-guard-emu.mjs:VIS・scripts/visual-guard-maint.mjs:(頭) ほか 10 |
 | U-88 | 口 | scripts/_pre-deploy-daily.ts:(頭)・scripts/_pre-deploy-design.ts:(頭)・scripts/pre-deploy-guard.mjs:(頭)・scripts/pre-deploy-scope.mjs:(頭)・scripts/pre-deploy-table.mjs:COMPARES ほか 1 |
 
