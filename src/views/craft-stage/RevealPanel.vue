@@ -8,7 +8,7 @@
   候補は縦に 3 つ・文は真ん中、押すと金の枠で選んだ状態、下の「発現」で発現、引き直しは右下の回る矢印。プレ / サフィ・ティアはホバーで
 -->
 <script setup lang="ts">
-import { type StageMod, aimHits, OMEN_KEY, jaOfOmen, reqOfItem, planSpec, revealKey, unrevealedCount } from "../../services/craft-stage/engine";
+import { type StageMod, aimHits, withMod, OMEN_KEY, jaOfOmen, reqOfItem, planSpec, revealKey, unrevealedCount } from "../../services/craft-stage/engine";
 import { modText, tr } from "../../i18n/lang";
 import { ref, watch } from "vue";
 import { useDismiss } from "../../utils/use-dismiss";
@@ -46,8 +46,7 @@ function raisesTo(m: StageMod): number | null {
   const it = craftStage.item.value;
   if (!it) return null;
   const now = reqOfItem(it)?.level ?? 0;
-  const side = m.side === "prefix" ? "prefixes" : "suffixes";
-  const need = reqOfItem({ ...it, [side]: [...it[side], { ...m, unrevealed: false }] })?.level ?? 0;
+  const need = reqOfItem(withMod(it, m))?.level ?? 0; // 発現の候補は未発現の印を持たない (drawOffers) ので、そのまま足した品の要求
   return need > now ? need : null;
 }
 const nowReq = (): number => { const it = craftStage.item.value; return it ? reqOfItem(it)?.level ?? 0 : 0; };
