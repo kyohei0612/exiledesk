@@ -80,9 +80,9 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
 .a3-box [data-tree-unset] { background: var(--a3-bad); box-shadow: 0 0 10px color-mix(in srgb, var(--a3-bad) 60%, transparent); }
 
 /* ── 手の札 (TreeHandChip の根に .a3-hand): 丸い札 = 絵 + 名前 + 小さい注 ── */
-.a3-hand { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--a3-s2); border: 1px solid var(--a3-line-2); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font: 600 12px var(--a3-f-ui); color: var(--a3-tx); }
+.a3-hand { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--a3-s2); border: 1px solid var(--a3-line-2); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font: 600 11.5px var(--a3-f-ui); color: var(--a3-tx); }
 .a3-hand:hover { border-color: color-mix(in srgb, var(--a3-ac) 50%, var(--a3-line-2)); }
-.a3-hand img { width: 20px; height: 20px; object-fit: contain; }
+.a3-hand img { width: 18px; height: 18px; object-fit: contain; }
 .a3-hand .a3-hand-note, .a3-hand [data-tree-hand-tag], .a3-hand [data-tree-hand-under] { font-style: italic; font-weight: 500; font-size: 11px; color: var(--a3-tx-3); }
 
 /* ── 線 (線の svg に .a3-lines)。回す前は細い同じ線、回した後は g に --p (0〜1) を書くと人の数だけ太る ── */
@@ -92,7 +92,9 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
 .a3-lines g[data-tree-edge][style*="--p"] path { stroke-width: calc(1.5px + var(--p) * 14px); stroke-opacity: 0.7; }
 .a3-lines g[data-tree-edge] path[data-edge-to][style*="--p"] { stroke-width: calc(1.5px + var(--p) * 14px); stroke-opacity: 0.7; }
 /* 戻り (↩) は上の戻り先へ赤い点線の弧 */
-.a3-lines path.a3-back, path.a3-back { fill: none; stroke: var(--a3-bad); stroke-opacity: 0.55; stroke-width: 1.5px; stroke-dasharray: 4 5; }
+/* 普段は薄く (戻り先が遠い木では弧が木を横切るので、12-11 シミュの係の気づき)。乗せた箱の弧 (道をたどる) だけ濃く */
+.a3-lines path.a3-back, path.a3-back { fill: none; stroke: var(--a3-bad); stroke-opacity: 0.18; stroke-width: 1.2px; stroke-dasharray: 4 5; transition: stroke-opacity 0.18s; }
+.a3-lines path.a3-back[data-tfx-lit], path.a3-back[data-tfx-lit] { stroke-opacity: 0.85; stroke-width: 2px; }
 
 /* ── 右の列「人の行き先」(.a3-side) ── */
 .a3-side h4 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--a3-tx-3); }
@@ -101,8 +103,10 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
 .a3-kpi > span { font-size: 11px; color: var(--a3-tx-3); }
 .a3-kpi > b { display: block; margin-top: 2px; font: 700 22px var(--a3-f-num); color: var(--a3-tx); }
 .a3-kpi > b small { font-size: 13px; color: var(--a3-tx-3); }
-.a3-dist { display: grid; gap: 8px; margin-top: 10px; }
-.a3-dist .a3-r { display: grid; grid-template-columns: 96px 1fr 34px; gap: 8px; align-items: center; font-size: 12px; color: var(--a3-tx-2); }
+/* 行の名前の長さが違っても帯の始まりをそろえる (列は .a3-dist が持ち、行は display: contents) */
+.a3-dist { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px 10px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--a3-tx-2); }
+.a3-dist .a3-r { display: contents; }
+.a3-dist .a3-r > span { white-space: nowrap; }
 .a3-dist .a3-r > b { font-family: var(--a3-f-num); text-align: right; color: var(--a3-tx); }
 .a3-track { height: 6px; border-radius: 6px; background: var(--a3-s3); overflow: hidden; }
 .a3-track > i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--c, var(--a3-ac)); }
@@ -110,4 +114,7 @@ button.a3-t { text-align: left; } button.a3-t:hover { text-decoration: underline
 /* ── 窓 (手を選ぶ窓・箱の大写し) の外側を同じ平らな板に (.a3-panel) ── */
 .a3-panel { background: var(--a3-s1); border: 1px solid var(--a3-line-2); border-radius: 14px; box-shadow: var(--a3-sh); font-family: var(--a3-f-ui); }
 
+/* ↩ の写しの札 (TreeBackCopy) も案 3 の木の中では平らな丸い札に (木に .a3-box がある時だけ = デイリーの中の木は今のまま) */
+.vue-flow:has(.a3-box) [data-tree-back-copy] { border: 1px dashed color-mix(in srgb, var(--a3-bad) 45%, transparent); background: var(--a3-s2); color: var(--a3-tx-2); box-shadow: 0 6px 16px rgb(0 0 0 / 0.45); font-family: var(--a3-f-ui); }
+.vue-flow:has(.a3-box) [data-tree-back-copy] [data-tree-back-copy-tag] { background: transparent; color: var(--a3-bad); }
 @media (prefers-reduced-motion: reduce) { .a3-meter > i, .a3-lines g[data-tree-edge] path { transition: none; } }

@@ -117,6 +117,7 @@ export function trace(id: string, s = readShape()): void {
   for (const b of Object.values(s.box)) if (!on.has(b.id)) anims.push(b.node.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, easing: ease, fill: "forwards" }));
   for (const h of $$("[data-hand-of]", s.pane)) if (!on.has(h.dataset.handOf!) || h.dataset.handOf === id) anims.push(h.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, fill: "forwards" }));
   for (const c of $$("[data-tree-back-copy], [data-tree-back-copy-line]", s.pane)) anims.push(c.animate([{ opacity: 1 }, { opacity: o.dim }], { duration: 180, fill: "forwards" })); // ↩ の写しの札は道に入らないので暗く (シミュの係の気づき 12-11)
+  for (const q of $$("path.a3-back", s.pane)) if (q.dataset.backFrom === id || q.dataset.backTo === id) q.dataset.tfxLit = ""; // 案 3: 乗せた箱の ↩ の弧だけ濃く
   ch.slice(1).forEach((x, k) => { for (const d of s.edge[x] ?? []) { const q = path(back, d, "tfx-lit", c); q.dataset.tfxTrace = ""; keep(q.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { delay: k * 70, duration: 200, easing: "ease-out", fill: "both" })); } });
   anims.push(s.box[id]!.el.animate([{ boxShadow: "0 0 0 0 transparent" }, { boxShadow: `0 0 0 2px ${c}, 0 0 ${o.glow}px ${c}` }], { delay: Math.max(0, ch.length - 2) * 70, duration: 200, fill: "forwards" }));
   // 上に手の並び: 道の手の札を写す (絵は札の img = 棚と同じカレンシーの絵 iconOfKey のまま)
@@ -144,6 +145,7 @@ export function untrace(): void {
   const t = traced; traced = null;
   for (const a of t.anims) a.cancel();
   t.s.pane.querySelectorAll("[data-tfx-trace]").forEach((q) => q.remove());
+  t.s.pane.querySelectorAll("path.a3-back[data-tfx-lit]").forEach((q) => q.removeAttribute("data-tfx-lit"));
   t.crumbs?.remove();
 }
 
