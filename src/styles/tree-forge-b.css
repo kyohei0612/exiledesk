@@ -108,7 +108,7 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] > * {
   border: 0 !important; border-radius: 10px !important; padding: 5px !important; gap: 4px !important; background: var(--b-plate) !important; box-shadow: var(--b-plate-sh) !important; backdrop-filter: none !important;
 }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button { min-width: 32px !important; border-radius: 7px !important; color: var(--b-tx) !important; background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important; border: 0 !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button { min-width: 28px !important; border-radius: 7px !important; color: var(--b-tx) !important; background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important; border: 0 !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button:hover { color: var(--b-gold2) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button:active { transform: translateY(1px); box-shadow: var(--b-key-down) !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-tools] button[data-tree-zoom-reset] {
@@ -153,6 +153,31 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
   padding: 0 10px !important; border: 0 !important; border-image: none !important; border-radius: 8px !important; color: var(--b-tx) !important; font-weight: 700 !important; background: var(--b-key) !important; box-shadow: var(--b-key-sh) !important;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] button:hover { color: var(--b-gold2) !important; }
+/* 保存の帯の「(未保存)」は折らない (鍵の幅で 2 行に割れた) */
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-side-recipe] > * { white-space: nowrap !important; flex-shrink: 0 !important; }
+
+/* ================= 狭い時の帯 (U-86b ②) =================
+   左の区画 (sim-runbar の @container treehead = data-tree-main) が狭い時: 作る順の計器は番号だけ (段の名前は計器の背で切る。Tailwind の !text-[13px] は層の中の !important で、層の外の !important の font-size より強いので字の大きさでは消せない)・木のタブは縮めない・コピーは絵だけ・道具の段の横送りは forge-tabs.css (デイリーと共通)、盤 (::before) は折れた段の背まで伸ばす。
+   幅の数でなく区画の箱の幅で決める (U-53g の「部品の箱の幅で詰める @container」) */
+@container treehead (max-width: 720px) {
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] { width: 28px !important; min-width: 0 !important; height: 26px !important; overflow: hidden !important; align-content: start !important; grid-template-rows: 40px 0 !important; align-items: start !important; row-gap: 0 !important; padding-top: 1px !important; color: transparent !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] > span { display: none !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] { flex-wrap: nowrap !important; margin-left: auto; gap: 2px !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { display: none !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab-wrap { flex-shrink: 0 !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab { white-space: nowrap !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-copy { font-size: 0 !important; padding: 0 6px !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] > .g-panel [data-tree-head][data-tree-head]::before { height: auto !important; bottom: 0 !important; }
+}
+/* 背の低い窓 (スマホの横持ち 844×390 など): 計器は番号だけにして帯を 1 段に保ち、ボタンの背を詰めて木の板を広く */
+@media (max-height: 480px) {
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] { gap: 2px !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { display: none !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] { width: 28px !important; min-width: 0 !important; height: 26px !important; overflow: hidden !important; align-content: start !important; grid-template-rows: 40px 0 !important; align-items: start !important; row-gap: 0 !important; padding-top: 1px !important; color: transparent !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] > span { display: none !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-head] > div:not(.forge-tabs) button { min-height: 0 !important; height: 28px !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-head] [data-site-note] { font-size: 11px !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html:root:root body [data-tree-page][data-tree-look-b] button:active { transform: none !important; }

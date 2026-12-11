@@ -69,3 +69,10 @@ html:root:root body :is([data-daily-play][data-daily-top-b], [data-sim-forge]) .
   box-shadow: 0 0 10px 1px hsl(calc(var(--forge-f, 20) + 6.3) min(100%, calc(var(--forge-s, 1) * 100.0%)) 59.8% / 0.55), 0 4px 14px hsl(calc(var(--forge-f, 20) + 6.3) min(100%, calc(var(--forge-s, 1) * 100.0%)) 59.8% / 0.25);
 }
 html:root:root body :is([data-daily-play][data-daily-top-b], [data-sim-forge]) .forge-tab:focus-visible { outline: 2px solid hsl(calc(var(--forge-a, 40) + 2.5) min(100%, calc(var(--forge-s, 1) * 81.7%)) 67.8%); outline-offset: -4px; }
+/* (U-86 ③、12-11 ブラックの 390 の撮り) 左の区画が狭い時 (sim-runbar の @container treehead、スマホ・狭い窓) は、道具の段 (最終チェック〜白紙) が窓の右へはみ出して
+   MOD 一覧から先が押せなかった。ボタンの組は 1 行で折らない (S-94k3 ②) ので、入らない分は帯の中で横に送る。シミュの木・デイリーの挑戦の木 ([data-tree-bar]) とも */
+@container treehead (max-width: 720px) {
+  html:root:root:root:root:root body [data-tree-page]:is([data-sim-forge], [data-tree-bar]) > .g-panel [data-tree-head] > div[data-tree-bar-two] {
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain;
+  }
+}
