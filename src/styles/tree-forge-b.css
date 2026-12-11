@@ -49,12 +49,20 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] :is(.forg
 
 
 /* 作る順 4 段 = 丸い計器を線でつなぐ。済んだ段は金、今の段は溶けた鉄、先の段は暗い鉄 (番号は TreeFlowSteps の data-flow-n) */
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] { column-gap: 0 !important; align-items: center !important; }
-html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { font-size: 0 !important; width: 22px; height: 2px; margin: 0 -14px; transform: translateY(-8px); background: var(--exile-color-forgeb-3b3129); opacity: 1 !important; }
+/* 形 (12-11 オーナー「薄い線がズレてるね ここしっかり作りこんでくれズレたら終わりそうだし」): 段は同じ幅の列 (いちばん長い段の名前に合わせる 1fr)、各段は「丸の行 24px」と「名前の行」の 2 行。
+   つなぐ線は前の段との間を各段のボタンが自分で描く (::before)。高さは丸の行の真ん中 (top 11px + 高さ 2px)、横は列の幅の半分ずつ (-50% と 50%) から丸の半径と空き 6px を引いた所。
+   段の名前の長さ・数の札・英語・ページの zoom が変わっても、丸と線の真ん中はずれず、線の左右の空きも同じ (見張り check-tree-forge-b の U-86b ④ が数える)。前は線を段の間の矢印 (span) に描き translateY(-8px) で丸の高さへ寄せていたので、段の名前の幅で線が片寄った */
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); column-gap: 0 !important; align-items: start !important; }
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { display: none !important; }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] {
-  display: grid !important; grid-template-columns: auto auto; justify-items: center; align-content: center; column-gap: 3px; row-gap: 2px;
-  min-width: 70px; min-height: 0 !important; height: auto !important; padding: 0 4px !important; border: 0 !important; border-image: none !important;
-  background: none !important; box-shadow: none !important; color: var(--b-dim) !important; font-size: 11px !important; line-height: 1.1 !important; filter: none !important;
+  position: relative; overflow: visible !important;
+  display: grid !important; grid-template-columns: auto auto; grid-template-rows: 24px auto; justify-content: center; justify-items: center; align-content: start; column-gap: 3px; row-gap: 3px;
+  min-width: 64px; min-height: 0 !important; height: auto !important; padding: 0 6px !important; border: 0 !important; border-image: none !important; white-space: nowrap;
+  background: none !important; box-shadow: none !important; color: var(--b-dim) !important; font-size: 11px !important; line-height: 14px !important; filter: none !important;
+}
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] + [data-tree-flow-step]::before,
+html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] span[aria-hidden] + [data-tree-flow-step]::before {
+  content: ""; position: absolute; top: 11px; height: 2px; left: calc(-50% + 18px); right: calc(50% + 18px); background: var(--exile-color-forgeb-3b3129); pointer-events: none;
 }
 html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] [data-flow-n] {
   grid-column: 1 / -1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 400 14px "Zen Antique", serif;
@@ -180,6 +188,7 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
 @container treehead (max-width: 720px) {
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] { width: 28px !important; min-width: 0 !important; height: 26px !important; overflow: hidden !important; align-content: start !important; grid-template-rows: 40px 0 !important; align-items: start !important; row-gap: 0 !important; padding-top: 1px !important; color: transparent !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] > span { display: none !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]::before { content: none !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] { flex-wrap: nowrap !important; margin-left: auto; gap: 2px !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { display: none !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] .forge-tab-wrap { flex-shrink: 0 !important; }
@@ -193,6 +202,7 @@ html:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tre
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] > span[aria-hidden] { display: none !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] { width: 28px !important; min-width: 0 !important; height: 26px !important; overflow: hidden !important; align-content: start !important; grid-template-rows: 40px 0 !important; align-items: start !important; row-gap: 0 !important; padding-top: 1px !important; color: transparent !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step] > span { display: none !important; }
+  html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-sim-forge-flow] [data-tree-flow-step]::before { content: none !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-head] > div:not(.forge-tabs) button { min-height: 0 !important; height: 28px !important; }
   html:root:root:root:root:root body [data-tree-page][data-sim-forge][data-tree-look-b] [data-tree-head] [data-site-note] { font-size: 11px !important; }
 }
