@@ -20,7 +20,7 @@ import { eleAim, eleSlotPrefer, setEleTopic } from "./daily-ele";
 import { fillBothAims } from "./daily-both-aims";
 import { eleSlotsBack } from "../../services/simulator/tree/tree-ele-slot";
 import type { GenAim } from "./daily-gen";
-import { freshItem } from "../../services/craft-stage/engine";
+import { freshItem, sameModId } from "../../services/craft-stage/engine";
 import { marketStore } from "../../state/market-store";
 import { priceOfKey } from "../../state/for-share/craft-stage-shelf";
 import type { TopicQuality } from "./daily-quality";
@@ -64,7 +64,7 @@ export const noFracOf = (day: string | undefined, aims?: readonly { modId: strin
   };
 };
 /** その MOD をそのお題でフラクチャーできないか (日付の表か、お題の狙いの印) */
-const fracBanned = (day: string | undefined, modId: string, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): boolean => !!noFracOf(day, aims)?.mods.includes(modId);
+const fracBanned = (day: string | undefined, modId: string, aims?: readonly { modId: string; ja: string; en: string; noFrac?: 1 }[] | null): boolean => !!noFracOf(day, aims)?.mods.some((id) => sameModId(id, modId));
 /** 完成の物差しの日の門 (新しい物差しは NEW_JUDGE_FROM の日のお題から。中身は daily-judge-day.ts) */
 export { NEW_JUDGE_FROM, newJudgeOn, setJudgeDay } from "./daily-judge-day";
 
@@ -171,7 +171,7 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   const doc = rebuildTree(data, healRecipeV1(eleSlotsBack({ ...raw, eleAny: 1 } as unknown as TreeDoc, eleSlotPrefer(topic.aims, data)) as unknown as Record<string, unknown>));
   const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
   // ✦ の無い木 = フラクチャー無し (11-12 のお題から選べる、D-03)。✦ があればお題の狙いの物だけ
-  if (doc.base !== topic.base || (frac && !topic.aims.some((a) => a.modId === frac))) return null;
+  if (doc.base !== topic.base || (frac && !topic.aims.some((a) => sameModId(a.modId, frac)))) return null;
   if (frac && fracBanned(topic.day, frac, topic.aims)) return null; // そのお題でフラクチャーできない MOD (D-03g、箱の投稿で選んだ物 D-14f も)
   doc.itemLevel = topic.ilvl;
   fillTopicDoc(doc, topic.aims, frac ?? NO_FRAC, doc.start?.from === "four" ? "four" : "fractured", topic.quality); // 始め方は提出の木のまま (D-37j)。完成形の品質はお題から (D-03d)

@@ -4,7 +4,7 @@
  * 週のファイルが 1 つも無い時は手の辞書 daily-types.ts から見本の型を作る (D-80 の控え)。乱数は mulberry32
  */
 import { freshItem, mulberry32, sideOfMod, type PatchData } from "../../services/craft-stage/engine";
-import { modListFor, tiersOfMod, type ListRow } from "../../services/craft-stage/mod-list";
+import { modListFor, rowOfModId, sideShareOf, tiersOfMod, type ListRow } from "../../services/craft-stage/mod-list";
 import { baseStatsOf } from "../../services/craft-stage/stage-bases";
 import { clientClassOf, ENGINE_CATEGORIES, handsOf, inGroup } from "../../services/mods/item-classes";
 import { goalBlock } from "../../services/simulator/sim-engine";
@@ -103,7 +103,7 @@ const floorTierOf = (r: ListRow | undefined, ilvl: number, tier: number, modId?:
 /** スキルのレベル系の MOD (全てのスペルスキルのレベル +# など)。行の id の系統名で見る (字は言語で変わるので使わない) */
 const isSkillLevel = (r: Pick<ListRow, "id" | "family">): boolean => /GemLevel/i.test(r.id) || /GemLevel/i.test(r.family);
 /** 狙いの行 (同じ系統をまとめた行は段ごとに modId が違うので、行の id か段の modId で引く)。段を揃える所とエッセンスの入れ替えで 1 か所 */
-const rowOfAim = (rows: readonly ListRow[], a: Pick<GenAim, "modId">): ListRow | undefined => rows.find((x) => x.id === a.modId || x.tiers.some((t) => t.modId === a.modId));
+const rowOfAim = (rows: readonly ListRow[], a: Pick<GenAim, "modId">): ListRow | undefined => rowOfModId(rows, a.modId); // 引き方はエンジンの rowOfModId
 
 /**
  * 1 人分の並びをそのままお題にする (D-06・D-82)。段は D-04、付かない並び (D-83) は null。
@@ -149,8 +149,7 @@ function essenceFill(data: PatchData, base: string, ilvl: number, aims: readonly
   const ess = rows.filter((r) => r.group === "perfect_essence" && perfectTier(r));
   if (!ess.length || aims.some((a) => { const r = rowOfAim(rows, a); return !!r && r.group !== "normal"; })) return null;
   const norm = rows.filter((r) => r.group === "normal");
-  const sideTotal = (side: string) => norm.filter((r) => r.side === side).reduce((n, r) => n + r.weight, 0) || 1;
-  const natural = (e: ListRow) => { const n = norm.find((x) => sameRowFamily(data, x, e)); return n ? n.weight / sideTotal(n.side) : 0; };
+  const natural = (e: ListRow) => { const n = norm.find((x) => sameRowFamily(data, x, e)); return n ? sideShareOf(rows, n) : 0; }; // 自然に付く割合はエンジンの sideShareOf
   const texts = aimTextsOf(data, base, ilvl);
   const plain = aims.map((a) => ({ modId: a.modId, tier: a.tier }));
   const cands = ess.map((e) => {
@@ -196,8 +195,6 @@ export function essenceSwap(data: PatchData, base: string, ilvl: number, aims: r
   // もう入っている = 狙いがエッセンスの MOD そのもの。同じ系統の普通の MOD は入っている扱いにせず、下でその狙いを先にエッセンスへ替える
   const essRows = new Set(ess);
   if (!ess.length || aims.some((a) => { const r = rowOfAim(rows, a); return !!r && essRows.has(r); })) return { aims: [...aims], swap: null };
-  const norm = rows.filter((r) => r.group === "normal");
-  const sideTotal = (side: string) => norm.filter((r) => r.side === side).reduce((s, r) => s + r.weight, 0) || 1;
   const cls = classOfBase(base);
   const holders = (r: ListRow) => samples.filter((s) => classOfBase(s.base) === cls && s.mods.some((m) => m.name === nameOf(r))).length;
   const texts = aimTextsOf(data, base, ilvl);
@@ -216,7 +213,7 @@ export function essenceSwap(data: PatchData, base: string, ilvl: number, aims: r
       .filter((c) => !sameFam(c.r!, e) || valOf(to.en) >= valOf(aims[c.i]!.en))
       // スキルのレベル系の狙いは T1 から一切動かさない (エッセンスでも替えない・例外なし、11-11 オーナー「レベルは妥協ないね」)
       .filter((c) => !isSkillLevel(c.r!))
-      .map((c) => ({ i: c.i, same: sameFam(c.r!, e), pct: c.r!.weight / sideTotal(c.r!.side), held: holders(c.r!) }))
+      .map((c) => ({ i: c.i, same: sameFam(c.r!, e), pct: sideShareOf(rows, c.r!), held: holders(c.r!) }))
       .filter((c) => !goalBlock(data, base, ilvl, aims.filter((_, j) => j !== c.i).map((a) => ({ modId: a.modId, tier: a.tier })), { modId, tier: t.tier }))
       .sort((x, y) => Number(y.same) - Number(x.same) || y.pct - x.pct || x.held - y.held);
     const c = cands[0];

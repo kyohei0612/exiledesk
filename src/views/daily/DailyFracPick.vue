@@ -10,7 +10,7 @@ import { tr } from "../../i18n/lang";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import { useTree } from "../simulator/tree/use-tree";
 import { startFromWords, sureFracOdds } from "../simulator/tree/tree-names";
-import { craftedKindOf, tierRankLabel } from "../../services/craft-stage/engine";
+import { craftedKindOf, sameModId, tierRankLabel } from "../../services/craft-stage/engine";
 import { craftStage as s } from "../../state/craft-stage";
 import STAT_ORDER from "../../data/stat-order.json";
 import type { StartFrom, TreeDoc } from "../../services/simulator/tree/tree-model";
@@ -87,7 +87,7 @@ const ordered = computed<readonly DailyAim[]>(() => {
 });
 /** このお題でフラクチャーできない MOD と注意書き (D-03g、表は daily-cost の NO_FRAC_AIMS)。その MOD の行は出さない */
 const noFrac = computed(() => noFracOf(props.day, props.aims)); // 箱の投稿で選んだ物 (狙いの印、D-14f) も
-const pickable = computed(() => ordered.value.filter((a) => !noFrac.value?.mods.includes(a.modId)));
+const pickable = computed(() => ordered.value.filter((a) => !noFrac.value?.mods.some((id) => sameModId(id, a.modId))));
 const chosen = computed(() => FROMS.find((o) => o.k === from.value) ?? null);
 /**
  * 右の MOD に乗せている間 (キーボードで選んでいる間も)、左のカードの同じ MOD の行をフラクチャーの色で見せる = 「これを選ぶとこの行がフラクチャーになる」の下見。

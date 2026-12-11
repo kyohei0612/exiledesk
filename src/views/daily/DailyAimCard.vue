@@ -8,7 +8,7 @@ import { tr } from "../../i18n/lang";
 import StageItemCard from "../../components/for-share/item/StageItemCard.vue";
 import { craftStage as s } from "../../state/craft-stage";
 import { usePhone } from "../../utils/use-phone";
-import { anyEleMod, tierRankLabel } from "../../services/craft-stage/engine";
+import { anyEleMod, sameModId, tierRankLabel } from "../../services/craft-stage/engine";
 import { eleAnyText } from "../../services/simulator/tree/tree-ele-any";
 import { eleCardTags } from "./daily-ele";
 import type { RowTag } from "../../components/for-share/item/stage-item-row-tag";
@@ -48,7 +48,7 @@ const eleTags = computed((): Map<string, RowTag> | null => { const data = s.data
 /** カードに乗らない狙いの字: 「いずれか」で見せるカードは火・冷気・雷の語を替える (D-06e ⑤。印つきの狙いは字がもう「いずれか」) */
 const leftText = (a: DailyAim): string => { const data = s.data.value, t = tr(a.ja, a.en); return props.ele && data && anyEleMod(data, a.modId) ? eleAnyText(t) : t; };
 /** カードに乗らなかった狙い (枠が足りない等)。黙って消さず文で下に出す */
-const left = computed(() => (placed.value?.left ?? []).map((x) => props.aims.find((a) => a.modId === x.modId)).filter((a): a is DailyAim => !!a));
+const left = computed(() => (placed.value?.left ?? []).map((x) => props.aims.find((a) => sameModId(a.modId, x.modId))).filter((a): a is DailyAim => !!a));
 </script>
 
 <template>

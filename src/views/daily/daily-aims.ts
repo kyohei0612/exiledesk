@@ -5,7 +5,7 @@
 import { goalBlock } from "../../services/simulator/sim-engine";
 import { parseItemText } from "../../services/simulator/paste/item-text";
 import type { ItemTextMod, ItemTextResult } from "../../services/simulator/paste/item-text-types";
-import { tierRankLabel, tierRankOf, type Force, type PatchData, type StageItem } from "../../services/craft-stage/engine";
+import { modKnown, sameModId, tierRankLabel, tierRankOf, type Force, type PatchData, type StageItem } from "../../services/craft-stage/engine";
 import { aimTextsOf } from "./daily-gen";
 import { migrateStart, startRarity, type Aim, type StartFrom, type TreeDoc } from "../../services/simulator/tree/tree-model";
 import { tr } from "../../i18n/lang";
@@ -42,7 +42,7 @@ function take(data: PatchData, base: { en: string; ja: string }, ilvl: number, m
   for (const m of mods) {
     if (m.unrevealed) { bad.push({ line: m.text, why: tr("未発現の MOD はお題にできない", "Unrevealed mods can't be used") }); continue; }
     if (!m.modId || !m.tier) { bad.push({ line: m.text, why: tr("MOD が分からない", "Unknown mod") }); continue; }
-    if (aims.some((a) => a.modId === m.modId)) continue;
+    if (aims.some((a) => sameModId(a.modId, m.modId!))) continue;
     // 創生の樹の MOD は 1 つまで (D-14)。2 つ目からは行に訳を出す (エンジンの goalBlock は創生の樹を数えない)
     if (genesisOver(data, [...aims, { modId: m.modId }])) { bad.push({ line: m.text, why: genesisWhy() }); continue; }
     const why = goalBlock(data, base.en, ilvl, aims.map((a) => ({ modId: a.modId, tier: a.tier })), { modId: m.modId, tier: tierOf(m) });
@@ -87,7 +87,7 @@ function genesisLines(data: PatchData, p: PostItem, text: string): PostItem {
 /** エミュのアイテムを読む (エミュの「シミュレーターへ」と同じ渡し方) */
 export function itemFromEmu(data: PatchData, item: StageItem): PostItem {
   const mods = [...item.prefixes, ...item.suffixes].map((m) => {
-    const known = data.mods.has(m.modId), text = tr(m.textJa, m.textEn);
+    const known = modKnown(data, m.modId), text = tr(m.textJa, m.textEn);
     return { text, modId: m.unrevealed ? null : m.modId, unrevealed: !!m.unrevealed, fractured: !!m.fractured, tier: known && !m.unrevealed ? { label: tierRankLabel(tierRankOf(data, m.modId, m.tierIndex), false) } : null } as ItemTextMod;
   });
   const p = take(data, { en: item.base, ja: item.baseJa }, item.itemLevel, mods, []);
@@ -125,7 +125,7 @@ export function setGoalQuality(d: TreeDoc, quality: TopicQuality | null | undefi
 /** お題の木を作る:✦ を 1 つ付け (フラクチャー無しなら付けない)、(a) フラクチャー済みから / (b) 白から確定フラクチャー (four)。始めの値段は数えない (D-03・D-37j)。木の中身は edit に渡す */
 export function fillTopicDoc(d: TreeDoc, aims: readonly DailyAim[], fractured: string, from: StartFrom = "fractured", quality?: TopicQuality | null): void {
   setGoalQuality(d, quality);
-  const list: Aim[] = aims.map((a) => ({ modId: a.modId, tier: a.tier, ...(a.modId === fractured ? { fractured: true as const } : {}) }));
+  const list: Aim[] = aims.map((a) => ({ modId: a.modId, tier: a.tier, ...(sameModId(a.modId, fractured) ? { fractured: true as const } : {}) }));
   d.memoAims = eleGoals(list); // 忍者産のお題の火・冷気・雷は「いずれかの元素耐性」(D-06c、✦ の狙いも「いずれか」の ✦ = D-06d。今のお題は setEleTopic が置く)
   delete d.ilvlFit; // アイテムレベルはお題のまま (適正へ下げない)
   d.fracAsked = true;
