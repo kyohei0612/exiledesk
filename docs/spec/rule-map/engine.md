@@ -107,7 +107,7 @@
 | E-76 | 印 | src/services/craft-stage/spec/other-specs.ts:ARTIFICER_SPEC・src/services/craft-stage/stage-runes.ts:socketCapOf |
 | E-76a | 印 | src/services/simulator/sim-engine/goal-runes.ts:(頭)・src/services/simulator/sim-engine/start-fracture.ts:free・src/views/daily/daily-show-item.ts:(頭) |
 | E-77 | 印 | src/services/craft-stage/augment-rules.ts:IN100・src/services/craft-stage/spec/other-specs.ts:RUNE_SPEC・src/services/craft-stage/stage-runes-data.ts:(頭)・src/services/htc/soul-mods-100.ts:(頭)・tests/bases-100.test.ts:(頭) ほか 2 |
-| E-77a | 印 | src/services/craft-stage/augment-bound-100.ts:BOUND_IN_100_EN・src/services/craft-stage/augment-rules.ts:boundIn100・src/services/currency/currency-hover.ts:boundIn100Text・src/services/simulator/tree/tree-rune-held.ts:runeSkip・tests/augment-rules.test.ts:A |
+| E-77a | 印 | src/services/craft-stage/augment-bound-100.ts:BOUND_IN_100_EN・src/services/craft-stage/augment-rules.ts:boundIn100・src/services/currency/currency-hover.ts:boundIn100Text・src/services/simulator/tree/tree-rune-held.ts:runeSkip・tests/augment-rules.test.ts:A ほか 1 |
 | E-78 | 印 | scripts/build-runeforged.mjs:(頭)・src/components/for-share/item/RuneforgedRows.vue:<template>・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/stage-props.ts:runicWardOf・src/services/craft-stage/stage-props.ts:runeforgedStatsOf ほか 3 |
 | E-79 | 印 | src/services/craft-stage/apply-extra.ts:dropForesight |
 | E-80 | 印 | src/services/craft-stage/aim-odds.ts:AimTarget・src/services/craft-stage/aim-odds.ts:skipA・src/services/craft-stage/any-ele.ts:(頭)・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/held-odds.ts:heldOdds ほか 3 |
