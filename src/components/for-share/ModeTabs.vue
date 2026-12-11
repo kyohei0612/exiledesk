@@ -57,7 +57,7 @@ const TAB = "g-tab min-w-[170px] gap-1.5 !inline-flex vo:min-w-0 vo:flex-1 vo:!p
     <div data-mode-tabs class="inline-flex min-w-0 flex-wrap gap-1 vo:flex vo:w-full" :class="EXTRA ? 'vo:[&>*]:!grow vo:[&>*]:!basis-[calc((100%-0.5rem)/3)]' : ''" role="tablist">
       <button type="button" role="tab" data-mode-tab="hand" :aria-selected="on === 'hand'" :class="[TAB, on === 'hand' ? 'on' : '']" @click="pick('hand')">{{ tr("エミュレーター", "Emulator") }}</button>
       <button type="button" role="tab" data-mode-tab="sim" :aria-selected="on === 'sim'" :class="[TAB, on === 'sim' ? 'on' : '']" @click="pick('sim')">
-        {{ tr("シミュレーター", "Simulator") }}<span class="text-[10px] font-normal opacity-70" :title="tr('作り込み中の機能', 'Still in development')">β</span>
+        {{ tr("シミュレーター", "Simulator") }}
       </button>
       <button v-if="EXTRA" type="button" role="tab" data-mode-tab="daily" :aria-selected="dailyOn" :class="[TAB_S, dailyOn ? 'on' : '']" @click="openDailyPage(); topOfPage()">{{ tr("デイリー", "Daily") }}</button>
       <slot />

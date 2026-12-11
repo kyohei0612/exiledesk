@@ -53,7 +53,7 @@ release.md の R-30〜R-34 (つながった箱は同じ中身・子に手を足�
 | S-33n7 | ネームレスの見せ方 | → sim-rules-box A5・sim-rules-box B4・sim-rules-box B5 |
 | S-33n8 | ネームレスの数え・☑・箱・消える手・回し | → sim-rules-box A2・sim-rules-box C7・sim-rules-box C8・sim-rules-box D2 |
 | S-01 | 流れは 4 段 | → sim-rules-start A0 |
-| S-01b | β を外す条件 | → sim-rules-start A1 |
+| S-01b | β (12-12 に外した) | → sim-rules-start A1 |
 | S-01c | アイテムレベルは「適正」か打った数 | → sim-rules-start C1・sim-rules-start C4 |
 | S-01d | 適正は狙いの MOD の一番上の段まで・打った数ならその数までの段だけ出す | → sim-rules-start C1・sim-rules-start C2・sim-rules-start C3・sim-rules-start C5 |
 | S-02 | 白紙はベース選びから | → sim-rules-start B1・sim-rules-start B2・sim-rules-start B3・sim-rules-start B4 ほか |
