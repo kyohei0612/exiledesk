@@ -41,7 +41,7 @@ function check(p: Post): string[] {
   if (p.md.length > 40000) why.push("too-long");
   if (linkCount(p.md) > 5 || /\]\((?!https?:\/\/|i\/\d)/.test(p.md)) why.push("links");
   const imgs = [...p.md.matchAll(/!\[[^\]]*\]\(i\/(\d+)\)/g)].map((m) => Number(m[1]));
-  if (imgs.length > 10 || imgs.some((n) => !p.images.some((i) => i.n === n))) why.push("images");
+  if (imgs.length > 20 || imgs.some((n) => !p.images.some((i) => i.n === n))) why.push("images");
   if (/^:::|<svg/im.test(p.md)) why.push("markup");
   return why;
 }
@@ -96,7 +96,7 @@ export async function fakeCall<T>(path: string, b: Record<string, unknown>): Pro
       if (!p) return { error: "not-found" };
       const file = b.file as Blob;
       if (file.size > 1_200_000) return { error: "too-big" };
-      if (p.images.length >= 10) return { error: "limit" };
+      if (p.images.length >= 20) return { error: "limit" };
       const n = Math.max(0, ...p.images.map((i) => i.n)) + 1;
       blobs.set(`${p.id}:${n}`, URL.createObjectURL(file));
       const img = { n, w: Number(b.w), h: Number(b.h), bytes: file.size };

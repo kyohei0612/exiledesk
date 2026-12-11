@@ -39,7 +39,7 @@ export function whyText(code: string): string {
     "too-long": () => tr("本文が長い。40,000 字までにする", "The text is too long. Keep it within 40,000 characters"),
     "bad-word": () => tr("使えない言葉が入っている", "The post contains a banned word"),
     links: () => tr("外へのリンクは 5 本まで (http・https だけ)", "Up to 5 links (http/https only)"),
-    images: () => tr("画像は 10 枚まで (この記事に足した画像だけ)", "Up to 10 images (only images added to this post)"),
+    images: () => tr("画像は 20 枚まで (この記事に足した画像だけ)", "Up to 20 images (only images added to this post)"),
     markup: () => tr("使えない書き方が入っている", "The post contains unsupported markup"),
   };
   return t[code]?.() ?? code;

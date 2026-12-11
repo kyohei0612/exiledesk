@@ -27,7 +27,7 @@ const props = defineProps<{ id: string | null }>();
 const emit = defineEmits<{ list: []; adopt: [id: string] }>();
 const d = usePostDraft((id) => emit("adopt", id));
 
-const MIN_CHARS = 200, MAX_MD = 40_000, MAX_LINKS = 5, MAX_POST_LINKS = 20, MAX_IMAGES = 10, TITLE_W = 80;
+const MIN_CHARS = 200, MAX_MD = 40_000, MAX_LINKS = 5, MAX_POST_LINKS = 20, MAX_IMAGES = 20, TITLE_W = 80;
 
 const editor = useEditor({
   extensions: postExtensions(() => tr("本文を書く (字を選ぶと太字・リンク・見出し、空の行の頭の＋で画像・区切り線・箇条書き)", "Write here (select text for bold, links and headings; use + on an empty line for images, dividers and lists)")),
@@ -149,7 +149,7 @@ function takeFiles(list: FileList | null | undefined): boolean {
 async function upload(files: File[]): Promise<void> {
   imgFail.value = "";
   for (const f of files) {
-    if (imgs.value + busyImg.value >= MAX_IMAGES) { imgFail.value = tr("画像は 1 記事 10 枚まで", "Up to 10 images per post"); return; }
+    if (imgs.value + busyImg.value >= MAX_IMAGES) { imgFail.value = tr("画像は 1 記事 20 枚まで", "Up to 20 images per post"); return; }
     busyImg.value++;
     try {
       // 画像は記事に付くので、新規ならまず保存して id を作る
@@ -269,7 +269,7 @@ function onLang(): void { d.changed(); }
         <span :class="d.md.value.length > MAX_MD ? 'text-red-300' : ''">{{ tr(`本文 ${chars.toLocaleString()} 字 / 40,000`, `${chars.toLocaleString()} / 40,000 characters`) }}</span>
         <span :class="links > MAX_LINKS ? 'text-red-300' : ''">{{ tr(`リンク ${links} / 5`, `Links ${links} / 5`) }}</span>
         <span v-if="postLinks" :class="postLinks > MAX_POST_LINKS ? 'text-red-300' : ''">{{ tr(`記事へのリンク ${postLinks} / 20`, `Post links ${postLinks} / 20`) }}</span>
-        <span :class="imgs > MAX_IMAGES ? 'text-red-300' : ''">{{ tr(`画像 ${imgs} / 10`, `Images ${imgs} / 10`) }}</span>
+        <span :class="imgs > MAX_IMAGES ? 'text-red-300' : ''">{{ tr(`画像 ${imgs} / 20`, `Images ${imgs} / 20`) }}</span>
         <span v-if="busyImg" class="text-amber-200">{{ tr("画像を縮めて送っています…", "Shrinking and uploading…") }}</span>
         <span v-if="imgFail" class="text-red-300" data-post-img-fail>{{ imgFail }}</span>
       </p>
