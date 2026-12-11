@@ -98,3 +98,8 @@
 /* スマホの横持ちの PC の画面 (U-53d・D-70c) の間だけ、上を低く (11-23 スマホのデイリーの導線 8): 切り替えタブを外す (ヘッダーと帯の「一覧へ戻る」で出られる)・帯の下の空きを詰める。帯の高さは飾りが潰れるので触らない */
 .daily-root[data-daily-page] [data-daily-play][data-daily-phone-pc] .daily-play-tabs { display: none; }
 .daily-root[data-daily-page] [data-daily-play][data-daily-phone-pc] .daily-band { margin-bottom: 4px; }
+/* 木のタブの段 (ツリー①②③・＋・写す、DailyTreeTabs → forge-tabs.css) も、左の区画が狭い時 (@container treehead、PC の窓を 390 などに狭めた時) は
+   ③ から先が窓の右で切れて押せなかった (12-11 ブラック 269)。道具の段 (forge-tabs.css の U-86 ③) と同じく 1 行のまま横に送る。スマホの縦は幕 (U-53d) なので人は見ない */
+@container treehead (max-width: 720px) {
+  html:root:root:root body [data-daily-play][data-daily-top-b] [data-tree-head] > .forge-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain; }
+}
