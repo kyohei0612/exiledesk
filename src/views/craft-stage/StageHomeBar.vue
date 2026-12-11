@@ -6,7 +6,9 @@
   スマホ縦でも棚を下へ押しすぎないよう 1 本 (文は 1 行で切り、入口は 1 行)。移り方は上のタブと同じ道 (page.ts・tab-arrive)
 -->
 <script setup lang="ts">
-import { tr } from "../../i18n/lang";
+import { onMounted, ref } from "vue";
+import { lang, tr } from "../../i18n/lang";
+import { hasNewPosts } from "../post/post-new";
 import { BLOG_ON } from "../../state/web-page";
 import { openDailyPage, openGuide, openTreePage, topOfPage } from "../../web/page";
 import { flag } from "../../web/release-flags";
@@ -31,10 +33,14 @@ function toGuide(): void {
 }
 
 /**
- * 新しい記事があるか。帯が最初に出た時に 1 回だけ決め、開いている間は変えない (開いた 1 回目)。
- * 仮: 記事編集長の判定の関数 (post.md) が来るまでいつも「ある」(`?nonew` で無しの見た目)。来たら差し替える。
+ * 新しい記事があるか。帯が最初に出た時に 1 回だけ記事の側の判定 (post.md P-29、post-new.ts の hasNewPosts) を読む。
+ * 「見た」の記録は判定の中で済む (読んだ時点で見た扱い = 開いた 1 回目だけ光る)。同じページの間は同じ答え。`?nonew` で無しの見た目
  */
-const freshPost: boolean = NEW_LOOK && BLOG_ON && !new URLSearchParams(location.search).has("nonew");
+const freshPost = ref(false);
+onMounted(async () => {
+  if (!NEW_LOOK || !BLOG_ON || new URLSearchParams(location.search).has("nonew")) return;
+  try { freshPost.value = await hasNewPosts(lang.value === "en" ? "en" : "ja"); } catch { /* 読めない時は光らせない */ }
+});
 </script>
 
 <template>
