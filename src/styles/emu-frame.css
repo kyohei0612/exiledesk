@@ -199,3 +199,42 @@
   border-image-width: var(--ef-w);
   border-image-repeat: stretch;
 }
+
+/* ---------- シミュの木の画面の外の枠 (12-12 オーナー「おけ」= frame-g2-sim の live-3-tree-g2-try) ----------
+   炉の計器盤 (tree-forge-b) の外の箱 [data-tree-side-col].g-panel の縁と地を、ほかの面と同じ g2 に。中の計器盤・木は触らない。
+   計器盤の帯 (z-index 30) より前に出すので ::after は z-index 40 */
+:root:root:root:root:root:root[data-emu-frame] [data-tree-page] [data-tree-side-col].g-panel {
+  position: relative;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  isolation: isolate;
+}
+:root:root:root:root:root:root[data-emu-frame] [data-tree-page] [data-tree-side-col].g-panel::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: var(--ef-bg-in);
+  z-index: -1;
+  pointer-events: none;
+  border: none !important;
+  border-image: none !important;
+  background: var(--ef-bg) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+}
+:root:root:root:root:root:root[data-emu-frame] [data-tree-page] [data-tree-side-col].g-panel::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: none !important;
+  border-style: solid;
+  border-width: var(--ef-w);
+  border-image-source: var(--ef-img) !important;
+  border-image-slice: var(--ef-slice);
+  border-image-width: var(--ef-w);
+  border-image-repeat: stretch;
+}
