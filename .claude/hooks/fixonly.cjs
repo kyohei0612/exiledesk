@@ -7,7 +7,8 @@ const fs = require("fs");
 const path = require("path");
 const cp = require("child_process");
 
-const NUM = String.raw`[GYEMSURTD]-\d{2,3}[a-z]?\d*x?`;
+// 12-11: AU-xx (audit.md)・P-xx (post.md) も読む (監査部長の知らせ、「書き足し: AU-11」が効かなかった)
+const NUM = String.raw`(?:AU|[GYEMSURTDP])-\d{2,3}[a-z]?\d*x?`;
 const numRe = (flags = "") => new RegExp(String.raw`(?<![A-Za-z0-9])${NUM}`, flags);
 // git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む
 const GITP = String.raw`\bgit(?:\s+(?:-C\s+(?:"[^"]+"|'[^']+'|\S+)|-c\s+\S+|--no-pager|-P|--git-dir(?:=|\s+)\S+|--work-tree(?:=|\s+)\S+))*\s+`;
