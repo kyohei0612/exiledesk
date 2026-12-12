@@ -138,6 +138,8 @@ onBeforeUnmount(deactivate);
       @click="onBackdrop"
     >
       <!-- 高さは窓の内側まで (max-h-full)。88vh だと html の拡大 (zoom) の分だけ下にはみ出していた (2026-10-11 オーナー) -->
+      <!-- 窓自体の輪は消す (outline-none!): 開くと窓に focus を移すので、層の外の全体の :focus の輪 (style.css) が層の中の outline-none に勝ち、
+           ?page=post の名前の窓に読み込み直後から細い金の線が出ていた (12-12 v1.0.2 の本番、最終チェック長)。中の欄・ボタンの輪はそのまま -->
       <div
         ref="panel"
         tabindex="-1"
@@ -146,7 +148,7 @@ onBeforeUnmount(deactivate);
         :data-rec="rec || undefined"
         aria-modal="true"
         :aria-label="title || label || undefined"
-        class="flex min-w-0 flex-col text-[12px] outline-none"
+        class="flex min-w-0 flex-col text-[12px] outline-none!"
         :class="sheet ? [panelClass, 'max-h-full w-full rounded-b-none rounded-t-2xl'] : [panelClass, 'max-h-full', width, fullOnPhone ? 'vo:max-h-none vo:w-full vo:max-w-none vo:rounded-none' : '']"
       >
         <!-- 見出し: 題・× (いつも見える所に) -->
