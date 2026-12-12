@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 記事の名前の窓の金のフォーカス線 (スイッチ無し、U-15、オーナー 12-12「みためおけ」) | a93c21cb6 | 記事を書くページの名前の窓を開いた直後に、窓の外に細い金の線が出ていたのを直しました | Fixed a thin gold line appearing around the nickname window right after opening the post page |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
