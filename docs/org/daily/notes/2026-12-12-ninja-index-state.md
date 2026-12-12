@@ -25,5 +25,9 @@
   2. 読めた口に合わせて fetch.ts の readIndexState・urls (search・character)・readBuildIndexState と job.ts を直す。古い形 (snapshotVersions) も読めるままにする。アプリ (src-tauri/src/poe_ninja_client/) も同じ口なので同じく落ちている筈 (G-07 でアプリは触らない)。
 - statistics が空なのでアセの順は取れない。直す時は「空なら buildLeagues 側か search の返りからアセを拾う」などの代わりが要る (口が分かってから)。
 
+## ビルドの頁を Chrome で開いた (12-12、オーナーの「いいよ」で Y-52 の例外 1 回)
+- 確認用の Chrome で `https://poe.ninja/poe2/builds/conquerorsofwraeclast` を 1 回開いた → 題「しばらくお待ちください...」、本文「Performing security verification」の Cloudflare の確認ページ。/poe2/api/ の口は 1 本も読めていない (頁の JS まで届かず)。
+- 決まりどおりそこで止め、クリックはせず about:blank に戻した。新しい口は分からないまま。
+
 ## 次の日曜 (12-13 16:05) の予定のタスク
 - 直さないままだと同じく `failed・1 本・0 人・0 品` になる (index-state の 1 本だけ当てて止まる。poe.ninja への負荷は 1 本)。予定は前の週の型で組まれる。
