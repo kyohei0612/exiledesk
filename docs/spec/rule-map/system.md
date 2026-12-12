@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 95 (印 75・口 20・表 0)。印のある行 82・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 96 (印 76・口 20・表 0)。印のある行 84・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -47,15 +47,16 @@
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
 | Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |
 | Y-44 | 印 | server/live/src/gates.ts:Num・server/live/src/monitor.ts:ALERT_TTL |
-| Y-45 | 印 | scripts/daily-roll.mjs:(頭)・server/live/src/ai-review.ts:(頭) |
+| Y-45 | 印 | scripts/daily-roll.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:dailyLine・server/live/src/ai-review.ts:(頭) |
 | Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT |
 | Y-46 | 印 | server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num |
 | Y-47 | 口 | — |
 | Y-50 | 口 | — |
 | Y-51 | 印 | server/live/src/market.ts:(頭) |
-| Y-52 | 口 | scripts/daily-fetch-home.mjs:fetched |
-| Y-42b | 口 | — |
+| Y-52 | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:urls・scripts/daily-fetch-home.mjs:fetched・scripts/poe2db-daily.mjs:(頭) |
+| Y-42b | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
 | Y-53 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・server/live/src/index.ts:(頭)・server/live/src/index.ts:scheduled ほか 3 |
+| Y-53b | 印 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:bad・scripts/check-poe2db-daily.mjs:urls・scripts/check-poe2db-daily.mjs:outside・scripts/poe2db-daily.mjs:(頭) |
 | Y-60 | 印 | server/live/src/gates.ts:Num・server/live/src/logs.ts:MAX_BODY・src/views/daily/paste-log.ts:logPaste |
 | Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭) |
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
@@ -79,7 +80,7 @@
 | Y-82 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-83 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-84 | 印 | scripts/build-seo-pages.mjs:(頭)・scripts/build-seo-pages.mjs:MAKE_BASES・scripts/build-seo-pages.mjs:REMOVED_SITEMAP・server/live/src/daily/past.ts:PAST_PAGE・server/live/src/daily/routes.ts:cache ほか 1 |
-| Y-90 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-reset-one.mjs:(頭) |
+| Y-90 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-reset-one.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
 | Y-91 | 口 | scripts/blog-post-review.mjs:(頭) |
 | Y-92 | 口 | — |
 | Y-93 | 印 | server/live/scripts/gates-table.mjs:(頭)・server/live/src/daily/roll.ts:(頭)・server/live/src/gates.ts:Num・server/live/src/gates.ts:Access・server/live/src/ninja/job.ts:fetchItemsJson |

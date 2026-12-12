@@ -32,7 +32,7 @@
 
 ### 12-11 の 1.0 の後の回し直し
 12-09 の時点で poe2db は既存の品・MOD の表を 1.0 前のまま (差 0)。1.0 の後に poe2db が直すのを毎日の回しで機械で拾う。
-1. 1.0 の公開の後、1 日 1 回 `pnpm poe2db:crawl` を run_in_background で回す (日付は手元の日付、前は自動で一番新しい前の写し = 12-09)。同じ日に回し直すなら `-- --refresh`。区切りは `progress/poe2db-crawl-run.log` を `node scripts/watch-run-log.mjs` で見る。
+1. 台本 poe2db-daily.mjs が毎日 9:00 に回す (Y-53b)。手で回すのは同じ日の --refresh だけ (`pnpm poe2db:crawl -- --refresh` を run_in_background で。区切りは `progress/poe2db-crawl-run.log` を `node scripts/watch-run-log.mjs` で見る)。毎回の結果は `progress/poe2db-daily-last.json`、日報 (Y-45) の裏の作業に 1 行で載る。写しは新しい 3 日分だけ残る (紙 notes/2026-12-12-season-daily-data.md)。
 2. `data-cache/poe2db-crawl-<日付>/diff.md` を見る: 「部位の頁 MOD 増・消・重み」「ベース 増・消」「一覧の札 増・消」「品の頁 変化 / 増」。全部 0 なら poe2db はまだ直していない (紙は書かない、ブラックへ 1 行だけ)。
 3. 差が出たら `match.md` の A (エミュに無い)・C (ルーン系の効き目・bound / limit)・D (置き場)・E (ベース) と合わせて、紙 `docs/org/emulator/notes/<日付>-poe2db-1.0-diff.md` を出力から作る。計画の紙 `2026-12-09-patch100-plan.md` の poe2db 待ちの行 (#2・#15〜17・#22・#33・#36・#42・#45・#46) が動いたかを並べる。
 4. 一覧の頁が増えた (poe2db の索引 Modifiers・Version_1.0.x に新しい頁、Forgemark / Bloodmark の MOD の表など) は台本の SEEDS に足してから回し直す。manifest.coverage でカレンシー系の種類に「ベースの札」が出たら辿りの漏れ。
