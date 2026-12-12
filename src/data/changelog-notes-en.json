@@ -1,4 +1,7 @@
 {
+  "1.0.2": [
+    "Fixed the doubled frame on the feedback and post-writing dialogs"
+  ],
   "1.0.1": [
     "Panels across the site now share a bronze corner frame inspired by the PoE2 1.0 UI (Emulator, Simulator, Daily, dialogs and the side column)",
     "Posts can now include up to 20 outside links (was 5), handy for tool introductions",

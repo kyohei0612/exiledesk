@@ -6,10 +6,10 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| 窓の二重の枠の直し (v1.0.1 の後に本番で見つけた、?page=post・?page=feedback の窓で古い外枠の内側に g2 の枠。スイッチ無し、見た目はオーナーの OK 済み 12-12「おｋ」= 絵 progress/owner-snaps/frame-g2-double/) | ef2eed8f7 | 要望・記事を書く画面の窓の枠が二重に見えていたのを直しました | Fixed the doubled frame on the feedback and post-writing dialogs |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+済み (スイッチ無し、2026-12-12、v1.0.2、最終チェック長、オーナー 12-12「おｋ」「次の出しにまとめる」「出して」、ブラック 269): release = RELEASED の足しなし。窓の二重の枠の直し (ef2eed8f7、?page=post・?page=feedback の窓で古い外枠の内側に g2 の枠が二重に見えたのを直す)。更新内容 日英 各 1 行。deploy:web だけ (server/live・D1 は変わらない)。
 
 済み (RELEASED に emuFrame・postShareX、2026-12-12、v1.0.1、最終チェック長、オーナー 12-12「デザイン終わったら出そうか」「出して」、ブラック 269): 面の枠「青銅の隅飾り」g2 (0f3491418・f54e3087f・aa7f7c321・1744108ec・459529ef8、運営の記事のカードの絵の枠 52280df4c)・投稿後に X にポスト (d86230bbf・cc8b3b254)。スイッチ無しで乗った物 = 記事の外へのリンク 20 本 (474a7dd48・1f1656eb8・0a5a0cef2)・記事のカードの絵 P-98 (7e535f959・47a8910af)・トップのカード (?v=3・twitter:image)・β 外し (f2efd8865)・チュートリアルのアイコン (eb3471525)・全体アナウンス d4d5bdfd4。更新内容 日英 各 6 行。順 = 本番の記事の D1 に 0007_og.sql → server/live Version 4f0182f2 → deploy:web Version 9221e3b9 → post-og-fill --write で記事 4 本に絵。check-all の赤 1 (lint:hex) は de6f25ede で直して赤 0。本番の入口 web-BhwL4sHa.js に 1.0.1。
 済み (RELEASED に client100、2026-12-12、v1.0.0、最終チェック長、オーナー 12-12「バージョン1.0に上げておk」「出して」、ブラック 269): ゲーム PoE2 1.0 のデータ (dbf55f936〜0df3982bb、差の紙 docs/org/emulator/notes/2026-12-11-client-100-diff.md)。オーナーのエミュの手での確かめは飛ばして出した (オーナー 12-12)。いっしょに乗った物 = シミュの段の番号の二重の直し (2f1e41460)。更新内容 日英 各 5 行。

@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.2",
+  "date": "2026-12-12",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "要望・記事を書く画面の窓の枠が二重に見えていたのを直しました",
+    "en": "Fixed the doubled frame on the feedback and post-writing dialogs"
+   }
+  ]
+ },
+ {
   "v": "1.0.1",
   "date": "2026-12-12",
   "items": [
@@ -878,24 +890,6 @@
     "area": "",
     "text": "棚のアイコンの下に、エッセンス・カタリストの MOD 名やお告げの一言が出る札も含めて、いつも値段を出すようにしました。相場に無い物は「—」です",
     "en": "Shelves now always show the price under the icon, including Essence and Catalyst tags with a mod name and Omens. Items with no market price show \"—\""
-   }
-  ]
- },
- {
-  "v": "0.1.868",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "サイトを開くと頑丈なハンマーですぐ打てる画面から始まるようにしました。上の帯から今日のデイリー・記事・シミュレーターへ行けます",
-    "en": "The site now opens straight to a Fortified Hammer ready to craft. The bar at the top links to today's daily, articles and the Simulator"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧の合金とアビスのエッセンスの札を、パーフェクトエッセンスと同じ金の枠にしました",
-    "en": "In the Mod List, Alloy and Essence of the Abyss tags now have the same gold frame as Perfect Essences"
    }
   ]
  }
