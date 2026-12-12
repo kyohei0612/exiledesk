@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 棚の畳んだ欄を最初は閉じる (スイッチ無し、U-51・M-72、オーナー 12-12「おけ」) | d0e062ac7・e481fc37c | カレンシーの棚のその他のルーン・遺産・ソウルコアなどの欄を、スマホでも PC でも最初は閉じた形にしました | The currency shelf's folding sections (other runes, legacies, soul cores, etc.) now start collapsed on both mobile and PC |
 | 1.0 で手に入らないルーンを棚から外す (スイッチ無し、E-77、オーナー 12-12「おけ」) | e0f346c87・ca0f022fc | 1.0 で手に入らなくなった先見のパーフェクトルーンとキングスガードの遺産を、カレンシーの棚から外しました | Removed Perfect Vision Rune and Legacy of Kingsguard, which can no longer be obtained in 1.0, from the currency shelf |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
