@@ -20,4 +20,16 @@ function startBlock(tool, ti, input, title) {
   return why;
 }
 
-module.exports = { startBlock, WORD };
+// G-68 の後半 (オーナー 12-12「そのたててのポップいいね」「それフックで」): ブラックが立てる前に聞く時は、次の一手の箱 (wrap_up) の
+// 問い (ask) に答えのボタン「たてて」を付ける。押すとオーナーの発言として届き、上の見張りを通る (12-12 確かめ済み)。
+// ask に「立て」か「たて」があって actions に「たてて」の札が無ければ止める
+function buttonBlock(tool, ti, title) {
+  if (tool !== "mcp__ccd_turn__wrap_up") return "";
+  if (!/^ブラック/.test(String(title || ""))) return "";
+  if (!/立て|たて/.test(String(ti.ask || ""))) return "";
+  const acts = Array.isArray(ti.actions) ? ti.actions : [];
+  if (acts.some((a) => a && !a.action && /^\s*たてて\s*$/.test(String(a.label || "")))) return "";
+  return "立てる前に聞く時は、答えのボタンに「たてて」を付ける (G-68、オーナー 12-12「それフックで」)。actions の 1 つ目を {\"label\":\"たてて\"} にして打ち直す。リモートでは箱が出ない事があるので、本文の最後にも「たててと送ってください」を書く";
+}
+
+module.exports = { startBlock, buttonBlock, WORD };

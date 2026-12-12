@@ -74,7 +74,7 @@
 | G-65 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・scripts/check-all.mjs:(頭)・scripts/commit-index.cjs:rg・scripts/pre-deploy-guard.mjs:(頭) ほか 1 |
 | G-66 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:ONE・scripts/recipe-guards.mjs:run・scripts/recipe-pick.mjs:(頭) ほか 2 |
 | G-67 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/commit-index.cjs:fs・scripts/commit-index.cjs:fc |
-| G-68 | 印 | .claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/start-guard.cjs:path |
+| G-68 | 印 | .claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/start-guard.cjs:path・.claude/hooks/start-guard.cjs:buttonBlock |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 

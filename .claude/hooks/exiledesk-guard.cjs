@@ -207,6 +207,8 @@ process.stdin.on("end", () => {
 
   // G-68 (オーナー 12-10「たててがないかぎりたてるなよ」): ブラックは一番新しいオーナーの発言に「たてて」が無い番で立てない (隣の start-guard.cjs)
   if (tool === "mcp__ccd_session__start_session") { const sb = require(path.join(__dirname, "start-guard.cjs")).startBlock(tool, ti, input, sessionTitle(input.session_id)); if (sb) block(sb); }
+  // G-68 後半 (オーナー 12-12「それフックで」): 立てる前に聞く wrap_up には「たてて」のボタン
+  if (tool === "mcp__ccd_turn__wrap_up") { const bb = require(path.join(__dirname, "start-guard.cjs")).buttonBlock(tool, ti, sessionTitle(input.session_id)); if (bb) block(bb); }
   // G-54 ③ (オーナー 11-18「フックでお勧め」「フェーブルは週間上限も使うよ」): 係を立てる時はモデルを書く。サーバー係は Sonnet
   if (tool === "mcp__ccd_session__start_session" && !ti.proposal_id && ti.initiation !== "offer" && ti.context !== "fork" && !ti.target) {
     const m = String(ti.model || "");

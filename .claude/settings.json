@@ -103,7 +103,7 @@
         ]
       },
       {
-        "matcher": "Bash|PowerShell|Read|Grep|Edit|Write|MultiEdit|Monitor|SendUserFile|AskUserQuestion|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|mcp__Claude_Browser__preview_start",
+        "matcher": "Bash|PowerShell|Read|Grep|Edit|Write|MultiEdit|Monitor|SendUserFile|AskUserQuestion|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|mcp__Claude_Browser__preview_start|mcp__ccd_turn__wrap_up",
         "hooks": [
           {
             "type": "command",
