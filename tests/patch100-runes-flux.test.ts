@@ -57,7 +57,7 @@ describe("ルーン系 (金曜のデータで入れるまで 0.4、オーナー 
     it("ルーンの表は前の値", () => {
       expect(eff("Body Rune", "Armour").stats[0]!.value).toBe(45);
       expect(eff("Legacy of Runeseeker's Call", "Wand").stats[0]!.value).toBe(75);
-      expect(RUNES["Vision Rune"]!.available).toBe(true);
+      expect(RUNES["Vision Rune"]!.available).toBe(false); // 1.0 で手に入らない物はスイッチに関わらず棚に出さない (E-77 の 1.0 の行、オーナー 12-12)
       expect(RUNES["Rune of Acrobatics"]!.ja).toBe("軽業のルーン");
       expect(augmentRule("Soul Core of Quipolatl")!.limit).toBeNull();
     });
