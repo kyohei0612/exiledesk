@@ -1,0 +1,29 @@
+# poe.ninja の index-state の形が変わった (2026-12-12、デイリー部長の手伝い)
+
+週の取得 (ninja_job) が 週 2026-11-23・11-30・12-07 と 3 週続けて `failed・1 本・0 人・0 品`。errors = `index-state: snapshotVersions が無い、形が変わった可能性` (server/live/src/ninja/fetch.ts の readIndexState)。
+
+## 取った物 (Y-52 の仕様の確かめ、部長が断った上で 2 本)
+- 12-12 11:22 JST `GET https://poe.ninja/poe2/api/data/index-state` → 200 application/json 13308 バイト (cf-cache HIT)。
+- 12-12 11:23 JST `GET https://poe.ninja/poe2/api/data/build-index-state` → 200 application/json 15227 バイト。
+- 確認ページ (403・cf-mitigated・HTML) は出ていない。
+- UA は連絡先なしの名乗り `ExileDesk/web-daily (POE2 craft discovery)`。今の取り込みと同じ UA (連絡先入り) は手元のプライバシーの見張りが止めたため。
+
+## 今の形
+- index-state の頭のキーは `economyLeagues`・`oldEconomyLeagues`・`buildLeagues`・`oldBuildLeagues` の 4 つだけ。**`snapshotVersions` が丸ごと無い**。各リーグの物は `{ name, url, displayName, hardcore, indexed, isPrivate }` で、version・snapshotName はどこにも無い。
+- economyLeagues[0] = `{ name: "Conquerors of Wraeclast", url: "conquerorsofwraeclast", indexed: true }` (新シーズンが先頭)。buildLeagues は 18 件 (SSF・HC・私設のリーグ込み)、旧リーグは old* へ。
+- build-index-state は `leagueBuilds` (83 件) の `{ leagueName, leagueUrl, total, status, category, hardcore, frozen, statistics }`。**statistics は全リーグで空の配列** (conquerorsofwraeclast も total 5828 なのに [])。
+
+## 前との違い
+- 前 (11-16 の週まで、アプリの leagues.rs の説明): `snapshotVersions: [{ url, version: "1623-...", snapshotName: "fate-of-the-vaal" }]` があり、それで `/poe2/api/builds/{version}/search?overview={snapshotName}` を組んでいた。
+- 今: version・snapshotName の出どころが無い。build-index-state のアセの使用率 (statistics) も空。
+- 落ち始めは週 11-23 (11-22 の取り) で、1.0 (12-12 04:00 JST 開始) より前。新シーズンではなく poe.ninja の作り替えが原因と見る。
+
+## 直し方 (未着手)
+- readIndexState を直すには、今の poe.ninja のビルドの頁が version・snapshot をどの口から得ているか (またはもう要らない口になったか)、search・character の口が今も同じ形かが要る。どちらも 2 本の中では分からない。
+- 当て推量で口を試すのは Y-52 を超えるのでしていない。次の一手の案 (部長・ブラックが決める):
+  1. poe.ninja のビルドの頁 (`/poe2/builds/conquerorsofwraeclast`) を確認用の Chrome で 1 回開き、頁が叩く口 (network) を読む。頁の読み込みで何本も当たるので、Y-52 の 1〜2 本の枠を超える断りが要る。
+  2. 読めた口に合わせて fetch.ts の readIndexState・urls (search・character)・readBuildIndexState と job.ts を直す。古い形 (snapshotVersions) も読めるままにする。アプリ (src-tauri/src/poe_ninja_client/) も同じ口なので同じく落ちている筈 (G-07 でアプリは触らない)。
+- statistics が空なのでアセの順は取れない。直す時は「空なら buildLeagues 側か search の返りからアセを拾う」などの代わりが要る (口が分かってから)。
+
+## 次の日曜 (12-13 16:05) の予定のタスク
+- 直さないままだと同じく `failed・1 本・0 人・0 品` になる (index-state の 1 本だけ当てて止まる。poe.ninja への負荷は 1 本)。予定は前の週の型で組まれる。
