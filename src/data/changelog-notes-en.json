@@ -1,4 +1,8 @@
 {
+  "1.0.4": [
+    "The currency shelf's folding sections (other runes, legacies, soul cores, etc.) now start collapsed on both mobile and PC",
+    "Removed Perfect Vision Rune and Legacy of Kingsguard, which can no longer be obtained in 1.0, from the currency shelf"
+  ],
   "1.0.3": [
     "Fixed a thin gold line appearing around the nickname window right after opening the post page"
   ],

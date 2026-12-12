@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.4",
+  "date": "2026-12-12",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "カレンシーの棚のその他のルーン・遺産・ソウルコアなどの欄を、スマホでも PC でも最初は閉じた形にしました",
+    "en": "The currency shelf's folding sections (other runes, legacies, soul cores, etc.) now start collapsed on both mobile and PC"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "1.0 で手に入らなくなった先見のパーフェクトルーンとキングスガードの遺産を、カレンシーの棚から外しました",
+    "en": "Removed Perfect Vision Rune and Legacy of Kingsguard, which can no longer be obtained in 1.0, from the currency shelf"
+   }
+  ]
+ },
+ {
   "v": "1.0.3",
   "date": "2026-12-12",
   "items": [
@@ -836,30 +854,6 @@
     "area": "",
     "text": "動きを減らす設定の時、スマホで MOD の文が枠からはみ出すことがあったのを直しました",
     "en": "Fixed mod text sometimes overflowing its box on phones when reduced motion is on"
-   }
-  ]
- },
- {
-  "v": "0.1.870",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーの手の棚で、「発現」の札の下にも相場に無い印の「—」を出すようにしました",
-    "en": "Simulator tree: the \"Reveal\" tag on the action shelf now also shows \"—\" under it, as it has no market price"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、古い共有のツリーを開いて 100 人回すを押すと、最終チェックを待ったまま回せないことがあったのを直しました",
-    "en": "Simulator: fixed Run 100 sometimes not starting on an old shared tree because it kept waiting for the Final check"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、光のお告げで MOD を消した後に、100 人に 1 人ほど止まる人が出ることがあったのを直しました",
-    "en": "Simulator: fixed about 1 in 100 runs sometimes getting stuck after removing a mod with Omen of Light"
    }
   ]
  }

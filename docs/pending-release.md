@@ -6,11 +6,10 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| 棚の畳んだ欄を最初は閉じる (スイッチ無し、U-51・M-72、オーナー 12-12「おけ」) | d0e062ac7・e481fc37c | カレンシーの棚のその他のルーン・遺産・ソウルコアなどの欄を、スマホでも PC でも最初は閉じた形にしました | The currency shelf's folding sections (other runes, legacies, soul cores, etc.) now start collapsed on both mobile and PC |
-| 1.0 で手に入らないルーンを棚から外す (スイッチ無し、E-77、オーナー 12-12「おけ」) | e0f346c87・ca0f022fc | 1.0 で手に入らなくなった先見のパーフェクトルーンとキングスガードの遺産を、カレンシーの棚から外しました | Removed Perfect Vision Rune and Legacy of Kingsguard, which can no longer be obtained in 1.0, from the currency shelf |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+済み (スイッチ無し、2026-12-12、v1.0.4、最終チェック長、オーナー 12-12「おけ」「おけ」「まとめて」「出して」、ブラック 270): release = RELEASED の足しなし。1.0 で手に入らないルーン (先見のパーフェクトルーン 4 段・キングスガードの遺産) を棚から外す (e0f346c87・ca0f022fc、E-77)・棚の畳んだ欄を幅に関わらず最初は閉じる (d0e062ac7・e481fc37c、U-51・M-72)。更新内容 日英 各 2 行。deploy:web だけ (server/live・D1 は変わらない)。同じ出しに poe2db の毎日の写し (03a540926) と紙の commit が乗る (画面は変わらない)。
 済み (スイッチ無し、2026-12-12、v1.0.3、最終チェック長、オーナー 12-12「みためおけ」「出して」、ブラック 270): release = RELEASED の足しなし。記事の名前の窓の金のフォーカス線の直し (a93c21cb6、?page=post の名前の窓を開いた直後に窓の外に出ていた金の線を消す)。更新内容 日英 各 1 行。deploy:web だけ (server/live・D1 は変わらない)。同じ出しにフック G-68 (3f8c44ec9) と出し待ちの表 (f2428035e) が乗る (画面は変わらない)。
 済み (スイッチ無し、2026-12-12、v1.0.2、最終チェック長、オーナー 12-12「おｋ」「次の出しにまとめる」「出して」、ブラック 269): release = RELEASED の足しなし。窓の二重の枠の直し (ef2eed8f7、?page=post・?page=feedback の窓で古い外枠の内側に g2 の枠が二重に見えたのを直す)。更新内容 日英 各 1 行。deploy:web だけ (server/live・D1 は変わらない)。
 
