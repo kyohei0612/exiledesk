@@ -224,13 +224,12 @@ const otherSecs = computed(() => {
     { label: tr("アイドル", "Idols"), keys: of(["idol"]), kind: "idol" },
   ].filter((x) => x.keys.length);
 });
-/** スマホは畳んだ節も開いた状態から (押すと畳める。2026-10-26 オーナー「基本スマホは省略したらダメ」)。PC は今どおり閉じた状態から。「今のアイテムには使えない物」は両方とも畳んだまま */
-const FOLD_PHONE = isPhoneShape();
-/** 押して開け閉めした節 (PC = 開いた物、スマホ = 畳んだ物) */
+/** 畳んだ節はスマホも PC も閉じた状態から、押すと開く (U-51 の例外、オーナー 12-12「デフォは閉じてて」)。「今のアイテムには使えない物」も畳んだまま */
+/** 押して開いた節 */
 const foldFlip = ref(new Set<string>());
-const foldOpen = (kind: string): boolean => foldFlip.value.has(kind) !== FOLD_PHONE;
+const foldOpen = (kind: string): boolean => foldFlip.value.has(kind);
 /** その他のルーン (外側) を開いているか */
-const otherOpen = ref(FOLD_PHONE);
+const otherOpen = ref(false);
 const toggleFold = (kind: string): void => { const n = new Set(foldFlip.value); if (n.has(kind)) n.delete(kind); else n.add(kind); foldFlip.value = n; };
 /** ルーンの段をまとめる: 英語名から Lesser / Greater / Perfect を外した物が同じなら同じ種類 */
 const RUNE_TIER = /^(Lesser|Greater|Perfect) /;
