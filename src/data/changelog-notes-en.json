@@ -1,4 +1,7 @@
 {
+  "1.0.3": [
+    "Fixed a thin gold line appearing around the nickname window right after opening the post page"
+  ],
   "1.0.2": [
     "Fixed the doubled frame on the feedback and post-writing dialogs"
   ],

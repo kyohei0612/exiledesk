@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.3",
+  "date": "2026-12-12",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事を書くページの名前の窓を開いた直後に、窓の外に細い金の線が出ていたのを直しました",
+    "en": "Fixed a thin gold line appearing around the nickname window right after opening the post page"
+   }
+  ]
+ },
+ {
   "v": "1.0.2",
   "date": "2026-12-12",
   "items": [
@@ -848,48 +860,6 @@
     "area": "",
     "text": "シミュレーターで、光のお告げで MOD を消した後に、100 人に 1 人ほど止まる人が出ることがあったのを直しました",
     "en": "Simulator: fixed about 1 in 100 runs sometimes getting stuck after removing a mod with Omen of Light"
-   }
-  ]
- },
- {
-  "v": "0.1.869",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュレーターの棚などで、パーフェクトエッセンス・合金・ブリーチ・アビスのエッセンスの札を「パーフェクト」から付く側の「プレ」「サフィ」にしました",
-    "en": "Emulator shelves and more: Perfect Essence, Alloy, Breach and Abyss Essence tags now show the side they add to (\"Pre\" / \"Suf\") instead of \"Perfect\""
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ルーンフォージ版のベースに、元のベースの絵が出るようにしました",
-    "en": "Runeforged bases now show the art of their original base"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの完成形の「完成の MOD」の表の目次の右に「MOD 一覧」ボタンを足しました",
-    "en": "Simulator goal item: added a \"Mod List\" button to the right of the tabs in the final-mods table"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュレーターで、ベースを選んだだけの品も作りかけとして残し、リロードしても作りかけから続けられるようにしました",
-    "en": "Emulator: an item with only a base picked is now kept as in progress, and you can continue it after reloading the page"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのツリーで 100 人回すと上の帯のボタンやタブの「写す」が横へずれる・「割合・費用は目安」の吹き出しがツリーの裏に出るのを直しました",
-    "en": "Daily tree: fixed the top bar buttons and the \"Copy\" tab button shifting sideways after running 100 players, and the \"rates and costs are estimates\" tooltip showing behind the tree"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "棚のアイコンの下に、エッセンス・カタリストの MOD 名やお告げの一言が出る札も含めて、いつも値段を出すようにしました。相場に無い物は「—」です",
-    "en": "Shelves now always show the price under the icon, including Essence and Catalyst tags with a mod name and Omens. Items with no market price show \"—\""
    }
   ]
  }
