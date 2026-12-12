@@ -3,7 +3,7 @@
  * (ジン部長 12-09、E-75・E-77 の 1.0 の行。紙 docs/org/emulator/notes/2026-12-09-patch100-plan.md の #23〜#35)。
  * 1.0 の差分は stage-runes-100.json (パッチノート 1.0.0 の数と文)。元の表は書き換えない。
  * ルーン系の 1.0 はまだ入れない (オーナー 12-09「ルーン関係ソウルコアは実装まだでいいや」、金曜 12-11 の poe2db のデータで入れる)。
- * 重ねと入口は残し、runes100On() が偽の間は 0.4 の表で答える。テストだけ環境変数 RUNES100=1 で 1.0 の重ねを見る (tests/helpers/runes100.ts)。
+ * 重ねと入口は残し、runes100On() が偽の間は 0.4 の表で答える (ただし 1.0 で手に入らない物の available:false だけは今から当てる = BASE_NOW)。テストだけ環境変数 RUNES100=1 で 1.0 の重ねを見る (tests/helpers/runes100.ts)。
  * RUNES・BONDED は元の表と同じ鍵の入れ物で、読む時ごとに runes100On() を見る
  */
 import runesRaw from "./stage-runes.json";
@@ -39,6 +39,15 @@ const BASE = (runesRaw as unknown as { runes: Record<string, Row> }).runes;
 const BASE_BONDED = (bondedRaw as unknown as { bonded: Bonded }).bonded;
 const P = patchRaw as unknown as Patch;
 const ADDED = P.added ?? {};
+/**
+ * 1.0 で手に入らなくなった物 (重ね表の rows で available:false の行 = 先見のルーン 4 段 [1335]・キングスガードの遺産 (disabled))。
+ * ルーン系の 1.0 のスイッチ runes100On() に関わらず、今から棚に出さない・はめられない (オーナー 12-12「差分で不要のやつは整理して出ないやつは削除して」、E-77 の 1.0 の行)。
+ * 行は消さない (貼り付けの名前引きは読む)
+ */
+const BASE_NOW: Record<string, Row> = {
+  ...BASE,
+  ...Object.fromEntries(Object.entries(P.rows).filter(([en, r]) => r.available === false && BASE[en]).map(([en]) => [en, { ...BASE[en]!, available: false }])),
+};
 
 /**
  * 画面・手順の文・値段の鍵に出す今の英語名。鍵 (en) は 0.4 の英語名のまま (手順・URL の鍵を変えない)。
@@ -81,5 +90,5 @@ function switched<T extends object>(base: T, next: T): T {
     },
   });
 }
-export const RUNES_RAW = switched(BASE, RUNES_100);
+export const RUNES_RAW = switched(BASE_NOW, RUNES_100);
 export const BONDED_RAW = switched(BASE_BONDED, BONDED_100);
