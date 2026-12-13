@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| poe2db 12-13 の照らし合わせ (スイッチ無し、client100 の中、E-10。紙 docs/org/emulator/notes/2026-12-14-poe2db-diff.md、オーナー 12-14「おけ」、ブラック 271) | aa071a10e・f47057853・f51fbfdd6 | 発火・凍結・感電のサフィックス (可燃性の強度・凍結蓄積・感電付与確率) が杖・スタッフ以外にも付いていたのを直し、杖・スタッフだけにしました。盾 7 種のレベル・防御・要求を poe2db の値に直しました | Fixed the Ignite, Freeze and Shock suffixes (Flammability Magnitude, Freeze Buildup, Shock Chance) also rolling outside Wands and Staves; they now appear only on Wands and Staves. Updated the level, defences and requirements of 7 shields to match poe2db |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
