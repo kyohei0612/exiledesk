@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 96 (印 76・口 20・表 0)。印のある行 84・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 97 (印 77・口 20・表 0)。印のある行 85・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -57,6 +57,7 @@
 | Y-42b | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
 | Y-53 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・server/live/src/index.ts:(頭)・server/live/src/index.ts:scheduled ほか 3 |
 | Y-53b | 印 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:bad・scripts/check-poe2db-daily.mjs:urls・scripts/check-poe2db-daily.mjs:outside・scripts/poe2db-daily.mjs:(頭) |
+| Y-53c | 印 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:skill |
 | Y-60 | 印 | server/live/src/gates.ts:Num・server/live/src/logs.ts:MAX_BODY・src/views/daily/paste-log.ts:logPaste |
 | Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭) |
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
