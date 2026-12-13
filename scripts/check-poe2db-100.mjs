@@ -4,12 +4,13 @@
  *
  * オーナー 12-11「dbに全て形合わせてくれ」「その次見張りの適応かな」(ブラック経由)。
  * 0.4 の見張り audit-poe2db-mods.mjs --check は 0.4 の写し (data-cache/poe2db-pages) と本番の形を比べる。1.0 の形 (CLIENT100=1) を
- * 1.0 の写し (data-cache/poe2db-pages-us-2026-12-11、db-100.json を作った写し) と比べるのがここ。台本は同じ audit-poe2db-mods.mjs を
+ * 1.0 の写し (今は data-cache/poe2db-pages-us-2026-12-13。db-100.json を作ったのは 12-11 の写しで、12-13 に poe2db が消した段は
+ * scripts/_db-100-drop-gone.mjs で表から外した。12-13 の写しは盾の頁 Shields_str ほかが 404 で無いので盾は見ない) と比べるのがここ。台本は同じ audit-poe2db-mods.mjs を
  * 別の写し・別の出口 (--out) で回し、数は自分の控え (scripts/check-poe2db-100.baseline.json) と比べる (0.4 の控えは触らない)。
  *   - 控えより増えた所 (部位・置き場・種類ごとの数) があれば落ちる (exit 1)
  *   - 重みの差 (poe2db が 1 = 未公開でこちらは 0.4 の重みのまま) は控えに入れて数だけ見る (決め: 0.4 から続く段は前の重みを据え置き)。
  *     新しい段の仮の重み (重ね表 weights-100.json) の差は、こちらの重みが表の重みと同じ時だけ数えない
- *   node scripts/check-poe2db-100.mjs [--cache data-cache/poe2db-pages-us-2026-12-11] [--save]
+ *   node scripts/check-poe2db-100.mjs [--cache data-cache/poe2db-pages-us-2026-12-13] [--save]
  * 2 分ほどかかるので run_in_background で回す (G-45)
  */
 import { execFileSync } from "node:child_process";
@@ -18,7 +19,7 @@ import { resolve } from "node:path";
 import { argOf } from "./_poe2db-common.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const CACHE = argOf("cache", "data-cache/poe2db-pages-us-2026-12-11");
+const CACHE = argOf("cache", "data-cache/poe2db-pages-us-2026-12-13");
 const OUT = "data-cache/poe2db-mod-audit-100.json";
 const BASE = resolve(ROOT, "scripts/check-poe2db-100.baseline.json");
 const SAVE = process.argv.includes("--save");
