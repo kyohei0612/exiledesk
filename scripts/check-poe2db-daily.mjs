@@ -7,6 +7,7 @@
  *   ② 外へ読みに行くのはうちの /boot.json だけ (poe2scout・poe.ninja・公式トレードの口が無い、Y-52・Y-42b)
  *   ③ D1・KV・Discord に書かない (wrangler・webhook の字が無い)
  *   ④ 日報に載せる 1 行を progress/poe2db-daily-last.json に書く
+ *   ⑥ (Y-53b) 予定のタスクの SKILL.md に段 0 (poe2db-daily.mjs を裏で回す) があり、Windows のタスクスケジューラに exiledesk-poe2db-daily が残っていない (二重に取らない)
  *   ⑤ (Y-53c) 9:00 の予定のタスクの SKILL.md に、差の照らしと直しの段 B2 の要 (照らし済みの見分け・60 分・量の上限・push しない) が残っている
  * 手元の progress/poe2db-daily-last.json が 48 時間より古い時は知らせるだけ (止めない。PC が点いていない日がある)。
  * 落ちた所があれば exit 1。
@@ -14,6 +15,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { homedir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,7 +35,7 @@ if (!src.includes("poe2db-daily-last.json")) bad.push("④ progress/poe2db-daily
 
 // ⑤ 毎朝の照らしと直し (Y-53c): 9:00 の予定のタスクの SKILL.md (git の外、~/.claude/scheduled-tasks) に段 B2 の要が残っているか。
 //    無い PC (予定のタスクが入っていない) は知らせるだけ。
-const skill = resolve(homedir(), ".claude/scheduled-tasks/exiledesk-morning-report/SKILL.md");
+const skill = resolve(homedir(), ".claude/scheduled-tasks/scheduled-task/SKILL.md");
 if (existsSync(skill)) {
   const s = readFileSync(skill, "utf8");
   const need = [
@@ -43,11 +45,18 @@ if (existsSync(skill)) {
     ["60 分で打ち切る", "60 分の上限が無い"],
     ["直す物 3 つまで", "量の上限 (3 物・MOD 150・ベース 10 品) が無い"],
     ["push しない", "push しないの断りが無い"],
+    ["## 段 0", "⑥ 段 0 (poe2db を取る) が無い (Y-53b)"],
+    ["scripts/poe2db-daily.mjs", "⑥ 段 0 が poe2db-daily.mjs を回していない (Y-53b)"],
     ["段 B2 の 7 以外の git の commit", "してはいけない事に commit の例外の範囲が無い"],
   ];
-  for (const [w, msg] of need) if (!s.includes(w)) bad.push(`⑤ 予定のタスクの SKILL.md: ${msg} (Y-53c)`);
+  for (const [w, msg] of need) if (!s.includes(w)) bad.push(msg.startsWith("⑥") ? `${msg}` : `⑤ 予定のタスクの SKILL.md: ${msg} (Y-53c)`);
+  // ⑥ 取りの二重: Windows のタスクスケジューラに前の登録が残っていないか (Windows だけ。読むだけ)
+  if (process.platform === "win32") {
+    const q = spawnSync("schtasks", ["/query", "/tn", "exiledesk-poe2db-daily"], { encoding: "utf8", windowsHide: true, timeout: 15000 });
+    if (q.status === 0) bad.push("⑥ タスクスケジューラに exiledesk-poe2db-daily が残っている = 段 0 と二重に取る (Y-53b、schtasks /delete で消す)");
+  }
 } else {
-  console.log("知らせ: 予定のタスク exiledesk-morning-report の SKILL.md が無い (この PC では Y-53c の照らしは回らない)");
+  console.log("知らせ: 予定のタスク「毎朝の日報」(scheduled-task) の SKILL.md が無い (この PC では Y-53c の照らしは回らない)");
 }
 
 for (const b of bad) console.log(`× ${b}`);

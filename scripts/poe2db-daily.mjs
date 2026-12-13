@@ -7,9 +7,10 @@
  *   node scripts/poe2db-daily.mjs --no-crawl --date 2026-12-12 --dry   取らずに既にある写しの diff.json を読むだけ (試し用)
  *   そのほか: --prev D0 (前の写しの日付、既定は crawl-diff が選ぶ一番新しい前の写し)・--wait 1200 (1 頁の間)・--no-market (相場を見ない)・--keep 3 (写しを残す日付の数)
  *
- * 回し方: Windows のタスクスケジューラで毎日 9:00 に台本だけ (登録はリサーチ長。Y-53b)。
+ * 回し方: 9:00 のアプリの予定のタスク「毎朝の日報」(~/.claude/scheduled-tasks/scheduled-task/SKILL.md) の段 0 が裏で 1 回回す (Y-53b。
+ *   前は Windows のタスクスケジューラ exiledesk-poe2db-daily が別に回していたが、12-14 にまとめてやめた)。
  * 9:00 の日報 (Y-45、サーバー管理人の予定のタスク) が progress/poe2db-daily-last.json の line を「裏の作業」の 1 行に載せる。
- * 台本と日報が同じ 9:00 なので、日報は「済んでいる一番新しい回」(ふつうは前の日の回) を日付つきで載せ、48 時間より古い・落ちた・取れなかった頁があれば ×。
+ * 日報は段 0 の終わりを待ってから書くので、ふつうは今日の回 (待ちきれない日は「済んでいる一番新しい回」) を日付つきで載せ、48 時間より古い・落ちた・取れなかった頁があれば ×。
  * Discord へ直には流さない (Y-45・Y-90)。
  *
  * 1. 取る: scripts/poe2db-crawl-all.mjs をそのまま呼ぶ (1 頁 1.2 秒おき。40 分ほど。既にある頁は取らない)
@@ -18,7 +19,7 @@
  *    market.league が前の回と変わった・market.at が 3 時間より古い・IsCurrent の HC でないリーグが 2 つ以上・品 0 を拾う
  * 4. 知らせ: 差 0 かつ相場に何も無ければ progress/poe2db-daily.log に 1 行だけ。何かあれば同じ 1 行 + progress/poe2db-daily-notice-<日付>.md に要約。
  * 5. 控え: 毎回 (--dry 以外) progress/poe2db-daily-last.json を書く (形は下の writeLast)。始めに running を足し、終わり・落ちた時に書き直す
- *    (タスクスケジューラに殺されて書けなかった時は running が残る = 日報は ×)。
+ *    (途中で殺されて書けなかった時は running が残る = 日報は ×)。
  * 6. 写しの消し: 取りが exit 0 で diff.json がある回の後だけ、crawl-all が作る日付つきの置き場を新しい日付 --keep 個だけ残して消す。
  *    台本・src が名指しで読む日付 (PROTECT_DATES) と今回の比べの「前」の日付は消さない。crawl-all が作らない物 (poe2db-sources-* ほか) は見ない。
  * 鍵は使わない。src・D1・KV は書かない。progress/ と data-cache/ は git の外。
