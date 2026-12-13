@@ -295,9 +295,9 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
 - **Y-53c Y-53b の差を毎朝エミュに照らし、決まった形の直しだけ自動で commit**: 9:00 の予定のタスク `exiledesk-morning-report` の段 B2 (日報 Y-45 の前、落ちても日報は回す) が、済んでいる一番新しい poe2db の回に差があり、まだどの紙 (`docs/org/emulator/notes/*-poe2db-diff.md`) にも `poe2db-crawl-<その回の日>/` が書かれていない時だけ、ジン部長の手の照らし合わせ (12-12・12-14 の紙が手本) と同じ形で差をエミュのデータ (client100 の表) に照らし、1 物 1 行の紙 `<書いた日>-poe2db-diff.md` を書く。
   - 直してよいのは 3 つだけ: ① poe2db の us の部位の頁から消えた 1.0 の新しい MOD の段を `scripts/_db-100-drop-gone.mjs` で外す ② `client-100-bases.json` にあるベースの数を品の頁の値に直す (クライアントの DropLevel と合う時) ③ `currency-hover-100-ja/en.json` にある品の説明の文を poe2db の文に合わせる。1 回で 3 物・MOD 150・ベース 10 品まで、段は 60 分まで、差の合計が 3000 を超える回は照らさず手へ。
   - 直さない (紙に書いて手へ・オーナーの問いへ): 新しい品・部位・ベースを足す・棚に出す、コード (.ts・.vue)・台本、設計図、見張りの控えとフック (G-48 の印は置かない)、オーナーの決めになる物、決着済み (前の紙の答え)、始めた時に作業の木で既に変わっているファイル。
-  - 直した後に check-client-100 (CLIENT100=1)・check-poe2db-100・check-golden・check-engine-entry・型を回し、1 つでも落ちたら自分の直しを戻して「手へ」。commit は紙と直したファイルと出し待ちの表だけ (直し 0 でも紙は commit)、push しない。フックで止まれば直しを戻す。直した物は出し待ちの表 (`docs/pending-release.md`) に「オーナーの見た目の OK 待ち」の行を足し、本番に出るのは今までどおりオーナーの確かめ (R-09) と「出して」の後。
-  - 日報 (Y-45) の「裏の作業」に `poe2db 照らし ○ 直し <数> (commit <hash>)` の形で 1 行 (照らさなかった日は無し)。直した物は本文に「poe2db の直し: <要点> (見た目の OK 待ち)」、問いは「poe2db の問い」の各 1 行。手順の正は予定のタスクの SKILL.md (`~/.claude/scheduled-tasks/exiledesk-morning-report/`)。
-  - 有効。出どころ: オーナー 12-14「B 直しまで自動」(経緯はブラック 271 の頼みの紙)。確かめ: `node scripts/check-poe2db-daily.mjs` の ⑤ (SKILL.md に段 B2 の要が残る)、次の 9:00 の日報の行と、その日の紙・commit。
+  - 直した後に check-client-100 (CLIENT100=1)・check-poe2db-100・check-golden・check-engine-entry・型を回し、1 つでも落ちたら自分の直しを戻して「手へ」。commit は紙と直したファイルと出し待ちの表だけ (直し 0 でも紙は commit)、push しない。フックで止まれば直しを戻す。直した物は出し待ちの表 (`docs/pending-release.md`) に日英の更新内容つきの行を足す。オーナーの見た目の OK (R-09 ②) は待たず、最終チェック長が次の出しでこの表から拾って出す (R-09 の例外。出すのは今までどおりオーナーの「出して」の後)。
+  - 日報 (Y-45) の「裏の作業」に `poe2db 照らし ○ 直し <数> (commit <hash>)` の形で 1 行 (照らさなかった日は無し)。直した物は本文に「poe2db の直し: <要点>」、問いは「poe2db の問い」の各 1 行。手順の正は予定のタスクの SKILL.md (`~/.claude/scheduled-tasks/exiledesk-morning-report/`)。
+  - 有効。出どころ: オーナー 12-14 の B (直しまで自動) と、見た目の OK を待たない事は「最終チェック長で出す時にどのみち何直したか分かるから別にいいよな自動で」(経緯はブラック 271 の頼みの紙)。確かめ: `node scripts/check-poe2db-daily.mjs` の ⑤ (SKILL.md に段 B2 の要が残る)、次の 9:00 の日報の行と、その日の紙・commit。
 
 ### G. 記録と分析
 
