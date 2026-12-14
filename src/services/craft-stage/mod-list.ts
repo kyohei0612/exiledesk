@@ -25,9 +25,10 @@ import { jaTypeName } from "../../i18n/item-names-ja";
 import { tierRankLabel } from "./tier-rank";
 import { anyEleMod } from "./any-ele";
 import { sameModId } from "./mod-swap";
+import { bloodModIdsFor } from "./blood-mods";
 
 /** エッセンスはパーフェクト (合金も) とそれ以外を分ける (使い道が違う、[[essence-kind.ts]]) */
-export type ModGroup = "normal" | "rune" | "essence" | "perfect_essence" | "desecrated" | "otherworldly" | "special";
+export type ModGroup = "normal" | "rune" | "essence" | "perfect_essence" | "desecrated" | "otherworldly" | "special" | "blood";
 /** エッセンスの節 (エッセンス + パーフェクトエッセンス = 付け方はエッセンスの手) */
 export const isEssenceGroup = (g: ModGroup): boolean => g === "essence" || g === "perfect_essence";
 /**
@@ -44,6 +45,8 @@ const GROUP_JA: Record<ModGroup, string> = {
   get desecrated() { return tr("冒涜専用", "Desecrated-only"); },
   get otherworldly() { return tr("異界 (変質した鎖骨)", "Otherworldly (Altered Collarbone)"); },
   get special() { return tr("創生の樹など (カレンシーでは付かない)", "Genesis Tree etc. (not from currency)"); },
+  // 血の小瓶の専用 MOD (blood-mods.ts、一般の置き場に無い。12-14 オーナー「MOD 一覧で表示させてなくね？」)
+  get blood() { return tr("ブラッド MOD (血の小瓶のリフォージだけ・重みは仮)", "Blood mods (Bloodvial reforge only; weights provisional)"); },
 };
 
 /** 種類の見出し。ジュエルの「エッセンス」の置き場は液化した感情の MOD なので「デリリウム」(2026-10-11 オーナー「デリリウムに変えて」) */
@@ -150,7 +153,8 @@ export function sideShareOf(rows: readonly ListRow[], r: ListRow): number {
 }
 
 /** withoutAnyEle = 品に付いている一般の火・冷気・雷耐性 (aim-odds の anyEleMod) を付いていない物として数える (「いずれかの元素耐性」の行の出やすさ = 置いた後も変わらない数、E-80) */
-export interface ModListOpts { withoutAnyEle?: boolean }
+/** blood = その部位のブラッド MOD (blood-mods.ts) の行も足す (一般の置き場に無いので 0%。エミュの MOD 一覧だけが頼む、12-14) */
+export interface ModListOpts { withoutAnyEle?: boolean; blood?: boolean }
 
 export function modListFor(data: PatchData, item: StageItem, o: ModListOpts = {}): ListRow[] { // E-10 MOD を並べる口
   if (o.withoutAnyEle) item = { ...item, prefixes: item.prefixes.filter((m) => !anyEleMod(data, m.modId)), suffixes: item.suffixes.filter((m) => !anyEleMod(data, m.modId)) };
@@ -215,6 +219,8 @@ export function modListFor(data: PatchData, item: StageItem, o: ModListOpts = {}
     const r = rowOf(m, e.side as StageSide, "essence");
     out.push({ ...r, weight: 0, liveWeight: 0, share: 0, tiers: r.tiers.map((t) => ({ ...t, weight: 0 })) });
   }
+  // ブラッド MOD (血の小瓶のリフォージだけ、サフィックス)。一般の抽選に出ないので行の % は 0、重みは表の仮置きのまま見せる (pools・抽選は変えない)
+  if (o.blood) for (const m of modsOf(bloodModIdsFor(item.cls))) if (!has.has(m.id)) out.push({ ...rowOf(m, "suffix", "blood"), share: 0, liveWeight: 0 });
   return mergeFamilies(out);
 }
 
