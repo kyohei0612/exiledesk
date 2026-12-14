@@ -6,8 +6,10 @@
 //     - M-43: use-held-shares (for-share) を本番のデータで回した出し方が表の HELD_SHOW と違う / 表のマスで回らなかった物がある
 //     - M-63: routeFromBlockKey (route-race) の答えが表の ROUTE_FROM_CHECKS の順の答えと違う / 理由の鍵に文が無い
 //     - M-51: StageQualityBar (for-share) の長押しの間・幅が表の QUALITY_HOLD と違う
+//     - M-43 ブラッド MOD の節 (12-14): 全部の部位で節の行・0%・持った時に出さない・表の無い部位は節なし・見出しの日英・赤が表の BLOOD_SECTION と違う /
+//       src で blood を頼む所が BLOOD_SECTION の passOnly (StageModList) と via (ModTable) 以外にある / 紙の M-43 の文に見出しの日英・言い回しが無い
 // 正は表のファイル。答えを出すコードは持ち場の外なので、答えを変える時は持ち主に頼み、同じ commit で表と紙の行の文を直す。
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -63,6 +65,8 @@ export function wordGaps(t, text) {
   for (const k of t.SHOW_KINDS) { const w = t.SHOW_WORDS[k]; if (used.has(k) && w.row && w.words) want.push([w.row, w.words, `M-43 の出し方 ${k}`]); }
   for (const c of t.ROUTE_FROM_CHECKS) want.push(["M-63", c.words, `M-63 の ${c.key}`]);
   for (const k of Object.keys(t.QUALITY_HOLD)) want.push(["M-51", holdWords(t, k), `M-51 の ${k} = ${t.QUALITY_HOLD[k]}`]);
+  const B = t.BLOOD_SECTION;
+  for (const w of [`「${B.ja}」`, `"${B.en}"`, ...B.words]) want.push([B.row, w, "M-43 のブラッド MOD の節"]);
   const bad = [];
   for (const [row, w, what] of want) {
     const line = rowText(text, row);
@@ -105,7 +109,43 @@ export async function codeGaps(t, root = ROOT) {
   }
   for (const x of t.ROUTE_FROM_CHECKS) if (!M.hasOffWords(x.key)) bad.push(`M-63 理由の鍵 ${x.key} に文が無い (route-race の OFF_WORDS)`);
   note.push(`M-63 ${r.length} 組`);
+  // M-43 ブラッド MOD の節 (全部の部位・持たない / エクザルト / カオス)
+  const B = t.BLOOD_SECTION, b = M.bloodCases(["exalt", "chaos"]);
+  for (const x of b.bad) bad.push(`M-43 ブラッド ${x}`);
+  if (b.label.ja !== B.ja) bad.push(`M-43 ブラッドの見出し (日): コード「${b.label.ja}」≠ 表「${B.ja}」(mod-list の groupLabelOf)`);
+  if (b.label.en !== B.en) bad.push(`M-43 ブラッドの見出し (英): コード "${b.label.en}" ≠ 表 "${B.en}" (mod-list の groupLabelOf)`);
+  if (!b.tone.includes(B.tone)) bad.push(`M-43 ブラッドの節の色: toneOf の札「${b.tone}」に ${B.tone} が無い (stage-mod-list-look)`);
+  const bseen = new Set();
+  for (const [key, n] of Object.entries(b.cells)) {
+    const [side, show] = key.split("|");
+    bseen.add(side);
+    if (B.show[side] !== show) bad.push(`M-43 ブラッド ${side === "held" ? "持っている" : "持っていない"}: 画面 ${show} ≠ 表 ${B.show[side]} (${n} 行)`);
+  }
+  for (const side of ["free", "held"]) if (!bseen.has(side)) bad.push(`M-43 ブラッド ${side} の場面が回らなかった`);
+  if (!b.withTable) bad.push("M-43 ブラッドの表のある部位が 1 つも無い (blood-mods の bloodModIdsFor)");
+  note.push(`M-43 ブラッド ${b.withTable}/${b.classes} 部位・${b.rows} 行`);
+  bad.push(...bloodPassGaps(B, root));
   return { bad, note };
+}
+
+/** src のどこが modListFor に blood を頼むか (vue の :blood= と modListFor(…blood…))。passOnly と via 以外にあれば・passOnly / via に無ければ違い */
+export function bloodPassGaps(B, root = ROOT) {
+  const hits = new Set();
+  const walk = (dir) => {
+    for (const e of readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(rel);
+      else if (/\.(vue|ts)$/.test(e.name)) {
+        const s = readFileSync(path.join(root, rel), "utf8");
+        if (/:blood="/.test(s) || /modListFor\([^)]*\bblood\s*:/.test(s)) hits.add(rel);
+      }
+    }
+  };
+  walk("src");
+  const ok = new Set([...B.passOnly, ...B.via]), bad = [];
+  for (const f of hits) if (!ok.has(f)) bad.push(`M-43 ブラッドの節を ${f} が頼んでいる (紙は ${B.passOnly.join("・")} だけ。広げるなら紙の行と表を直す)`);
+  for (const f of ok) if (!hits.has(f)) bad.push(`M-43 ブラッドの節を ${f} が頼んでいない (表の passOnly / via と違う)`);
+  return bad;
 }
 
 /** 紙の今の印の間 (無ければ null) */

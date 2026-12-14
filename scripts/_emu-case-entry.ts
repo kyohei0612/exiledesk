@@ -1,9 +1,13 @@
 /**
  * _emu-case-entry.ts — emu-case-table.mjs が束ねる入口 (12-04)。表 src/state/emulator/emu-case-table.ts の場面を、画面と同じ関数・本番のデータで回す。
+ * M-43 のブラッド MOD の節 (12-14) も、全部の部位で modListFor・useHeldShares・見出しと色の関数を回す (bloodCases)。
  * 写さない: M-43 は for-share の useHeldShares (エミュの StageModList と同じ物)、M-63 はエンジンの routeFromBlockKey・routeOffText。
  * 返すのは「場面 → 画面の答え」の生の数え。表と比べるのは台本の側。
  */
-import { applyCurrency, freshItem, modListFor, type ListRow, type PatchData, type StageItem } from "../src/services/craft-stage/engine";
+import { applyCurrency, freshItem, groupLabelOf, modListFor, type ListRow, type PatchData, type StageItem } from "../src/services/craft-stage/engine";
+import { bloodModIdsFor } from "../src/services/craft-stage/blood-mods";
+import { toneOf } from "../src/components/for-share/mod-list/stage-mod-list-look";
+import { lang } from "../src/i18n/lang";
 import { routeFromBlockKey, routeOffText } from "../src/services/craft-stage/route-race";
 import { useHeldShares } from "../src/components/for-share/mod-list/use-held-shares";
 import { loadPatchSync } from "./_htc-bridge-entry";
@@ -110,3 +114,45 @@ export function routeFromCases(rarities: readonly string[]): Array<{ rarity: str
 
 /** 理由の鍵が route-race に文を持つか (無ければ鍵がそのまま返る) */
 export const hasOffWords = (k: string): boolean => routeOffText(k) !== k;
+
+/** M-43 ブラッド MOD の節: 全部の部位 (置き場の行ごとに最初のベース) で、節の行・持つ / 持たないの出し方・見出しの日英・節の色 */
+export function bloodCases(heldKeys: readonly string[]): {
+  classes: number; withTable: number; rows: number; bad: string[]; cells: Record<string, number>; label: { ja: string; en: string }; tone: string;
+} {
+  const data: PatchData = loadPatchSync();
+  const bad: string[] = [], cells: Record<string, number> = {};
+  let classes = 0, withTable = 0, rows = 0;
+  for (const cls of data.bases.values()) {
+    const base = cls.bases?.[0];
+    if (!base) continue;
+    let item: StageItem;
+    try { item = freshItem(data, base, 82); } catch { continue; }
+    classes++;
+    const ids = bloodModIdsFor(item.cls);
+    const off = modListFor(data, item).filter((r) => r.group === "blood").length;
+    const list = modListFor(data, item, { blood: true }).filter((r) => r.group === "blood");
+    if (off) bad.push(`${cls.id}: blood を頼まないのにブラッドの行が ${off} 出た`);
+    if (!ids.length) { if (list.length) bad.push(`${cls.id}: 表の無い部位にブラッドの行が ${list.length} 出た`); continue; }
+    withTable++;
+    if (!list.length) bad.push(`${cls.id}: 表 ${ids.length} 種があるのに節が出ない`);
+    for (const key of [null, ...heldKeys]) {
+      const held = key ? { data, item, key, omens: [] as string[], name: key } : null;
+      const h = useHeldShares(() => held, () => data);
+      const heldOn = !!h.heldCands.value;
+      if (key && !heldOn) continue; // この部位で持てない物
+      for (const r of list) {
+        if (r.share !== 0 || r.liveWeight !== 0) bad.push(`${cls.id} ${r.id}: 表の % ${r.share}・liveWeight ${r.liveWeight} (0 のはず)`);
+        const share = h.shareOf(r), dim = h.rowDim(r);
+        const show = heldOn && dim ? "hide" : share === 0 ? (dim ? "dim0" : "zero") : "other";
+        const k = `${heldOn ? "held" : "free"}|${show}`;
+        cells[k] = (cells[k] ?? 0) + 1;
+        rows++;
+      }
+    }
+  }
+  const was = lang.value;
+  lang.value = "ja"; const ja = groupLabelOf("blood", null);
+  lang.value = "en"; const en = groupLabelOf("blood", null);
+  lang.value = was;
+  return { classes, withTable, rows, bad, cells, label: { ja, en }, tone: toneOf({ g: "blood", rune: null }).tab };
+}
