@@ -56,4 +56,5 @@ export const FLAGS = {
   client100: "クライアント 1.0.0.1 (12-11 に手元の Steam から書き出し) の差 (engine E-10 の 1.0 の行のクライアントの分): MOD の値・段のレベル 853 段 (装備の一般 MOD 565・レベル 2・ジュエルの幅 348 (時を失ったジュエルの文 80)・冒涜 3)・カレンシーの説明文を 1.0 の文に。重みは入れない (poe2db 待ち)。表は scripts/build-client-100.mjs → htc/client-100.json、説明文は i18n/currency-hover-100.json。本番はゲームの 1.0 (12-12) の後、ブラックの合図で RELEASED へ。差の紙 docs/org/emulator/notes/2026-12-11-client-100-diff.md。ジン部長",
   emuFrame: "エミュ (クラフトステージ) の面の枠と仕切りを、ゲームの 1.0 の UI の絵「青銅の隅飾り」(Common/LoadingScreenBorder の隅) に (shared-ui U-49f、オーナー 12-12「g2で」、見本 docs/org/design/notes/emu-frame-1212/ の g2d)。地は今の茶のまま・並びと余白は今のまま。枠は面の箱にひも付けて字より前、面の地は枠の棒の内側の後ろだけ (枠の外へ出さない)。プレフィックス | サフィックスの間は区切りの飾り。見た目は src/styles/emu-frame.css、印 <html data-emu-frame=\"g2\"> (web/look-mark.ts)。デザイン部長",
   bloodModList: "エミュの MOD 一覧にその部位のブラッド MOD の節 (0%、emu.md M-43)",
+  pre10View: "ゲーム 1.0 より前の決まりで組んだレシピの木 (保存・共有 URL・デイリーの順位から開く木) は見るだけ。触ると「新しい版で組み直す」の案内、押すと同じ品と狙いのまま木を初めから (sim-rules-recipe C12、オーナー 12-14「1.0以前のレシピは見るだけでいい」「それクリックしたらやり直しさせたらええよ」)",
 } as const;
