@@ -26,6 +26,7 @@ import { tierRankLabel } from "./tier-rank";
 import { anyEleMod } from "./any-ele";
 import { sameModId } from "./mod-swap";
 import { bloodModIdsFor } from "./blood-mods";
+import { flag } from "../../web/release-flags";
 
 /** エッセンスはパーフェクト (合金も) とそれ以外を分ける (使い道が違う、[[essence-kind.ts]]) */
 export type ModGroup = "normal" | "rune" | "essence" | "perfect_essence" | "desecrated" | "otherworldly" | "special" | "blood";
@@ -46,7 +47,8 @@ const GROUP_JA: Record<ModGroup, string> = {
   get otherworldly() { return tr("異界 (変質した鎖骨)", "Otherworldly (Altered Collarbone)"); },
   get special() { return tr("創生の樹など (カレンシーでは付かない)", "Genesis Tree etc. (not from currency)"); },
   // 血の小瓶の専用 MOD (blood-mods.ts、一般の置き場に無い。12-14 オーナー「MOD 一覧で表示させてなくね？」)
-  get blood() { return tr("ブラッド MOD (血の小瓶のリフォージだけ・重みは仮)", "Blood mods (Bloodvial reforge only; weights provisional)"); },
+  // スイッチ modTabStone の下は短い名前 (重みの断りは節の見出しの青の札 U-18 へ。オーナー 12-15「ブラッドMOD（血の小瓶で付与）だけでいいよ」)
+  get blood() { return flag("modTabStone") ? tr("ブラッド MOD (血の小瓶で付与)", "Blood mods (from Bloodvials)") : tr("ブラッド MOD (血の小瓶のリフォージだけ・重みは仮)", "Blood mods (Bloodvial reforge only; weights provisional)"); },
 };
 
 /** 種類の見出し。ジュエルの「エッセンス」の置き場は液化した感情の MOD なので「デリリウム」(2026-10-11 オーナー「デリリウムに変えて」) */

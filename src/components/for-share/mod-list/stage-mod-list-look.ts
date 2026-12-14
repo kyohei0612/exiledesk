@@ -7,6 +7,7 @@ import { tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { jewelEmotionJa } from "../../../services/htc/patch";
 import { runeToneOf } from "../../../services/craft-stage/mod-list";
+import { flag } from "../../../web/release-flags";
 
 /** エッセンスの段の名前 (英語) → 日本語 */
 const ESS_JA = new Map(Object.values(ESSENCE_KEYS).map((k) => [k.en, k.ja]));
@@ -64,12 +65,21 @@ const normalWeightNote = (): string[] => [
   tr("poe2db に無い物 (キャストスピードなど) は Craft of Exile の値や同じ系統から借りた値で、行に「重みは推定」の札", "Mods poe2db lacks (e.g. Cast Speed) use Craft of Exile's value or one borrowed from a matching group, marked \"Est. weight\" on the row"),
   tr("% は目安として見る", "Treat the % as estimates"),
 ];
+/** ブラッド MOD の重みの出どころ (poe2db もクライアントも全部 1 = 未公開なので、表の中は全部 1000 の仮 = blood-mods.ts の BLOOD_WEIGHT、E-43。オーナー 12-15「重みは全部1000で統一して」) */
+const bloodWeightNote = (): string[] => [
+  tr("ゲームはブラッド MOD の重みを公表していない (poe2db・クライアントも全部同じ値)", "The game does not publish Blood mod weights (poe2db and the client list them all the same)"),
+  tr("ここでは全部 1000 の同じ重み (均一) で引いている (一般の MOD と並ぶ値)", "Here they all roll with the same weight of 1000 (uniform), on par with regular mods"),
+  tr("血の小瓶のリフォージで一般のサフィックスと一緒に引く", "Bloodvial reforges roll them together with regular suffixes"),
+  tr("% は目安として見る", "Treat the % as estimates"),
+];
 /** 節の見出しの青の札 (U-18): 短い文と出どころの行。札の無い節は null (エッセンス・創生の樹など重みで引かない節) */
 export function sectionNote(g: string, rune: boolean, jewel: boolean): { short: string; detail: string[] } | null {
   const own = weightNote()[rune ? "rune" : g];
   if (own) return { short: tr("重みはゲーム非公表。コミュニティのデータの目安", "Weights aren't published. Community estimates"), detail: own };
   if (jewel) return { short: tr("重みはゲーム非公表。全部同じ重みの仮", "Weights aren't published. All equal (placeholder)"), detail: jewelWeightNote() };
   if (g === "normal") return { short: tr("重みはゲーム非公表。poe2db の推定", "Weights aren't published. poe2db estimates"), detail: normalWeightNote() };
+  // ブラッド MOD (スイッチ modTabStone の下。見出しの名前を短くして断りはこの札へ、オーナー 12-15「他もと一緒で」)
+  if (g === "blood" && flag("modTabStone")) return { short: tr("重みはゲーム非公表。全部 1000 の仮", "Weights aren't published. All 1000 (placeholder)"), detail: bloodWeightNote() };
   return null;
 }
 /**

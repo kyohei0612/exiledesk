@@ -74,7 +74,7 @@
 | U-15a | 印 | src/components/ui/ModalShell.vue:NO_BACKDROP・src/components/ui/ModalShell.vue:backdropCloses・src/components/ui/ModalShell.vue:<template>・src/views/craft-stage/CraftStage.vue:<template>・src/views/simulator/tree/TreeFracStop.vue:NO_BACKDROP ほか 3 |
 | U-16 | 印 | src/components/items/BaseCardGrid.vue:props・src/components/items/BaseCatalog.vue:props・src/components/items/BaseCatalog.vue:famLock・src/web/release-flags.ts:RELEASED |
 | U-17 | 印 | scripts/check-forge-motion.mjs:(頭)・scripts/shared-ui-table.mjs:(頭)・src/components/decor/HoverStack.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/ui/ModalShell.vue:<template> ほか 5 |
-| U-18 | 印 | src/components/for-share/item/RuneforgedRows.vue:WARD_NOTE・src/components/for-share/item/RuneforgedRows.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf・src/components/for-share/mod-list/stage-mod-list-look.ts:weightNote・src/components/for-share/mod-list/stage-mod-list-look.ts:sectionNote ほか 4 |
+| U-18 | 印 | src/components/for-share/item/RuneforgedRows.vue:WARD_NOTE・src/components/for-share/item/RuneforgedRows.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf・src/components/for-share/mod-list/stage-mod-list-look.ts:weightNote・src/components/for-share/mod-list/stage-mod-list-look.ts:sectionNote ほか 5 |
 | U-19 | 印 | src/components/for-share/item/RuneforgedRows.vue:<template> |
 | U-19b | 印 | scripts/_pre-deploy-design.ts:(頭)・src/components/art/base-art.ts:runeBase・src/web/release-flags.ts:RELEASED |
 | U-20 | 印 | src/views/simulator/tree/TreeRecipeBar.vue:endRename・src/views/simulator/tree/TreeRecipeBar.vue:closeAll・src/views/simulator/tree/TreeRecipeBar.vue:<template>・src/web/ForceUpdateAsk.vue:<template> |
