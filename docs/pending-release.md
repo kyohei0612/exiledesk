@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| RELEASED に modWords (MOD 一覧の文の言葉に破線・0.7 秒で説明の札、「スキルを付与」の行はスキルの絵と札 (クライアント 1.0 のデータ、段ごとの値)、shared-ui U-12t・U-12u・U-45。スキルの札のデータの作り直しはスイッチ無しで同じ出しに乗る。オーナー 12-15 絵を見て「おｋ」、ブラック 271。札の中の絵は丸いジェムの絵のまま) | 189f404f0・2593e70f5 | MOD 一覧の言葉にカーソルを乗せると説明が出るようにしました。スキルを付与する MOD は、スキルの絵と詳しい札 (レベルごとの値) を見られます | Hovering keywords in mod lists now shows their description. Mods that grant a skill show the skill icon and a detailed skill card with per-level values |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
