@@ -31,19 +31,19 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.892 デイリーの過去のお題 (dailyPast、046d5c11b・c2bdde4c3・5050aba34、要望 fb-6f787b59、Worker の /daily/past.json)・デイリーから開いた木の戻るで「保存せず進む」でも元の画面へ (dailyBackSave、e9041004e・3a6eb05ec)・ホームの順位の欄に「諦めて順位を見る」(dailyGiveRank、6a453b362・0133086ef)。オーナー 12-09「１だして」、ブラック 266
   "dailyPast", "dailyBackSave", "dailyGiveRank",
   // 0.1.891 スマホで小さいボタンの押せる所を広げる (tap44、600a97e6d・7b20136f7)・スマホのデイリーで要望から戻ると行き来になる件・保存の場所が一杯で控えが消える件 (dailyPhoneFix、91e374c96・b2c23411d・888878a87、要望 fb-8921f13c)。オーナー 12-08「おｋ出して」、ブラック 266
-  "tap44", "dailyPhoneFix",
+  // (tap44・dailyPhoneFix は 12-14 に道を片付けて名前を消した、G-56)
   // 0.1.890 シミュの木の手を替える時「ほかの同じ箱も変更しますか」(mateAsk、1647da08a・d94e1c658)。オーナー 12-08「出して」、ブラック 266
-  "mateAsk",
+  // (mateAsk は 12-14 に道を片付けて名前を消した、G-56)
   // 0.1.887 シミュの木の合流した人を合流先の箱の ☑ で数える (liftKeepTo、5f4042ee5)・デイリーの名前が古いタブで消えない (dailyNickKeep、a0ea5eb7c)・兄弟の箱の決まりの作り直し (sibNext、20e0a0a4c・ca69c8135・5a3eafb50)。オーナー 12-08「完了はだそうか」「なら出ならして」、ブラック 266
-  "liftKeepTo", "dailyNickKeep", "sibNext",
+  // (liftKeepTo・dailyNickKeep・sibNext は 12-14 に道を片付けて名前を消した、G-56)
   // 0.1.886 シミュの木の手を置く速さ・組み直しの仕分け (splitByKind、a9d64f64f)・エンジンの数え上げの札まとめ (outsByCard、044ec7fde・03f940fd2)・パーフェクトエッセンス・合金の箱をプレ/サフィで分ける (swapSide、4d465ef39)。オーナー 12-07「直して出して」、ブラック 265
-  "splitByKind", "outsByCard", "swapSide",
+  // (splitByKind・outsByCard・swapSide は 12-14 に道を片付けて名前を消した、G-56)
   // 0.1.886 (続き) 打てない道の当たり・塞ぐ MOD の残り / 消えで箱を分ける (clashHit、948541a6b)・棚で打てないエッセンス・合金を灰色 + 理由で残す (shelfFamWhy、bfaeec146)。オーナー 12-07「全修正で出していこうか」「だして」、ブラック 265
-  "clashHit", "shelfFamWhy",
+  // (clashHit・shelfFamWhy は 12-14 に道を片付けて名前を消した、G-56)
   // 0.1.885 記事のカレンシーのホバー P-26 (blogCurHover)・人の記事のいいね・コメント・シェア・閲覧数 P-70〜79 (postReact)・MOD 一覧の検索欄と当たりの色・お告げの覚え U-12r4・r5・e4 (modSearchBack・modSearchHit・modWinOmenKeep)・シミュの手の札まとめ・木の横軸・ツリー内検索・100 人の結果・断熱 (handBulk・treeCols・handFind・runKeep・eleStartFree)・手の窓の重さ (holdNoCount・outsByKind)・☑ の持ち越し・畳んだ兄弟 (keepHeldMark・mirrorSameKeep)・沼った場所の数え (swampSelf)。オーナー 12-06 夜「ア」・12-07「なら出して」「ア」、ブラック 264
   "modSearchBack", "modSearchHit", "modWinOmenKeep", "handBulk", "treeCols", "handFind", "runKeep", "eleStartFree", "holdNoCount", "outsByKind", "keepHeldMark", "mirrorSameKeep", "swampSelf",
   // 0.1.883シミュの木の理想手の道を 1 本に (idealOne、1075b688b)・削減・抹消・消去で餌を確定で消す手を「狙いが消えた」にしない (sureGone、2d4d1c3da・4d9b33153)・フラックス・ルーンは打つ前の ☑ を持ち越し変わった先へ引き継ぐ (fixedCarry、4d9b33153・0f666789e・957a5fd7b)。オーナー 12-06「一旦ここまで修正したもの出そうか」、ブラック 264
-  "idealOne", "sureGone", "fixedCarry",
+  // (idealOne・sureGone・fixedCarry は 12-14 に道を片付けて名前を消した、G-56)
   // 0.1.877 人が書く記事 ?page=post・ブログの一覧の「投稿」ボタン・みんなの記事の欄・/blog/u/*・/blog/post-rules/ (post.md、blogPost、dc0200ab7〜68d233a07)。オーナー 12-05「多分記事使う人あんまおらんから全部出しておけ」、ブラック 264
   // (blogPost・blogCurHover・postReact は 12-10 に道を片付けて名前を消した、G-56)
   // 0.1.873 古い ?page=base を新しく開いた時も最初の画面へ M-02・M-03 (baseFresh、4b193f87a、要望 a7fad5eb)・削減の手の下の箱のカードを親の見本の元の MOD に戻して出す box G20・E-113 (whittleShown、fc2eb9edd・f077754a4)・古いレシピの組み直しの覆いの文 recipe C7 (renewCover、9e189ed3d)。オーナー 12-04「いとこの件以外進めて」、ブラック 263
