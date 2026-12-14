@@ -91,7 +91,7 @@
 | Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 7 |
 | Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/fingerprint.mjs:(頭)・scripts/admin/launch.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/server.mjs:restartWhenFree ほか 1 |
 | Y-111 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:WATCH_MIN・scripts/admin/reply-bg.mjs:(頭) ほか 9 |
-| Y-112 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/comments.mjs:UNDO_COMMENT・scripts/admin/fake.mjs:arrive・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭) ほか 7 |
+| Y-112 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/comments.mjs:UNDO_COMMENT・scripts/admin/fake.mjs:arrive・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭) ほか 8 |
 | Y-113 | 印 | scripts/_daily-tune.mjs:(頭)・scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/comments.mjs:(頭)・scripts/admin/plan.mjs:(頭) ほか 17 |
 | Y-114 | 口 | scripts/_marks.mjs:ADMIN_KINDS・scripts/admin/server.mjs:(頭) |
 | Y-115 | 印 | scripts/admin/server.mjs:get |
@@ -99,8 +99,8 @@
 | Y-117 | 印 | scripts/admin/release-copy.mjs:(頭)・scripts/admin/release-format.mjs:VER_RE・scripts/admin/release-log.mjs:(頭)・scripts/admin/release-pct.mjs:OK・scripts/admin/release-steps.mjs:(頭) ほか 3 |
 | Y-118 | 印 | scripts/admin/announce.mjs:(頭)・scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/write.mjs:tag ほか 8 |
 | Y-119 | 印 | scripts/admin/log.mjs:(頭)・scripts/admin/log.mjs:logResolve・scripts/admin/log.mjs:byId・scripts/admin/server.mjs:post |
-| Y-120 | 印 | scripts/admin/read.mjs:readHolds・scripts/admin/req-state.mjs:(頭)・scripts/admin/write.mjs:done・scripts/admin/write.mjs:logId・scripts/reply-put.mjs:(頭) ほか 2 |
-| Y-120b | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:threads |
+| Y-120 | 印 | scripts/admin/read.mjs:readHolds・scripts/admin/req-shipped.mjs:(頭)・scripts/admin/req-state.mjs:(頭)・scripts/admin/server.mjs:LOCAL_ONLY・scripts/admin/server.mjs:post ほか 6 |
+| Y-120b | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:threads・scripts/admin/req-shipped.mjs:(頭)・scripts/admin/req-shipped.mjs:lastOf |
 | Y-120c | 印 | scripts/admin/fake.mjs:plan・scripts/admin/read.mjs:openOf・src/state/craft-stage.ts:raw |
 | Y-100 | 印 | scripts/_blog-ugc-react.js:(頭)・server/live/src/daily/live.ts:(頭)・server/live/src/post/views.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost ほか 5 |
 | Y-101 | 印 | scripts/admin/release-copy.mjs:(頭)・server/web/move-gate.js:(頭)・src/web/maint.ts:(頭) |

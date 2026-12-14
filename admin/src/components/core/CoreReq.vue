@@ -6,7 +6,7 @@ import Tag from "../Tag.vue";
 import ReplyBox from "../ReplyBox.vue";
 import { assetUrl } from "../../api/client";
 import type { Feedback } from "../../api/types";
-import { canWrite, fmtTime, loadState, res } from "../../stores/app";
+import { canLocal, fmtTime, loadState, res } from "../../stores/app";
 import { act8, reqDone } from "../../stores/console";
 import { pendingLabel } from "../../stores/queue";
 import { useViewKeys } from "../../stores/keys";
@@ -25,14 +25,14 @@ const DEV = "http://localhost:1440/web.html";
 const short = computed(() => (f.value.title.length > 18 ? `${f.value.title.slice(0, 18)}…` : f.value.title));
 
 function hold() {
-  if (!canWrite.value || busy.value) return;
+  if (!canLocal.value || busy.value) return; // 手元だけなので出しの最中も押せる (Y-120)
   const on = !f.value.hold;
   void act8(`${on ? "保留にした" : "保留を外した"}: ${short.value}`, { k: "req", id: f.value.id }, { path: "/api/hold", body: { id: f.value.id, on } }, reload);
 }
 const isDone = computed(() => reqDone(f.value));
 /** 済みにする・外す (返事済みの物も。外すと「返事済み・まだ」へ、Y-120) */
 function done() {
-  if (!canWrite.value || busy.value) return;
+  if (!canLocal.value || busy.value) return; // 手元だけなので出しの最中も押せる (Y-120)
   const on = !isDone.value;
   void act8(`${on ? (f.value.reply ? "済みにした" : "済みにした (返事なし)") : "済みを外した"}: ${short.value}`, { k: "req", id: f.value.id }, { path: `/api/feedback/${f.value.id}/done`, body: { on } }, reload);
 }
@@ -98,8 +98,8 @@ useViewKeys(
   </div>
   <ReplyBox ref="box" kind="feedback" :id="f.id" :reply="f.reply" :version="f.version" :disabled="busy" style="--i: 5" @placed="reload">
     <template #acts>
-      <button class="btn" :disabled="!canWrite || busy" @click="done"><CheckCheck :size="14" />{{ isDone ? "済みを外す" : f.reply ? "済みにする" : "済みにする (返事なし)" }}</button>
-      <button class="btn" :disabled="!canWrite || busy" :title="'保留は手元だけ。追記が来た時か 3 日で外れます'" @click="hold"><Clock :size="14" />{{ f.hold ? "保留を外す" : "保留" }}</button>
+      <button class="btn" :disabled="!canLocal || busy" @click="done"><CheckCheck :size="14" />{{ isDone ? "済みを外す" : f.reply ? "済みにする" : "済みにする (返事なし)" }}</button>
+      <button class="btn" :disabled="!canLocal || busy" :title="'保留は手元だけ。追記が来た時か 3 日で外れます'" @click="hold"><Clock :size="14" />{{ f.hold ? "保留を外す" : "保留" }}</button>
     </template>
   </ReplyBox>
 </template>

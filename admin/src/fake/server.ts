@@ -99,7 +99,9 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
   const b = (body ?? {}) as Record<string, unknown>;
   const url = new URL(path, location.origin);
   const p = url.pathname;
-  if (method === "POST" && q.has("releasing") && !p.startsWith("/api/queue/")) return err(423, "releasing");
+  const localOnly = (x: string) => /^\/api\/(hold|feedback\/done|feedback\/[^/]+\/done)$/.test(x); // 手元だけの済み・保留は出しの最中も通す (Y-120)
+  const qPath = String((b.op as { path?: string } | undefined)?.path ?? "");
+  if (method === "POST" && q.has("releasing") && !p.startsWith("/api/queue/") && !localOnly(p) && !(p === "/api/queue" && localOnly(qPath))) return err(423, "releasing");
 
   if (method === "GET") {
     if (p === "/api/state") {

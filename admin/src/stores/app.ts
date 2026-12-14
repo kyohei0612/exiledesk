@@ -72,6 +72,8 @@ export async function refreshAll(refresh = true) {
 
 /** 書く手を止めるか (出しの最中 Y-112 ④) */
 export const canWrite = computed(() => !!app.state && !app.state.releasing);
+/** 手元だけの書き (要望の済み・保留) は出しの最中も押せる (本番に触れない、Y-120) */
+export const canLocal = computed(() => !!app.state);
 
 /** サーバーの時計の JST の 0 時からの分 */
 const now = useNow({ interval: 1000 });

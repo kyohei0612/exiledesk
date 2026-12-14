@@ -46,17 +46,20 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
   const fail = (status, msg) => Object.assign(new Error(msg), { status });
   const tokenOk = (t) => { const a = Buffer.from(String(t ?? "")), b = Buffer.from(nonce); return a.length === b.length && timingSafeEqual(a, b); };
 
+  /** 本番に触れない手元だけの書き (要望の済み・保留)。出しの印 (Y-112 ④) でも止めない (Y-120) */
+  const LOCAL_ONLY = /^\/api\/(hold|feedback\/done|feedback\/[A-Za-z0-9-]{4,16}\/done)$/;
   /** 書く口 (POST) の中身。HTTP と待ち列 (queue.mjs) の両方がここを通る */
   async function post(path, body) {
     let m;
     // 止まった記録の行を手で解決済みにする (Y-119): 手元の記録だけで本番に触れないので出しの最中も通す
     if ((m = /^\/api\/log\/([^/]+)\/resolve$/.exec(path))) return (await import("./log.mjs")).logResolve(m[1], body.on !== false, fake ? "fake" : "admin", body.why);
-    if (releasing()) throw fail(423, "releasing");
-    if (path === "/api/reply") return W.serial(() => W.reply(ctx, body));
-    if (path === "/api/reply/resume") return W.serial(() => W.reply(ctx, { ...body, resume: true, kind: body.kind ?? "feedback" }));
+    // 要望の済み・保留も手元のファイルだけ (req-state.mjs・保留の控え) で本番に触れないので出しの最中も通す (Y-120。12-15「済みにできない」= 出しの印で止めていた)
     if (path === "/api/hold") return W.hold(ctx, body, await R.feedbackList(src, false));
     if (path === "/api/feedback/done") return W.doneBulk(ctx, body); // まとめて済み (12-06)
     if ((m = /^\/api\/feedback\/([^/]+)\/done$/.exec(path))) return W.done(ctx, m[1], body);
+    if (releasing()) throw fail(423, "releasing");
+    if (path === "/api/reply") return W.serial(() => W.reply(ctx, body));
+    if (path === "/api/reply/resume") return W.serial(() => W.reply(ctx, { ...body, resume: true, kind: body.kind ?? "feedback" }));
     if (path === "/api/topic") return W.serial(() => W.topicChange(ctx, body)); // 次のお題の差し替え (Y-113 ④)
     if (path === "/api/topic/tune") return W.serial(() => W.topicTune(ctx, body)); // 次のお題の細かい設定 (Y-113 ⑥)
     if ((m = /^\/api\/plan\/(\d{4}-\d{2}-\d{2})$/.exec(path))) return W.serial(() => W.planSave(ctx, m[1], body)); // 週の予定を直す (D-80g)
@@ -80,7 +83,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
       return {
         releasing: releasing(), fake, local: !!LOCAL, fetchedAt: R.fetchedAt(),
         server: { pid: process.pid, sig: bootSig, startedAt: bootAt, stale: codeSigCached() !== bootSig }, // 台本が変わった後も立っている = 古い (画面が帯で知らせる)
-        counts: { feedback: v(fb, (a) => a.filter((f) => !f.reply && !f.hold).length), box: v(box, (a) => a.filter((b) => b.status === "wait").length), post: v(posts, (a) => a.filter((p) => p.status === "pending" || p.re_pending).length) },
+        counts: { feedback: v(fb, (a) => a.filter((f) => !f.reply && !f.hold && !f.done).length), box: v(box, (a) => a.filter((b) => b.status === "wait").length), post: v(posts, (a) => a.filter((p) => p.status === "pending" || p.re_pending).length) },
         usage: null, links: { d1Dashboard: D1_DASH },
         errors: [fb, box, posts].filter((x) => x.status === "rejected").map((x) => x.reason?.message ?? String(x.reason)),
         now: new Date(ctx.now()).toISOString(), // 画面の抽選の止めと輪をサーバーの時計 (作り物は EXILEDESK_ADMIN_FAKE_NOW) に合わせる
@@ -195,7 +198,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
       const body = await readBody(req);
       let m;
       if (path === "/api/queue") {
-        if (releasing()) return json(res, 423, { error: "releasing" });
+        if (releasing() && !LOCAL_ONLY.test(String(body.op?.path ?? ""))) return json(res, 423, { error: "releasing" }); // 手元だけの済み・保留は出しの最中も待ちに置ける (Y-120)
         return json(res, 200, queue.add(body.op, body.delayMs));
       }
       if ((m = /^\/api\/queue\/([a-f0-9]{12})\/(keep|cancel)$/.exec(path))) {

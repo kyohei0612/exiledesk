@@ -9,7 +9,7 @@ import { computed, reactive, ref } from "vue";
 import { CheckCheck, ListChecks, X } from "lucide-vue-next";
 import RowList, { type Group, type Row } from "../shell/RowList.vue";
 import type { Feedback } from "../../api/types";
-import { canWrite, fmtShort, loadState, res } from "../../stores/app";
+import { canLocal, canWrite, fmtShort, loadState, res } from "../../stores/app";
 import { act8Many, away, con, followTodo, open, qReq, reqDone, stepIn } from "../../stores/console";
 import { arriving, isFresh } from "../../stores/live";
 import { useViewKeys } from "../../stores/keys";
@@ -64,7 +64,7 @@ const reload = () => Promise.all([res.feedback.load(), loadState(), res.log.load
 
 async function mark(on: boolean) {
   const list = on ? toDone.value : toUndone.value;
-  if (!canWrite.value || busy.value) return;
+  if (!canLocal.value || busy.value) return; // 手元だけなので出しの最中も押せる (Y-120)
   if (!list.length) { say(on ? "済みにできる物を選んでいません" : "済みから外せる物を選んでいません", "err"); return; }
   const ok = await act8Many(`${on ? "済みにした (返事なし)" : "済みから外した"} ${list.length} 件`, list.map((id) => ({ k: "req" as const, id })), { path: "/api/feedback/done", body: { ids: list, on } }, reload);
   if (ok) { sel.clear(); anchor.value = null; }
@@ -88,8 +88,8 @@ useViewKeys({
     </label>
     <template v-if="sel.size">
       <span class="lsel">{{ sel.size }} 件を選んでいます</span>
-      <button class="btn sm btn-main" :disabled="!canWrite || busy || !toDone.length" @click="mark(true)"><CheckCheck :size="12" />済みにする{{ toDone.length ? ` (${toDone.length})` : "" }} <span class="kbd">e</span></button>
-      <button v-if="toUndone.length" class="btn sm" :disabled="!canWrite || busy" @click="mark(false)">済みから外す ({{ toUndone.length }})</button>
+      <button class="btn sm btn-main" :disabled="!canLocal || busy || !toDone.length" @click="mark(true)"><CheckCheck :size="12" />済みにする{{ toDone.length ? ` (${toDone.length})` : "" }} <span class="kbd">e</span></button>
+      <button v-if="toUndone.length" class="btn sm" :disabled="!canLocal || busy" @click="mark(false)">済みから外す ({{ toUndone.length }})</button>
       <button class="btn sm ml-auto" @click="sel.clear()"><X :size="12" />選びを外す <span class="kbd">Esc</span></button>
     </template>
     <span v-else class="lhint"><ListChecks :size="13" />x で選ぶ · shift+押す で範囲 · 返事なしで済みにすると「返事なし」から外れます</span>
