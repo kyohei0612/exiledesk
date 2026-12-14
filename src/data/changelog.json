@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.7",
+  "date": "2026-12-15",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧の言葉にカーソルを乗せると説明が出るようにしました。スキルを付与する MOD は、スキルの絵と詳しい札 (レベルごとの値) を見られます",
+    "en": "Hovering keywords in mod lists now shows their description. Mods that grant a skill show the skill icon and a detailed skill card with per-level values"
+   }
+  ]
+ },
+ {
   "v": "1.0.6",
   "date": "2026-12-14",
   "items": [
@@ -812,36 +824,6 @@
     "area": "",
     "text": "ツリーで、同じ形の枝を重ねて畳んだ時、手が写らずに未設定のままの箱が裏に隠れ、完成に見えて先へ進めない・要確認が見えない箱を指すことがあったのを直しました。手が打てなかった箱は重ねから出て、未設定として見えるようにしました",
     "en": "In the tree, when branches of the same shape were stacked, a box with no action set could hide behind the stack, so the tree looked finished but could not proceed, or a check pointed at a box you could not see. Boxes where the action could not be used now leave the stack and show as not set"
-   }
-  ]
- },
- {
-  "v": "0.1.873",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "ブックマークや履歴の古いベース選びの URL から開いた時も、最初の画面 (ハンマーのクラフト台) から始まるようにしました",
-    "en": "Opening an old base-picker URL from bookmarks or history now starts on the first screen (the hammer crafting stage)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "削減のお告げのカオスで、「狙いが消えた」の箱の見本を、実際に起きた入れ替えの後の品で見せるようにしました",
-    "en": "With Omen of Whittling + Chaos, the sample item in the \"Target lost\" box now shows the item after the swap that actually happened"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "前の版で保存したレシピを開いた時、組み直しの間に「新しい版で組み直し中…」と出すようにしました",
-    "en": "Opening a recipe saved in an earlier version now shows \"Rebuilding with the current rules…\" while the tree is rebuilt"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "削減のお告げのカオスを置いた木の整理を軽くしました",
-    "en": "Tidying a simulator tree that uses Omen of Whittling + Chaos is now lighter"
    }
   ]
  }
