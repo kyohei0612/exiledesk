@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| RELEASED に bloodModList (エミュの MOD 一覧にその部位のブラッド MOD の節、0%・抽選と確率は変えない、E-10・E-43・M-43。オーナー 12-14 絵を見て「おけ」、ブラック 271。外す時は本番の作りで節が出るかを見る) | 10e52adf6・b7668e20d・071b5e56c・784d97c2e | エミュの MOD 一覧に、その部位に付くブラッド MOD (血の小瓶のリフォージだけで付く MOD) の節を足しました | The emulator's mod list now shows a section for the Blood mods that can appear on that item slot (only added by reforging with a Bloodvial) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
