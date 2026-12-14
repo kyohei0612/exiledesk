@@ -47,8 +47,9 @@ export const HELD_SHOW: Readonly<Record<"free" | "held", Readonly<Record<HeldSta
 export const BLOOD_SECTION = {
   group: "blood",
   row: "M-43",
-  ja: "ブラッド MOD (血の小瓶のリフォージだけ・重みは仮)",
-  en: "Blood mods (Bloodvial reforge only; weights provisional)",
+  // スイッチ modTabStone の下の名前 (mod-list の GROUP_JA.blood。重みの断りは節の青の札 = stage-mod-list-look の sectionNote、オーナー 12-15)
+  ja: "ブラッド MOD (血の小瓶で付与)",
+  en: "Blood mods (from Bloodvials)",
   /** 節の札の色 (toneOf の tab に入っているはずの字) */
   tone: "red",
   show: { free: "zero", held: "hide" } as const satisfies Readonly<Record<"free" | "held", ShowKind>>,

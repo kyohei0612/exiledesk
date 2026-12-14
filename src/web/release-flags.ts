@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 1.0.8 MOD 一覧のタブを出どころの色の石の札に・ブラッド MOD の名前と札 (modTabStone、d72b02912・17f101d50・b3cbdb97a)・言葉の破線の説明をすぐ (modWordFast)。オーナー 12-15「確認したから出しておｋ」、ブラック 271
+  "modTabStone", "modWordFast",
   // 1.0.7 MOD 一覧の文の言葉の破線と説明の札・「スキルを付与」の行のスキルの絵と札 (modWords、2593e70f5)。オーナー 12-15「出して」、ブラック 271
   "modWords",
   // 1.0.6 エミュの MOD 一覧のブラッド MOD の節 (bloodModList、10e52adf6・b7668e20d・071b5e56c・784d97c2e)・1.0 より前のレシピは見るだけ (pre10View、b13883ee6・698b3d63b)。オーナー 12-14「出して」、ブラック 271
