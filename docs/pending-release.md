@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | RELEASED に bloodModList (エミュの MOD 一覧にその部位のブラッド MOD の節、0%・抽選と確率は変えない、E-10・E-43・M-43。オーナー 12-14 絵を見て「おけ」、ブラック 271。外す時は本番の作りで節が出るかを見る) | 10e52adf6・b7668e20d・071b5e56c・784d97c2e | エミュの MOD 一覧に、その部位に付くブラッド MOD (血の小瓶のリフォージだけで付く MOD) の節を足しました | The emulator's mod list now shows a section for the Blood mods that can appear on that item slot (only added by reforging with a Bloodvial) |
+| RELEASED に pre10View (ゲーム 1.0 より前の決まりで組んだレシピの木は見るだけ・触ると「新しい版で組み直す」の案内・押すと同じ品と狙いで初めから。控えの無い保存は更新が 12-12 00:46 より前なら 1.0 より前、sim-rules-recipe C12〜C16。オーナー 12-14 絵を見て「これOK」「どちらもおすすめで」、ブラック 271) | b13883ee6・698b3d63b | シミュで、ゲーム 1.0 より前に組んだレシピは見るだけにしました。直そうとすると、同じベースと狙いのまま新しい版で初めから組み直せます | Simulator recipes built under pre-1.0 game rules are now view-only. Trying to edit one offers to rebuild it from scratch with the same base and goal under the current rules |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
