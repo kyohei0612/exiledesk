@@ -20,7 +20,6 @@ import { emotionMod, runPart, type PartCtx } from "../../craft-stage/spec/parts"
 import { drawsOtherworldly, specDrawsOtherworldly, unrevealedMod, unrevealedPlan } from "../../craft-stage/spec/parts-unrevealed";
 import { prepareEssence } from "../../craft-stage/spec/essence-specs";
 import type { Action } from "../../craft-stage/spec/types";
-import { flag, type Flag } from "../../../web/release-flags";
 
 /**
  * 行き先 1 つ。p = この行き先になる割合 (全部の和が 1)。item = 打った後のアイテム。
@@ -119,7 +118,7 @@ function addStep(ctx: PartCtx, item: StageItem, a: Add, last: boolean, merge?: (
 }
 
 /**
- * 札まとめの道 (stepOutcomesByCard、スイッチ outsByCard) の add: 候補 (MOD・側・段・重み) を 1 本ずつ品にせず、重みを足してから品にする。
+ * 札まとめの道 (stepOutcomesByCard) の add: 候補 (MOD・側・段・重み) を 1 本ずつ品にせず、重みを足してから品にする。
  *   最後の部品の最後の 1 つ = 札ごとに重みの和 (代表は札の中の一番重い段)。
  *   その後も付ける部品だけが続く 1 つ (偉大なる高貴の 1 つ目) = MOD・側・札ごと (次の候補は付いた MOD の系統と側で決まり、段に左右されない = stage-draw の candidates)。
  *   その後に消す・ほかの部品が続く = 1 本ずつ (段で後の部品が変わりうる。今の手には無い)
@@ -255,7 +254,7 @@ export type CardOf = (m: StageMod, gone: boolean) => string;
 /**
  * stepOutcomesOrTooMany の行き先を、呼ぶ側の札 (card) でまとめた形 (2026-12-07 ジン部長、後でやる 22 の続き・木の 0.1 秒)。
  * 同じ札の行き先は p を足して 1 つ、代表の品は一番重い 1 本の道 (同じ重さなら先の物)。不成立は void の 1 つ (card は "")。打てない [] / 表せない null / 多すぎ "tooMany" は前と同じ。
- * スイッチ outsByCard が入っていれば候補の段階で重みを足してから品にする (addStepByCard、偉大なる高貴で品 9,306 → 数百)。切れていれば 1 本ずつ数えてからまとめる (割合は同じ)
+ * 候補の段階で重みを足してから品にする (addStepByCard、偉大なる高貴で品 9,306 → 数百。スイッチ outsByCard の古い道は 12-14 に消した、G-56)
  */
 export function stepOutcomesByCard(data: PatchData, item: StageItem, key: string, omens: readonly string[], o: { card: CardOf; all?: boolean }): CardOutcome[] | null | "tooMany" {
   const memo = new Map<string, { sm: StageMod; c: string }>();
@@ -265,7 +264,7 @@ export function stepOutcomesByCard(data: PatchData, item: StageItem, key: string
     if (!x) { const sm = makeStageMod(mod, side, tier, LOW); memo.set(k, (x = { sm, c: o.card(sm, false) })); }
     return x;
   };
-  const w = walk(data, item, key, omens, { all: o.all, ...(flag("outsByCard" as Flag) ? { cards: tag } : {}) });
+  const w = walk(data, item, key, omens, { all: o.all, cards: tag });
   if (w === null || w === "tooMany" || w === "block") return w === "block" ? [] : w;
   if (!w.states.length) return [];
   const cardOf = new Map<StageMod, string>();
