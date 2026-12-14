@@ -22,7 +22,7 @@ function slimTry(t: DailyTry): DailyTry {
   return x as DailyTry;
 }
 
-/** 置き場が一杯の時の書き直し (スイッチ dailyPhoneFix): 全部の行から相場の写しだけ外した写し。写しは挑戦を開くたびにサーバーが返す (元は触らない) */
+/** 置き場が一杯の時の書き直し (D-32c):全部の行から相場の写しだけ外した写し。写しは挑戦を開くたびにサーバーが返す (元は触らない) */
 export function noPrices(tries: Record<string, DailyTry>): Record<string, DailyTry> {
   const out: Record<string, DailyTry> = {};
   for (const [id, t] of Object.entries(tries)) { if ("prices" in t) { const { prices: _, ...rest } = t; out[id] = rest; } else out[id] = t; }

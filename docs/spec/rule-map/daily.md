@@ -51,7 +51,7 @@
 | D-31 | 印 | src/views/daily/DailyPlay.vue:<template> |
 | D-32 | 印 | scripts/vite-tree-reload.mjs:STATE・server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:dailySubmit・server/live/src/daily/time.ts:(頭)・src/components/for-share/TurnSideways.vue:<template> ほか 11 |
 | D-32b | 印 | server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:aims・server/live/src/daily/past.ts:dailyPastDay・src/views/daily/DailyCourseAsk.vue:<template>・src/views/daily/DailyHero.vue:rankCourse ほか 5 |
-| D-32c | 印 | src/views/daily/daily-api.ts:out・src/views/daily/daily-api.ts:text・src/views/daily/daily-api.ts:nextCourse・src/views/daily/daily-slim.ts:(頭) |
+| D-32c | 印 | src/views/daily/daily-api.ts:out・src/views/daily/daily-api.ts:lite・src/views/daily/daily-api.ts:nextCourse・src/views/daily/daily-slim.ts:(頭)・src/views/daily/daily-slim.ts:noPrices |
 | D-32d | 印 | src/views/daily/DailyPlay.vue:noPaste |
 | D-33 | 印 | server/live/src/daily/api.ts:dailyGiveup・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyPlay.vue:<template>・src/views/daily/daily-api.ts:getTry・src/views/daily/daily-api.ts:giveUpTry |
 | D-33b | 印 | src/views/daily/DailyPlay.vue:openTree・src/views/daily/DailyPlay.vue:restart・src/views/daily/DailyPlay.vue:inTabs・src/views/daily/DailyPlay.vue:saveFn・src/views/daily/DailyPlay.vue:flushSave ほか 27 |
