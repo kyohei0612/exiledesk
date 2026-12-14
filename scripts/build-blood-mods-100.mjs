@@ -69,6 +69,12 @@ function clientOf(e) {
   return e.ModFamilyList.length && cs.length === 1 ? { ...cs[0], sameShape: false } : undefined;
 }
 
+/**
+ * クライアントに日本語が無い行の自前の訳 (鍵はクライアントの id)。言い回しはクライアントの似た行に合わせる。クライアントに日本語が入ったらそちらが勝つ。
+ * 串刺し: クライアントの「この武器による[Hit|ヒット]は[Impale|串刺し]を5回付与する」の形 (stat_descriptions にも日本語が無い、オーナー 12-14「全部進めて」)
+ */
+const OUR_JA = { ConquerorsMaceSlamsInflictImpales1: "スラムスキルによるヒットは串刺しを#回付与する" };
+
 const mods = new Map(); // 鍵 (クライアントの id か文と値) → 行
 const counts = { pages: 0, rows: 0, skipped: 0, noClient: [], noJa: [] };
 for (const f of readdirSync(CACHE).filter((x) => x.endsWith(".html")).sort()) {
@@ -93,11 +99,12 @@ for (const f of readdirSync(CACHE).filter((x) => x.endsWith(".html")).sort()) {
     const jaRaw = c && MJA[c.id]?.text && MJA[c.id].text !== MEN[c.id]?.text ? MJA[c.id].text : null;
     const ja = !jaRaw ? null : !ranges.length ? (c.sameShape ? strip(jaRaw) : null)
       : jaTemplate(jaRaw, ranges) ?? (cRanges.length === ranges.length ? jaTemplate(jaRaw, cRanges) : null);
-    if (!ja) counts.noJa.push(`${page} | ${text}`);
+    const textJa = ja ?? OUR_JA[c?.id];
+    if (!textJa) counts.noJa.push(`${page} | ${text}`);
     mods.set(key, {
       // クライアントに無い行は頁と文から (並び順で変わらない id。木・共有の URL に残るので)
       id: c?.id ?? `Poe2db_${page}_${text.replace(/[^A-Za-z0-9]+/g, "").slice(0, 48)}`,
-      families: e.ModFamilyList, name: e.Name, level: Number(e.Level), text, ...(ja ? { textJa: ja } : {}), ranges,
+      families: e.ModFamilyList, name: e.Name, level: Number(e.Level), text, ...(textJa ? { textJa } : {}), ranges,
       ...(c ? { stats: c.v.stats.map((s) => s.id) } : {}), pages: [page],
     });
   }
@@ -106,7 +113,7 @@ for (const f of readdirSync(CACHE).filter((x) => x.endsWith(".html")).sort()) {
 const list = [...mods.values()];
 const out = {
   generated: new Date().toISOString().slice(0, 10),
-  source: `poe2db us の部位の頁の bloodmark (${CACHE_ARG}、scripts/build-blood-mods-100.mjs)。日本語はクライアント 1.0.0.1 の mods.ja.json`,
+  source: `poe2db us の部位の頁の bloodmark (${CACHE_ARG}、scripts/build-blood-mods-100.mjs)。日本語はクライアント 1.0.0.1 の mods.ja.json (無い行の一部は台本の OUR_JA の自前の訳)`,
   note: "重みは poe2db もクライアントも全部 1 (未公開)。表の中は同じ重みの仮置き (blood-mods.ts の BLOOD_WEIGHT)。トラップの頁は poe2db の表示の誤りの見立てで取り込まない。確定で専用の MOD が付くかは保留 (emulator/todo.md の ③)",
   counts: { pages: counts.pages, rows: counts.rows, mods: list.length, skippedTrapRows: counts.skipped, noClient: counts.noClient.length, noJa: counts.noJa.length },
   mods: list,

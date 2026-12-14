@@ -1,8 +1,8 @@
 {
  "generated": "2026-12-14",
- "source": "poe2db us の部位の頁の bloodmark (data-cache/poe2db-pages-us-2026-12-14、scripts/build-blood-mods-100.mjs)。日本語はクライアント 1.0.0.1 の mods.ja.json",
+ "source": "poe2db us の部位の頁の bloodmark (data-cache/poe2db-pages-us-2026-12-14、scripts/build-blood-mods-100.mjs)。日本語はクライアント 1.0.0.1 の mods.ja.json (無い行の一部は台本の OUR_JA の自前の訳)",
  "note": "重みは poe2db もクライアントも全部 1 (未公開)。表の中は同じ重みの仮置き (blood-mods.ts の BLOOD_WEIGHT)。トラップの頁は poe2db の表示の誤りの見立てで取り込まない。確定で専用の MOD が付くかは保留 (emulator/todo.md の ③)",
- "counts": {"pages":41,"rows":183,"mods":64,"skippedTrapRows":2,"noClient":13,"noJa":22},
+ "counts": {"pages":41,"rows":183,"mods":64,"skippedTrapRows":2,"noClient":13,"noJa":21},
  "mods": [
   {"id":"Poe2db_Amulets_GrantsSkillUnleash","families":[],"name":"of Blood","level":65,"text":"Grants Skill: Unleash","ranges":[],"pages":["Amulets"]},
   {"id":"Poe2db_Amulets_GrantsSkillImpurity","families":[],"name":"of Blood","level":65,"text":"Grants Skill: Impurity","ranges":[],"pages":["Amulets"]},
@@ -54,7 +54,7 @@
   {"id":"ConquerorsHelmetReducedCurseDuration1","families":["CurseDuration"],"name":"of Blood","level":65,"text":"Curse Skills have #% reduced Skill Effect Duration","ranges":[[-50,30]],"stats":["curse_skill_effect_duration_+%"],"pages":["Helmets_dex","Helmets_dex_int","Helmets_int","Helmets_str","Helmets_str_dex","Helmets_str_int"]},
   {"id":"ConquerorsHelmetGainGloryOnWarcry1","families":["GloryOnWarcry"],"name":"of Blood","level":65,"text":"Skills generate # Glory when you Warcry","textJa":"ウォークライした時にスキルは#のグローリーを生成する","ranges":[[3,5]],"stats":["glory_skills_generate_X_glory_when_you_warcry"],"pages":["Helmets_dex","Helmets_dex_int","Helmets_int","Helmets_str","Helmets_str_dex","Helmets_str_int"]},
   {"id":"ConquerorsMeleeStrikesSplash1","families":["MeleeSplash"],"name":"of Blood","level":65,"text":"Strikes deal Splash Damage","textJa":"ストライクはスプラッシュダメージを与える","ranges":[],"stats":["melee_splash"],"pages":["One_Hand_Maces","One_Hand_Swords","Quarterstaves","Spears","Talismans","Two_Hand_Maces","Two_Hand_Swords"]},
-  {"id":"ConquerorsMaceSlamsInflictImpales1","families":["SlamsInflictImpales"],"name":"of Blood","level":65,"text":"Impales # times on Hit with Slam Skills","ranges":[[1,2]],"stats":["local_slams_inflict_X_impales"],"pages":["One_Hand_Maces","Two_Hand_Maces"]},
+  {"id":"ConquerorsMaceSlamsInflictImpales1","families":["SlamsInflictImpales"],"name":"of Blood","level":65,"text":"Impales # times on Hit with Slam Skills","textJa":"スラムスキルによるヒットは串刺しを#回付与する","ranges":[[1,2]],"stats":["local_slams_inflict_X_impales"],"pages":["One_Hand_Maces","Two_Hand_Maces"]},
   {"id":"ConquerorsGrantsSpendEnduranceChargeToTriggerCraterOnSlamLanding1","families":["GrantedSkill"],"name":"of Blood","level":65,"text":"Spend an Endurance Charge if able when you Slam to Trigger Crater","textJa":"スラムした時に可能ならばエンデュランスチャージを1個消費し、埋もれた刃をトリガーする","ranges":[],"stats":["spend_endurance_charge_to_trigger_crater_on_slam_landing"],"pages":["One_Hand_Maces","Talismans","Two_Hand_Maces"]},
   {"id":"ConquerorsGrantsTriggerSkitteringStoneOnSlam1","families":["GrantedSkill"],"name":"of Blood","level":65,"text":"Trigger Skittering Stone on Slam","textJa":"スラム時に這い回る石をトリガーする","ranges":[],"stats":["display_trigger_skittering_stone_on_slam"],"pages":["One_Hand_Maces","Quarterstaves","Talismans","Two_Hand_Maces"]},
   {"id":"ConquerorsGrantsTriggerFleshChunksOnKill1","families":["GrantedSkill"],"name":"of Blood","level":65,"text":"Trigger Flesh Chunks on kill","textJa":"キル時にフレッシュチャンクをトリガーする","ranges":[],"stats":["display_trigger_flesh_chunks_on_kill"],"pages":["One_Hand_Swords","Talismans","Two_Hand_Swords"]},

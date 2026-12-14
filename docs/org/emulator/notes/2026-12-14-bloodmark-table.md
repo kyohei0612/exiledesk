@@ -33,6 +33,7 @@
   - クライアントに無い 13 種: Grants Skill の 10 種 (Unleash・Impurity・Spellslinger・Sigil of Power・Purity of Fire / Ice / Lightning・Withering Presence・Heart of Ice・Decompose)、Bows の Always Poison on Hit with Attacks・Repeatable Attacks …・Crossbows の … double Projectiles of Merging Skills
   - クライアントの日本語が英語のまま 6 種 (Crossbow の final bolt・Spear の Corrupted Blood・Staves の Physical Spell Hits・Talisman 2 種・Haunted)
   - 値の形が合わない 3 種 (Mage's Legacy = クライアントは「Legacy of (1-14)」、Curse の持続時間 = poe2db (-50—30) とクライアント (30--50)、Impales = クライアントは英語のまま)
+  - 12-14 夜 (jin-impales1214): Impales の 1 種は台本の `OUR_JA` に自前の訳を足した (「スラムスキルによるヒットは串刺しを#回付与する」。クライアントの mods.ja・stat_descriptions・poe2db jp のどれにも日本語が無い)。残り 21 種は英語のまま
 - 片手メイスの「Spend an Endurance Charge … Trigger Crater」の日本語はクライアントの文のまま「…埋もれた刃をトリガーする」(英語と技の名前が違う。クライアントの訳)。
 
 ## 4. ほかの部へ (渡し先はブラック)
