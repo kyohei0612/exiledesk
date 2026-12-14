@@ -8,6 +8,7 @@ import { computed, ref } from "vue";
 import { useEventListener, useNow } from "@vueuse/core";
 import { Check, ChevronDown, ChevronUp, Copy, Loader2, Minus, X } from "lucide-vue-next";
 import { app, res } from "../../stores/app";
+import type { RelStage } from "../../api/types";
 import ReleaseStageTip from "./ReleaseStageTip.vue";
 
 const rel = computed(() => res.release.data.value);
@@ -34,7 +35,21 @@ const show = computed(() => marked.value || justDone.value);
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return `${h ? `${h}:${String(m).padStart(2, "0")}` : m}:${String(s % 60).padStart(2, "0")}`; };
 const elapsed = computed(() => { const r = rel.value; if (!r?.startedAt) return null; return mmss((r.endedAt ?? now.value.getTime()) - r.startedAt); });
-const curJa = computed(() => rel.value?.stages?.find((s) => s.id === rel.value?.current)?.ja ?? null);
+/** 今の段の名前。先の見張り (裏の check-all) は画面の確かめと同時に回るので、回っている段をみな「・」でつなぐ (12-15 R-09) */
+const curJa = computed(() => {
+  const r = rel.value;
+  if (!r?.stages) return null;
+  if (r.stopped) return r.stages.find((s) => s.id === r.current)?.ja ?? null;
+  const runs = r.stages.filter((s) => s.state === "run").map((s) => s.ja);
+  return runs.length ? runs.join("・") : r.stages.find((s) => s.id === r.current)?.ja ?? null;
+});
+/** 段ごとにかかった分 (手元の記録の時刻だけ、scripts/admin/release-pre.mjs の stageTimes。回している段は今の時刻まで。オーナー 12-15 出しを縮める) */
+const stMin = (s: RelStage) => {
+  if (s.from == null || s.state === "wait" || s.state === "skip") return null;
+  const ms = (s.to ?? (s.state === "run" ? now.value.getTime() : null) ?? NaN) - s.from;
+  if (!(ms >= 0)) return null;
+  return s.state === "run" ? mmss(ms) : ms < 60e3 ? "<1 分" : `${Math.round(ms / 60e3)} 分`;
+};
 const pct = computed(() => { const u = rel.value?.upload; return u && u.m ? Math.round((u.n / u.m) * 100) : null; });
 /** 段ごと・全体の完了の % (実際の数だけ、scripts/admin/release-pct.mjs。オーナー 12-11「項目ごとに％で完了までの表示も欲しい」) */
 const prog = computed(() => rel.value?.progress ?? null);
@@ -99,10 +114,10 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
       </div>
       <div class="stepsrow">
         <ol class="steps">
-          <li v-for="s in rel.stages" :key="s.id" :class="[s.state, { tipped: tip?.id === s.id }]" tabindex="0" :aria-label="`${s.ja}: ${STATE_JA[s.state]}${stPct(s.id) != null && s.state !== 'skip' ? ` ${stPct(s.id)}%` : ''}`" :aria-describedby="tip?.id === s.id ? `relb-tip-${s.id}` : undefined" :aria-current="s.state === 'run' ? 'step' : undefined"
+          <li v-for="s in rel.stages" :key="s.id" :class="[s.state, { tipped: tip?.id === s.id }]" tabindex="0" :aria-label="`${s.ja}: ${STATE_JA[s.state]}${stPct(s.id) != null && s.state !== 'skip' ? ` ${stPct(s.id)}%` : ''}${stMin(s) ? ` ${stMin(s)}` : ''}`" :aria-describedby="tip?.id === s.id ? `relb-tip-${s.id}` : undefined" :aria-current="s.state === 'run' ? 'step' : undefined"
             @mouseenter="tipOpen(s.id, $event)" @mouseleave="tipClose(s.id)" @focus="tipOpen(s.id, $event)" @blur="tipClose(s.id)" @click="tipPin(s.id, $event)" @keydown.enter.prevent="tipPin(s.id, $event)">
             <Check v-if="s.state === 'done'" :size="12" :stroke-width="3" /><Loader2 v-else-if="s.state === 'run'" :size="12" class="spin" /><X v-else-if="s.state === 'fail'" :size="12" :stroke-width="3" /><Minus v-else-if="s.state === 'skip'" :size="11" /><i v-else class="dot" />
-            {{ s.ja }}<b v-if="(s.state === 'run' || s.state === 'fail') && stPct(s.id) != null" class="pc">{{ stPct(s.id) }}%</b><em v-if="s.state === 'run'" class="here">今ここ</em><em v-else-if="s.state === 'fail'" class="here">止まり</em>
+            {{ s.ja }}<b v-if="(s.state === 'run' || s.state === 'fail') && stPct(s.id) != null" class="pc">{{ stPct(s.id) }}%</b><em v-if="s.state === 'run'" class="here">今ここ</em><em v-else-if="s.state === 'fail'" class="here">止まり</em><small v-if="stMin(s)" class="min" :title="'この段にかかった時間 (記録の時刻から。run.log は分まで)'">{{ stMin(s) }}</small>
           </li>
         </ol>
         <ReleaseStageTip v-if="tip && tipStage" :stage="tipStage" :items="rel.items?.[tip.id] ?? []" :pct="prog?.stages[tip.id] ?? null" :anchor="tip.anchor" :pinned="tip.pinned" />
@@ -147,6 +162,7 @@ const quiet = computed(() => { const r = rel.value; return r?.lastAt && !r.done 
 .up b { font-family: var(--ui-mono); color: var(--ui-ink-hi); }
 .up.all small { color: var(--ui-ink-2); font-size: 11px; }
 .pc { font: 700 11px var(--ui-mono); }
+.min { font: 500 10px var(--ui-mono); opacity: .75; margin-left: 2px; }
 .bar { display: inline-block; width: 140px; height: 6px; background: rgba(255, 255, 255, .08); position: relative; overflow: hidden; }
 .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ui-accent); box-shadow: 0 0 8px var(--ui-accent); transition: width .6s var(--ui-ease); }
 /* 段の箱: 済み = 緑で塗る ✓、今 = 橙で塗って太く「今ここ」、まだ = 点線の薄い箱、止まり = 赤で塗る ✕、無い段 = 消し線 (12-06 オーナー「完了は色変えるとかしないとどの状態かわからん」) */

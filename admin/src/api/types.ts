@@ -149,7 +149,8 @@ export type WatchRes = Partial<Record<WatchPart, WatchOne>> & { log: { last: str
 
 /** 出しの進み (GET /api/release、Y-117)。手元の共有メモ release-<版>.md・-run.log・-deploy*.txt と出しの印から */
 export type RelStageState = "wait" | "run" | "done" | "skip" | "fail";
-export interface RelStage { id: string; ja: string; state: RelStageState }
+/** from・to = その段の始めと終わり (ms、手元の記録の時刻。to = null は回している = 今の時刻で数える。scripts/admin/release-pre.mjs の stageTimes) */
+export interface RelStage { id: string; ja: string; state: RelStageState; from?: number | null; to?: number | null }
 /** 段の中身の 1 行 (段の箱のホバー、scripts/admin/release-steps.mjs が出しの台本から機械で作る) */
 export interface RelItem { label: string; rule: string; state: RelStageState; note: string; history?: string[] }
 /** 済みの短いまとめの 1 行 (scripts/admin/release-summary.mjs) */
@@ -182,7 +183,7 @@ export interface ReleaseRes {
   /** 完了の % (scripts/admin/release-pct.mjs、実際の数だけ)。pct = null は数えられる中身の無い段 (様子だけ出す) */
   progress?: { stages: Record<string, RelPct>; all: { pct: number | null; done: number; total: number } };
 }
-export interface RelPct { pct: number | null; n: number | null; m: number | null; by: "行" | "ファイル" | null }
+export interface RelPct { pct: number | null; n: number | null; m: number | null; by: "行" | "ファイル" | "本" | null }
 
 /** 週の予定 (GET /api/plan、D-80g)。今日の前の日から 14 日分。cols = false の間は書けない */
 export interface PlanAim extends Aim { noFrac?: boolean | number }

@@ -7,6 +7,8 @@
  *     run.log・deploy の出力は repo の progress/ に置く出しもある (v0.1.881〜) ので、そこも同じ名前で読む (12-06 オーナー「どの箱にいるのか分からない」)
  *   どの版かは、置き場の下の release-<数>.md のうち一番新しく書かれた物。ブラックの代が替わって置き場の id が変わっても拾える。
  *   段は deploy:web の中の順 (recipe-guards → build:web → pre-deploy-guard → wrangler) に合わせる。
+ *   12-15 の R-09 から、前に「先の見張り (裏の check-all)・画面の確かめ (1460/1461)・版上げ」、後に「後片付け」が付く (release-pre.mjs)。
+ *   前の形 (check-all は deploy:web の中の ⓪) の記録は、先の見張りが無い段 (消し線) になって今までどおり読める。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -16,6 +18,7 @@ import { stageItems } from "./release-steps.mjs";
 import { releaseSummary, stopFixes } from "./release-summary.mjs";
 import { releaseCopy } from "./release-copy.mjs";
 import { releasePct } from "./release-pct.mjs";
+import { BUMP_RE, SCREEN_RE, TIDY_RE, checkAllBlock, checkAllItems, preStates, stageLines, stageTimes } from "./release-pre.mjs";
 import { DEPLOY_NAME_RE, DONE_RE, PUSH_DONE_RE, PUSH_RUN_RE, WEB_OK_RE, WEB_START_RE, splitRunLog } from "./release-format.mjs";
 
 /** 置き場の根 (設定はここ 1 か所)。EXILEDESK_RELEASE_NOTES で替えられる (作り物・確かめ用) */
@@ -27,6 +30,9 @@ const RUN_RE = /^release-(\d[\d.]*)-run\.log$/;
 const DEPLOY_RE = DEPLOY_NAME_RE; // 形は release-format.mjs 1 か所 (書く口 release-log.mjs と同じ)
 
 export const STAGES = [
+  { id: "checkall", ja: "先の見張り" },
+  { id: "screen", ja: "画面の確かめ" },
+  { id: "bump", ja: "版上げ" },
   { id: "d1", ja: "D1" },
   { id: "worker", ja: "Worker" },
   { id: "tsc", ja: "型" },
@@ -36,7 +42,14 @@ export const STAGES = [
   { id: "upload", ja: "上げ" },
   { id: "verify", ja: "版の確認" },
   { id: "push", ja: "push" },
+  { id: "tidy", ja: "後片付け" },
 ];
+/** 型・版の確認・push の行の形 (judge と段ごとの時刻 stageTimes が同じ物を使う) */
+const TSC_RE = /型チェック|型の確かめ|tsc/;
+const TSC_OK_RE = /(型チェック|型の確かめ|tsc).*(済み|rc=0|OK|終了\s*コード\s*0)|済み[:：]\s*(型チェック|型の確かめ|tsc)/;
+const VERIFY_RE = /版確認|版の確認|R-10(?!\d)|本番\s*v?\d[\d.]*\s*を?確認/;
+/** 段のうち、ほかの段と同時に回る物 (「後の段に入れば前の今は済み」に掛けない) */
+const PARALLEL = new Set(["checkall"]);
 
 const mtime = (p) => { try { return statSync(p).mtimeMs; } catch { return 0; } };
 const read = (p) => { try { return readFileSync(p, "utf8"); } catch { return ""; } };
@@ -89,19 +102,24 @@ function board(md) {
 
 /** 止まりの文 → 段 (上から先に当たった物) */
 const STOP_MAP = [
+  [/^\[出す前の見張り\]|pre-deploy-guard/, "preguard"], // deploy:web の中の ⓪ (main 全体) の止まりは出す前の見張り
+  [/check-all|main 全体の見張り|先の見張り/, "checkall"],
   [/見た目の見張り|出す前の見張り|pre-deploy|入口の確かめ/, "preguard"],
+  [/146[01]|画面の確かめ|preview:prod/, "screen"],
   [/レシピ|開き直し|recipe-guards/, "guard"],
   [/build:web|作り/, "build"],
-  [/上げ|wrangler|upload/i, "upload"],
+  [/(?<!版)上げ|wrangler|upload/i, "upload"], // 「版上げ」は上げではない (v1.0.8 の中止の文で上げ ✕ になった)
+  [/版上げ|版を上げ/, "bump"],
   [/版の?確認|R-10(?!\d)/, "verify"],
   [/push/i, "push"],
+  [/後片付け|req-shipped/, "tidy"],
   [/型/, "tsc"],
   [/D1/, "d1"],
   [/server\/live|Worker/, "worker"],
 ];
 
 /** 段ごとの様子を決める。返り = { stages, current, upload, stopped, done } */
-export function judge({ runLines, deploy, deployAll = deploy, md }) {
+export function judge({ runLines, deploy, deployAll = deploy, md, pre = {} }) {
   const L = runLines.map((l) => l.text);
   const any = (re) => L.some((t) => re.test(t));
   const D = plain(deploy); // 今の回 (上げの数・止まり)
@@ -111,7 +129,7 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
 
   const b = board(md);
   // 済み: 板の「今: 全部済み / 済み (…)」か、run.log の「済み 全部」・最後の行の「済み: … push …」(v0.1.882 の書き方)
-  const allDone = /^(全部)?済み|全部.*済み/.test(b.now) || any(/済み\s*全部|全部済み/) || DONE_RE.test(L.at(-1) ?? "");
+  const allDone = /^(全部)?済み|全部.*済み/.test(b.now) || any(/済み\s*全部|全部済み/) || L.some((t) => DONE_RE.test(t)); // 済みの行の後に後片付けの行が来る (12-15)
   const webStart = lastIdx(WEB_START_RE);
   const webOk = lastIdx(WEB_OK_RE);
   const webDone = webOk > webStart && webOk >= 0;
@@ -119,7 +137,7 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
   if (any(/D1/)) st.d1 = any(/D1.*(済み|rc=0)/) ? "done" : "run";
   if (any(/server\/live|Worker/)) st.worker = any(/(server\/live|Worker).*(済み|Version|rc=0)/) ? "done" : "run";
   // 「済み: 型チェック 終了コード 0」(済みが前) の書き方も済み (v0.1.884)
-  if (any(/型チェック|型の確かめ|tsc/)) st.tsc = any(/(型チェック|型の確かめ|tsc).*(済み|rc=0|OK|終了\s*コード\s*0)|済み[:：]\s*(型チェック|型の確かめ|tsc)/) ? "done" : "run";
+  if (any(TSC_RE)) st.tsc = any(TSC_OK_RE) ? "done" : "run";
   if (st.tsc === "wait" && /型(チェック)?\s*(OK|済み)/.test(md)) st.tsc = "done";
 
   let upload = null;
@@ -144,7 +162,12 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
   // 「commit 済み。… push 待ち」は push に入っていない (0.1.902 で push が先に済みに見えた)
   if (any(PUSH_DONE_RE)) st.push = "done";
   else if (any(PUSH_RUN_RE)) st.push = allDone ? "done" : "run";
-  if (allDone) for (const s of STAGES) if (st[s.id] === "run") st[s.id] = "done";
+  // 「本番 v1.0.7 を確認 …・push 27ed2ad92」の書き方 (v1.0.7) も版の確認・push の済み
+  if (webDone && st.verify === "wait" && any(/本番\s*v?\d[\d.]*\s*を?確認/)) st.verify = "done";
+  if (st.push === "wait" && any(/push\s+[0-9a-f]{7,}/)) st.push = "done";
+  // 12-15 の段 (先の見張り・画面の確かめ・版上げ・後片付け、release-pre.mjs)
+  Object.assign(st, preStates({ L: runLines, block: pre.block, previewAt: pre.previewAt, webStarted: webStart >= 0 }));
+  if (allDone) for (const s of STAGES) if (st[s.id] === "run" && s.id !== "tidy") st[s.id] = "done";
 
   // 後の段に進んでいるのに印の無い前の段 = この出しでは無い段
   const order = STAGES.map((s) => s.id);
@@ -152,25 +175,31 @@ export function judge({ runLines, deploy, deployAll = deploy, md }) {
   for (let i = 0; i < reached; i++) if (st[order[i]] === "wait") st[order[i]] = "skip";
   // 段は順番に進む: 後の段に入っていれば、前の段で「今」のままの物は済み (「今ここ」は 1 つだけ。12-06 オーナー「順番じゃないんだ」)
   const lastRun = order.reduce((k, id, i) => (st[id] === "run" ? i : k), -1);
-  for (let i = 0; i < lastRun; i++) if (st[order[i]] === "run") st[order[i]] = "done";
+  for (let i = 0; i < lastRun; i++) if (st[order[i]] === "run" && !PARALLEL.has(order[i])) st[order[i]] = "done";
   // 今の段の印が無い間 (済んだ段の次へ移る間) は、済んだ段の次を「今」に
-  if (!allDone && !order.some((id) => st[id] === "run") && reached >= 0 && reached + 1 < order.length) st[order[reached + 1]] = "run";
+  if (!allDone && !order.some((id) => st[id] === "run" || st[id] === "fail") && reached >= 0 && reached + 1 < order.length) st[order[reached + 1]] = "run";
 
   // 止まり: run.log の最後が 詰まり・止まり・エラー・中止 か、今の回の deploy が ELIFECYCLE で終わって後の行が無い
   let stopped = null;
   const last = L.at(-1) ?? "";
-  if (!allDone && /詰まり|止まり|エラー|中止(?!では)/.test(last)) stopped = last.replace(/^(詰まり|止まり)[:：]\s*/, "");
+  // 「JS エラー 0」は止まりではない (v1.0.7 の 01:41 の行で push ✕ に見えた。12-15)
+  if (!allDone && /詰まり|止まり|エラー(?!\s*0)|中止(?!では)/.test(last)) stopped = last.replace(/^(詰まり|止まり)[:：]\s*/, "");
   else if (!allDone && !webDone && /ELIFECYCLE/.test(D)) {
     const why = [...D.matchAll(/^.*(止めました|止め$|落ちた).*$/gm)].at(-1)?.[0];
     stopped = why ? why.trim().slice(0, 240) : "deploy:web が止まった";
   }
-  let current = order.find((id) => st[id] === "run") ?? null;
+  // check-all の赤で run.log にまだ止まりの行が無い時も止まり (版上げから後へ進んでいなければ)
+  const later = order.slice(order.indexOf("bump")).some((id) => st[id] !== "wait" && st[id] !== "skip");
+  if (!stopped && !allDone && st.checkall === "fail" && !later) stopped = pre.block?.end?.text ?? "check-all が赤";
+  // 今の段: 同時に回る先の見張りより後の段を「今」に (先の見張りだけ回っている間は先の見張り)
+  let current = [...order].reverse().find((id) => st[id] === "run" && !PARALLEL.has(id)) ?? order.find((id) => st[id] === "run") ?? null;
   if (stopped) {
     // 止まりの文に段の名前があればその段 (「見た目の見張り × 23」= 出す前の見張り)。無ければ今の段
     const k = STOP_MAP.find(([re]) => re.test(stopped))?.[1] ?? current;
     if (k) {
       st[k] = "fail";
       for (let i = order.indexOf(k) + 1; i < order.length; i++) if (st[order[i]] === "run") st[order[i]] = "wait";
+      for (const p of PARALLEL) if (p !== k && st[p] === "run") st[p] = "wait";
       current = k;
     }
   }
@@ -191,7 +220,10 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const dre = DEPLOY_RE(f.ver);
   const deploys = dirs.flatMap((d) => { try { return readdirSync(d).filter((n) => dre.test(n)).map((n) => ({ n, p: join(d, n), t: mtime(join(d, n)) })); } catch { return []; } }).sort((a, b) => b.t - a.t);
   const depP = deploys[0]?.p ?? null;
-  const key = [marked, markAt, mtime(runP), mtime(mdP), depP, depP && mtime(depP), depP && statSync(depP).size].join("|");
+  // 12-15 の先の見張り = repo の progress/check-all-run.log、画面の確かめ = release-<版>-preview-run.log (出来た時)
+  const caP = join(REPO_PROGRESS, "check-all-run.log");
+  const pvP = newest(dirs, `release-${f.ver}-preview-run.log`);
+  const key = [marked, markAt, mtime(runP), mtime(mdP), depP, depP && mtime(depP), depP && statSync(depP).size, mtime(caP), mtime(pvP)].join("|");
   if (cache.key === key) return { ...cache.val, now };
   const day = new Date(mtime(runP) || mtime(mdP) || now);
   // 行の形は release-format.mjs (秒つき・前の出しの頭の日付も読む・混ざった deploy の出力を分ける)。書く口は release-log.mjs
@@ -206,7 +238,16 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const deploy = depP ? read(depP) : mixed;
   const runs = deploys.length ? deploys.slice().reverse().map((d) => read(d.p)) : mixed ? [mixed] : [];
   const deployAll = runs.join("\n");
-  const j = judge({ runLines, deploy, deployAll, md });
+  const startAt0 = runLines[0]?.at ?? null;
+  const webAt = runLines.findLast((l) => WEB_START_RE.test(l.text))?.at ?? null;
+  // run.log に deploy:web の開始より前の check-all の行がある出しだけ (前の形の出しの ⓪ は出す前の見張りの中)
+  const caSaid = runLines.some((l) => /check-all/.test(l.text) && (webAt == null || l.at < webAt));
+  const block = caSaid ? checkAllBlock({ text: read(caP), day, fromAt: startAt0, untilAt: webAt }) : null;
+  const previewAt = existsSync(pvP) ? (() => { try { const s = statSync(pvP); return Math.min(s.birthtimeMs || Infinity, s.mtimeMs); } catch { return null; } })() : null;
+  const j = judge({ runLines, deploy, deployAll, md, pre: { block, previewAt } });
+  // 段ごとの時刻 (from・to、ms。帯が分にして箱に出す。手元の記録の時刻だけ、release-pre.mjs)
+  const times = stageTimes({ stages: j.stages, L: runLines, block, previewAt, deploy: plain(deploy), deployEndAt: depP ? mtime(depP) : null, day, re: { tsc: TSC_RE, tscOk: TSC_OK_RE, verify: VERIFY_RE, webStart: WEB_START_RE, webOk: WEB_OK_RE, pushDone: PUSH_DONE_RE } });
+  j.stages = j.stages.map((s) => (times[s.id] ? { ...s, from: times[s.id].from, to: times[s.id].to } : s));
   // 段の箱のホバーの中身 (段ごとに通る物・確かめる物を 1 行ずつ、出しの台本から機械で、release-steps.mjs)
   // 記録の行の印: 止まり (まだ直っていない = エラーに数える) と、止まり → 直して通過 (経緯として残し、エラーに数えない。オーナー 12-08)
   const sf = stopFixes(runLines);
@@ -215,6 +256,13 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const errs = sf.filter((x) => x.fix == null).length;
   const fixed = sf.length - errs;
   const items = stageItems({ runs, runLines, stages: j.stages, stopped: j.stopped });
+  items.checkall = checkAllItems(block, j.stages.find((s) => s.id === "checkall")?.state ?? "wait");
+  // 画面の確かめ・版上げ・後片付け = run.log のその段の行 (R-09・R-06・R-03 ②)
+  for (const [id, re, rule, none] of [["screen", SCREEN_RE, "R-09", "1460/1461 の確かめ (run.log にこの段の行が無い)"], ["bump", BUMP_RE, "R-06", "版上げの commit (run.log にこの段の行が無い)"], ["tidy", TIDY_RE, "R-03", "後片付け (出しの印を外す・req-shipped --apply、run.log にこの段の行が無い)"]]) {
+    const st = j.stages.find((s) => s.id === id)?.state ?? "wait";
+    const ls = stageLines(runLines, re);
+    items[id] = ls.length ? ls.map((l) => ({ label: l.text.length > 120 ? `${l.text.slice(0, 119)}…` : l.text, rule, state: st, note: l.hm })) : [{ label: none, rule, state: st, note: "" }];
+  }
   const startedAt = runLines[0]?.at ?? null;
   const endedAt = j.done ? runLines.at(-1)?.at ?? mtime(mdP) : null;
   const pkg = (() => { try { return JSON.parse(read(join(process.cwd(), "package.json"))).version; } catch { return null; } })();
@@ -223,7 +271,7 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
     marked, markAt, found: true, ver, dir: f.dir,
     ...j, items, startedAt, endedAt,
     // 段ごと・全体の完了の % (実際の数だけ、release-pct.mjs。オーナー 12-11)
-    progress: releasePct({ stages: j.stages, items, upload: j.upload }),
+    progress: releasePct({ stages: j.stages, items, upload: j.upload, counts: block?.total ? { checkall: { n: Math.min(block.rows.length, block.total), m: block.total, by: "本" } } : {} }),
     // 済みの短いまとめ (出した中身・スイッチ・止まって回し直した所・飛ばした所、release-summary.mjs)
     summary: j.done ? releaseSummary({ ver, runLines, stages: j.stages, items }) : null, lastAt: runLines.at(-1)?.at ?? null,
     lines: marked10, errs, fixed,

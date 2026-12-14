@@ -13,6 +13,9 @@ const pos = ref({ left: 0, top: 0, ready: false });
 
 const MARK = { done: "✓", run: "↻", wait: "○", fail: "✕", skip: "−" } as const;
 const STATE_JA = { done: "通った", run: "回している", wait: "まだ", fail: "止まり", skip: "飛ばした" } as const;
+const hm = (t: number) => new Date(t).toTimeString().slice(0, 5);
+/** 段の始めと終わりの時刻 (記録から、scripts/admin/release-pre.mjs)。回している段は「〜 今」 */
+const span = () => { const s = props.stage; if (s.from == null || s.state === "wait" || s.state === "skip") return ""; return `${hm(s.from)}〜${s.to != null ? hm(s.to) : "今"}`; };
 const STAGE_JA = { wait: "まだ", run: "今ここ", done: "済み", skip: "この出しでは無い段", fail: "止まった" } as const;
 
 function place() {
@@ -33,7 +36,7 @@ watch(() => [props.stage.id, props.items], () => nextTick(place), { deep: true }
 <template>
   <Teleport to="body">
     <div :id="`relb-tip-${stage.id}`" ref="el" class="reltip" role="tooltip" :style="{ left: `${pos.left}px`, top: `${pos.top}px`, visibility: pos.ready ? 'visible' : 'hidden' }">
-      <div class="th"><b>{{ stage.ja }}</b><span :class="`s-${stage.state}`">{{ STAGE_JA[stage.state] }}</span><span v-if="pct?.m && stage.state !== 'skip'" class="n">{{ pct.n }} / {{ pct.m }} {{ pct.by }}<b v-if="pct.pct != null" class="pc"> · {{ pct.pct }}%</b></span><span v-else class="n">{{ items.length }} 行{{ stage.state === "run" || stage.state === "fail" ? " · % は数えられない段" : "" }}</span></div>
+      <div class="th"><b>{{ stage.ja }}</b><span :class="`s-${stage.state}`">{{ STAGE_JA[stage.state] }}</span><span v-if="span()" class="n">{{ span() }}</span><span v-if="pct?.m && stage.state !== 'skip'" class="n">{{ pct.n }} / {{ pct.m }} {{ pct.by }}<b v-if="pct.pct != null" class="pc"> · {{ pct.pct }}%</b></span><span v-else class="n">{{ items.length }} 行{{ stage.state === "run" || stage.state === "fail" ? " · % は数えられない段" : "" }}</span></div>
       <ul v-if="items.length">
         <li v-for="(it, i) in items" :key="i" :class="`s-${it.state}`">
           <i class="mk" :title="STATE_JA[it.state]" :aria-label="STATE_JA[it.state]">{{ MARK[it.state] }}</i>

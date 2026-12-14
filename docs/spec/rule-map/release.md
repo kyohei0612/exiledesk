@@ -13,10 +13,10 @@
 |---|---|---|
 | R-01 | 口 | — |
 | R-02 | 印 | src/web/release-flags.ts:RELEASED |
-| R-03 | 印 | scripts/admin/req-shipped.mjs:(頭)・scripts/check-release-tidy.mjs:(頭)・scripts/count-growth.mjs:(頭) |
+| R-03 | 印 | scripts/admin/release.mjs:releaseState・scripts/admin/req-shipped.mjs:(頭)・scripts/check-release-tidy.mjs:(頭)・scripts/count-growth.mjs:(頭) |
 | R-04 | 口 | — |
 | R-05 | 口 | — |
-| R-06 | 印 | scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-steps.mjs:tscCmd・scripts/admin/release-steps.mjs:own・scripts/bump-version.mjs:(頭)・scripts/pre-deploy-guard.mjs:(頭) |
+| R-06 | 印 | scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-steps.mjs:tscCmd・scripts/admin/release-steps.mjs:own・scripts/admin/release.mjs:releaseState・scripts/bump-version.mjs:(頭) ほか 1 |
 | R-06b | 印 | scripts/admin/release-steps.mjs:stageItems・scripts/admin/release-steps.mjs:own・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:run・scripts/tree-checks.mjs:(頭) ほか 8 |
 | R-06c | 印 | scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:PICK・scripts/recipe-guards.mjs:ONE・scripts/recipe-pick.mjs:(頭)・scripts/tree-checks.mjs:(頭) ほか 12 |
 | R-06d | 印 | scripts/pre-deploy-guard.mjs:common・scripts/pre-deploy-table.mjs:COMPARES・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:PICK・scripts/recipe-guards.mjs:ONE ほか 8 |
@@ -24,7 +24,7 @@
 | R-07 | 印 | scripts/check-release-tidy.mjs:missing |
 | R-08 | 口 | scripts/admin/release-steps.mjs:(頭) |
 | R-08b | 口 | scripts/reply-put.mjs:(頭) |
-| R-09 | 口 | scripts/admin/release-log.mjs:(頭)・scripts/pre-deploy-guard.mjs:entryCheck・scripts/pre-deploy-guard.mjs:ent |
+| R-09 | 口 | scripts/admin/release-log.mjs:(頭)・scripts/admin/release-pre.mjs:NOT・scripts/admin/release.mjs:(頭)・scripts/admin/release.mjs:releaseState・scripts/pre-deploy-guard.mjs:entryCheck ほか 1 |
 | R-10 | 口 | scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-steps.mjs:paperRow・scripts/admin/release.mjs:judge |
 | R-11 | 印 | scripts/build-changelog.mjs:out |
 | R-12 | 印 | scripts/build-changelog.mjs:POPUP |

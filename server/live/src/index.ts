@@ -36,7 +36,7 @@ import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
 import { pullDiscord } from "./discord";
 import { flushAiReview } from "./ai-review";
-import { MARKET_KEY, refreshMarket } from "./market";
+import { MARKET_CRON, MARKET_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
 import { compare, exportSessions } from "./sim";
 import { fetchItemsJson } from "./ninja/job";
 import { dailyRoute } from "./daily/routes";
@@ -281,9 +281,8 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
       const [live, market, visitors] = await Promise.all([env.LIVE.get(STATE_KEY, { cacheTtl: 300 }), env.LIVE.get(MARKET_KEY, { cacheTtl: 300 }), env.LIVE.get(VISITORS_KEY, { cacheTtl: 300 })]);
       let m = market;
       if (!m) { try { m = JSON.stringify(await refreshMarket(env)); } catch { m = null; } }
-      // ブラウザに次の相場の取り直し (毎時 0 分の cron) の少し後まで覚えさせる。同じ人が 1 時間に何回開いてもサーバーに来るのは 1 回 (2026-10-10)
-      const now = new Date();
-      const untilNext = Math.max(60, 3600 - (now.getUTCMinutes() * 60 + now.getUTCSeconds()) + 120);
+      // ブラウザに次の相場の取り直し (毎時 15 分の cron、12-15 に 0 分から) の少し後まで覚えさせる。同じ人が 1 時間に何回開いてもサーバーに来るのは 1 回 (2026-10-10)
+      const untilNext = secondsUntilNextMarket(new Date());
       return new Response(`{"live":${live ?? "null"},"market":${m ?? "null"},"visitors":${visitors ?? "null"}}`, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${untilNext}`, ...CORS } });
     }
     case "/live.json": {
@@ -373,6 +372,11 @@ export default {
       ctx.waitUntil(pullDiscord(env).then(() => undefined).catch((e) => console.warn("discord:", String(e).slice(0, 200))));
       return;
     }
+    // 毎時 15 分: 相場だけ (12-15 オーナー「A」。poe2scout は 1 時間の写しを時間の終わり + 5 分ごろに出すので、0 分に取ると毎回ほぼ 1 時間取り逃す)
+    if (controller.cron === MARKET_CRON) {
+      ctx.waitUntil(refreshMarket(env).catch((e) => alert(env, "相場の取得", `poe2scout から取れない: ${String(e).slice(0, 200)}`)));
+      return;
+    }
     if (controller.cron === "0 0 * * *") {
       // 数字の日報を #日報 に流すのは 10-26 にやめた (オーナー「既定の報告はいらなくなった」)。サーバーの異常は KV の alertlog に残り、scripts/pull-server-notes.mjs が毎朝読む
       // 前の日の記録の件数を #分析ログファイル管理 に流すのは 10-26 にやめた (オーナー「分析ログファイル管理はいらんね」)。記録は D1 に残り、分析の部が pull-logs.mjs で読む
@@ -380,8 +384,7 @@ export default {
       // D1 が 400 MB (無料の 1 つの D1 は 500 MB、12-05 に 3 GB から直した) を超えたら古い日の記録から消す (logs-prune.ts、10-28 オーナー「３ＧＢ上限で設定あふっれたら古い奴から整理」)
       ctx.waitUntil(pruneLogsDaily(env, new Date(controller.scheduledTime)).catch((e) => alert(env, "記録の整理", `消せなかった: ${String(e).slice(0, 200)}`)));
     } else {
-      // 1 時間おき: 相場を取り直す (全員に同じ物を配る、market.ts)。配信の見張りは 8 時間おき (UTC 0・8・16 時)
-      ctx.waitUntil(refreshMarket(env).catch((e) => alert(env, "相場の取得", `poe2scout から取れない: ${String(e).slice(0, 200)}`)));
+      // 1 時間おき: 配信の見張りは 8 時間おき (UTC 0・8・16 時)。相場は 12-15 から上の毎時 15 分 (MARKET_CRON)
       if (new Date(controller.scheduledTime).getUTCHours() % 8 === 0) ctx.waitUntil(refresh(env));
       ctx.waitUntil(updateVisitors(env, new Date(controller.scheduledTime)).catch((e) => console.warn("visitors:", String(e).slice(0, 160))));
       // 流しそびれた AI の評価と見解があれば流す (台本の flush が落ちた時の拾い)

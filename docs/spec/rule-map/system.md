@@ -96,7 +96,7 @@
 | Y-114 | 口 | scripts/_marks.mjs:ADMIN_KINDS・scripts/admin/server.mjs:(頭) |
 | Y-115 | 印 | scripts/admin/server.mjs:get |
 | Y-116 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/switch.mjs:(頭)・scripts/admin/write.mjs:tag ほか 19 |
-| Y-117 | 印 | scripts/admin/release-copy.mjs:(頭)・scripts/admin/release-format.mjs:VER_RE・scripts/admin/release-log.mjs:(頭)・scripts/admin/release-pct.mjs:OK・scripts/admin/release-steps.mjs:(頭) ほか 3 |
+| Y-117 | 印 | scripts/admin/release-copy.mjs:(頭)・scripts/admin/release-format.mjs:VER_RE・scripts/admin/release-log.mjs:(頭)・scripts/admin/release-pct.mjs:OK・scripts/admin/release-pre.mjs:NOT ほか 4 |
 | Y-118 | 印 | scripts/admin/announce.mjs:(頭)・scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/write.mjs:tag ほか 8 |
 | Y-119 | 印 | scripts/admin/log.mjs:(頭)・scripts/admin/log.mjs:logResolve・scripts/admin/log.mjs:byId・scripts/admin/server.mjs:post |
 | Y-120 | 印 | scripts/admin/read.mjs:readHolds・scripts/admin/req-shipped.mjs:(頭)・scripts/admin/req-state.mjs:(頭)・scripts/admin/server.mjs:LOCAL_ONLY・scripts/admin/server.mjs:post ほか 6 |

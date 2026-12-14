@@ -1,0 +1,1853 @@
+{
+ "ca108": {
+  "ver": "1.0.8",
+  "stages": [
+   {
+    "id": "checkall",
+    "ja": "先の見張り",
+    "state": "run",
+    "from": 1797268941000,
+    "to": null
+   },
+   {
+    "id": "screen",
+    "ja": "画面の確かめ",
+    "state": "run",
+    "from": 1797268980000,
+    "to": null
+   },
+   {
+    "id": "bump",
+    "ja": "版上げ",
+    "state": "wait"
+   },
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "wait"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "wait"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "wait"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "wait"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "wait"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "wait"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "wait"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   },
+   {
+    "id": "tidy",
+    "ja": "後片付け",
+    "state": "wait"
+   }
+  ],
+  "current": "screen",
+  "upload": null,
+  "stopped": null,
+  "done": false,
+  "board": {
+   "now": "回し直し",
+   "stuck": "なし",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "checkall": [
+    {
+     "label": "check-all (HEAD 13e04e010・41 本)",
+     "rule": "R-09",
+     "state": "run",
+     "note": "回している"
+    },
+    {
+     "label": "lint:hex の数 (控え)",
+     "rule": "",
+     "note": "1 秒 · 終わりの値 1・[lint:hex] 生の色が増えた: 612 か所 (控え 590)。色は --exile-color-* の札で (style.css だけが生の色を持つ)",
+     "state": "fail"
+    },
+    {
+     "label": "audit-poe2db-tags --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "audit-poe2db-mods --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-client-vs-db-100 (1.0 の値の差)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-currency-db-100 (1.0 のカレンシーの説明)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "tree-step-same (E19)",
+     "rule": "",
+     "note": "44 秒",
+     "state": "done"
+    },
+    {
+     "label": "表 tree-shown-guard",
+     "rule": "",
+     "note": "24 秒",
+     "state": "done"
+    },
+    {
+     "label": "型 vue-tsc",
+     "rule": "",
+     "note": "86 秒",
+     "state": "done"
+    },
+    {
+     "label": "vitest 全部 (held-odds-all の外)",
+     "rule": "",
+     "note": "100 秒",
+     "state": "done"
+    },
+    {
+     "label": "ほか 30 本 (各 10 秒まで)",
+     "rule": "",
+     "state": "done",
+     "note": "check-spec-tidy・表 emu-case-table・check-client-100・check-ja-terms・地図 daily・地図 shared-ui・地図 emu・地図 system・地図 release・地図 engine・地図 post・地図 tutorial・地図 RE · 合わせて 39 秒"
+    },
+    {
+     "label": "残り 2 本",
+     "rule": "",
+     "state": "run",
+     "note": "回している (済んだ順に 1 行ずつ出る)"
+    }
+   ],
+   "screen": [
+    {
+     "label": "1460/1461 の確かめ (run.log にこの段の行が無い)",
+     "rule": "R-09",
+     "state": "run",
+     "note": ""
+    }
+   ],
+   "bump": [
+    {
+     "label": "版上げの commit (run.log にこの段の行が無い)",
+     "rule": "R-06",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "tidy": [
+    {
+     "label": "後片付け (出しの印を外す・req-shipped --apply、run.log にこの段の行が無い)",
+     "rule": "R-03",
+     "state": "wait",
+     "note": ""
+    }
+   ]
+  },
+  "startedAt": 1797268920000,
+  "endedAt": null,
+  "progress": {
+   "stages": {
+    "checkall": {
+     "pct": 95,
+     "n": 39,
+     "m": 41,
+     "by": "本"
+    },
+    "screen": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "bump": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 0,
+     "n": 0,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 0,
+     "n": 0,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 0,
+     "n": 0,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "verify": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tidy": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 7,
+    "done": 0,
+    "total": 13
+   }
+  },
+  "summary": null,
+  "lastAt": 1797268920000,
+  "lines": [
+   {
+    "hm": "02:22",
+    "text": "始め: 出し v1.0.8 (MOD 一覧のタブの石の札と色・破線の説明・ブラッド MOD の名前と札)。最終チェック長。版上げ前の HEAD 13e04e010 で check-all を裏で回す"
+   }
+  ],
+  "errs": 0,
+  "fixed": 0,
+  "deployFile": null,
+  "tries": 0,
+  "cutAt": 1797269070000
+ },
+ "stop108": {
+  "ver": "1.0.8",
+  "stages": [
+   {
+    "id": "checkall",
+    "ja": "先の見張り",
+    "state": "fail",
+    "from": 1797268941000,
+    "to": 1797269292000
+   },
+   {
+    "id": "screen",
+    "ja": "画面の確かめ",
+    "state": "wait"
+   },
+   {
+    "id": "bump",
+    "ja": "版上げ",
+    "state": "wait"
+   },
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "wait"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "wait"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "wait"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "wait"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "wait"
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "wait"
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "wait"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   },
+   {
+    "id": "tidy",
+    "ja": "後片付け",
+    "state": "wait"
+   }
+  ],
+  "current": "checkall",
+  "upload": null,
+  "stopped": "中止: check-all 赤 1 (lint:hex の数 612、控え 590)。版上げ・deploy はしていない。1461 は止めた (LISTEN 0)。ブラックへ返す",
+  "done": false,
+  "board": {
+   "now": "回し直し",
+   "stuck": "なし",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "checkall": [
+    {
+     "label": "check-all (HEAD 13e04e010・41 本)",
+     "rule": "R-09",
+     "state": "fail",
+     "note": "止まり check-all: 41 本・赤 1 (lint:hex の数 (控え))・前の結果を使った 4・352 秒"
+    },
+    {
+     "label": "lint:hex の数 (控え)",
+     "rule": "",
+     "note": "1 秒 · 終わりの値 1・[lint:hex] 生の色が増えた: 612 か所 (控え 590)。色は --exile-color-* の札で (style.css だけが生の色を持つ)",
+     "state": "fail"
+    },
+    {
+     "label": "audit-poe2db-tags --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "audit-poe2db-mods --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-client-vs-db-100 (1.0 の値の差)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-currency-db-100 (1.0 のカレンシーの説明)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "tree-step-same (E19)",
+     "rule": "",
+     "note": "44 秒",
+     "state": "done"
+    },
+    {
+     "label": "表 tree-shown-guard",
+     "rule": "",
+     "note": "24 秒",
+     "state": "done"
+    },
+    {
+     "label": "型 vue-tsc",
+     "rule": "",
+     "note": "86 秒",
+     "state": "done"
+    },
+    {
+     "label": "vitest 全部 (held-odds-all の外)",
+     "rule": "",
+     "note": "100 秒",
+     "state": "done"
+    },
+    {
+     "label": "vitest held-odds-all",
+     "rule": "",
+     "note": "166 秒",
+     "state": "done"
+    },
+    {
+     "label": "抜け道のテスト集 (B13)",
+     "rule": "",
+     "note": "346 秒",
+     "state": "done"
+    },
+    {
+     "label": "check-flag-age --gate (G-56、知らせ)",
+     "rule": "",
+     "note": "× 知らせ (止めない) · 3 秒 · 終わりの値 1・① 道が残っている 4 個 (src の flag(\"…\")・data-flag-… を消して本番の側だけ残す): dailyBackSave (21 版前・2 か所)、dailyGiveRank (21 版前・1 か所)、dailyPast (21 版前・1 か所)、postNotify (20 版前",
+     "state": "done"
+    },
+    {
+     "label": "ほか 30 本 (各 10 秒まで)",
+     "rule": "",
+     "state": "done",
+     "note": "check-spec-tidy・表 emu-case-table・check-client-100・check-ja-terms・地図 daily・地図 shared-ui・地図 emu・地図 system・地図 release・地図 engine・地図 post・地図 tutorial・地図 RE · 合わせて 39 秒"
+    }
+   ],
+   "screen": [
+    {
+     "label": "1460/1461 の確かめ (run.log にこの段の行が無い)",
+     "rule": "R-09",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "bump": [
+    {
+     "label": "版上げの commit (run.log にこの段の行が無い)",
+     "rule": "R-06",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "tidy": [
+    {
+     "label": "後片付け (出しの印を外す・req-shipped --apply、run.log にこの段の行が無い)",
+     "rule": "R-03",
+     "state": "wait",
+     "note": ""
+    }
+   ]
+  },
+  "startedAt": 1797268920000,
+  "endedAt": null,
+  "progress": {
+   "stages": {
+    "checkall": {
+     "pct": 100,
+     "n": 41,
+     "m": 41,
+     "by": "本"
+    },
+    "screen": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "bump": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 0,
+     "n": 0,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 0,
+     "n": 0,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 0,
+     "n": 0,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "verify": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tidy": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 7,
+    "done": 0,
+    "total": 13
+   }
+  },
+  "summary": null,
+  "lastAt": 1797269280000,
+  "lines": [
+   {
+    "hm": "02:22",
+    "text": "始め: 出し v1.0.8 (MOD 一覧のタブの石の札と色・破線の説明・ブラッド MOD の名前と札)。最終チェック長。版上げ前の HEAD 13e04e010 で check-all を裏で回す"
+   },
+   {
+    "hm": "02:28",
+    "text": "中止: check-all 赤 1 (lint:hex の数 612、控え 590)。版上げ・deploy はしていない。1461 は止めた (LISTEN 0)。ブラックへ返す",
+    "mark": "stop"
+   }
+  ],
+  "errs": 1,
+  "fixed": 0,
+  "deployFile": null,
+  "tries": 0,
+  "cutAt": 1797269340000
+ },
+ "newpre": {
+  "ver": "1.0.7",
+  "stages": [
+   {
+    "id": "checkall",
+    "ja": "先の見張り",
+    "state": "done",
+    "from": 1797265641000,
+    "to": 1797265992000
+   },
+   {
+    "id": "screen",
+    "ja": "画面の確かめ",
+    "state": "done",
+    "from": 1797265650000,
+    "to": 1797265800000
+   },
+   {
+    "id": "bump",
+    "ja": "版上げ",
+    "state": "done",
+    "from": 1797265800000,
+    "to": 1797265800000
+   },
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "skip"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done",
+    "from": 1797265860000,
+    "to": 1797265913000
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "run",
+    "from": 1797265913000,
+    "to": null
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "wait"
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "wait"
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "wait"
+   },
+   {
+    "id": "tidy",
+    "ja": "後片付け",
+    "state": "wait"
+   }
+  ],
+  "current": "preguard",
+  "upload": null,
+  "stopped": null,
+  "done": false,
+  "board": {
+   "now": "回し直し",
+   "stuck": "なし",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "skip",
+     "note": "飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "skip",
+     "note": "飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "skip",
+     "note": "飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 18.80s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "wait",
+     "note": ""
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "wait",
+     "note": ""
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "checkall": [
+    {
+     "label": "check-all (HEAD 13e04e010・41 本)",
+     "rule": "R-09",
+     "state": "done",
+     "note": "済み check-all: 41 本・赤 0・前の結果を使った 4・352 秒"
+    },
+    {
+     "label": "audit-poe2db-tags --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "audit-poe2db-mods --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-client-vs-db-100 (1.0 の値の差)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-currency-db-100 (1.0 のカレンシーの説明)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "tree-step-same (E19)",
+     "rule": "",
+     "note": "44 秒",
+     "state": "done"
+    },
+    {
+     "label": "表 tree-shown-guard",
+     "rule": "",
+     "note": "24 秒",
+     "state": "done"
+    },
+    {
+     "label": "型 vue-tsc",
+     "rule": "",
+     "note": "86 秒",
+     "state": "done"
+    },
+    {
+     "label": "vitest 全部 (held-odds-all の外)",
+     "rule": "",
+     "note": "100 秒",
+     "state": "done"
+    },
+    {
+     "label": "vitest held-odds-all",
+     "rule": "",
+     "note": "166 秒",
+     "state": "done"
+    },
+    {
+     "label": "抜け道のテスト集 (B13)",
+     "rule": "",
+     "note": "346 秒",
+     "state": "done"
+    },
+    {
+     "label": "check-flag-age --gate (G-56、知らせ)",
+     "rule": "",
+     "note": "× 知らせ (止めない) · 3 秒 · 終わりの値 1・① 道が残っている 4 個 (src の flag(\"…\")・data-flag-… を消して本番の側だけ残す): dailyBackSave (21 版前・2 か所)、dailyGiveRank (21 版前・1 か所)、dailyPast (21 版前・1 か所)、postNotify (20 版前",
+     "state": "done"
+    },
+    {
+     "label": "ほか 31 本 (各 10 秒まで)",
+     "rule": "",
+     "state": "done",
+     "note": "check-spec-tidy・表 emu-case-table・check-client-100・check-ja-terms・地図 daily・地図 shared-ui・地図 emu・地図 system・地図 release・地図 engine・地図 post・地図 tutorial・地図 RE · 合わせて 40 秒"
+    }
+   ],
+   "screen": [
+    {
+     "label": "1461 の確かめ通り (MOD 一覧の破線と説明の札・スキルの札 2 つ・日英・JS エラー 0)。版上げを commit",
+     "rule": "R-09",
+     "state": "done",
+     "note": "01:30"
+    }
+   ],
+   "bump": [
+    {
+     "label": "1461 の確かめ通り (MOD 一覧の破線と説明の札・スキルの札 2 つ・日英・JS エラー 0)。版上げを commit",
+     "rule": "R-06",
+     "state": "done",
+     "note": "01:30"
+    }
+   ],
+   "tidy": [
+    {
+     "label": "後片付け (出しの印を外す・req-shipped --apply、run.log にこの段の行が無い)",
+     "rule": "R-03",
+     "state": "wait",
+     "note": ""
+    }
+   ]
+  },
+  "startedAt": 1797265620000,
+  "endedAt": null,
+  "progress": {
+   "stages": {
+    "checkall": {
+     "pct": 100,
+     "n": 41,
+     "m": 41,
+     "by": "本"
+    },
+    "screen": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "bump": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 100,
+     "n": 3,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 100,
+     "n": 8,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 0,
+     "n": 0,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "verify": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tidy": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 50,
+    "done": 5,
+    "total": 10
+   }
+  },
+  "summary": null,
+  "lastAt": 1797265860000,
+  "lines": [
+   {
+    "hm": "01:27",
+    "text": "始め: 出し v1.0.7 (modWords の 1 行)。最終チェック長。版上げ前の HEAD で check-all を裏で回す・1461 の確かめ"
+   },
+   {
+    "hm": "01:30",
+    "text": "1461 の確かめ通り (MOD 一覧の破線と説明の札・スキルの札 2 つ・日英・JS エラー 0)。版上げを commit"
+   },
+   {
+    "hm": "01:31",
+    "text": "deploy:web 開始"
+   }
+  ],
+  "errs": 0,
+  "fixed": 0,
+  "deployFile": "release-1.0.7-deploy.txt",
+  "tries": 1,
+  "cutAt": 1797266160000
+ },
+ "newdone": {
+  "ver": "1.0.7",
+  "stages": [
+   {
+    "id": "checkall",
+    "ja": "先の見張り",
+    "state": "done",
+    "from": 1797265641000,
+    "to": 1797265992000
+   },
+   {
+    "id": "screen",
+    "ja": "画面の確かめ",
+    "state": "done",
+    "from": 1797265650000,
+    "to": 1797265800000
+   },
+   {
+    "id": "bump",
+    "ja": "版上げ",
+    "state": "done",
+    "from": 1797265800000,
+    "to": 1797265800000
+   },
+   {
+    "id": "d1",
+    "ja": "D1",
+    "state": "skip"
+   },
+   {
+    "id": "worker",
+    "ja": "Worker",
+    "state": "skip"
+   },
+   {
+    "id": "tsc",
+    "ja": "型",
+    "state": "skip"
+   },
+   {
+    "id": "guard",
+    "ja": "見張り",
+    "state": "done"
+   },
+   {
+    "id": "build",
+    "ja": "作り",
+    "state": "done",
+    "from": 1797265860000,
+    "to": 1797265913000
+   },
+   {
+    "id": "preguard",
+    "ja": "出す前の見張り",
+    "state": "done",
+    "from": 1797265913000,
+    "to": 1797266447000
+   },
+   {
+    "id": "upload",
+    "ja": "上げ",
+    "state": "done",
+    "from": 1797266447000,
+    "to": 1797266490000
+   },
+   {
+    "id": "verify",
+    "ja": "版の確認",
+    "state": "done",
+    "from": 1797266460000,
+    "to": 1797266460000
+   },
+   {
+    "id": "push",
+    "ja": "push",
+    "state": "done",
+    "from": 1797266460000,
+    "to": 1797266460000
+   },
+   {
+    "id": "tidy",
+    "ja": "後片付け",
+    "state": "done",
+    "from": 1797266460000,
+    "to": 1797266640000
+   }
+  ],
+  "current": null,
+  "upload": {
+   "n": 115,
+   "m": 115
+  },
+  "stopped": null,
+  "done": true,
+  "board": {
+   "now": "回し直し",
+   "stuck": "なし",
+   "updated": ""
+  },
+  "items": {
+   "tsc": [
+    {
+     "label": "型チェック vue-tsc --noEmit",
+     "rule": "R-06",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "guard": [
+    {
+     "label": "木を開く速さ",
+     "rule": "R-06b",
+     "state": "skip",
+     "note": "飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+    },
+    {
+     "label": "開き直し",
+     "rule": "R-06c",
+     "state": "skip",
+     "note": "飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+    },
+    {
+     "label": "結果の動き",
+     "rule": "R-06d",
+     "state": "skip",
+     "note": "飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+    }
+   ],
+   "build": [
+    {
+     "label": "vue-tsc --noEmit",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs save)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "vite build --config vite.web.config.ts",
+     "rule": "",
+     "state": "done",
+     "note": "built in 18.80s"
+    },
+    {
+     "label": "本番を出す時に 1 つ前の版の塊 (assets/) も残して一緒に置く (keep-prev-assets.mjs restore)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "相場の控え (build-market-fallback.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ベースごとの読み物のページ (/bases/<名前>.html) と一覧 (/bases/) を作る (build-seo-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "ブログ (クラフトで発見した事のエッセイ風のレポート) の静的なページを作る (build-blog-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "PoE2 で使える PoE1 のスキン (MTX・コスメティック) の静的なページ (build-cosmetics-pages.mjs)",
+     "rule": "",
+     "state": "done",
+     "note": ""
+    }
+   ],
+   "preguard": [
+    {
+     "label": "main 全体の見張り (check-all)",
+     "rule": "U-88",
+     "state": "done",
+     "note": ""
+    },
+    {
+     "label": "前後の比べ ベースの絵の引き当て [design-art]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "1.0.6 → 1.0.7 で違い 0 / 1326 鍵"
+    },
+    {
+     "label": "前後の比べ 本番の型 326 品でお題を組む計算 [daily-topic]",
+     "rule": "U-88 ①",
+     "state": "done",
+     "note": "1.0.6 → 1.0.7 で違い 0 / 589 鍵"
+    },
+    {
+     "label": "入口の確かめ",
+     "rule": "U-88 ②a",
+     "state": "done",
+     "note": "開く ○・JS のエラー 0・点くスイッチ 32 / RELEASED 32"
+    },
+    {
+     "label": "見た目の見張り",
+     "rule": "U-87",
+     "state": "done",
+     "note": "01:40:44 [並べ] 済み: × 0 / 決まり 82 (JS エラー 0) 飛ばした (メンテ) 5 場面 B,H,I,J,enH (72 秒)"
+    }
+   ],
+   "upload": [
+    {
+     "label": "本番の Web へ node ../../scripts/deploy-gate.mjs && wrangler deploy (server/web)",
+     "rule": "",
+     "state": "done",
+     "note": "上げ 115 / 115 · Version a7de7af8"
+    }
+   ],
+   "verify": [
+    {
+     "label": "出した後は版の番号だけ",
+     "rule": "R-10",
+     "state": "done",
+     "note": "01:42 済み: 版確認・push (27ed2ad92、本番 v1.0.7)"
+    }
+   ],
+   "push": [
+    {
+     "label": "main へ push (main への入れ方)",
+     "rule": "R-08",
+     "state": "done",
+     "note": "01:42 済み: 版確認・push (27ed2ad92、本番 v1.0.7)"
+    }
+   ],
+   "d1": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "worker": [
+    {
+     "label": "run.log にこの段の行が無い",
+     "rule": "",
+     "state": "skip",
+     "note": ""
+    }
+   ],
+   "checkall": [
+    {
+     "label": "check-all (HEAD 13e04e010・41 本)",
+     "rule": "R-09",
+     "state": "done",
+     "note": "済み check-all: 41 本・赤 0・前の結果を使った 4・352 秒"
+    },
+    {
+     "label": "audit-poe2db-tags --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "audit-poe2db-mods --check (E-01)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・× 知らせ。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-client-vs-db-100 (1.0 の値の差)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "check-currency-db-100 (1.0 のカレンシーの説明)",
+     "rule": "",
+     "note": "前の結果を使った · (HEAD 21e37ef14・2026-12-15 02:02・○。読む物に変わり無し、30 日以内)",
+     "state": "done"
+    },
+    {
+     "label": "tree-step-same (E19)",
+     "rule": "",
+     "note": "44 秒",
+     "state": "done"
+    },
+    {
+     "label": "表 tree-shown-guard",
+     "rule": "",
+     "note": "24 秒",
+     "state": "done"
+    },
+    {
+     "label": "型 vue-tsc",
+     "rule": "",
+     "note": "86 秒",
+     "state": "done"
+    },
+    {
+     "label": "vitest 全部 (held-odds-all の外)",
+     "rule": "",
+     "note": "100 秒",
+     "state": "done"
+    },
+    {
+     "label": "vitest held-odds-all",
+     "rule": "",
+     "note": "166 秒",
+     "state": "done"
+    },
+    {
+     "label": "抜け道のテスト集 (B13)",
+     "rule": "",
+     "note": "346 秒",
+     "state": "done"
+    },
+    {
+     "label": "check-flag-age --gate (G-56、知らせ)",
+     "rule": "",
+     "note": "× 知らせ (止めない) · 3 秒 · 終わりの値 1・① 道が残っている 4 個 (src の flag(\"…\")・data-flag-… を消して本番の側だけ残す): dailyBackSave (21 版前・2 か所)、dailyGiveRank (21 版前・1 か所)、dailyPast (21 版前・1 か所)、postNotify (20 版前",
+     "state": "done"
+    },
+    {
+     "label": "ほか 31 本 (各 10 秒まで)",
+     "rule": "",
+     "state": "done",
+     "note": "check-spec-tidy・表 emu-case-table・check-client-100・check-ja-terms・地図 daily・地図 shared-ui・地図 emu・地図 system・地図 release・地図 engine・地図 post・地図 tutorial・地図 RE · 合わせて 40 秒"
+    }
+   ],
+   "screen": [
+    {
+     "label": "1461 の確かめ通り (MOD 一覧の破線と説明の札・スキルの札 2 つ・日英・JS エラー 0)。版上げを commit",
+     "rule": "R-09",
+     "state": "done",
+     "note": "01:30"
+    }
+   ],
+   "bump": [
+    {
+     "label": "1461 の確かめ通り (MOD 一覧の破線と説明の札・スキルの札 2 つ・日英・JS エラー 0)。版上げを commit",
+     "rule": "R-06",
+     "state": "done",
+     "note": "01:30"
+    }
+   ],
+   "tidy": [
+    {
+     "label": "後片付け: req-shipped --apply・印は消した",
+     "rule": "R-03",
+     "state": "done",
+     "note": "01:44"
+    }
+   ]
+  },
+  "startedAt": 1797265620000,
+  "endedAt": 1797266640000,
+  "progress": {
+   "stages": {
+    "checkall": {
+     "pct": 100,
+     "n": 41,
+     "m": 41,
+     "by": "本"
+    },
+    "screen": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "bump": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "d1": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "worker": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tsc": {
+     "pct": null,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "guard": {
+     "pct": 100,
+     "n": 3,
+     "m": 3,
+     "by": "行"
+    },
+    "build": {
+     "pct": 100,
+     "n": 8,
+     "m": 8,
+     "by": "行"
+    },
+    "preguard": {
+     "pct": 100,
+     "n": 5,
+     "m": 5,
+     "by": "行"
+    },
+    "upload": {
+     "pct": 100,
+     "n": 115,
+     "m": 115,
+     "by": "ファイル"
+    },
+    "verify": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "push": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    },
+    "tidy": {
+     "pct": 100,
+     "n": null,
+     "m": null,
+     "by": null
+    }
+   },
+   "all": {
+    "pct": 100,
+    "done": 10,
+    "total": 10
+   }
+  },
+  "summary": [
+   {
+    "k": "出した中身",
+    "text": "3606〜5409) とウィザリングプレゼンスの札・EN・JS エラー 0 を見た"
+   },
+   {
+    "k": "スイッチ",
+    "text": "RELEASED に modWords"
+   },
+   {
+    "k": "止まって回し直し",
+    "text": "なし"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "この出しで無い段: D1・Worker・型"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "見張り: 木を開く速さ (R-06b) — 飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "見張り: 開き直し (R-06c) — 飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+   },
+   {
+    "k": "飛ばした所",
+    "text": "見張り: 結果の動き (R-06d) — 飛ばした: 前の出し 7eb0c8bf1 からツリーのコードの変わり 0 (見たファイル 396) (スイッチの表の名前の行だけの変わり 2 は数えない)"
+   }
+  ],
+  "lastAt": 1797266640000,
+  "lines": [
+   {
+    "hm": "01:27",
+    "text": "始め: 出し v1.0.7 (modWords の 1 行)。最終チェック長。版上げ前の HEAD で check-all を裏で回す・1461 の確かめ"
+   },
+   {
+    "hm": "01:30",
+    "text": "1461 の確かめ通り (MOD 一覧の破線と説明の札・スキルの札 2 つ・日英・JS エラー 0)。版上げを commit"
+   },
+   {
+    "hm": "01:31",
+    "text": "deploy:web 開始"
+   },
+   {
+    "hm": "01:41",
+    "text": "deploy:web 済み rc=0"
+   },
+   {
+    "hm": "01:41",
+    "text": "本番 v1.0.7 を確認 (JS エラー 0)・push 27ed2ad92"
+   },
+   {
+    "hm": "01:42",
+    "text": "済み: 版確認・push (27ed2ad92、本番 v1.0.7)"
+   },
+   {
+    "hm": "01:44",
+    "text": "後片付け: req-shipped --apply・印は消した"
+   }
+  ],
+  "errs": 0,
+  "fixed": 0,
+  "deployFile": "release-1.0.7-deploy.txt",
+  "tries": 1,
+  "cutAt": 1797266640000
+ }
+}

@@ -8,6 +8,24 @@
 import type { Env, Fetch } from "./types";
 
 export const MARKET_KEY = "market";
+
+/**
+ * 相場を取る cron (wrangler.jsonc の crons と同じ文字)。12-15 オーナー「A」で毎時 0 分 → 15 分:
+ * poe2scout は GGG の 1 時間の写しを時間の終わり + 5 分ごろに出すので、0 分に取ると毎回ほぼ 1 時間取り逃す
+ */
+export const MARKET_CRON = "15 * * * *";
+export const MARKET_MINUTE = 15;
+
+/**
+ * /boot.json をブラウザが覚える秒: 次の相場の取り直し (毎時 MARKET_MINUTE 分) の 7 分後まで、最低 60 秒。
+ * 7 分 = cron が書き終わるまで + /boot.json の KV の読みの cacheTtl 300 秒 + 余り。
+ * (前は「次の 0 分 + 2 分」で、0〜5 分に開いた人は KV の端の古い相場を 1 時間覚えることがあった)
+ */
+export function secondsUntilNextMarket(now: Date): number {
+  const sec = now.getUTCMinutes() * 60 + now.getUTCSeconds();
+  const target = MARKET_MINUTE * 60 + 420;
+  return Math.max(60, (target - sec + 3600) % 3600);
+}
 const SCOUT = "https://api.poe2scout.com";
 const UA = { accept: "application/json", "user-agent": "ExileDesk-web/0.1 (https://github.com/kyohei0612/exiledesk)" };
 
