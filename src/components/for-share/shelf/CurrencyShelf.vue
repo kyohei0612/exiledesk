@@ -24,7 +24,6 @@ import { useShelf } from "../../../state/for-share/shelf-context";
 import { bonesFor, CRAFT_RUNE_KEYS, essenceShelf, markShelf, nameOfKey, OMEN_GROUPS, ORBS, runesFor } from "../../../state/for-share/craft-stage-shelf";
 import { tr } from "../../../i18n/lang";
 import { TIER } from "../../../state/for-share/tier-word";
-import { flag } from "../../../web/release-flags";
 import { isPhoneShape } from "../../../utils/phone-shape";
 
 const emit = defineEmits<{ hold: [key: string] }>();
@@ -190,12 +189,11 @@ const shelfWhy = computed(() => {
   ];
 });
 /**
- * 対象は合うのに打てないエッセンス・合金の種類 (スイッチ shelfFamWhy、U-13)。使用可能から黙って消さず、エッセンスの節の後ろに灰色 + 理由で残す。
+ * 対象は合うのに打てないエッセンス・合金の種類 (U-13)。使用可能から黙って消さず、エッセンスの節の後ろに灰色 + 理由で残す。
  * 合金は段が 1 つなので、種類ごと消えると理由の出る所が無かった (要望 fb-db323e44)。対象の合わない段 (マジックのパーフェクトなど) だけの種類は出さない。
  * エッセンスが 1 つも打てない時は出さず、今の 1 行 (shelfWhy) に任せる (コラプトなどで灰色が並ぶだけになる)
  */
 const essBlocked = computed((): { id: string; k: string; reason: string }[] => {
-  if (!flag("shelfFamWhy")) return [];
   void craftStage.omens.value;
   const why = (k: string): string | null => (craftStage.usableBare ?? craftStage.usable)(k);
   const out: { id: string; k: string; reason: string }[] = [];
@@ -333,7 +331,7 @@ const TABS = computed(() => (!props.full ? [] : [
               </span>
               <ShelfButton v-else :k="groupKeys(id)[0] ?? id" @pick="emit('hold', $event)" />
             </template>
-            <!-- 対象は合うのに打てない種類は灰色 + 理由 (押しても持たない。スイッチ shelfFamWhy、U-13) -->
+            <!-- 対象は合うのに打てない種類は灰色 + 理由 (押しても持たない。U-13) -->
             <template v-if="sec.kind === 'essence-families'">
               <div v-for="b in essBlocked" :key="'x' + b.id" data-shelf-blocked class="flex w-[80px] flex-col items-center vo:w-[calc(25vw-1.6rem)] vo:min-w-[60px]">
                 <ShelfButton :k="b.k" class="cursor-not-allowed" />

@@ -128,7 +128,7 @@ export function leaveUnsaved(): boolean {
  */
 export function closeTurned(fallback: () => void, ans: true | "save" | null = null, to?: () => void): void {
   if (to && ans !== null) { leaveAsk.value = to; answerLeave(ans); return; }
-  const back = histOf() > 0 && !prevIsFeedback(); // 1 つ前が要望なら戻らず行き先へ (dailyPhoneFix、U-53d5)
+  const back = histOf() > 0 && !prevIsFeedback(); // 1 つ前が要望なら戻らず行き先へ (U-53d5)
   const go = (): void => { if (!back) { fallback(); return; } if (ans !== null) popThrough = true; history.back(); };
   if (ans === null) { go(); return; }
   leaveAsk.value = go;

@@ -1,5 +1,5 @@
 /*
- * tap44.css — 指の端末で小さいボタンの押せる所を広げる (スイッチ tap44、U-55。後でやる 31: ねむさん fb-ddc080ba・yozakuea さん fb-c1cecdf7、12-08)
+ * tap44.css — 指の端末で小さいボタンの押せる所を広げる (U-55。後でやる 31: ねむさん fb-ddc080ba・yozakuea さん fb-c1cecdf7、12-08)
  * 見た目の大きさは変えず、::after を外へはみ出させて押せる所だけ広げる。PC (マウス = pointer: fine) では何も効かない。
  *   .tap     = 縦横とも --tap まで広げる (まわりが空いた 1 つだけの物: 窓の ×・? など)
  *   .tap-y   = 縦だけ広げる (横に並んだボタンの帯・木の手の札。隣のボタンの所を取らない)
@@ -10,9 +10,10 @@
 :root { --tap: 44px; --tap-row: 44px; }
 :root[data-tree-build] { --tap: 64px; --tap-row: 44px; }
 
+/* :root:root は詳しさをこれまでと同じ (class 2 つ分) に保つための重ね書き。1 つに縮めない */
 @media (pointer: coarse) {
-  :root[data-flag-tap44] :is(.tap, .tap-y):not(.absolute, .fixed, .sticky) { position: relative; }
-  :root[data-flag-tap44] :is(.tap, .tap-y)::after {
+  :root:root :is(.tap, .tap-y):not(.absolute, .fixed, .sticky) { position: relative; }
+  :root:root :is(.tap, .tap-y)::after {
     content: "";
     position: absolute;
     top: min(0px, calc((100% - var(--tap)) / 2));
@@ -20,6 +21,6 @@
     left: min(0px, calc((100% - var(--tap)) / 2));
     right: min(0px, calc((100% - var(--tap)) / 2));
   }
-  :root[data-flag-tap44] .tap-y::after { left: 0; right: 0; }
-  :root[data-flag-tap44] .tap-row { min-height: var(--tap-row); }
+  :root:root .tap-y::after { left: 0; right: 0; }
+  :root:root .tap-row { min-height: var(--tap-row); }
 }

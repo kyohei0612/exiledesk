@@ -136,7 +136,7 @@ const canTurnByButton = (): boolean =>
   typeof document !== "undefined" && !!document.documentElement.requestFullscreen && typeof (screen.orientation as LockOrientation | undefined)?.lock === "function";
 /** 横に固定した (木を組む画面を離れたら外す) */
 let turnedByButton = false;
-/** 木を離れても、ボタンで固定した向き・全画面を外さない間 (要望のページ。WebApp が書く、スイッチ dailyPhoneFix、U-53d5)。頁を回す形 (iPhone) は今まで通り外す */
+/** 木を離れても、ボタンで固定した向き・全画面を外さない間 (要望のページ。WebApp が書く、U-53d5)。頁を回す形 (iPhone) は今まで通り外す */
 export const keepTurn = ref(false);
 export async function turnByButton(): Promise<boolean> {
   startSettle(); // (run F4) 押した直後も幕と回る輪 (頁の幅を替える前に描く)
