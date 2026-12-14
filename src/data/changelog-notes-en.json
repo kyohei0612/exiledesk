@@ -1,4 +1,10 @@
 {
+  "1.0.5": [
+    "Fixed the Ignite, Freeze and Shock suffixes (Flammability Magnitude, Freeze Buildup, Shock Chance) also rolling outside Wands and Staves; they now appear only on Wands and Staves. Updated the level, defences and requirements of 7 shields to match poe2db",
+    "Bloodvial (Bloodmark) reforges now roll the dedicated modifiers from poe2db's per-item-class table (64 modifiers) instead of the 10 placeholders. Their weights are not public yet, so they are provisional",
+    "Updated the Blood modifier label and the Bloodvial help text to match the current data (poe2db per-item-class table, provisional weights)",
+    "Essence of the Breach can no longer be used on items that already have a Fractured modifier, matching the game (pending Forgemarks are not Fractured yet, so it can still be used after marking)"
+  ],
   "1.0.4": [
     "The currency shelf's folding sections (other runes, legacies, soul cores, etc.) now start collapsed on both mobile and PC",
     "Removed Perfect Vision Rune and Legacy of Kingsguard, which can no longer be obtained in 1.0, from the currency shelf"

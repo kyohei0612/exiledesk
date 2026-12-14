@@ -1,5 +1,35 @@
 [
  {
+  "v": "1.0.5",
+  "date": "2026-12-14",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "発火・凍結・感電のサフィックス (可燃性の強度・凍結蓄積・感電付与確率) が杖・スタッフ以外にも付いていたのを直し、杖・スタッフだけにしました。盾 7 種のレベル・防御・要求を poe2db の値に直しました",
+    "en": "Fixed the Ignite, Freeze and Shock suffixes (Flammability Magnitude, Freeze Buildup, Shock Chance) also rolling outside Wands and Staves; they now appear only on Wands and Staves. Updated the level, defences and requirements of 7 shields to match poe2db"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "血の小瓶 (ブラッドマーク) のリフォージで付く専用の MOD を、仮の 10 個から poe2db に出た部位ごとの表 (64 種) に替えました。出る重みはまだ公開されていないので仮です",
+    "en": "Bloodvial (Bloodmark) reforges now roll the dedicated modifiers from poe2db's per-item-class table (64 modifiers) instead of the 10 placeholders. Their weights are not public yet, so they are provisional"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブラッド MOD の札と血の小瓶の説明の文を、今の中身 (poe2db の部位ごとの表、重みは仮) に合わせました",
+    "en": "Updated the Blood modifier label and the Bloodvial help text to match the current data (poe2db per-item-class table, provisional weights)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブリーチのエッセンスを、もうフラクチャーの MOD がある品には使えないようにしました (ゲームの動きに合わせました。リフォージ前の印は固定ではないので、印を付けた後なら使えます)",
+    "en": "Essence of the Breach can no longer be used on items that already have a Fractured modifier, matching the game (pending Forgemarks are not Fractured yet, so it can still be used after marking)"
+   }
+  ]
+ },
+ {
   "v": "1.0.4",
   "date": "2026-12-12",
   "items": [
@@ -824,36 +854,6 @@
     "area": "",
     "text": "シミュレーターで、大きなツリーの箱を簡単な四角で描くのを、10% より小さく縮めた時からにしました",
     "en": "Simulator: large trees now switch to simple squares only when zoomed out below 10% (was 20%)"
-   }
-  ]
- },
- {
-  "v": "0.1.871",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの最終チェックで、重ねて描いた箱の裏の空の箱のせいで外れの箱が隠れたままになり、「要確認」だけが出て先へ進めなかったのを直しました。「未設定 n 個・次へ」で手を決める箱へ順に寄れます",
-    "en": "Simulator final check: fixed an empty box behind stacked boxes keeping a miss box hidden, which left only \"to review\" and blocked you from going on. \"N unset · Next\" now takes you to each box that needs a move"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "スマホのエミュレーターで、下の帯の「×」「戻す」ボタンを押しやすい大きさにしました",
-    "en": "Emulator on phones: the \"×\" and \"Undo\" buttons in the bottom bar are now larger and easier to tap"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの参加の数の「ほか n 人」を押しやすくしました",
-    "en": "Daily: the \"+ n more\" participant count is now easier to tap"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "動きを減らす設定の時、スマホで MOD の文が枠からはみ出すことがあったのを直しました",
-    "en": "Fixed mod text sometimes overflowing its box on phones when reduced motion is on"
    }
   ]
  }
