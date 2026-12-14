@@ -6,7 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| modTabStone・modWordFast (MOD 一覧のタブを石の板と出どころの色に・ブラッドは血の小瓶、破線の説明をすぐ出す、U-12p・U-12u。オーナー 12-15「C と 1」「確認したから出しておｋ」) | d72b02912 | MOD 一覧のタブを出どころの色の石の札に (冒涜は緑・エッセンスは水色・ブラッド MOD は赤と血の小瓶・ルーンはその色)。言葉の破線にカーソルを乗せるとすぐ説明が出るように | MOD list tabs are now stone plates in each source's colour (Desecrated green, Essence blue, Blood MODs red with the blood vial, runes in their own colour). Underlined terms now show their explanation right away |
+| modTabStone・modWordFast (MOD 一覧のタブを石の板と出どころの色に・ブラッドは血の小瓶、破線の説明をすぐ出す、U-12p・U-12u。オーナー 12-15「C と 1」「確認したから出しておｋ」) | d72b02912・17f101d50 | MOD 一覧のタブを出どころの色の石の札に (冒涜は緑・エッセンスは水色・ブラッド MOD は赤と血の小瓶・ルーンはその色)。ブラッド MOD の名前を「血の小瓶で付与」にし、重みの断りの札を付けた。言葉の破線にカーソルを乗せるとすぐ説明が出るように | MOD list tabs are now stone plates in each source's colour (Desecrated green, Essence blue, Blood mods red with the blood vial, runes in their own colour). Blood mods are now labelled "from Bloodvials" with a note on their weights. Underlined terms now show their explanation right away |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
