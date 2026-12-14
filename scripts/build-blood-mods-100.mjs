@@ -70,10 +70,44 @@ function clientOf(e) {
 }
 
 /**
- * クライアントに日本語が無い行の自前の訳 (鍵はクライアントの id)。言い回しはクライアントの似た行に合わせる。クライアントに日本語が入ったらそちらが勝つ。
- * 串刺し: クライアントの「この武器による[Hit|ヒット]は[Impale|串刺し]を5回付与する」の形 (stat_descriptions にも日本語が無い、オーナー 12-14「全部進めて」)
+ * クライアントの行に当たらない行の公式の日本語 (鍵は表の id)。クライアントの行の日本語が当たればそちらが勝つ。(ジン部長 12-14 夜 jin-bloodja1214)
+ * - Grants Skill: 形「スキルを付与: 〜」とスキルの名前は src/i18n/unique-mods-ja.json の同じ英文の行 (無い 3 つは同じ形 + skills-ja-client.json の名前)
+ *   (Purity of Fire は MOD の行・ジェムの名前とも「ファイヤー」、skills-ja-client だけ「ファイア」。MOD の行に合わせた)
+ * - 呪いの持続時間: クライアントの日本語の文 (値の幅が poe2db (-50—30) とクライアント (30--50) で違って当たらないだけ) の値を # に
  */
-const OUR_JA = { ConquerorsMaceSlamsInflictImpales1: "スラムスキルによるヒットは串刺しを#回付与する" };
+const OFFICIAL_JA = {
+  Poe2db_Amulets_GrantsSkillUnleash: "スキルを付与: アンリーシュ",
+  Poe2db_Amulets_GrantsSkillImpurity: "スキルを付与: インピュリティ",
+  Poe2db_Amulets_GrantsSkillSpellslinger: "スキルを付与: スペルスリンガー",
+  Poe2db_Amulets_GrantsSkillSigilofPower: "スキルを付与: シギルオブパワー",
+  Poe2db_Belts_GrantsSkillPurityofFire: "スキルを付与: ピュリティオブファイヤー",
+  Poe2db_Belts_GrantsSkillPurityofIce: "スキルを付与: ピュリティオブアイス",
+  Poe2db_Belts_GrantsSkillPurityofLightning: "スキルを付与: ピュリティオブライトニング",
+  Poe2db_Body_Armours_dex_GrantsSkillWitheringPresence: "スキルを付与: ウィザリングプレゼンス",
+  Poe2db_Body_Armours_dex_GrantsSkillHeartofIce: "スキルを付与: ハートオブアイス",
+  Poe2db_Boots_dex_GrantsSkillDecompose: "スキルを付与: デコンポーズ",
+  ConquerorsHelmetReducedCurseDuration1: "呪いスキルのスキル効果持続時間が#%減少する",
+};
+
+/**
+ * 公式の日本語がどこにも無い行の自前の訳 (鍵は表の id)。言い回しはクライアントの似た行に、用語は keywords-ja.json に合わせる。公式の日本語が入ったらそちらが勝つ。
+ * 串刺し: クライアントの「この武器による[Hit|ヒット]は[Impale|串刺し]を5回付与する」の形 (stat_descriptions にも日本語が無い、オーナー 12-14「全部進めて」)
+ * ほか 10 行: オーナー 12-14「たてて」(ジン部長 jin-bloodja1214)。一覧と元にした行は docs/org/emulator/notes/2026-12-14-bloodmark-table.md の 3
+ * (Haunted だけは用語の日本語も無く「ホーンテッド」と仮に書いた。Mage's Legacy はクライアントが「(1-14)の遺産」で poe2db が番号の所に名前を入れた形なので、用語の「メイジの遺産」だけに)
+ */
+const OUR_JA = {
+  ConquerorsMaceSlamsInflictImpales1: "スラムスキルによるヒットは串刺しを#回付与する",
+  ConquerorsBeltMagebloodLegacy1: "メイジの遺産",
+  Poe2db_Bows_AlwaysPoisononHitwithAttacks: "アタックによるヒット時に常に毒を付与する",
+  Poe2db_Bows_RepeatableAttackshavechancetoRepeatanadditionalt: "繰り返し可能アタックは#%の確率で追加で1回繰り返す",
+  Poe2db_Crossbows_chancetodoubleProjectilesofMergingSkills: "#%の確率でマージスキルの投射物が2倍になる",
+  ConquerorsCrossbowLastBoltBleeds1: "クロスボウアタックの最後のボルトはヒット時に出血を付与する",
+  ConquerorsGlovesApplyHauntedOnBlind1: "敵を盲目にした時にホーンテッドを#秒間付与する",
+  ConquerorsSpearCorruptedBlood1: "物理ヒットダメージの#%に等しい穢れた血を付与する",
+  ConquerorsCasterPhysicalSpellsInflictBleed1: "物理スペルによるヒットは出血を付与する",
+  ConquerorsTalismanAllFormsLunarBlessing1: "ルナーブレッシングはクマ形態およびワイバーン形態でも有効なままになる",
+  ConquerorsTalismanAllFormsWalkingCalamity1: "ウォーキングカラミティはウェアウルフ形態およびワイバーン形態でも有効なままになる",
+};
 
 const mods = new Map(); // 鍵 (クライアントの id か文と値) → 行
 const counts = { pages: 0, rows: 0, skipped: 0, noClient: [], noJa: [] };
@@ -99,11 +133,12 @@ for (const f of readdirSync(CACHE).filter((x) => x.endsWith(".html")).sort()) {
     const jaRaw = c && MJA[c.id]?.text && MJA[c.id].text !== MEN[c.id]?.text ? MJA[c.id].text : null;
     const ja = !jaRaw ? null : !ranges.length ? (c.sameShape ? strip(jaRaw) : null)
       : jaTemplate(jaRaw, ranges) ?? (cRanges.length === ranges.length ? jaTemplate(jaRaw, cRanges) : null);
-    const textJa = ja ?? OUR_JA[c?.id];
+    // クライアントに無い行は頁と文から (並び順で変わらない id。木・共有の URL に残るので)
+    const id = c?.id ?? `Poe2db_${page}_${text.replace(/[^A-Za-z0-9]+/g, "").slice(0, 48)}`;
+    const textJa = ja ?? OFFICIAL_JA[id] ?? OUR_JA[id];
     if (!textJa) counts.noJa.push(`${page} | ${text}`);
     mods.set(key, {
-      // クライアントに無い行は頁と文から (並び順で変わらない id。木・共有の URL に残るので)
-      id: c?.id ?? `Poe2db_${page}_${text.replace(/[^A-Za-z0-9]+/g, "").slice(0, 48)}`,
+      id,
       families: e.ModFamilyList, name: e.Name, level: Number(e.Level), text, ...(textJa ? { textJa } : {}), ranges,
       ...(c ? { stats: c.v.stats.map((s) => s.id) } : {}), pages: [page],
     });
@@ -113,7 +148,7 @@ for (const f of readdirSync(CACHE).filter((x) => x.endsWith(".html")).sort()) {
 const list = [...mods.values()];
 const out = {
   generated: new Date().toISOString().slice(0, 10),
-  source: `poe2db us の部位の頁の bloodmark (${CACHE_ARG}、scripts/build-blood-mods-100.mjs)。日本語はクライアント 1.0.0.1 の mods.ja.json (無い行の一部は台本の OUR_JA の自前の訳)`,
+  source: `poe2db us の部位の頁の bloodmark (${CACHE_ARG}、scripts/build-blood-mods-100.mjs)。日本語はクライアント 1.0.0.1 の mods.ja.json (当たらない行は台本の OFFICIAL_JA = src/i18n の公式の行、OUR_JA = 自前の訳)`,
   note: "重みは poe2db もクライアントも全部 1 (未公開)。表の中は同じ重みの仮置き (blood-mods.ts の BLOOD_WEIGHT)。トラップの頁は poe2db の表示の誤りの見立てで取り込まない。確定で専用の MOD が付くかは保留 (emulator/todo.md の ③)",
   counts: { pages: counts.pages, rows: counts.rows, mods: list.length, skippedTrapRows: counts.skipped, noClient: counts.noClient.length, noJa: counts.noJa.length },
   mods: list,

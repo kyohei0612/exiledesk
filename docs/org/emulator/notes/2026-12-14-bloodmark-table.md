@@ -34,6 +34,26 @@
   - クライアントの日本語が英語のまま 6 種 (Crossbow の final bolt・Spear の Corrupted Blood・Staves の Physical Spell Hits・Talisman 2 種・Haunted)
   - 値の形が合わない 3 種 (Mage's Legacy = クライアントは「Legacy of (1-14)」、Curse の持続時間 = poe2db (-50—30) とクライアント (30--50)、Impales = クライアントは英語のまま)
   - 12-14 夜 (jin-impales1214): Impales の 1 種は台本の `OUR_JA` に自前の訳を足した (「スラムスキルによるヒットは串刺しを#回付与する」。クライアントの mods.ja・stat_descriptions・poe2db jp のどれにも日本語が無い)。残り 21 種は英語のまま
+  - 12-14 夜 (jin-bloodja1214、オーナー「たてて」): 残り 21 種に日本語を付けた。**英語のままの行は 0**。公式 11 種は台本の `OFFICIAL_JA`、自前 10 種は `OUR_JA` (下の表)。用語は `src/i18n/keywords-ja.json` (クライアントのキーワード) とスキルの名前 `skills-ja-client.json`・`unique-mods-ja.json`
+
+| 英語 (poe2db) | 日本語 | 出どころ |
+|---|---|---|
+| Grants Skill: Impurity / Sigil of Power / Purity of Fire / Purity of Ice / Purity of Lightning / Heart of Ice / Decompose | スキルを付与: インピュリティ / シギルオブパワー / ピュリティオブファイヤー / ピュリティオブアイス / ピュリティオブライトニング / ハートオブアイス / デコンポーズ | 公式 (`unique-mods-ja.json` に同じ英文の行) |
+| Grants Skill: Unleash / Spellslinger / Withering Presence | スキルを付与: アンリーシュ / スペルスリンガー / ウィザリングプレゼンス | 公式 (形は上の行、名前は `skills-ja-client.json`) |
+| Curse Skills have #% reduced Skill Effect Duration | 呪いスキルのスキル効果持続時間が#%減少する | 公式 (クライアントの日本語の文。値の幅が poe2db と違って当たらなかっただけ) |
+| Legacy of Mage's Legacy | メイジの遺産 | **自前** (クライアントは「(1-14)の遺産」で番号の所に遺産の名前が入る。poe2db は番号の所に「Mage's Legacy」と入れた形なので、キーワードの「メイジの遺産」だけにした) |
+| Always Poison on Hit with Attacks | アタックによるヒット時に常に毒を付与する | **自前** (「[Attack] によるヒット時に…毒を付与する」「…常に毒を付与する」の公式の行を組んだ) |
+| Repeatable Attacks have #% chance to Repeat an additional time | 繰り返し可能アタックは#%の確率で追加で1回繰り返す | **自前** (「繰り返し可能アタック」「繰り返す」は公式の行) |
+| #% chance to double Projectiles of Merging Skills | #%の確率でマージスキルの投射物が2倍になる | **自前** (キーワード Merging = マージ・Projectile = 投射物) |
+| The final bolt of Crossbow Attacks inflicts Bleeding on Hit | クロスボウアタックの最後のボルトはヒット時に出血を付与する | **自前** |
+| Inflict Haunted for # seconds on Blinding an enemy | 敵を盲目にした時にホーンテッドを#秒間付与する | **自前** (Haunted は用語の日本語もどこにも無い。「ホーンテッド」はカナの仮。Blind = 盲目) |
+| Inflicts Corrupted Blood equal to #% of Physical Hit Damage | 物理ヒットダメージの#%に等しい穢れた血を付与する | **自前** (Corrupted Blood = 穢れた血) |
+| Physical Spell Hits inflict Bleeding | 物理スペルによるヒットは出血を付与する | **自前** |
+| Lunar Blessing remains active in Bear and Wyvern Forms | ルナーブレッシングはクマ形態およびワイバーン形態でも有効なままになる | **自前** (スキル名は `skills-ja-client.json`、形態はキーワード) |
+| Walking Calamity remains active in Werewolf and Wyvern Forms | ウォーキングカラミティはウェアウルフ形態およびワイバーン形態でも有効なままになる | **自前** (同上) |
+
+  - Purity of Fire は MOD の行 (`unique-mods-ja`)・ジェムの名前 (`items-ja-client`) が「ファイヤー」、`skills-ja-client` だけ「ファイア」。MOD の行に合わせた。
+  - クライアントやパッチで公式の日本語が出たら、台本の作り直しでクライアントの文が先に当たる (`OFFICIAL_JA`・`OUR_JA` は当たらない行だけに効く)。
 - 片手メイスの「Spend an Endurance Charge … Trigger Crater」の日本語はクライアントの文のまま「…埋もれた刃をトリガーする」(英語と技の名前が違う。クライアントの訳)。
 
 ## 4. ほかの部へ (渡し先はブラック)
