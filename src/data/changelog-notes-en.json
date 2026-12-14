@@ -1,4 +1,9 @@
 {
+  "1.0.8": [
+    "MOD list tabs are now stone plates in each source's colour (Desecrated green, Essence blue, Blood mods red with the blood vial, runes in their own colour)",
+    "Blood mods are now labelled \"from Bloodvials\", with a note on their weights",
+    "Underlined terms now show their explanation right away"
+  ],
   "1.0.7": [
     "Hovering keywords in mod lists now shows their description. Mods that grant a skill show the skill icon and a detailed skill card with per-level values"
   ],

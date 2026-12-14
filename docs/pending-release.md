@@ -6,10 +6,10 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| modTabStone・modWordFast (MOD 一覧のタブを石の板と出どころの色に・ブラッドは血の小瓶、破線の説明をすぐ出す、U-12p・U-12u。オーナー 12-15「C と 1」「確認したから出しておｋ」) | d72b02912・17f101d50 | MOD 一覧のタブを出どころの色の石の札に (冒涜は緑・エッセンスは水色・ブラッド MOD は赤と血の小瓶・ルーンはその色)。ブラッド MOD の名前を「血の小瓶で付与」にし、重みの断りの札を付けた。言葉の破線にカーソルを乗せるとすぐ説明が出るように | MOD list tabs are now stone plates in each source's colour (Desecrated green, Essence blue, Blood mods red with the blood vial, runes in their own colour). Blood mods are now labelled "from Bloodvials" with a note on their weights. Underlined terms now show their explanation right away |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+済み (RELEASED に modTabStone・modWordFast、2026-12-15、v1.0.8、最終チェック長、オーナー 12-15「確認したから出しておｋ」、ブラック 271): MOD 一覧のタブを出どころの色の石の札に・ブラッドは血の小瓶 (U-12p、d72b02912・17f101d50・b3cbdb97a)・ブラッド MOD の名前「血の小瓶で付与」と札・言葉の破線の説明をすぐ (U-12u)。出す前に開発版の作り 1461 で石の札の色・ブラッドの節の名前と札・破線の説明 (系統の札は出ない)・日英・JS エラー 0 を見た。更新内容 日英 各 3 行。deploy:web だけ。
 済み (RELEASED に modWords、2026-12-15、v1.0.7、最終チェック長、オーナー 12-15「出して」、ブラック 271): MOD 一覧の文の言葉の破線と説明の札・「スキルを付与」の行のスキルの絵と札 (U-12t・U-12u・U-45、2593e70f5)。スキルの札のデータのクライアント 1.0 での作り直し (189f404f0) はスイッチ無しで同じ出し。出す前に開発版の作り 1461 で MOD 一覧の破線と説明の札・ハートオブアイス (レベル 20 = 3606〜5409) とウィザリングプレゼンスの札・EN・JS エラー 0 を見た。更新内容 日英 各 1 行。deploy:web だけ (server/・admin/ は変わらない)。
 済み (RELEASED に bloodModList・pre10View、2026-12-14、v1.0.6、最終チェック長、オーナー 12-14「出して」、ブラック 271): エミュの MOD 一覧のブラッド MOD の節 (10e52adf6・b7668e20d・071b5e56c・784d97c2e、日本語 3d0344292・9f3621bed)・1.0 より前のレシピは見るだけ (b13883ee6・698b3d63b)。出す前に本番の作り 1460 で節の日英 (日本語の 64 種に英語の残り 0)・1.0 より前の保存の札と案内の窓・今の版の保存では出ないことを見た。同じ出しに画面の動きを変えない片付け (古いスイッチ 14 個の道と名前、G-56) と見張り・紙の commit が乗る。更新内容 日英 各 2 行。deploy:web だけ (server/live・D1 は変わらない)。
 済み (スイッチ無し、2026-12-14、v1.0.5、最終チェック長、オーナー 12-14「だそうか」「出して」、ブラック 271): release = RELEASED の足しなし。poe2db 12-13 の照らし合わせ (aa071a10e・f47057853・f51fbfdd6、E-10)・ブラッドマークの MOD を poe2db の部位ごとの表に (b07071de3、E-43)・ブラッド MOD の札と血の小瓶の手引きの文 (c8d92da5a・756244d74、出す前に dev 1440 で札と手引きを日英で見た)・ブリーチのエッセンスは固定のある品に打てない (523a00f87、E-70a)。更新内容 日英 各 4 行。deploy:web だけ (server/live・D1 は変わらない。reply.txt は本番と同じ)。

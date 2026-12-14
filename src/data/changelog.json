@@ -1,5 +1,29 @@
 [
  {
+  "v": "1.0.8",
+  "date": "2026-12-15",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧のタブを出どころの色の石の札にしました (冒涜は緑・エッセンスは水色・ブラッド MOD は赤と血の小瓶・ルーンはその色)",
+    "en": "MOD list tabs are now stone plates in each source's colour (Desecrated green, Essence blue, Blood mods red with the blood vial, runes in their own colour)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブラッド MOD の名前を「血の小瓶で付与」にし、重みの断りの札を付けました",
+    "en": "Blood mods are now labelled \"from Bloodvials\", with a note on their weights"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "言葉の破線にカーソルを乗せると、すぐ説明が出るようになりました",
+    "en": "Underlined terms now show their explanation right away"
+   }
+  ]
+ },
+ {
   "v": "1.0.7",
   "date": "2026-12-15",
   "items": [
@@ -812,18 +836,6 @@
     "area": "",
     "text": "エッセンスの合金で付く MOD の系統をゲームに合わせました。迅速の合金はアタックスピード・キャストスピードの MOD が付いた品に、超越の合金は能力値の MOD が付いた品に打てなくなります",
     "en": "Mod families added by essence alloys now match the game: Swift Alloy can no longer be used on items with an Attack Speed or Cast Speed mod, and Transcendent Alloy can no longer be used on items with an Attribute mod"
-   }
-  ]
- },
- {
-  "v": "0.1.874",
-  "date": "2026-12-05",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "ツリーで、同じ形の枝を重ねて畳んだ時、手が写らずに未設定のままの箱が裏に隠れ、完成に見えて先へ進めない・要確認が見えない箱を指すことがあったのを直しました。手が打てなかった箱は重ねから出て、未設定として見えるようにしました",
-    "en": "In the tree, when branches of the same shape were stacked, a box with no action set could hide behind the stack, so the tree looked finished but could not proceed, or a check pointed at a box you could not see. Boxes where the action could not be used now leave the stack and show as not set"
    }
   ]
  }
