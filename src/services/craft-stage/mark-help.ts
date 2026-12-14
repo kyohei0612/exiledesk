@@ -30,9 +30,11 @@ export function markHelp(key: string): string[] {
       ? tr(`アイテムに付けて**サフィックスを選び印**を付ける (レベルは問わない)。素材 1 個で ${per} つまで付け外しできる`, `Apply to the item and **pick a suffix to mark** (any level). One material can add or remove up to ${per} marks`)
       : tr(`アイテムに付けて **MOD を選び印**を付ける (プレフィックス・サフィックスどちらでも)。素材 1 個で ${per} つまで付け外しできる`, `Apply to the item and **pick a modifier to mark** (prefix or suffix). One material can add or remove up to ${per} marks`),
     blood
-      ? tr(`フォージマスターベンチで印のサフィックスが**ランダムなサフィックスに変わり、固定 (フラクチャー) になる**。付くのは一般のサフィックスと専用のブラッド MOD (今は仮 10 個) を合わせた中の**モッドレベル ${r.minModLevel} 以上**から (上の段が無い系統は一番上の段)`, `At the Reforging Bench the marked suffix **becomes a random suffix and is Fractured**, picked from normal suffixes plus the dedicated Blood mods (10 provisional ones for now) at **Modifier Level ${r.minModLevel}+** (groups without such a tier use their top tier)`)
+      ? tr(`フォージマスターベンチで印のサフィックスが**ランダムなサフィックスに変わり、固定 (フラクチャー) になる**。付くのは一般のサフィックスとその部位の専用のブラッド MOD を合わせた中の**モッドレベル ${r.minModLevel} 以上**から (上の段が無い系統は一番上の段)`, `At the Reforging Bench the marked suffix **becomes a random suffix and is Fractured**, picked from normal suffixes plus this item class's dedicated Blood mods at **Modifier Level ${r.minModLevel}+** (groups without such a tier use their top tier)`)
       : tr("フォージマスターベンチで印の MOD が**普通の置き場からランダムな MOD に変わり、固定 (フラクチャー) になる** (付く側・系統の重なり・段はカオスオーブと同じ選び方)", "At the Reforging Bench the marked mod **becomes a random mod from the normal pool and is Fractured** (side, groups and tiers picked like a Chaos Orb)"),
-    tr("※専用の MOD の中身は未公開のため、今はこの仮の動き", "* The dedicated modifiers are not public yet, so this is provisional"),
+    blood
+      ? tr("※ブラッド MOD は poe2db の部位ごとの表。重みは未公開なので仮。ブラッド MOD が確定で付くかは未確認", "* Blood mods follow poe2db's per-item-class tables. Their weights are not public, so they are provisional. Whether a Blood mod is guaranteed is unconfirmed")
+      : tr("※専用の MOD の中身は未公開のため、今はこの仮の動き", "* The dedicated modifiers are not public yet, so this is provisional"),
   ];
 }
 
@@ -55,8 +57,8 @@ function markHelp100(r: MarkRow): string[] {
   return [use,
     r.mark === "bloodmark" ? tr(`サフィックスを選び印を付ける。${lim}`, `Pick a suffix to mark. ${lim}`) : tr(`MOD を選び印を付ける (プレフィックス・サフィックスどちらでも)。${lim}`, `Pick a modifier to mark (prefix or suffix). ${lim}`),
     r.mark === "bloodmark"
-      ? tr(`リフォージベンチで印のサフィックスが一般のサフィックスと仮のブラッド MOD の中から${floor}ランダムに変わり、**固定 (フラクチャー)** になる`, `At the Reforging Bench the marked suffix becomes a random suffix (normal suffixes plus provisional Blood mods) ${floor} and is **Fractured**`)
+      ? tr(`リフォージベンチで印のサフィックスが一般のサフィックスとその部位のブラッド MOD の中から${floor}ランダムに変わり、**固定 (フラクチャー)** になる`, `At the Reforging Bench the marked suffix becomes a random suffix (normal suffixes plus this item class's Blood mods) ${floor} and is **Fractured**`)
       : tr(`リフォージベンチで印の MOD がこの品に普通に付く MOD の中から${floor}ランダムに変わり、**固定 (フラクチャー)** になる`, `At the Reforging Bench the marked mod becomes a random mod that can normally appear on the item ${floor} and is **Fractured**`),
-    ...(r.mark === "bloodmark" ? [tr("※ブラッドマークで付く MOD の中身は poe2db に無いので仮", "* Bloodmark results are not on poe2db, so they are provisional")] : []),
+    ...(r.mark === "bloodmark" ? [tr("※ブラッド MOD は poe2db の部位ごとの表。重みは未公開なので仮。ブラッド MOD が確定で付くかは未確認", "* Blood mods follow poe2db's per-item-class tables. Their weights are not public, so they are provisional. Whether a Blood mod is guaranteed is unconfirmed")] : []),
   ];
 }

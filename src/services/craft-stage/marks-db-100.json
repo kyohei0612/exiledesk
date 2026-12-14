@@ -266,7 +266,7 @@
   "Bloodvial of Eldra: 説明「on Armour Item」と右クリックの文「armour or belt」が食い違う → 右クリックの文の部位 (armour・belt)",
   "Bloodvial of Sevira: 説明「on Amulet or Belt」と右クリックの文「amulet or ring」が食い違う → 右クリックの文の部位 (ringAmulet)",
   "最高アイテムレベル 64 (12-09 の公式の札) は poe2db の品の頁・Forgemarks の頁・クライアントの説明のどれにも無いので入れない",
-  "ブラッドマークの MOD レベル 65 以上は poe2db に無い (12-09 の公式の札の「最低モッドレベル: 65」のまま)。付く MOD も poe2db に無い (Bloodmark の頁は 404) = 仮のブラッド MOD (blood-mods.ts) のまま",
+  "ブラッドマークの MOD レベル 65 以上は poe2db に無い (12-09 の公式の札の「最低モッドレベル: 65」のまま)。付くブラッド MOD は poe2db の部位ごとの bloodmark の表 (blood-mods.ts、重みは仮置き、12-14)",
   "アップグレードフォージマーク (クリムゾンカッパー・深紅の皮・深紅の銀) は「リフォージ台で MOD の段を上げる」(品の頁の文)。フォージマークの 1 つなので Forgemarks の頁どおり固定になる (オーナー 12-11「固定だねフォージマークするって書いてあるからな」)。MOD レベル・アイテムレベルの条件は品の頁・Forgemarks の頁・クライアントの文のどれにも無い (35 はグレーターの MOD レベルの下限)"
  ]
 }

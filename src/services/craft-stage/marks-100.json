@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-09",
  "source": "poe2db の 1.0 の札 (Conquerors_of_Wraeclast_items、リサーチ長の pnpm poe2db:crawl 12-09 = docs/org/emulator/notes/2026-12-09-poe2db-1.0-new.md の 2)。1.0 の決まりとして読む (apply-mark.ts。rules = E-43a のスイッチ、既定はオーナー 12-09 OK の案)",
- "note": "血の小瓶 3 品のリフォージで付く専用の MOD は blood-mods-100.json (poe2db の部位ごとの bloodmark の表、12-14 に仮ブラッド MOD 10 個から替えた、オーナー 12-14「表に替える」)。付く MOD の中身は poe2db に無い (us/Forgemark・us/Bloodmark は 404) ので仮 = リフォージで印の MOD がカオスと同じ選び方のランダムな MOD に変わり固定になる (E-43、オーナー 12-09)。日本語名・textJa は公式 https://pathofexile2.com/jp/fullrelease の札 (12-09)。Crimson Iron だけ公式も英語のままなのでカナ (オーナー 12-09)。開発版だけ (flag mark100)",
+ "note": "血の小瓶 3 品のリフォージで付く専用の MOD は blood-mods-100.json (poe2db の部位ごとの bloodmark の表、12-14 に仮ブラッド MOD 10 個から替えた、オーナー 12-14「表に替える」)。付き方 (専用の表だけから引くか) は poe2db に無いので仮 =リフォージで印の MOD がカオスと同じ選び方のランダムな MOD に変わり固定になる (E-43、オーナー 12-09)。日本語名・textJa は公式 https://pathofexile2.com/jp/fullrelease の札 (12-09)。Crimson Iron だけ公式も英語のままなのでカナ (オーナー 12-09)。開発版だけ (flag mark100)",
  "rules": { "markMaxPerItem": null, "markMaxPerReforge": 3, "markOnFractured": false, "markDesecratedTarget": false, "bloodMinLevelOn": "rolled", "markApplyAt": "bench" },
  "marks": {
   "Crimson Iron": { "ja": "クリムゾン・アイアン", "textJa": "最高アイテムレベル: 64\n選択したレアの武器または矢筒の\n好きなモッド (プレフィックス・サフィックスどちらでも) をフォージマークに置き換える\nこのアイテムを右クリックし、レアアイテムを左クリックして適用する。", "mark": "forgemark", "groups": ["weapon", "quiver"], "maxItemLevel": 64, "minModLevel": null, "suffixOnly": false, "text": "Applies a Forgemark in place of a modifier of your choice on a Rare Weapon or Quiver. Maximum Item Level 64" },

@@ -69,7 +69,7 @@ for (const en of NAMES) {
   if (was && ja && was !== ja) notes.push(`${en}: 日本語名がクライアント「${ja}」・12-09 の公式の札「${was}」で違う → クライアント`);
 }
 notes.push("最高アイテムレベル 64 (12-09 の公式の札) は poe2db の品の頁・Forgemarks の頁・クライアントの説明のどれにも無いので入れない");
-notes.push("ブラッドマークの MOD レベル 65 以上は poe2db に無い (12-09 の公式の札の「最低モッドレベル: 65」のまま)。付く MOD も poe2db に無い (Bloodmark の頁は 404) = 仮のブラッド MOD (blood-mods.ts) のまま");
+notes.push("ブラッドマークの MOD レベル 65 以上は poe2db に無い (12-09 の公式の札の「最低モッドレベル: 65」のまま)。付くブラッド MOD は poe2db の部位ごとの bloodmark の表 (blood-mods.ts、重みは仮置き、12-14)");
 notes.push("アップグレードフォージマーク (クリムゾンカッパー・深紅の皮・深紅の銀) は「リフォージ台で MOD の段を上げる」(品の頁の文)。フォージマークの 1 つなので Forgemarks の頁どおり固定になる (オーナー 12-11「固定だねフォージマークするって書いてあるからな」)。MOD レベル・アイテムレベルの条件は品の頁・Forgemarks の頁・クライアントの文のどれにも無い (35 はグレーターの MOD レベルの下限)");
 writeFileSync(OUT, JSON.stringify({
   source: "poe2db の 1.0 の品の頁 (data-cache/poe2db-currency-2026-12-11/us) と Forgemarks の頁 (12-11)。日本語はクライアント 1.0.0.1 の説明 (currency-hover-100-ja.json)。scripts/build-marks-db-100.mjs が作る (手で書かない)",
