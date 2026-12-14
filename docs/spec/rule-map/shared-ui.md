@@ -34,7 +34,7 @@
 | U-12e | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModListWin.vue:canUse・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/shelf/ShelfButton.vue:props・src/state/for-share/craft-stage-shelf.ts:ORBS ほか 3 |
 | U-12e4 | 印 | src/components/for-share/mod-list/ModListWin.vue:keepOmen |
 | U-12s | 印 | src/components/for-share/mod-list/ModGoalBox.vue:<template>・src/components/for-share/mod-list/ModListWin.vue:props・src/components/for-share/mod-list/ModListWin.vue:goalOn・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/mod-list/mod-goal.ts:(頭) |
-| U-12u | 印 | scripts/shared-ui-table.mjs:modWordsProblems・src/components/decor/RichText.vue:<style>・src/components/decor/RichText.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:cardOpen・src/components/for-share/mod-list/ModSkillName.vue:<template> ほか 4 |
+| U-12u | 印 | scripts/shared-ui-table.mjs:modWordsProblems・src/components/decor/RichText.vue:TABLE_DELAY・src/components/decor/RichText.vue:<style>・src/components/decor/RichText.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:cardOpen ほか 6 |
 | U-12f | 印 | src/components/for-share/trade/GrantedSkillPick.vue:<template>・src/components/for-share/trade/granted-skills.ts:(頭)・src/services/craft-stage/trade-search.ts:searchModGroups・src/state/emulator/trade-skill.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template> ほか 2 |
 | U-12g | 印 | src/components/for-share/mod-list/ModTable.vue:listEl |
 | U-12h | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/components/for-share/trade/GrantedSkillPick.vue:labelCls |
@@ -59,7 +59,7 @@
 | U-12q3 | 印 | src/components/for-share/mod-list/family-names.ts:SameRow・src/components/for-share/mod-list/family-names.ts:span |
 | U-12r3 | 印 | src/components/for-share/mod-list/ModNameTip.vue:own・src/components/for-share/mod-list/ModNameTip.vue:<style>・src/components/for-share/mod-list/ModTable.vue:multi・src/components/for-share/mod-list/ModText.vue:props・src/components/for-share/mod-list/ModText.vue:out ほか 8 |
 | U-10e | 印 | src/components/for-share/item/StageItemCard.vue:range・src/web/release-flags.ts:RELEASED |
-| U-12p | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source.ts:(頭) ほか 4 |
+| U-12p | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source-table.ts:TAB_GLOW ほか 7 |
 | U-34 | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:top |
 | U-13 | 印 | src/components/for-share/shelf/CurrencyShelf.vue:shelfWhy・src/components/for-share/shelf/CurrencyShelf.vue:essBlocked・src/components/for-share/shelf/CurrencyShelf.vue:<template> |
 | U-13a | 印 | src/components/decor/GameItemCard.vue:props・src/components/for-share/shelf/ShelfButton.vue:infoOn・src/components/for-share/shelf/ShelfButton.vue:<template> |

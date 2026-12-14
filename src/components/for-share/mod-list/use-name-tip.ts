@@ -10,10 +10,13 @@ import { isPhoneShape } from "../../../utils/phone-shape";
 import { toCss } from "../../../utils/zoom";
 import type { Box } from "../../../utils/anchor-place";
 import type { SameRow } from "./family-names";
+import { flag } from "../../../web/release-flags";
 
 export interface NameTip { text: string; families: readonly string[]; /** 同一ファミリー (modSameFamily)。null = 今までの出し方。SameRow = 1 MOD 1 行と出どころ (modJumpHint2) */ same: readonly (string | SameRow)[] | null; box: Box }
 /** 乗せてから出すまで (ブラウザの title より少し早く、なぞっただけでは出ない長さ) */
 const DELAY = 250;
+/** スイッチ modWordFast (U-12u、オーナー 12-15「1」): 文の言葉の破線 (U-12u) の上では吹き出しを出さない (破線の説明だけをすぐ出す) */
+const onWord = (t: EventTarget | null): boolean => flag("modWordFast") && !!(t as Element | null)?.closest?.("[data-mod-list] .g-dash-word");
 
 export function useNameTip() {
   const tip = ref<NameTip | null>(null);
@@ -28,6 +31,7 @@ export function useNameTip() {
   }
   function enter(e: PointerEvent, text: string, families: () => readonly string[], same?: () => readonly (string | SameRow)[] | null): void {
     if (e.pointerType !== "mouse" || isPhoneShape()) return;
+    if (onWord(e.target)) { leave(); return; }
     const el = e.currentTarget as HTMLElement | null;
     leave();
     if (!el) return;
@@ -38,7 +42,9 @@ export function useNameTip() {
       }, DELAY);
     });
   }
-  onMounted(() => { window.addEventListener("scroll", leave, { capture: true, passive: true }); });
-  onBeforeUnmount(() => { leave(); window.removeEventListener("scroll", leave, true); });
+  /** 吹き出しが出ている (待っている) 間に破線へ乗った時も閉じる */
+  const over = (e: PointerEvent): void => { if ((tip.value || timer) && onWord(e.target)) leave(); };
+  onMounted(() => { window.addEventListener("scroll", leave, { capture: true, passive: true }); window.addEventListener("pointerover", over, { capture: true, passive: true }); });
+  onBeforeUnmount(() => { leave(); window.removeEventListener("scroll", leave, true); window.removeEventListener("pointerover", over, true); });
   return { tip, enter, leave };
 }

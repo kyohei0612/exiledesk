@@ -27,7 +27,7 @@ export const GROUP_SOURCE: Record<ModGroup, SourceRule> = {
   perfect_essence: { ja: "パーフェクトエッセンス", icon: "essence", jewelIcon: "delirium", color: "--mod-ess" },
   special: { ja: "創生の樹など", icon: "genesis", color: "--mod-tree" },
   rune: { ja: "特殊 MOD のルーン (下の 6 つ)", icon: null, color: null },
-  blood: { ja: "ブラッド MOD (血の小瓶、エミュの MOD 一覧だけ)", icon: null, color: null },
+  blood: { ja: "ブラッド MOD (血の小瓶、エミュの MOD 一覧だけ。絵はスイッチ modTabStone の下)", icon: "blood", color: null },
 };
 
 /** 特殊 MOD のあるルーン (エンジンの RUNES の pool の 6 つ) の英語名 → 絵 */
@@ -45,4 +45,18 @@ export const SOURCE_COLORS: Readonly<Record<NonNullable<SourceRule["color"]>, { 
   "--mod-ess": { value: "#38b4f2", css: "--mod-ess: #38b4f2", ja: "エッセンス (濃い水色、案 B)" },
   "--mod-tree": { value: "#e09cff", css: "--mod-tree: #e09cff", ja: "創生の樹 (赤みの紫、案 C)" },
   "--mod-abyss": { value: "#86b84a", css: "--mod-abyss: #86b84a", ja: "冒涜と異界" },
+};
+
+/**
+ * 目次の札の石の板の下からの光の色 (U-12p、スイッチ modTabStone。オーナー 12-15「C」= 暗い石の板に下から色の光・冒涜は冒涜の窓の絵)。
+ * 種類ごと (CSS 変数のある物はその変数)。ルーンの節は下の RUNE_GLOW (ルーンの絵の色)
+ */
+export const TAB_GLOW: Readonly<Record<ModGroup, string>> = {
+  normal: "#b49a6a", desecrated: "var(--mod-abyss)", otherworldly: "var(--mod-abyss)", essence: "var(--mod-ess)", perfect_essence: "var(--mod-ess)",
+  special: "var(--mod-tree)", rune: "#c8a050", blood: "#d8343c",
+};
+/** 特殊 MOD のルーンの光の色 (絵の色。メドヴェッドは銀白) */
+export const RUNE_GLOW: Readonly<Record<string, string>> = {
+  "Thrud's Might": "#e0783a", "Uhtred's Sidereus": "#9a5ad0", "Kolr's Hunt": "#4fc463",
+  "Katla's Gloom": "#a050e0", "Vorana's Carnage": "#d8404e", "Medved's Tending": "#cfd6e0",
 };

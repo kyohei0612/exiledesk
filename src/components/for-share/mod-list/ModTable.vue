@@ -17,7 +17,7 @@ import { useDismiss } from "../../../utils/use-dismiss";
 import Disclosure from "../../ui/Disclosure.vue";
 import DataNote from "../../ui/DataNote.vue";
 import { essName, isGoldEss, sectionNote, srcMark, tierName, toneOf } from "./stage-mod-list-look";
-import ModSrcIcon from "./ModSrcIcon.vue"; import ModText from "./ModText.vue"; import ModWords from "./ModWords.vue";
+import ModSrcIcon from "./ModSrcIcon.vue"; import ModText from "./ModText.vue"; import ModWords from "./ModWords.vue"; import { tabGlow } from "./mod-source";
 import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
@@ -354,14 +354,14 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           ルーンの札の ON / OFF (U-12n、MOD 一覧の窓)。前の「特殊 MOD」の段の札の見た目 (オーナー 11-29 夜「ONOFFがついたやつのがすきだったな。逆輸入して」):
           1 つの枠にルーンの絵・名前・数・ON / OFF。ON の間は光る枠と紫の ON。名前の所を押すと節へ、ON / OFF の所を押すと切り替え。1 つの塊なので帯の折り返しで分かれない
         -->
-        <span v-if="switchOf(t.rune)" data-toc-tab data-rune-tab :aria-label="t.label" class="g-tab !min-h-[28px] !gap-1 !pl-1.5 !pr-2 !text-[12px] vo:shrink-0" :class="[switchOf(t.rune)!.on ? 'on' : '', switchOf(t.rune)!.why ? 'opacity-40' : '']">
+        <span v-if="switchOf(t.rune)" data-toc-tab data-rune-tab :aria-label="t.label" v-bind="tabGlow(t.g, t.rune ? runeEnOf(t.rune) : null)" class="g-tab !min-h-[28px] !gap-1 !pl-1.5 !pr-2 !text-[12px] vo:shrink-0" :class="[switchOf(t.rune)!.on ? 'on' : '', switchOf(t.rune)!.why ? 'opacity-40' : '']">
           <button type="button" role="tab" :aria-selected="active === t.sid" class="inline-flex min-w-0 items-center gap-1.5" @click="jump(t.go)">
             <img v-if="switchOf(t.rune)!.icon" :src="switchOf(t.rune)!.icon!" alt="" class="size-5 shrink-0 object-contain" />
             {{ t.label }} <span class="rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
           </button>
           <button type="button" :data-rune-on="t.rune" :aria-pressed="switchOf(t.rune)!.on" :disabled="!!switchOf(t.rune)!.why" class="shrink-0 rounded-sm px-1 text-[10px] font-bold leading-[14px]" :class="[switchOf(t.rune)!.on ? 'bg-violet-500/70 text-white' : 'bg-black/40 text-[var(--exile-color-text-tertiary)]', switchOf(t.rune)!.why ? 'cursor-not-allowed' : '']" :title="switchOf(t.rune)!.why ?? tr(`押すと${t.label}を差した形で、特殊 MOD を一般の表に混ぜて見る (もう一度で OFF)`, `Press to view as if ${t.label} were socketed: its mods join the General list (press again for OFF)`)" @click="props.runeToggle?.(t.rune!)">{{ switchOf(t.rune)!.on ? "ON" : "OFF" }}</button>
         </span>
-        <button v-else type="button" role="tab" :aria-selected="active === t.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === t.sid ? 'on' : ''" :data-src="srcMark(t.g)" @click="jump(t.go)">
+        <button v-else type="button" role="tab" :aria-selected="active === t.sid" class="g-tab !min-h-[28px] !px-4 !text-[13px] vo:shrink-0" :class="active === t.sid ? 'on' : ''" :data-src="srcMark(t.g)" v-bind="tabGlow(t.g, t.rune ? runeEnOf(t.rune) : null)" @click="jump(t.go)">
           <ModSrcIcon :g="t.g" :rune="t.rune" :jewel="props.item?.cls.category === 'Jewels'" class="mr-1" />{{ t.label }} <span class="ml-0.5 rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
         </button>
       </template>
