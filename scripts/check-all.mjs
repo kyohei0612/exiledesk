@@ -13,6 +13,8 @@
  *   前に回した結果 (data-cache/check-all-runs.json の名前ごとの HEAD・時刻・○×) が ○ (か既知の赤の札が今日効いている ×) で、30 日以内で、その HEAD が今の HEAD の祖先で、
  *   間に変わったファイルが読む物 (esbuild の取り込み + when.also の形) に 1 つも無く、when.outside (git の外の入力) も前の時刻から動いていなければ、回さず前の結果を使う。
  *   使った事は 1 行書く (「－ 名前: 前の結果を使った」)。30 日で必ず回し直す = 月 1 の通し。
+ * 並べ方 (12-15 出しを縮める、ブラック 271): vitest の 2 本は 1 列で 1 本ずつ (12-10 の訳、下)、ほか (型・抜け道のテスト集も) は 3 列で前の回の長い順に、2 つを同時に回す。
+ * 出しの印 (~/.claude/exiledesk-release-ok) がある間: 日に 1 回の分は回さず、ほかの check-all が回している時は「中止」でなく済むのを待つ。
  * 結果: 1 本ずつ progress/check-all-run.log に 1 行、最後に data-cache/check-all-last.json ({ at, head, red, results })。回ごとの控えを data-cache/check-all-history.jsonl に 1 行足す (監査 AU-11 が読む)。
  */
 import { spawn, execFileSync } from "child_process";
@@ -42,12 +44,21 @@ const head = git0(["rev-parse", "HEAD"], { env: clean }).trim();
 const tmpIdx = path.join(os.tmpdir(), "exiledesk-index", `check-all-${process.pid}.idx`);
 fs.mkdirSync(path.dirname(tmpIdx), { recursive: true });
 git0(["read-tree", head], { env: { ...clean, GIT_INDEX_FILE: tmpIdx } });
-// 同じ置き場を 2 本で回さない (出しの前と日に 1 回が重なった時)
+// 出しの印 (~/.claude/exiledesk-release-ok) がある間は、日に 1 回の分を回さない (出しの check-all と重ねない。次の commit でまた立つ。12-15 出しを縮める ④、ブラック 271)
+const RELEASE_MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
+if (has("--daily") && fs.existsSync(RELEASE_MARK)) { log("中止: 出しの印がある間は日に 1 回の分を回さない (出しの check-all と重ねない。印が消えた後の commit でまた立つ)"); fs.rmSync(tmpIdx, { force: true }); process.exit(0); }
+// 同じ置き場を 2 本で回さない (出しの前と日に 1 回が重なった時)。出しの印がある間は止めずに済むのを待つ (出しを「中止」で止めない。12-15 ④)
 const lock = path.join(os.tmpdir(), "exiledesk-index", "check-all.lock");
-try {
-  const st = fs.statSync(lock);
-  if (Date.now() - st.mtimeMs < 45 * 60e3) { log(`中止: ほかの check-all が回している最中 (${fs.readFileSync(lock, "utf8").trim()})。済むのを待ってもう一度`); process.exit(2); }
-} catch {}
+const busy = () => { try { return Date.now() - fs.statSync(lock).mtimeMs < 45 * 60e3; } catch { return false; } };
+if (busy()) {
+  const who = (() => { try { return fs.readFileSync(lock, "utf8").trim(); } catch { return "?"; } })();
+  if (!fs.existsSync(RELEASE_MARK)) { log(`中止: ほかの check-all が回している最中 (${who})。済むのを待ってもう一度`); fs.rmSync(tmpIdx, { force: true }); process.exit(2); }
+  log(`待つ: ほかの check-all が回している最中 (${who})。出しの印があるので済むのを待つ (45 分まで)`);
+  const w0 = Date.now(), nap = new Int32Array(new SharedArrayBuffer(4));
+  while (busy() && Date.now() - w0 < 45 * 60e3) Atomics.wait(nap, 0, 0, 5000);
+  if (busy()) { log("中止: 45 分待っても済まない"); fs.rmSync(tmpIdx, { force: true }); process.exit(2); }
+  log(`待ち済み (${Math.round((Date.now() - w0) / 1000)} 秒)。「変わった時だけ」の物は今の結果を使える`);
+}
 fs.writeFileSync(lock, `pid ${process.pid} ${new Date().toISOString()}`);
 const unlock = () => { try { fs.rmSync(lock, { force: true }); fs.rmSync(tmpIdx, { force: true }); } catch {} };
 process.on("exit", unlock);
@@ -69,7 +80,7 @@ if (has("--daily")) { fs.mkdirSync(path.join(REPO, "data-cache"), { recursive: t
 // 比べ元 = 前の出し (文が release: / chore(release): の一番新しい commit)
 const prevRelease = (() => { try { return git0(["log", "-1", "--format=%H", "-E", "--grep=^(release|chore\\(release\\)): v", head], { env: clean }).trim(); } catch { return ""; } })();
 
-// 2. 見張りの一覧 [名前, 引数 (node に渡す), 待ち (秒), 重い]
+// 2. 見張りの一覧 [名前, 引数 (node に渡す), 待ち (秒), 重い (--quick で抜く), when]
 const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"], ["audit", "AU"]]; // audit は commit の見張り (commit-more の MAP_PAPERS) と揃えた (12-10 B11)
 const TABLES = ["scripts/daily-rules-table.mjs", "scripts/daily-rows-table.mjs", "scripts/shared-ui-table.mjs", "scripts/emu-rule-table.mjs", "scripts/emu-case-table.mjs", "server/live/scripts/gates-table.mjs", "scripts/tut-rule-table.mjs", "scripts/engine-num-table.mjs", "scripts/post-num-table.mjs"];
 // held-odds-all の引き金 (この置き場・ファイルが前の回から 1 つでも変わったら回す)。エンジン = src/services/craft-stage (打つ・確率の表)、
@@ -111,16 +122,20 @@ const CHECKS = [
   ["tree-step-same (E19)", [run("scripts/tree-step-same.mjs")], 300],
   ["lint:hex の数 (控え)", [run("scripts/lint-hex-ratchet.mjs"), "--root", tree], 120],
   // 抜け道のテスト集は見張り (フック・git の commit-msg とそれが呼ぶ台本 = commit-index.cjs の守りの一覧) が変わった時と 30 日ごと (表 ⓪ 1)。
-  // 回すのは main の作業場のフック (--hooks REPO) なので、作業場の書きかけの見張りも変わりに数える
+  // 回すのは main の作業場のフック (--hooks REPO) なので、作業場の書きかけの見張りも変わりに数える。
+  // きっかけは絞らない (12-15 監査部長): git の組は commit の見張りを本当に打ち、commit-more が表の台本 (shared-ui-table など) を回す = 守りの一覧のどれが変わっても結果が変わり得る。
+  // 長さ (約 200 秒) は vitest の列と並べて隠す (下の 3.)
   ["抜け道のテスト集 (B13)", [run("scripts/bypass-cases.mjs"), "--hooks", REPO], 600, false,
     { entries: [], also: /^(\.claude\/(hooks\/|settings\.json$)|\.githooks\/|scripts\/(bypass-cases\.|precommit-guard\.mjs$|commit-[^/]+\.cjs$|index-mirror\.cjs$|replay-commit\.cjs$|_marks\.mjs$|owner-of\.mjs$))/, protectedFiles: true, worktree: true }],
   ["型 vue-tsc", [run("node_modules/vue-tsc/bin/vue-tsc.js"), "--noEmit", "-p", "tsconfig.json"], 600, true],
   // vitest は 2 回に分ける (12-10 監査部長): 長い held-odds-all (ジン、1 ファイル 130〜187 秒) を一緒に並べると、全部通っても vitest の裏の通信
-  // (onTaskUpdate) が時間切れで終わりの値 1 になった。分けても落ちたテスト・通信の時間切れは今までどおり赤 (黙って緑にしない)
+  // (onTaskUpdate) が時間切れで終わりの値 1 になった。分けても落ちたテスト・通信の時間切れは今までどおり赤 (黙って緑にしない)。vitest どうしは並べない (3. の vitest の列)
   ["vitest 全部 (held-odds-all の外)", [run("node_modules/vitest/vitest.mjs"), "run", "--reporter=dot", "--exclude", "tests/held-odds-all/**"], 2400, true],
-  // held-odds-all はエンジン・MOD のデータ (テストの取り込み全部) が変わった時と 30 日ごと (表 ⓪ 2。本物を見つけた記録が無く、代表は held-odds-parity が毎回見る)
+  // held-odds-all はエンジン・MOD のデータ (テストの取り込み全部) が変わった時と 30 日ごと (表 ⓪ 2。本物を見つけた記録が無く、代表は held-odds-parity が毎回見る)。
+  // 版上げの commit の 2 つ (package.json の version の行・release-flags.ts の RELEASED の名前の行) は数えない (bump、12-15 出しを縮める ①)。
+  // vitest の中は import.meta.env.DEV = true (12-15 回して確かめた) で flag() = DEV || RELEASED = RELEASED に関わらず全部 true = RELEASED の行はこのテストの結果を変えない
   ["vitest held-odds-all", [run("node_modules/vitest/vitest.mjs"), "run", "--reporter=dot", "tests/held-odds-all"], 2400, true,
-    { entries: ["tests/held-odds-all"], also: HELD_ODDS_TRIGGERS }],
+    { entries: ["tests/held-odds-all"], also: HELD_ODDS_TRIGGERS, bump: true }],
 ];
 // 知らせだけ (赤に数えない): 古いスイッチ (G-56)
 const NOTICE = [["check-flag-age --gate (G-56、知らせ)", [run("scripts/check-flag-age.mjs"), "--gate"], 120]];
@@ -140,7 +155,7 @@ try { tags = JSON.parse(fs.readFileSync(path.join(REPO, "docs", "org", "audit", 
 const tagOf = (name) => tags.find((t) => t.name === name);
 const tagOn = (name) => !!tagOf(name) && today <= tagOf(name).until;
 
-// 2b. 「変わった時だけ」の物 (表の 5 つ目 when、頭のコメント)。前の結果 = data-cache/check-all-runs.json (名前 → { head, at, t, ok, tail })
+// 2b. 「変わった時だけ」の物 (表の 5 つ目 when、頭のコメント)。前の結果 = data-cache/check-all-runs.json (名前 → { head, at, t, ok, tail, secs })
 const RUNS = path.join(REPO, "data-cache", "check-all-runs.json");
 let runs = {};
 try { runs = JSON.parse(fs.readFileSync(RUNS, "utf8")); } catch {}
@@ -163,6 +178,24 @@ async function inputsOf(entries) {
 function newest(dir) {
   try { const st = fs.statSync(dir); let t = st.mtimeMs; if (st.isDirectory()) for (const n of fs.readdirSync(dir)) t = Math.max(t, fs.statSync(path.join(dir, n)).mtimeMs); return t; } catch { return null; }
 }
+/** 版上げの commit だけの変わり (when.bump の物だけ数えない): package.json は version の行だけ、
+ *  src/web/release-flags.ts は RELEASED の [ ] の中の名前の行とコメントだけ (前後どちらの版でも RELEASED の中)。分からない時は false (= 数える) */
+function bumpOnly(f, from) {
+  if (f !== "package.json" && f !== "src/web/release-flags.ts") return false;
+  const d = git0(["diff", "-U0", from, head, "--", f], { env: clean }).split(/\r?\n/);
+  const rows = d.filter((l) => /^[+-](?![+-])/.test(l));
+  if (f === "package.json") return rows.length > 0 && rows.every((l) => /^[+-]\s*"version":/.test(l));
+  if (!rows.every((l) => /^[+-]\s*(\/\/.*|("[A-Za-z0-9_]+",\s*)*"[A-Za-z0-9_]+",?)$/.test(l))) return false;
+  const block = (rev) => { const L = git0(["show", `${rev}:${f}`], { env: clean }).split(/\r?\n/); const a = L.findIndex((l) => /^const RELEASED\b/.test(l)); const b = L.findIndex((l, i) => i > a && /^\]\);/.test(l)); return a >= 0 && b > a ? [a + 2, b] : null; };
+  const [oldB, newB] = [block(from), block(head)];
+  if (!oldB || !newB) return false;
+  for (const m of d.join("\n").matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)) {
+    const [o, on, n, nn] = [+m[1], m[2] === undefined ? 1 : +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+    if (on && (o < oldB[0] || o + on - 1 > oldB[1])) return false;
+    if (nn && (n < newB[0] || n + nn - 1 > newB[1])) return false;
+  }
+  return true;
+}
 /** 回さず前の結果を使ってよい時は訳の文、回す時は null */
 async function reuseWhy([name, , , , when]) {
   if (when?.notice && only.length) return null;
@@ -170,17 +203,19 @@ async function reuseWhy([name, , , , when]) {
   const p = runs[name];
   if (!p || !(p.ok || tagOn(name) || when.notice) || Date.now() - p.t > MAX_AGE) return null;
   try { git0(["merge-base", "--is-ancestor", p.head, head], { env: clean }); } catch { return null; }
-  const changed = p.head === head ? [] : git0(["diff", "--name-only", p.head, head], { env: clean }).split(/\r?\n/).filter(Boolean);
+  let changed = p.head === head ? [] : git0(["diff", "--name-only", p.head, head], { env: clean }).split(/\r?\n/).filter(Boolean);
+  const skipped = when.bump ? changed.filter((f) => bumpOnly(f, p.head)) : [];
+  changed = changed.filter((f) => !skipped.includes(f));
   if (when.worktree) changed.push(...git0(["status", "--porcelain", "--untracked-files=no"], { env: clean }).split(/\r?\n/).filter(Boolean).map((l) => l.slice(3).replace(/^.* -> /, "").replace(/^"|"$/g, "")));
   const ins = when.entries.length ? await inputsOf(when.entries) : new Set();
   const hookRe = when.protectedFiles ? req(run("scripts/commit-index.cjs")).HOOK_FILE : null;
   const hit = changed.find((f) => ins.has(f) || when.also?.test(f) || hookRe?.test(f));
   if (hit) return null;
   for (const o of when.outside || []) { const t = newest(path.join(REPO, o)); if (t === null || t > p.t) return null; }
-  return `前の結果を使った (HEAD ${p.head.slice(0, 9)}・${p.at}・${p.ok ? "○" : when.notice ? "× 知らせ" : "× 既知の赤"}。読む物に変わり無し、30 日以内)`;
+  return `前の結果を使った (HEAD ${p.head.slice(0, 9)}・${p.at}・${p.ok ? "○" : when.notice ? "× 知らせ" : "× 既知の赤"}。読む物に変わり無し${skipped.length ? ` (版上げの行だけの ${skipped.join("・")} は数えない)` : ""}、30 日以内)`;
 }
 
-// 3. 回す (軽い物は 3 本ずつ並べ、重い物は 1 本ずつ)
+// 3. 回す
 const results = [];
 const reused = [];
 for (const c of [...todo]) {
@@ -207,16 +242,23 @@ function one([name, args, secs]) {
       const why = lines.filter((l) => /^(\[(?!知らせ)|×|NG|増えた|FAIL|✗|error|Error|回らなかった|時間切れ|止め)/.test(l) || /error TS\d+/.test(l)).slice(0, 4);
       const r = { name, ok: code === 0, code, secs: Math.round((Date.now() - s0) / 1000), lines: (why.length ? why : lines.slice(-3)).map((l) => l.slice(0, 200)), tail: lines.slice(-3).map((l) => l.slice(0, 200)) };
       results.push(r);
-      runs[name] = { head, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " "), t: Date.now(), ok: r.ok, tail: r.tail };
+      runs[name] = { head, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " "), t: Date.now(), ok: r.ok, tail: r.tail, secs: r.secs };
       log(`${r.ok ? "○" : "×"} ${name} (${r.secs} 秒)${r.ok ? "" : `: 終わりの値 ${code}・${r.lines.slice(0, 2).join(" / ")}`}`);
       done(r);
     });
   });
 }
-const light = todo.filter(([, , , heavy]) => !heavy), heavy = todo.filter(([, , , h]) => h);
-const queue = [...light];
-await Promise.all([0, 1, 2].map(async () => { while (queue.length) await one(queue.shift()); }));
-for (const c of heavy) await one(c);
+// 並べ方 (12-15 出しを縮める ③⑤、ブラック 271): vitest の 2 本は 1 列で 1 本ずつ (12-10 の訳 = vitest どうしを並べると onTaskUpdate の時間切れ)。
+// ほか (型 vue-tsc・抜け道のテスト集も) は 3 列で、前の回の長い順 (runs の secs) に取る。2 つを同時に回す (28 コア。今までは軽い物の後に重い物を 1 本ずつ = B13 と vitest が縦に並んでいた)
+const isVitest = ([n]) => n.startsWith("vitest");
+const vitestLane = todo.filter(isVitest);
+const lastSecs = (() => { try { return Object.fromEntries(JSON.parse(fs.readFileSync(LAST, "utf8")).results.filter((r) => !r.reused).map((r) => [r.name, r.secs])); } catch { return {}; } })();
+const secsOf = (n) => runs[n]?.secs ?? lastSecs[n] ?? 0;
+const queue = todo.filter((c) => !isVitest(c)).sort((a, b) => secsOf(b[0]) - secsOf(a[0]));
+await Promise.all([
+  ...[0, 1, 2].map(async () => { while (queue.length) await one(queue.shift()); }),
+  (async () => { for (const c of vitestLane) await one(c); })(),
+]);
 const notices = [];
 for (const c of NOTICE) if (fs.existsSync(c[1][0])) { const before = results.length; await one(c); notices.push(...results.splice(before)); }
 
