@@ -50,6 +50,7 @@ const STEPS = [
   { g: "client2", name: "用語集 (英語)", cmd: n("build-keywords-ja.mjs", "--en"), needs: ["client-export-keywords"] },
   { g: "client2", name: "ジェムの文 (日本語)", cmd: n("build-gem-hover-ja.mjs"), needs: ["client-export-gems-detail"] },
   { g: "client2", name: "ジェムの文 (英語)", cmd: n("build-gem-hover-ja.mjs", "--en"), needs: ["client-export-gems-detail"] },
+  { g: "client2", name: "スキルを付与の表 (MOD の行 → ジェムの文)", cmd: n("build-skill-grants.mjs"), needs: ["client-export-gems-detail"] },
   { g: "client2", name: "ユニークの文", cmd: n("build-unique-hover-ja.mjs"), needs: ["client-export-uniques"] },
   { g: "client2", name: "MOD の文 (エンジンの行の日本語)", cmd: n("build-mod-text-ja-htc.mjs"), needs: ["mods.ja.json"] },
   { g: "client2", name: "スキルの絵", cmd: n("build-skill-art-from-client.mjs"), needs: ["client-export-art"] },

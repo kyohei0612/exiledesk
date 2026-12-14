@@ -28,7 +28,9 @@ import { fileURLToPath } from "node:url";
 import { makeCsd } from "./_gem-csd.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const EXP = join(root, "data-cache/client-export-gems-detail");
+// 12-15 ジン部長: data-cache/client-export-gems-detail はクライアント 1.0 の書き出し (表は npx pathofexile-dat、csd は同じフォルダーの get-csd.mjs。
+//   1.0 の道具は files があると止まるので config の files は空)。9 月の物は client-export-gems-detail-0.4。GEM_EXP = 別の書き出しのフォルダー
+const EXP = process.env.GEM_EXP || join(root, "data-cache/client-export-gems-detail");
 const T = (lang, name) => JSON.parse(readFileSync(join(EXP, "tables", lang, `${name}.json`), "utf8"));
 const EN = process.argv.includes("--en");
 const L = EN ? "English" : "Japanese";
@@ -307,6 +309,19 @@ for (const g of gemsClient) {
   if (/\[DNT/.test(e.d)) e.d = ""; // 作りかけの英語の仮文は出さない
   out[g.en] = e;
 }
+// gems-client.json (9 月) に無いアクティブのジェム (1.0 で増えた物・MOD が与えるスキル)。GemType 2 = メタ、サポート (1) は下の段
+let added = 0;
+for (const sg of sgE) {
+  const en = bitE[sg.BaseItemType]?.Name;
+  if (!en || /\[|DNT|UNUSED/i.test(en) || out[en] || supBySg.has(sg._index) || sg.GemType === 1) continue;
+  const n = clean(bitJ[sg.BaseItemType]?.Name);
+  if (!n) continue;
+  const e = buildGem(sg, { n, d: "", k: sg.GemType === 2 ? "meta" : "skill", s: false, lv: sg.MinLevelReq ?? 0 });
+  if (/\[DNT/.test(e.d)) e.d = "";
+  e.s = !!e.at?.some((a) => a.res);
+  out[en] = e;
+  added++;
+}
 let lineage = 0;
 let dnt = 0;
 let supports = 0;
@@ -332,8 +347,15 @@ for (const sg of sgE) {
   if (sup.IsLineage) lineage++;
 }
 
+// 1.0 で消えた・名前が変わったジェムは前の札を残す (保存した手順・ツリー・PoB の古い名前で引くため。12-15 ジン部長、カレンシーの重ねと同じ考え)
+const OUT_FILE = join(root, EN ? "src/i18n/gem-hover-en.json" : "src/i18n/gem-hover-ja.json");
+let kept = 0;
+{
+  for (const [k, v] of Object.entries(JSON.parse(readFileSync(OUT_FILE, "utf8")))) if (!out[k] || (!out[k].at && v.at)) { out[k] = v; kept++; } // 名前が 1.0 の表に無く中身が空になった物 (Spiraling Conspiracy など) も前の札
+}
 const json = JSON.stringify(out);
-writeFileSync(join(root, EN ? "src/i18n/gem-hover-en.json" : "src/i18n/gem-hover-ja.json"), json + NL);
+writeFileSync(OUT_FILE, json + NL);
+if (kept) console.log(`前の札を残した (書き出しに無い) ${kept} 件`);
 
 // ---------------------------------------------------------------------------
 // 集計
@@ -350,7 +372,7 @@ const scan = (v, where) => {
   else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (k !== "k") scan(x, where);
 };
 for (const [k, v] of Object.entries(out)) scan(v, k);
-console.log(`ジェム ${vals.length} 件 (一覧 ${gemsClient.length}、SkillGems に無い ${noSg}、サポート追加 ${supports}、うちリネージュ ${lineage}、作りかけ [DNT] で除外 ${dnt})`);
+console.log(`ジェム ${vals.length} 件 (一覧 ${gemsClient.length}、一覧に無いアクティブ ${added}、SkillGems に無い ${noSg}、サポート追加 ${supports}、うちリネージュ ${lineage}、作りかけ [DNT] で除外 ${dnt})`);
 console.log(`効果の行あり ${withStats} 件 / 英語のままの行 ${stats.english.length} / 仮名漢字の無い行 ${asciiLines.length}`);
 console.log(`文言の無い stat (延べ) ${[...stats.skipped.values()].reduce((a, b) => a + b, 0)} (種類 ${stats.skipped.size}) / 非表示指定 ${stats.hidden}`);
 console.log(`出力 ${(json.length / 1024 / 1024).toFixed(2)} MB、見つからない csd ${missingFiles.size}`);

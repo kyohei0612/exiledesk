@@ -1,0 +1,809 @@
+{
+ "source": "scripts/build-skill-grants.mjs が作る (手で書かない)。札の中身は gem-hover-ja/en.json (クライアント 1.0)。名前は MOD の文 (mod-text-ja・unique-mods-ja・blood-mods-100) と 1.0 の stat_descriptions.csd",
+ "en": {
+  "Alchemist's Boon": {
+   "key": "Alchemist's Boon",
+   "ja": "錬金術師の恩恵",
+   "art": "SkillGemAlchemistsBoon_icon"
+  },
+  "Archmage": {
+   "key": "Archmage",
+   "ja": "アーチメイジ",
+   "art": "SkillGemArchmage_icon"
+  },
+  "Arctic Armour": {
+   "key": "Arctic Armour",
+   "ja": "アークティックアーマー",
+   "art": "SkillGemArcticArmour_icon"
+  },
+  "Attrition": {
+   "key": "Attrition",
+   "ja": "アトリション",
+   "art": "SkillGemAttrition_icon"
+  },
+  "Azmerian Swarms": {
+   "key": "Azmerian Swarms",
+   "ja": "アズメリスウォーム",
+   "art": "SkillGemAzmerianSwarm_icon"
+  },
+  "Azmerian Wolf": {
+   "key": "Azmerian Wolf",
+   "ja": "アズメリウルフ",
+   "art": "SkillGemAzmerianWolf_icon"
+  },
+  "Barkskin": {
+   "key": "Barkskin",
+   "ja": "バークスキン",
+   "art": "SkillGemBarkskin_icon"
+  },
+  "Barrier Invocation": {
+   "key": "Barrier Invocation",
+   "ja": "バリアーインボケーション",
+   "art": "SkillGemBarrierInvocation_icon"
+  },
+  "Berserk": {
+   "key": "Berserk",
+   "ja": "バーサーク",
+   "art": "SkillGemAddedFireDamageSupport_icon"
+  },
+  "Black Powder Blitz": {
+   "key": "Black Powder Blitz",
+   "ja": "ブラックパウダーブリッツ",
+   "art": "SkillGemBlackPowderBlitzReservation_icon"
+  },
+  "Blink": {
+   "key": "Blink",
+   "ja": "ブリンク",
+   "art": "SkillGemBlinkReservation_icon"
+  },
+  "Bone Blast": {
+   "key": "Bone Blast",
+   "ja": "ボーンブラスト",
+   "art": "SkillGemBoneBlast_icon"
+  },
+  "Briarpatch": {
+   "key": "Briarpatch",
+   "ja": "ブライアパッチ",
+   "art": "SkillGemBriarpatch_icon"
+  },
+  "Bursting Fen Toad": {
+   "key": "Bursting Fen Toad",
+   "ja": "バースティングフェントード",
+   "art": "SkillGemBreachlordsAmalgamSupport_icon"
+  },
+  "Cackling Companions": {
+   "key": "Cackling Companions",
+   "ja": "ハイエナコンパニオン",
+   "art": "SkillGemHyenaCackle_icon"
+  },
+  "Cast on Block": {
+   "key": "Cast on Block",
+   "ja": "ブロック時キャスト",
+   "art": "SkillGemCastOnBlock_icon"
+  },
+  "Cast on Charm Use": {
+   "key": "Cast on Charm Use",
+   "ja": "チャーム使用時キャスト",
+   "art": "SkillGemCastOnCharmUse_icon"
+  },
+  "Cast on Critical": {
+   "key": "Cast on Critical",
+   "ja": "クリティカル時キャスト",
+   "art": "SkillGemCastOnCriticalStrike_icon"
+  },
+  "Cast on Dodge": {
+   "key": "Cast on Dodge",
+   "ja": "ドッジ時キャスト",
+   "art": "SkillGemCastOnDodge_icon"
+  },
+  "Cast on Elemental Ailment": {
+   "key": "Cast on Elemental Ailment",
+   "ja": "元素系状態異常時キャスト",
+   "art": "SkillGemCastOnElementalAilment_icon"
+  },
+  "Cast on Minion Death": {
+   "key": "Cast on Minion Death",
+   "ja": "ミニオン死亡時キャスト",
+   "art": "SkillGemCastOnMinionDeath_icon"
+  },
+  "Chaos Bolt": {
+   "key": "Chaos Bolt",
+   "ja": "カオスボルト",
+   "art": "SkillGemChaosbolt_icon"
+  },
+  "Chaotic Surge": {
+   "key": "Chaotic Surge",
+   "ja": "カオティックサージ",
+   "art": "SkillGemChaosSpearTriggerChaosSurge_icon"
+  },
+  "Charge Regulation": {
+   "key": "Charge Regulation",
+   "ja": "チャージレギュレーション",
+   "art": "SkillGemChargeRegulation_icon"
+  },
+  "Coiling Bolts": {
+   "key": "Coiling Bolts",
+   "ja": "コイリングボルト",
+   "art": "SkillGemCoilingBolts_icon"
+  },
+  "Combat Frenzy": {
+   "key": "Combat Frenzy",
+   "ja": "コンバットフレンジー",
+   "art": "SkillGemCombatFrenzy_icon"
+  },
+  "Consecrate": {
+   "key": "Consecrate",
+   "ja": "コンセクレート",
+   "art": "SkillGemStaffConsecrate_icon"
+  },
+  "Convalescence": {
+   "key": "Convalescence",
+   "ja": "コンヴァレッセンス",
+   "art": "SkillGemConvalescence_icon"
+  },
+  "Crackling Palm": {
+   "key": "Crackling Palm",
+   "ja": "クラックリングパーム",
+   "art": "SkillGemCracklingPalm_icon"
+  },
+  "Crushing Fear": {
+   "key": "Crushing Fear",
+   "ja": "クラッシングフィアー",
+   "art": "SkillGemCrushingFear_icon"
+  },
+  "Decompose": {
+   "key": "Decompose",
+   "ja": "デコンポーズ",
+   "art": "SkillGemCorpseCloud_icon"
+  },
+  "Defiance Banner": {
+   "key": "Defiance Banner",
+   "ja": "ディファイアンスバナー",
+   "art": "SkillGemDefianceBanner_icon"
+  },
+  "Discipline": {
+   "key": "Discipline",
+   "ja": "ディシプリン",
+   "art": "SkillGemDiscipline_icon"
+  },
+  "Dread Banner": {
+   "key": "Dread Banner",
+   "ja": "ドレッドバナー",
+   "art": "SkillGemDreadBanner_icon"
+  },
+  "Elemental Conflux": {
+   "key": "Elemental Conflux",
+   "ja": "エレメンタルコンフラックス",
+   "art": "SkillGemElementalConflux_icon"
+  },
+  "Elemental Invocation": {
+   "key": "Elemental Invocation",
+   "ja": "エレメンタルインボケーション",
+   "art": "SkillGemElementalInvocation_icon"
+  },
+  "Ember Fusillade": {
+   "key": "Ember Fusillade",
+   "ja": "エンバーフシレイド",
+   "art": "SkillGemEmberFusillade_icon"
+  },
+  "Enervating Nova": {
+   "key": "Enervating Nova",
+   "ja": "エナヴェイティングノヴァ",
+   "art": "SkillGemEncroachingGroundSupport_icon"
+  },
+  "Eternal Rage": {
+   "key": "Eternal Rage",
+   "ja": "エターナルレイジ",
+   "art": "SkillGemEternalRage_icon"
+  },
+  "Feast of Flesh": {
+   "key": "Feast of Flesh",
+   "ja": "フィーストオブフレッシュ",
+   "art": "SkillGemFeastOfFlesh_icon"
+  },
+  "Feral Invocation": {
+   "key": "Feral Invocation",
+   "ja": "フェラルインヴォケーション",
+   "art": "SkillGemFeralInvocation_icon"
+  },
+  "Fireball": {
+   "key": "Fireball",
+   "ja": "ファイヤーボール",
+   "art": "SkillGemFireball_icon"
+  },
+  "Firebolt": {
+   "key": "Firebolt",
+   "ja": "ファイヤーボルト",
+   "art": "SkillGemFirebolt_icon"
+  },
+  "Freezing Shards": {
+   "key": "Freezing Shards",
+   "ja": "フリージングシャード",
+   "art": "SkillGemFreezingShards_icon"
+  },
+  "Fulmination": {
+   "key": "Fulmination",
+   "ja": "フルミネーション",
+   "art": "SkillGemFulmination_icon"
+  },
+  "Future-Past": {
+   "key": "Future-Past",
+   "ja": "時の交差",
+   "art": "SkillGemFuturePast_icon"
+  },
+  "Galvanic Field": {
+   "key": "Galvanic Field",
+   "ja": "ガルヴァニックフィールド",
+   "art": "SkillGemGalvanicField_icon"
+  },
+  "Gelid Palm": {
+   "key": "Gelid Palm",
+   "ja": "ジェリッドパーム",
+   "art": "SkillGemGelidPalm_icon"
+  },
+  "Gemini Surge": {
+   "key": "Gemini Surge",
+   "ja": "ジェミニサージ",
+   "art": "SkillGemAscendancyTriggerElementalSurge_icon"
+  },
+  "Ghost Dance": {
+   "key": "Ghost Dance",
+   "ja": "ゴーストダンス",
+   "art": "SkillGemGhostDance_icon"
+  },
+  "Harbinger of Madness": {
+   "key": "Harbinger of Madness",
+   "ja": "ハービンジャーオブマッドネス",
+   "art": "SkillGemHarbingerOfMadness_icon"
+  },
+  "Heart of Ice": {
+   "key": "Heart of Ice",
+   "ja": "ハートオブアイス",
+   "art": "SkillGemHeartOfIce_icon"
+  },
+  "Herald of Ash": {
+   "key": "Herald of Ash",
+   "ja": "ヘラルドオブアッシュ",
+   "art": "SkillGemHeraldOfAsh_icon"
+  },
+  "Herald of Blood": {
+   "key": "Herald of Blood",
+   "ja": "ヘラルドオブブラッド",
+   "art": "SkillGemHeraldOfBlood_icon"
+  },
+  "Herald of Ice": {
+   "key": "Herald of Ice",
+   "ja": "ヘラルドオブアイス",
+   "art": "SkillGemHeraldOfIce_icon"
+  },
+  "Herald of Plague": {
+   "key": "Herald of Plague",
+   "ja": "ヘラルドオブプレイグ",
+   "art": "SkillGemHeraldOfPlague_icon"
+  },
+  "Herald of the Royal Queen": {
+   "key": "Herald of the Royal Queen",
+   "ja": "ヘラルドオブロイヤルクイーン",
+   "art": "SkillGemUniqueAtziriHerald_icon"
+  },
+  "Herald of Thunder": {
+   "key": "Herald of Thunder",
+   "ja": "ヘラルドオブサンダー",
+   "art": "SkillGemHeraldOfThunder_icon"
+  },
+  "His Foul Emergence": {
+   "key": "His Foul Emergence",
+   "ja": "ヒズフォウルエマージェンス",
+   "art": "SkillGemHisFoulEmergence_icon"
+  },
+  "His Grave Command": {
+   "key": "His Grave Command",
+   "ja": "ヒズグレーブコマンド",
+   "art": "SkillGemGraveCommand_icon"
+  },
+  "His Scattering Calamity": {
+   "key": "His Scattering Calamity",
+   "ja": "ヒズスキャタリングカラミティ",
+   "art": "SkillGemScatteringCalamity_icon"
+  },
+  "His Vile Intrusion": {
+   "key": "His Vile Intrusion",
+   "ja": "ヒズヴァイルイントリュージョン",
+   "art": "SkillGemVileDisruption_icon"
+  },
+  "His Winnowing Flame": {
+   "key": "His Winnowing Flame",
+   "ja": "ヒズウィノーイングフレイム",
+   "art": "SkillGemHisWinnowingFlame_icon"
+  },
+  "Icestorm": {
+   "key": "Icestorm",
+   "ja": "アイスストーム",
+   "art": "SkillGemIcestorm_icon"
+  },
+  "Impurity": {
+   "key": "Impurity",
+   "ja": "インピュリティ",
+   "art": "SkillGemImpurity_icon"
+  },
+  "Iron Ward": {
+   "key": "Iron Ward",
+   "ja": "アイアンワード",
+   "art": "SkillGemIronWard_icon"
+  },
+  "Life Remnants": {
+   "key": "Life Remnants",
+   "ja": "ライフレムナント",
+   "art": "SkillGemAscendancyLifeRemnants_icon"
+  },
+  "Lightning Bolt": {
+   "key": "Lightning Bolt",
+   "ja": "ライトニングボルト",
+   "art": "SkillGemLightningBolt_icon"
+  },
+  "Lingering Illusion": {
+   "key": "Lingering Illusion",
+   "ja": "リンガーリングイリュージョン",
+   "art": "SkillGemLingeringIllusion_icon"
+  },
+  "Living Bomb": {
+   "key": "Living Bomb",
+   "ja": "リビングボム",
+   "art": "SkillGemLivingBombPlayer_icon"
+  },
+  "Magma Barrier": {
+   "key": "Magma Barrier",
+   "ja": "マグマバリアー",
+   "art": "SkillGemMagmaBarrier_icon"
+  },
+  "Malice": {
+   "key": "Malice",
+   "ja": "マリス",
+   "art": "SkillGemMalice_icon"
+  },
+  "Mana Drain": {
+   "key": "Mana Drain",
+   "ja": "マナドレイン",
+   "art": "SkillGemManaDrain_icon"
+  },
+  "Mana Remnants": {
+   "key": "Mana Remnants",
+   "ja": "マナレムナント",
+   "art": "SkillGemManaRemnants_icon"
+  },
+  "Midnight Zenith": {
+   "key": "Midnight Zenith",
+   "ja": "ミッドナイトゼニス",
+   "art": "SkillGemMedvedsFellingSupport_icon"
+  },
+  "Mirage Archer": {
+   "key": "Mirage Archer",
+   "ja": "ミラージュアーチャー",
+   "art": "SkillGemMirageArcher_icon"
+  },
+  "Mirror of Refraction": {
+   "key": "Mirror of Refraction",
+   "ja": "屈折の鏡",
+   "art": "SkillGemMirrorOfRefraction_icon"
+  },
+  "Mist Raven": {
+   "key": "Mist Raven",
+   "ja": "ミストレイヴン",
+   "art": "SkillGemMistRaven_icon"
+  },
+  "Molten Crash": {
+   "key": "Molten Crash",
+   "ja": "モルテンクラッシュ",
+   "art": "SkillGemMoltenCrash_icon"
+  },
+  "Molten Shower": {
+   "key": "Molten Shower",
+   "ja": "モルテンシャワー",
+   "art": "SkillGemTearSupport_icon"
+  },
+  "Overwhelming Presence": {
+   "key": "Overwhelming Presence",
+   "ja": "オーバーウェルミングプレゼンス",
+   "art": "SkillGemOverwhelmingPresence_icon"
+  },
+  "Parry": {
+   "key": "Parry",
+   "ja": "パリィ",
+   "art": "SkillGemOlrothsConvictionSupport_icon"
+  },
+  "Phantasmal Arrow": {
+   "key": "Phantasmal Arrow",
+   "ja": "ファンタズマルアロー",
+   "art": "SkillGemPhantasmalArrowPlayer_icon"
+  },
+  "Pinnacle of Power": {
+   "key": "Pinnacle of Power",
+   "ja": "ピナクルオブパワー",
+   "art": "SkillGemBranchingFissuresSupport_icon"
+  },
+  "Plague Bearer": {
+   "key": "Plague Bearer",
+   "ja": "プレイグベアラー",
+   "art": "SkillGemPlagueBearer_icon"
+  },
+  "Power Siphon": {
+   "key": "Power Siphon",
+   "ja": "パワーサイフォン",
+   "art": "SkillGemPowerSiphon_icon"
+  },
+  "Purity of Fire": {
+   "key": "Purity of Fire",
+   "ja": "ピュリティオブファイヤー",
+   "art": "SkillGemPurityOfFire_icon"
+  },
+  "Purity of Ice": {
+   "key": "Purity of Ice",
+   "ja": "ピュリティオブアイス",
+   "art": "SkillGemPurityOfIce_icon"
+  },
+  "Purity of Lightning": {
+   "key": "Purity of Lightning",
+   "ja": "ピュリティオブライトニング",
+   "art": "SkillGemPurityOfLightning_icon"
+  },
+  "Raging Spirits": {
+   "key": "Raging Spirits",
+   "ja": "レイジングスピリット",
+   "art": "SkillGemRagingSpirits_icon"
+  },
+  "Raise Shield": {
+   "key": "Raise Shield",
+   "ja": "レイズシールド",
+   "art": "SkillGemShieldBlock_icon"
+  },
+  "Ravenous Swarm": {
+   "key": "Ravenous Swarm",
+   "ja": "ラヴェナススウォーム",
+   "art": "SkillGemRavenousSwarm_icon"
+  },
+  "Reap": {
+   "key": "Reap",
+   "ja": "リープ",
+   "art": "SkillGemReap_icon"
+  },
+  "Reaper's Invocation": {
+   "key": "Reaper's Invocation",
+   "ja": "リーパーズインボケーション",
+   "art": "SkillGemReapersInvocation_icon"
+  },
+  "Requiem": {
+   "key": "Requiem",
+   "ja": "レクイエム",
+   "art": "SkillGemCrossbowRequiem_icon"
+  },
+  "Rhoa Mount": {
+   "key": "Rhoa Mount",
+   "ja": "ロア騎乗",
+   "art": "SkillGemRhoaMount_icon"
+  },
+  "Righteous Descent": {
+   "key": "Righteous Descent",
+   "ja": "ライチャスデセント",
+   "art": "SkillGemRighteousDescent_icon"
+  },
+  "Rite of Restoration": {
+   "key": "Rite of Restoration",
+   "ja": "ライトオブレストレーション",
+   "art": "SkillGemSigilOfLife_icon"
+  },
+  "Runic Tempering": {
+   "key": "Runic Tempering",
+   "ja": "ルーニックテンパリング",
+   "art": "SkillGemRunicTempering_icon"
+  },
+  "Sacrifice": {
+   "key": "Sacrifice",
+   "ja": "サクリファイス",
+   "art": "SkillGemSacrifice_icon"
+  },
+  "Sanguine Revelry": {
+   "key": "Sanguine Revelry",
+   "ja": "サングインレヴェルリー",
+   "art": "SkillGemSanguineRevelry_icon"
+  },
+  "Savage Fury": {
+   "key": "Savage Fury",
+   "ja": "サベージフューリー",
+   "art": "SkillGemSavageFury_icon"
+  },
+  "Scavenged Plating": {
+   "key": "Scavenged Plating",
+   "ja": "スカベンジドプレーティング",
+   "art": "SkillGemScavengedPlating_icon"
+  },
+  "Shard Scavenger": {
+   "key": "Shard Scavenger",
+   "ja": "シャードスカベンジャー",
+   "art": "SkillGemShardScavenger_icon"
+  },
+  "Shattering Spite": {
+   "key": "Shattering Spite",
+   "ja": "シャタリングスパイト",
+   "art": "SkillGemShatteringSpite_icon"
+  },
+  "Sigil of Power": {
+   "key": "Sigil of Power",
+   "ja": "シギルオブパワー",
+   "art": "SkillGemSigilOfPower_icon"
+  },
+  "Siphon Elements": {
+   "key": "Siphon Elements",
+   "ja": "サイフォンエレメント",
+   "art": "SkillGemSiphonElements_icon"
+  },
+  "Skeletal Warrior": {
+   "key": "Skeletal Warrior",
+   "ja": "スケルトンウォーリアー",
+   "art": "SkillGemSkeletalWarrior_icon"
+  },
+  "Smash to Smithereens": {
+   "key": "Smash to Smithereens",
+   "ja": "スマッシュトゥスミザリンズ",
+   "art": "SkillGemSmashToSmithereens_icon"
+  },
+  "Soaring Midnight": {
+   "key": "Soaring Midnight",
+   "ja": "ソアリングミッドナイト",
+   "art": "SkillGemNightfallShieldThrow_icon"
+  },
+  "Solar Orb": {
+   "key": "Solar Orb",
+   "ja": "ソーラーオーブ",
+   "art": "SkillGemSolarOrb_icon"
+  },
+  "Spark": {
+   "key": "Spark",
+   "ja": "スパーク",
+   "art": "SkillGemSpark_icon"
+  },
+  "Spear Throw": {
+   "key": "Spear Throw",
+   "ja": "スピアスロー",
+   "art": "SkillGemPlayerDefaultSpearThrow_icon"
+  },
+  "Spellslinger": {
+   "key": "Spellslinger",
+   "ja": "スペルスリンガー",
+   "art": "SkillGemSpellslinger_icon"
+  },
+  "Spiraling Conspiracy": {
+   "key": "Spiraling Conspiracy",
+   "ja": "スパイラリングコンスピラシー",
+   "art": "SkillGemSpiralingConspiracy_icon"
+  },
+  "Spirit Vessel": {
+   "key": "Spirit Vessel",
+   "ja": "スピリットヴェセル",
+   "art": "SkillGemSpiritVessel_icon"
+  },
+  "Starborn Onslaught": {
+   "key": "Starborn Onslaught",
+   "ja": "スターボーンオンスロート",
+   "art": "SkillGemStarbornOnslaught_icon"
+  },
+  "The Stars Answer": {
+   "key": "The Stars Answer",
+   "ja": "スターアンサー",
+   "art": "SkillGemTheStarsAnswer_icon"
+  },
+  "Thundergod's Wrath": {
+   "key": "Thundergod's Wrath",
+   "ja": "雷神の怒り",
+   "art": "SkillGemCastLightningSpellOnHit_icon"
+  },
+  "Time of Need": {
+   "key": "Time of Need",
+   "ja": "タイムオブニード",
+   "art": "SkillGemTimeOfNeed_icon"
+  },
+  "Trail of Caltrops": {
+   "key": "Trail of Caltrops",
+   "ja": "トレイルオブカルトロップ",
+   "art": "SkillGemTrailOfCaltrops_icon"
+  },
+  "Trinity": {
+   "key": "Trinity",
+   "ja": "トリニティ",
+   "art": "SkillGemTrinity_icon"
+  },
+  "Unleash": {
+   "key": "Unleash",
+   "ja": "アンリーシュ",
+   "art": "SkillGemUnleashSupport_icon"
+  },
+  "Untether": {
+   "key": "Untether",
+   "ja": "アンテザー",
+   "art": "SkillGemAbyssalLivingBomb_icon"
+  },
+  "Valako's Charge": {
+   "key": "Valako's Charge",
+   "ja": "ヴァラコチャージ",
+   "art": "SkillGemValakosCharge_icon"
+  },
+  "Volatile Dead": {
+   "key": "Volatile Dead",
+   "ja": "ボラタイルデッド",
+   "art": "SkillGemVolatileDead_icon"
+  },
+  "War Banner": {
+   "key": "War Banner",
+   "ja": "ウォーバナー",
+   "art": "SkillGemWarBanner_icon"
+  },
+  "Wildwood's Gifts": {
+   "key": "Wildwood's Gifts",
+   "ja": "ワイルドウッドギフト",
+   "art": "SkillGemAncientGifts_icon"
+  },
+  "Wind Dancer": {
+   "key": "Wind Dancer",
+   "ja": "ウィンドダンサー",
+   "art": "SkillGemWindDancer_icon"
+  },
+  "Withering Presence": {
+   "key": "Withering Presence",
+   "ja": "ウィザリングプレゼンス",
+   "art": "SkillGemWitheringPresence_icon"
+  },
+  "Wolf Pack": {
+   "key": "Wolf Pack",
+   "ja": "ウルフパック",
+   "art": "SkillGemWolfPack_icon"
+  }
+ },
+ "ja": {
+  "アークティックアーマー": "Arctic Armour",
+  "アークメイジ": "Archmage",
+  "アーチメイジ": "Archmage",
+  "アイアンワード": "Iron Ward",
+  "アイスストーム": "Icestorm",
+  "アズメリウルフ": "Azmerian Wolf",
+  "アズメリスウォーム": "Azmerian Swarms",
+  "アトリション": "Attrition",
+  "アルケミストブーン": "Alchemist's Boon",
+  "アンテザー": "Untether",
+  "アンリーシュ": "Unleash",
+  "インピュリティ": "Impurity",
+  "ヴァラコズチャージ": "Valako's Charge",
+  "ヴァラコチャージ": "Valako's Charge",
+  "ウィザリングプレゼンス": "Withering Presence",
+  "ウィンドダンサー": "Wind Dancer",
+  "ウォーバナー": "War Banner",
+  "ウルフパック": "Wolf Pack",
+  "エターナルレイジ": "Eternal Rage",
+  "エナ―ベイティングノヴァ": "Enervating Nova",
+  "エナヴェイティングノヴァ": "Enervating Nova",
+  "エレメンタルインボケーション": "Elemental Invocation",
+  "エレメンタルコンフラックス": "Elemental Conflux",
+  "エンバーフシレイド": "Ember Fusillade",
+  "オーバーウェルミングプレゼンス": "Overwhelming Presence",
+  "カオスボルト": "Chaos Bolt",
+  "カオティックサージ": "Chaotic Surge",
+  "ガルヴァニックフィールド": "Galvanic Field",
+  "クラックリングパーム": "Crackling Palm",
+  "クラッシングフィアー": "Crushing Fear",
+  "クリティカル時キャスト": "Cast on Critical",
+  "コイリングボルト": "Coiling Bolts",
+  "ゴーストダンス": "Ghost Dance",
+  "コンヴァレッセンス": "Convalescence",
+  "コンセクレート": "Consecrate",
+  "コンバットフレンジー": "Combat Frenzy",
+  "コンバレセンス": "Convalescence",
+  "サイフォンエレメント": "Siphon Elements",
+  "サクリファイス": "Sacrifice",
+  "サベージフューリー": "Savage Fury",
+  "サングインレヴェルリー": "Sanguine Revelry",
+  "ジェミニサージ": "Gemini Surge",
+  "ジェム二サージ": "Gemini Surge",
+  "ジェリッドパーム": "Gelid Palm",
+  "シギルオブパワー": "Sigil of Power",
+  "シャードスカベンジャー": "Shard Scavenger",
+  "シャタリングスパイト": "Shattering Spite",
+  "スカベンジドプレーティング": "Scavenged Plating",
+  "スケルトンウォーリアー": "Skeletal Warrior",
+  "スターアンサー": "The Stars Answer",
+  "スターボーンオンスロート": "Starborn Onslaught",
+  "スパーク": "Spark",
+  "スパイラリングコンスピラシー": "Spiraling Conspiracy",
+  "スピアスロー": "Spear Throw",
+  "スピリットヴェセル": "Spirit Vessel",
+  "スペルスリンガー": "Spellslinger",
+  "スマッシュトゥスミザリンズ": "Smash to Smithereens",
+  "ソアリングミッドナイト": "Soaring Midnight",
+  "ソーラーオーブ": "Solar Orb",
+  "タイムオブニード": "Time of Need",
+  "チャージインフュージョン": "Charge Regulation",
+  "チャージレギュレーション": "Charge Regulation",
+  "チャーム使用時キャスト": "Cast on Charm Use",
+  "ディシプリン": "Discipline",
+  "ディファイアンスバナー": "Defiance Banner",
+  "デコンポーズ": "Decompose",
+  "ドッジ時キャスト": "Cast on Dodge",
+  "トリニティ": "Trinity",
+  "トレイルオブカルトロップ": "Trail of Caltrops",
+  "ドレッドバナー": "Dread Banner",
+  "バークスキン": "Barkskin",
+  "バーサーク": "Berserk",
+  "バースティングフェントード": "Bursting Fen Toad",
+  "ハートオブアイス": "Heart of Ice",
+  "ハービンジャーオブマッドネス": "Harbinger of Madness",
+  "ハイエナコンパニオン": "Cackling Companions",
+  "バリアーインボケーション": "Barrier Invocation",
+  "パリィ": "Parry",
+  "パワーサイフォン": "Power Siphon",
+  "ヒズヴァイルイントリュージョン": "His Vile Intrusion",
+  "ヒズウィノウイングフレイム": "His Winnowing Flame",
+  "ヒズウィノーイングフレイム": "His Winnowing Flame",
+  "ヒズグレーブコマンド": "His Grave Command",
+  "ヒズスキャタリングカラミティ": "His Scattering Calamity",
+  "ヒズスキャッタリングカラミティ": "His Scattering Calamity",
+  "ヒズフォウルエマージェンス": "His Foul Emergence",
+  "ピナクルオブパワー": "Pinnacle of Power",
+  "ピュリティオブアイス": "Purity of Ice",
+  "ピュリティオブファイア": "Purity of Fire",
+  "ピュリティオブファイヤー": "Purity of Fire",
+  "ピュリティオブライトニング": "Purity of Lightning",
+  "ファイヤーボール": "Fireball",
+  "ファイヤーボルト": "Firebolt",
+  "ファンタズマルアロー": "Phantasmal Arrow",
+  "フィーストオブフレッシュ": "Feast of Flesh",
+  "フェラルインヴォケーション": "Feral Invocation",
+  "ブライアパッチ": "Briarpatch",
+  "ブラックパウダーブリッツ": "Black Powder Blitz",
+  "フリージングシャード": "Freezing Shards",
+  "ブリンク": "Blink",
+  "フルミネーション": "Fulmination",
+  "プレイグベアラー": "Plague Bearer",
+  "ブロック時キャスト": "Cast on Block",
+  "ヘラルドオブアイス": "Herald of Ice",
+  "ヘラルドオブアッシュ": "Herald of Ash",
+  "ヘラルドオブサンダー": "Herald of Thunder",
+  "ヘラルドオブブラッド": "Herald of Blood",
+  "ヘラルドオブプレイグ": "Herald of Plague",
+  "ヘラルドオブロイヤルクイーン": "Herald of the Royal Queen",
+  "ボーンブラスト": "Bone Blast",
+  "ボラタイルデッド": "Volatile Dead",
+  "マグマバリアー": "Magma Barrier",
+  "マナドレイン": "Mana Drain",
+  "マナレムナント": "Mana Remnants",
+  "マリス": "Malice",
+  "ミストレイヴン": "Mist Raven",
+  "ミッドナイトゼニス": "Midnight Zenith",
+  "ミニオン死亡時キャスト": "Cast on Minion Death",
+  "ミラージュアーチャー": "Mirage Archer",
+  "モルテンクラッシュ": "Molten Crash",
+  "モルテンシャワー": "Molten Shower",
+  "ライチャスデセント": "Righteous Descent",
+  "ライトオブレストレーション": "Rite of Restoration",
+  "ライトニングボルト": "Lightning Bolt",
+  "ライフレムナント": "Life Remnants",
+  "ラヴェナススウォーム": "Ravenous Swarm",
+  "リーパーズインボケーション": "Reaper's Invocation",
+  "リープ": "Reap",
+  "リビングボム": "Living Bomb",
+  "リンガーリングイリュージョン": "Lingering Illusion",
+  "ルーニックテンパリング": "Runic Tempering",
+  "レイジングスピリット": "Raging Spirits",
+  "レイズシールド": "Raise Shield",
+  "レクイエム": "Requiem",
+  "ロアマウント": "Rhoa Mount",
+  "ロア騎乗": "Rhoa Mount",
+  "ワイルドウッドギフト": "Wildwood's Gifts",
+  "屈折の鏡": "Mirror of Refraction",
+  "元素系状態異常時キャスト": "Cast on Elemental Ailment",
+  "時の交差": "Future-Past",
+  "衰弱の存在感": "Withering Presence",
+  "雷神の怒り": "Thundergod's Wrath",
+  "錬金術師の恩恵": "Alchemist's Boon"
+ },
+ "miss": [
+  "Compose Requiem",
+  "Skeletal Warrior Minion"
+ ]
+}
