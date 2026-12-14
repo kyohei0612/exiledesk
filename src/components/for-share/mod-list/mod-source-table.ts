@@ -52,11 +52,11 @@ export const SOURCE_COLORS: Readonly<Record<NonNullable<SourceRule["color"]>, { 
  * 種類ごと (CSS 変数のある物はその変数)。ルーンの節は下の RUNE_GLOW (ルーンの絵の色)
  */
 export const TAB_GLOW: Readonly<Record<ModGroup, string>> = {
-  normal: "#b49a6a", desecrated: "var(--mod-abyss)", otherworldly: "var(--mod-abyss)", essence: "var(--mod-ess)", perfect_essence: "var(--mod-ess)",
-  special: "var(--mod-tree)", rune: "#c8a050", blood: "#d8343c",
+  normal: "var(--exile-color-mod-glow-normal)", desecrated: "var(--mod-abyss)", otherworldly: "var(--mod-abyss)", essence: "var(--mod-ess)", perfect_essence: "var(--mod-ess)",
+  special: "var(--mod-tree)", rune: "var(--exile-color-mod-glow-rune)", blood: "var(--exile-color-mod-glow-blood)",
 };
-/** 特殊 MOD のルーンの光の色 (絵の色。メドヴェッドは銀白) */
+/** 特殊 MOD のルーンの光の色 (絵の色。メドヴェッドは銀白。値は src/style.css の --exile-color-mod-glow-*) */
 export const RUNE_GLOW: Readonly<Record<string, string>> = {
-  "Thrud's Might": "#e0783a", "Uhtred's Sidereus": "#9a5ad0", "Kolr's Hunt": "#4fc463",
-  "Katla's Gloom": "#a050e0", "Vorana's Carnage": "#d8404e", "Medved's Tending": "#cfd6e0",
+  "Thrud's Might": "var(--exile-color-mod-glow-thrud)", "Uhtred's Sidereus": "var(--exile-color-mod-glow-uhtred)", "Kolr's Hunt": "var(--exile-color-mod-glow-kolr)",
+  "Katla's Gloom": "var(--exile-color-mod-glow-katla)", "Vorana's Carnage": "var(--exile-color-mod-glow-vorana)", "Medved's Tending": "var(--exile-color-mod-glow-medved)",
 };

@@ -132,6 +132,14 @@
     --exile-color-mod-family:               #b4b4b4; /* MOD 名の吹き出しの同一ファミリーの欄の字 (U-12r3 ⑤、card-dim より明るく) */
     --exile-color-mod-ess-chip:             #e0f2fe; /* MOD 一覧のエッセンスの札の字 (U-12r3 ⑤、前は Tailwind sky-200) */
     --exile-color-mod-ess-chip-edge:        rgba(116, 212, 255, 0.65); /* 同じ札の縁 (前は sky-400 の 40%) */
+    /* MOD 一覧の目次の石の板の札 (U-12p、スイッチ modTabStone。使い先 styles/mod-source.css・mod-list/mod-source-table.ts) */
+    --exile-color-mod-glow-normal: #b49a6a; --exile-color-mod-glow-rune: #c8a050; --exile-color-mod-glow-blood: #d8343c; /* 下からの光 */
+    --exile-color-mod-glow-thrud: #e0783a; --exile-color-mod-glow-uhtred: #9a5ad0; --exile-color-mod-glow-kolr: #4fc463; /* ルーンの絵の色 */
+    --exile-color-mod-glow-katla: #a050e0; --exile-color-mod-glow-vorana: #d8404e; --exile-color-mod-glow-medved: #cfd6e0;
+    --exile-color-mod-stone-top: #24201a; --exile-color-mod-stone-bottom: #0e0c0a; /* 石の板 */
+    --exile-color-mod-stone-plain-top: #2a251d; --exile-color-mod-stone-plain-bottom: #12100c; --exile-color-mod-stone-plain-edge: #5a4d36;
+    --exile-color-mod-stone-blood-top: #3a0a0c; --exile-color-mod-stone-blood-bottom: #140304; --exile-color-mod-stone-blood-edge: #7a1a1e;
+    --exile-color-mod-stone-on-edge: #e8c872; /* 選んでいる札の金の縁 (.mod-jump-hint2 の縁と同じ金) */
     --exile-color-card-sep:                 #7a6538;
     --exile-color-card-pin-on:              #ffd479;
     --exile-color-card-pin-off:             #8a8170;

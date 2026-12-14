@@ -59,7 +59,7 @@
 | U-12q3 | 印 | src/components/for-share/mod-list/family-names.ts:SameRow・src/components/for-share/mod-list/family-names.ts:span |
 | U-12r3 | 印 | src/components/for-share/mod-list/ModNameTip.vue:own・src/components/for-share/mod-list/ModNameTip.vue:<style>・src/components/for-share/mod-list/ModTable.vue:multi・src/components/for-share/mod-list/ModText.vue:props・src/components/for-share/mod-list/ModText.vue:out ほか 8 |
 | U-10e | 印 | src/components/for-share/item/StageItemCard.vue:range・src/web/release-flags.ts:RELEASED |
-| U-12p | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source-table.ts:TAB_GLOW ほか 7 |
+| U-12p | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source-table.ts:TAB_GLOW ほか 8 |
 | U-34 | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:top |
 | U-13 | 印 | src/components/for-share/shelf/CurrencyShelf.vue:shelfWhy・src/components/for-share/shelf/CurrencyShelf.vue:essBlocked・src/components/for-share/shelf/CurrencyShelf.vue:<template> |
 | U-13a | 印 | src/components/decor/GameItemCard.vue:props・src/components/for-share/shelf/ShelfButton.vue:infoOn・src/components/for-share/shelf/ShelfButton.vue:<template> |
