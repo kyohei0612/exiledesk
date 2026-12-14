@@ -10,6 +10,10 @@ import { isGoldEss, numParts } from "./stage-mod-list-look";
 import { tr } from "../../../i18n/lang";
 import { tagLabel } from "../../../services/craft-stage/engine";
 import { TAG_STYLE } from "../../../services/craft-stage/mod-list";
+import ModWords from "./ModWords.vue"; // 言葉の破線とスキルの札 (U-12u、スイッチ modWords)
+import { grantedSkillLine } from "./mod-words";
+import { flag } from "../../../web/release-flags";
+const skillLine = (line: string): boolean => flag("modWords") && !!grantedSkillLine(line);
 
 const props = defineProps<{ row?: ListRow; text: string; /** まとめたエッセンスの行: MOD ごとに付けるエッセンスの札 (U-12r3 ①) */ essEach?: boolean; /** まとめた行: MOD ごとのタグ (データの MOD の displayTags / tags。U-12r3 ①) */ tagsOf?: (modId: string) => string[] }>();
 
@@ -37,9 +41,10 @@ const dashParts = (s: string): Array<{ t: string; d: boolean }> => s.split(/(?<=
       <span v-if="m > 0" data-mod-sep class="my-1 block border-t border-white/10" aria-hidden="true" />
       <template v-for="(line, l) in lines" :key="l">
         <br v-if="l > 0" />
-        <template v-for="(p, i) in numParts(line, true)" :key="i">
+        <ModWords v-if="skillLine(line)" :text="line" /><!-- 「スキルを付与: レベル18 〇〇」は数で分けない (名前とレベルを 1 つの破線に、U-12u) -->
+        <template v-for="(p, i) in skillLine(line) ? [] : numParts(line, true)" :key="i">
           <span v-if="p.n" data-mod-num class="whitespace-nowrap text-white"><template v-for="(d, j) in dashParts(p.t)" :key="j"><span v-if="d.d" class="text-white/45">–</span><template v-else>{{ d.t }}</template></template></span>
-          <template v-else>{{ p.t }}</template>
+          <ModWords v-else :text="p.t" />
         </template>
       </template>
       <span v-for="g in tags" :key="g" data-mod-tag-each class="ml-1 inline-block whitespace-nowrap rounded-sm px-1 py-px align-[1px] text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>

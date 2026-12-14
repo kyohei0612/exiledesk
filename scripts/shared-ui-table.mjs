@@ -210,11 +210,27 @@ function noShareProblems(root) {
   return out;
 }
 
+/** U-12u: MOD の表の文 (ModText の字の所・開いた段の表の文) はみな ModWords を通り、ModWords はスイッチ modWords で今の字だけに戻り、言葉の表が空でない */
+function modWordsProblems(root) {
+  const out = [];
+  const text = read(root, "src/components/for-share/mod-list/ModText.vue") ?? "";
+  if (!text.includes('<ModWords v-else :text="p.t" />')) out.push("U-12u: ModText の数でない字が ModWords を通らない");
+  const table = read(root, MOD_TABLE) ?? "";
+  if (!table.includes('<ModWords :text="t.text" />')) out.push("U-12u: ModTable の開いた段の表の文が ModWords を通らない");
+  const words = read(root, "src/components/for-share/mod-list/ModWords.vue") ?? "";
+  if (!words.includes('flag("modWords")') || !words.includes("<template v-else>{{ text }}</template>")) out.push("U-12u: ModWords がスイッチ modWords で今の字に戻らない");
+  try {
+    const t = JSON.parse(read(root, "src/components/for-share/mod-list/mod-terms.json") ?? "{}");
+    if (!(Object.keys(t.ja ?? {}).length > 50 && Object.keys(t.en ?? {}).length > 50)) out.push("U-12u: 言葉の表 mod-terms.json の ja / en が 50 語に満たない");
+  } catch { out.push("U-12u: 言葉の表 mod-terms.json が読めない"); }
+  return out;
+}
 /** コードの字の照らし (verify のある表と、表の無い口)。返り = 合わない物の文 */
 export async function verifyAll(root = ROOT) {
   const out = [];
   for (const b of BLOCKS) if (b.verify) out.push(...b.verify(await load(root, b.src), root));
   out.push(...noShareProblems(root));
+  out.push(...modWordsProblems(root));
   return out;
 }
 

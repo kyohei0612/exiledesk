@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 138 (印 120・口 18・表 0)。印のある行 127・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 139 (印 121・口 18・表 0)。印のある行 128・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -34,6 +34,7 @@
 | U-12e | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModListWin.vue:canUse・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/shelf/ShelfButton.vue:props・src/state/for-share/craft-stage-shelf.ts:ORBS ほか 3 |
 | U-12e4 | 印 | src/components/for-share/mod-list/ModListWin.vue:keepOmen |
 | U-12s | 印 | src/components/for-share/mod-list/ModGoalBox.vue:<template>・src/components/for-share/mod-list/ModListWin.vue:props・src/components/for-share/mod-list/ModListWin.vue:goalOn・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/mod-list/mod-goal.ts:(頭) |
+| U-12u | 印 | scripts/shared-ui-table.mjs:modWordsProblems・src/components/decor/RichText.vue:<style>・src/components/decor/RichText.vue:<template>・src/components/for-share/mod-list/ModNameTip.vue:cardOpen・src/components/for-share/mod-list/ModSkillName.vue:<template> ほか 4 |
 | U-12f | 印 | src/components/for-share/trade/GrantedSkillPick.vue:<template>・src/components/for-share/trade/granted-skills.ts:(頭)・src/services/craft-stage/trade-search.ts:searchModGroups・src/state/emulator/trade-skill.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template> ほか 2 |
 | U-12g | 印 | src/components/for-share/mod-list/ModTable.vue:listEl |
 | U-12h | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/components/for-share/trade/GrantedSkillPick.vue:labelCls |

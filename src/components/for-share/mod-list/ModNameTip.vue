@@ -13,8 +13,11 @@ import ModSrcIcon from "./ModSrcIcon.vue";
 import { iconOfEn } from "../../../state/for-share/craft-stage-shelf";
 import type { SameRow } from "./family-names";
 import { isGoldEss } from "./stage-mod-list-look";
+import { hoverStack } from "../../../state/hover-stack";
 
 const props = defineProps<{ tip: NameTip | null }>();
+/** 文の言葉・スキル名の札 (U-12u) が開いている間は出さない (同じ行の上で 2 枚重ならないように。ピン留め・見るだけの札は数えない) */
+const cardOpen = computed(() => hoverStack.layers.value.some((l) => !l.pinned && !l.passive));
 /** U-12r3 ④ (オーナー 12-02「上は同一ファミリーって書いて、下をその他同一ファミリーって名前に変えて」、0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 乗せた行の MOD (own) を上の「同一ファミリー」に 1 MOD 1 行、残りを「その他同一ファミリー」に。行の始まりを左で揃える */
 const own = computed((): SameRow[] => (props.tip?.same ?? []).filter((s): s is SameRow => typeof s !== "string" && !!s.own));
 const rest = computed(() => (props.tip?.same ?? []).filter((s) => typeof s === "string" || !s.own));
@@ -35,7 +38,7 @@ const pos = computed(() => {
 
 <template>
   <Teleport to="body">
-    <div v-if="tip" ref="el" data-mod-name-tip role="tooltip" class="mnt mnt-left pointer-events-none fixed" :style="{ left: `${pos.left}px`, top: `${pos.top}px`, zIndex: 1400 }">
+    <div v-if="tip && !cardOpen" ref="el" data-mod-name-tip role="tooltip" class="mnt mnt-left pointer-events-none fixed" :style="{ left: `${pos.left}px`, top: `${pos.top}px`, zIndex: 1400 }">
       <template v-if="own.length">
         <p data-tip-own-head class="mnt-own-head mnt-label">{{ tr("同一ファミリー", "Same family") }}</p>
         <p v-for="(s, i) in own" :key="i" data-same-row data-same-own class="mnt-name mnt-row"><ModSrcIcon :g="s.g" :rune="s.rune" :jewel="s.jewel" class="mnt-icon" />{{ s.text }}</p>
