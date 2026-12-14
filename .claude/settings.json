@@ -132,6 +132,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "SendMessage|mcp__ccd_session_mgmt__send_message|mcp__ccd_session_mgmt__archive_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run.cjs\" archive-wait",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [

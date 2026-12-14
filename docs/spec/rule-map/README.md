@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 64 (印 46・口 18・表 0)。印のある行 43・**紙だけ (印なのにコードの印が無い) 3**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
+- 紙の行 65 (印 47・口 18・表 0)。印のある行 44・**紙だけ (印なのにコードの印が無い) 3**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
 
 ## 行
 
@@ -75,6 +75,7 @@
 | G-66 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:ONE・scripts/recipe-guards.mjs:run・scripts/recipe-pick.mjs:(頭) ほか 2 |
 | G-67 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/commit-index.cjs:fs・scripts/commit-index.cjs:fc |
 | G-68 | 印 | .claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/start-guard.cjs:path・.claude/hooks/start-guard.cjs:buttonBlock |
+| G-69 | 印 | .claude/hooks/archive-wait.cjs:fs |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
