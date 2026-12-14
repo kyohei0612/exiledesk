@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 1.0.6 エミュの MOD 一覧のブラッド MOD の節 (bloodModList、10e52adf6・b7668e20d・071b5e56c・784d97c2e)・1.0 より前のレシピは見るだけ (pre10View、b13883ee6・698b3d63b)。オーナー 12-14「出して」、ブラック 271
+  "bloodModList", "pre10View",
   // 1.0.1 面の枠「青銅の隅飾り」g2 をサイト全体の縁に (emuFrame、0f3491418・f54e3087f・aa7f7c321・1744108ec・459529ef8)・投稿の後に「X にポスト」(postShareX、d86230bbf・cc8b3b254)。オーナー 12-12「デザイン終わったら出そうか」「出して」、ブラック 269
   "emuFrame", "postShareX",
   // 1.0.0 ゲーム PoE2 1.0 のデータ (MOD・重み・ベース・新しい部位・盾の 3 区分・カレンシーの説明・印の素材 17 品、client100、dbf55f936〜0df3982bb)。オーナー 12-12「バージョン1.0に上げておk」「出して」、ブラック 269

@@ -1,4 +1,8 @@
 {
+  "1.0.6": [
+    "The emulator's mod list now shows a section for the Blood mods that can appear on that item slot (only added by reforging with a Bloodvial)",
+    "Simulator recipes built under pre-1.0 game rules are now view-only. Trying to edit one offers to rebuild it from scratch with the same base and goal under the current rules"
+  ],
   "1.0.5": [
     "Fixed the Ignite, Freeze and Shock suffixes (Flammability Magnitude, Freeze Buildup, Shock Chance) also rolling outside Wands and Staves; they now appear only on Wands and Staves. Updated the level, defences and requirements of 7 shields to match poe2db",
     "Bloodvial (Bloodmark) reforges now roll the dedicated modifiers from poe2db's per-item-class table (64 modifiers) instead of the 10 placeholders. Their weights are not public yet, so they are provisional",

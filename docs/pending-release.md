@@ -6,11 +6,10 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| RELEASED に bloodModList (エミュの MOD 一覧にその部位のブラッド MOD の節、0%・抽選と確率は変えない、E-10・E-43・M-43。オーナー 12-14 絵を見て「おけ」、ブラック 271。外す時は本番の作りで節が出るかを見る) | 10e52adf6・b7668e20d・071b5e56c・784d97c2e | エミュの MOD 一覧に、その部位に付くブラッド MOD (血の小瓶のリフォージだけで付く MOD) の節を足しました | The emulator's mod list now shows a section for the Blood mods that can appear on that item slot (only added by reforging with a Bloodvial) |
-| RELEASED に pre10View (ゲーム 1.0 より前の決まりで組んだレシピの木は見るだけ・触ると「新しい版で組み直す」の案内・押すと同じ品と狙いで初めから。控えの無い保存は更新が 12-12 00:46 より前なら 1.0 より前、sim-rules-recipe C12〜C16。オーナー 12-14 絵を見て「これOK」「どちらもおすすめで」、ブラック 271) | b13883ee6・698b3d63b | シミュで、ゲーム 1.0 より前に組んだレシピは見るだけにしました。直そうとすると、同じベースと狙いのまま新しい版で初めから組み直せます | Simulator recipes built under pre-1.0 game rules are now view-only. Trying to edit one offers to rebuild it from scratch with the same base and goal under the current rules |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
+済み (RELEASED に bloodModList・pre10View、2026-12-14、v1.0.6、最終チェック長、オーナー 12-14「出して」、ブラック 271): エミュの MOD 一覧のブラッド MOD の節 (10e52adf6・b7668e20d・071b5e56c・784d97c2e、日本語 3d0344292・9f3621bed)・1.0 より前のレシピは見るだけ (b13883ee6・698b3d63b)。出す前に本番の作り 1460 で節の日英 (日本語の 64 種に英語の残り 0)・1.0 より前の保存の札と案内の窓・今の版の保存では出ないことを見た。同じ出しに画面の動きを変えない片付け (古いスイッチ 14 個の道と名前、G-56) と見張り・紙の commit が乗る。更新内容 日英 各 2 行。deploy:web だけ (server/live・D1 は変わらない)。
 済み (スイッチ無し、2026-12-14、v1.0.5、最終チェック長、オーナー 12-14「だそうか」「出して」、ブラック 271): release = RELEASED の足しなし。poe2db 12-13 の照らし合わせ (aa071a10e・f47057853・f51fbfdd6、E-10)・ブラッドマークの MOD を poe2db の部位ごとの表に (b07071de3、E-43)・ブラッド MOD の札と血の小瓶の手引きの文 (c8d92da5a・756244d74、出す前に dev 1440 で札と手引きを日英で見た)・ブリーチのエッセンスは固定のある品に打てない (523a00f87、E-70a)。更新内容 日英 各 4 行。deploy:web だけ (server/live・D1 は変わらない。reply.txt は本番と同じ)。
 済み (スイッチ無し、2026-12-12、v1.0.4、最終チェック長、オーナー 12-12「おけ」「おけ」「まとめて」「出して」、ブラック 270): release = RELEASED の足しなし。1.0 で手に入らないルーン (先見のパーフェクトルーン 4 段・キングスガードの遺産) を棚から外す (e0f346c87・ca0f022fc、E-77)・棚の畳んだ欄を幅に関わらず最初は閉じる (d0e062ac7・e481fc37c、U-51・M-72)。更新内容 日英 各 2 行。deploy:web だけ (server/live・D1 は変わらない)。同じ出しに poe2db の毎日の写し (03a540926) と紙の commit が乗る (画面は変わらない)。
 済み (スイッチ無し、2026-12-12、v1.0.3、最終チェック長、オーナー 12-12「みためおけ」「出して」、ブラック 270): release = RELEASED の足しなし。記事の名前の窓の金のフォーカス線の直し (a93c21cb6、?page=post の名前の窓を開いた直後に窓の外に出ていた金の線を消す)。更新内容 日英 各 1 行。deploy:web だけ (server/live・D1 は変わらない)。同じ出しにフック G-68 (3f8c44ec9) と出し待ちの表 (f2428035e) が乗る (画面は変わらない)。

@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.6",
+  "date": "2026-12-14",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュの MOD 一覧に、その部位に付くブラッド MOD (血の小瓶のリフォージだけで付く MOD) の節を足しました",
+    "en": "The emulator's mod list now shows a section for the Blood mods that can appear on that item slot (only added by reforging with a Bloodvial)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュで、ゲーム 1.0 より前に組んだレシピは見るだけにしました。直そうとすると、同じベースと狙いのまま新しい版で初めから組み直せます",
+    "en": "Simulator recipes built under pre-1.0 game rules are now view-only. Trying to edit one offers to rebuild it from scratch with the same base and goal under the current rules"
+   }
+  ]
+ },
+ {
   "v": "1.0.5",
   "date": "2026-12-14",
   "items": [
@@ -824,36 +842,6 @@
     "area": "",
     "text": "削減のお告げのカオスを置いた木の整理を軽くしました",
     "en": "Tidying a simulator tree that uses Omen of Whittling + Chaos is now lighter"
-   }
-  ]
- },
- {
-  "v": "0.1.872",
-  "date": "2026-12-04",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "削減のお告げのカオスで、同じ MOD レベルの MOD が複数ある時、消えうる MOD 全部に札 (残る / 1/n で消える) を付けるようにしました",
-    "en": "With Omen of Whittling + Chaos, when several mods share the lowest mod level, every mod that can be removed now gets a tag (Stays / 1/n removed)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧で、ルーンをソケットの数まで (手袋ならカトラの陰鬱とコルの狩りの 2 つ) 一緒に ON にできるようにしました",
-    "en": "In the Mod List, you can now turn on runes up to the item's socket count together (on gloves, both Katla's Gloom and Kolr's Hunt)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのお題・始め方の画面の完成形のカードで、プレフィックスとサフィックスの並びが逆になっていたのを直しました",
-    "en": "Fixed the prefix and suffix order being swapped on the target item card in the Daily challenge"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、大きなツリーの箱を簡単な四角で描くのを、10% より小さく縮めた時からにしました",
-    "en": "Simulator: large trees now switch to simple squares only when zoomed out below 10% (was 20%)"
    }
   ]
  }
