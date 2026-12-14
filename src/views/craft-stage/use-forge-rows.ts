@@ -37,7 +37,7 @@ export function useForgeRows(onMiss: (reason: string) => void) {
         out.set(x.modId, { text: markWord(x), replace: true, noTier: true, keepColor: true, tone: "warn", title: `${markWord(x)} — ${modText(x)} (${tail})` });
         continue;
       }
-      const blood = isBloodMod(x.modId) ? { text: tr("ブラッド", "Blood"), rgb: BLOOD_RGB, title: tr("ブラッド MOD (血の小瓶の専用 MOD、中身は仮)", "Blood modifier (Bloodvial only, provisional)") } : undefined;
+      const blood = isBloodMod(x.modId) ? { text: tr("ブラッド", "Blood"), rgb: BLOOD_RGB, title: tr("ブラッド MOD (血の小瓶の専用 MOD、重みは仮)", "Blood modifier (Bloodvial only, weight is provisional)") } : undefined;
       if (forgeKey.value && !forgeCanPick(x)) {
         out.set(x.modId, { text: modText(x), replace: true, tone: "info", rgb: OFF_RGB, title: tr("この MOD には印を付けられない", "This modifier can't be marked"), after: blood });
       } else if (forgeKey.value) {
