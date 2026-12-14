@@ -55,7 +55,7 @@ const req = createRequire(import.meta.url);
 const { tree, env } = req(path.join(REPO, "scripts", "index-mirror.cjs")).mirrorIndex(gitDir, tmpIdx, { tag: "head", repo: REPO });
 const run = (s) => path.join(tree, s);
 // git の外の入力 (取ってきた写し) は main の作業場の物へ繋ぐ (読むだけ)
-for (const d of ["data-cache/poe2db-pages", "data-cache/poe2db-pages-us-2026-12-11", "data-cache/poe2db-currency-2026-12-11", "data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
+for (const d of ["data-cache/poe2db-pages", "data-cache/poe2db-pages-us-2026-12-13", "data-cache/poe2db-currency-2026-12-11", "data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
   const to = path.join(tree, d), from = path.join(REPO, d);
   if (fs.existsSync(from) && !fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.symlinkSync(fs.realpathSync(from), to, "junction"); }
 }
@@ -95,7 +95,7 @@ const CHECKS = [
   ["check-client-100 (1.0 の形)", [run("scripts/check-client-100.mjs")], 300, false,
     { entries: ["scripts/_audit-poe2db-entry.ts"], also: /^(scripts\/(check-client-100\.mjs|_bundle-ts\.mjs)$|src\/services\/htc\/(client|db)-100[^/]*\.json$|src\/services\/craft-stage\/marks-db-100\.json$|src\/components\/art\/base-art\.json$|src\/i18n\/currency-hover-(100-)?(ja|en)\.json$|public\/base-art\/)/ }],
   ["check-poe2db-100 (1.0 の MOD と poe2db 1.0)", [run("scripts/check-poe2db-100.mjs")], 600, false,
-    { entries: [], also: /^(scripts\/(check-poe2db-100\.|audit-poe2db-mods\.mjs$|_audit-poe2db-entry\.ts$|_poe2db-common\.mjs$|_htc-base-tags\.mjs$|_bundle-ts\.mjs$)|src\/(vendor\/poe2htc|services\/htc|services\/mods)\/|src\/i18n\/(mod-text-ja(-htc)?|mods-bundle)\.json$|src\/web\/release-flags[^/]*\.ts$)/, outside: ["data-cache/poe2db-pages-us-2026-12-11"] }],
+    { entries: [], also: /^(scripts\/(check-poe2db-100\.|audit-poe2db-mods\.mjs$|_audit-poe2db-entry\.ts$|_poe2db-common\.mjs$|_htc-base-tags\.mjs$|_bundle-ts\.mjs$)|src\/(vendor\/poe2htc|services\/htc|services\/mods)\/|src\/i18n\/(mod-text-ja(-htc)?|mods-bundle)\.json$|src\/web\/release-flags[^/]*\.ts$)/, outside: ["data-cache/poe2db-pages-us-2026-12-13"] }],
   // 次の 2 本は poe2db 1.0 と違う段・品が 1 つでもあれば落ちる (6e335fe3c、ジン部長)
   ["check-client-vs-db-100 (1.0 の値の差)", [run("scripts/check-client-vs-db-100.mjs")], 120, false,
     { entries: [], also: /^(scripts\/(check-client-vs-db-100\.mjs|_poe2db-common\.mjs)|src\/services\/htc\/(client|db)-100\.json)$/ }],
