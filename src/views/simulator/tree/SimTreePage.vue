@@ -189,12 +189,12 @@ function pickHand(h: Hand, kind: HandKind, aims: Aim[], pre: string | null = nul
   // 組み替えは tree-hand-plan の applyPick
   // 足した直後に重ならないよう整列まで (10-26 夜オーナー「横はそのままずらして、位置の整頓まで」。下の＋も同じ)
   // 視点は holdBox (S-147e)。削減の手を打ち直してほかの枠の手が消える時、手の窓の確かめ「この手以降は削除されます」(下の箱が消える時に出る) で伝えていなければ先に聞く (box G13)
-  // (run E9、スイッチ mateAsk、オーナー 12-08) 手のある兄弟がいれば「ほかの同じ箱も変更しますか」: はい = 兄弟も替え直す / いいえ = この箱だけ / × = やめる
+  // (run E9、オーナー 12-08) 手のある兄弟がいれば「ほかの同じ箱も変更しますか」: はい = 兄弟も替え直す / いいえ = この箱だけ / × = やめる
   const go = (redo: string[]): void => {
     askLane(doc.value, id, (d) => { pickQuit(q, d, id, h, kind, aims, pre, only); }, () => { void v.holdBox(id, () => { t.edit((d) => { const before = new Set(Object.keys(d.boxes)); at = holdLinks(() => pickQuit(q, d, id, h, kind, aims, pre, only)); if (same.length && s.data.value) pickSameJunk(s.data.value, d, id, same, h, kind, aims, pre); if (mirrors.length && s.data.value) pickFoldMirrors(s.data.value, d, id, mirrors, h, kind, aims, pre); if (redo.length && s.data.value) putRedo(s.data.value, d, id, redo, h, kind, aims, pre); if (!first) markRedo(d, [id, ...redo], stamp); if (first && s.data.value) fillLaterSame(s.data.value, d, before); if (bulk.length && oldHand && s.data.value) pickBulk(s.data.value, d, bulk, oldHand, h, kind, pre); fillHeldDefaults(d, id); S().tidyOf(d); }); return at; });
       panel.value = null; }, q || drawnBelow(doc.value, id).length > 0);
   };
-  if (flag("mateAsk") && redo0.length) { const r = redoGoneOf(doc.value, id); askMates(r.mates, r.hands, (all) => go(all ? redo0 : [])); } else go(redo0);
+  if (redo0.length) { const r = redoGoneOf(doc.value, id); askMates(r.mates, r.hands, (all) => go(all ? redo0 : [])); } else go(redo0);
 }
 /**
  * Vue Flow の出来事: 空き所を押す = 右の欄を閉じる (よくあるモーダルと同じ。オーナー 10-22。引っ張った時は Vue Flow が画面を動かすだけ)。

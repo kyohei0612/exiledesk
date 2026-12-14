@@ -37,7 +37,6 @@ import { tr } from "../../../i18n/lang";
 import { extendAnnul, isAnnulHand, trimAnnul } from "./tree-annul-chain";
 import { DIVINE_LT, divineHitBox, isDivineAim } from "../../../services/simulator/tree/tree-divine";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { flag, type Flag } from "../../../web/release-flags";
 import { keepablesOf } from "./tree-row-tags"; import { dropLowTierBoxes, syncLowTier } from "./tree-low-tier-sync"; import { syncEssClash } from "./tree-ess-clash-sync"; import { dropStaleOuts } from "./tree-stale-outs";
 import { gradeOnly } from "../../../services/simulator/tree/tree-grade-keep"; import { pruneGradeBelow } from "./tree-grade-prune";
 
@@ -363,15 +362,13 @@ function dropUnplayable(data: PatchData, d: TreeDoc): void {
   const drop = holdDocSig(d, () => Object.values(d.boxes).filter((b) => {
     const to = b.back && b.autoBack ? d.boxes[b.back]?.hand : null;
     if (!to) return false;
-    // (スイッチ splitByKind、run E2、12-07 オーナー) 打てない見本が混ざっても ↩ は残す (打てない人だけがそこで行き先を失う)。外すのは見本が全部打てない時だけ。
+    // (run E2、12-07 オーナー) 打てない見本が混ざっても ↩ は残す (打てない人だけがそこで行き先を失う)。外すのは見本が全部打てない時だけ。
     // 札でまとめると見本の引き方が変わり、手を置いた木だけ ↩ が外れて開き直しとずれた (v0.1.886 の R-06c、fb-ff98f601 の旋風の合金の ↩)
-    const some = flag("splitByKind" as Flag);
     let blocked = 0, open = 0;
     for (let seed = 1; seed <= 8; seed++) {
       const s = sampleOf(data, d, b.id, seed);
       if (s.note === "none" || s.note?.startsWith("cant:")) continue;
       if (!handBlockOn(data, d, b.id, s.item, to)) { open++; continue; } // 手の窓と同じ 1 本 (11-17)
-      if (!some) return true;
       blocked++;
     }
     return blocked > 0 && open === 0;

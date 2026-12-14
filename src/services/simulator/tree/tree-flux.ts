@@ -3,7 +3,6 @@
  * 枝でないかな失敗とかないだろうし。エッセンスみたいなもんやなこれ」: 木の外れの MOD は中身が見えないので数えない。打てるのは狙いの耐性の MOD が付いている時だけ、
  * 結果はカタリストの手と同じ「打った後」の 1 箱 (11-13 オーナー「カタリストは枠出るやろ下に」、tree-outcome)。変え方はエンジン (useReason) のまま、ここは狙いだけの品で打てるかを見るだけ
  */
-import { flag } from "../../../web/release-flags";
 import { aimHits, anyEleIds, applyCurrency, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tr } from "../../../i18n/lang";
 import { isFluxHand } from "./tree-hands";
@@ -50,10 +49,9 @@ export function fluxOuts(data: PatchData, doc: TreeDoc, aims: readonly Aim[], it
   return both ? [{ out: "any", aim: null }, { out: "junk", aim: null }] : [{ out: "any", aim: null }];
 }
 /**
- * スイッチ fixedCarry (sim-rules-hand E0b、オーナー 12-06 r/d-943bbbac0d「変換とか付けるとかの時は狙い無しとかっていう概念はないでしょ…そのままついてるMODを次の箱へ写す」):
+ * (sim-rules-hand E0b、オーナー 12-06 r/d-943bbbac0d「変換とか付けるとかの時は狙い無しとかっていう概念はないでしょ…そのままついてるMODを次の箱へ写す」):
  * 結果が打つ前に決まる手 (フラックス・ルーン = isFixedHand) は打つ前の ☑ をそのまま写し、変わった MOD は変わった先へ ☑ を引き継ぐ。手の札に「狙い無し」を出さない
  */
-export const fixedCarryOn = (): boolean => flag("fixedCarry");
 
 /** 打てるかを見る狙い = 木の当たりの箱の狙い + 完成形の狙い */
 export function fluxAims(data: PatchData, doc: TreeDoc): Aim[] {

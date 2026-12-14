@@ -17,7 +17,6 @@ import { autoDoneDue } from "./tree-hand-done";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { mateKeys, nextSig } from "../../../services/simulator/tree/tree-mates"; import { frameOfDoc } from "../../../services/simulator/tree/tree-frame"; import { mateNextSig } from "./tree-mate-next";
-import { routeSet } from "../../../services/simulator/tree/tree-ideal-first";
 import { flag } from "../../../web/release-flags";
 
 /** 同じ外れに数える結果の種類 (当たり・完成への道・塞がった箱は入れない) */
@@ -45,8 +44,8 @@ export function redoMatesOf(d: TreeDoc, id: string): string[] {
   const b = d.boxes[id];
   // (11-25 オーナー「理想手で変えたら兄弟リセットはあたりまえよね」「理想手だけそのルールにしたら多分上手くいくはず」)
   // 理想手の道の箱で替えた時 = 手のある兄弟を全部 (個別に替えた兄弟も) 新しい手に置き直し、兄弟の木も消す。道の外の兄弟で替えた時 = その箱だけ (替え直す兄弟なし)
-  // (run E9、スイッチ mateAsk、オーナー 12-08) 理想手の道の外の箱でも替え直す兄弟を出す (替えるかは画面の窓 tree-mate-ask で聞く)
-  if (!b?.hand || b.sameOff || (!flag("mateAsk") && !routeSet(d)?.has(id))) return [];
+  // (run E9、オーナー 12-08) 理想手の道の外の箱でも替え直す兄弟を出す (替えるかは画面の窓 tree-mate-ask で聞く)
+  if (!b?.hand || b.sameOff) return [];
   return frameMates(d, id).filter((o) => (!!o.hand || !!o.sameOff) && !o.autoAnnul && !o.back && !o.done).map((o) => o.id);
 }
 /** 替え直す兄弟の下で消える人の手の数 (兄弟の箱そのものは数えない。棚の「替えると下の n 箱が消える」の行・確かめの窓に足す) */
@@ -93,10 +92,8 @@ export function fillLaterSame(data: PatchData, d: TreeDoc, before: ReadonlySet<s
       const p = picks[0]!;
       if (picks.some((q) => !sameHand(q.hand, p.hand) || pickKey(q) !== pickKey(p))) continue; // 兄弟どうしで手が違う = 写さず空のまま
       if (autoDoneDue(data, d, id)) continue; // 人の完成がある木で完成形を満たす箱は自動の完成が先 (S-54 ③。写しは決めの無い箱にだけ、12-02 F10)
-      if (!playable(data, d, id, p.hand, p.pre) || !fitsAt(data, d, from[0]!.id, id, p.hand, p.aims)) continue; // 設定が写す先で意味を持たない手も写さない
-      if (nextOn()) { if (copyToMates(data, d, from[0]!.id, [id], p.hand, kindOf(p.hand), p.aims, p.pre, "later").length) put++; continue; }
-      holdLinks(() => applyPick(d, id, p.hand, kindOf(p.hand), p.aims, p.pre, onlyOf(data, d, id, p.hand, p.pre, p.aims)));
-      put++;
+      if (!playable(data, d, id, p.hand, p.pre) || !fitsAt(data, d, id, p.hand)) continue; // 設定が写す先で意味を持たない手も写さない
+      if (copyToMates(data, d, from[0]!.id, [id], p.hand, kindOf(p.hand), p.aims, p.pre, "later").length) put++;
     }
     if (!put) break;
     any = true;
@@ -109,15 +106,7 @@ export function fillLaterSame(data: PatchData, d: TreeDoc, before: ReadonlySet<s
  * 手があっても置き替える。打てない・設定が意味を持たない箱へは写さない (その枠は流れが違うので重なりから出る)。呼ぶ側の edit の中で、元の箱 src に置いた後
  */
 export function pickFoldMirrors(data: PatchData, d: TreeDoc, src: string, ids: readonly string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null): void {
-  if (nextOn()) { copyToMates(data, d, src, ids, h, kind, aims, pre, "mirror"); return; }
-  for (const id of ids) {
-    if (!d.boxes[id] || d.boxes[id]!.done || !playable(data, d, id, h, pre) || !fitsAt(data, d, src, id, h, aims)) continue;
-    // (view D11b、スイッチ mirrorSameKeep、要望 dd08c85d「10段目なぜか消える全部」) 同じ手 (sameHand) を持つ畳んだ兄弟は替えが無いので置き直さない。
-    // 前は置き直して見えない兄弟の下の木 (手の窓の確かめの窓は今の箱の下しか数えない) が黙って消えた
-    const cur = d.boxes[id]!.hand;
-    if (cur && flag("mirrorSameKeep") && sameHand(cur, h)) continue;
-    holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
-  }
+  copyToMates(data, d, src, ids, h, kind, aims, pre, "mirror");
 }
 
 /**
@@ -125,35 +114,22 @@ export function pickFoldMirrors(data: PatchData, d: TreeDoc, src: string, ids: r
  * (11-25 オーナー「理想手だけ変えると兄弟にも毎回新しいツリーとして生まれ変わるから写されるでいいかな」)。打てない・設定が意味を持たない兄弟は手の無い枠に戻す。呼ぶ側の edit の中で、src に置いた後
  */
 export function rebornMates(data: PatchData, d: TreeDoc, src: string, ids: readonly string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null): void {
-  if (nextOn()) { copyToMates(data, d, src, ids, h, kind, aims, pre, "reborn"); return; }
-  for (const id of ids) {
-    const b = d.boxes[id];
-    if (!b || b.done) continue;
-    clearHand(d, id); delete b.sameOff; delete b.touched; delete b.redoAt;
-    if (!playable(data, d, id, h, pre) || !fitsAt(data, d, src, id, h, aims)) continue;
-    holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
-  }
+  copyToMates(data, d, src, ids, h, kind, aims, pre, "reborn");
 }
 
 /** 決めた手を同じ外れのほかの箱にも置く (呼ぶ側の edit の中で、元の箱 src に置いた後)。間に自動でつながった箱・設定が意味を持たない箱 (fitsAt) は飛ばす */
 export function pickSameJunk(data: PatchData, d: TreeDoc, src: string, ids: string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null): void {
-  if (nextOn()) { copyToMates(data, d, src, ids, h, kind, aims, pre, "fresh"); return; }
-  for (const id of ids) {
-    if (!open(d, id) || !playable(data, d, id, h, pre) || !fitsAt(data, d, src, id, h, aims)) continue;
-    holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
-  }
+  copyToMates(data, d, src, ids, h, kind, aims, pre, "fresh");
 }
 /** 決め直しの兄弟へ新しい手を置く (生まれ直し rebornMates) */
 export const putRedo = (data: PatchData, d: TreeDoc, src: string, ids: readonly string[], h: Hand, kind: HandKind, aims: Aim[], pre: string | null): void =>
   rebornMates(data, d, src, ids, h, kind, aims, pre);
 
-/** (run E6、スイッチ sibNext) 兄弟の決まりを「次の箱がそろうか」で見る (オーナー 12-08「兄弟設定の新ルール」) */
-export const nextOn = (): boolean => flag("sibNext");
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 /** 手を置いた箱 (触媒の高貴の前のカタリスト pre があれば、その品質の手の結果の箱に本の手が付く = applyPick の at) */
 const handAt = (d: TreeDoc, id: string, pre: string | null): string => (pre ? d.boxes[id]?.outs[0] ?? id : id);
 /**
- * (run E6、スイッチ sibNext) 兄弟へ手を写す 1 本の口 (前の 4 つ = 初めて置いた E6・後からできた箱 E12・生まれ直し E9・畳んだ兄弟の同じ場所 view D11 は、みなここを呼ぶ)。
+ * (run E6) 兄弟へ手を写す 1 本の口 (前の 4 つ = 初めて置いた E6・後からできた箱 E12・生まれ直し E9・畳んだ兄弟の同じ場所 view D11 は、みなここを呼ぶ)。
  * 兄弟ごとに木の写しの上で同じ手を裏で打ち、次の箱の札 (nextSig、物差し。割合は比べない) が元の箱 src とそろう時だけ本の木へ置いて「写しの手」の印 (copied) を付ける。
  * そろわない・打てない時: 写しの手 (copied) はその箱だけ戻して未設定にする (重ねは描く時に D9 の比べで出る)。人の手は戻さず残す (オーナー 12-08 決め 2・3)。
  * how: fresh / later = 手の無い箱へ、mirror = 畳んだ兄弟の同じ場所 (手があっても替える)、reborn = 理想手の道の決め直し (手のある兄弟を作り直す)。写した箱を返す
@@ -169,7 +145,7 @@ export function copyToMates(data: PatchData, d: TreeDoc, src: string, ids: reado
     if (how === "mirror" && b.hand && flag("mirrorSameKeep") && sameHand(b.hand, h)) continue;
     const fresh = (x: TreeDoc): void => { if (how === "reborn") { clearHand(x, id); const c = x.boxes[id]!; delete c.sameOff; delete c.touched; delete c.redoAt; } };
     let same = false;
-    if (playable(data, d, id, h, pre) && fitsAt(data, d, src, id, h, aims)) {
+    if (playable(data, d, id, h, pre) && fitsAt(data, d, id, h)) {
       // 兄弟の代表が無い (作れない見本) 時だけ木を写して置いてみる
       const heavy = (): string => { const t = clone(d); fresh(t); holdLinks(() => applyPick(t, id, h, kind, aims, pre, onlyOf(data, t, id, h, pre, aims))); return nextSig(data, t, handAt(t, id, pre)); };
       const sig = mateNextSig(data, d, base, id, h, kind, aims, pre);
@@ -180,7 +156,7 @@ export function copyToMates(data: PatchData, d: TreeDoc, src: string, ids: reado
       holdLinks(() => applyPick(d, id, h, kind, aims, pre, onlyOf(data, d, id, h, pre, aims)));
       if (d.boxes[id]) d.boxes[id]!.copied = true;
       put.push(id);
-    } else if (how === "reborn" && flag("mateAsk")) fresh(d); // (run E9、スイッチ mateAsk) 決め直しで「はい」の時は、そろわない兄弟も人の手ごと前の手と下の木を消して未設定に (古い狙いの箱を残さない、オーナー 12-08)
+    } else if (how === "reborn") fresh(d); // (run E9) 決め直しで「はい」の時は、そろわない兄弟も人の手ごと前の手と下の木を消して未設定に (古い狙いの箱を残さない、オーナー 12-08)
     else if (b.hand && b.copied) clearHand(d, id); // 写しの手だけ戻して未設定に (人の手は残す)
   }
   return put;

@@ -11,7 +11,7 @@
  */
 import { ANY_ELE_FAMILIES, unrevealedOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import type { StepOutcome } from "../sim-engine/outcomes";
-import { flag, type Flag } from "../../../web/release-flags";
+import { flag } from "../../../web/release-flags";
 import { modHits } from "./tree-hit";
 import { missAims } from "./tree-miss";
 import { boxAims, type Aim, type Hand, type TreeDoc } from "./tree-model";
@@ -26,10 +26,8 @@ const KIND_MIN = 64;
 let forcedOff = false;
 export const setOutsByKindOff = (off: boolean): void => { forcedOff = off; };
 
-/** まとめてよい木か (削減の手・削減の枠が無い) */
-const noWhittle = (doc: TreeDoc): boolean => Object.values(doc.boxes).every((b) => !isWhittleHand(b.hand) && !lvPart(b.junkKey));
 /**
- * (スイッチ splitByKind、A9d) まとめてよい箱か: 外れの MOD レベルを見るのは、削減の枠 (鍵 l:) の箱そのものと、子に枠のある箱 (結果を枠へ分ける tree-outcome の lvKeyed) だけ。
+ * (A9d) まとめてよい箱か: 外れの MOD レベルを見るのは、削減の枠 (鍵 l:) の箱そのものと、子に枠のある箱 (結果を枠へ分ける tree-outcome の lvKeyed) だけ。
  * 木に削減があっても、ほかの箱はまとめる (前は木に削減が 1 つでもあると全部の箱を 1 本ずつ仕分けた)
  */
 const noLvBox = (doc: TreeDoc, boxId: string): boolean => { const b = doc.boxes[boxId]; return !!b && !lvPart(b.junkKey) && b.outs.every((id) => !lvPart(doc.boxes[id]?.junkKey)); };
@@ -52,12 +50,12 @@ export function kindReps(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, 
   return reps;
 }
 /**
- * (スイッチ splitByKind、sim-rules-hand A9d・後でやる 22) 配置の枝分け (tree-frame の splitRaw) の行き先を、kindReps と同じ札でまとめる:
+ * (sim-rules-hand A9d・後でやる 22) 配置の枝分け (tree-frame の splitRaw) の行き先を、kindReps と同じ札でまとめる:
  * 同じ札の行き先は割合を足して 1 本にし、代表は一番重い (同じなら先の) 品。前は偉大なる高貴の 5,808 本を 1 本ずつ箱へ仕分けていた。
  * 札は箱の種類を決める物なので、行き先の箱と箱ごとの割合は変わらない (変わるのは代表の品 = 箱の見本、オーナー OK)。まとめない時は渡した物のまま
  */
 export function kindMerged<T extends { p: number; item: StageItem }>(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, rs: readonly T[], aims: readonly Aim[]): readonly T[] {
-  if (forcedOff || !flag("splitByKind" as Flag)) return rs;
+  if (forcedOff) return rs;
   // 当たりに数える札 = 木の狙い + 子の当たりの箱の札 (結果の分け boxOutcomeOf の当たりの札と同じ所から。多めに入れるほど細かく分かれるだけ)
   const extra = (doc.boxes[boxId]?.outs ?? []).flatMap((id) => { const c = doc.boxes[id]; return c?.out === "hit" ? boxAims(c) : []; });
   const key = kindKeyFn(data, doc, boxId, h, it, rs.map((r) => r.item), aims, extra);
@@ -79,19 +77,19 @@ function kindKeyFn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: St
   return t ? (after) => [...after.prefixes, ...after.suffixes].map(t.tagOf).join(",") : null;
 }
 /**
- * (スイッチ outsByCard + splitByKind、hand A9e・後でやる 22 の仕上げ) エンジンの札まとめの数え上げ stepOutcomesByCard へ渡す札 = kindKeyFn と同じ札を MOD 1 つずつ。
+ * (hand A9e・後でやる 22 の仕上げ) エンジンの札まとめの数え上げ stepOutcomesByCard へ渡す札 = kindKeyFn と同じ札を MOD 1 つずつ。
  * 付いた MOD は札、消えた MOD は打つ前の場所の番号 (=i)。印だけ替わった MOD (フラクチャー) は元の場所の番号も札に入れる (付いた・消えたの並びでは、どの MOD に印が付いたかが残らない)。
  * sig = 札を決める狙いの一覧 (呼ぶ側の覚えの鍵)。まとめない箱 (削減・塞ぐ MOD・低ティア) は null = 今の 1 本ずつの道。行き先に未発現が出たら呼ぶ側が 1 本ずつの道へ戻す
  */
 export function kindCards(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, aims: readonly Aim[], extra: readonly Aim[]): { card: (m: StageMod) => string; sig: string } | null {
-  if (forcedOff || !flag("splitByKind" as Flag) || !flag("outsByCard" as Flag)) return null;
+  if (forcedOff) return null;
   const t = tagger(data, doc, boxId, h, it, aims, extra, true);
   return t ? { card: t.tagOf, sig: t.sig } : null;
 }
 /** 札の作り (品の数に依らない前提: 削減・塞ぐ MOD・低ティアの箱はまとめない)。loose = 印だけ替わった MOD に元の場所の番号を付ける (札まとめの数え上げ用) */
 function tagger(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, aims: readonly Aim[], extra: readonly Aim[], loose: boolean): { tagOf: (m: StageMod) => string; sig: string } | null {
   const b = doc.boxes[boxId];
-  if (!b || isWhittleHand(h) || !(flag("splitByKind" as Flag) ? noLvBox(doc, boxId) : noWhittle(doc))) return null;
+  if (!b || isWhittleHand(h) || !noLvBox(doc, boxId)) return null;
   if (clashStayKey(data, doc, b, it, it) !== undefined || lowTierStayKey(data, doc, b, it, it) !== undefined) return null;
   const x = missAims(data, [...aims, ...extra, ...(doc.memoAims ?? []), ...(keptAimsOf(data, doc, h) ?? [])]);
   const before = [...it.prefixes, ...it.suffixes];
@@ -119,11 +117,11 @@ function tagger(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: Stage
   return { tagOf, sig: JSON.stringify(x.targets) };
 }
 /**
- * (スイッチ splitByKind、hand A9d ①) 配置で代表の品から枝の来ない箱は、代表のほかにこの箱の親へ着く品 (alts、重い順) から分けて着く品を代表にする。
+ * (hand A9d ①) 配置で代表の品から枝の来ない箱は、代表のほかにこの箱の親へ着く品 (alts、重い順) から分けて着く品を代表にする。
  * 札でまとめると代表が重い品に替わり、見本 (alts) からだけ出る結果の箱が「誰も来ない」になった (12-07 オーナー、fb-4fb9b543 の「混沌ダメージが消えた」)
  */
 export function altReach<T>(alts: readonly StageItem[] | undefined, to: (item: StageItem) => readonly T[] | undefined): { item: StageItem; brs: T[] } | null {
-  if (forcedOff || !alts?.length || !flag("splitByKind" as Flag)) return null;
+  if (forcedOff || !alts?.length) return null;
   for (const item of alts) { const brs = to(item); if (brs?.length) return { item, brs: [...brs] }; }
   return null;
 }

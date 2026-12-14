@@ -24,7 +24,7 @@ import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./Tree
 import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./TreeAimRows.vue"; import TreeAimOrNote from "./TreeAimOrNote.vue";
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
-import { RESULT, RESULT_NO_LOST } from "./tree-hand-result"; import { redoGoneOf } from "./tree-junk-same"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
+import { RESULT, RESULT_NO_LOST } from "./tree-hand-result"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
 import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { flag } from "../../../web/release-flags"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { fracNoneWhy, noMarkFrac, sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree"; import TreeBackClear from "./TreeBackClear.vue";
@@ -315,7 +315,6 @@ const goneNow = computed((): number => {
 /** この箱の見本に打てない手は確定させない (tree-hand-plan の problemOf) */
 // 入れ替えるソケットを選ぶ番は、ソケットを押した時にそのソケットで断る (左のソケットの訳を出さない)
 const problem = computed((): string | null => (runePick.value ? null : noMarkFrac(t.doc.value, hand.value) && !fracNoAimNow.value && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
-const redoNote = computed((): string => { const r = props.current && hand.value && !flag("mateAsk") ? redoGoneOf(toRaw(t.doc.value), props.boxId) : null; return !r?.mates ? "" : tr(`・兄弟 ${r.mates} 箱も同じ手に替わり、兄弟のツリー (その下の手 ${r.hands} 個) も消える`, ` · ${r.mates} sibling box${r.mates > 1 ? "es" : ""} switch to this craft too, and their trees (${r.hands} craft${r.hands === 1 ? "" : "s"} below) are removed`); }); // 替え直す兄弟 (S-190d ④)
 const gone = later(handKey, goneNow); const quitC = computed(() => quitChoiceOf(toRaw(t.doc.value), props.boxId, hand.value)); // 確かめの窓の「削減を全部やめる」(box G14)
 /**
  * スマホは手を 2 段の質問で選ぶ (10-26 夜オーナー OK): 1 段目 = 棚でカレンシー・お告げを持つ (狙いのチェックの欄は出さない)、
@@ -396,7 +395,7 @@ function ok(): void {
       <!-- 替える時は、消える箱の数を先に小さく (オーナー 10-22。1 つ戻す / Ctrl+Z で戻せる)。持ち直しは棚で別の物を押すだけ。決めるのはカードを押す -->
       <div class="flex min-h-[1lh] flex-wrap items-center gap-1.5 text-[11px]"><!-- ☑ を押すたびにこの行が出たり消えたりして窓が上下に揺れたので、1 行ぶんの高さをいつも取る (11-12 オーナー「絶対この2行のせいだろ」) -->
         <span v-if="problem && !divOn" data-tree-hand-problem class="text-[11px] text-rose-200/90">{{ tr(`この箱では打てない: ${problem}`, `Can't be used on this box: ${problem}`) }}</span>
-        <span v-else-if="gone" data-tree-hand-gone class="text-[11px] text-rose-200/90">{{ tr(`替えると下の ${gone} 箱が消える${redoNote} (1 つ戻すで戻せる)`, `Replacing removes ${boxesEn(gone)} below${redoNote} (Undo restores)`) }}</span>
+        <span v-else-if="gone" data-tree-hand-gone class="text-[11px] text-rose-200/90">{{ tr(`替えると下の ${gone} 箱が消える (1 つ戻すで戻せる)`, `Replacing removes ${boxesEn(gone)} below (Undo restores)`) }}</span>
       </div>
     </div>
       </div>
@@ -474,7 +473,7 @@ function ok(): void {
       <div class="w-full max-w-sm rounded-xl border border-rose-400/60 bg-[#1d0f10] px-4 py-3 text-center">
         <p class="text-[16px] font-bold text-rose-100">{{ tr("この手以降は削除されます", "Everything after this craft will be removed") }}</p>
         <!-- 窓の数は実際に消える数 (S-57)。前の below は下の箱全部 (描かない通り抜けも) で、結果が同じ手でも n と出た (⑦ R1) -->
-        <p data-tree-hand-warn-n :data-n="goneNow" class="mt-1 break-words text-[13px] text-[#e8d8c8]">{{ tr(`続けるとこの箱から下の ${goneNow} 箱が消えます${redoNote} (1 つ戻すで戻せる)`, `Continuing removes ${boxesEn(goneNow)} below this one${redoNote} (Undo restores them)`) }}<span data-tree-hand-warn-lane class="mt-1 block empty:hidden">{{ laneNoteOf(t.doc.value, boxId, hand, kind, hitAims, null, onlyNow) }}</span><span v-if="quitC" data-tree-hand-warn-quit-note class="mt-2 block font-bold text-amber-200">{{ tr(`ほかの箱にも削減の手が ${quitC.others} つ残っています。`, quitC.others === 1 ? "1 other frame still has a Whittling craft." : `${quitC.others} other frames still have a Whittling craft.`) }}</span></p>
+        <p data-tree-hand-warn-n :data-n="goneNow" class="mt-1 break-words text-[13px] text-[#e8d8c8]">{{ tr(`続けるとこの箱から下の ${goneNow} 箱が消えます (1 つ戻すで戻せる)`, `Continuing removes ${boxesEn(goneNow)} below this one (Undo restores them)`) }}<span data-tree-hand-warn-lane class="mt-1 block empty:hidden">{{ laneNoteOf(t.doc.value, boxId, hand, kind, hitAims, null, onlyNow) }}</span><span v-if="quitC" data-tree-hand-warn-quit-note class="mt-2 block font-bold text-amber-200">{{ tr(`ほかの箱にも削減の手が ${quitC.others} つ残っています。`, quitC.others === 1 ? "1 other frame still has a Whittling craft." : `${quitC.others} other frames still have a Whittling craft.`) }}</span></p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button type="button" data-tree-hand-warn-stop class="g-btn !min-h-11 flex-1" @click="warnOpen = false">{{ tr("やめる", "Cancel") }}</button>
           <button type="button" data-tree-hand-warn-go class="g-btn-red !min-h-11 flex-1" @click="warnOpen = false; use()">{{ quitC ? tr("この箱だけ替える", "Change this frame only") : tr("続ける", "Continue") }}</button><button v-if="quitC" type="button" data-tree-hand-warn-quit class="g-btn-red !min-h-11 basis-full" @click="warnOpen = false; armQuitAll(); use()">{{ tr(`削減を全部やめる (${quitC.frames} つの箱 → 1 つの箱)`, `Stop Whittling everywhere (${quitC.frames} frames → 1 box)`) }}</button>

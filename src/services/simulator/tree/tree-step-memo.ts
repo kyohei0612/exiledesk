@@ -9,7 +9,6 @@ import { stepOutcomesByCard, stepOutcomesOrTooMany, type StepOutcome } from "../
 import { itemKeyOf } from "./tree-sample-key";
 import { putCapped } from "./tree-sample";
 import { floorKeyOf } from "./tree-whittle";
-import { flag, type Flag } from "../../../web/release-flags";
 
 /**
  * (hand A9d、スイッチ splitByKind) 同じ中身の行き先の鍵 = 付いた MOD と消えた MOD の並び。1 回の数え上げの行き先は同じ打つ前の品から作るので、
@@ -32,7 +31,7 @@ export function stepOutsShared(data: PatchData, item: StageItem, key: string, om
   if (!m) MEMO.set(data, (m = new Map()));
   const k = `${key}|${omens.join(",")}|${JSON.stringify(stageTuning())}|${floorKeyOf(item)}|${itemKeyOf(item)}`;
   if (m.has(k)) return m.get(k)!;
-  const r = stepOutcomesOrTooMany(data, item, key, omens, { merge: flag("splitByKind" as Flag) ? branchKeyOf : (x) => itemKeyOf(x.item) });
+  const r = stepOutcomesOrTooMany(data, item, key, omens, { merge: branchKeyOf });
   putCapped(m, k, r, MAX);
   return r;
 }

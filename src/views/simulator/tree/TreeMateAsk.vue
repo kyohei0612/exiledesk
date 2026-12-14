@@ -1,5 +1,5 @@
 <!--
-  TreeMateAsk.vue — 手を替える時の「ほかの同じ箱も変更しますか」の窓 (run E9、スイッチ mateAsk、オーナー 12-08)。
+  TreeMateAsk.vue — 手を替える時の「ほかの同じ箱も変更しますか」の窓 (run E9、オーナー 12-08)。
   聞くかどうかと数は tree-mate-ask.ts。TreeOverlays.vue に 1 つ置く。Esc・×・後ろを押すは「やめる」(何も変えない)
 -->
 <script setup lang="ts">

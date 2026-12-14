@@ -22,7 +22,7 @@ export function keepHeld(doc: TreeDoc, keep: Aim[] | null | undefined, on: Reado
   return keep.filter((a) => on.has(markOf(doc, a)));
 }
 /**
- * (end D4b、スイッチ liftKeepTo) 合流した人の ☑ は合流先の箱に合わせる: 回す時の人の残したい MOD を、手の箱 boxId の代表の品に付いている札だけにする
+ * (end D4b) 合流した人の ☑ は合流先の箱に合わせる: 回す時の人の残したい MOD を、手の箱 boxId の代表の品に付いている札だけにする
  * (札ごとに品で見る = 完成形の狙いでない MOD も付いていれば残す。on = 完成形の狙いの印を品から引く口)。箱の手の ☑ (保存・画面) は書き換えない。
  * オーナー 12-08「合流箱があったら上書きしちゃったらダメだもんね合流した際に」「(合流した人の ☑ を合流先に合わせるだけ) にした方がバグりづらいのでは？」。
  * 前は箱の手の ☑ を整理のたびに絞り (keepToBox)、r/s0hIXAlm の 10 段目の消去の「火 / 冷 / 雷耐性を残す」を消して要確認 3 で回せなくなった (0.1.887 の見張り)。
@@ -30,7 +30,7 @@ export function keepHeld(doc: TreeDoc, keep: Aim[] | null | undefined, on: Reado
  */
 export function keepAtBox(data: PatchData, doc: TreeDoc, keep: Aim[] | null | undefined, boxId: string | null | undefined, on: (it: StageItem) => ReadonlySet<string>): Aim[] | null | undefined {
   const b = boxId ? doc.boxes[boxId] : undefined;
-  if (!keep?.length || !b || b.out === "lost" || FRAMING.n > 0 || !flag("liftKeepTo")) return keep;
+  if (!keep?.length || !b || b.out === "lost" || FRAMING.n > 0) return keep;
   const f = frameOfDoc(data, doc).frames.get(b.id);
   if (!f) return keep;
   const g = on(f.item);

@@ -7,7 +7,6 @@
 import { aimHits, anyEleIds, applyCurrency, mulberry32, useReason, without, withMod, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { tierRankOf } from "../../craft-stage/tier-rank";
 import { placeMods } from "../sim-engine";
-import { flag } from "../../../web/release-flags";
 import { aimKey, type Aim, type TreeDoc } from "./tree-model";
 
 /** 選べる耐性のフラックス (棚の「フラックス」の節と同じ 4 つ。変え方はエンジン) */
@@ -161,12 +160,11 @@ function fluxPairsOf(data: PatchData, doc: TreeDoc, key: string, aims: readonly 
  */
 export const goalFluxAims = (data: PatchData, doc: TreeDoc): Aim[] => goalFluxPairs(data, doc).map((x) => x.to);
 /**
- * (スイッチ fixedCarry、sim-rules-hand E0b) 木の箱に置いたフラックスで、完成の MOD と木の当たりの箱の狙いが変わった先の狙い。
+ * (sim-rules-hand E0b) 木の箱に置いたフラックスで、完成の MOD と木の当たりの箱の狙いが変わった先の狙い。
  * オーナー 12-06 r/d-a46d990a5c「狙い通り行動したことに対してネームドからネームレスに変換はルールにそもそも反するでしょ」: 変わった先が完成の MOD に無くても (虚無で火・冷気 → 混沌など)
  * 中身の狙いに入れ、☑ を変わった先へ持ち越す (tree-flux の fluxAimed が拾う)。前は変わった先が外れ (オレンジ) になった (要望 6d048eb9 猫ごたつさん)
  */
 export function treeFluxAims(data: PatchData, doc: TreeDoc): Aim[] {
-  if (!flag("fixedCarry")) return [];
   const keys = new Set<string>(), aims: Aim[] = [...(doc.memoAims ?? [])], had = new Set(aims.map(aimKey)); // 重ねは札の鍵で見る (MOD の一致はエンジンの口だけ、G-40)
   for (const b of Object.values(doc.boxes)) {
     const k = b.hand?.currency;

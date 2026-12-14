@@ -19,7 +19,7 @@
 | A11 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
 | A12 | ○ | src/services/simulator/tree/tree-outcome.ts:keep | — |
 | A13 | ○ | src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw | — |
-| A14 | ○ | src/services/simulator/tree/tree-outcome.ts:sw・src/services/simulator/tree/tree-swap-side.ts:(頭) | — |
+| A14 | ○ | src/services/simulator/tree/tree-outcome.ts:sw・src/services/simulator/tree/tree-swap-side.ts:SIDE | — |
 | A15 | ○ | src/services/simulator/tree/tree-outcome.ts:handOutcome | — |
 | A16 | ○ | src/views/simulator/tree/tree-hand-result.ts:RESULT | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |
 | A17 | ○ | — | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |

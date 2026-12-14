@@ -15,7 +15,6 @@ import { isMissMod, missAims, type MissAims } from "./tree-miss";
 import { aimHeldOn } from "./tree-aim";
 import { midAims } from "./tree-veil";
 import { aimsOf } from "./tree-sample";
-import { flag } from "../../../web/release-flags";
 
 const EC = "ec:";
 /** 箱の鍵 (エッセンスの鍵の "/" を道の札の区切りと混ぜない) */
@@ -47,11 +46,10 @@ export const withoutClashStay = (k: string | undefined): string | undefined => (
 /** 鍵の clashStayKey の部品 (無ければ undefined) */
 export const clashStayPart = (k: string | undefined): string | undefined => k?.split(";").find(EK);
 /**
- * (スイッチ clashHit、sim-rules-hand G8) 当たり (付いた狙い・打った後) の結果も ek: で分ける。12-07 猫ごたつさんの要望 (874893fb・c971f01f・cac7bb62): 当たりだけ鍵が無く、
+ * (sim-rules-hand G8) 当たり (付いた狙い・打った後) の結果も ek: で分ける。12-07 猫ごたつさんの要望 (874893fb・c971f01f・cac7bb62): 当たりだけ鍵が無く、
  * 塞ぐ MOD が残った人と消えた人が 1 箱に混ざり、代表しだいで残った人が本道へ ↩ して後の合金が打てない・消えた人の行き先が無く止まった。
  * 鍵の並びは狙いの付いた当たりだけ付き方の鍵 (w:、tree-hit-way) の前 = w: はいつも最後。打った後 (札の空の当たり) は外れと同じく後ろへ
  */
-export const clashHitOn = (): boolean => flag("clashHit");
 type HitOc = { out: OutKind; hits: readonly Aim[]; junkKey?: string };
 /** 鍵 k に ek を足す (狙いの付いた当たりは付き方の鍵の前) */
 export function withClashStay<T extends HitOc>(oc: T, ek: string | undefined): T {
@@ -64,7 +62,7 @@ export function withClashStay<T extends HitOc>(oc: T, ek: string | undefined): T
  * 無ければ null (= 今どおり。洗い出しが 1 通りで ek を外した箱・道の外)
  */
 export function clashHitOf<T extends HitOc>(data: PatchData, doc: TreeDoc, b: TreeBox, oc: T, w: string | undefined, before: StageItem, after: StageItem, attach: (x: T, w: string | undefined) => T): T | null {
-  if (oc.out !== "hit" || !clashHitOn()) return null;
+  if (oc.out !== "hit") return null;
   const ek = clashStayKey(data, doc, b, before, after);
   if (!ek) return null;
   const r = attach(withClashStay(oc, ek), w), k = stripLv(r.junkKey);
