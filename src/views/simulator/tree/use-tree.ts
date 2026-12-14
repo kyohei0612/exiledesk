@@ -15,7 +15,7 @@ import type { StageItem } from "../../../services/craft-stage/engine";
 import { fractureMarks, migrateStart, newTree, startOf, startRarity, type Aim, type StartFrom, type TreeDoc, type TreeRarity } from "../../../services/simulator/tree/tree-model";
 import { sameAim } from "../../../services/simulator/tree/tree-hand-core";
 import { openForm } from "./tree-open-core";
-import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
+import { logTreeEdit, logTreeOpen } from "./tree-dev-log"; import { pre10Mark, stopPre10 } from "./tree-pre10"; import { openStepped, treeLoading as loading } from "./use-tree-open"; import { tidyJunk } from "./tree-hand-plan"; import { isOldRecipe, isOldSame } from "../../../services/simulator/tree/tree-built";
 import { currentTreeRecipe, currentTreeRecipeId, setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes"; import { clearTabRecipes, dropTabRecipe, openedHook, swapTabRecipe, tabOfRecipe } from "./tree-tab-recipe";
 import { tr } from "../../../i18n/lang";
 import { simOp } from "../../../web/track"; import { dropTouchedOrphans } from "./use-tree-check"; import { eleDailyText, tidyEleAny } from "../../../services/simulator/tree/tree-ele-any"; // デイリーのお題の木は印 eleAny を付けて開く = 読み替えない (S-10h ④、daily-open・daily-cost)。web/page は読まない (検算の束ねに入り history で落ちた、11-16)
@@ -256,7 +256,7 @@ function open(tree: TreeDoc, stepped = false): void {
   if (jewelLockOf(s.data.value, tree.base)) { jewelBlocked.value = tree.base; return; }
   const rec = currentTreeRecipe.value;
   if (stepped && rec && rec.tree === tree) openedHook.mark?.(rec.id); // tree-save が入れた口 (tree-tab-recipe の openedHook)。ツリーの画面は tree-save を読むので入っている
-  if (stepped && s.data.value) { void openStepped(s.data.value, tree, doc, () => { needBase.value = false; opened.value++; }, putTree); return; }
+  if (stepped && s.data.value) { void openStepped(s.data.value, tree, doc, () => { needBase.value = false; opened.value++; }, (x) => putTree(pre10Mark(x, rec, tree))); return; }
   // (run F5、スイッチ sharedOpenWait) データがまだの時は読み込み中のまま待ち、来たら組む方で開く (前は待つ間に白紙の木が見えてベース選びへ移った)
   if (stepped) { loading.value = true; const stop = watch(() => s.data.value, (x) => { if (x) { stop(); open(tree, stepped); } }); return; }
   const f = openForm(tree, s.data.value);
@@ -264,7 +264,7 @@ function open(tree: TreeDoc, stepped = false): void {
   putTree(f.doc);
 }
 /** (run F2) 古いレシピ (S-104e) を写しを使わず打ち方から今の決まりで組み直す (開くのと同じ覆い。1 つ戻すで古い木へ戻れる)。組んだ木 (捨てた・データがまだの時は null) */
-const renewOld = (): Promise<TreeDoc | null> => (s.data.value && !loading.value ? openStepped(s.data.value, doc.value, doc, () => { needBase.value = false; opened.value++; }, putTree, true) : Promise.resolve(null)); // 古いレシピを今の決まりで組み直す。保存したレシピの写しは書き直さない (S-100b ①)
+const renewOld = (): Promise<TreeDoc | null> => (stopPre10(doc.value) ? Promise.resolve(null) : s.data.value && !loading.value ? openStepped(s.data.value, doc.value, doc, () => { needBase.value = false; opened.value++; }, putTree, true) : Promise.resolve(null)); // 古いレシピを今の決まりで組み直す。保存したレシピの写しは書き直さない (S-100b ①)
 /**
  * 白紙に戻す = 木を最初からやり直す: スタートの箱 (ベース・Lv・スタートの MOD) と完成形の設定は残し、スタートから下の箱・手だけを消す
  * (10-26 夜オーナー「スタート以外を消す意味。だけど MOD ごと消してるから直してくれ」。前は newTree で全部作り直し、狙いとスタートの MOD まで消えた)
@@ -491,5 +491,5 @@ export const allowCost = allow;
  */
 if (import.meta.hot) import.meta.hot.dispose(() => location.reload());
 export function useTree() {
-  return { loading, renewOld, bigStepNow, tabDocs, active, switchTab, focusRecipeTab, addTab, closeTab, resetAll, tabLabel, renameTab, copyTab, leaveNewTab, ilvlNote, startPrice, setStartPrice, startChoice, setStartFrom, goalPage, needBase, goalInline, startPage, runReady, reportOpen, goals, hasGoal, toggleGoal, toggleFracture, goalItem, goalRarity, setRarity, fitIlvl, setFit, doc, edit, chooseBase, undo, canUndo, redo, canRedo, reset, setBase, lostOnBase, open, opened, setTreeNote, rows, aimLabel, aimShort, boxAimLabel, startModLabel, baseCost, baseCostBusy, treePrice, takeAskBase, startTreeWith };
+  return { loading, renewOld, putTree, bigStepNow, tabDocs, active, switchTab, focusRecipeTab, addTab, closeTab, resetAll, tabLabel, renameTab, copyTab, leaveNewTab, ilvlNote, startPrice, setStartPrice, startChoice, setStartFrom, goalPage, needBase, goalInline, startPage, runReady, reportOpen, goals, hasGoal, toggleGoal, toggleFracture, goalItem, goalRarity, setRarity, fitIlvl, setFit, doc, edit, chooseBase, undo, canUndo, redo, canRedo, reset, setBase, lostOnBase, open, opened, setTreeNote, rows, aimLabel, aimShort, boxAimLabel, startModLabel, baseCost, baseCostBusy, treePrice, takeAskBase, startTreeWith };
 }

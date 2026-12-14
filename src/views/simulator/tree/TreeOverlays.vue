@@ -13,6 +13,7 @@ import TreeRuneAsk from "./TreeRuneAsk.vue";
 import TreeWhittleQuit from "./TreeWhittleQuit.vue";
 import TreeFracStop from "./TreeFracStop.vue";
 import TreeRoomModal from "./TreeRoomModal.vue";
+import TreePre10Ask from "./TreePre10Ask.vue";
 import { useTree } from "./use-tree";
 import { usePasteAnywhere } from "./tree-paste";
 
@@ -37,4 +38,6 @@ usePasteAnywhere();
   <TreeFracStop />
   <!-- レシピが 15 個ある時に新しく保存しようとした時の一覧の窓 (S-101b ①) -->
   <TreeRoomModal />
+  <!-- 1.0 より前のレシピを触ろうとした時の案内 (recipe C12、スイッチ pre10View) -->
+  <TreePre10Ask />
 </template>

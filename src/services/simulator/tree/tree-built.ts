@@ -30,7 +30,7 @@ if (DEV_SERVE_BUILD && import.meta.hot) import.meta.hot.on("exiledesk:tree-build
 const liveBuild = (): string => (devWin.__EXILEDESK_TREE_STALE__ ? "" : TREE_BUILD);
 
 /** 組み上がった木の写し: v = 組み方の版、rec = 組んだ打ち方の指紋、doc = 組み上がった木 (例のアイテムは外す = 保存の形の examples を使う) */
-export interface TreeBuilt { v: string; rec: string; doc: TreeDoc }
+export interface TreeBuilt { v: string; rec: string; doc: TreeDoc; /** ゲーム 1.0 の決まりで組んだ印 (12-14 から付ける。無い写しは版の指紋で見分ける、recipe C15) */ g?: 1 }
 
 /** 写しを持つ木の大きさの上限 (JSON の字数) */
 const BUILT_MAX = 200_000;
@@ -42,13 +42,13 @@ const recOf = (d: TreeDoc): string => { const { examples: _e, built: _b, ...r } 
 /** 組み上がった木 d の写し (版が空・箱の無い保存の形なら作らない) */
 export function builtOf(d: TreeDoc): TreeBuilt | undefined {
   // 古いレシピ (S-104e) は元の写しのまま (古い箱に今の版を付けない = 開き直しても古いレシピ)。今の決まりで組み直しても同じと分かった写しは今の版 (S-104g ⑥)
-  if (d.oldBuilt) { const b = JSON.parse(JSON.stringify(d.oldBuilt)) as TreeBuilt; if (TREE_BUILD && isOldSame(d)) b.v = TREE_BUILD; return b; }
+  if (d.oldBuilt) { const b = JSON.parse(JSON.stringify(d.oldBuilt)) as TreeBuilt; if (TREE_BUILD && isOldSame(d)) { b.v = TREE_BUILD; b.g = 1; } return b; }
   const v = liveBuild();
-  if (!v || !d.boxes?.start || d.schema?.startsWith("exiledesk-recipe/")) return undefined;
+  if (!v || !d.boxes?.start || d.pre10 || d.schema?.startsWith("exiledesk-recipe/")) return undefined; // 1.0 より前の印の木は 1.0 の写しを付けない (recipe C15)
   const { examples: _e, built: _b, ...doc } = d, s = JSON.stringify(doc);
   // 大きすぎる木は写しを持たない (保存したレシピは手元の保存の場所に積むので。開く時は今どおり組み直す)
   if (s.length > BUILT_MAX) return undefined;
-  return { v, rec: recOf(d), doc: JSON.parse(s) as TreeDoc };
+  return { v, rec: recOf(d), doc: JSON.parse(s) as TreeDoc, g: 1 };
 }
 
 /** 組み上がった木の完成形が「いずれかの元素耐性」の ①② に借りた元素の MOD (番号の順。名札を戻す時の向き先) */
@@ -149,4 +149,13 @@ export const markOldSame = (b: TreeBuilt): void => { sameOld.value = new Set([..
 /** 古い写しのまま開いたが、今の決まりで組み直しても同じ木と分かった (印も 1 行も出さない、S-104g ⑥) */
 export const isOldSame = (d: TreeDoc): boolean => !!d.oldBuilt && sameOld.value.has(oldKey(d.oldBuilt));
 /** 古いレシピ (S-104e) の印のある木か (印の間は 100 人回す・最終チェックを止め、触る前に今の決まりで組み直す) */
-export const isOldRecipe = (d: TreeDoc): boolean => !!d.oldBuilt && !isOldSame(d);
+export const isOldRecipe = (d: TreeDoc): boolean => (!!d.oldBuilt && !isOldSame(d)) || !!d.pre10;
+/**
+ * (recipe C15、スイッチ pre10View) ゲーム 1.0 より前の決まりで組んだ写しか。写しにゲームの版の番号は無いので、1.0 の出し (v1.0.0 = 12-12) から
+ * 1.0.5 までの本番の組み方の版 (各出しの commit を scripts/tree-build-hash.mjs で数えた指紋) と、それ以後の写しに付く印 g (builtOf) で見分ける。
+ * どちらにも当たらない写し = 1.0 より前。写しの無い保存は、保存の時刻が 1.0 の出しより前なら開く時に印 pre10 を付ける (tree-pre10 の pre10Mark)
+ */
+const AFTER_10 = new Set(["678a9e9d6dd5c4ff", "5bd8cba5629b1854", "f108807f4509eea2", "48bc59bf6600bf1f"]);
+export const isPre10Built = (b: TreeBuilt): boolean => !b.g && !AFTER_10.has(b.v.split("|")[0]!);
+/** 古いレシピの印の木で、その写しが 1.0 より前 (見るだけ・触ると「新しい版で組み直す」の案内、recipe C12) */
+export const isPre10 = (d: TreeDoc): boolean => !!d.pre10 || (isOldRecipe(d) && isPre10Built(d.oldBuilt!));

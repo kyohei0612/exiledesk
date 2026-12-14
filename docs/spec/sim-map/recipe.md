@@ -39,6 +39,11 @@
 | C9 | ○ | src/views/simulator/tree/tree-old-same.ts:renewed・src/views/simulator/tree/tree-open-core.ts:pre | src/services/simulator/tree/tree-built.ts:builtOf (S-104g ほか 5 行)・src/services/simulator/tree/tree-built.ts:sameOld (S-104g ほか 5 行)・src/services/simulator/tree/tree-built.ts:NO_SHAPE (S-104g ほか 5 行)・src/services/simulator/tree/tree-built.ts:shapeOf (S-104g ほか 5 行) ほか 10 |
 | C10 | ○ | — | scripts/tree-build-hash.mjs:(頭) (S-104b ほか 5 行)・scripts/tree-open-speed.probe.ts:(頭) (S-104b ほか 5 行)・scripts/vite-tree-build.mjs:(頭) (S-104b ほか 5 行)・src/services/simulator/tree/tree-built.ts:(頭) (S-104b ほか 5 行) ほか 9 |
 | C11 | ○ | — | scripts/vite-tree-reload.mjs:STATE (S-114b) |
+| C12 | ○ | scripts/_tree-pre10-probe.test.ts:(頭)・src/services/simulator/tree/tree-built.ts:isPre10・src/views/simulator/tree/TreeOldRecipe.vue:pre10・src/views/simulator/tree/TreeOverlays.vue:<template>・src/views/simulator/tree/tree-pre10.ts:(頭) | — |
+| C13 | ○ | scripts/_tree-pre10-probe.test.ts:(頭)・src/views/simulator/tree/TreePre10Ask.vue:<template>・src/views/simulator/tree/tree-pre10.ts:stopPre10 | — |
+| C14 | ○ | scripts/_tree-pre10-probe.test.ts:(頭)・src/views/simulator/tree/tree-pre10.ts:freshOf | — |
+| C15 | ○ | scripts/_tree-pre10-probe.test.ts:(頭)・src/services/simulator/tree/tree-built.ts:TreeBuilt・src/services/simulator/tree/tree-built.ts:builtOf・src/services/simulator/tree/tree-built.ts:AFTER_10・src/services/simulator/tree/tree-model.ts:TreeDoc | — |
+| C16 | ○ | scripts/_tree-pre10-probe.test.ts:(頭)・src/views/simulator/tree/tree-pre10.ts:pre10Mark | — |
 | D1 | ○ | — | scripts/tree-build-hash.mjs:(頭) (S-104b ほか 5 行)・scripts/tree-open-speed.probe.ts:(頭) (S-104b ほか 5 行)・scripts/vite-tree-build.mjs:(頭) (S-104b ほか 5 行)・src/services/simulator/tree/tree-built.ts:(頭) (S-104b ほか 5 行) ほか 19 |
 | D2 | ○ | src/services/simulator/tree/tree-recipe-v1.ts:(頭)・src/services/simulator/tree/tree-recipe-v1.ts:keys | — |
 | D2b | ○ | src/services/simulator/tree/tree-recipe-v1.ts:gotAimsOf・src/views/simulator/tree/tree-rebuild.ts:gotPicked | — |

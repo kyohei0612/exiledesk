@@ -13,6 +13,7 @@ import { dailyPastOf, isOldRecipe } from "../../../services/simulator/tree/tree-
 import { useDismiss } from "../../../utils/use-dismiss";
 import { useTree } from "./use-tree";
 import { oldChecking } from "./tree-old-same";
+import { freshOf, pre10On } from "./tree-pre10";
 import { jewelBlocked, jewelLockText } from "./tree-jewel-lock";
 
 const t = useTree();
@@ -24,7 +25,7 @@ const chips = computed<Chip[]>(() => {
   if (jewelBlocked.value) out.push({ key: "jewel", line: tr(`ジュエル (${jaTypeName(jewelBlocked.value)}) のツリーは開けません`, `Jewel trees (${jewelBlocked.value}) can't be opened`), more: tr(`${jewelLockText()}。レシピは消さずに残しています。`, `${jewelLockText()}. The recipe is kept.`) });
   const p = dailyPastOf(d);
   if (p) out.push({ key: "daily", line: tr(`提出した時の数: 完成 1 個あたり ${p.cost} 神・完成率 ${p.rate}% (順位と同じ)`, `At submission: ${p.cost} div per finished item, ${p.rate}% finished (same as the ranking)`), more: p.rebuilt ? tr("このツリーは打ち方から組み直しています。提出した時と箱の形・数が違う事があります (順位の数は提出した時の物)。", "This tree was rebuilt from its steps. Its boxes and numbers may differ from when it was submitted (the ranking shows the numbers at submission).") : undefined });
-  if (isOldRecipe(d) && !oldChecking.value) out.push({ key: "old", line: tr("古いレシピ: 前の版の決まりで組んだツリーを、保存した時のまま出しています。", "Old recipe: shown as saved, built under earlier rules.") });
+  if (isOldRecipe(d) && !oldChecking.value) out.push({ key: "old", line: pre10On(d) ? tr("1.0 より前のレシピ: ゲーム 1.0 より前の決まりで組んだツリーです (見るだけ)。", "Pre-1.0 recipe: built under rules from before game version 1.0 (view only).") : tr("古いレシピ: 前の版の決まりで組んだツリーを、保存した時のまま出しています。", "Old recipe: shown as saved, built under earlier rules.") });
   if (d.droppedOld) out.push({ key: "dropped", line: tr(`前の版の決め ${d.droppedOld} つは今のツリーに無いので外した`, `Removed ${d.droppedOld} decision(s) from an older version that this tree no longer has`) });
   return out;
 });
@@ -53,7 +54,7 @@ function drop(k: Chip["key"]): void {
         <div class="min-w-0 flex-1">
           <p class="m-0 text-[var(--exile-color-text-title)]">{{ c.line }}</p>
           <p v-if="c.more" class="m-0 mt-1">{{ c.more }}</p>
-          <button v-if="c.key === 'old'" type="button" data-tree-old-rebuild class="g-btn sm chip mt-1.5 whitespace-nowrap" :disabled="t.loading.value" @click="t.renewOld()">{{ tr("新しい版で組み直す", "Rebuild with current rules") }}</button>
+          <button v-if="c.key === 'old'" type="button" data-tree-old-rebuild class="g-btn sm chip mt-1.5 whitespace-nowrap" :disabled="t.loading.value" @click="pre10On(t.doc.value) ? t.putTree(freshOf(t.doc.value)) : t.renewOld()">{{ tr("新しい版で組み直す", "Rebuild with current rules") }}</button>
         </div>
         <button v-if="c.key === 'jewel' || c.key === 'dropped'" type="button" :data-tree-info-close="c.key" class="chip grid size-6 shrink-0 place-items-center rounded-full border border-white/10 text-[13px] text-sim-body hover:text-white" :aria-label="tr('閉じる', 'Close')" @click="drop(c.key)">×</button>
       </div>
