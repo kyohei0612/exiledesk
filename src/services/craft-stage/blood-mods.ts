@@ -1,32 +1,48 @@
 /**
- * blood-mods.ts — 血の小瓶 (ブラッドマーク) で付く専用の「ブラッド MOD」の仮 (E-43、オーナー 12-09 予想
- * 「ブラッドマークは専用 MOD + 一般 MOD から最低 MOD レベル以上がランダムに選ばれる。専用 MOD は仮で 10 個くらい」)。
- * 中身は未公開なので marks-100.json の bloodMods (仮ブラッド MOD 1〜10。サフィックス・1 段・重みは一般の MOD と並ぶ値) から Mod を作る。
- * 公開後はこの配列を本物に差し替える (差し込み口はここ 1 か所)。一般のサフィックスと一緒に引く (apply-mark.ts の fixMark)。
+ * blood-mods.ts — 血の小瓶 (ブラッドマーク) のリフォージで付く専用の「ブラッド MOD」(E-43)。
+ * 中身は poe2db us の部位の頁の bloodmark の段 (12-14 に出た 185 段のうちトラップの頁の 2 段を除く 183 段 = 64 種、部位ごと。
+ * scripts/build-blood-mods-100.mjs → blood-mods-100.json。オーナー 12-14「表に替える」)。前の仮ブラッド MOD 10 個 (12-09) はやめた。
+ * 重みは poe2db もクライアント 1.0.0.1 も全部 1 (未公開) なので、表の中は同じ重み BLOOD_WEIGHT の仮置き。
+ * 一般のサフィックスと一緒に引く (apply-mark.ts の fixMark。確定で専用の MOD が付くかは保留 = emulator/todo.md の ③、今の決まりのまま)。
  * エンジンの MOD の表 (htc/patch.ts の applyExtras の最後) にも足してある = × で外す・MOD 一覧・確率の表など id で引く所が見つけられる (オーナー 12-09)。
  * 部位の置き場 (pools) には入れないので、カオス・高貴などの一般の抽選には出ない (エッセンス・冒涜専用の MOD が一般の置き場に無いのと同じ形)。
  */
-import marksRaw from "./marks-100.json";
-import type { Mod, PatchData } from "../../vendor/poe2htc/engine/types";
+import tableRaw from "./blood-mods-100.json";
+import type { ItemBase, Mod, PatchData } from "../../vendor/poe2htc/engine/types";
 
-interface BloodRow { n: number; w: number; ilvl: number; range: [number, number] }
-const ROWS = (marksRaw as unknown as { bloodMods: BloodRow[] }).bloodMods;
+interface BloodRow { id: string; families: string[]; name: string; level: number; text: string; textJa?: string; ranges: [number, number][]; stats?: string[]; pages: string[] }
+const ROWS = (tableRaw as unknown as { mods: BloodRow[] }).mods;
+
+/**
+ * 表の中の 1 段の重み (仮置き)。poe2db の 1 は「未公開」の印なので使わず、12-09 の仮と同じ「一般の MOD と並ぶ値」にする
+ * (一般のサフィックスと混ぜて引くので、1 のままだと専用の MOD がほぼ出なくなる)。本物の重みが出たら差し替える。
+ */
+export const BLOOD_WEIGHT = 1000;
 
 /** 付いた MOD の id の頭 (ブラッド MOD か見分ける。品の MOD の札・色の目印に) */
 export const BLOOD_MOD_PREFIX = "BloodVial/";
 export const isBloodMod = (modId: string): boolean => modId.startsWith(BLOOD_MOD_PREFIX);
 
-/** 仮のブラッド MOD (サフィックス・1 段) */
+/** ブラッド MOD (サフィックス・1 段・MOD レベル 65) */
 export const BLOOD_MODS: readonly Mod[] = ROWS.map((r) => ({
-  id: `${BLOOD_MOD_PREFIX}Tmp${String(r.n).padStart(2, "0")}`,
+  id: `${BLOOD_MOD_PREFIX}${r.id}`,
   source: "normal",
   type: "suffix",
-  family: `BloodMod${r.n}`,
+  // 系統の無い段 (Grants Skill など) は MOD ごとの系統 (ほかと重ならない)
+  family: r.families[0] ?? `Blood_${r.id}`,
+  ...(r.families.length > 1 ? { families: r.families } : {}),
   tags: [],
-  text: `Provisional Blood Mod ${r.n}: #`,
-  textJa: `仮ブラッド MOD ${r.n}: #`,
-  tiers: [{ name: "", ilvl: r.ilvl, weight: r.w, ranges: [r.range] }],
+  text: r.text,
+  ...(r.textJa ? { textJa: r.textJa } : {}),
+  tiers: [{ name: r.name, ilvl: r.level, weight: BLOOD_WEIGHT, ranges: r.ranges, ...(r.stats ? { stats: r.stats } : {}) }],
 }));
+
+/** 部位の行 → poe2db の頁の名前 (scripts/_poe2db-common.mjs の pageOf と同じ) */
+const pageOf = (cls: string): string => cls.replace(/^(Wands|Staves|Crossbows)_.*$/, "$1").replace(/^OneHand_/, "One_Hand_").replace(/^TwoHand_/, "Two_Hand_");
+const BY_PAGE = new Map<string, string[]>();
+for (const r of ROWS) for (const p of r.pages) BY_PAGE.set(p, [...(BY_PAGE.get(p) ?? []), `${BLOOD_MOD_PREFIX}${r.id}`]);
+/** その部位で付くブラッド MOD の id (poe2db の頁に bloodmark の段が無い部位 = 矢筒・バックラー・フォーカス・セプターなどは空) */
+export const bloodModIdsFor = (cls: ItemBase): readonly string[] => BY_PAGE.get(pageOf(cls.id)) ?? [];
 
 /** データの MOD の表にブラッド MOD を足した物 (元のデータは変えない。htc/patch.ts が読み込みの最後に 1 回。置き場 pools は触らない) */
 export const withBloodMods = (data: PatchData): PatchData => ({ ...data, mods: new Map([...data.mods, ...BLOOD_MODS.map((m) => [m.id, m] as const)]) });

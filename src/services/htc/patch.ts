@@ -310,7 +310,7 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   // アビスの紋章のサフィックスは本番で隠す OK 待ち (スイッチ abyssSuffix)
   const abyss = applyAbyssSuffix;
   // MOD が品に足すタグで付かなくなる組 (E-11i、spell-tags.ts)。エッセンス・合金の系統をクライアントに揃える (E-11a、essence-families.ts)
-  // 血の小瓶の専用 MOD (仮ブラッド MOD、E-43a、オーナー 12-09「エンジンにいれちゃってよさそう」) は MOD の表にだけ足す。部位の置き場 (pools) には入れないので
+  // 血の小瓶の専用 MOD (ブラッド MOD = poe2db の部位ごとの bloodmark の表、重みは仮置き。E-43・E-43a、オーナー 12-09「エンジンにいれちゃってよさそう」・12-14「表に替える」) は MOD の表にだけ足す。部位の置き場 (pools) には入れないので
   // カオス・高貴などの一般の抽選には出ず、血の小瓶のリフォージ (apply-mark.ts の fixMark) だけが付ける。× で外す・MOD 一覧などは id でここから引く。中身の差し替えは blood-mods.ts の 1 か所
   // 1.0.0 で無くなったエッセンス・合金の行は置き場から外す (E-51 の 1.0 の行、gone-in-100.ts)。付く物が変わった合金の行は差し替える (changed-in-100.ts)
   // 1.0.0 で置き場から無くなった MOD・段と、段が 1 つだけの MOD の値は表で当てる (E-10 の 1.0 の行、pools-100.ts)

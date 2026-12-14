@@ -11,7 +11,7 @@ import marksRaw from "./marks-100.json";
 import marksDbRaw from "./marks-db-100.json";
 import { client100On } from "../htc/client-100-on";
 import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, withValues, without } from "./stage-core";
-import { BLOOD_MODS, withBloodMods } from "./blood-mods";
+import { bloodModIdsFor, withBloodMods } from "./blood-mods";
 import { addOne } from "./stage-draw";
 import { modTierWeights } from "../../vendor/poe2htc/engine/pool";
 import { inAny, type ItemGroup } from "../mods/item-classes";
@@ -119,8 +119,8 @@ export function markBlock(item: StageItem, key: string): string | null {
 /**
  * 印の MOD を外してカオスオーブと同じ選び方 (stage-draw.ts の addOne = E-11f の置き場・重み・段の決まり・系統の重なり無し) で
  * ランダムな MOD を 1 つ付け、それを固定 (フラクチャー) にした物 (E-43、オーナー 12-09「ランダムなMODにカオスみたいな感じで変わってフラクチャーになる」)。
- * 付く側: フォージマークは一般の MOD だけ・枠のある側どちらでも (カオスと同じ)。ブラッドマークは一般のサフィックス + 専用のブラッド MOD (blood-mods.ts、中身は未公開なので仮 10 個) を合わせた中から
- * (オーナー 12-09 予想)。
+ * 付く側: フォージマークは一般の MOD だけ・枠のある側どちらでも (カオスと同じ)。ブラッドマークは一般のサフィックス + その部位の専用のブラッド MOD
+ * (blood-mods.ts = poe2db の部位ごとの bloodmark の表、重みは仮置き。オーナー 12-14「表に替える」) を合わせた中から (オーナー 12-09 予想。確定で専用が付くかは保留)。
  * 引けなければ null
  */
 function fixMark(data: PatchData, item: StageItem, old: StageMod, r: MarkRow, rng: () => number): { item: StageItem; added: StageMod } | null {
@@ -129,7 +129,7 @@ function fixMark(data: PatchData, item: StageItem, old: StageMod, r: MarkRow, rn
   const blood = r.mark === "bloodmark";
   const dat = blood ? withBloodMods(data) : data;
   const normal = effectiveCls(item).pools.normal;
-  const pools = (side: StageSide): readonly string[] => (side === "prefix" ? normal.prefixes : blood ? [...normal.suffixes, ...BLOOD_MODS.map((m) => m.id)] : normal.suffixes);
+  const pools = (side: StageSide): readonly string[] => (side === "prefix" ? normal.prefixes : blood ? [...normal.suffixes, ...bloodModIdsFor(item.cls)] : normal.suffixes);
   const got = addOne(dat, without(item, old), floor, rng, { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item, pools });
   if (!got) return null;
   const added: StageMod = { ...got.mod, fractured: true, mark: old.mark, markBy: old.markBy };

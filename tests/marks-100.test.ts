@@ -8,7 +8,7 @@ import { freshItem } from "../src/services/craft-stage/run-plan";
 import { placeStartMods } from "../src/services/craft-stage/start-place";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { markBlock, markKeys, REFORGE } from "../src/services/craft-stage/apply-mark";
-import { isBloodMod } from "../src/services/craft-stage/blood-mods";
+import { bloodModIdsFor, isBloodMod } from "../src/services/craft-stage/blood-mods";
 import { mulberry32 } from "../src/services/htc/rng";
 import type { StageItem } from "../src/services/craft-stage/types";
 
@@ -63,12 +63,13 @@ describe("1.0 のフォージマーク・ブラッドマーク", () => {
       expect(add.side).toBe("suffix");
       expect(add.fractured).toBe(true);
       expect(add.modLevel >= 65 || !isBloodMod(add.modId)).toBe(true);
-      if (isBloodMod(add.modId)) { blood++; expect(add.textJa).toMatch(/^仮ブラッド MOD \d+: /); expect(add.modLevel).toBeGreaterThanOrEqual(65); continue; }
+      // ブラッド MOD は槍の頁の bloodmark の表 (blood-mods-100.json) の物だけ (E-43、12-14)
+      if (isBloodMod(add.modId)) { blood++; expect(bloodModIdsFor(m.item.cls)).toContain(add.modId); expect(add.modLevel).toBeGreaterThanOrEqual(65); continue; }
       // 一般のサフィックスは最低モッドレベル 65 (例外: その系統に 65 以上の段が無ければ一番上の段は残る = BetterCurrencyMinimumLevel)
       const mod = data.mods.get(add.modId)!;
       if (mod.tiers.some((t) => t.ilvl >= 65 && t.ilvl <= 82 && t.weight > 0)) expect(mod.tiers[add.tierIndex]!.ilvl).toBeGreaterThanOrEqual(65);
     }
-    expect(blood).toBeGreaterThan(0); // 専用のブラッド MOD (仮) も候補に入っている
+    expect(blood).toBeGreaterThan(0); // 専用のブラッド MOD (部位の表) も候補に入っている
   });
   it("小瓶はアイテムレベル 65 未満の品には打てない (S4 = 付く MOD の保証)", () => {
     expect(markBlock(spear(64), "mark:Bloodvial of Komaki")).toMatch(/65/);
