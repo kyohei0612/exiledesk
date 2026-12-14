@@ -247,6 +247,10 @@ process.stdin.on("end", () => {
     const p = String(plan);
     if (!/progress[\\/]/.test(p) || !/-run\.log/.test(p))
       block("立てる頼みの文に進み具合の決まりが要る (G-45): 「進み具合は <共有メモ>\\progress\\<名前>.md の一番上の 今・詰まり・更新 を段ごとに書き換え、回す時は progress\\<名前>-run.log に区切りごとに 1 行足し、Monitor で node scripts/watch-run-log.mjs progress\\<名前>-run.log を通して見る」を足してもう一度");
+    // G-26b (f)(h) (12-14 オーナー「フックおかしいんやないな 修正した方がええやな」): 立てた係はすぐ detach するので終わりの自動の知らせが来ない。
+    //    頼みの文に「済んだら SendMessage で <ブラックの local_ の id> へ」が無いと、係の報告がどこにも届かない (jin-bloodmark1214 で起きた)
+    if (tool === "mcp__ccd_session__start_session" && (!/SendMessage/.test(p) || !/local_[0-9a-f]{8}/.test(p)))
+      block("立てる頼みの文に報告の送り先が要る (G-26b (f)(h)、立てたらすぐ detach するので終わりの知らせは来ない): 「済んだ時と質問の時だけ SendMessage (to: <ブラックの local_… の id>) で 2〜5 行送る。最後の返事に書くだけでは届かない」を足してもう一度");
     // Y-117 出しの頼みの記録の名前 (12-08 オーナー「おｋ」。release888-run.log で管理画面の出しの帯が止まって見えた)
     const rn = require(path.join(__dirname, "release-names.cjs")).releaseNamesBlock(p);
     if (rn) block(rn);

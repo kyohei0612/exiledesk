@@ -30,7 +30,7 @@
 | G-24 | 口 | — |
 | G-25 | 口 | — |
 | G-26 | 印 | .claude/hooks/exiledesk-habits.cjs:spawned |
-| G-26b | 印 | .claude/hooks/exiledesk-habits.cjs:idle・.claude/hooks/owner-send.cjs:sendChecks |
+| G-26b | 印 | .claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:idle・.claude/hooks/owner-send.cjs:sendChecks |
 | G-26d | 印 | scripts/build-blood-mods-100.mjs:body・src/web/release-flags-list.ts:FLAGS |
 | G-26e | 印 | — |
 | G-28 | 口 | — |
