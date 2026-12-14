@@ -84,10 +84,10 @@ const props = withDefaults(defineProps<{
   /** ルーンの節の札 (コルの狩り 11 など) に付ける ON / OFF (U-12n)。ja = ルーンの名前。null = 付けない。ON の札は混ぜた後も残し、押すと一般の節へ */
   runeSwitch?: (ja: string) => { on: boolean; why: string | null; icon?: string | null } | null;
   runeToggle?: (ja: string) => void;
-  /** % の列と後ろの棒を出さない (U-12t、シミュの後から打つ発現の窓)。ティア・Lv の列はそのまま */ noShare?: boolean;
+  /** % の列と後ろの棒を出さない (U-12t、シミュの後から打つ発現の窓)。ティア・Lv の列はそのまま */ noShare?: boolean; /** その部位のブラッド MOD の節も出す (0%、エミュの MOD 一覧だけ。12-14) */ blood?: boolean;
 }>(), { overlay: false, stickTop: 0, shareHead: undefined, tone: "amber", keepOpen: () => ["[data-helptip-pop]"] });
 const rows = computed(() => {
-  const all = props.data && props.item ? modListFor(props.data, props.item) : [];
+  const all = props.data && props.item ? modListFor(props.data, props.item, { blood: props.blood }) : [];
   // アイテムレベルで一般の節を絞り、文・Lv・出やすさも残った段で (U-12l)
   return props.maxLevel == null ? all : rowsAtLevel(all, props.maxLevel, props.tierOn);
 });
@@ -138,8 +138,8 @@ function toggleFold(key: string, ev: Event): void {
 /** 仲間の行へ飛ぶ時は畳む行を開く */
 function openFoldOf(id: string): void { if (props.foldShut) return; const f = foldOf(id); if (f && !foldOpen.value.has(f.key)) foldOpen.value = new Set([...foldOpen.value, f.key]); }
 
-/** 節の並び (既定)。普通 → ルーン → 冒涜 → 創生の樹など → 異界 → エッセンス (2026-10-11 オーナー)。エッセンスはマジック用とレア用を 1 つの節に */
-const GROUPS: ModGroup[] = ["normal", "rune", "desecrated", "special", "otherworldly", "essence"];
+/** 節の並び (既定)。普通 → ルーン → 冒涜 → 創生の樹など → 異界 → エッセンス (2026-10-11 オーナー)・ブラッド (blood を渡した時だけ、12-14)。エッセンスはマジック用とレア用を 1 つの節に */
+const GROUPS: ModGroup[] = ["normal", "rune", "desecrated", "special", "otherworldly", "essence", "blood"];
 /** 混ぜる行 (U-12n): 差しているルーンの行は一般の節に */
 const mixed = (r: { group: ModGroup; socketed?: boolean }): boolean => !!props.runeMix && r.group === "rune" && !!r.socketed;
 const inGroup = (r: { group: ModGroup; socketed?: boolean }, g: ModGroup): boolean => (mixed(r) ? g === "normal" : r.group === g || (g === "essence" && isEssenceGroup(r.group)));

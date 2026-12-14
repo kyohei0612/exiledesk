@@ -27,6 +27,7 @@ export const GROUP_SOURCE: Record<ModGroup, SourceRule> = {
   perfect_essence: { ja: "パーフェクトエッセンス", icon: "essence", jewelIcon: "delirium", color: "--mod-ess" },
   special: { ja: "創生の樹など", icon: "genesis", color: "--mod-tree" },
   rune: { ja: "特殊 MOD のルーン (下の 6 つ)", icon: null, color: null },
+  blood: { ja: "ブラッド MOD (血の小瓶、エミュの MOD 一覧だけ)", icon: null, color: null },
 };
 
 /** 特殊 MOD のあるルーン (エンジンの RUNES の pool の 6 つ) の英語名 → 絵 */

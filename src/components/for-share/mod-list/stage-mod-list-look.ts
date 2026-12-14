@@ -82,6 +82,8 @@ const TONE: Record<ModGroup, { tab: string; bar: string }> = {
   rune: { tab: "bg-amber-500/20 text-amber-100 ring-1 ring-amber-400/60", bar: "bg-amber-500/[0.08]" },
   essence: { tab: "mod-ess-tab", bar: "mod-ess-bar" }, perfect_essence: { tab: "mod-ess-tab", bar: "mod-ess-bar" },
   special: { tab: "mod-tree-tab", bar: "mod-tree-bar" }, otherworldly: { tab: "mod-abyss-tab", bar: "mod-abyss-bar" }, desecrated: { tab: "mod-abyss-tab", bar: "mod-abyss-bar" },
+  // ブラッド MOD = 品の札「ブラッド」と同じ血の赤 (use-forge-rows.ts、12-14 エミュ部長)
+  blood: { tab: "bg-red-600/20 text-red-200 ring-1 ring-red-500/60", bar: "bg-red-600/[0.08]" },
 };
 /** 節の色 (ルーンの節はルーンのアイコンの色) */
 export const toneOf = (sec: { g: ModGroup; rune: string | null }): { tab: string; bar: string } => runeToneOf(sec.rune) ?? TONE[sec.g];

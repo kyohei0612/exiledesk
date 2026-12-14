@@ -168,6 +168,7 @@
     | パーフェクトエッセンス (perfect_essence) | essence | delirium | --mod-ess | #38b4f2 |
     | 創生の樹など (special) | genesis | — | --mod-tree | #e09cff |
     | 特殊 MOD のルーン (下の 6 つ) (rune) | — | — | — | — |
+    | ブラッド MOD (血の小瓶、エミュの MOD 一覧だけ) (blood) | — | — | — | — |
     | 　ルーン Thrud's Might | rune-thruds-might | — | — | — |
     | 　ルーン Uhtred's Sidereus | rune-uhtreds-sidereus | — | — | — |
     | 　ルーン Kolr's Hunt | rune-kolrs-hunt | — | — | — |
