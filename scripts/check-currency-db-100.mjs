@@ -6,14 +6,20 @@
  * 今の辞書 (currency-hover-en.json) に 1.0 の重ね (currency-hover-100-en.json) を足した物と、poe2db の品の頁 (us) の
  * スタック・説明・付く MOD の一覧を、言葉の印 ([a|b] → b)・ダッシュ・空白をならして比べる。違いは --out の JSON と標準出力へ。
  * --fix を付けると、違う品の英語の説明 (e)・スタック (s) を poe2db の文にして currency-hover-100-en.json に書く (日本語は替えない)。
- *   node scripts/check-currency-db-100.mjs [--dir data-cache/poe2db-currency-2026-12-11/us] [--out <json>] [--fix]
+ * 写しの既定は控え (scripts/check-currency-db-100.baseline.json の dir)。--save を付けると、違う品が 0 の時だけ控えの dir を今の --dir にする。
+ *   node scripts/check-currency-db-100.mjs [--dir data-cache/poe2db-currency-<日付>/us (既定は控えの dir)] [--out <json>] [--fix] [--save]
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { argOf } from "./_poe2db-common.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const DIR = resolve(ROOT, argOf("dir", "data-cache/poe2db-currency-2026-12-11/us"));
+// 写しの既定 = 控えの dir (日付を手で書かない。check-all.mjs も同じ所を読む、監査部長 12-14。check-poe2db-100 と同じ形 791ab4bba)
+const BASE = resolve(ROOT, "scripts/check-currency-db-100.baseline.json");
+const DIR_REL = argOf("dir", (() => { try { return JSON.parse(readFileSync(BASE, "utf8")).dir || ""; } catch { return ""; } })());
+if (!DIR_REL) { console.log(`写しが決まらない (控え ${BASE} に dir が無い)。--dir data-cache/poe2db-currency-<日付>/us を付けて回す`); process.exit(1); }
+const DIR = resolve(ROOT, DIR_REL);
+if (!existsSync(DIR)) { console.log(`写しが無い (${DIR_REL})。poe2db の 1.0 の品の頁を取ってから回す`); process.exit(1); }
 const J = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
 const OVER = "src/i18n/currency-hover-100-en.json";
 const base = J("src/i18n/currency-hover-en.json"), over = existsSync(resolve(ROOT, OVER)) ? J(OVER) : {};
@@ -109,4 +115,11 @@ if (process.argv.includes("--fix")) {
   console.log(`→ ${OVER}・${OVER_JA} に ${Object.keys(fixes).length} 品 (日本語の無い行 ${noJa.length}: ${noJa.slice(0, 8).join(" / ")})`);
 }
 // 見張り (check-all、監査部長 12-11 の案): --fix 無しで回した時、説明・スタック・一覧が poe2db 1.0 と違う品が 1 つでもあれば落ちる (今は 0。辞書に無い名前は知らせだけ)。直すのは --fix
-if (!process.argv.includes("--fix") && res.stack.length + res.desc.length + res.list.length) { console.log(`NG: poe2db 1.0 と違う品 (--fix で直す)`); process.exit(1); }
+if (!process.argv.includes("--fix") && res.stack.length + res.desc.length + res.list.length) { console.log(`NG: poe2db 1.0 と違う品 (--fix で直す)${process.argv.includes("--save") ? "。控えは進めない" : ""}`); process.exit(1); }
+// 控えを進める (違う品が 0 の時だけ。--fix と一緒の時は直した後に回し直してから)
+if (process.argv.includes("--save") && !process.argv.includes("--fix")) {
+  const rel = DIR_REL.replace(/\\/g, "/").replace(/\/+$/, "");
+  const old = (() => { try { return JSON.parse(readFileSync(BASE, "utf8")); } catch { return {}; } })();
+  writeFileSync(BASE, JSON.stringify({ ...old, saved: /(\d{4}-\d{2}-\d{2})/.exec(rel)?.[1] ?? new Date().toLocaleDateString("sv-SE"), dir: rel }, null, 1) + "\n");
+  console.log(`控えを進めた: ${rel} (${BASE})`);
+}

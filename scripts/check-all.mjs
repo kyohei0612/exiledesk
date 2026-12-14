@@ -56,8 +56,10 @@ const { tree, env } = req(path.join(REPO, "scripts", "index-mirror.cjs")).mirror
 const run = (s) => path.join(tree, s);
 // 1.0 の写し = HEAD の check-poe2db-100 の控えの cache (毎朝の照らしで --save すると進む。日付を手で書かない、12-14 v1.0.5 の出しが止まった後。監査部長)
 const POE2DB100_CACHE = (() => { try { return JSON.parse(fs.readFileSync(run("scripts/check-poe2db-100.baseline.json"), "utf8")).cache || ""; } catch { return ""; } })();
+// カレンシーの 1.0 の写し = HEAD の check-currency-db-100 の控えの dir (…/us。繋ぐのはその親の置き場。日付を手で書かない、監査部長 12-14)
+const CURRENCY100_DIR = (() => { try { return JSON.parse(fs.readFileSync(run("scripts/check-currency-db-100.baseline.json"), "utf8")).dir || ""; } catch { return ""; } })().replace(/\\/g, "/").replace(/\/+$/, "");
 // git の外の入力 (取ってきた写し) は main の作業場の物へ繋ぐ (読むだけ)
-for (const d of ["data-cache/poe2db-pages", ...(POE2DB100_CACHE ? [POE2DB100_CACHE] : []), "data-cache/poe2db-currency-2026-12-11", "data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
+for (const d of ["data-cache/poe2db-pages", ...(POE2DB100_CACHE ? [POE2DB100_CACHE] : []), ...(CURRENCY100_DIR ? [path.posix.dirname(CURRENCY100_DIR)] : []),"data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
   const to = path.join(tree, d), from = path.join(REPO, d);
   if (fs.existsSync(from) && !fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.symlinkSync(fs.realpathSync(from), to, "junction"); }
 }
@@ -102,7 +104,7 @@ const CHECKS = [
   ["check-client-vs-db-100 (1.0 の値の差)", [run("scripts/check-client-vs-db-100.mjs")], 120, false,
     { entries: [], also: /^(scripts\/(check-client-vs-db-100\.mjs|_poe2db-common\.mjs)|src\/services\/htc\/(client|db)-100\.json)$/ }],
   ["check-currency-db-100 (1.0 のカレンシーの説明)", [run("scripts/check-currency-db-100.mjs")], 120, false,
-    { entries: [], also: /^(scripts\/(check-currency-db-100\.mjs|_poe2db-common\.mjs)|src\/i18n\/currency-hover-(100-)?en\.json)$/, outside: ["data-cache/poe2db-currency-2026-12-11/us"] }],
+    { entries: [], also: /^(scripts\/(check-currency-db-100\.(mjs|baseline\.json)|_poe2db-common\.mjs)|src\/i18n\/currency-hover-(100-)?en\.json)$/, outside: CURRENCY100_DIR ? [CURRENCY100_DIR] : [] }],
   ["check-data-fixes", [run("scripts/check-data-fixes.mjs")], 120],
   ["check-base-shelves", [run("scripts/check-base-shelves.mjs")], 120],
   // 12-10 B11 (呼ばれない見張りをつなぐ): 開き方の一致 (sim-rules-recipe E19、10 秒ほど)・生の色の数 (shared-ui の lint:hex、控えより増えたら赤)

@@ -1,0 +1,5 @@
+{
+ "saved": "2026-12-11",
+ "dir": "data-cache/poe2db-currency-2026-12-11/us",
+ "note": "check-currency-db-100.mjs が比べる poe2db 1.0 の品の頁の写し (check-all.mjs も同じ所を読む)。違う品が 0 の時だけ --dir data-cache/poe2db-currency-<日付>/us --save で進む。日付を台本に手で書かない (監査部長 12-14)"
+}
