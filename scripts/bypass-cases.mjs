@@ -23,10 +23,12 @@
  *   node scripts/bypass-cases.mjs --promote   … 既知の穴が止まるようになった物を「止まる」に上げる (締める向きだけ)。どちらも json の commit は G-48 の印が要る
  *   node scripts/bypass-cases.mjs --import <json>   … 件の並びをテスト集に足す (回さない)。id の重なり・want の型の外・本線の道の字があれば 1 件も入れずに止める。kind の無い件 (tool と input) は raw
  *   --cases <json> = テスト集の代わりにその紙の件を回す (入れる前の確かめ。--init・--promote はその紙に書く)
+ *   --changed <rev> = <rev> から変わったフックのファイルを読む入口の件だけ (check-all が日に 1 回の外で前の ○ から回す時に渡す。フックの .cjs の外が変わったら全部)
  * 回しの記録: progress/bypass-cases-run.log (区切りごとに 1 行)。main 全体の見張り scripts/check-all.mjs から回る。
  */
 import { spawn, spawnSync, execFileSync } from "child_process";
 import crypto from "crypto";
+import { createRequire } from "module";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -117,6 +119,62 @@ let cases = JSON.parse(fs.readFileSync(CASES_FILE, "utf8")).map(norm);
 const only = arg("--only");
 if (only) cases = cases.filter((c) => c.group.startsWith(only) || c.id.startsWith(only));
 if (has("--no-git")) cases = cases.filter((c) => c.kind !== "git");
+// --changed <rev> (12-15 出しの見張りを出す物で選ぶ、オーナー「出すリストによってテスト内容変えないとダメ」): <rev> から変わったフックのファイルを読む入口の件だけ回す。
+//   件の札 = 入口 (git の組は "git"・raw は hook・ほかは exiledesk-guard)。入口が読むファイルは字で辿る (.claude/hooks の「名前.cjs」・scripts/<名前> の字、繋がり全部)。
+//   変わった物が .claude/hooks の .cjs だけでない (登録・.githooks・台本・テスト集・hooks の .cjs の外) 時と、変わりが読めない時は全部 (止めすぎの向きに倒す)
+const CHANGED = arg("--changed");
+if (CHANGED) {
+  const pick = (() => {
+    let files;
+    try {
+      const HF = createRequire(import.meta.url)(path.join(REPO, "scripts", "commit-index.cjs")).HOOK_FILE;
+      files = [...git(REPO, "diff", "--name-only", CHANGED, "HEAD").split(/\r?\n/), ...git(REPO, "-c", "core.quotepath=off", "status", "--porcelain", "--untracked-files=no").split(/\r?\n/).map((l) => l.slice(3).replace(/^.* -> /, "").replace(/^"|"$/g, ""))]
+        .filter(Boolean).filter((f) => HF.test(f) || /^(\.claude\/(hooks\/|settings\.json$)|\.githooks\/|scripts\/bypass-cases\.)/.test(f));
+    } catch (e) { return { all: `変わりが読めない (${String(e.message).slice(0, 60)})` }; }
+    if (!files.length) return { all: "変わったフックのファイルが無い" };
+    const JSON_REL = "scripts/bypass-cases.json";
+    const odd = files.filter((f) => !/^\.claude\/hooks\/[\w-]+\.cjs$/.test(f) && f !== JSON_REL);
+    if (odd.length) return { all: `フックの .cjs の外も変わった (${odd.slice(0, 3).join("・")})` };
+    // テスト集の json が変わった時は、<rev> の json と比べて足した・変えた件も回す (フックの直しと件の足しは一緒の commit が多い)
+    const fresh = new Set();
+    if (files.includes(JSON_REL)) {
+      try {
+        const old = new Map(JSON.parse(execFileSync("git", ["-C", REPO, "show", `${CHANGED}:${JSON_REL}`], { encoding: "utf8", windowsHide: true, env: clean, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] })).map((c) => [c.id, JSON.stringify(c)]));
+        for (const c of JSON.parse(fs.readFileSync(CASES_FILE, "utf8"))) if (old.get(c.id) !== JSON.stringify(c)) fresh.add(c.id);
+      } catch (e) { return { all: `前のテスト集が読めない (${String(e.message).slice(0, 60)})` }; }
+    }
+    files = files.filter((f) => f !== JSON_REL);
+    const reach = (roots) => {
+      const seen = new Set(), todo = [...roots];
+      while (todo.length) {
+        const f = todo.pop();
+        if (seen.has(f)) continue;
+        seen.add(f);
+        let s = ""; try { s = fs.readFileSync(path.join(REPO, f), "utf8"); } catch { continue; }
+        // 注だけの行と /* */ は読まない (注の中の名前で広がりすぎた)。行の後ろの注は残す (読みすぎの向き = 多く回すだけ)。字の中の道の形だけ拾う
+        s = s.replace(/^\s*\/\*[\s\S]*?\*\//gm, "").split(/\r?\n/).filter((l) => !/^\s*(\/\/|#)/.test(l)).join("\n");
+        for (const m of s.matchAll(/["'`](?:[^"'`\n]*[\/\\])?([\w-]+)\.cjs["'`]/g)) if (fs.existsSync(path.join(REPO, ".claude/hooks", `${m[1]}.cjs`))) todo.push(`.claude/hooks/${m[1]}.cjs`);
+        for (const m of s.matchAll(/["'`]scripts["'`]\s*,\s*["'`]([\w.-]+\.(?:mjs|cjs|js))["'`]|["'`][^"'`\n]*scripts[\/\\]([\w.-]+\.(?:mjs|cjs|js))["'`]/g)) { const n = m[1] || m[2]; if (fs.existsSync(path.join(REPO, "scripts", n))) todo.push(`scripts/${n}`); }
+        // .githooks の sh は字を囲まずに書くので、道の形をそのまま拾う
+        if (!/\.[cm]?js$/.test(f)) for (const m of s.matchAll(/(?:^|[\s"'`\/])(scripts|\.claude\/hooks)\/([\w.-]+\.(?:mjs|cjs|js))/g)) if (fs.existsSync(path.join(REPO, m[1], m[2]))) todo.push(`${m[1]}/${m[2]}`);
+      }
+      return seen;
+    };
+    const gitRoots = [...fs.readdirSync(path.join(REPO, ".githooks")).map((f) => `.githooks/${f}`), "scripts/precommit-guard.mjs"];
+    const hit = new Map();
+    const hits = (entry) => { if (!hit.has(entry)) { const r = reach(entry === "git" ? gitRoots : [`.claude/hooks/${entry}.cjs`, ".claude/hooks/run.cjs"]); hit.set(entry, files.some((f) => r.has(f))); } return hit.get(entry); };
+    return { hits, fresh };
+  })();
+  const entryOf = (c) => (c.kind === "git" ? "git" : c.kind === "raw" ? c.hook || "exiledesk-guard" : "exiledesk-guard");
+  if (pick.all) log(`[変わったフックの件] 全部を回す: ${pick.all}`);
+  else {
+    const before = cases.length;
+    const byHook = new Set(cases.filter((c) => pick.hits(entryOf(c))));
+    cases = cases.filter((c) => byHook.has(c) || pick.fresh.has(c.id));
+    log(`[変わったフックの件] ${CHANGED.slice(0, 9)} から: ${cases.length} / ${before} 件 (変わったフックを読む入口 ${[...new Set([...byHook].map(entryOf))].join("・") || "なし"} ${byHook.size} 件・足した / 変えた件 ${pick.fresh.size})`);
+  }
+  if (has("--pick-only")) { try { fs.rmSync(S, { recursive: true, force: true }); } catch {} process.exit(0); } // 選びだけ見る (回さない。dry の確かめ用)
+}
 // needs = この PC に在る道 (8.3 の短い名) に頼る件。無い PC では飛ばす (赤にしない)
 const skipped = cases.filter((c) => c.needs && !fs.existsSync(fill(c.needs)));
 if (skipped.length) cases = cases.filter((c) => !skipped.includes(c));

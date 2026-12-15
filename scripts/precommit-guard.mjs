@@ -19,6 +19,7 @@
 import { execFileSync } from "child_process";
 import { createRequire } from "module";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -77,12 +78,23 @@ try {
   // 回している最中 (os.tmpdir()/exiledesk-index/check-all.lock が 45 分以内) なら立てない。「今日は済み」は check-all --daily が始められた時に書く
   let busy = false;
   try { busy = Date.now() - fs.statSync(path.join(path.dirname(path.dirname(tree)), "check-all.lock")).mtimeMs < 45 * 60e3; } catch {}
-  if (ran !== day && !busy && process.env.EXILEDESK_NO_DAILY !== "1" && fs.existsSync(path.join(ci.REPO, "scripts", "check-all.mjs"))) {
+  // 裏の回しは、この commit が入った後の HEAD で回す (--wait-head = HEAD が今の物から進むまで 2 分待つ。入らなかったら回さない、12-15)
+  let now = ""; try { now = git(["rev-parse", "--verify", "-q", "HEAD"], { stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
+  const bg = async (extra) => {
     const cleanEnv = { ...process.env };
     for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OPTIONAL_LOCKS"]) delete cleanEnv[k];
     const { spawn } = await import("child_process");
-    spawn(process.execPath, [path.join(ci.REPO, "scripts", "check-all.mjs"), "--daily"], { cwd: ci.REPO, env: cleanEnv, detached: true, stdio: "ignore", windowsHide: true }).unref();
-    res.notes.push(`main 全体の見張り (B1) を今日の分として裏で立てた (結果は data-cache/check-all-last.json と progress/check-all-run.log)`);
+    spawn(process.execPath, [path.join(ci.REPO, "scripts", "check-all.mjs"), ...extra, "--bg", ...(now ? ["--wait-head", now] : [])], { cwd: ci.REPO, env: cleanEnv, detached: true, stdio: "ignore", windowsHide: true }).unref();
+  };
+  const can = !busy && process.env.EXILEDESK_NO_DAILY !== "1" && fs.existsSync(path.join(ci.REPO, "scripts", "check-all.mjs"));
+  if (ran !== day && can) {
+    await bg(["--daily"]);
+    res.notes.push(`main 全体の見張り (B1) を今日の分として裏で立てた (結果は data-cache/check-all-last.json と progress/check-all-bg-run.log)`);
+  } else if (can && !fs.existsSync(path.join(os.homedir(), ".claude", "exiledesk-release-ok")) && list.some((f) => /^(\.claude\/hooks\/[\w-]+\.cjs|scripts\/bypass-cases\.json)$/.test(f))) {
+    // 5b. フックの .cjs かテスト集の json が変わった commit は (守りの一覧の外の台本・控えの変わりは全件になるので、日に 1 回と出しの守りの 48 時間に任せる、12-15 レビュー)、抜け道のテスト集を変わったフックの件だけ裏で回す (check-all が bypass-cases --changed を渡す。
+    //     全件は日に 1 回。出しの印がある間は立てない。12-15 出しの見張りを出す物で選ぶ、オーナー「出すリストによってテスト内容変えないとダメ」)
+    await bg(["--only", "抜け道のテスト集"]);
+    res.notes.push(`見張りが変わったので、抜け道のテスト集 (変わったフックの件だけ) を裏で立てた (結果は progress/check-all-bg-run.log)`);
   }
 } catch {}
 if (res.notes.length) console.error(`[commit の見張り] 知らせ (止めない):\n- ${res.notes.join("\n- ")}`);

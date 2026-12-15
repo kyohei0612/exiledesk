@@ -1,7 +1,7 @@
 /**
  * _pre-deploy-reuse.mjs — 出す前の見張り (scripts/pre-deploy-guard.mjs の ⓪) が、前の main 全体の見張り (check-all) の結果を回さず使えるかを決める部品 (G-65 ④、12-11 テストの片付け ④ A)。
  * 使えるのは全部そろった時だけ: check-all-last.json (本体と作業場の data-cache の新しい方) が
- *   (a) 赤 0・--quick / --only でない・行が今の見張りの一覧 (check-all --list) を全部含む・既知の赤は今日も札が効く
+ *   (a) 赤 0・--quick / --only でない・行が今の出しの分の見張りの一覧 (check-all --list --release。出しの外の 2 本は含めない、12-15) を全部含む・既知の赤は今日も札が効く
  *   (b) 12 時間以内 (c) その HEAD が今の HEAD の祖先で、間の差が版上げのファイルだけ (RELEASE_ONLY。package.json は version の行だけ)
  *   (d) 作業場に、出す中身に入る物と作りが読む物 (src・public・server/web・vendor・index.html / web.html・vite と ts の設定・package.json・pnpm-lock.yaml・作りの台本・根の直下に新しく置いたファイル) の commit していない変わりが無い
  *       (build:web は作業場から作るので、HEAD で回した結果はその変わりを見ていない。ほかの部の docs・見張りの台本・控えの書きかけは作りにも出す中身にも入らない)
@@ -61,11 +61,11 @@ export function reuseCheckAll(ROOT) {
   const last = lasts[0];
   if (!last) return { no: "前の結果が無い" };
   if (!Array.isArray(last.red) || !Array.isArray(last.results) || last.red.length || last.quick || last.only) return { no: `前の結果が使えない形 (赤 ${last.red?.length ?? "?"}${last.quick ? "・quick" : ""}${last.only ? "・only" : ""})` };
-  // 前の結果の行が今の見張りの一覧 (check-all --list) を全部含むか (行の足りない結果・手で書いた空の結果を使わない、1215-D-1)。
+  // 前の結果の行が今の出しの分の見張りの一覧 (check-all --list --release) を全部含むか。日に 1 回・--full の結果も出しの分を全部含むので使える (行の足りない結果・手で書いた空の結果を使わない、1215-D-1)。
   // check-spec-tidy は名前に前の出しの hash が入るので、そこは除いて比べる
   const norm = (n) => String(n).replace(/ \(前の出し \S+ から\)$/, "");
   let names = null;
-  try { names = JSON.parse(spawnSync(process.execPath, [resolve(ROOT, "scripts/check-all.mjs"), "--list", "--json"], { cwd: ROOT, encoding: "utf8", windowsHide: true, timeout: 60000 }).stdout).checks; } catch { /* 下で使わない */ }
+  try { names = JSON.parse(spawnSync(process.execPath, [resolve(ROOT, "scripts/check-all.mjs"), "--list", "--release", "--json"], { cwd: ROOT, encoding: "utf8", windowsHide: true, timeout: 60000 }).stdout).checks; } catch { /* 下で使わない */ }
   if (!Array.isArray(names) || !names.length) return { no: "今の見張りの一覧 (check-all --list) が読めない" };
   const have = new Set(last.results.map((r) => norm(r?.name)));
   const lost = names.filter((n) => !have.has(norm(n)));

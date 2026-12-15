@@ -61,11 +61,12 @@ const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); }
 function au11() {
   const LASTF = path.join(REPO, "data-cache", "check-all-last.json");
   let last = readJson(LASTF), ran = false;
-  if (!last || last.head !== head || last.red?.length || last.quick || last.only) {
-    log(`  AU-11 記録が使えない (${!last ? "無い" : last.head !== head ? `HEAD ${last.head.slice(0, 9)} は監査の HEAD でない` : "赤か quick・only"}) ので check-all を回す`);
+  // 出しの分 (--release、12-15) の結果は出しの外の 2 本を回していない = 全部の見張りの記録でないので読まない
+  if (!last || last.head !== head || last.red?.length || last.quick || last.only || last.release) {
+    log(`  AU-11 記録が使えない (${!last ? "無い" : last.head !== head ? `HEAD ${last.head.slice(0, 9)} は監査の HEAD でない` : "赤か quick・only・出しの分"}) ので check-all を回す`);
     spawnSync(process.execPath, [path.join(REPO, "scripts", "check-all.mjs")], { cwd: REPO, encoding: "utf8", timeout: 45 * 60e3, windowsHide: true });
     last = readJson(LASTF); ran = true;
-    if (!last || last.head !== head) return { skip: "check-all の結果が今の HEAD の物でない (回している間に HEAD が進んだ)" };
+    if (!last || last.head !== head || last.release || last.quick || last.only || last.red?.length === undefined) return { skip: "check-all の結果が今の HEAD の全部の回しの物でない (回している間に HEAD が進んだ・ほかの回しが上書きした・ほかが回していて書かなかった)" };
   }
   const from = prev?.at || "";
   let hist = [];

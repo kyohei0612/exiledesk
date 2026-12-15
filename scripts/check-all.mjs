@@ -4,8 +4,13 @@
  * 監査で「commit の時の見張りは全部緑なのに、main 全体では赤が 7 本」(check-engine-entry・spec-tidy の積み・gem-math・ja-terms・poe2db 2 本・vitest)。
  * commit の見張りは入るファイルしか見ないので、ここで HEAD の中身を丸ごと回す。赤が 1 本でもあれば終わりの値 1。
  * 回すのは HEAD を一時の置き場に写した物 (scripts/index-mirror.cjs、tag "head") = ほかのセッションの書きかけは混じらない。
- * 回す時: ① 本番の出しの前 (scripts/pre-deploy-guard.mjs の頭。前の結果が使える時は pre-deploy-guard が回さない、G-65 ④) ② 日に 1 回 (git の commit-msg がその日最初の commit で裏に立てる、--daily)。
- *   node scripts/check-all.mjs                 … 全部 (vitest 全部・型込み。「変わった時だけ」の物は変わりが無ければ前の結果を使う)
+ * 回す時: ① 本番の出しの前 (--release。scripts/pre-deploy-guard.mjs の頭と最終チェック長の先の 1 回。前の結果が使える時は pre-deploy-guard が回さない、G-65 ④) ② 日に 1 回 (git の commit-msg がその日最初の commit で裏に立てる、--daily = 全部)。
+ *   node scripts/check-all.mjs --release       … 出しの分 (12-15 出しの見張りを出す物で選ぶ、オーナー「出すリストによってテスト内容変えないとダメ」「2分くらいかなそこのチェックは上限」):
+ *                                                本番の画面に関わる物だけ。出しの外 (OUTSIDE = 開発の見張りの抜け道のテスト集・深い held-odds-all) は回さず、
+ *                                                「出しの外の見張りの守り」1 本が、どれも最後の結果が ○ (か札) で、読む物が変わっていないか変わってから 48 時間以内かを見る (外れたら赤)。
+ *                                                別の写し (tag head-release) と別の鍵で回す = 裏の回し (日に 1 回・フックの件) を待たない
+ *   node scripts/check-all.mjs                 … 全部 (vitest 全部・型込み。「変わった時だけ」の物は変わりが無ければ前の結果を使う。
+ *                                                抜け道のテスト集は前の全件の ○ から変わったフックの件だけ = bypass-cases --changed。--daily・--full は全件)
  *   node scripts/check-all.mjs --full          … 「変わった時だけ」も全部回す
  *   node scripts/check-all.mjs --quick         … 重い物 (vitest・型) を抜く
  *   node scripts/check-all.mjs --only a,b      … 名前に a か b を含む物だけ (「変わった時だけ」も回す) / --list = 名前の一覧 (写さない・何も書かない。--json で { checks, notice })
@@ -28,7 +33,9 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const has = (k) => argv.includes(k);
 const arg = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const LOG = path.join(REPO, "progress", "check-all-run.log");
+const RELEASE = has("--release");
+// --bg = git の commit-msg が裏に立てた回し (日に 1 回・フックの件)。記録は別の check-all-bg-run.log (出しの帯が読む check-all-run.log に、出しの最中の裏の行を混ぜない。12-15 レビュー)
+const LOG = path.join(REPO, "progress", has("--bg") ? "check-all-bg-run.log" : "check-all-run.log");
 const LAST = path.join(REPO, "data-cache", "check-all-last.json");
 const t0 = Date.now();
 const jst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19);
@@ -40,6 +47,12 @@ const git0 = (args, opt = {}) => execFileSync("git", args, { encoding: "utf8", w
 const clean = { ...process.env };
 for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OPTIONAL_LOCKS"]) delete clean[k];
 const gitDir = git0(["rev-parse", "--absolute-git-dir"], { env: clean }).trim();
+// --wait-head <rev> (git の commit-msg が裏に立てる時、12-15): HEAD が <rev> から進むまで 2 分待つ = その commit が入った後の中身で回す。進まなければ (commit が止まった) 回さない
+if (arg("--wait-head")) {
+  const was = arg("--wait-head"), w0 = Date.now(), nap = new Int32Array(new SharedArrayBuffer(4));
+  while (git0(["rev-parse", "HEAD"], { env: clean }).trim() === was && Date.now() - w0 < 120e3) Atomics.wait(nap, 0, 0, 2000);
+  if (git0(["rev-parse", "HEAD"], { env: clean }).trim() === was) { log(`中止: HEAD が ${was.slice(0, 9)} から 2 分進まない (commit が入らなかった)。回さない`); process.exit(0); }
+}
 const head = git0(["rev-parse", "HEAD"], { env: clean }).trim();
 // --list = 名前の一覧だけ: 写さない・待たない・何も書かない (pre-deploy-guard が前の結果の名前と照らす。12-15 総点検 1215-D-1)
 const LIST = has("--list");
@@ -50,7 +63,8 @@ if (!LIST) git0(["read-tree", head], { env: { ...clean, GIT_INDEX_FILE: tmpIdx }
 const RELEASE_MARK = path.join(os.homedir(), ".claude", "exiledesk-release-ok");
 if (has("--daily") && fs.existsSync(RELEASE_MARK)) { log("中止: 出しの印がある間は日に 1 回の分を回さない (出しの check-all と重ねない。印が消えた後の commit でまた立つ)"); fs.rmSync(tmpIdx, { force: true }); process.exit(0); }
 // 同じ置き場を 2 本で回さない (出しの前と日に 1 回が重なった時)。出しの印がある間は止めずに済むのを待つ (出しを「中止」で止めない。12-15 ④)
-const lock = path.join(os.tmpdir(), "exiledesk-index", "check-all.lock");
+// 出しの分 (--release) は別の鍵と別の写し (tag head-release): 裏の回し (日に 1 回・フックの件、抜け道のテスト集で 10 分を超える) を待って出しが延びないように (12-15)
+const lock = path.join(os.tmpdir(), "exiledesk-index", RELEASE ? "check-all-release.lock" : "check-all.lock");
 const busy = () => { try { return Date.now() - fs.statSync(lock).mtimeMs < 45 * 60e3; } catch { return false; } };
 if (!LIST && busy()) {
   const who = (() => { try { return fs.readFileSync(lock, "utf8").trim(); } catch { return "?"; } })();
@@ -67,14 +81,16 @@ if (!LIST) {
   process.on("exit", unlock);
 }
 const req = createRequire(import.meta.url);
-const { tree, env } = LIST ? { tree: REPO, env: process.env } : req(path.join(REPO, "scripts", "index-mirror.cjs")).mirrorIndex(gitDir, tmpIdx, { tag: "head", repo: REPO });
+const { tree, env } = LIST ? { tree: REPO, env: process.env } : req(path.join(REPO, "scripts", "index-mirror.cjs")).mirrorIndex(gitDir, tmpIdx, { tag: RELEASE ? "head-release" : "head", repo: REPO });
 const run = (s) => path.join(tree, s);
 // 1.0 の写し = HEAD の check-poe2db-100 の控えの cache (毎朝の照らしで --save すると進む。日付を手で書かない、12-14 v1.0.5 の出しが止まった後。監査部長)
 const POE2DB100_CACHE = (() => { try { return JSON.parse(fs.readFileSync(run("scripts/check-poe2db-100.baseline.json"), "utf8")).cache || ""; } catch { return ""; } })();
 // カレンシーの 1.0 の写し = HEAD の check-currency-db-100 の控えの dir (…/us。繋ぐのはその親の置き場。日付を手で書かない、監査部長 12-14)
 const CURRENCY100_DIR = (() => { try { return JSON.parse(fs.readFileSync(run("scripts/check-currency-db-100.baseline.json"), "utf8")).dir || ""; } catch { return ""; } })().replace(/\\/g, "/").replace(/\/+$/, "");
+// 1.0 の jp の写し = us の写しと同じ日付 (build-mod-text-ja-100 --check が読む、12-15 ジン ded10542a)
+const POE2DB100_JP = POE2DB100_CACHE.includes("poe2db-pages-us-") ? POE2DB100_CACHE.replace("poe2db-pages-us-", "poe2db-pages-") : "";
 // git の外の入力 (取ってきた写し) は main の作業場の物へ繋ぐ (読むだけ)
-for (const d of ["data-cache/poe2db-pages",...(POE2DB100_CACHE ? [POE2DB100_CACHE] : []), ...(CURRENCY100_DIR ? [path.posix.dirname(CURRENCY100_DIR)] : []),"data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
+for (const d of ["data-cache/poe2db-pages",...(POE2DB100_CACHE ? [POE2DB100_CACHE] : []), ...(POE2DB100_JP ? [POE2DB100_JP] : []), ...(CURRENCY100_DIR ? [path.posix.dirname(CURRENCY100_DIR)] : []),"data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
   const to = path.join(tree, d), from = path.join(REPO, d);
   if (fs.existsSync(from) && !fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.symlinkSync(fs.realpathSync(from), to, "junction"); }
 }
@@ -128,6 +144,11 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
     { entries: [], also: /^(scripts\/(check-client-vs-db-100\.mjs|_poe2db-common\.mjs)|src\/services\/htc\/(client|db)-100\.json)$/ }],
   ["check-currency-db-100 (1.0 のカレンシーの説明)", [run("scripts/check-currency-db-100.mjs")], 120, false,
     { entries: [], also: /^(scripts\/(check-currency-db-100\.(mjs|baseline\.json)|_poe2db-common\.mjs)|src\/i18n\/currency-hover-(100-)?en\.json)$/, outside: CURRENCY100_DIR ? [CURRENCY100_DIR] : [] }],
+  // 1.0 の MOD の文の日本語の表 (src/i18n/mod-text-ja-100.json) が作り直しと同じか・置き場の MOD に決めた外の英語が残らないか (12-15 ジン ded10542a、ブラック 271 の頼み)。
+  // 本番の画面に関わる (日本語の画面の MOD の文) ので出しの中。取り込み・MOD のデータと言葉・台本と部品、poe2db 1.0 の us / jp の写し (git の外) が変わった時だけ (1.5 秒)。
+  // クライアント 1.0 の写し (DM、台本の中に日付つきで書いた置き場) は変わらない写しなので、台本の変わりで数える
+  ["build-mod-text-ja-100 --check (1.0 の MOD の文の日本語)", [run("scripts/build-mod-text-ja-100.mjs"), "--check"], 120, false,
+    { entries: ["scripts/_mod-text-ja-100-entry.ts"], also: /^(scripts\/(build-mod-text-ja-100\.mjs|_mod-text-ja-100-entry\.ts|_poe2db-common\.mjs|_bundle-ts\.mjs|check-poe2db-100\.baseline\.json)|src\/(vendor\/poe2htc|services\/htc|services\/mods)\/|src\/i18n\/)/, outside: [POE2DB100_CACHE, POE2DB100_JP].filter(Boolean) }],
   ["check-data-fixes", [run("scripts/check-data-fixes.mjs")], 120],
   ["check-base-shelves", [run("scripts/check-base-shelves.mjs")], 120],
   // 12-10 B11 (呼ばれない見張りをつなぐ): 開き方の一致 (sim-rules-recipe E19、10 秒ほど)・生の色の数 (shared-ui の lint:hex、控えより増えたら赤)
@@ -164,14 +185,25 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
 // 知らせだけ (赤に数えない): 古いスイッチ (G-56)・poe2db の毎日の写しの台本と予定のタスク (Y-53b・Y-53c。この PC の予定のタスクと schtasks を読むので HEAD だけでは決まらない = 知らせ、1215-D-7)
 const NOTICE = [["check-flag-age --gate (G-56、知らせ)", [run("scripts/check-flag-age.mjs"), "--gate"], 120], ["check-poe2db-daily (Y-53b・Y-53c、知らせ)", [run("scripts/check-poe2db-daily.mjs")], 60]];
 
-// --list = 名前の一覧 (--json を付けると { checks, notice }。pre-deploy-guard が前の結果の名前と照らす)
-if (LIST) { if (has("--json")) console.log(JSON.stringify({ checks: CHECKS.map(([n]) => n), notice: NOTICE.map(([n]) => n) })); else for (const [n] of [...CHECKS, ...NOTICE]) console.log(n); process.exit(0); }
+// 出しの外 (--release で回さない物、12-15 出しの見張りを出す物で選ぶ。オーナー「2分くらいかなそこのチェックは上限」):
+//   開発 = 本番に出す画面と関わらない見張り (抜け道のテスト集 = Claude のフックと git の commit の見張りを試す。v1.0.9 で 811 秒)
+//   深い = 本番に関わるが長く、代表を毎回見ている物 (held-odds-all 160 秒。代表の held-odds-parity は vitest 全部が毎回回す。vitest どうしは並べられない)
+//   安い開発の見張り (守りの一覧の足し忘れ 0 秒・行数 500 1 秒) は出しの中に残す (外しても縮まず、守りの読みが増えるだけ)
+const OUTSIDE = new Map([["抜け道のテスト集 (B13)", "開発"], ["vitest held-odds-all", "深い"]]);
+const GUARD = "出しの外の見張りの守り (AU-11)";
+const GUARD_H = 48; // 読む物が変わってから ○ の回しが無いまま出してよい時間 (日に 1 回の回しが 2 回抜けたら止める)
+const inRelease = ([n]) => !OUTSIDE.has(n);
+// --list = 名前の一覧 (--json を付けると { checks, notice }。pre-deploy-guard が前の結果の名前と照らす。--release を付けると出しの分だけ = 守りの行は含めない)
+if (LIST) { const L = CHECKS.filter((c) => !RELEASE || inRelease(c)); if (has("--json")) console.log(JSON.stringify({ checks: L.map(([n]) => n), notice: NOTICE.map(([n]) => n) })); else for (const [n] of [...L, ...NOTICE]) console.log(n); process.exit(0); }
 const only = (arg("--only") || "").split(",").map((s) => s.trim()).filter(Boolean);
 let todo = CHECKS.filter(([n, , , heavy]) => (!has("--quick") || !heavy) && (!only.length || only.some((o) => n.includes(o))));
+const outside = RELEASE ? CHECKS.filter((c) => !inRelease(c)) : [];
+if (RELEASE) todo = todo.filter(inRelease);
 // 台本の無い物は回せない = 「回らなかった」の赤にする (下の 3. で結果に足す。前は飛ばすだけで赤にも記録にも残らなかった、1215-D-9)
 const missing = todo.filter(([, a]) => !fs.existsSync(a[0]));
 todo = todo.filter(([, a]) => fs.existsSync(a[0]));
-log(`check-all 始め: HEAD ${head.slice(0, 9)}・${todo.length} 本${has("--quick") ? " (--quick)" : ""}${has("--full") ? " (--full)" : ""}${has("--daily") ? " (日に 1 回)" : ""}${missing.length ? `・台本が無く回らない ${missing.map(([n]) => n).join("・")}` : ""}`);
+// 始めの行の「N 本」は管理画面の出しの帯 (scripts/admin/release-pre.mjs) が読む = 守りの行も 1 本に数える (○ × の行で出る)
+log(`check-all 始め: HEAD ${head.slice(0, 9)}・${todo.length + (RELEASE ? 1 : 0)} 本${RELEASE ? ` (出しの分。出しの外 ${outside.length} 本)` : ""}${has("--quick") ? " (--quick)" : ""}${has("--full") ? " (--full)" : ""}${has("--daily") ? " (日に 1 回)" : ""}${missing.length ? `・台本が無く回らない ${missing.map(([n]) => n).join("・")}` : ""}`);
 
 // 既知の赤の札 (docs/org/audit/known-red.json、AU-11)。効くのは期限が YYYY-MM-DD の形で、今日から 30 日以内の物だけ
 // (字の比べなので "forever"・"9999-12-31" でも効いていた、1215-D-13)。形の違う札・30 日より先の札・名前が一覧に無い札は知らせる
@@ -181,7 +213,8 @@ let tags = [];
 try { const j = JSON.parse(fs.readFileSync(path.join(REPO, "docs", "org", "audit", "known-red.json"), "utf8")); if (Array.isArray(j)) tags = j.filter((t) => t && typeof t === "object"); } catch {}
 const tagLive = (t) => !!t && /^\d{4}-\d{2}-\d{2}$/.test(String(t.until)) && today <= t.until && t.until <= tagMax;
 const tagOf = (name) => tags.find((t) => t.name === name);
-const tagOn = (name) => tagLive(tagOf(name));
+// 守りの 1 本は札で外せない (見張りの一覧の外の名前。12-15 レビュー)
+const tagOn = (name) => name !== GUARD && tagLive(tagOf(name));
 for (const t of tags) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(t.until)) || t.until > tagMax) log(`[知らせ] 既知の赤の札が効かない形 (期限 ${JSON.stringify(t.until ?? null)}。YYYY-MM-DD で今日から 30 日以内 = ${tagMax} まで): ${t.name}`);
   if (!CHECKS.some(([n]) => n === t.name)) log(`[知らせ] 既知の赤の札の名前が見張りの一覧に無い (どの行にも効かない): ${t.name}`);
@@ -228,22 +261,41 @@ function bumpOnly(f, from) {
   }
   return true;
 }
-/** 回さず前の結果を使ってよい時は訳の文、回す時は null */
-async function reuseWhy([name, , , , when]) {
-  if (when?.notice && only.length) return null;
-  if (!when || has("--full") || only.length) return null;
-  const p = runs[name];
+/** 前の結果 p (runs の 1 件) から読む物が変わっていなければ { skipped }、変わった・読めない時は null。
+ *  worktree = 作業場の書きかけも変わりに数える (when.worktree の物。出しの外の守りは HEAD を出すので数えない) */
+async function unchangedSince(name, when, p, { worktree = true } = {}) {
   if (!p || !(p.ok || tagOn(name) || when.notice) || Date.now() - p.t > MAX_AGE) return null;
   try { git0(["merge-base", "--is-ancestor", p.head, head], { env: clean }); } catch { return null; }
   let changed = p.head === head ? [] : git0(["diff", "--name-only", p.head, head], { env: clean }).split(/\r?\n/).filter(Boolean);
   const skipped = when.bump ? changed.filter((f) => bumpOnly(f, p.head)) : [];
   changed = changed.filter((f) => !skipped.includes(f));
-  if (when.worktree) changed.push(...git0(["status", "--porcelain", "--untracked-files=no"], { env: clean }).split(/\r?\n/).filter(Boolean).map((l) => l.slice(3).replace(/^.* -> /, "").replace(/^"|"$/g, "")));
+  if (when.worktree && worktree) changed.push(...git0(["status", "--porcelain", "--untracked-files=no"], { env: clean }).split(/\r?\n/).filter(Boolean).map((l) => l.slice(3).replace(/^.* -> /, "").replace(/^"|"$/g, "")));
   const ins = when.entries.length ? await inputsOf(when.entries) : new Set();
   const hookRe = when.protectedFiles ? req(run("scripts/commit-index.cjs")).HOOK_FILE : null;
   const hit = changed.find((f) => ins.has(f) || when.also?.test(f) || hookRe?.test(f));
   if (hit) return null;
-  for (const o of when.outside || []) { const t = newest(path.join(REPO, o)); if (t === null || t > p.t) return null; }  return `前の結果を使った (HEAD ${p.head.slice(0, 9)}・${p.at}・${p.ok ? "○" : when.notice ? "× 知らせ" : "× 既知の赤"}。読む物に変わり無し${skipped.length ? ` (版上げの行だけの ${skipped.join("・")} は数えない)` : ""}、30 日以内)`;
+  for (const o of when.outside || []) { const t = newest(path.join(REPO, o)); if (t === null || t > p.t) return null; }
+  return { skipped };
+}
+/** 前の結果 p の後で、読む物を最初に変えた commit の時刻 (ミリ秒)。当たる commit が無い・読めない時は null (守りの 48 時間の起点、12-15) */
+async function firstHitAt(when, p) {
+  const ins = when.entries.length ? await inputsOf(when.entries) : new Set();
+  const hookRe = when.protectedFiles ? req(run("scripts/commit-index.cjs")).HOOK_FILE : null;
+  const out = git0(["-c", "core.quotepath=off", "log", "--reverse", "--format=@%ct", "--name-only", `${p.head}..${head}`], { env: clean });
+  for (const blk of out.split("@").filter(Boolean)) {
+    const [t, ...files] = blk.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    if (files.some((f) => !(when.bump && bumpOnly(f, p.head)) && (ins.has(f) || when.also?.test(f) || hookRe?.test(f)))) return Number(t) * 1000;
+  }
+  return null;
+}
+/** 回さず前の結果を使ってよい時は訳の文、回す時は null */
+async function reuseWhy([name, , , , when]) {
+  if (when?.notice && only.length) return null;
+  if (!when || has("--full") || only.length) return null;
+  const p = runs[name];
+  const u = await unchangedSince(name, when, p);
+  if (!u) return null;
+  return `前の結果を使った (HEAD ${p.head.slice(0, 9)}・${p.at}・${p.ok ? "○" : when.notice ? "× 知らせ" : "× 既知の赤"}。読む物に変わり無し${u.skipped.length ? ` (版上げの行だけの ${u.skipped.join("・")} は数えない)` : ""}、30 日以内)`;
 }
 
 // 3. 回す
@@ -264,7 +316,54 @@ for (const c of [...todo]) {
   todo.splice(todo.indexOf(c), 1);
   log(`－ ${c[0]}: ${why}`);
 }
-function one([name, args, secs]) {
+// 抜け道のテスト集を日に 1 回・--full の外で回す時は、前の全件の ○ から変わったフックの件だけ (bypass-cases --changed、12-15)。
+// 結果は runs の sub に置き、全件の結果 (日に 1 回の「変わった時だけ」の起点) は変えない = 件を絞った ○ で全件の回しが飛ばない
+let guardFix = "";
+const B13 = "抜け道のテスト集 (B13)";
+{
+  const i = todo.findIndex(([n]) => n === B13), p = runs[B13];
+  if (i >= 0 && !has("--full") && !has("--daily") && p?.ok && Date.now() - p.t <= MAX_AGE) {
+    let anc = false; try { git0(["merge-base", "--is-ancestor", p.head, head], { env: clean }); anc = true; } catch {}
+    if (anc) { const c = todo[i]; todo[i] = [c[0], [...c[1], "--changed", p.head], c[2], c[3], c[4], { sub: p.head }]; log(`[知らせ] ${B13}: 前の全件の ○ (HEAD ${p.head.slice(0, 9)}・${p.at}) から変わったフックの件だけ回す (全件は日に 1 回)`); }
+  }
+}
+// 出しの外の見張りの守り (--release、12-15): 回さなかった物の最後の結果を 1 行ずつ書き、抜けっぱなしなら赤
+if (RELEASE) {
+  const bad = [], badNames = [], rows = [];
+  for (const [name, , , , when] of outside) {
+    const main = runs[name], sub = main?.sub && { ...main.sub, sub: true };
+    // 件を絞った回が全件の後に × なら、その後の ○ が無い限り赤 (全件の ○ の 48 時間で隠さない、12-15 レビュー)
+    const subRed = sub && !sub.ok && !tagOn(name) && sub.t > (main.t || 0);
+    const recs = subRed ? [] : [main, sub].filter(Boolean);
+    let okWhy = null;
+    for (const p of recs) {
+      if (!(p.ok || tagOn(name))) continue;
+      // 48 時間の道も、最後の ○ の HEAD が今の祖先で、30 日以内の時だけ (絞った回は起点の全件にも 30 日を掛ける、12-15 レビュー)
+      if (Date.now() - p.t > MAX_AGE || (p.sub && Date.now() - (main.t || 0) > MAX_AGE)) continue;
+      try { git0(["merge-base", "--is-ancestor", p.head, head], { env: clean }); } catch { continue; }
+      let u = null; try { u = when ? await unchangedSince(name, when, p, { worktree: false }) : null; } catch {}
+      if (u) { okWhy = `読む物に変わり無し (最後の ${p.ok ? "○" : "× 既知の赤"}${p.sub ? " = 変わったフックの件" : ""} HEAD ${p.head.slice(0, 9)}・${p.at})`; break; }
+      // 48 時間は、最後の ○ の後で読む物を最初に変えた commit の時刻から数える (commit の無い日で止めすぎない、12-15 レビュー)。
+      // 当たる commit が読めない時 (git の外の写しだけ変わった等) は最後の ○ の時刻から
+      let since = p.t; try { if (when) since = (await firstHitAt(when, p)) ?? p.t; } catch {}
+      const ageH = (Date.now() - since) / 3600e3;
+      if (ageH <= GUARD_H) { okWhy = `読む物が変わってから ${Math.round(ageH)} 時間 (${GUARD_H} 時間まで。最後の ${p.ok ? "○" : "× 既知の赤"}${p.sub ? " (変わったフックの件)" : ""} HEAD ${p.head.slice(0, 9)}・${p.at}。日に 1 回の回しで確かめる)`; break; }
+    }
+    const last = main;
+    const line = okWhy || (!last ? "回した記録が無い" : subRed ? `変わったフックの件の回しが × (HEAD ${sub.head.slice(0, 9)}・${sub.at}: ${(sub.tail || []).slice(-1).join("")})` : !(last.ok || tagOn(name)) ? `最後の結果が × (HEAD ${last.head.slice(0, 9)}・${last.at}: ${(last.tail || []).slice(-1).join("")})` : `読む物が変わってから ${GUARD_H} 時間 ○ の回しが無い (最後の ○ HEAD ${last.head.slice(0, 9)}・${last.at})`);
+    log(`[出しの外] ${name} (${OUTSIDE.get(name)}): ${line}`);
+    rows.push({ name, kind: OUTSIDE.get(name), ok: !!okWhy, head: last?.head || null, at: last?.at || null, why: line });
+    if (!okWhy) { bad.push(`${name}: ${line}`); badNames.push(name.replace(/ \(.*$/, "")); }
+  }
+  const fix = `node scripts/check-all.mjs --only "${badNames.join(",")}" を裏で回して ○ にしてから (出しの印がある間も回せる)`;
+  results.push({ name: GUARD, ok: !bad.length, code: bad.length ? 1 : 0, secs: 0, lines: bad.length ? [fix, ...bad.map((b) => b.slice(0, 200))] : [`出しの外 ${rows.length} 本はどれも抜けていない`], tail: [], outside: rows });
+  // × の行は帯が 160 字で切るので、直し方を先に置く (12-15 レビュー)。終わりの「止まり」の行にも付ける (pre-deploy-guard の止めの文は最後の行を読む)
+  log(`${bad.length ? "×" : "○"} ${GUARD} (0 秒)${bad.length ? `: 直し = ${fix}。${bad.map((b) => b.slice(0, 120)).join(" / ")}` : ""}`);
+  if (bad.length) guardFix = fix;
+}
+const ran = new Set(); // この回に回した名前 (runs を書く時に、ほかの回の結果を消さないよう読み直して足す)
+function one([name, args, secs, , , extra]) {
+  ran.add(name);
   return new Promise((done) => {
     const s0 = Date.now();
     const p = spawn(process.execPath, args, { cwd: tree, env: { ...env, NO_COLOR: "1", FORCE_COLOR: "0" }, windowsHide: true });
@@ -278,7 +377,9 @@ function one([name, args, secs]) {
       const why = lines.filter((l) => /^(\[(?!知らせ)|×|NG|増えた|FAIL|✗|error|Error|回らなかった|時間切れ|止め)/.test(l) || /error TS\d+/.test(l)).slice(0, 4);
       const r = { name, ok: code === 0, code, secs: Math.round((Date.now() - s0) / 1000), lines: (why.length ? why : lines.slice(-3)).map((l) => l.slice(0, 200)), tail: lines.slice(-3).map((l) => l.slice(0, 200)) };
       results.push(r);
-      runs[name] = { head, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " "), t: Date.now(), ok: r.ok, tail: r.tail, secs: r.secs };
+      const rec = { head, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " "), t: Date.now(), ok: r.ok, tail: r.tail, secs: r.secs };
+      // 件を絞った回 (sub) は sub にだけ置く。全件の回は sub ごと置き換える
+      runs[name] = extra?.sub ? { ...runs[name], sub: { ...rec, base: extra.sub } } : rec;
       log(`${r.ok ? "○" : "×"} ${name} (${r.secs} 秒)${r.ok ? "" : `: 終わりの値 ${code}・${r.lines.slice(0, 2).join(" / ")}`}`);
       done(r);
     });
@@ -308,11 +409,16 @@ const red = counted.filter((r) => !r.ok && !tagOn(r.name)).map((r) => r.name);
 fs.mkdirSync(path.dirname(LAST), { recursive: true });
 const at = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
 const secsAll = Math.round((Date.now() - t0) / 1000);
-fs.writeFileSync(LAST, JSON.stringify({ at, head, quick: has("--quick"), full: has("--full"), only: only.length > 0, red, known, reused, notices: notices.filter((r) => !r.ok).map((r) => r.name), results }, null, 1));
+// release = 出しの分 (出しの外の見張りは results に無く outside に最後の結果)。監査 AU-11 は release の結果を読まない (全部の見張りでない)
+// --only の回し (裏のフックの件・守りの直し) は last を書かない = 出しの分の結果を一部の回しで上書きしない (12-15 レビュー。runs と控えには書く)
+if (!only.length) fs.writeFileSync(LAST, JSON.stringify({ at, head, quick: has("--quick"), full: has("--full"), only: only.length > 0, release: RELEASE, red, known, reused, notices: notices.filter((r) => !r.ok).map((r) => r.name), ...(RELEASE ? { outside: results.find((r) => r.name === GUARD)?.outside || [] } : {}), results }, null, 1));
 // 今の一覧に無い名前の前の結果は落とす (check-spec-tidy は名前に前の出しの hash が入るので、出しのたびに古い鍵が残っていた、1215-D-16)
+// 書く直前に読み直し、この回に回した名前だけ置き換える (出しの分と裏の回しが同時に回るので、後に済んだ方が先の方の結果を古い写しで消さない。12-15)
 const NAMES_NOW = new Set([...CHECKS, ...NOTICE].map(([n]) => n));
-fs.writeFileSync(RUNS, JSON.stringify(Object.fromEntries(Object.entries(runs).filter(([n]) => NAMES_NOW.has(n))), null, 1));
+let runsNow = {}; try { runsNow = JSON.parse(fs.readFileSync(RUNS, "utf8")); } catch {}
+for (const n of ran) runsNow[n] = runs[n];
+fs.writeFileSync(RUNS, JSON.stringify(Object.fromEntries(Object.entries(runsNow).filter(([n]) => NAMES_NOW.has(n))), null, 1));
 // 回ごとの控え (監査 AU-11 が前回の監査からの赤を数える。12-11 ④ D)。知らせの × (poe2db の 2 本など) も名前と 1 行を残す = 居座りを数えられる (1215-D-11)
-fs.appendFileSync(path.join(REPO, "data-cache", "check-all-history.jsonl"), JSON.stringify({ at, head, quick: has("--quick"), full: has("--full"), only: only.length > 0, daily: has("--daily"), n: results.length, red, known, reused, notices: notices.filter((r) => !r.ok).map((r) => `${r.name}: ${(r.reused ? r.tail : r.lines || []).slice(-1).join("")}`.slice(0, 200)), secs: secsAll }) + "\n");
-log(`${red.length ? "止まり" : "済み"} check-all: ${results.length} 本・赤 ${red.length}${red.length ? ` (${red.join("・")})` : ""}${known.length ? `・既知の赤 ${known.length} (${known.join("・")})` : ""}${reused.length ? `・前の結果を使った ${reused.length}` : ""}・${secsAll} 秒`);
+fs.appendFileSync(path.join(REPO, "data-cache", "check-all-history.jsonl"), JSON.stringify({ at, head, quick: has("--quick"), full: has("--full"), only: only.length > 0, daily: has("--daily"), release: RELEASE, n: results.length, red, known, reused, notices: notices.filter((r) => !r.ok).map((r) => `${r.name}: ${(r.reused ? r.tail : r.lines || []).slice(-1).join("")}`.slice(0, 200)), secs: secsAll }) + "\n");
+log(`${red.length ? "止まり" : "済み"} check-all: ${results.length} 本・赤 ${red.length}${red.length ? ` (${red.join("・")})` : ""}${known.length ? `・既知の赤 ${known.length} (${known.join("・")})` : ""}${reused.length ? `・前の結果を使った ${reused.length}` : ""}・${secsAll} 秒${guardFix ? `。直し = ${guardFix}` : ""}`);
 process.exit(red.length ? 1 : 0);
