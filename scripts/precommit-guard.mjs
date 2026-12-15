@@ -87,10 +87,10 @@ try {
     spawn(process.execPath, [path.join(ci.REPO, "scripts", "check-all.mjs"), ...extra, "--bg", ...(now ? ["--wait-head", now] : [])], { cwd: ci.REPO, env: cleanEnv, detached: true, stdio: "ignore", windowsHide: true }).unref();
   };
   const can = !busy && process.env.EXILEDESK_NO_DAILY !== "1" && fs.existsSync(path.join(ci.REPO, "scripts", "check-all.mjs"));
-  if (ran !== day && can) {
-    await bg(["--daily"]);
-    res.notes.push(`main 全体の見張り (B1) を今日の分として裏で立てた (結果は data-cache/check-all-last.json と progress/check-all-bg-run.log)`);
-  } else if (can && !fs.existsSync(path.join(os.homedir(), ".claude", "exiledesk-release-ok")) && list.some((f) => /^(\.claude\/hooks\/[\w-]+\.cjs|scripts\/bypass-cases\.json)$/.test(f))) {
+  // 日に 1 回の全件 (--daily) は commit で立てない (12-16、オーナー「朝タスクでいいのでは9時の」): 夜の commit で立つと別のセッションの重さと重なって
+  // 抜け道のテスト集が 1200 秒で切れた。毎朝 9:00 の予定のタスク「毎朝の日報」の段 0b が立てる (AU-11)。9:00 に回らなかった日は出しの守りの 48 時間が拾う
+  if (ran !== day && can && new Date(Date.now() + 9 * 3600e3).getUTCHours() >= 12) res.notes.push(`今日の日に 1 回の全部の見張り (B1) が 9:00 に回っていない (予定のタスク「毎朝の日報」の段 0b。手で回すなら node scripts/check-all.mjs --daily を裏で)`);
+  if (can &&!fs.existsSync(path.join(os.homedir(), ".claude", "exiledesk-release-ok")) && list.some((f) => /^(\.claude\/hooks\/[\w-]+\.cjs|scripts\/bypass-cases\.json)$/.test(f))) {
     // 5b. フックの .cjs かテスト集の json が変わった commit は (守りの一覧の外の台本・控えの変わりは全件になるので、日に 1 回と出しの守りの 48 時間に任せる、12-15 レビュー)、抜け道のテスト集を変わったフックの件だけ裏で回す (check-all が bypass-cases --changed を渡す。
     //     全件は日に 1 回。出しの印がある間は立てない。12-15 出しの見張りを出す物で選ぶ、オーナー「出すリストによってテスト内容変えないとダメ」)
     await bg(["--only", "抜け道のテスト集"]);

@@ -293,6 +293,7 @@ async function reuseWhy([name, , , , when]) {
   if (when?.notice && only.length) return null;
   if (!when || has("--full") || only.length) return null;
   const p = runs[name];
+  if (p?.timedOut) return null; // 時間切れの後は前の ○ を使わず回す (時間切れを黙って隠さない、AU-11 12-16)
   const u = await unchangedSince(name, when, p);
   if (!u) return null;
   return `前の結果を使った (HEAD ${p.head.slice(0, 9)}・${p.at}・${p.ok ? "○" : when.notice ? "× 知らせ" : "× 既知の赤"}。読む物に変わり無し${u.skipped.length ? ` (版上げの行だけの ${u.skipped.join("・")} は数えない)` : ""}、30 日以内)`;
@@ -334,7 +335,10 @@ if (RELEASE) {
     const main = runs[name], sub = main?.sub && { ...main.sub, sub: true };
     // 件を絞った回が全件の後に × なら、その後の ○ が無い限り赤 (全件の ○ の 48 時間で隠さない、12-15 レビュー)
     const subRed = sub && !sub.ok && !tagOn(name) && sub.t > (main.t || 0);
-    const recs = subRed ? [] : [main, sub].filter(Boolean);
+    // 時間切れ (結果なし、12-16): 前の ○ は残るが、2 回続いたか最後の ○ から 48 時間を過ぎたら赤 (回し直しで ○ にする)
+    const toOf = (p) => p?.timedOut && `時間切れ ${p.timedOut.n} 回 (最後 HEAD ${String(p.timedOut.head).slice(0, 9)}・${p.timedOut.at}・${p.timedOut.secs} 秒)`;
+    const toBad = [main, sub].map((p) => p?.timedOut && (p.timedOut.n >= 2 ? `${toOf(p)} が続いた` : Date.now() - p.t > GUARD_H * 3600e3 ? `${toOf(p)} で、最後の結果 (${p.at}) から ${GUARD_H} 時間を過ぎた` : null)).find(Boolean) || null;
+    const recs = subRed || toBad ? [] : [main, sub].filter(Boolean);
     let okWhy = null;
     for (const p of recs) {
       if (!(p.ok || tagOn(name))) continue;
@@ -350,7 +354,9 @@ if (RELEASE) {
       if (ageH <= GUARD_H) { okWhy = `読む物が変わってから ${Math.round(ageH)} 時間 (${GUARD_H} 時間まで。最後の ${p.ok ? "○" : "× 既知の赤"}${p.sub ? " (変わったフックの件)" : ""} HEAD ${p.head.slice(0, 9)}・${p.at}。日に 1 回の回しで確かめる)`; break; }
     }
     const last = main;
-    const line = okWhy || (!last ? "回した記録が無い" : subRed ? `変わったフックの件の回しが × (HEAD ${sub.head.slice(0, 9)}・${sub.at}: ${(sub.tail || []).slice(-1).join("")})` : !(last.ok || tagOn(name)) ? `最後の結果が × (HEAD ${last.head.slice(0, 9)}・${last.at}: ${(last.tail || []).slice(-1).join("")})` : `読む物が変わってから ${GUARD_H} 時間 ○ の回しが無い (最後の ○ HEAD ${last.head.slice(0, 9)}・${last.at})`);
+    const toNote = [main, sub].map(toOf).find(Boolean);
+    if (okWhy && toNote) okWhy += `。その後 ${toNote} = 結果なしで前の結果を残した`;
+    const line = okWhy || (toBad ? toBad : !last ? "回した記録が無い" : subRed ? `変わったフックの件の回しが × (HEAD ${sub.head.slice(0, 9)}・${sub.at}: ${(sub.tail || []).slice(-1).join("")})` : !(last.ok || tagOn(name)) ? `最後の結果が × (HEAD ${last.head.slice(0, 9)}・${last.at}: ${(last.tail || []).slice(-1).join("")})` : `読む物が変わってから ${GUARD_H} 時間 ○ の回しが無い (最後の ○ HEAD ${last.head.slice(0, 9)}・${last.at})`);
     log(`[出しの外] ${name} (${OUTSIDE.get(name)}): ${line}`);
     rows.push({ name, kind: OUTSIDE.get(name), ok: !!okWhy, head: last?.head || null, at: last?.at || null, why: line });
     if (!okWhy) { bad.push(`${name}: ${line}`); badNames.push(name.replace(/ \(.*$/, "")); }
@@ -370,7 +376,8 @@ function one([name, args, secs, , , extra]) {
     let out = "";
     p.stdout.on("data", (c) => { out += c; if (out.length > 4e6) out = out.slice(-2e6); });
     p.stderr.on("data", (c) => { out += c; if (out.length > 4e6) out = out.slice(-2e6); });
-    const timer = setTimeout(() => { out += `\n時間切れ (${secs} 秒)`; p.kill(); }, secs * 1000);
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; out += `\n時間切れ (${secs} 秒)`; p.kill(); }, secs * 1000);
     p.on("close", (code) => {
       clearTimeout(timer);
       const lines = out.replace(/\x1b\[[0-9;]*m/g, "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -378,8 +385,12 @@ function one([name, args, secs, , , extra]) {
       const r = { name, ok: code === 0, code, secs: Math.round((Date.now() - s0) / 1000), lines: (why.length ? why : lines.slice(-3)).map((l) => l.slice(0, 200)), tail: lines.slice(-3).map((l) => l.slice(0, 200)) };
       results.push(r);
       const rec = { head, at: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " "), t: Date.now(), ok: r.ok, tail: r.tail, secs: r.secs };
-      // 件を絞った回 (sub) は sub にだけ置く。全件の回は sub ごと置き換える
-      runs[name] = extra?.sub ? { ...runs[name], sub: { ...rec, base: extra.sub } } : rec;
+      // 時間切れ (AU-11、12-16 監査部長。オーナー「案 1 も一緒に」): 結果なし = 前の記録を置き換えず timedOut だけ足す (前の ○ を消さない)。
+      // 続けて切れた数を n に数え、守りが 2 回続き・最後の ○ から 48 時間で赤にする。この回の行は今までどおり ×
+      const prev = extra?.sub ? runs[name]?.sub : runs[name];
+      const slot = timedOut && prev ? { ...prev, timedOut: { head, at: rec.at, t: rec.t, secs: rec.secs, n: (prev.timedOut?.n || 0) + 1 } } : extra?.sub ? { ...rec, base: extra.sub } : rec;
+      // 件を絞った回 (sub) は sub にだけ置く。全件の回は sub ごと置き換える (時間切れの全件は sub を残す)
+      runs[name] = extra?.sub ? { ...runs[name], sub: slot } : slot;
       log(`${r.ok ? "○" : "×"} ${name} (${r.secs} 秒)${r.ok ? "" : `: 終わりの値 ${code}・${r.lines.slice(0, 2).join(" / ")}`}`);
       done(r);
     });

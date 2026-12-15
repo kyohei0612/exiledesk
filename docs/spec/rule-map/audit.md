@@ -16,7 +16,7 @@
 | AU-03 | 印 | scripts/audit-run.mjs:humanRows |
 | AU-04 | 印 | scripts/audit-run.mjs:(頭) |
 | AU-10 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:au10・scripts/push-guard.mjs:(頭)・scripts/replay-commit.cjs:fs |
-| AU-11 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:readJson・scripts/check-all.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-all.mjs:today ほか 2 |
+| AU-11 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:readJson・scripts/check-all.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-all.mjs:today ほか 5 |
 | AU-12 | 印 | scripts/audit-run.mjs:au12 |
 | AU-13 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:au13 |
 | AU-14 | 印 | scripts/audit-log-scan.mjs:(頭)・scripts/audit-log-scan.mjs:detours・scripts/audit-run.mjs:ITEMS |
