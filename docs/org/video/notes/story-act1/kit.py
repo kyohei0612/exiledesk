@@ -1,0 +1,141 @@
+"""ストーリー解説 アクト 1 (story_act1) の部品。台詞は台本 (script-ch*.md) の表から読む (打ち間違いを無くす)。
+
+人物はクライアントの肖像 (data-cache/npc-portraits/png、オーナー 12-15「A」= 載せる)、場所は読み込み画面 (video-act1/ に 16:9 で切った物)。
+置いてよい所: x 40〜1880・y 40〜880 (字幕の帯は y 880 より下、左下の顔は x 340 まで・y 840 より下)。
+重なりは video/scripts/check_overlap.py で 0 にしてから見本を出す (動画の決まり 4b)。
+"""
+
+from __future__ import annotations
+
+import base64
+import re
+from functools import cache
+from pathlib import Path
+
+from anim_kit import P, door
+from anim_lib import Slide, at_word
+
+HERE = Path(__file__).parent
+WHO = {"ず": "z", "め": "m"}
+_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*(ず|め)\s*\|\s*(.+?)\s*\|\s*(.*?)\s*\|\s*$")
+GOLD, RED, GREEN, BLUE, PINK = "#ffd36b", "#e0503a", "#5fd068", "#7fb2ff", "#ff8fc8"
+
+
+def script(name: str) -> dict[int, tuple[str, str, str]]:
+    """script-ch*.md の表 → {行の番号: (話す人 z/m, 台詞, 絵の指示)}。"""
+    out = {}
+    for ln in (HERE / name).read_text(encoding="utf-8").splitlines():
+        m = _ROW.match(ln)
+        if m:
+            out[int(m.group(1))] = (WHO[m.group(2)], m.group(3), m.group(4))
+    return out
+
+
+def slides_of(ch: str):  # noqa: ANN201
+    """章 ch の台本から S(id, 見出し, 始めの行, 終わりの行, 部品を作る関数) を返す。"""
+    sc = script(f"script-ch{ch}.md")
+
+    def S(sid: str, head: str, a: int, b: int, build) -> Slide:  # noqa: ANN001, N802
+        ls = [sc[i] for i in range(a, b + 1)]
+        return Slide(sid, "", head, ls, build(lambda L, word, lead=0.0: at_word(sid, L, ls[L][1], word, lead)))
+
+    return S
+
+
+def box(text: str, x: int, y: int, w: int, color: str = GOLD, size: int = 48, sub: str = "", **kw) -> str:
+    """字の札 (枠つき)。sub = 下に小さい字。"""
+    s = f'<div style="font-size:{int(size * .6)}px;color:#b8a888;margin-top:8px;font-weight:700">{sub}</div>' if sub else ""
+    return P(f'<div class=serif style="width:{w}px;text-align:center;border:4px solid {color};border-radius:18px;background:rgba(20,16,11,.88);'
+             f'box-shadow:0 0 26px {color}66;padding:22px 18px;font-size:{size}px;font-weight:900;color:#f0e2bd;line-height:1.35">{text}{s}</div>',
+             x, y, **kw)
+
+
+def chip(text: str, x: int, y: int, color: str = GOLD, size: int = 44, fg: str = "#111", **kw) -> str:
+    """色の札 (短い言葉)。"""
+    return P(f'<div class=serif style="font-size:{size}px;font-weight:900;color:{fg};background:{color};padding:8px 28px;border-radius:14px;'
+             f'box-shadow:0 0 22px {color}99;white-space:nowrap">{text}</div>', x, y, **kw)
+
+
+def big(text: str, x: int, y: int, w: int, size: int = 84, color: str = "#f0e2bd", **kw) -> str:
+    """大きな字 (真ん中そろえ)。"""
+    return P(f'<div class=serif style="width:{w}px;text-align:center;font-size:{size}px;font-weight:900;color:{color};line-height:1.3;'
+             f'text-shadow:0 4px 0 #000,0 0 30px rgba(200,120,40,.45)">{text}</div>', x, y, **kw)
+
+
+def quote(text: str, who: str, x: int, y: int, w: int, size: int = 50, **kw) -> str:
+    """引用の札 (左に金の帯、下に誰の言葉か)。"""
+    return P(f'<div style="width:{w}px;border-left:12px solid {GOLD};background:rgba(30,24,14,.9);padding:26px 34px;box-shadow:0 0 30px #000">'
+             f'<div class=serif style="font-size:{size}px;font-weight:900;color:#fff1c8;line-height:1.45">「{text}」</div>'
+             f'<div style="font-size:30px;color:#b08d45;margin-top:14px;font-weight:700;text-align:right">{who}</div></div>', x, y, **kw)
+
+
+def arrow(x: int, y: int, sym: str = "→", size: int = 96, color: str = RED, **kw) -> str:
+    return P(f'<div style="font-size:{size}px;font-weight:900;color:{color};line-height:1;text-shadow:0 0 20px {color}aa;font-family:sans-serif">{sym}</div>',
+             x, y, **kw)
+
+
+def stamp(text: str, x: int, y: int, size: int = 54, color: str = RED, **kw) -> str:
+    """判子 (その場で出る)。"""
+    kw.setdefault("fx", "pop")
+    kw.setdefault("se", "stamp")
+    return P(f'<div class=serif style="display:inline-block;transform:rotate(-8deg);border:6px solid {color};color:{color};'
+             f'font-size:{size}px;font-weight:900;padding:6px 26px;background:rgba(40,8,4,.75);box-shadow:0 0 30px {color}99;white-space:nowrap">'
+             f'{text}</div>', x, y, **kw)
+
+
+def xmark(x: int, y: int, size: int = 150, **kw) -> str:
+    """大きな ✕ (札に打つ)。"""
+    kw.setdefault("se", "miss")
+    return P(f'<div style="font-size:{size}px;font-weight:900;color:#e03a2a;line-height:1;text-shadow:0 0 30px #8a1a10;font-family:sans-serif">✕</div>',
+             x, y, **kw)
+
+
+def band(color: str) -> str:
+    """章の切り替わり: 章の色の帯が右から左へ横切る。"""
+    return P(f'<div style="width:1920px;height:300px;background:linear-gradient(90deg,{color}00,{color} 15%,{color} 85%,{color}00);'
+             f'box-shadow:0 0 80px {color}"></div>', 0, 330, t=0.0, fx="sweep", d=0.8, ok="章の帯 (横切って抜ける)")
+
+
+def chdoor(n: str, title: str, sub: str, color: str) -> list[str]:
+    return [band(color), *door(n, title, sub, [])]
+
+
+NPC = HERE.parents[4] / "data-cache" / "npc-portraits"
+
+
+@cache
+def img_uri(rel: str) -> str:
+    """data-cache/npc-portraits/<rel> を data URI に (git の外の絵。撮る時に HTML へ埋める)。"""
+    f = NPC / rel
+    mime = "image/jpeg" if f.suffix == ".jpg" else "image/png"
+    return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode()
+
+
+def scene(name: str, dim: float = 0.62) -> str:
+    """場所の絵 (読み込み画面) を背景に敷く (動かない背景。部品ではないので重なりの見張りは見ない)。字が読めるよう暗くする。"""
+    return (f'<div class=abs style="left:0;top:0;width:1920px;height:1080px;background:url({img_uri(f"video-act1/{name}.jpg")}) center/cover;'
+            f'box-shadow:inset 0 0 0 2000px rgba(8,6,5,{dim})"></div><div class=frame></div>')  # 枠は絵の上に描き直す
+
+
+def face(key: str, name: str, desc: str, x: int, y: int, w: int = 360, h: int = 380, color: str = GOLD, file: str = "", **kw) -> str:
+    """人物の札: 肖像 + 名前 + 一言 (小説の人物紹介の頁の形)。key = png/poe2_act_1_<key>.png、file で別の絵。"""
+    src = img_uri(file or f"png/poe2_act_1_{key}.png")
+    d = f'<div style="font-size:28px;color:#d8c8a4;font-weight:700;line-height:1.35;margin-top:6px">{desc}</div>' if desc else ""
+    return P(f'<div style="width:{w}px;text-align:center;border:4px solid {color};border-radius:18px;background:rgba(14,11,8,.92);'
+             f'box-shadow:0 0 26px {color}55;padding:0 0 16px;overflow:hidden">'
+             f'<div style="height:{h}px;background:url({src}) center 20%/cover no-repeat,radial-gradient(circle at 50% 40%,#3a2c1c,#0e0a08)"></div>'
+             f'<div class=serif style="font-size:40px;font-weight:900;color:#ffe27a;padding:10px 10px 0;line-height:1.2">{name}</div>{d}</div>', x, y, **kw)
+
+
+def who_box(name: str, desc: str, x: int, y: int, w: int = 360, h: int = 380, color: str = "#9a6ad0", **kw) -> str:
+    """肖像の無い人の札 (影絵 + ？)。"""
+    d = f'<div style="font-size:28px;color:#d8c8a4;font-weight:700;line-height:1.35;margin-top:6px">{desc}</div>' if desc else ""
+    return P(f'<div style="width:{w}px;text-align:center;border:4px solid {color};border-radius:18px;background:rgba(14,11,8,.92);'
+             f'box-shadow:0 0 26px {color}55;padding:0 0 16px;overflow:hidden">'
+             f'<div style="height:{h}px;display:flex;align-items:center;justify-content:center;font-size:200px;font-weight:900;color:{color};'
+             f'background:radial-gradient(circle at 50% 40%,#2a1c34,#0e0a08);font-family:serif">？</div>'
+             f'<div class=serif style="font-size:40px;font-weight:900;color:#ffe27a;padding:10px 10px 0;line-height:1.2">{name}</div>{d}</div>', x, y, **kw)
+
+
+__all__ = ["P", "GOLD", "RED", "GREEN", "BLUE", "PINK", "slides_of", "box", "chip", "big", "quote", "arrow", "stamp", "xmark", "chdoor",
+           "scene", "face", "who_box"]

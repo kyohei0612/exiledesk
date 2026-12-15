@@ -1,0 +1,567 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_22131cceea449ed1cb3d.wav",
+   "sec": 5.355,
+   "spoken": "ストーリーを進めたけど、名前がいっぱい出てきて、誰が誰だか分からなかったのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_528c4c163ff72b9692a9.wav",
+   "sec": 4.203,
+   "spoken": "分かるわ。このゲームのお話、カタカナの名前がどんどん出てくるものね。"
+  }
+ ],
+ "0-02-how": [
+  {
+   "wav": "cache/voice/metan_4ed4273e4273c320890a.wav",
+   "sec": 5.739,
+   "spoken": "だから今日は、アクト1のお話を、中学生でも分かる言葉で、最初から順番に話していくわ。"
+  },
+  {
+   "wav": "cache/voice/metan_0479b7cea9ef0f292356.wav",
+   "sec": 4.597,
+   "spoken": "人が出てきたら、その人の顔と、どんなひとかを横に出すから、安心してね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_88dad6e3df8d22741d18.wav",
+   "sec": 3.285,
+   "spoken": "小説の最初にある、登場人物のページみたいなのだ！"
+  }
+ ],
+ "0-03-plot": [
+  {
+   "wav": "cache/voice/metan_f0d45212ec1962d2621e.wav",
+   "sec": 2.613,
+   "spoken": "そうそう。まずは一言で、あらすじから。"
+  },
+  {
+   "wav": "cache/voice/metan_fb7dd5957e987deb1c11.wav",
+   "sec": 7.552,
+   "spoken": "悪い伯爵が、とても危ない「種」を奪ったせいで、国じゅうが病気になってしまった。それを主人公が止めに行くお話よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_001097cde2b2b7d15fc3.wav",
+   "sec": 1.483,
+   "spoken": "意外とシンプルなのだ！"
+  }
+ ],
+ "0-04-myst": [
+  {
+   "wav": "cache/voice/metan_b3613b56e96012a9ba14.wav",
+   "sec": 6.592,
+   "spoken": "大きな流れはね。ただ、その裏で誰が糸を引いていたのか、という謎があるの。そこも一緒に見ていきましょう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_9ca9275f295a0cde153f.wav",
+   "sec": 1.387,
+   "spoken": "わくわくしてきたのだ！"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/metan_a5dbda39eecd8c73cdb6.wav",
+   "sec": 4.075,
+   "spoken": "まずは舞台から。アクト1の舞台は、「オガム」という森の土地よ。"
+  }
+ ],
+ "1-01-people": [
+  {
+   "wav": "cache/voice/metan_c42eaf4e2873d0355188.wav",
+   "sec": 8.117,
+   "spoken": "ここに住んでいるのが、「エゾミアのたみ」。森で暮らす人たちで、いくつもの部族に分かれて、歌や物語でご先祖さまの話を伝えているの。"
+  },
+  {
+   "wav": "cache/voice/metan_e57ac86572c6f9322fbb.wav",
+   "sec": 4.565,
+   "spoken": "たとえるなら、昔のヨーロッパの森に住んでいた、ケルトの人たちに近いわね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7231cf7a30ebaf14bb3a.wav",
+   "sec": 1.92,
+   "spoken": "森のたみなのだ。覚えたのだ。"
+  }
+ ],
+ "1-02-empire": [
+  {
+   "wav": "cache/voice/metan_48f51632115b01a22f67.wav",
+   "sec": 7.243,
+   "spoken": "何百年も前、ここは「永遠なる帝国」という大きな国に支配されていたの。たとえるなら、ローマ帝国みたいな国ね。"
+  },
+  {
+   "wav": "cache/voice/metan_2c4675dce590fc33e6b4.wav",
+   "sec": 6.197,
+   "spoken": "帝国はとても横暴だったから、ふだんは仲の悪い部族どうしが手を組んで戦って、帝国を追い出したの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_275e33f31c1eb9cfe8af.wav",
+   "sec": 2.155,
+   "spoken": "みんなで力を合わせて勝ったのだ！"
+  }
+ ],
+ "1-03-count": [
+  {
+   "wav": "cache/voice/metan_5e91869764bdfb9addc2.wav",
+   "sec": 8.235,
+   "spoken": "その時に、部族をまとめる役として作られたのが、「伯爵」という座。本当は、みんなの中でいちばん立派な人が選ばれる決まりなの。"
+  },
+  {
+   "wav": "cache/voice/metan_b4d59006070c495fe868.wav",
+   "sec": 5.365,
+   "spoken": "ところが今の伯爵、ジオノールは、選ばれたんじゃなくて、生まれでその座に就いた人なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_af1a69f8a84beaa2e1f1.wav",
+   "sec": 3.392,
+   "spoken": "親が伯爵だったから、伯爵になったってことなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1cf1080ba6acbd3efc80.wav",
+   "sec": 6.581,
+   "spoken": "そう。この「生まれで決まるのか、中身で決まるのか」が、アクト1のテーマの一つよ。覚えておいてね。"
+  }
+ ],
+ "1-04-hero": [
+  {
+   "wav": "cache/voice/metan_bbdfc957e1105ddab5f1.wav",
+   "sec": 5.931,
+   "spoken": "そして物語は、その伯爵が罪人を吊るす場面から始まるわ。台に立たされているのが、主人公。"
+  },
+  {
+   "wav": "cache/voice/metan_52eedc14f994a0386bcb.wav",
+   "sec": 8.373,
+   "spoken": "主人公の生い立ちは、選んだ職によって違うんだけど、みんな「どこかから追われて、オガムで伯爵に捕まった人」というところは同じなの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_58826f6c93791215b4d0.wav",
+   "sec": 1.6,
+   "spoken": "いきなり大ピンチなのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_71613ef09e4ee432244a.wav",
+   "sec": 5.195,
+   "spoken": "主人公は縄から逃げ出して、川に飛び込んで逃げのびるの。ここからお話が始まるわ。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/metan_3465c24889effbd227a0.wav",
+   "sec": 4.107,
+   "spoken": "川岸に流れ着いた主人公は、倒れている男、サミュエルに会うわ。"
+  }
+ ],
+ "2-01-sick": [
+  {
+   "wav": "cache/voice/metan_1dcb39c6d93615d2a6dd.wav",
+   "sec": 6.581,
+   "spoken": "彼は「死んだはずの人が起き上がってくる、おかしな病気が広がっている」と言い残して、息を引き取ってしまうの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_1237306dc4fed100e6a5.wav",
+   "sec": 1.312,
+   "spoken": "ゾンビみたいなのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_29a45f81ead405321602.wav",
+   "sec": 7.072,
+   "spoken": "近いわね。オガムの病は、人を殺すだけじゃなくて、死んだ人を起こして、人も動物も、ぐにゃっと歪めてしまうの。"
+  }
+ ],
+ "2-02-camp": [
+  {
+   "wav": "cache/voice/metan_a960e0a9e122da737be5.wav",
+   "sec": 7.136,
+   "spoken": "主人公がたどり着くのは、森の中の「クリアフェル」という野営地。伯爵から逃げてきた、村の人たちの隠れ家よ。"
+  },
+  {
+   "wav": "cache/voice/metan_31d57c97668d738a59be.wav",
+   "sec": 6.325,
+   "spoken": "門を叩いていた化け物は、病で変わり果てた粉屋のブラノック。主人公はこれを倒して、中に入るの。"
+  },
+  {
+   "wav": "cache/voice/metan_9cf1bb50c2c2e2322bb8.wav",
+   "sec": 4.235,
+   "spoken": "ここで、アクト1を通して主人公を助けてくれる、3人に出会うわ。"
+  }
+ ],
+ "2-03-three": [
+  {
+   "wav": "cache/voice/metan_7b02f0577de98d9ac5e8.wav",
+   "sec": 6.539,
+   "spoken": "1人目は、レンリー。村の鍛冶屋のおじいさんで、野営地のまとめ役。武器を作ってくれる、頼れる人よ。"
+  },
+  {
+   "wav": "cache/voice/metan_e7904ce21e6c4d341aaf.wav",
+   "sec": 7.029,
+   "spoken": "2人目は、ウーナ。歌い手で、森の精霊や古い魔法にくわしい女の人。お父さんは、伯爵に捕まってしまったの。"
+  },
+  {
+   "wav": "cache/voice/metan_2a1d2540fd959a03e965.wav",
+   "sec": 7.893,
+   "spoken": "3人目は、フィン。部族に入れてもらえなかった、ちょっと手癖の悪い商人。軽口ばかりだけど、本当は居場所を探しているの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6eebf009b4979efe27fa.wav",
+   "sec": 2.848,
+   "spoken": "鍛冶屋さん、歌い手さん、商人さん、なのだ！"
+  }
+ ],
+ "2-04-order": [
+  {
+   "wav": "cache/voice/metan_4ed4b19a21b13fcac60a.wav",
+   "sec": 8.469,
+   "spoken": "野営地の掲示板には、伯爵の命令が貼られていたわ。「体の丈夫な男は、穴を掘りにやかたへ来い」。そして、「死体もやかたへ持ち帰れ」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b3c84bf6588d74353f4e.wav",
+   "sec": 2.592,
+   "spoken": "死体まで集めてるのだ！？こわいのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_b9d3bfa54c11a33ffae6.wav",
+   "sec": 6.123,
+   "spoken": "伯爵は、何かを掘らせていて、死体まで集めている。この謎は後でつながるから、覚えておいてね。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/metan_2bd1553c4ec8312cc566.wav",
+   "sec": 6.827,
+   "spoken": "ウーナによると、伯爵がおかしくなったのは、古い森「グレルウッド」へ出かけて、帰ってきてからなんだって。"
+  }
+ ],
+ "3-01-tree": [
+  {
+   "wav": "cache/voice/metan_f79d7a7d50d156fc4aa0.wav",
+   "sec": 5.984,
+   "spoken": "森の奥には「魂の木」という古い木があって、そこに、人の形をした影が縛りつけられていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b5680f62b59948f6c79.wav",
+   "sec": 2.848,
+   "spoken": "影が木に縛られてるのだ？なんでなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_60204c87f67f9d260caa.wav",
+   "sec": 6.848,
+   "spoken": "ウーナは見抜くわ。魂を木に縛れるのは、伯爵の剣だけ。伯爵が代々受け継ぐ大きな剣、「アグナー」の力よ。"
+  }
+ ],
+ "3-02-rune": [
+  {
+   "wav": "cache/voice/metan_6b6bca91d7f00a37de5d.wav",
+   "sec": 5.472,
+   "spoken": "その縛りをほどくには、同じ古い「ルーン」、つまり、力のこもった文字の力が要るの。"
+  },
+  {
+   "wav": "cache/voice/metan_609738764718fbc77658.wav",
+   "sec": 7.349,
+   "spoken": "そこで主人公は、昔の戦場「赤き谷」からルーンを集めて、鍛冶屋のレンリーが、3本の「ルーンの釘」に打ち直すの。"
+  },
+  {
+   "wav": "cache/voice/metan_9dc1a9f4b04082cfdf2e.wav",
+   "sec": 5.387,
+   "spoken": "釘を木に打ち込むと、縛りがとけて、影が落ちてくる。でも、影は目を覚まさないの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_07fbb67be4246f17701a.wav",
+   "sec": 2.336,
+   "spoken": "えー！せっかく助けたのに、なのだ！"
+  }
+ ],
+ "3-03-seal": [
+  {
+   "wav": "cache/voice/metan_c48426bf71ce93421fde.wav",
+   "sec": 5.579,
+   "spoken": "伯爵の剣でつけられた傷には「封印」がかかっていて、それを解けるのは、伯爵だけなの。"
+  },
+  {
+   "wav": "cache/voice/metan_c1d319f8713a322ee7fd.wav",
+   "sec": 6.976,
+   "spoken": "今の伯爵には頼めない。だから、昔の伯爵の力を借りることにするの。古いお墓に眠る、昔の伯爵の「指輪」よ。"
+  }
+ ],
+ "3-04-grave": [
+  {
+   "wav": "cache/voice/metan_3889c4ac68f8f29cc1c7.wav",
+   "sec": 6.485,
+   "spoken": "お墓があるのは、「永遠なる帝国の墓地」。帝国の人たちが、エゾミアのたみのお墓の上に作った墓地ね。"
+  },
+  {
+   "wav": "cache/voice/metan_13cc864b95ba915fa2e6.wav",
+   "sec": 6.581,
+   "spoken": "その門の前にいたのが、喪失のラクラン。自分のことを、何百年も前の伯爵だと思っているおじいさんよ。"
+  },
+  {
+   "wav": "cache/voice/metan_2d8c3c112d576df19ad6.wav",
+   "sec": 6.699,
+   "spoken": "「家族が帝国に捕まっている」と言うんだけど、門の先にあったのは、とっくの昔に亡くなった家族のお墓だったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_076496d3871545936cfe.wav",
+   "sec": 1.973,
+   "spoken": "そんな……悲しすぎるのだ……。"
+  }
+ ],
+ "3-05-ring": [
+  {
+   "wav": "cache/voice/metan_909d51f6f5556abfca61.wav",
+   "sec": 6.443,
+   "spoken": "本当のことを知ったラクランは、正気を失って襲ってくるわ。倒れた後には、昔の伯爵の指輪が残るの。"
+  },
+  {
+   "wav": "cache/voice/metan_61bb8175d6384e676648.wav",
+   "sec": 7.744,
+   "spoken": "ちなみに、この人が本当に昔の伯爵なのか、それとも別の人が病で思い込んでいるのかは、ゲームの中でもはっきりしていないの。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/metan_a5d1a1e04a02bc4ec3be.wav",
+   "sec": 3.296,
+   "spoken": "指輪の力で封印が解けて、影がついに目を覚ますわ。"
+  }
+ ],
+ "4-01-hood": [
+  {
+   "wav": "cache/voice/metan_3901428746fed5dfe100.wav",
+   "sec": 7.285,
+   "spoken": "深くフードをかぶっていて、青く光る目だけが見える。名前を言わないから、みんなから「フードをかぶった者」と呼ばれるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ab9223d8249a80c9b74e.wav",
+   "sec": 1.675,
+   "spoken": "見た目がもう怪しいのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_d3da5b04c8f02b9e3d67.wav",
+   "sec": 3.285,
+   "spoken": "でも、この人の話で、オガムの病の正体が分かるの。"
+  }
+ ],
+ "4-02-seed": [
+  {
+   "wav": "cache/voice/metan_542fb4bcf151ffadab81.wav",
+   "sec": 8.245,
+   "spoken": "彼は「種子」と呼ばれるものを、人から隠して守っていた。ところが伯爵に襲われて、剣で木に縛られ、種子を奪われてしまったの。"
+  },
+  {
+   "wav": "cache/voice/metan_6e6bd60f59a46231783d.wav",
+   "sec": 5.749,
+   "spoken": "種子は「穢れ」のかたまり。穢れというのは、この世の決まりを狂わせる、闇の力のことよ。"
+  }
+ ],
+ "4-03-cause": [
+  {
+   "wav": "cache/voice/metan_2e496451203328d9363b.wav",
+   "sec": 7.125,
+   "spoken": "種子が根を張ると、生き物はありえない形に歪んで、人の心は病んでしまう。オガムの病の原因は、これだったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bd7c2baf8ed162747163.wav",
+   "sec": 3.968,
+   "spoken": "伯爵が危ない物を持ってきたせいで、みんな病気になったのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_ce415f7687ee12c359de.wav",
+   "sec": 4.864,
+   "spoken": "そう。しかも彼は、「これは何年もかけて仕掛けられた罠だった」とも言っているの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_cd8c3e8ece55c29b257b.wav",
+   "sec": 2.016,
+   "spoken": "罠……？誰が仕掛けたのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c9da305b2f7654ccc44e.wav",
+   "sec": 5.984,
+   "spoken": "それは、この後で分かるわ。種子は伯爵のやかたにある。主人公は、いよいよやかたへ向かうの。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/metan_ddb286d7fdc4b31ca1ac.wav",
+   "sec": 6.421,
+   "spoken": "やかたの手前で、主人公は見覚えのある男に出会うわ。最初に主人公を吊るそうとした、しょけいにんよ。"
+  }
+ ],
+ "5-01-leitis": [
+  {
+   "wav": "cache/voice/metan_896aa80be647f0d5d741.wav",
+   "sec": 6.763,
+   "spoken": "しょけいにんを倒すと、そばに女の人が捕まっていたの。レイティス。やかたで暮らしていた、貴族の女の人よ。"
+  },
+  {
+   "wav": "cache/voice/metan_a3452409a8a0fae6872e.wav",
+   "sec": 5.301,
+   "spoken": "夫をしょけいにんに殺されたばかりのレイティスは、やかたの中で何が起きていたかを話してくれるの。"
+  }
+ ],
+ "5-02-night": [
+  {
+   "wav": "cache/voice/metan_ae18376bf3d63c6aa254.wav",
+   "sec": 5.813,
+   "spoken": "ある真夜中、伯爵たちが何かを隠して運び込んだ。それは生きていて、餌を必要としていた。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e553b0ea9c7a62587157.wav",
+   "sec": 1.643,
+   "spoken": "それ、奪った種子なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_20e035cefbe6e1f0c294.wav",
+   "sec": 8.747,
+   "spoken": "その通り。伯爵は、小さなことで人を罪人にして捕まえて、やかたの地下を掘らせた。そして、力尽きた人の体を、怪物に食べさせていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_010abb9c5042d82ee30c.wav",
+   "sec": 3.979,
+   "spoken": "最初の命令で死体を集めてたのは、そういうことだったのだ……。"
+  }
+ ],
+ "5-03-oriana": [
+  {
+   "wav": "cache/voice/metan_f8b23493987057cc3c59.wav",
+   "sec": 6.827,
+   "spoken": "もう一人、大事な人がいるわ。伯爵の奥さん、伯爵夫人オリアナ。遠い砂漠の国、ヴァスティリから来た人よ。"
+  },
+  {
+   "wav": "cache/voice/metan_24bc4d320c266c31fccc.wav",
+   "sec": 9.92,
+   "spoken": "彼女は来た時から、ずっと伯爵の耳に何かをささやき続けていた。すると伯爵は、「自分の血に、帝国の人の血が混じっているんじゃないか」と悩み始めたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7dcff9d634b9eeb6ef4a.wav",
+   "sec": 2.261,
+   "spoken": "血がどうとか、気にしすぎなのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_b80eae551c46ecdcd542.wav",
+   "sec": 9.355,
+   "spoken": "伯爵にとって、エゾミアのたみの純粋な血は、何より大事な誇りだったのね。オリアナは、そこにつけこんで、「力をあげる」と約束していたみたいなの。"
+  }
+ ],
+ "5-04-cult": [
+  {
+   "wav": "cache/voice/metan_846dbf18ac1b368aa028.wav",
+   "sec": 6.795,
+   "spoken": "そしてやかたの中で、伯爵の隠された日記が見つかるの。そこに書かれていたのが、「黄昏の教団」という名前。"
+  },
+  {
+   "wav": "cache/voice/metan_abd7ad3f5eab1e3d3fd6.wav",
+   "sec": 8.192,
+   "spoken": "日記によると、フードをかぶった者を縛り上げたのは、この教団の命令だった。何年もかけた罠の裏にいたのは、この教団だったのね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_338e5c1f898ad6656f84.wav",
+   "sec": 2.176,
+   "spoken": "伯爵も、誰かに操られていたのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_9d7e9c8bad766a7b2480.wav",
+   "sec": 4.651,
+   "spoken": "そう。ただ、黄昏の教団が何者なのかは、アクト1ではまだ分からないの。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/metan_8107bd43f9ccdfadc759.wav",
+   "sec": 8.448,
+   "spoken": "いよいよやかたの一番下。そこでは捕まった人たちが、まだ穴を掘らされていたわ。そして奥の檻には、種子から育った「魔獣」がいたの。"
+  }
+ ],
+ "6-01-fight": [
+  {
+   "wav": "cache/voice/metan_8e5fd20c0713aa5bb6d6.wav",
+   "sec": 7.552,
+   "spoken": "伯爵は主人公を見つけて、「逃げたウサギじゃないか」と笑うの。上からは、オリアナが「その者を殺せ」とけしかける。"
+  },
+  {
+   "wav": "cache/voice/metan_ff46619cba09ab9739a1.wav",
+   "sec": 5.077,
+   "spoken": "追い詰められた伯爵は叫ぶわ。「オリアナ、魔獣を放て！約束したものをよこせ！」"
+  },
+  {
+   "wav": "cache/voice/metan_fac3567ff4120f743293.wav",
+   "sec": 4.651,
+   "spoken": "でも、オリアナの返事は冷たかった。「お前は期待外れだった。さようなら」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_5c445460906424b4e998.wav",
+   "sec": 2.731,
+   "spoken": "ひどいのだ！伯爵、捨てられちゃったのだ！"
+  }
+ ],
+ "6-02-wolf": [
+  {
+   "wav": "cache/voice/metan_4b64cab52630d80d6d84.wav",
+   "sec": 6.752,
+   "spoken": "オリアナは魔獣を連れて去って、怒り狂った伯爵は、狼の化け物、「きょうろう」に姿を変えて襲ってくるの。"
+  },
+  {
+   "wav": "cache/voice/metan_4cff71140777505093f0.wav",
+   "sec": 7.669,
+   "spoken": "きょうろうを倒すと、フードをかぶった者が伯爵を正気に戻して、オリアナの行き先を聞き出すわ。行き先は、東の砂漠ヴァスティリ。"
+  },
+  {
+   "wav": "cache/voice/metan_e2f3e2de5b13097ca242.wav",
+   "sec": 4.405,
+   "spoken": "主人公は、フードをかぶった者と一緒に、魔獣を追って東へ旅立つの。"
+  }
+ ],
+ "6-03-leader": [
+  {
+   "wav": "cache/voice/metan_55810d0508d550a47190.wav",
+   "sec": 4.725,
+   "spoken": "残されたオガムでは、フィンが「みんなをまとめられるのは、レンリーだ」と言うの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f4f05b5173fc7146e407.wav",
+   "sec": 3.147,
+   "spoken": "生まれじゃなくて、中身で選ばれたリーダーなのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_53f017751b53999b9d65.wav",
+   "sec": 7.605,
+   "spoken": "その通り。最初に話したテーマが、ここでつながるのよ。ウーナも「あなたのことを歌にする」と言って、送り出してくれるわ。"
+  }
+ ],
+ "6-04-sum": [
+  {
+   "wav": "cache/voice/metan_c8fcb5fdfb0c41d296b2.wav",
+   "sec": 6.635,
+   "spoken": "じゃあ、まとめ。伯爵ジオノールは、裏にいる人たちにそそのかされて種子を奪い、オガムは病に包まれた。"
+  },
+  {
+   "wav": "cache/voice/metan_5df6b0c9d126e44bbb74.wav",
+   "sec": 8.64,
+   "spoken": "主人公は縛られた男を助けて、伯爵を倒したけど、魔獣はオリアナに持ち去られてしまった。そして東へ、というところまでが、アクト1よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_33861eddc002e8eb374a.wav",
+   "sec": 3.147,
+   "spoken": "名前の意味が分かると、お話がすごく面白いのだ！"
+  }
+ ],
+ "6-05-ad": [
+  {
+   "wav": "cache/voice/metan_4498fb8834d5a16ae367.wav",
+   "sec": 11.371,
+   "spoken": "それと、宣伝を少しだけ。私たちは、装備づくりのクラフトを無料で試せる、「エグザイルデスク」というクラフトシミュレーターを作っているわ。気になったら、概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ab24da3a761a3ed16cac.wav",
+   "sec": 2.891,
+   "spoken": "初心者さん向けの記事も、いま準備中なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_2419b2c2650217de9d24.wav",
+   "sec": 1.301,
+   "spoken": "それじゃあ、またね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_02e84327bec776f86b9c.wav",
+   "sec": 0.832,
+   "spoken": "またなのだ！"
+  }
+ ]
+}

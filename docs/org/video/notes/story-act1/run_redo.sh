@@ -1,0 +1,9 @@
+#!/bin/sh
+# 指定の絵を撮り直し (sh run_redo.sh <id の頭>...) → 全部を重ねて 1 本 → 480p 版
+log() { echo "$(date +%H:%M) $*" >> /c/Users/kyohei/AppData/Roaming/Claude/side-session-notes/local_fd79ad7d-db07-4f88-aec2-ec63c77667fe/progress/video-story-act1-run.log; }
+/c/Users/kyohei/ExileDesk/video/.venv/Scripts/python.exe -I /c/Users/kyohei/ExileDesk/docs/org/video/notes/story-act1/build_all.py "$@" --jobs 4 > /dev/null 2>&1 || { log "エラー: 撮り直し"; exit 1; }
+log "済み: 撮り直し $*"
+/c/Users/kyohei/ExileDesk/video/.venv/Scripts/python.exe -I /c/Users/kyohei/ExileDesk/docs/org/video/notes/story-act1/compose.py --jobs 3 > /dev/null 2>&1 || { log "エラー: 本番の重ね"; exit 1; }
+O=/c/Users/kyohei/ExileDesk/video/output
+ffmpeg -y -loglevel error -hwaccel cuda -i $O/story_act1.mp4 -vf scale=-2:480 -c:v h264_nvenc -preset p5 -cq 32 -c:a aac -b:a 64k $O/story_act1_phone.mp4 || { log "エラー: 480p"; exit 1; }
+log "済み: 本番 1 本と 480p (video/output/story_act1.mp4・story_act1_phone.mp4)"
