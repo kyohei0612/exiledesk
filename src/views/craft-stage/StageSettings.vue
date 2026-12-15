@@ -21,6 +21,8 @@ import pkg from "../../../package.json";
 import HelpTip from "../../components/ui/HelpTip.vue";
 import { tradeSkill } from "../../state/emulator/trade-skill";
 import type { ModGroup } from "../../services/craft-stage/trade-search";
+import { flag } from "../../web/release-flags";
+import { stageModText } from "../../components/for-share/item/base-values";
 
 defineProps<{ phone: boolean }>();
 const s = craftStage;
@@ -62,11 +64,13 @@ async function copy(label: string, v: unknown): Promise<void> {
     console.warn(`${label}: copy failed`, e);
   }
 }
+/** 検索に使う MOD (未発現は除く)。並びは stageModGroups と入らなかった MOD の番号 (M-05) で同じ */
+const liveMods = (it: NonNullable<typeof s.item.value>) => [...it.prefixes, ...it.suffixes].filter((m) => !m.unrevealed);
 /** 手で打つ画面の今のアイテムの MOD 群 (未発現は除く。固定・冒涜も同じ条件で、種類は問わない) */
 const stageModGroups = computed<ModGroup[]>(() => {
   const it = s.item.value;
   if (!it) return [];
-  return [...it.prefixes, ...it.suffixes].filter((m) => !m.unrevealed).map((m) => ({ picks: [{ modId: m.modId, minTierIndex: m.tierIndex }] }));
+  return liveMods(it).map((m) => ({ picks: [{ modId: m.modId, minTierIndex: m.tierIndex }] }));
 });
 /**
  * ベース・アイテムレベル・ソケットも合わせるか (取引所の左の欄。既定はオフ、前の選択を覚える)。
@@ -84,8 +88,19 @@ async function searchStageMods(): Promise<void> {
   const { searchModGroups } = await import("../../services/craft-stage/trade-search");
   // 今の品のレアリティで探す (M-05。前はユニーク以外で、マジックの品でもレアが出た)
   const rarity = (it.rarity === "normal" || it.rarity === "magic" || it.rarity === "rare") ? it.rarity : undefined;
-  await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, ...(rarity ? { rarity } : {}), ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
+  const r = await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, skipEmpty: DROP_NOTE, ...(rarity ? { rarity } : {}), ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
+  if (!DROP_NOTE) return;
+  const live = liveMods(it);
+  const lost = r.dropped.map((i) => live[i]).filter((m) => !!m).map((m) => stageModText(m, it));
+  tradeDropped.value = lost.length ? { texts: lost, none: !r.opened } : null;
 }
+/**
+ * 取引所の条件に当たらず検索に入らなかった MOD (ブラッドの MOD など) をボタンの横に出す。全部が入らない時は空の検索を開かない
+ * (M-05、スイッチ tradeDropNote。オーナー 12-16「今のMOD取引所検索が機能してない」: ブラッドの MOD 1 つだけの短剣で空の検索が開いた)。品が変わったら消す
+ */
+const DROP_NOTE = flag("tradeDropNote");
+const tradeDropped = ref<{ texts: string[]; none: boolean } | null>(null);
+watch(() => s.item.value, () => { tradeDropped.value = null; });
 /** M-16 白に戻す (2 回押し。ジュエルは MOD なしのマジックへ = M-16b、中身は state の reset。2026-10-10 動きの揃え 7: utils/use-armed.ts) */
 const resetArm = useArmed();
 function armReset(): void {
@@ -125,6 +140,7 @@ function armReset(): void {
       <!-- 今のアイテムの MOD 群を取引所 (JP) で (シミュレーションと同じ trade-search.ts。2026-10-07 オーナー「ステージでも同じエンジンで実装しておｋ」) -->
       <label class="flex cursor-pointer items-center gap-1 text-[12px] text-[var(--exile-color-text-secondary)]" :title="tr('取引所の検索にベース・アイテムレベル・ソケットも入れる (外すと MOD だけで探す)', 'Also match base, item level and sockets on trade (off = mods only)')"><input v-model="tradeWithBase" type="checkbox" />{{ tr("ベース検索含め", "Include base") }}</label>
       <button type="button" data-rec-part="trade-search" :class="btn" :disabled="!stageModGroups.length" :title="tradeWithBase ? tr(`今のアイテムに付いている MOD の組み合わせで取引所 (JP) を開く (ベース・アイテムレベル・ソケット・${TIER}の下限まで)`, 'Open the trade site with this item’s mods (base, item level, sockets and minimum tiers included)') : tr(`今のアイテムに付いている MOD の組み合わせで取引所 (JP) を開く (${TIER}の下限まで、ベースは問わない)`, 'Open the trade site with this item’s mods (minimum tiers, any base)')" @click="searchStageMods">{{ tr("今の MOD を取引所で検索 ↗", "Search these mods on trade ↗") }}</button>
+      <span v-if="tradeDropped" data-trade-dropped class="max-w-[24rem] text-[11px] leading-snug text-amber-200/85">{{ tradeDropped.none ? tr("取引所に条件の無い MOD だけなので開きませんでした: ", "Not opened: none of these mods can be searched on trade: ") : tr("検索に入らなかった MOD (取引所に条件が無い): ", "Left out of the search (no trade filter): ") }}{{ tradeDropped.texts.join(tr("、", ", ")) }}</span>
       <!-- 検索の仕組みのヒント (2026-10-14 要望 0ce15a82 の返事と同じ中身。オーナー「? でヒント出しておくか取引所の横とかに」) -->
       <HelpTip :text="tr('同じ MOD なら普通・冒涜・フラクチャーどの付き方でも引っかかります。全部の MOD が揃った物はほぼ無いので、取引所で MOD の行のチェックを外して似た物を探すと相場が見やすいです', 'Each mod matches whether it is normal, desecrated or fractured. Items with every mod rarely exist, so untick some mod lines on the trade site to find similar items and see prices')" />
     </span>

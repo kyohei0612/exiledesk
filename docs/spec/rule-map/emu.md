@@ -16,7 +16,7 @@
 | M-21b | 印 | src/views/craft-stage/StageRuneforgedBases.vue:<template> |
 | M-03 | 印 | src/views/craft-stage/CraftStage.vue:pickMode・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/use-stage-base.ts:emuNoBase・src/views/craft-stage/use-stage-base.ts:markChosen・src/views/craft-stage/use-stage-keep.ts:(頭) ほか 4 |
 | M-04 | 印 | src/views/craft-stage/CraftStage.vue:guidePage・src/views/craft-stage/StageBasePage.vue:<template>・src/views/craft-stage/StageRoutesPage.vue:<template> |
-| M-05 | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/services/craft-stage/trade-search.ts:ModGroupsSearchOpts・src/services/craft-stage/trade-search.ts:modGroupsQuery・src/services/craft-stage/trade-search.ts:searchModGroups・src/state/emulator/trade-skill.ts:(頭) ほか 3 |
+| M-05 | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/services/craft-stage/trade-search.ts:ModGroupsSearchOpts・src/services/craft-stage/trade-search.ts:modGroupsQuery・src/services/craft-stage/trade-search.ts:searchModGroups・src/state/emulator/trade-skill.ts:(頭) ほか 5 |
 | M-06 | 印 | src/views/craft-stage/StageSettings.vue:TO_SIM_ON・src/views/simulator/tree/tree-paste.ts:(頭)・src/views/simulator/tree/tree-paste.ts:requestEmuItem・src/views/simulator/tree/tree-paste.ts:aimsOfReading |
 | M-06b | 印 | src/state/emulator/to-daily.ts:(頭)・src/views/craft-stage/StageSettings.vue:TO_DAILY_ON・src/views/craft-stage/StageSettings.vue:<template> |
 | M-06c | 印 | src/state/craft-stage.ts:play・src/state/craft-stage.ts:startWith・src/state/emulator/post-slot.ts:(頭)・src/views/craft-stage/use-stage-base.ts:handNoBase |

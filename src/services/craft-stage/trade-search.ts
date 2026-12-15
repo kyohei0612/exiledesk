@@ -42,39 +42,39 @@ function statGroupsOfMod(data: PatchData, t: ModPick, withMin = false): Array<Ar
  */
 export type ModGroupsSearchOpts = { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (run D16・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare" };
 /**
- * 検索の問い (開かない)。dropped = 取引所の stat に当たらず検索に入らなかった MOD の id (ブラッドの MOD など、M-05)、
+ * 検索の問い (開かない)。dropped = 取引所の stat に当たらず検索に入らなかったグループの番号 (groups の並び。ブラッドの MOD など、M-05)、
  * empty = 絞りが何も無い (MOD・付与スキル・ベースのどれも入らない) 問い
  */
-export function modGroupsQuery(data: PatchData, opts: ModGroupsSearchOpts): { query: ReturnType<typeof buildSpecQuery>; dropped: string[]; empty: boolean } {
+export function modGroupsQuery(data: PatchData, opts: ModGroupsSearchOpts): { query: ReturnType<typeof buildSpecQuery>; dropped: number[]; empty: boolean } {
   const stats: Array<{ id: string; min?: number }> = [];
   const anyOf: Array<{ filters: Array<{ id: string; min?: number }>; count?: number }> = [];
-  const dropped: string[] = [];
+  const dropped: number[] = [];
   // 段の下限の値: 既定は exact の時だけ。手で打つ画面はベースを合わせない時も入れる (minValues、2026-10-14)
   const withMin = opts.minValues ?? !!opts.exact;
-  for (const g of opts.groups) {
+  opts.groups.forEach((g, gi) => {
     const count = g.count ?? 1;
     // 1 つの MOD だけの条件は、値ごとに「どれかの種類」で (2 つの値の MOD は両方要る)
     if (g.picks.length === 1 && count <= 1) {
       const vgs = statGroupsOfMod(data, g.picks[0]!, withMin);
-      if (!vgs.length) dropped.push(g.picks[0]!.modId);
+      if (!vgs.length) dropped.push(gi);
       for (const vg of vgs) {
         if (vg.length === 1) stats.push(vg[0]!);
         else anyOf.push({ filters: vg });
       }
-      continue;
+      return;
     }
     const fs = g.picks.flatMap((p) => statsOfMod(data, p, withMin));
-    if (!fs.length) dropped.push(...g.picks.map((p) => p.modId));
+    if (!fs.length) dropped.push(gi);
     if (fs.length === 1 && count <= 1) stats.push(fs[0]!);
     else if (fs.length) anyOf.push({ filters: fs, ...(count > 1 ? { count } : {}) });
-  }
+  });
   const ex = opts.exact;
   const skill = opts.grantedSkill ? grantedSkillStatId(opts.grantedSkill) : null;
   const query = buildSpecQuery({ rarity: opts.rarity ?? "nonunique", stats, anyOf, ...(opts.grantedSkill ? { grantedSkill: opts.grantedSkill } : {}), ...(ex ? { baseType: ex.baseType, ...(ex.ilvlMin != null ? { ilvlMin: ex.ilvlMin } : {}), noSanctified: true, ...(ex.socketsMin > 0 ? { socketsMin: ex.socketsMin } : {}) } : {}) });
   return { query, dropped, empty: !stats.length && !anyOf.length && !skill && !ex };
 }
 /** 開く。skipEmpty = 絞りの無い問いは開かない (opened: false、スイッチ tradeDropNote の M-05) */
-export async function searchModGroups(data: PatchData, opts: ModGroupsSearchOpts & { skipEmpty?: boolean }): Promise<{ dropped: string[]; opened: boolean }> {
+export async function searchModGroups(data: PatchData, opts: ModGroupsSearchOpts & { skipEmpty?: boolean }): Promise<{ dropped: number[]; opened: boolean }> {
   const { query, dropped, empty } = modGroupsQuery(data, opts);
   if (empty && opts.skipEmpty) return { dropped, opened: false };
   await openTradeQuery(query);
