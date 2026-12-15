@@ -7,6 +7,8 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | tradeDropNote (エミュの「今の MOD を取引所で検索」で入らなかった MOD の知らせ、M-05。オーナー 12-16「OK」、エミュ部長 tradesearch1216。表の行はデザイン 6d960355c) | feb03fe44・943d77e1e | エミュの「今の MOD を取引所で検索」で、取引所で検索できない MOD (ブラッドの MOD など) があると、ボタンの横にその MOD を出すようにしました。検索できる MOD が 1 つも無い時は、空の検索を開かずにお知らせします | Emulator “Search these mods on trade”: mods that can't be searched on trade (such as Blood mods) are now listed next to the button, and an empty search is no longer opened when none of the mods can be searched |
+| skillWords (MOD 一覧の文の中のスキル名に破線とスキルの札、U-12u。オーナー 12-16「OK」、デザイン部長 skillwordsui1216。表はジン部長の skill-grants.json の words) | 30743afc2 | MOD 一覧の文の中のスキル名 (「敵をヘビースタンさせた時にインペイリングブレードをトリガーする」などブラッド MOD ほか) にも破線を付け、マウスを乗せるとスキルの説明の札が出るようにしました | Skill names inside mod text in the mod list (such as “Triggers Impaling Blade when you Heavy Stun an enemy” on Blood mods) are now underlined too, and hovering them shows the skill card |
+| gemCardGame (スキルの札をゲームの札の並びに、U-12u。オーナー 12-16「OK」、デザイン部長 skillcard1216) | 2186fa253 | スキルの説明の札をゲームの札と同じ並びにしました。レベルごとの切り替えをやめて値を幅 (レベル (1—20)・基本の(110—343)% など) で出し、説明は斜体、効果は青、一番下にゲームと同じ決まり文句を出します | Skill cards now follow the in-game tooltip layout: values are shown as ranges (Level (1—20), (110—343)% of base, etc.) instead of a level switch, with the description in italics, effects in blue and the in-game footer line |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
