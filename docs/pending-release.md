@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 日本語の画面で英語のまま出ていた 1.0 の MOD の文 (スイッチ無し、ジン 12-15) | ded10542a | 日本語の画面で英語のまま出ていた MOD の文 (範囲のジュエルのサンドディスク・シェード・トラップ、3 属性の部位、盾・杖の冒涜など 29 種) を日本語にしました。3 属性の胴の「受ける発火の持続時間」が「増加」と逆に出ていたのを直しました | Fixed English text showing on the Japanese screen for 29 modifier lines added in 1.0 (radius jewels, tri-attribute bases, shield and wand desecrated mods, etc.). Fixed "Ignite Duration on you" on tri-attribute body armours showing as "increased" instead of "reduced" |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
