@@ -21,7 +21,7 @@
 | D-04 | 表 | TIER_RULE (表) |
 | D-04b | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:fl・scripts/_pre-deploy-daily.ts:(頭)・src/views/daily/daily-gen.ts:isJewelCls・src/views/daily/daily-gen.ts:essenceFill ほか 4 |
 | D-05 | 表 | WEEK_SLOTS (表) |
-| D-05b | 印 | scripts/_daily-roll-entry.ts:kindFit・scripts/_daily-roll-entry.ts:fitDay・scripts/_daily-roll-entry.ts:shown・scripts/_daily-roll-entry.ts:block・scripts/_daily-roll-entry.ts:box ほか 4 |
+| D-05b | 印 | scripts/_daily-next-week.mjs:DAYMS・scripts/_daily-next-week.mjs:nextWeekPlan・scripts/_daily-roll-entry.ts:kindFit・scripts/_daily-roll-entry.ts:fitDay・scripts/_daily-roll-entry.ts:shown ほか 6 |
 | D-06 | 印 | scripts/_daily-roll-entry.ts:sampleModsOf・scripts/_daily-roll-entry.ts:qOf・scripts/_pre-deploy-daily.ts:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭) ほか 6 |
 | D-06c | 印 | src/services/simulator/tree/tree-hit.ts:(頭)・src/services/simulator/tree/tree-hit.ts:unmetAims・src/views/daily/DailyAimCard.vue:props・src/views/daily/DailyAimCard.vue:roll・src/views/daily/DailyHero.vue:rankCourse ほか 10 |
 | D-06d | 印 | src/services/simulator/tree/tree-ele-any.ts:singlesOff・src/views/daily/DailyAimCard.vue:eleTags・src/views/daily/DailyFracPick.vue:cardTags・src/views/daily/DailyFracPick.vue:rowText・src/views/daily/DailyPlay.vue:restart ほか 6 |
@@ -140,15 +140,15 @@
 | D-58d | 表 | ALIGN_FAMILY (表) |
 | D-58c | 口 | — |
 | D-58e | 印 | src/views/daily/DailyPlay.vue:liveRun・src/views/daily/DailyPlay.vue:runN・src/views/daily/daily-cost.ts:FIFTY_FROM・src/web/release-flags.ts:RELEASED |
-| D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 25 |
+| D-59 | 印 | scripts/_daily-next-week.mjs:DAYMS・scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify ほか 26 |
 | D-80 | 印 | server/live/src/daily/api.ts:aims・src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:devSamples・src/views/daily/daily-types.ts:DailyType |
 | D-80b | 印 | scripts/_daily-roll-entry.ts:qOf・server/live/src/ninja/fetch.ts:(頭)・server/live/src/ninja/job.ts:(頭)・server/live/src/ninja/job.ts:people・server/live/src/ninja/protobuf.ts:PbValue ほか 3 |
 | D-80c | 印 | scripts/_daily-roll-entry.ts:plain・server/live/src/ninja/job.ts:(頭)・src/views/daily/daily-gen.ts:(頭) |
 | D-80d | 印 | scripts/_daily-roll-entry.ts:text・server/live/src/ninja/character.ts:(頭)・server/live/src/ninja/character.ts:RareItem |
-| D-80e | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・scripts/daily-roll.mjs:market |
-| D-80f | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:RollInput・scripts/_daily-roll-entry.ts:sampleRowsOf・scripts/_daily-roll-entry.ts:marking ほか 11 |
+| D-80e | 印 | scripts/_d1-shim.mjs:(頭)・scripts/_daily-next-week.mjs:DAYMS・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・scripts/daily-roll.mjs:market ほか 1 |
+| D-80f | 印 | scripts/_daily-next-week.mjs:DAYMS・scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:RollInput・scripts/_daily-roll-entry.ts:sampleRowsOf ほか 12 |
 | D-80g | 印 | scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:qOf・scripts/_daily-roll-entry.ts:pinnedFit・scripts/_daily-roll-entry.ts:pick ほか 16 |
-| D-82 | 印 | scripts/_daily-roll-entry.ts:PlanDay・scripts/_daily-roll-entry.ts:fitDay・scripts/_pre-deploy-daily.ts:(頭)・server/live/src/daily/roll.ts:rollPost・server/live/src/daily/roll.ts:fix ほか 5 |
+| D-82 | 印 | scripts/_daily-next-week.mjs:DAYMS・scripts/_daily-roll-entry.ts:PlanDay・scripts/_daily-roll-entry.ts:fitDay・scripts/_pre-deploy-daily.ts:(頭)・server/live/src/daily/roll.ts:rollPost ほか 6 |
 | D-83 | 印 | src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:aimsOfSample・src/views/daily/daily-gen.ts:fullAimsOfSample・src/views/daily/daily-gen.ts:pool・src/views/daily/daily-plan-check.ts:planCheck |
 | D-84 | 印 | scripts/_daily-roll-entry.ts:pickBox・scripts/_daily-roll-entry.ts:roll・scripts/daily-roll.mjs:(頭)・server/live/src/daily/api.ts:(頭)・server/live/src/daily/api.ts:boxCutoff ほか 8 |
 | D-84b | 印 | scripts/_daily-roll-entry.ts:pickBox・scripts/_daily-roll-entry.ts:shown・src/web/release-flags.ts:RELEASED |

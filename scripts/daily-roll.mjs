@@ -3,6 +3,7 @@
  * daily-roll.mjs — デイリーの 16:00 の切り替え (設計図 D-59、2026-11-05)。予定のタスクで毎朝 9:00 JST に回す (11-24 から。お題が替わるのは 16:00。9:00 の回は今の日をまだ締めず、前の日を ①b で締める、D-59。Y-45 と同じ形)。
  *   ① その週の予定が無ければ、週の取得 (Y-53) の品 → 型 → 月〜日の予定 (D-06)  ② 投稿の機械の確かめ (D-20)
  *   ③ 前の日を締める (順位・日の結果・称号、D-59 ①。--d1 の時は締めそびれた過去の日 (14 日まで) も先に締める ①b)  ④ 次のお題 (D-84)
+ *   ⑤ --d1 で組む日が金・土・日の回は、来週の予定が無ければ前もって組む (D-80e、12-16。月曜に PC が点かなくても Worker が予定から出せる)
  * エンジンを使う所は _daily-roll-entry.ts (画面と同じ関数)。この台本は GET /daily/roll.json を読んで POST /daily/topic に書くだけ。
  * 回らなかった日も Worker が週の予定からお題を出すので、毎日は止まらない (台本が回るのは投稿を使う・締める・称号のため)。何度回しても同じ物は二重に書かない。
  *
@@ -146,6 +147,7 @@ if (WEEK_ONLY) for (const k of Object.keys(body)) if (k !== "week") delete body[
 for (const l of log) console.log(l);
 if (DRY) {
   console.log(JSON.stringify(body, null, 1).slice(0, 4000));
+  await aheadWeek();
   process.exit(0);
 }
 // --d1 は Worker の POST /daily/topic を通らないので、そこでついでに回る「30 日より前の動作の列を空にする」(D-57b) をここで同じ関数で回す。
@@ -156,6 +158,7 @@ if (D1 && !WEEK_ONLY && !redo) {
 }
 if (!Object.keys(body).length) {
   console.log("書く物は無い");
+  await aheadWeek();
   process.exit(0);
 }
 if (D1) {
@@ -174,6 +177,7 @@ if (D1) {
     process.exit(code);
   }
   await pingTopic();
+  await aheadWeek();
   process.exit(0);
 }
 // 12-15 総点検 1215-F-11: 鍵の道 (Worker の口から本番の D1 に書く) も本番の書き換えの関所を通す (Y-96。日課は --d1 の道だけなので、ここは印か管理画面の名乗りが要る)
@@ -181,6 +185,18 @@ d1WriteGate("お題の書き込み (鍵の道 POST /daily/topic)");
 const w = await fetch(`${BASE}/daily/topic`, { method: "POST", headers, body: JSON.stringify(body) });
 console.log(`topic: ${w.status} ${(await w.text()).slice(0, 200)}`);
 if (!w.ok) process.exit(1);
+
+/**
+ * D-80e (12-16): 組む日が金・土・日の回は、その日の分の後に来週の予定を前もって組む (まだ無い時だけ。中身は _daily-next-week.mjs)。
+ * 月曜 9:00〜16:00 に PC が点かなくても、Worker の控え (settleFromPlan) が月曜のお題を出せる。--d1 の日課だけ (--week-only・直す口では回さない)。落ちても日課は止めない
+ */
+async function aheadWeek() {
+  if (!D1 || WEEK_ONLY || redo) return;
+  try {
+    const { nextWeekPlan } = await import("./_daily-next-week.mjs");
+    for (const l of await nextWeekPlan({ R, M, db, data, ver, now, target, dry: DRY })) console.log(l);
+  } catch (e) { console.log(`来週の予定 (D-80e): 落ちた (${String(e).slice(0, 160)})`); }
+}
 
 /**
  * D-85b: --d1 は Worker を通らずに書くので、お題を書いた後に Worker の鍵なしの口を叩いて #日報・報告 に「今日のお題」を流させる
