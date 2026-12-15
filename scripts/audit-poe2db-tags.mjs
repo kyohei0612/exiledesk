@@ -8,9 +8,10 @@
  * poe2db は 1 ページに種類違い (エッセンスの防御 % のアーマー / 回避 / ES、追加ダメージの物理 / 火 / 冷気 / 雷) を全部並べるので、
  * こちらの 1 つの MOD に合う行は 1 つに決める: ぴったり合う行がある → 食い違いなし / 全部同じタグ / 文が同じ行 / ベースの防御の種類と同じタグの行。
  * 決まらない物は「曖昧」として出す (直さない)。
- * ページの写しは data-cache/poe2db-pages (audit-poe2db.mjs --refresh で取り直す)。
+ * ページの写しは 1.0 の us の写し = check-poe2db-100 の控え (scripts/check-poe2db-100.baseline.json) の cache と同じ所 (12-15、解析君。
+ * 本番は client100 = 1.0 の形なので、前の既定 data-cache/poe2db-pages (0.4、10-18) と比べると 1.0 で変えた物が全部食い違いに出ていた)。--cache <写し> で替えられる。
  *
- *   node scripts/audit-poe2db-tags.mjs           照らし合わせだけ (直しを当てた後のデータ。0 なら合っている)
+ *   node scripts/audit-poe2db-tags.mjs [--cache data-cache/poe2db-pages-us-<日付>]  照らし合わせだけ (直しを当てた後のデータ。0 なら合っている)
  *   node scripts/audit-poe2db-tags.mjs --check   控え (scripts/audit-poe2db.baseline.json の tags) に無い食い違い・決まらない MOD・比べられなかった MOD が出たら落ちる (exit 1)。写しが無ければ「回らなかった」で落ちる
  *   node scripts/audit-poe2db-tags.mjs --save    今の食い違いを控えに取り直す (減った時・わざと残す時)
  *   node scripts/audit-poe2db-tags.mjs --write   直しを作り直す (当てる前のデータで比べて src/services/htc/poe2db-tag-fixes.json に書く。patch.ts が読み込み時に当てる)
@@ -20,17 +21,21 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
-import { pageOf, modsView, famKey, sameNumsScaled as sameNums } from "./_poe2db-common.mjs";
+import { pageOf, modsView, famKey, sameNumsScaled as sameNums, argOf } from "./_poe2db-common.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CACHE = resolve(ROOT, "data-cache/poe2db-pages");
+// 写しの既定 = 1.0 の見張り check-poe2db-100 の控えの cache (日付を手で書かない。あちらが --cache X --save で進むとこちらも進む)
+const CACHE100 = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, "scripts/check-poe2db-100.baseline.json"), "utf8")).cache || ""; } catch { return ""; } })();
+const CACHE_ARG = argOf("cache", CACHE100);
+if (!CACHE_ARG) { console.log("回らなかった: 写しが決まらない (scripts/check-poe2db-100.baseline.json に cache が無い)。--cache data-cache/poe2db-pages-us-<日付> を付けて回す"); process.exit(1); }
+const CACHE = resolve(ROOT, CACHE_ARG);
 const OUT = resolve(ROOT, "src/services/htc/poe2db-tag-fixes.json");
 const WRITE = process.argv.includes("--write");
 const CHECK = process.argv.includes("--check");
 const SAVE = process.argv.includes("--save");
 const BASELINE = resolve(ROOT, "scripts/audit-poe2db.baseline.json");
 // 写しが無い作業場では比べる物が無い。0 件を「合っている」と数えない
-if (!existsSync(CACHE)) { console.log(`回らなかった: poe2db の写しが無い (${CACHE}。audit-poe2db.mjs --refresh で取るか、本体の data-cache/poe2db-pages を写す)`); process.exit(1); }
+if (!existsSync(CACHE)) { console.log(`回らなかった: poe2db の写しが無い (${CACHE}。poe2db-crawl-all.mjs が毎朝取る。worktree なら本体の data-cache から写す)`); process.exit(1); }
 if (WRITE && (CHECK || SAVE)) { console.log("--write は --check・--save と一緒に使わない (当てる前のデータで比べるので控えと合わない)"); process.exit(1); }
 // 直しを作る時は当てる前のデータで比べる (当てた後だと食い違いが 0 になって直しが消える)
 if (WRITE || !existsSync(OUT)) writeFileSync(OUT, JSON.stringify({ generated: "", tags: {} }));
@@ -148,7 +153,7 @@ console.log("→ data-cache/poe2db-tag-audit.json");
 const now = { diffs: diffs.map((d) => d.id).sort(), ambiguous: ambiguous.map((d) => d.id).sort(), uncompared: uncompared.map((d) => d.id) };
 if (SAVE) {
   const all = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};
-  writeFileSync(BASELINE, JSON.stringify({ ...all, tags: { saved: new Date().toISOString().slice(0, 10), ...now } }, null, 1) + "\n");
+  writeFileSync(BASELINE, JSON.stringify({ ...all, tags: { saved: new Date().toISOString().slice(0, 10), cache: CACHE_ARG, ...now } }, null, 1) + "\n");
   console.log(`控えを取り直した → scripts/audit-poe2db.baseline.json の tags (違う ${now.diffs.length}・決まらない ${now.ambiguous.length}・比べられない ${now.uncompared.length})`);
 }
 if (CHECK) {
