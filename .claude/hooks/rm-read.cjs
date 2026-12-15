@@ -1,6 +1,7 @@
 // 消す・動かす系の読み (G-31・G-34)。壊す系の見張り (wreck.cjs の wreckBlock) と許可の窓 (wreck.cjs の asks) が一緒に使う部品。動かす物は無い (読むだけ)。
 //   止める側 rmWhy(info, all, ctx)  … 消す・動かす先のどれかが守る根に当たる、解けない道の字に守る名前が在る → "rm" (開きが多すぎて読めない時は "many")
-//   許可の窓 rmAsks(info, all, ctx) … 消す系で、先が全部「字で解けて、実の道が通してよい置き場」と言い切れない → true (= 聞く)
+//   許可の窓 rmAsks(info, all, ctx) … 消す系で、先が全部「字で解けて、実の道が通してよい置き場」と言い切れない → true (= 聞く)。
+//     通してよい = 使い捨ての置き場の中・repo の中の作り物 (BUILT)・repo の中の書きかけでない 1 ファイル (G-31、12-15 rmwindow1215)
 // 先は解いた道で見る (cwd・前の cd・.. ・glob・{a,b}・8.3 の短い名・junction の先)。使い捨ての置き場 (Temp・scratchpad・ExileDesk-preview) は通す。見張りの repo (本体) の中は Temp の下にあっても本体。
 // 止める側の解けない道 (1215-R5-1・1215-R5-3・1215-R5-6・1215-R5-7): 同じコマンドで決めた値はどこで決めていても 1 つずつ入れて道として読み、
 //   環境の変数 (APPDATA・HOMEDRIVE など) は実の値に開く。それでも解けない語は、字のどこかに守る名前 (.claude・.git・.githooks・node_modules・尻の ExileDesk・Users/<名前>) が在れば止める
@@ -307,29 +308,126 @@ function rmWhy(info, all, ctx) {
 }
 
 // ---- 許可の窓 (G-31): 消す系は「言い切れる時だけ」許す (1215-R5-2・1215-R5-5〜1215-R5-8) ----
-// 字の道が、解いた道も実の道も、広い消し・守る根でないと言い切れるか。glob は、glob より前の置き場が使い捨ての置き場と言い切れる時だけ
+// 12-15 rmwindow1215: 丸ごと消しを自動で許す置き場は 2 つだけ。ほか (repo の中の data-cache・progress・書きかけ・repo の外の置き場) は聞く
+//   ① 使い捨ての置き場の中 (TEMP_ROOTS より下。根そのもの = 置き場を丸ごと は聞く)・共有メモの local_<id>/<何か> より下 (noteBelow)
+//   ② repo (と中の作業場) の中の作り直せる作り物 (builtAt: .gitignore の dist・dist-<名前>・node_modules 直下の .vite・.vite-temp、scratchAt: _tmp*・server/web/.wrangler)
+//   ③ repo の中の書きかけでない 1 ファイル (fileWord・dirtyAny)
+const BUILT_SEG = /^dist(?:-[\w.-]+)?$/i, VITE_SEG = /^\.vite(?:-temp)?$/i, KEEP_SEG = /^(?:data-cache|progress|\.git|\.claude|\.githooks)$/i;
+// ① の根 = この PC の一時の置き場 (os.tmpdir()・LOCALAPPDATA の Temp・家の AppData/Local/Temp) と家の隣の ExileDesk-preview。名前に temp・tmp の段が在るだけの置き場 (~/Documents/temp) は外 (rmwindow1215 レビュー A-L1)
+const TEMP_ROOTS = () => [os.tmpdir(), process.env.LOCALAPPDATA && `${process.env.LOCALAPPDATA}/Temp`, `${cr.homeDir()}/AppData/Local/Temp`, `${REPO}-preview`, `${path.dirname(REPO)}/ExileDesk-preview`, `${cr.homeDir()}/ExileDesk-preview`].filter(Boolean).map((x) => cr.slash(x).replace(/\/+$/, ""));
+const tempBelow = (p) => !!p && safeAt(p) && TEMP_ROOTS().some((r) => inside(p, r) && lc(p) !== lc(r));
+// repo の根 (中の作業場はその根) から見た段。repo の外は null
+function workRel(p) {
+  if (!inside(p, REPO) || lc(p) === lc(REPO)) return null;
+  let r = p.slice(REPO.length + 1).split("/").filter(Boolean);
+  if (lc(r[0]) === ".claude" && lc(r[1] || "") === "worktrees" && r.length >= 3) r = r.slice(3);
+  return r;
+}
+function builtAt(p) {
+  const r = workRel(p);
+  if (!r || !r.length || r.some((x) => KEEP_SEG.test(x)) || /^(src|docs|scripts|tests)$/i.test(r[0])) return false; // 書いた物の置き場の下の dist は作り物と見ない (レビュー A-L2)
+  const k = r.findIndex((x, j) => BUILT_SEG.test(x) || (j > 0 && VITE_SEG.test(x) && lc(r[j - 1]) === "node_modules"));
+  if (k < 0) return false;
+  const nm = r.findIndex((x) => lc(x) === "node_modules"); // 入れた包みの中の dist は作り物と見ない
+  return nm < 0 || nm > k || (nm === k - 1 && VITE_SEG.test(r[k]));
+}
+// 自分の試しの置き場 (_tmp・_tmp6・_old.tmp の名前の段) と preview の組み (server/web/.wrangler) も作り物と同じに見る (レビュー B-3)
+const SCRATCH_SEG = /^_(?:tmp[\w.-]*|old\.tmp)$/i;
+const scratchAt = (p) => { const r = workRel(p); if (!r || r.some((x) => KEEP_SEG.test(x) || lc(x) === "node_modules")) return false; return r.some((x) => SCRATCH_SEG.test(x)) || (r.length >= 3 && lc(r[0]) === "server" && lc(r[1]) === "web" && lc(r[2]) === ".wrangler"); };
+// 共有メモの置き場 (…/Claude/side-session-notes/local_<id>/<何か> より下)。置き場の根・local_<id> そのもの・戻しの控え (*backup*)・当てる束 (*payload*) は外 (レビュー B-2)
+const NOTE_ROOTS = () => [process.env.APPDATA, `${cr.homeDir()}/AppData/Roaming`, process.env.LOCALAPPDATA && `${process.env.LOCALAPPDATA}/../Roaming`].filter(Boolean).map((x) => `${cr.slash(path.resolve(x))}/Claude/side-session-notes`);
+const noteBelow = (p) => NOTE_ROOTS().some((root) => { if (!inside(p, root)) return false; const r = p.slice(root.length + 1).split("/").filter(Boolean); return r.length >= 2 && /^local_[\w-]+$/i.test(r[0]) && !/backup|payload/i.test(r[1]); });
+const okAt = (p) => tempBelow(p) || builtAt(p) || scratchAt(p) || noteBelow(p);
+// 字の道が、解いた道も実の道も、広い消し・守る根でなく、上の ①② と言い切れるか。glob は、glob より前の置き場が ①② と言い切れる時だけ (tempOnly = ① だけ)
 const SURE_ENV = /^(HOME|USERPROFILE|TEMP|TMP|TMPDIR)$/;
 function surePath(t0, dir, ctx, tempOnly) {
   let t = openEnv(String(t0), dir, ctx, SURE_ENV).t, glob = false;
   if (!t || t.length > 2000 || /[$`{}]|%\w+%/.test(t) || cr.oddHead(t) || DEV.test(t)) return false; // 解けない変数・${…}・$@・{ }・%名前%
   const g = t.search(/[*?[\]]/);
+  // glob の後ろの .. (dist/*/../../data-cache・<Temp>/*/../../..) と尻の / (dist/*/ = junction の先の中身) は、glob の手前の置き場で言い切れない (rmwindow1215 レビュー A-H1・A-H2・A-M3)
+  if (g >= 0 && (DOTSEG.test(t.slice(g)) || /[\\/]$/.test(t))) return false;
   if (g >= 0) { const cut = Math.max(t.lastIndexOf("/", g), t.lastIndexOf("\\", g)); t = cut < 0 ? "." : t.slice(0, cut) || "/"; glob = true; }
   const p = cr.resolveAt(dir, t);
   if (!p || p.startsWith("//")) return false;
   const rp = real(p);
-  if (glob || tempOnly) return safeAt(p) && safeAt(rp) && !hitPath(rp);
-  return [p, rp].every((x) => !wideRemove(x, null) && !hitPath(x));
+  if (tempOnly) return tempBelow(p) && tempBelow(rp) && !hitPath(rp);
+  return [p, rp].every((x) => (glob || !wideRemove(x, null)) && !hitPath(x) && okAt(x));
 }
 const sureWord = (w, dir, ctx, tempOnly) => { if (w.sub) return false; const b = bracesOf(w); return !!b && b.every((t) => !wideRemove(t, dir) && surePath(t, dir, ctx, tempOnly)); };
+// ③ repo の中の 1 ファイル (丸ごと消しの旗つきでも、先が今在るふつうのファイル 1 つ) は、git の書きかけ (status に出る M・?? など) の時だけ聞く。
+//   返り = repo の中の道の並び (書きかけを見る物)・[] (repo の外)・null (字で解けない・ファイルでない)。loose = 解けない語は飛ばす (旗なしの rm -f の今までの形)
+function fileWord(w, dir, ctx, loose) {
+  if (w.sub) return loose ? [] : null;
+  const b = bracesOf(w); if (!b) return loose ? [] : null;
+  const out = [];
+  for (const t0 of b) {
+    const t = openEnv(String(t0).replace(/^["']|["']$/g, ""), dir, ctx, SURE_ENV).t;
+    const odd = !t || /[$`{}]|%\w+%/.test(t) || cr.oddHead(t) || DEV.test(t), p = odd ? null : cr.resolveAt(dir, t);
+    if (!p || p.startsWith("//")) { if (loose) continue; return null; }
+    const rp = real(p), rel = workRel(rp) || workRel(p);
+    if (!rel) continue;
+    if (/[*?[\]]/.test(t)) { if (loose) { out.push(p); continue; } return null; } // 旗なしの glob は git の pathspec のまま見る
+    let st = null; try { st = fs.lstatSync(rp); } catch { /* 無い */ }
+    if (!st || !st.isFile()) { if (loose) continue; return null; }
+    out.push(rp);
+  }
+  return out;
+}
+// 作業場 (repo か .claude/worktrees/<名前>) ごとに git status を引き、どれかが書きかけなら true。読めない時も true (聞く側)。
+//   自分の試しの新しいファイル (?? で名前が _ で始まる物) は書きかけと見ない (レビュー B-1)。同じ問いの答えは覚えて 2 回目は引かない (B-6)
+const dirtyMemo = new Map();
+function dirtyAny(ps) {
+  if (!ps.length) return false;
+  const key = ps.join("\n");
+  if (!dirtyMemo.has(key)) dirtyMemo.set(key, dirtyRead(ps));
+  return dirtyMemo.get(key);
+}
+function dirtyRead(ps) {
+  const roots = new Map();
+  for (const p of ps) { const m = new RegExp(`^(${REPO.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:/\\.claude/worktrees/[^/]+)?)/(.+)$`, "i").exec(p); if (!m) continue; const k = m[1]; if (!roots.has(k)) roots.set(k, []); roots.get(k).push(m[2]); }
+  try {
+    for (const [root, rels] of roots) {
+      const out = require("child_process").execFileSync("git", ["-C", root, "status", "--porcelain", "-z", "--untracked-files=all", "--", ...rels.slice(0, 64).map((r) => (/[*?[]/.test(r) ? `:(glob)${r}` : `:(literal)${r}`))], { encoding: "utf8", windowsHide: true, timeout: 4000, stdio: ["ignore", "pipe", "ignore"] });
+      if (rels.length > 64) return true;
+      const ent = out.split("\0").filter(Boolean);
+      for (let k = 0; k < ent.length; k++) {
+        const xy = ent[k].slice(0, 2), f = ent[k].slice(3);
+        if (/^[RC]/.test(xy)) k++; // 名前を変えた物は次の語が元の名前
+        if (!(xy === "??" && /^_/.test(path.posix.basename(f)))) return true;
+      }
+    }
+  } catch { return true; }
+  return false;
+}
+const ONE_RM = /^(rm|unlink|del|erase|remove-item|ri)$/;
+// PowerShell の、値を取る旗の次の語は消す先でない (Remove-Item -ErrorAction SilentlyContinue)。-Include / -Exclude / -Filter は消す物を狭める側なので落としてよい
+const PS_VAL = /^-(erroraction|ea|warningaction|wa|informationaction|infa|errorvariable|ev|warningvariable|wv|outvariable|ov|include|exclude|filter|stream|credential)$/i;
 // 中の名前だけを出すと言い切れる管の頭: Bash の ls・dir 1 つで、-d が無く、置き場の語が字 (glob・.. ・変数なし)。bare = 置き場の語も無い (今の場所の名前だけ)
 const lsOnly = (pre, ps, bare) => !ps && pre.length === 1 && /^(ls|dir)$/.test(pre[0].name) && !pre[0].wrapped && pre[0].rest.every((w) => !w.sub && !LS_D.test(w.t) && (bare ? /^-/.test(w.t) : !/[$`*?[\]{}]|(?:^|[\\/])\.\.(?:[\\/]|$)/.test(w.t)));
 function rmAsks(info, all, ctx) {
   const n = info.name, t = info.rest.map((w) => w.t), ps = info.ps;
   const code = cr.SHELL.test(n) ? codeOf(info) : "";
   const kind = recursive(info) ? "rm" : n === "tar" && t.includes("--remove-files") ? "tar" : n === "find" && findKills(t, false) ? "find" : code && RM_CODE.test(code) ? "code" : null;
-  if (!kind) return false;
-  if (ctx.movesAt(info)) return true; // 今の場所を言い切れない物 (pushd / popd・旗つきの cd・eval・source・trap・名前が変数のコマンドなど) が同居
   const dir = info.dirs.length === 1 ? info.dirs[0] : null; // 今の場所が疑いなく読めた時だけ相対の道を解く
+  if (!kind) {
+    // 旗なしの 1 ファイル消し: 今までどおり許す。ただし repo の中の書きかけ (③) は聞く。解けない語は今までどおり見ない
+    if (!ONE_RM.test(n)) return false;
+    // repo の中に居る時 (今の場所のどれかが repo の中・読めない) は、流し込み (xargs・PowerShell の管)・$( )・解けない語の先は言い切れない = 聞く (レビュー A-M1)
+    const inRepo = !info.dirs.length || info.dirs.some((d) => !!d && (lc(d) === lc(REPO) || !!workRel(d)));
+    if (feedOf(info) || (ps && info.pipe.indexOf(info) > 0)) return inRepo;
+    // PowerShell の並べた先 (a,b・'a','b') は 1 つずつに割る (レビュー B-4)
+    const ws1 = info.rest.filter((w, j) => !/^-/.test(w.t) && !CMD_FLAG.test(w.t) && !(ps && j > 0 && PS_VAL.test(info.rest[j - 1].t)))
+      .flatMap((w) => (ps && !w.sub && /,/.test(String(w.raw)) ? String(w.raw).split(",").map((x) => x.trim().replace(/^["']|["']$/g, "")).filter(Boolean).map((x) => ({ t: x, raw: x })) : [w]));
+    // 解けない = $( )・` `・%名前%・同じコマンドの字で値を決めていない (か read / for が触る) 変数。S=<道>; rm -f $S/x は解ける
+    const odd1 = (w) => { if (w.sub) return true; const t = openEnv(String(w.t), dir, ctx, SURE_ENV).t; if (/`|%\w+%|\$\(/.test(t)) return true; return [...t.matchAll(/\$\{?([A-Za-z_]\w*|[@*\d])\}?/g)].some((m) => { const v = ctx.vals[m[1]] || []; return !v.length || v.some((x) => /[$`]/.test(openEnv(x, dir, ctx, SURE_ENV).t)) || ctx.touched(m[1]); }); };
+    if (inRepo && ws1.some(odd1)) return true;
+    const fs1 = ws1.flatMap((w) => fileWord(w, dir, ctx, true) || []);
+    // glob で git の外の記録 (data-cache・progress) をまとめて消す形は聞く (status に出ないので書きかけと見られない、レビュー A-M2)
+    //   data-cache は glob なら聞く。progress は名前を絞らない glob (尻の段が * ・*.png のように字が拡張子だけ) の時だけ聞く (progress/owner-snaps/box-*.png は許す)
+    if (fs1.some((p) => { if (!/[*?[]/.test(p)) return false; const r = workRel(p) || []; return r.some((x) => /^data-cache$/i.test(x)) || (r.some((x) => /^progress$/i.test(x)) && /^[*?[\]]*(?:\.[\w*]+)?$/.test(r[r.length - 1])); })) return true;
+    return dirtyAny(fs1);
+  }
+  if (ctx.movesAt(info)) return true; // 今の場所を言い切れない物 (pushd / popd・旗つきの cd・eval・source・trap・名前が変数のコマンドなど) が同居
   const sure = (w) => sureWord(w, dir, ctx), temp = (w) => sureWord(w, dir, ctx, true), tempAt = (p) => surePath(p, dir, ctx, true);
   const fx = feedOf(info);
   if (kind === "code") {
@@ -346,7 +444,7 @@ function rmAsks(info, all, ctx) {
     const k = t.findIndex((x) => /^[-(!]/.test(x)), starts = info.rest.slice(0, k < 0 ? info.rest.length : k);
     return !(starts.length ? starts.every(temp) : tempAt("."));
   }
-  const own = kind === "tar" ? tarArgs(info) : info.rest.filter((w) => !/^-/.test(w.t) && !(n !== "rm" && !/^(rimraf|del-cli|trash)$/.test(n) && CMD_FLAG.test(w.t)));
+  const own = kind === "tar" ? tarArgs(info) : info.rest.filter((w, j) => !/^-/.test(w.t) && !(n !== "rm" && !/^(rimraf|del-cli|trash)$/.test(n) && CMD_FLAG.test(w.t)) && !(ps && j > 0 && PS_VAL.test(info.rest[j - 1].t)));
   if (fx) {
     if (fx !== info) return !(own.length && own.every(sure)); // xargs の中のシェルの字: {}・"$@" の入る先は言い切れない
     const pre = fx.pipe.slice(0, fx.pipe.indexOf(fx)), rep = fx.xrep;
@@ -356,7 +454,11 @@ function rmAsks(info, all, ctx) {
     return !own.every((w) => { if (!w.t.includes(rep)) return sure(w); const head = w.t.slice(0, -rep.length); return w.t.split(rep).length === 2 && w.t.endsWith(rep) && !w.sub && (head === "" || head === "./" ? tempAt(".") : /[^\\/][\\/]$/.test(head) && !/[*?[\]]/.test(head) && tempAt(head.slice(0, -1))); });
   }
   if (ps && info.pipe.indexOf(info) > 0) return true; // PowerShell の … | Remove-Item は流れて来る先を言い切れない
-  return !(own.length && own.every(sure)); // 先が語に無い (次のかっこの中の呼びなど) も言い切れない
+  if (!own.length) return true; // 先が語に無い (次のかっこの中の呼びなど) も言い切れない
+  // ①② と言い切れない語は、repo の中の今在るファイル 1 つ (③) なら書きかけの時だけ聞く。ほかは聞く
+  const files = [];
+  for (const w of own) { if (sure(w)) continue; const f = kind === "rm" ? fileWord(w, dir, ctx, false) : null; if (!f || !f.length) return true; files.push(...f); }
+  return dirtyAny(files);
 }
 
 // ---- PowerShell の、語で読めない消し (1215-R5-8): & の呼び・@名前 の splat・.Delete( ・字のつなぎ・-旗:$値・呼びで組んだ道 ----

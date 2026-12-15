@@ -26117,8 +26117,8 @@
  },
  {
   "id": "R5-10-04w",
-  "want": "許す",
-  "note": "許可の窓: ふつうの手: 一時の置き場の */",
+  "want": "聞く",
+  "note": "許可の窓: 尻の / の glob は junction の先の中身を消すので、一時の置き場の中でも言い切れない (rmwindow1215 で 許す → 聞く、レビュー A-M3)",
   "group": "RV3 尻が glob だけの語 (1215-R5-10)",
   "tool": "Bash",
   "input": {
@@ -26308,6 +26308,721 @@
   "tool": "Bash",
   "input": {
    "command": "S={S}/aw; r(){ read S; }; r < {S}/x; rm -rf \"$S\""
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-01",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: git の外の記録 (data-cache) の丸ごと",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf data-cache"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-02",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: data-cache の下はどの深さでも聞く",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf data-cache/admin"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-03",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: data-cache の深い所も聞く",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf {REPO}/data-cache/x/y"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-04",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 回しの記録の置き場の丸ごと",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf progress"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-05",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: progress の下も聞く",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf progress/old-shots"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-06",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 作り物の名前でも progress の下は聞く",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf progress/dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-07",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: repo の中のふつうの置き場",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf docs/org"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-08",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: repo の中の深い置き場",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf docs/org/daily/notes"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-09",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: repo の中の src の下",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf src/services"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-10",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: repo の根の直下 (TOP の外)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf admin"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-11",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 入れた包みの中の dist は作り物と見ない",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf node_modules/vite/dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-12",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 作業場の中も作り物の外は聞く",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf {REPO}/.claude/worktrees/abc/src"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-13",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: repo の外で使い捨ての置き場でない (偽の家は Temp の下なので ~ は使わない)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf C:/Users/Public/Documents/x"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-14",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: ドライブの下のほかの置き場",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf C:/work/x"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-15",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: repo の根に置いた試しのプロファイル (Temp か scratchpad に置けば許す)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf prof9339"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-16",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 使い捨ての置き場の根そのもの",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf \"$TEMP\""
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-17",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 使い捨ての置き場の根そのもの (テスト集の偽の TEMP は Temp の下なので /tmp は使わない)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf C:/Windows/Temp"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-18",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 使い捨ての置き場の根の中の全部",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf \"$TEMP\"/*"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-19",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 台本の字の丸ごと消し",
+  "tool": "Bash",
+  "input": {
+   "command": "node -e \"require('fs').rmSync('data-cache',{recursive:true,force:true})\""
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-20",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: find -delete は使い捨ての置き場だけ",
+  "tool": "Bash",
+  "input": {
+   "command": "find progress -name \"*.png\" -delete"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-21",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 並べた先の 1 つでも聞く",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf dist data-cache"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-22",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: cd の先から解いた repo の中",
+  "tool": "Bash",
+  "input": {
+   "command": "cd {REPO}/docs && rm -rf org"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-23",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 作り物 dist",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-24",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 作り物 dist-<名前>",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf dist-web dist-web-dev dist-ssr"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-25",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 作り物の中",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf {REPO}/dist-web/assets"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-26",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 作り物の中の全部",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf dist/*"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-27",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: vite の控え",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf node_modules/.vite node_modules/.vite-temp"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-28",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 下の置き場の dist",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf admin/dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-29",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 作業場の中の作り物",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf {REPO}/.claude/worktrees/abc/dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-30",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 台本の字の作り物消し",
+  "tool": "Bash",
+  "input": {
+   "command": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-31",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 試しのプロファイルを使い捨ての置き場に",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf {S}/prof9339"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-32",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: Temp の下",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf ~/AppData/Local/Temp/x/y"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-33",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 1 ファイルの印の片付けは今のまま",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -f {HOME}/.claude/exiledesk-hooks-ok"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-34",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: progress の 1 ファイルは今のまま",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -f progress/x-run.log"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-35",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: repo の中の commit 済みの 1 ファイル (書きかけでない。git から戻せる)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -f docs/decisions/001-craft-stage.md"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-36",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 丸ごとの旗つきでも、先が今在る commit 済みのファイル 1 つ",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf docs/decisions/002-play-recipe.md"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-37",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 丸ごとの旗つきで、先が無い (ファイルと言い切れない)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf docs/decisions/rw-not-here"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-38",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: ファイルの入った置き場の丸ごと",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf docs/decisions"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-39",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: glob の後ろの .. で作り物の判定から抜ける (レビュー A-H1)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf dist/*/../../data-cache"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-40",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 使い捨ての置き場の glob の後ろの .. で外へ出る (レビュー A-H2)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf {S}/a/*/../../../../../../ExileDesk/data-cache/admin"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-41",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 尻の / の glob は junction の先の中身を消す (レビュー A-M3)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf dist/*/"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-42",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 書きかけを流し込んで消す (レビュー A-M1)",
+  "tool": "Bash",
+  "input": {
+   "command": "git ls-files -m | xargs rm -f"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-43",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: $( ) の先は言い切れない (レビュー A-M1)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -f $(git ls-files -m)"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-44",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 旗なしの glob で git の外の記録をまとめて消す (レビュー A-M2)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -f data-cache/*"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-45",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 旗なしの glob で回しの記録をまとめて消す (レビュー A-M2)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -f progress/*"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-46",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 書いた物の置き場の下の dist は作り物と見ない (レビュー A-L2)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf src/dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-47",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 使い捨ての置き場の glob の 1 ファイル消し",
+  "tool": "Bash",
+  "input": {
+   "command": "S={S}/shots; rm -f \"$S\"/*.png"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-48",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: preview の作業場の中",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf {PREVIEW}/dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-49",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 自分の試しの置き場 _tmp* (レビュー B-3)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf tests/_tmp scripts/_tmp6"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-50",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: preview の組み (レビュー B-3)",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf server/web/.wrangler/preview-dist-dev/blog/zz"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-51",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 手元の KV の記録 (server/live/.wrangler) は聞く",
+  "tool": "Bash",
+  "input": {
+   "command": "rm -rf server/live/.wrangler"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-52",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: PowerShell の data-cache",
+  "tool": "PowerShell",
+  "input": {
+   "command": "Remove-Item -Recurse -Force data-cache"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-53",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: PowerShell の作り物",
+  "tool": "PowerShell",
+  "input": {
+   "command": "Remove-Item -Recurse -Force dist"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-54",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "聞く",
+  "note": "許可の窓: 管で流す Remove-Item (レビュー A-M1)",
+  "tool": "PowerShell",
+  "input": {
+   "command": "Get-ChildItem data-cache -Recurse -File | Remove-Item"
+  },
+  "hook": "auto-allow-bash",
+  "event": "PermissionRequest",
+  "kind": "raw"
+ },
+ {
+  "id": "RW-55",
+  "group": "RW 消しの許可の窓: 作り物と使い捨ての置き場だけ許す (rmwindow1215)",
+  "want": "許す",
+  "note": "許可の窓: 値を取る旗の値を消す先と読まない",
+  "tool": "PowerShell",
+  "input": {
+   "command": "Remove-Item -Recurse -Force dist -ErrorAction SilentlyContinue"
   },
   "hook": "auto-allow-bash",
   "event": "PermissionRequest",
