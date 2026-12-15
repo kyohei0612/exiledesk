@@ -4,7 +4,7 @@
  * ○/× は台本が数字で決める (AI が絵や数を見て通す道は作らない)。回すのは build:web の後・deploy の前 (作り直さない。R-06 版上げの手順の deploy:web の中の 1 段)。
  *   node scripts/pre-deploy-guard.mjs                 … ① 前後の比べ (scripts/pre-deploy-table.mjs。行ごとに読むファイルが前の出しから変わった時だけ = pre-deploy-scope.mjs、--force-compare で全部) ② dist-web を 1462 で立てて a 入口の確かめ (毎回。開く・JS 0・点くスイッチ = RELEASED)
  *                                                        b 見た目の見張り U-87 (前の出しから画面のファイルが変わった時だけ = visual-guard-scope.mjs、4 本の窓で並べて = visual-guard-split.mjs)。× で止める
- *   ⓪ main 全体 (check-all) は、前の結果が赤 0・12 時間以内・その HEAD から版上げのファイルしか変わっていない時は回さず使う (12-11 ④ A)
+ *   ⓪ main 全体 (check-all --release = 出しの分、12-15) は、前の結果が赤 0・12 時間以内・その HEAD から版上げのファイルしか変わっていない時は回さず使う (12-11 ④ A)
  *   --force-visual   … ②b を変わりに関わらず回す (手で回す口)
  *   --force-check-all … ⓪ を前の結果に関わらず回す
  *   node scripts/pre-deploy-guard.mjs --check         … commit ごと (フック commit-more.cjs、G-65): 見た目の見張りの表の印 (visual-guard --check)・許しの px を変えていないか (変えるのは G-48 の印の下)・比べの表の入口が揃っているかだけ (Chrome なし、数秒)
@@ -121,7 +121,8 @@ else if (doCompare && doVisual && existsSync(resolve(ROOT, "scripts/check-all.mj
   log(`main 全体の見張り (check-all) 始め (前の結果を使わない訳: ${reuse.no})`);
   // check-all が回すのは HEAD の写し = 作業場の commit していない変わりは回し直しても見えない。出す中身に入る事を知らせる
   if (reuse.dirt) notes.push(`作業場の commit していない変わり ${reuse.dirt.length} 件 (${reuse.dirt.slice(0, 3).join("・")}) は main 全体の見張り (HEAD を回す) が見ていない。出す中身に入るなら commit してから出す`);
-  const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/check-all.mjs")], { cwd: ROOT, encoding: "utf8", windowsHide: true, timeout: 50 * 60e3, maxBuffer: 1 << 26 });
+  // 出しの分だけ (--release、12-15 出しの見張りを出す物で選ぶ: 本番の画面に関わる見張りだけ。出しの外の 2 本は守りの 1 本が最後の結果を見る。2 分ほど)
+  const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/check-all.mjs"), "--release"], { cwd: ROOT, encoding: "utf8", windowsHide: true, timeout: 50 * 60e3, maxBuffer: 1 << 26 });
   const last = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean).pop() || "";
   if (r.status !== 0) stops.push(`main 全体の見張り (check-all、B1) が赤か回らなかった (終わりの値 ${r.status}): ${last.slice(0, 200)}。中身は progress/check-all-run.log`);
   log(`main 全体の見張り (check-all) ${r.status === 0 ? "○" : "×"}: ${last.slice(0, 160)}`);
