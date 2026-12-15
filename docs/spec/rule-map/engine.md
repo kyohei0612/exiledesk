@@ -11,7 +11,7 @@
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| E-01 | 印 | scripts/_db-100-tags-1215b.mjs:(頭)・scripts/audit-poe2db-mods.mjs:OUT・scripts/build-runeforged.mjs:(頭)・scripts/check-poe2db-100.mjs:(頭)・src/services/htc/patch.ts:loadHtcPatch ほか 1 |
+| E-01 | 印 | scripts/_db-100-tags-1215b.mjs:(頭)・scripts/audit-poe2db-mods.mjs:OUT・scripts/build-mod-text-ja-100.mjs:(頭)・scripts/build-runeforged.mjs:(頭)・scripts/check-poe2db-100.mjs:(頭) ほか 2 |
 | E-02 | 印 | src/services/htc/patch.ts:loadHtcPatch |
 | E-03 | 印 | scripts/data-backup.mjs:(頭)・src/services/htc/patch.ts:(頭)・src/services/htc/weight-overrides.ts:(頭)・src/services/htc/weight-overrides.ts:OVERRIDES |
 | E-03b | 印 | src/services/htc/patch.ts:(頭) |

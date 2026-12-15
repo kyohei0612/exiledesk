@@ -42,7 +42,7 @@
 | カレンシー・骨・お告げの名前 | htc/price-keys.json | `PRICE_KEYS`・`jaOfOmen` |
 | ルーン | craft-stage/stage-runes・htc/rune-weights.json | `RUNES`・`runeOf` |
 | トレードのデータ (照らすだけ、食い違っても poe2db が正。E-01) | services/items/tradeable-bases.json・i18n/trade2-*.json・constants/trade2.ts | 検索の URL は craft-stage/trade-search.ts |
-| MOD の文の日本語 | i18n/mod-text-ja.json・mod-text-ja-htc.json | `fillModText` (入口に無い文の引き方が要る時はジンへ) |
+| MOD の文の日本語 | i18n/mod-text-ja.json・mod-text-ja-htc.json・mod-text-ja-100.json (1.0 の行、poe2db jp から `scripts/build-mod-text-ja-100.mjs`、`--check` が見張り) | `fillModText` (入口に無い文の引き方が要る時はジンへ) |
 | スキルの札 (ジェム・MOD が与えるスキル) と「スキルを付与」の行 → スキル (12-15) | i18n/gem-hover-ja/en.json (クライアント 1.0 の書き出し data-cache/client-export-gems-detail、scripts/build-gem-hover-ja.mjs)・i18n/skill-grants.json (scripts/build-skill-grants.mjs) | `gemHoverOf(英語名)` (i18n/gem-hover.ts)。MOD の文から名前を取り skill-grants の `en[名前]` / `ja[名前]` → `key` で gemHoverOf、絵は `art` (public/skill-art/<art>.webp)。形は共有メモ modhover1215-data.md |
 | 名前 (アイテム・ジェム・パッシブ) | i18n/items-ja-*.json・gems-client.json・passives-ja-client.json | i18n/lang.ts の `nameOf` (デザイン部長) |
 | コラプト | services/mods/corruption-mods.json | `matchCorruption` |

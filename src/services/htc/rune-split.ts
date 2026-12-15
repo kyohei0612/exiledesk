@@ -56,10 +56,15 @@ const negOf = (t: Tier): boolean => t.ranges.some((r) => (r[1] ?? 0) < 0);
 /** 言葉と値の符号: 「速くなる・増加・多い」は正の値、「遅くなる・減少・少ない」は負の値の書き方。合わない行だけ反対の言葉にする */
 const UP: Array<[RegExp, string]> = [[/\bfaster\b/, "slower"], [/\bincreased\b/, "reduced"], [/\bmore\b/, "less"]];
 const DOWN: Array<[RegExp, string]> = [[/\bslower\b/, "faster"], [/\breduced\b/, "increased"], [/\bless\b/, "more"]];
-/** 分けた MOD の文: 値の符号と言葉が合わない行だけ直す (値は正にして出す) */
+/**
+ * 分けた MOD の文: 値の符号と言葉が合わない行だけ直す (値は正にして出す)。
+ * stat の名前が `_-%` で終わる物 (base_self_ignite_duration_-% など) は正の値が「減る」なので、言葉は reduced のまま
+ * (2026-12-15: 3 属性の胴の「受ける発火の持続時間」が「increased」になり、日本語も引けず英語のまま出ていた)
+ */
 function flipText(text: string, t: Tier): string {
+  const stats = (t as Tier & { stats?: readonly string[] }).stats ?? [];
   return text.split("\n").map((line, i) => {
-    const neg = (t.ranges[i]?.[1] ?? 0) < 0;
+    const neg = ((t.ranges[i]?.[1] ?? 0) < 0) !== /-%$/.test(stats[i] ?? "");
     for (const [re, to] of neg ? UP : DOWN) if (re.test(line)) return line.replace(re, to);
     return line;
   }).join("\n");

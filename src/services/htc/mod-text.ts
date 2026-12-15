@@ -26,6 +26,8 @@ import { lang } from "../../i18n/lang";
 import jaTable from "../../i18n/mod-text-ja.json";
 // 表に無い poe2htc の行 (reduced 側・大文字違い等) をクライアント原本から訳した物 (scripts/build-mod-text-ja-htc.mjs、2026-09-26)
 import jaHtc from "../../i18n/mod-text-ja-htc.json";
+// 1.0 の MOD で上の 2 つに無い行を poe2db の jp の頁 (無ければクライアント 1.0) から引いた物 (scripts/build-mod-text-ja-100.mjs、2026-12-15)
+import ja100 from "../../i18n/mod-text-ja-100.json";
 import type { Mod } from "../../vendor/poe2htc/engine/types";
 
 /**
@@ -52,6 +54,12 @@ for (const [k, v] of Object.entries(TABLE)) {
   const n = normalise(k);
   if (!BY_NORM.has(n)) BY_NORM.set(n, v);
 }
+/** 1.0 の行 (潰した見出し → 日本語)。表と -htc で引けない時だけ */
+const BY_NORM_100 = new Map<string, string>();
+for (const [k, v] of Object.entries(ja100 as Record<string, string>)) {
+  const n = normalise(k);
+  if (!BY_NORM_100.has(n)) BY_NORM_100.set(n, v);
+}
 
 /**
  * 英語テンプレート 1 行を日本語に。引けなければ `null`。
@@ -70,6 +78,8 @@ export function jaOfModLine(line: string): string | null {
   if (TABLE[line]) return fixJa(TABLE[line]);
   const hit = BY_NORM.get(normalise(line)) ?? HTC[line];
   if (hit) return fixJa(hit);
+  const hit100 = BY_NORM_100.get(normalise(line.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1").replace(/\(-?[0-9.]+--?[0-9.]+\)/g, "#")));
+  if (hit100) return hit100;
   // クライアントから足した MOD (今リーグの冒涜・異界の MOD など) の文面は「(12-18)% increased [Reservation] …」の形。
   // 印を外し、範囲を # にしてから引く (2026-09-27: 足した MOD が英語のまま出ていた)
   const plain = line.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1").replace(/\(-?[0-9.]+--?[0-9.]+\)/g, "#");
