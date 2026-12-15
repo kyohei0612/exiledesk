@@ -1,4 +1,8 @@
 {
+  "1.0.9": [
+    "Fixed Focus \"more Spell Damage\" values, which were 10x too high on the level 25, 40 and 55 tiers",
+    "Matched base requirements, Runeforged levels, belt flask charge generation, some Soul Core and Essence values, and some modifier tags to PoE2 1.0 data"
+  ],
   "1.0.8": [
     "MOD list tabs are now stone plates in each source's colour (Desecrated green, Essence blue, Blood mods red with the blood vial, runes in their own colour)",
     "Blood mods are now labelled \"from Bloodvials\", with a note on their weights",

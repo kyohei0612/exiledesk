@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.9",
+  "date": "2026-12-15",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "フォーカスの「スペルダメージが上昇する」の値が、レベル 25・40・55 の段で 10 倍になっていたのを直しました",
+    "en": "Fixed Focus \"more Spell Damage\" values, which were 10x too high on the level 25, 40 and 55 tiers"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ベースの装備条件・ルーンフォージ版のレベル・ベルトのフラスコのチャージ・一部のソウルコアとエッセンスの値と MOD のタグを、PoE2 1.0 のデータに合わせました",
+    "en": "Matched base requirements, Runeforged levels, belt flask charge generation, some Soul Core and Essence values, and some modifier tags to PoE2 1.0 data"
+   }
+  ]
+ },
+ {
   "v": "1.0.8",
   "date": "2026-12-15",
   "items": [
@@ -824,18 +842,6 @@
     "area": "",
     "text": "シミュレーター: 保存したレシピや共有 URL を開いた時、同じ手で戻る箱があると当たりの箱が抜け、「完成の箱へ一度も着かない」などの要確認が余計に出ることがあったのを直しました",
     "en": "Simulator: Opening a saved recipe or shared URL could drop a hit box when another box returned with the same craft, adding extra \"never reaches a finished box\" warnings. Fixed"
-   }
-  ]
- },
- {
-  "v": "0.1.875",
-  "date": "2026-12-05",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "エッセンスの合金で付く MOD の系統をゲームに合わせました。迅速の合金はアタックスピード・キャストスピードの MOD が付いた品に、超越の合金は能力値の MOD が付いた品に打てなくなります",
-    "en": "Mod families added by essence alloys now match the game: Swift Alloy can no longer be used on items with an Attack Speed or Cast Speed mod, and Transcendent Alloy can no longer be used on items with an Attribute mod"
    }
   ]
  }
