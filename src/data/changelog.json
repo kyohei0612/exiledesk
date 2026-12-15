@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.11",
+  "date": "2026-12-15",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "日本語の画面のベース選びで、貫通の矢筒の暗黙 MOD が英語のまま出ていたのを日本語（100%の確率で敵を貫通する）にしました",
+    "en": "Japanese screen: translated the Penetrating Quiver implicit mod, which still showed in English on the base picker"
+   }
+  ]
+ },
+ {
   "v": "1.0.10",
   "date": "2026-12-15",
   "items": [
@@ -836,18 +848,6 @@
     "area": "",
     "text": "残したい MOD を決めたカオスの分かれが、保存して開き直すと消えて完成 0% になる事があったのを直しました",
     "en": "Fixed Chaos Orb branches with mods to keep being lost when a tree was saved and reopened, which could drop the finish rate to 0%."
-   }
-  ]
- },
- {
-  "v": "0.1.877",
-  "date": "2026-12-05",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "ブログの一覧に「投稿」ボタンを付け、記事を書いて投稿できるようにしました",
-    "en": "You can now write and publish your own posts from the \"Post\" button on the blog list"
    }
   ]
  }

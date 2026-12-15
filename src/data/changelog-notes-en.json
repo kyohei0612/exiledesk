@@ -1,4 +1,7 @@
 {
+  "1.0.11": [
+    "Japanese screen: translated the Penetrating Quiver implicit mod, which still showed in English on the base picker"
+  ],
   "1.0.10": [
     "Japanese screen: translated 29 modifier lines added in 1.0 that still showed in English (radius jewels, tri-attribute bases, some Desecrated mods, etc.)",
     "Fixed \"Ignite Duration on you\" on tri-attribute body armours showing as \"increased\" instead of \"reduced\""
