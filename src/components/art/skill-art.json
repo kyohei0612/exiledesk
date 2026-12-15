@@ -15458,6 +15458,4999 @@
   "gem": "SkillGemMoltenCrash_gem"
  },
  {
+  "id": "SupportGemMartialTempoThree",
+  "en": "Frantic Rapid Attacks",
+  "ja": "狂乱のアタックスピード増加",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]"
+  ],
+  "icon": "SupportGemMartialTempoThree_icon",
+  "gem": "SkillGemRapidAttacksSupport_gem"
+ },
+ {
+  "id": "SupportGemNovaProjectiles",
+  "en": "Nova Projectiles",
+  "ja": "ノヴァの投射物",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemNovaProjectiles_icon",
+  "gem": "SupportGemNovaProjectiles_gem"
+ },
+ {
+  "id": "SupportGemAcceleration",
+  "en": "Projectile Acceleration",
+  "ja": "投射物加速",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemAcceleration_icon",
+  "gem": "SupportGemAcceleration_gem"
+ },
+ {
+  "id": "SupportGemAccelerationTwo",
+  "en": "Phasing",
+  "ja": "非実体化",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemAcceleration_icon",
+  "gem": "SupportGemAcceleration_gem"
+ },
+ {
+  "id": "SupportGemAccelerationThree",
+  "en": "Ballistics",
+  "ja": "バリスティック",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemAcceleration_icon",
+  "gem": "SupportGemAcceleration_gem"
+ },
+ {
+  "id": "SkillGemRaiseHusk",
+  "en": "Raise Husk",
+  "ja": "ハスク蘇生",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Trigger]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Undead]"
+  ],
+  "icon": "SkillGemRaiseHusk_icon",
+  "gem": "SkillGemRaiseZombie_gem"
+ },
+ {
+  "id": "SupportGemArcaneTempoThree",
+  "en": "Shifting Rapid Casting",
+  "ja": "変移するキャストスピード増加",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]"
+  ],
+  "icon": "SupportGemArcaneTempoThree_icon",
+  "gem": "SkillGemRapidCastingSupport_gem"
+ },
+ {
+  "id": "SupportGemBlind",
+  "en": "Surprise Attack",
+  "ja": "奇襲",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemBlind_icon",
+  "gem": "SupportGemBlind_gem"
+ },
+ {
+  "id": "SupportGemBlindTwo",
+  "en": "Blinding Potency",
+  "ja": "盲目ポテンシャル",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemBlind_icon",
+  "gem": "SupportGemBlind_gem"
+ },
+ {
+  "id": "SupportGemFirePenetration",
+  "en": "Elemental Penetration",
+  "ja": "元素耐性貫通",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Lightning]",
+   "[Cold]",
+   "[Fire]"
+  ],
+  "icon": "SupportGemFirePenetration_icon",
+  "gem": "SkillGemFirePenetrationSupportTwo_gem"
+ },
+ {
+  "id": "SkillGemCandlemakersIncinerate",
+  "en": "Candlemaker's Incinerate",
+  "ja": "キャンドルマスターズインシネレート",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Fire]",
+   "[DurationSkill|Duration]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemCandlemakersIncinerate_icon",
+  "gem": "SkillGemIncinerate_gem"
+ },
+ {
+  "id": "SkillGemSoulExtraction",
+  "en": "Soul Extraction",
+  "ja": "ソウルエクストラクション",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemSoulExtraction_icon",
+  "gem": "SkillGemSoulExtraction_gem"
+ },
+ {
+  "id": "SupportGemDeceleration",
+  "en": "Heavy Projectiles I",
+  "ja": "重量投射物 I",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemDeceleration_icon",
+  "gem": "SupportGemDeceleration_gem"
+ },
+ {
+  "id": "SupportGemDecelerationTwo",
+  "en": "Heavy Projectiles II",
+  "ja": "重量投射物 I",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemDeceleration_icon",
+  "gem": "SupportGemDeceleration_gem"
+ },
+ {
+  "id": "SkillGemTransience",
+  "en": "Transience",
+  "ja": "トランジエンス",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Aura]"
+  ],
+  "icon": "SkillGemTransience_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemWarmth",
+  "en": "Warmth",
+  "ja": "ウォームス",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Aura]"
+  ],
+  "icon": "SkillGemWarmth_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemSpiralingConspiracy",
+  "en": "Spiralling Conspiracy",
+  "ja": "スパイラリングコンスピラシー",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Chaos]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemSpiralingConspiracy_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemBrutalityThree",
+  "en": "Pure Brutality",
+  "ja": "純粋なブルータリティ",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemBrutalityThree_icon",
+  "gem": "SkillGemBrutalitySupport_gem"
+ },
+ {
+  "id": "SkillGemSerpentBearer",
+  "en": "Serpent Bearer",
+  "ja": "サーペントベアラー",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Chaos]",
+   "[Nova]"
+  ],
+  "icon": "SkillGemSerpentBearer_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemLeechBearer",
+  "en": "Blood Reservoir",
+  "ja": "ブラッドリザーバー",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemLeechBearer_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemOvercharge",
+  "en": "Overamplification",
+  "ja": "過剰増幅",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Lightning]"
+  ],
+  "icon": "SupportGemOvercharge_icon",
+  "gem": "SupportGemOvercharge_gem"
+ },
+ {
+  "id": "SkillGemBonespearField",
+  "en": "Bonespear Field",
+  "ja": "ボーンスピアフィールド",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Hazard]",
+   "[BoneSkill|Bone]"
+  ],
+  "icon": "SkillGemBonespearField_icon",
+  "gem": "SkillGemSpearfield_gem"
+ },
+ {
+  "id": "SupportGemJaggedGround",
+  "en": "Jagged Ground",
+  "ja": "ギザギザ領域",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemJaggedGround_icon",
+  "gem": "SupportGemJaggedGround_gem"
+ },
+ {
+  "id": "SupportGemJaggedGroundTwo",
+  "en": "Tectonic Ground",
+  "ja": "地殻変動領域",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemJaggedGround_icon",
+  "gem": "SupportGemJaggedGround_gem"
+ },
+ {
+  "id": "SupportGemInevitableCritical",
+  "en": "Inexorable Critical",
+  "ja": "クリティカル蓄積 I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemInevitableCritical_icon",
+  "gem": "SupportGemInevitableCritical_gem"
+ },
+ {
+  "id": "SupportGemInevitableCriticalTwo",
+  "en": "Avowed Inexorable Critical",
+  "ja": "保証されたクリティカル蓄積 II",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemInevitableCritical_icon",
+  "gem": "SupportGemInevitableCritical_gem"
+ },
+ {
+  "id": "SkillGemCrushingEarth",
+  "en": "Crushing Earth",
+  "ja": "クラッシングアース",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[GainsStages|Staged]"
+  ],
+  "icon": "SkillGemCrushingEarth_icon_v10",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemFungalTerrain",
+  "en": "Fungal Terrain",
+  "ja": "フンガルテレイン",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemFungalTerrain_icon_v10",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemViperStrike",
+  "en": "Viper Strike",
+  "ja": "ヴァイパーストライク",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Chaos]"
+  ],
+  "icon": "SkillGemViperStrike_icon",
+  "gem": "SkillGemViperStrike_gem"
+ },
+ {
+  "id": "SkillGemEternalManaTempest",
+  "en": "Mana Battery",
+  "ja": "エターナルマナテンペスト",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Trigger]",
+   "[Lightning]",
+   "[Storm]"
+  ],
+  "icon": "SkillGemManaTempest_icon",
+  "gem": "SkillGemManaTempest_gem"
+ },
+ {
+  "id": "SkillGemEarthrend",
+  "en": "Earthrend",
+  "ja": "アースレンド",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemEarthrend_icon",
+  "gem": "SkillGemEarthrend_gem"
+ },
+ {
+  "id": "SkillGemBladePlunge",
+  "en": "Blade Plunge",
+  "ja": "ブレードプランジ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemBladePlunge_icon",
+  "gem": "SkillGemBladePlunge_gem"
+ },
+ {
+  "id": "SkillGemShieldThrowParryDash",
+  "en": "Shield Throw",
+  "ja": "シールドスロー",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]"
+  ],
+  "icon": "SkillGemShieldThrowParryDash_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemCoursingCurrent",
+  "en": "Shock Conduction I",
+  "ja": "感電伝染 I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[AoESkill|AoE]",
+   "[Lightning]"
+  ],
+  "icon": "SupportGemCoursingCurrent_icon",
+  "gem": "SkillGemShockConductionSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemSearingFlameThree",
+  "en": "Searing Flame III",
+  "ja": "灼熱の炎 III",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Fire]"
+  ],
+  "icon": "SupportGemSearingFlameThree_icon",
+  "gem": "SkillGemDeadlyIgnitesSupport_gem"
+ },
+ {
+  "id": "SupportGemEternalFlameThree",
+  "en": "Inferno",
+  "ja": "インフェルノ",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Fire]"
+  ],
+  "icon": "SupportGemEternalFlameThree_icon",
+  "gem": "SupportGemEternalFlameThree_gem"
+ },
+ {
+  "id": "SkillGemSulphiteGrenade",
+  "en": "Sulphite Grenade",
+  "ja": "サルファイトグレネード",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Grenade]",
+   "[Lightning]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemShockGrenade_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemMoltenForge",
+  "en": "Molten Forge",
+  "ja": "モルテンフォージ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemMoltenForge_icon",
+  "gem": "SkillGemMoltenForge_gem"
+ },
+ {
+  "id": "SkillGemGeyser",
+  "en": "Geyser",
+  "ja": "ゲイザー",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Cold]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemGeyser_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemStormhunt",
+  "en": "Stormhunt",
+  "ja": "ストームハント",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Werewolf]",
+   "[Trigger]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Lightning]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[Storm]"
+  ],
+  "icon": "SkillGemStormhunt_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemArcaneParry",
+  "en": "Arcane Parry",
+  "ja": "アーケインパリィ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Attack]",
+   "[Persistent]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemArcaneParry_icon",
+  "gem": "SkillGemArcaneParry_gem"
+ },
+ {
+  "id": "SkillGemShardOfWinter",
+  "en": "Shard of Winter",
+  "ja": "シャードオブウィンター",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[DurationSkill|Duration]",
+   "[Repeat|Repeatable]",
+   "[Fragment]"
+  ],
+  "icon": "SkillGemShardOfWinter_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemArohonguiBloodMoon",
+  "en": "Arohongui's Bloodmoon",
+  "ja": "アロホングイズブラッドムーン",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Cold]",
+   "[DurationSkill|Duration]",
+   "[Repeat|Repeatable]",
+   "[Fragment]"
+  ],
+  "icon": "SkillGemArohonguiBloodMoon_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemCombustion",
+  "en": "Combustion",
+  "ja": "燃焼促進",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemCombustion_icon",
+  "gem": "SkillGemImmolateSupport_gem"
+ },
+ {
+  "id": "SupportGemManaFlareTwo",
+  "en": "Mana Burst",
+  "ja": "マナバースト",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Fire]"
+  ],
+  "icon": "SupportGemManaFlareTwo_icon",
+  "gem": "SkillGemManaFlareSupport_gem"
+ },
+ {
+  "id": "SupportGemOverpowerThree",
+  "en": "Relentless Stun",
+  "ja": "絶え間なきスタン",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemOverpowerThree_icon",
+  "gem": "SkillGemStunSupport_gem"
+ },
+ {
+  "id": "SupportGemPin",
+  "en": "Pin",
+  "ja": "足止め",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemPin_icon",
+  "gem": "SkillGemPinSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemAmbush",
+  "en": "Find Weakness",
+  "ja": "弱点看破",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemAmbush_icon",
+  "gem": "SupportGemAmbush_gem"
+ },
+ {
+  "id": "SkillGemFlameEffigy",
+  "en": "Burning Effigy",
+  "ja": "バーニングエフィジー",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Totem]",
+   "[Spell]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemFlameEffigy_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemBounty",
+  "en": "Bounty",
+  "ja": "バウンティ",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemBounty_icon",
+  "gem": "SkillGemBountySupportTwo_gem"
+ },
+ {
+  "id": "SupportGemWastingHex",
+  "en": "Wasting Hex",
+  "ja": "蝕みの呪術",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Trigger]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Curse]"
+  ],
+  "icon": "SupportGemWastingHex_icon",
+  "gem": "SkillGemCorpseConservationSupport_gem"
+ },
+ {
+  "id": "SkillGemGuillotineDrop",
+  "en": "Guillotine",
+  "ja": "ギロチン",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemGuillotineDrop_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAnchorDrop",
+  "en": "Anchor Drop",
+  "ja": "アンカードロップ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAnchorDrop_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemGalvanicShards",
+  "en": "Shockburst Shards",
+  "ja": "ショックバーストシャード",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Ammunition]",
+   "[Projectile]",
+   "[Lightning]",
+   "[Chain|Chaining]",
+   "[Payoff]",
+   "[Merging]"
+  ],
+  "icon": "SkillGemGalvanicShards_icon",
+  "gem": "SkillGemGalvanicShards_gem"
+ },
+ {
+  "id": "SkillGemShockburstRounds",
+  "en": "Galvanic Rounds",
+  "ja": "ガルヴァニックラウンド",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Ammunition]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Lightning]"
+  ],
+  "icon": "SkillGemShockburstRounds_icon",
+  "gem": "SkillGemShockburstRounds_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCovenantOfBeidat",
+  "en": "Covenant of Beidat",
+  "ja": "ベイダットの盟約",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancyCovenantOfBeidat_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCovenantOfGhorr",
+  "en": "Covenant of Ghorr",
+  "ja": "ゴールの盟約",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Minion]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancyCovenantOfGhorr_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCovenantOfKtash",
+  "en": "Covenant of K'Tash",
+  "ja": "カタッシュの盟約",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancyCovenantOfKtash_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCommandFireDjinnFlameRunes",
+  "en": "Ruzhan's Gambit",
+  "ja": "ルザンの策略",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Command]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[DurationSkill|Duration]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemStormfireSupport_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCommandSandDaggerSlam",
+  "en": "Kelari's Judgement",
+  "ja": "ケラリの裁き",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Command]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemStormfireSupport_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemBeetleSwarm",
+  "en": "Beetle Swarm",
+  "ja": "ビートルスウォーム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Persistent]",
+   "[Command]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemBeetleSwarm_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemIdleHands",
+  "en": "Idle Hands",
+  "ja": "アイドルハンド",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SkillGemIdleHands_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemDancingMirages",
+  "en": "Dancing Mirages",
+  "ja": "ダンシングミラージュ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SkillGemDancingMirages_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemShadowIllusion",
+  "en": "Shadow Illusion",
+  "ja": "シャドウイリュージョン",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemShadowIllusion_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemArmourImplosion",
+  "en": "Armour Implosion",
+  "ja": "アーマー放出",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Warcry]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Payoff]"
+  ],
+  "icon": "SupportGemArmourImplosion_icon",
+  "gem": "SupportGemArmourImplosion_gem"
+ },
+ {
+  "id": "SupportGemCrescendoThree",
+  "en": "Ancestral Crescendo",
+  "ja": "先祖のクレッシェンド",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Strike]"
+  ],
+  "icon": "SupportGemCrescendoThree_icon",
+  "gem": "SkillGemCrescendoSupport_gem"
+ },
+ {
+  "id": "SupportGemSwiftAfflictionThree",
+  "en": "Acute Affliction",
+  "ja": "急性アフリクション",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemSwiftAfflictionThree_icon",
+  "gem": "SkillGemSwiftAfflictionSupport_gem"
+ },
+ {
+  "id": "SupportGemRupture",
+  "en": "Compound Fracture",
+  "ja": "裂傷",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemRupture_icon",
+  "gem": "SupportGemRupture_gem"
+ },
+ {
+  "id": "SupportGemSplinter",
+  "en": "Armour Break",
+  "ja": "アーマー破壊",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemSplinter_icon",
+  "gem": "SkillGemArmourBreakSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemMeginordsPride",
+  "en": "Meginord's Pride",
+  "ja": "メギノルドの誇り",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Attack]",
+   "[Melee]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemMeginordsPride_gem"
+ },
+ {
+  "id": "SupportGemPrimalArmamentThree",
+  "en": "Elemental Confluence",
+  "ja": "元素コンフラックス",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]"
+  ],
+  "icon": "SupportGemPrimalArmamentThree_icon",
+  "gem": "SkillGemElementalArmamentSupport_gem"
+ },
+ {
+  "id": "SkillGemBlazingVortex",
+  "en": "Blazing Vortex",
+  "ja": "ブレイジングヴォーテックス",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Repeat|Repeatable]",
+   "[Wind]"
+  ],
+  "icon": "SkillGemBlazingVortex_icon",
+  "gem": "SkillGemTornadoShot_gem"
+ },
+ {
+  "id": "SkillGemBlinkSandPlayer",
+  "en": "Sand Blink",
+  "ja": "サンドブリンク",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Spell]",
+   "[Travel]"
+  ],
+  "icon": "SkillGemBlinkSandPlayer_icon",
+  "gem": "SkillGemBlinkReservation_gem"
+ },
+ {
+  "id": "SupportGemAmmoConservationThree",
+  "en": "Measured Ammo Conservation",
+  "ja": "計算された弾薬温存",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Ammunition]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemAmmoConservationThree_icon",
+  "gem": "SkillGemAmmoConservationSupport_gem"
+ },
+ {
+  "id": "SupportGemFreshClip",
+  "en": "Fresh Clip",
+  "ja": "新弾倉",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemFreshClip_icon",
+  "gem": "SupportGemFreshClip_gem"
+ },
+ {
+  "id": "SupportGemFreshClipTwo",
+  "en": "Rapid Clip",
+  "ja": "速射弾倉",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemFreshClip_icon",
+  "gem": "SupportGemFreshClip_gem"
+ },
+ {
+  "id": "SkillGemAscendancyPyromanticPact",
+  "en": "Pyromantic Pact",
+  "ja": "パイロマンティックパクト",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemAscendancyPyromanticPact_icon",
+  "gem": "SkillGemAscendancyPyromanticPact_gem"
+ },
+ {
+  "id": "SkillGemHeraldOfChayula",
+  "en": "Herald of Chayula",
+  "ja": "ヘラルドオブチャユラ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Attack]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Chaos]",
+   "[Herald]",
+   "[Payoff]"
+  ],
+  "icon": "SkillGemHeraldOfChayula_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemMirageArcher",
+  "en": "Projected Mirage",
+  "ja": "プロジェクティドミラージュ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[DurationSkill|Duration]",
+   "[Meta]"
+  ],
+  "icon": "SkillGemMirageArcher_icon",
+  "gem": "SkillGemMirageDeadeye_gem"
+ },
+ {
+  "id": "SupportGemUpheaval",
+  "en": "Upheaval",
+  "ja": "隆起",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemUpheaval_icon",
+  "gem": "SupportGemUpheaval_gem"
+ },
+ {
+  "id": "SupportGemUpheavalTwo",
+  "en": "Seismic Upheaval",
+  "ja": "地震隆起",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemUpheaval_icon",
+  "gem": "SupportGemUpheaval_gem"
+ },
+ {
+  "id": "SupportGemBiddingThree",
+  "en": "Master's Will",
+  "ja": "主人の意志",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Minion]",
+   "[Command]"
+  ],
+  "icon": "SupportGemBiddingThree_icon",
+  "gem": "SkillGemBiddingSupport_gem"
+ },
+ {
+  "id": "SupportGemProfanity",
+  "en": "Profanity",
+  "ja": "死体冒涜",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Chaos]"
+  ],
+  "icon": "SupportGemProfanity_icon",
+  "gem": "SupportGemProfanity_gem"
+ },
+ {
+  "id": "SupportGemProfanityTwo",
+  "en": "Pervasive Profanity",
+  "ja": "蔓延する死体冒涜",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Chaos]"
+  ],
+  "icon": "SupportGemProfanity_icon",
+  "gem": "SupportGemProfanity_gem"
+ },
+ {
+  "id": "SupportGemFlamepierce",
+  "en": "Innocence's Ambition",
+  "ja": "イノセンスの野望",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Projectile]",
+   "[Fire]",
+   "Lineage"
+  ],
+  "icon": "SupportGemFlamepierce_icon",
+  "gem": "SupportGemFlamepierce_gem"
+ },
+ {
+  "id": "SupportGemFreezefork",
+  "en": "Sin's Lament",
+  "ja": "シンの悲嘆",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Projectile]",
+   "[Cold]",
+   "Lineage"
+  ],
+  "icon": "SupportGemFreezefork_icon",
+  "gem": "SupportGemFreezefork_gem"
+ },
+ {
+  "id": "SupportGemCrazedMinionsTwo",
+  "en": "From the Icy Brink",
+  "ja": "氷の淵より",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Minion]",
+   "[Persistent]"
+  ],
+  "icon": "SupportGemCrazedMinionsTwo_icon",
+  "gem": "SkillGemCrazedMinionsSupport_gem"
+ },
+ {
+  "id": "SupportGemAmbrosia",
+  "en": "Ambrosia I",
+  "ja": "電撃薬品 I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemAmbrosia_icon",
+  "gem": "SkillGemAmbrosiaSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemInterlude",
+  "en": "Remnant Potency",
+  "ja": "レムナントポテンシャル",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Remnant]"
+  ],
+  "icon": "SupportGemInterlude_icon",
+  "gem": "SkillGemRemnantPotencySupportThree_gem"
+ },
+ {
+  "id": "SupportGemInterludeTwo",
+  "en": "Remnant Resonance",
+  "ja": "レムナントレゾナンス",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Remnant]"
+  ],
+  "icon": "SupportGemInterlude_icon",
+  "gem": "SkillGemRemnantPotencySupportThree_gem"
+ },
+ {
+  "id": "SupportGemAhuanasAid",
+  "en": "Ahuana's Aid",
+  "ja": "アフアナの助力",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Strike]"
+  ],
+  "icon": "SupportGemAhuanasAid_icon",
+  "gem": "SkillGemAncestralCallSupport_gem"
+ },
+ {
+  "id": "SupportGemRefractionThree",
+  "en": "Subjugation",
+  "ja": "隷属",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SupportGemRefractionThree_icon",
+  "gem": "SkillGemRefractionSupport_gem"
+ },
+ {
+  "id": "SupportGemSingleOut",
+  "en": "Mark for Death I",
+  "ja": "死の呪印 I",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Mark]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemSingleOut_icon",
+  "gem": "SkillGemMarkForDeathSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemInhibitor",
+  "en": "Charge Inhibitor",
+  "ja": "チャージ消費抑制",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]"
+  ],
+  "icon": "SupportGemInhibitor_icon",
+  "gem": "SupportGemInhibitor_gem"
+ },
+ {
+  "id": "SupportGemInfusionInhibitor",
+  "en": "Infusion Inhibitor",
+  "ja": "インフュージョン消費抑制",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemInfusionInhibitor_icon",
+  "gem": "SupportGemInfusionInhibitor_gem"
+ },
+ {
+  "id": "SupportGemFireInhibitor",
+  "en": "Fire Inhibitor",
+  "ja": "ファイヤー消費抑制",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Fire]"
+  ],
+  "icon": "SupportGemFireInhibitor_icon",
+  "gem": "SupportGemFireInhibitor_gem"
+ },
+ {
+  "id": "SupportGemColdInhibitor",
+  "en": "Cold Inhibitor",
+  "ja": "コールド消費抑制",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Cold]"
+  ],
+  "icon": "SupportGemColdInhibitor_icon",
+  "gem": "SupportGemColdInhibitor_gem"
+ },
+ {
+  "id": "SupportGemLightningInhibitor",
+  "en": "Lightning Inhibitor",
+  "ja": "ライトニング消費抑制",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Lightning]"
+  ],
+  "icon": "SupportGemLightningInhibitor_icon",
+  "gem": "SupportGemLightningInhibitor_gem"
+ },
+ {
+  "id": "SupportGemGroundingRod",
+  "en": "Grounding Rod",
+  "ja": "接地棒",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Lightning]"
+  ],
+  "icon": "SupportGemGroundingRod_icon",
+  "gem": "SupportGemGroundingRod_gem"
+ },
+ {
+  "id": "SkillGemBlessingOfLunaris",
+  "en": "Blessing of Lunaris",
+  "ja": "ブレッシングオブルナリス",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemBlessingOfLunaris_icon",
+  "gem": "SkillGemWolfLunarBlessing_gem"
+ },
+ {
+  "id": "SupportGemLivingLightning",
+  "en": "Living Lightning I",
+  "ja": "リビングライトニング I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Lightning]",
+   "[DurationSkill|Duration]",
+   "[Chain|Chaining]"
+  ],
+  "icon": "SupportGemLivingLightning_icon",
+  "gem": "SkillGemLivingLightningSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemDurability",
+  "en": "Durability I",
+  "ja": "耐久性 I",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemDurability_icon",
+  "gem": "SupportGemDurability_gem"
+ },
+ {
+  "id": "SkillGemHolyflameLink",
+  "en": "Holyflame Link",
+  "ja": "ホーリーフレイムリンク",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "Link",
+   "[Spell]",
+   "[Buff]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemHolyflameLink_icon",
+  "gem": "SkillGemHolyflameLink_gem"
+ },
+ {
+  "id": "SkillGemLightlessStalker",
+  "en": "Lightless Stalker",
+  "ja": "ライトレスストーカー",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Minion]",
+   "[Persistent]",
+   "[Trigger]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemLightlessStalker_icon",
+  "gem": "SkillGemConvalescence_gem"
+ },
+ {
+  "id": "SupportGemMarkOfSiphoning",
+  "en": "Mark of Siphoning I",
+  "ja": "吸収の呪印 I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Mark]"
+  ],
+  "icon": "SupportGemMarkOfSiphoning_icon",
+  "gem": "SkillGemMarkOfSiphoningSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemThrillOfTheKill",
+  "en": "Thrill of the Kill I",
+  "ja": "スリルオブキル I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Lightning]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemThrillOfTheKill_icon",
+  "gem": "SkillGemThrillOfTheKillSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemExplosiveGrowthTwo",
+  "en": "Malignant Growth",
+  "ja": "悪性成長",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Plant]"
+  ],
+  "icon": "SkillGemAbidingHexSupport_icon",
+  "gem": "SkillGemExplosiveGrowthSupport_gem"
+ },
+ {
+  "id": "SupportGemFanTheFlames",
+  "en": "Fan The Flames I",
+  "ja": "ファンザフレイム I",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemDeepCutsSupport_icon",
+  "gem": "SkillGemFanTheFlamesSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemEmpoweredSparks",
+  "en": "Charged Sparks",
+  "ja": "チャージスパーク",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trigger]",
+   "[Projectile]",
+   "[Lightning]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemEmpoweredSparks_icon",
+  "gem": "SkillGemElementalFocusSupport_icon"
+ },
+ {
+  "id": "SupportGemEmpoweredSparksTwo",
+  "en": "Polar Sparks",
+  "ja": "ポーラースパーク",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trigger]",
+   "[Projectile]",
+   "[Cold]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemEmpoweredSparks_icon",
+  "gem": "SkillGemElementalFocusSupport_icon"
+ },
+ {
+  "id": "SupportGemLunarBombardment",
+  "en": "Lunar Bombardment",
+  "ja": "月の爆撃",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Cold]"
+  ],
+  "icon": "SupportGemLunarBombardment_icon",
+  "gem": "SupportGemLunarBombardment_gem"
+ },
+ {
+  "id": "SupportGemPracticalMagic",
+  "en": "Practical Magic",
+  "ja": "実践的魔術",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemPracticalMagic_icon",
+  "gem": "SkillGemPracticalMagicSupportTwo_gem"
+ },
+ {
+  "id": "SupportGemNovaProjectilesTwo",
+  "en": "Burst Nova",
+  "ja": "バーストノヴァ",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemNovaProjectiles_icon",
+  "gem": "SupportGemNovaProjectiles_gem"
+ },
+ {
+  "id": "SkillGemBloodiedBlade",
+  "en": "Bloodied Blade",
+  "ja": "ブラッディドブレード",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemBloodiedBlade_icon",
+  "gem": "SkillGemBloodiedBlade_gem"
+ },
+ {
+  "id": "SkillGemSandScour",
+  "en": "Sand Scour",
+  "ja": "サンドスカー",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[DurationSkill|Duration]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemSandScour_icon",
+  "gem": "SkillGemSandScour_gem"
+ },
+ {
+  "id": "SkillGemByrnabasTornadoCold",
+  "en": "Storm Caster",
+  "ja": "ストームキャスター",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Spell]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Cold]",
+   "[DurationSkill|Duration]",
+   "[Storm]"
+  ],
+  "icon": "SkillGemByrnabasTornadoCold_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemCyclone",
+  "en": "Cyclone",
+  "ja": "サイクロン",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[Wind]"
+  ],
+  "icon": "SkillGemCyclone_icon",
+  "gem": "SkillGemCyclone_gem"
+ },
+ {
+  "id": "SkillGemArcticCyclone",
+  "en": "Arctic Cyclone",
+  "ja": "アークティックサイクロン",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[Wind]"
+  ],
+  "icon": "SkillGemArcticCyclone_icon",
+  "gem": "SkillGemCyclone_gem"
+ },
+ {
+  "id": "SkillGemEngage",
+  "en": "Engage",
+  "ja": "エンレイジ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Payoff]"
+  ],
+  "icon": "SkillGemEngage_icon",
+  "gem": "SkillGemEngage_gem"
+ },
+ {
+  "id": "SkillGemRendingDash",
+  "en": "Rending Dash",
+  "ja": "レンディングダッシュ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Travel]",
+   "[Payoff]"
+  ],
+  "icon": "SkillGemRendingDash_icon",
+  "gem": "SkillGemRendingDash_gem"
+ },
+ {
+  "id": "SkillGemPerforate",
+  "en": "Perforate",
+  "ja": "パーフォレイト",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemPerforate_icon",
+  "gem": "SkillGemPerforate_gem"
+ },
+ {
+  "id": "SkillGemChargedSlash",
+  "en": "Charged Slash",
+  "ja": "チャージスラッシュ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Lightning]"
+  ],
+  "icon": "SkillGemChargedSlash_icon",
+  "gem": "SkillGemChargedSlash_gem"
+ },
+ {
+  "id": "SkillGemHaemorrhage",
+  "en": "Haemorrhage",
+  "ja": "ヘモレージ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Payoff]"
+  ],
+  "icon": "SkillGemHaemorrhage_icon",
+  "gem": "SkillGemHaemorrhage_gem"
+ },
+ {
+  "id": "SkillGemEchoingStrikes",
+  "en": "Echoing Strikes",
+  "ja": "エコーイングストライク",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Sword]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemEchoingStrikes_icon",
+  "gem": "SkillGemEchoingStrikes_gem"
+ },
+ {
+  "id": "SkillGemWorldcutter",
+  "en": "Worldcutter",
+  "ja": "ワールドカッター",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[GainsStages|Staged]"
+  ],
+  "icon": "SkillGemWorldcutter_icon",
+  "gem": "SkillGemWorldcutter_gem"
+ },
+ {
+  "id": "SkillGemFangsOfAgnar",
+  "en": "Fangs of Agnar",
+  "ja": "ファングオブアグナー",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemFangsOfAgnar_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemSlicingWinds",
+  "en": "Slicing Winds",
+  "ja": "スライシングウィンド",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Attack]",
+   "[Buff]",
+   "[Sword]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemWindBladeAttack_icon",
+  "gem": "SkillGemSlicingWinds_gem"
+ },
+ {
+  "id": "SkillGemKineticOverload",
+  "en": "Kinetic Overload",
+  "ja": "キネティックオーバーロード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemKineticOverload_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemPowerLeylines",
+  "en": "Power Leylines",
+  "ja": "パワーレイライン",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SkillGemPowerLeylines_icon",
+  "gem": "SkillGemLeylines_gem"
+ },
+ {
+  "id": "SkillGemOakswornFlame",
+  "en": "Oaksworn Flame",
+  "ja": "オークスウォーンフレイム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemOakswornFlame_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemBlueflameBracersFrostflame",
+  "en": "Frostflame",
+  "ja": "フロストフレイム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[Cold]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemBlueflameBracersFrostflame_icon",
+  "gem": "SkillGemFrostflameNova_gem"
+ },
+ {
+  "id": "SkillGemEviscerate",
+  "en": "Eviscerate",
+  "ja": "イヴィセレート",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemEviscerate_icon",
+  "gem": "SkillGemEviscerate_gem"
+ },
+ {
+  "id": "SkillGemEnduringLegacyReservation",
+  "en": "Enduring Legacy",
+  "ja": "エンデュリングレガシー",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Meta]"
+  ],
+  "icon": "SkillGemEnduringLegacyReservation_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemMountainsWake",
+  "en": "Mountain's Wake",
+  "ja": "マウンテンズウェイク",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[Physical]"
+  ],
+  "icon": "SkillGemMountainsWake_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTasaliosCharge",
+  "en": "Tasalio's Charge",
+  "ja": "タサリオズチャージ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Cold]",
+   "[Payoff]"
+  ],
+  "icon": "SkillGemTasaliosCharge_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemRainOfSteel",
+  "en": "Rain of Steel",
+  "ja": "レインオブスティール",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Trigger]",
+   "[Melee]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[DurationSkill|Duration]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemRainOfSteel_icon",
+  "gem": "SkillGemRainOfSteel_gem"
+ },
+ {
+  "id": "SkillGemIntimidate",
+  "en": "Intimidate",
+  "ja": "インティミデイト",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Warcry]",
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Nova]"
+  ],
+  "icon": "SkillGemIntimidate_icon",
+  "gem": "SkillGemIntimidate_gem"
+ },
+ {
+  "id": "SkillGemPerfectSquall",
+  "en": "Perfect Squall",
+  "ja": "パーフェクトスコール",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[Repeat|Repeatable]",
+   "[Wind]"
+  ],
+  "icon": "SkillGemPerfectSquall_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTriggeredThunderousImpact",
+  "en": "Thunderous Impact",
+  "ja": "サンダラスインパクト",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[Lightning]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTriggeredThunderousImpact_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemSeethingMetal",
+  "en": "Seething Metal",
+  "ja": "シーシングメタル",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Buff]",
+   "[Sword]",
+   "[Persistent]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemSeethingMetal_icon",
+  "gem": "SkillGemSeethingMetal_gem"
+ },
+ {
+  "id": "SkillGemPerfectDraw",
+  "en": "Perfect Draw",
+  "ja": "パーフェクトドロー",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Chaos]",
+   "[Channelling]",
+   "[Travel]"
+  ],
+  "icon": "SkillGemPerfectDraw_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemInfernalStep",
+  "en": "Infernal Step",
+  "ja": "インファーナルステップ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemInfernalStep_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTearThroughReality",
+  "en": "Tear Through Reality",
+  "ja": "ティアスルーリアリティ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[Chaos]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTearThroughReality_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancySquireCompanion",
+  "en": "Summon Squire",
+  "ja": "従者召喚",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Companion]",
+   "[Persistent]",
+   "[Meta]"
+  ],
+  "icon": "SkillGemAscendancySquireCompanion_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCommandSquireLeapSlam",
+  "en": "Rapid Reposition",
+  "ja": "ラピッドリポジション",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Command]",
+   "[AoESkill|AoE]",
+   "[Travel]"
+  ],
+  "icon": "SkillGemStormfireSupport_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCommandSquireShieldWall",
+  "en": "Bolstered Bulwark",
+  "ja": "ボルスターブルワーク",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Command]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SkillGemStormfireSupport_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCommandSquireWarcry",
+  "en": "Fervent Cry",
+  "ja": "ファーヴェントクライ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Warcry]",
+   "[Command]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SkillGemStormfireSupport_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemStoneWard",
+  "en": "Stone Ward",
+  "ja": "ストーンワード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SkillGemStoneWard_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemSiegeOfSands",
+  "en": "Siege of Sands",
+  "ja": "シージオブサンド",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Channelling]",
+   "[GainsStages|Staged]"
+  ],
+  "icon": "SkillGemSiegeOfSands_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemSiegeOfTime",
+  "en": "Siege of Time",
+  "ja": "シージオブタイム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Attack]",
+   "[Sword]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[GainsStages|Staged]"
+  ],
+  "icon": "SkillGemSiegeOfSands_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemSirensScales",
+  "en": "Siren's Scales",
+  "ja": "サイレンズスケール",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Physical]",
+   "[Cold]"
+  ],
+  "icon": "SkillGemSirensScales_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemArcticTombPlayer",
+  "en": "Arctic Tomb",
+  "ja": "アークティックトゥーム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Spell]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[GainsStages|Staged]"
+  ],
+  "icon": "SkillGemArcticTombPlayer_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemLiguriumSelfSacrificePlayer",
+  "en": "Self Sacrifice",
+  "ja": "セルフサクリファイス",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]"
+  ],
+  "icon": "SkillGemLiguriumSelfSacrificePlayer_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemRadiance",
+  "en": "Radiance",
+  "ja": "ラディアンス",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemRadiance_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemOverpoweringFury",
+  "en": "Overpowering Fury",
+  "ja": "圧倒する憤怒",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Warcry]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemOverpoweringFury_icon",
+  "gem": "SupportGemOverpoweringFury_gem"
+ },
+ {
+  "id": "SkillGemBladeConduit",
+  "en": "Blade Conduit",
+  "ja": "ブレードコンジット",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[AoESkill|AoE]",
+   "[Lightning]",
+   "[DurationSkill|Duration]",
+   "[Nova]"
+  ],
+  "icon": "SkillGemBladeConduit_icon",
+  "gem": "SkillGemBladeConduit_gem"
+ },
+ {
+  "id": "SupportGemSharpenedBlades",
+  "en": "Sharpened Blades",
+  "ja": "研ぎ澄まされた刃",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemSharpenedBlades_icon",
+  "gem": "SupportGemSharpenedBlades_gem"
+ },
+ {
+  "id": "SupportGemBloodReave",
+  "en": "Blood Reave",
+  "ja": "血の略奪",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemBloodReave_icon",
+  "gem": "SupportGemBloodReave_gem"
+ },
+ {
+  "id": "SupportGemShatteringParry",
+  "en": "Shattering Parry",
+  "ja": "粉砕のパリィ",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemShatteringParry_icon",
+  "gem": "SupportGemShatteringParry_gem"
+ },
+ {
+  "id": "SupportGemOpenWound",
+  "en": "Open Wound",
+  "ja": "生傷",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemOpenWound_icon",
+  "gem": "SupportGemOpenWound_gem"
+ },
+ {
+  "id": "SupportGemOpenWoundTwo",
+  "en": "Open Wound II",
+  "ja": "生傷 I",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemOpenWound_icon",
+  "gem": "SupportGemOpenWound_gem"
+ },
+ {
+  "id": "SupportGemErodingSands",
+  "en": "Eroding Sands",
+  "ja": "侵蝕する砂",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemErodingSands_icon",
+  "gem": "SupportGemErodingSands_gem"
+ },
+ {
+  "id": "SupportGemVampirism",
+  "en": "Vampirism",
+  "ja": "吸血",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Strike]"
+  ],
+  "icon": "SupportGemVampirism_icon",
+  "gem": "SupportGemVampirism_gem"
+ },
+ {
+  "id": "SupportGemSandstorm",
+  "en": "Sandstorm",
+  "ja": "サンドストーム",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Lightning]"
+  ],
+  "icon": "SupportGemSandstorm_icon",
+  "gem": "SupportGemSandstorm_gem"
+ },
+ {
+  "id": "SupportGemWindBlades",
+  "en": "Wind Blades",
+  "ja": "ウィンドブレード",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemWindBlades_icon",
+  "gem": "SupportGemWindBlades_gem"
+ },
+ {
+  "id": "SupportGemBladeEruption",
+  "en": "Blade Eruption",
+  "ja": "刃噴出",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Sustained]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemBladeEruption_icon",
+  "gem": "SupportGemBladeEruption_gem"
+ },
+ {
+  "id": "SupportGemOverchannel",
+  "en": "Overchannel",
+  "ja": "オーバーチャネリング",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trigger]",
+   "[Channelling]"
+  ],
+  "icon": "SupportGemOverchannel_icon",
+  "gem": "SupportGemOverchannel_gem"
+ },
+ {
+  "id": "SupportGemAncestralAdvantage",
+  "en": "Ancestral Advantage",
+  "ja": "先祖の加護",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]"
+  ],
+  "icon": "SupportGemAncestralAdvantage_icon",
+  "gem": "SupportGemAncestralAdvantage_gem"
+ },
+ {
+  "id": "SupportGemDefensiveStance",
+  "en": "Defensive Stance",
+  "ja": "防御のスタンス",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemDefensiveStance_icon",
+  "gem": "SupportGemDefensiveStance_gem"
+ },
+ {
+  "id": "SupportGemAdditionalRemnant",
+  "en": "Abundant Remnants I",
+  "ja": "豊富なレムナント I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Remnant]"
+  ],
+  "icon": "SupportGemAdditionalRemnant_icon",
+  "gem": "SupportGemAdditionalRemnant_gem"
+ },
+ {
+  "id": "SupportGemAdditionalRemnantTwo",
+  "en": "Abundant Remnants II",
+  "ja": "豊富なレムナント II",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Remnant]"
+  ],
+  "icon": "SupportGemAdditionalRemnant_icon",
+  "gem": "SupportGemAdditionalRemnant_gem"
+ },
+ {
+  "id": "SupportGemImpendingDoomTwo",
+  "en": "Imminent Doom",
+  "ja": "イミネントドゥーム",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Chaos]"
+  ],
+  "icon": "SupportGemImpendingDoomTwo_icon",
+  "gem": "SupportGemImpendingDoomTwo_gem"
+ },
+ {
+  "id": "SupportGemImpalingBlade",
+  "en": "Impaling Blade I",
+  "ja": "串刺しの刃 I",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SupportGemImpalingBlade_icon",
+  "gem": "SupportGemImpalingBlade_gem"
+ },
+ {
+  "id": "SupportGemAtmosphericMana",
+  "en": "Atmospheric Mana",
+  "ja": "大気のマナ",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SupportGemAtmosphericMana_icon",
+  "gem": "SupportGemAtmosphericMana_gem"
+ },
+ {
+  "id": "SupportGemSpectralTwinshot",
+  "en": "Spectral Twinshot",
+  "ja": "スペクトラルツインショット",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemSpectralTwinshot_icon",
+  "gem": "SkillGemSpectralVolleySupport_gem"
+ },
+ {
+  "id": "SupportGemSpectralStaggershot",
+  "en": "Spectral Staggershot",
+  "ja": "スペクトラルスタッガーショット",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Projectile]"
+  ],
+  "icon": "SupportGemSpectralTwinshot_icon",
+  "gem": "SkillGemSpectralVolleySupport_gem"
+ },
+ {
+  "id": "SupportGemDurabilityTwo",
+  "en": "Durability II",
+  "ja": "耐久性 II",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemDurability_icon",
+  "gem": "SupportGemDurability_gem"
+ },
+ {
+  "id": "SupportGemDecay",
+  "en": "Decay",
+  "ja": "腐敗サポート",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemDecay_icon",
+  "gem": "SupportGemDecay_gem"
+ },
+ {
+  "id": "SupportGemHyrrisDraw",
+  "en": "Hyrri's Draw",
+  "ja": "ハイリの引き",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Projectile]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemHyrrisDraw_gem"
+ },
+ {
+  "id": "SkillGemMountedCharge",
+  "en": "Liberator's Chariot",
+  "ja": "リベレーターズチャリオット",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Banner]",
+   "[Attack]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[Travel]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemMountedCharge_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemAmplification",
+  "en": "Amplification",
+  "ja": "増幅",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Lightning]"
+  ],
+  "icon": "SupportGemOvercharge_icon",
+  "gem": "SupportGemOvercharge_gem"
+ },
+ {
+  "id": "SupportGemPinned",
+  "en": "Pinned",
+  "ja": "足止め",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemPinned_icon",
+  "gem": "SupportGemPinned_gem"
+ },
+ {
+  "id": "SupportGemGloriousCarnage",
+  "en": "Glorious Carnage",
+  "ja": "栄光の殺戮",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemGloriousCarnage_icon",
+  "gem": "SupportGemGloriousCarnage_gem"
+ },
+ {
+  "id": "SupportGemBloodRage",
+  "en": "Bloodthirst",
+  "ja": "ブラッドサースト",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]"
+  ],
+  "icon": "SupportGemBloodRage_icon",
+  "gem": "SupportGemBloodRage_gem"
+ },
+ {
+  "id": "SupportGemCleavingStance",
+  "en": "Cleaving Stance",
+  "ja": "斬撃のスタンス",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemCleavingStance_icon",
+  "gem": "SupportGemCleavingStance_gem"
+ },
+ {
+  "id": "SupportGemReprieve",
+  "en": "Reprieve",
+  "ja": "猶予",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Nova]"
+  ],
+  "icon": "SupportGemReprieve_icon",
+  "gem": "SupportGemReprieve_gem"
+ },
+ {
+  "id": "SupportGemGouge",
+  "en": "Gouge",
+  "ja": "えぐり",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Fragment]"
+  ],
+  "icon": "SupportGemGouge_icon",
+  "gem": "SupportGemGouge_gem"
+ },
+ {
+  "id": "SupportGemDismember",
+  "en": "Dismember I",
+  "ja": "死体切断 I",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Fragment]"
+  ],
+  "icon": "SupportGemDismember_icon",
+  "gem": "SupportGemDismember_gem"
+ },
+ {
+  "id": "SupportGemDismemberTwo",
+  "en": "Dismember II",
+  "ja": "死体切断 II",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Fragment]"
+  ],
+  "icon": "SupportGemDismember_icon",
+  "gem": "SupportGemDismember_gem"
+ },
+ {
+  "id": "SupportGemGrowingStorms",
+  "en": "Growing Storm",
+  "ja": "成長する嵐",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[AoESkill|AoE]",
+   "[Storm]"
+  ],
+  "icon": "SupportGemGrowingStorms_icon",
+  "gem": "SupportGemGrowingStorms_gem"
+ },
+ {
+  "id": "SupportGemPuppetMaster",
+  "en": "Puppet Master I",
+  "ja": "パペットマスター I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SupportGemPuppetMaster_icon",
+  "gem": "SkillGemUpwellingSupport_gem"
+ },
+ {
+  "id": "SupportGemPuppetMasterTwo",
+  "en": "Puppet Master II",
+  "ja": "パペットマスター II",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SupportGemPuppetMaster_icon",
+  "gem": "SkillGemUpwellingSupport_gem"
+ },
+ {
+  "id": "SupportGemUnstableGround",
+  "en": "Unstable Ground",
+  "ja": "不安定な領域",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Slam]"
+  ],
+  "icon": "SupportGemJaggedGround_icon",
+  "gem": "SupportGemUnstableGround_gem"
+ },
+ {
+  "id": "SkillGemChayulaClone",
+  "en": "Keeper of the Flame",
+  "ja": "キーパーオブフレイム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Companion]",
+   "[Persistent]",
+   "[Meta]"
+  ],
+  "icon": "SkillGemChayulaClone_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemEscalatingTotems",
+  "en": "Escalating Totems",
+  "ja": "増幅するトーテム",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Totem]"
+  ],
+  "icon": "SupportGemEscalatingTotems_icon",
+  "gem": "SkillGemUrgentTotemsSupport_gem"
+ },
+ {
+  "id": "SupportGemNgamahusFire",
+  "en": "Ngamahu's Fire",
+  "ja": "ナマフの炎",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Spell]",
+   "[Fire]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemNgamahusFire_gem"
+ },
+ {
+  "id": "SupportGemFireAncestralBoost",
+  "en": "Ancestral Inferno",
+  "ja": "先祖の業火",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Fire]"
+  ],
+  "icon": "SupportGemFireAncestralBoost_icon",
+  "gem": "SupportGemFireAncestralBoost_gem"
+ },
+ {
+  "id": "SupportGemSevirasDevotion",
+  "en": "Sevira's Devotion",
+  "ja": "セヴィラの献身",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemSevirasDevotion_gem"
+ },
+ {
+  "id": "SkillGemChayulaCloneBodySwap",
+  "en": "Dreamer's Path",
+  "ja": "ドリーマーズパス",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[Chaos]",
+   "[Travel]"
+  ],
+  "icon": "SkillGemChayulaCloneBodySwap_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemBreakingPin",
+  "en": "Breaking Pin",
+  "ja": "足止め破壊",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemBreakingPin_icon",
+  "gem": "SupportGemBreakingPin_gem"
+ },
+ {
+  "id": "SupportGemSittingDuck",
+  "en": "Sitting Duck",
+  "ja": "格好の標的",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemSittingDuck_icon",
+  "gem": "SupportGemSittingDuck_gem"
+ },
+ {
+  "id": "SupportGemFontofAnger",
+  "en": "Font of Anger",
+  "ja": "怒りの泉",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Totem]"
+  ],
+  "icon": "SupportGemFontofRage_icon",
+  "gem": "SupportGemFontofRage_gem"
+ },
+ {
+  "id": "SupportGemLineageViridisLead",
+  "en": "Viridi's Lead",
+  "ja": "ヴィリディの導き",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemLineageViridisLead_gem"
+ },
+ {
+  "id": "SkillGemTriggeredBloodMoonCrystal",
+  "en": "Bloodmoon Crystals",
+  "ja": "ブラッドムーンクリスタル",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Fragment]"
+  ],
+  "icon": "SkillGemTriggeredBloodMoonCrystal_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemInfernalEmpowerment",
+  "en": "Infernal Empowerment",
+  "ja": "業火の強化",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Fire]"
+  ],
+  "icon": "SupportGemInfernalEmpowerment_icon",
+  "gem": "SupportGemInfernalEmpowerment_gem"
+ },
+ {
+  "id": "SupportGemQuench",
+  "en": "Quench",
+  "ja": "鎮火",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SupportGemQuench_icon",
+  "gem": "SupportGemQuench_gem"
+ },
+ {
+  "id": "SupportGemGalvanisingBlades",
+  "en": "Galvanising Blades I",
+  "ja": "活性化の刃 I",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemGalvanisingBlades_icon",
+  "gem": "SupportGemGalvanisingBlades_gem"
+ },
+ {
+  "id": "SupportGemGalvanisingBladesTwo",
+  "en": "Galvanising Blades II",
+  "ja": "活性化の刃 II",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemGalvanisingBlades_icon",
+  "gem": "SupportGemGalvanisingBlades_gem"
+ },
+ {
+  "id": "SkillGemAscendancyBloodstalker",
+  "en": "Bloodstalker",
+  "ja": "ブラッドストーカー",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancyBloodstalker_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemCulturalBannerMaraketh",
+  "en": "Maraketh Standard",
+  "ja": "マラケススタンダード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemCulturalBannerMaraketh_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemCulturalBannerKarui",
+  "en": "Karui Standard",
+  "ja": "カルイスタンダード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[Melee]",
+   "[Slam]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemCulturalBannerKarui_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemCulturalBannerVaal",
+  "en": "Vaal Standard",
+  "ja": "ヴァールスタンダード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemCulturalBannerVaal_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemCulturalBannerEzomyte",
+  "en": "Ezomyte Standard",
+  "ja": "エゾマイトスタンダード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Aura]",
+   "[Meta]"
+  ],
+  "icon": "SkillGemCulturalBannerEzomyte_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemCulturalBannerKalguur",
+  "en": "Kalguuran Standard",
+  "ja": "カルグールスタンダード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Lightning]",
+   "[DurationSkill|Duration]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemCulturalBannerKalguur_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemChayulasGrasp",
+  "en": "Chayula's Grasp",
+  "ja": "チャユラズガスプ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Hazard]",
+   "[Repeat|Repeatable]"
+  ],
+  "icon": "SkillGemChayulasGrasp_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemShrapnelTrap",
+  "en": "Shrapnel Trap",
+  "ja": "シュラプネルトラップ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[AoESkill|AoE]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemShrapnelTrap_icon",
+  "gem": "SkillGemShrapnelTrap_gem"
+ },
+ {
+  "id": "SkillGemPoisonTrap",
+  "en": "Poison Trap",
+  "ja": "ポイズントラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemPoisonTrap_icon",
+  "gem": "SkillGemPoisonTrap_gem"
+ },
+ {
+  "id": "SkillGemReleaseToxins",
+  "en": "Release Toxins",
+  "ja": "リリーストキシン",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[Chaos]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemReleaseToxins_icon",
+  "gem": "SkillGemPoisonTrap_gem"
+ },
+ {
+  "id": "SkillGemTrapConduit",
+  "en": "Conduit",
+  "ja": "コンジット",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Lightning]",
+   "[Chain|Chaining]"
+  ],
+  "icon": "SkillGemTrapConduit_icon",
+  "gem": "SkillGemLightningArrow_gem"
+ },
+ {
+  "id": "SkillGemFireTrap",
+  "en": "Fire Trap",
+  "ja": "ファイヤートラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[Detonator]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemFireTrap_icon",
+  "gem": "SkillGemFireTrap_gem"
+ },
+ {
+  "id": "SkillGemConcussiveTrap",
+  "en": "Concussive Trap",
+  "ja": "コンカッシブトラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Payoff]",
+   "[Hazard]",
+   "[Wind]"
+  ],
+  "icon": "SkillGemConcussiveTrap_icon",
+  "gem": "SkillGemConcussiveTrap_gem"
+ },
+ {
+  "id": "SkillGemFreezingTrap",
+  "en": "Freezing Trap",
+  "ja": "フリージングトラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[Hazard]",
+   "[Fragment]"
+  ],
+  "icon": "SkillGemFreezingTrap_icon",
+  "gem": "SkillGemFreezingTrap_gem"
+ },
+ {
+  "id": "SkillGemElectrocutionTrap",
+  "en": "Electrocution Trap",
+  "ja": "エレクトロキューショントラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[AoESkill|AoE]",
+   "[Lightning]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemElectrocutionTrap_icon",
+  "gem": "SkillGemElectrocutionTrap_gem"
+ },
+ {
+  "id": "SkillGemHonourboundBlade",
+  "en": "Honourbound Blade",
+  "ja": "オナーバウンドブレード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SkillGemHonourboundBlade_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemBloodRage",
+  "en": "Blood Rage",
+  "ja": "ブラッドレイジ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemBloodRage_icon",
+  "gem": "SkillGemBloodRage_gem"
+ },
+ {
+  "id": "SkillGemEternalScreams",
+  "en": "Eternal Screams",
+  "ja": "エターナルスクリーム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemEternalScreams_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemBlazingGlare",
+  "en": "Blazing Glare",
+  "ja": "ブレイジンググレア",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[Nova]"
+  ],
+  "icon": "SkillGemBlazingGlare_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemDetonate",
+  "en": "Detonate",
+  "ja": "デトネート",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Trap]",
+   "[Detonator]"
+  ],
+  "icon": "SkillGemDetonate_icon",
+  "gem": "SkillGemDetonate_gem"
+ },
+ {
+  "id": "SupportGemLundarasGale",
+  "en": "Lundara's Gale",
+  "ja": "ルンダラの失踪",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Wind]",
+   "[Storm]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemLundarasGale_gem"
+ },
+ {
+  "id": "SkillGemSummonSpiritOfNgamahu",
+  "en": "Spirit of Ngamahu",
+  "ja": "スピリットオブナマフ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemSummonSpiritOfNgamahu_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemImpalingBladeTwo",
+  "en": "Impaling Blade II",
+  "ja": "串刺しの刃 II",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SupportGemImpalingBlade_icon",
+  "gem": "SupportGemImpalingBlade_gem"
+ },
+ {
+  "id": "SupportGemImpalingBladeThree",
+  "en": "Impaling Blade III",
+  "ja": "串刺しの刃 III",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SupportGemImpalingBlade_icon",
+  "gem": "SupportGemImpalingBlade_gem"
+ },
+ {
+  "id": "SupportGemSplinteringIce",
+  "en": "Splintering Ice",
+  "ja": "砕ける氷",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[Fragment]"
+  ],
+  "icon": "SupportGemSplinteringIce_icon",
+  "gem": "SupportGemSplinteringIce_gem"
+ },
+ {
+  "id": "SupportGemProlongedElectrocution",
+  "en": "Prolonged Electrocution",
+  "ja": "麻痺延長",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Lightning]"
+  ],
+  "icon": "SupportGemProlongedElectrocution_icon",
+  "gem": "SupportGemProlongedElectrocution_gem"
+ },
+ {
+  "id": "SkillGemWerewolfPack",
+  "en": "Werewolf Pack",
+  "ja": "ウェアウルフパック",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Companion]",
+   "[Persistent]",
+   "[Physical]",
+   "[PackCompanion|Pack]"
+  ],
+  "icon": "SkillGemWerewolfPack_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemDominate",
+  "en": "Dominate",
+  "ja": "ドミネイト",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Minion]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Curse]",
+   "[Repeat|Repeatable]"
+  ],
+  "icon": "SkillGemDominate_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemBloodHarvestReservation",
+  "en": "Feasting Blade",
+  "ja": "フィースティングブレード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemBloodHarvestReservation_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemEtherealKnives",
+  "en": "Ethereal Knives",
+  "ja": "エセリアルナイフ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[Physical]",
+   "[Chaos]"
+  ],
+  "icon": "SkillGemEtherealKnives_icon",
+  "gem": "SkillGemEtherealKnives_gem"
+ },
+ {
+  "id": "SkillGemBatwingBrume",
+  "en": "Batwing Brume",
+  "ja": "バットウィングブルーム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Storm]"
+  ],
+  "icon": "SkillGemBatwingBrume_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemEmpoweredMedallion",
+  "en": "Empower Medallion",
+  "ja": "エンパワーメダリオン",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Spell]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[GainsStages|Staged]"
+  ],
+  "icon": "SkillGemEmpoweredMedallion_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemFlamewalker",
+  "en": "Flamewalker",
+  "ja": "フレイムウォーカー",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemFlamewalker_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemPestilentVolley",
+  "en": "Pestilent Volley",
+  "ja": "ぺシティレントボレー",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Payoff]"
+  ],
+  "icon": "SkillGemPestilentVolley_icon",
+  "gem": "SkillGemPestilentVolley_gem"
+ },
+ {
+  "id": "SkillGemBladeOfNight",
+  "en": "Blade of Night",
+  "ja": "ブレードオブナイト",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Remnant]"
+  ],
+  "icon": "SkillGemBladeOfNight_icon",
+  "gem": "SkillGemBladeOfNight_gem"
+ },
+ {
+  "id": "SkillGemShadowstep",
+  "en": "Shadowstep",
+  "ja": "シャドウステップ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Spell]",
+   "[DurationSkill|Duration]",
+   "[Travel]"
+  ],
+  "icon": "SkillGemShadowstep_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemShadowAssault",
+  "en": "Shadow Assault",
+  "ja": "シャドウアサルト",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemShadowAssault_icon",
+  "gem": "SkillGemShadowAssault_gem"
+ },
+ {
+  "id": "SkillGemBunkerbuster",
+  "en": "Bunkerbuster",
+  "ja": "バンカーバスター",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemBunkerbuster_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemShadowExtraction",
+  "en": "Shadow Extraction",
+  "ja": "シャドウエクストラクション",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemShadowExtraction_icon",
+  "gem": "SkillGemShadowExtraction_gem"
+ },
+ {
+  "id": "SkillGemUniqueSandsOfTimeSuspendInTime",
+  "en": "Suspend in Time",
+  "ja": "サスペンドインタイム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemUniqueSandsOfTimeSuspendInTime_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemWhirlingBlades",
+  "en": "Whirling Blades",
+  "ja": "ワーリングブレード",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[Physical]"
+  ],
+  "icon": "SkillGemWhirlingBlades_icon",
+  "gem": "SkillGemWhirlingBlades_gem_v10"
+ },
+ {
+  "id": "SkillGemNullTrap",
+  "en": "Null Trap",
+  "ja": "ナルトラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[AoESkill|AoE]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Remnant]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemNullTrap_icon",
+  "gem": "SkillGemNullTrap_gem"
+ },
+ {
+  "id": "SkillGemClusterTrap",
+  "en": "Cluster Trap",
+  "ja": "クラスタートラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Trap]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Hazard]"
+  ],
+  "icon": "SkillGemClusterTrap_icon",
+  "gem": "SkillGemClusterTrap_gem"
+ },
+ {
+  "id": "SkillGemWhispersOfTheDamned",
+  "en": "Whispers of the Damned",
+  "ja": "ウィスパーオブダムド",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Warcry]",
+   "[AoESkill|AoE]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Nova]"
+  ],
+  "icon": "SkillGemWhispersOfTheDamned_icon",
+  "gem": "SkillGemWhispersOfTheDamned_gem"
+ },
+ {
+  "id": "SkillGemContingencyPlan",
+  "en": "Contingency Plan",
+  "ja": "コンティンジェンシープラン",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Trap]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemContingencyPlan_icon",
+  "gem": "SkillGemContingencyPlan_gem"
+ },
+ {
+  "id": "SkillGemBlueflameBracersChargedflame",
+  "en": "Chargedflame",
+  "ja": "チャージドフレイム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Lightning]",
+   "[Fire]"
+  ],
+  "icon": "SkillGemBlueflameBracersChargedflame_icon",
+  "gem": "SkillGemFrostflameNova_gem"
+ },
+ {
+  "id": "SupportGemPlannedFuse",
+  "en": "Planned Fuse",
+  "ja": "時限フューズ",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Grenade]"
+  ],
+  "icon": "SupportGemPlannedFuse_icon",
+  "gem": "SkillGemLongFuseSupport_gem"
+ },
+ {
+  "id": "SkillGemBladeVortex",
+  "en": "Blade Vortex",
+  "ja": "ブレードヴォーテックス",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemBladeVortex_icon",
+  "gem": "SkillGemBladeVortex_gem"
+ },
+ {
+  "id": "SkillGemVipersBite",
+  "en": "Viper's Bite",
+  "ja": "ヴァイパーズバイト",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Chaos]"
+  ],
+  "icon": "SkillGemVipersBite_icon",
+  "gem": "SkillGemVipersBite_gem"
+ },
+ {
+  "id": "SkillGemCobraLash",
+  "en": "Cobra Lash",
+  "ja": "コブララッシュ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[Chaos]"
+  ],
+  "icon": "SkillGemCobraLash_icon",
+  "gem": "SkillGemCobraLash_gem"
+ },
+ {
+  "id": "SkillGemBastionOfLight",
+  "en": "Bastion of Light",
+  "ja": "バスティオンオブライト",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTimeOfNeed_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemScrapCollector",
+  "en": "Scrap Collector",
+  "ja": "スクラップコレクター",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Remnant]"
+  ],
+  "icon": "SkillGemScrapCollector_icon",
+  "gem": "SkillGemScrapCollector_gem"
+ },
+ {
+  "id": "SkillGemGrimBargain",
+  "en": "Grim Bargain",
+  "ja": "グリムバーゲン",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SkillGemGrimBargain_icon",
+  "gem": "SkillGemGrimBargain_gem"
+ },
+ {
+  "id": "SkillGemCloakOfDarkness",
+  "en": "Cloak of Darkness",
+  "ja": "クロークオブダークネス",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SkillGemCloakOfDarkness_icon",
+  "gem": "SkillGemCloakOfDarkness_gem"
+ },
+ {
+  "id": "SkillGemIzarosPrototype",
+  "en": "Izaro's Prototype",
+  "ja": "イザロズプロトタイプ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Totem]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Nova]"
+  ],
+  "icon": "SkillGemIzarosPrototype_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemEclipse",
+  "en": "Eclipse",
+  "ja": "エクリプス",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemEclipse_icon",
+  "gem": "SkillGemEclipse_gem"
+ },
+ {
+  "id": "SkillGemJaggedEdge",
+  "en": "Jagged Edge",
+  "ja": "ジャグドエッジ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemJaggedEdge_icon",
+  "gem": "SkillGemJaggedEdge_gem"
+ },
+ {
+  "id": "SkillGemAscendancyScapegoat",
+  "en": "Scapegoat",
+  "ja": "スケープゴート",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Trigger]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancyScapegoat_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyDartTraps",
+  "en": "Dart Traps",
+  "ja": "ダーツトラップ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]"
+  ],
+  "icon": "SkillGemAscendancyDartTraps_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemBeguilingShades",
+  "en": "Beguiling Shades",
+  "ja": "幻惑のシェード",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemBeguilingShades_icon",
+  "gem": "SupportGemBeguilingShades_gem"
+ },
+ {
+  "id": "SupportGemVolatileShades",
+  "en": "Volatile Shades",
+  "ja": "ボラタイルシェード",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemVolatileShades_icon",
+  "gem": "SupportGemVolatileShades_gem"
+ },
+ {
+  "id": "SupportGemResilientShades",
+  "en": "Resilient Shades I",
+  "ja": "強靭なシェード I",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemResilientShades_icon",
+  "gem": "SupportGemResilientShades_gem"
+ },
+ {
+  "id": "SupportGemResilientShadesTwo",
+  "en": "Resilient Shades II",
+  "ja": "強靭なシェード II",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemResilientShades_icon",
+  "gem": "SupportGemResilientShades_gem"
+ },
+ {
+  "id": "SupportGemExcision",
+  "en": "Excision",
+  "ja": "切除",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemExcision_icon",
+  "gem": "SupportGemExcision_gem"
+ },
+ {
+  "id": "SkillGemNightmare",
+  "en": "Nightmare",
+  "ja": "ナイトメア",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemNightmare_icon",
+  "gem": "SkillGemNightmare_gem"
+ },
+ {
+  "id": "SupportGemConceal",
+  "en": "Conceal",
+  "ja": "隠蔽",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemConceal_icon",
+  "gem": "SupportGemConceal_gem"
+ },
+ {
+  "id": "SupportGemSevirasMalice",
+  "en": "Sevira's Malice",
+  "ja": "セヴィラの悪意",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Payoff]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemSevirasMalice_gem"
+ },
+ {
+  "id": "SkillGemGravenStakes",
+  "en": "Graven Stakes",
+  "ja": "グレイヴンステイク",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Ammunition]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]"
+  ],
+  "icon": "SkillGemGravenStakes_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemBloodSacrifice",
+  "en": "Blood Sacrifice",
+  "ja": "ブラッドサクリファイス",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemBloodSacrifice_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemRedirection",
+  "en": "Redirection",
+  "ja": "リダイレクション",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[ActiveBlocking|Blocking]",
+   "[Attack]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemRedirection_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemDuplicity",
+  "en": "Duplicity",
+  "ja": "デュプリシティ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Channelling]",
+   "[Remnant]"
+  ],
+  "icon": "SkillGemDuplicity_icon",
+  "gem": "SkillGemDuplicity_gem"
+ },
+ {
+  "id": "SupportGemDarktonguesReproach",
+  "en": "Darktongue's Reproach",
+  "ja": "ダークタングの叱責",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Spell]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemDarktonguesReproach_gem"
+ },
+ {
+  "id": "SupportGemExplosiveRetreat",
+  "en": "Explosive Retreat",
+  "ja": "爆発退却",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Fire]",
+   "[Detonator]"
+  ],
+  "icon": "SupportGemExplosiveRetreat_icon",
+  "gem": "SupportGemExplosiveRetreat_gem"
+ },
+ {
+  "id": "SkillGemEngulfInDarknessFromHitWithChaosSkills",
+  "en": "Engulf in Darkness",
+  "ja": "エンガルフインダークネス",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]",
+   "[Remnant]"
+  ],
+  "icon": "SkillGemEngulfInDarknessFromHitWithChaosSkills_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemGreatwolfsBane",
+  "en": "Greatwolf's Bane",
+  "ja": "大狼の災厄",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemGreatwolfsBane_gem"
+ },
+ {
+  "id": "SkillGemAscendancyRedbladeForge",
+  "en": "Forge of the Molten One",
+  "ja": "フォージオブモルテンワン",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancyRedbladeForge_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemBrinerotConduit",
+  "en": "Conduit of the Stormy Seas",
+  "ja": "嵐の海のコンジット",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Lightning]",
+   "[DurationSkill|Duration]",
+   "[Chain|Chaining]"
+  ],
+  "icon": "SkillGemBrinerotConduit_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemSoleraisSpite",
+  "en": "Solerai's Spite",
+  "ja": "ソレライの怨み",
+  "color": "white",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Spell]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[DurationSkill|Duration]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemSoleraisSpite_gem"
+ },
+ {
+  "id": "SupportGemStunforged",
+  "en": "Stunforged",
+  "ja": "スタンフォージ",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Strike]"
+  ],
+  "icon": "SupportGemStunforged_icon",
+  "gem": "SupportGemStunforged_gem"
+ },
+ {
+  "id": "SupportGemMultitrap",
+  "en": "Multitrap",
+  "ja": "マルチトラップ",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trap]"
+  ],
+  "icon": "SupportGemMultitrap_icon",
+  "gem": "SupportGemMultitrap_gem"
+ },
+ {
+  "id": "SupportGemCalculatedTraps",
+  "en": "Calculated Traps",
+  "ja": "計算ずくのトラップ",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trap]"
+  ],
+  "icon": "SupportGemCalculatedTraps_icon",
+  "gem": "SupportGemCalculatedTraps_gem"
+ },
+ {
+  "id": "SkillGemDeadRinger",
+  "en": "Dead Ringer",
+  "ja": "デッドリンガー",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Companion]",
+   "[Persistent]",
+   "[Undead]",
+   "[Meta]"
+  ],
+  "icon": "SkillGemDeadRinger_icon",
+  "gem": "SkillGemDemonMagus_gem"
+ },
+ {
+  "id": "SkillGemMaligarosPerfection",
+  "en": "Maligaro's Extraction",
+  "ja": "マリガロズエクストラクション",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemMaligarosPerfection_icon",
+  "gem": "SkillGemBonestorm_gem"
+ },
+ {
+  "id": "SkillGemCurtainCall",
+  "en": "Curtain Call",
+  "ja": "カーテンコール",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemCurtainCall_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemSilasHunger",
+  "en": "Silas' Hunger",
+  "ja": "サイラスの飢え",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[LineageSupports|Lineage]",
+   "[Attack]",
+   "[Melee]",
+   "[Strike]",
+   "Lineage"
+  ],
+  "icon": null,
+  "gem": "SupportGemSilasHunger_gem"
+ },
+ {
+  "id": "SkillGemAscendancyCadigansMasterwork",
+  "en": "Cadigan's Masterwork",
+  "ja": "カディガンの傑作",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]"
+  ],
+  "icon": "SkillGemAscendancyCadigansMasterwork_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTempestOfTheMutewind",
+  "en": "Tempest of the Snowy Peaks",
+  "ja": "雪の山脈のテンペスト",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]",
+   "[Cold]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTempestOfTheMutewind_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemGladiatorsProwess",
+  "en": "Gladiator's Prowess",
+  "ja": "グラディエイターズプロウェス",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Channelling]"
+  ],
+  "icon": "SkillGemGladiatorsProwess_icon",
+  "gem": "SkillGemGladiatorsProwess_gem"
+ },
+ {
+  "id": "SkillGemSkewer",
+  "en": "Skewer",
+  "ja": "スキュワー",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[Physical]",
+   "[Travel]"
+  ],
+  "icon": "SkillGemSkewer_icon",
+  "gem": "SkillGemSkewer_gem"
+ },
+ {
+  "id": "SkillGemShockAndAwe",
+  "en": "Shock and Awe",
+  "ja": "ショックアンドオウ",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Attack]",
+   "[Buff]",
+   "[Sword]",
+   "[Projectile]",
+   "[Lightning]",
+   "[DurationSkill|Duration]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemShockAndAwe_icon",
+  "gem": "SkillGemShockAndAwe_gem"
+ },
+ {
+  "id": "SkillGemSandblast",
+  "en": "Sandblast",
+  "ja": "サンドブラスト",
+  "color": "red",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Sword]",
+   "[Melee]",
+   "[Strike]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Conditional]"
+  ],
+  "icon": "SkillGemSandblast_icon",
+  "gem": "SkillGemSandblast_gem"
+ },
+ {
+  "id": "SkillGemTriggeredSandDiskBloodGround",
+  "en": "Blood Pool",
+  "ja": "血だまり",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTriggeredSandDiskBloodGround_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyBloodOfTheArena",
+  "en": "Blood of the Arena",
+  "ja": "闘技場の血",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Buff]",
+   "[Persistent]",
+   "[Physical]"
+  ],
+  "icon": "SkillGemAscendancyBloodOfTheArena_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancyIntoTheShadows",
+  "en": "Into The Shadows",
+  "ja": "影の中へ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancyIntoTheShadows_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemAscendancySandOfTheSlums",
+  "en": "Sand of the Dunes",
+  "ja": "砂漠の砂",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAscendancySandOfTheSlums_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemFrenzyOnDismember",
+  "en": "Frenzied Slicing",
+  "ja": "狂乱の斬撃",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemFrenzyOnDismember_icon",
+  "gem": "SupportGemFrenzyOnDismember_gem"
+ },
+ {
+  "id": "SupportGemInnerRage",
+  "en": "Inner Rage",
+  "ja": "内なる憤怒",
+  "color": "red",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemInnerRage_icon",
+  "gem": "SupportGemInnerRage_gem"
+ },
+ {
+  "id": "SkillGemAssassinsMark",
+  "en": "Assassin's Mark",
+  "ja": "アサシンの呪印",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Mark]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemAssassinsMark_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemDarkTorture",
+  "en": "Dark Torture",
+  "ja": "闇の責め苦",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]"
+  ],
+  "icon": "SupportGemDarkTorture_icon",
+  "gem": "SupportGemDarkTorture_gem"
+ },
+ {
+  "id": "SkillGemWeaponmasterTriggeredBladePillar",
+  "en": "Blades of the Blackguard",
+  "ja": "ブラックガードの刃",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Sustained]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemWeaponmasterTriggeredBladePillar_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemChainReaction",
+  "en": "Chain Reaction",
+  "ja": "連鎖反応",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trap]"
+  ],
+  "icon": "SupportGemChainReaction_icon",
+  "gem": "SupportGemChainReaction_gem"
+ },
+ {
+  "id": "SupportGemCloudOfVipers",
+  "en": "Cloud Of Vipers",
+  "ja": "毒蛇の群れ",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Spell]",
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Sustained]",
+   "[Physical]",
+   "[DurationSkill|Duration]",
+   "[Repeat|Repeatable]"
+  ],
+  "icon": "SupportGemCloudOfVipers_icon",
+  "gem": "SupportGemCloudOfVipers_gem"
+ },
+ {
+  "id": "SkillGemWeaverTrap",
+  "en": "Weaver's Trap",
+  "ja": "ウィーバーズトラップ",
+  "color": "green",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trap]",
+   "[Hazard]",
+   "[Meta]"
+  ],
+  "icon": "SkillGemWeaverTrap_icon",
+  "gem": "SkillGemWeaverTrap_gem"
+ },
+ {
+  "id": "SkillGemTriggeredBloodNovaFromLifeFlask",
+  "en": "Blood Nova",
+  "ja": "ブラッドノヴァ",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTriggeredBloodNovaFromLifeFlask_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTriggeredToxicPustuleOnPoison",
+  "en": "Toxic Pustules",
+  "ja": "トキシックパストゥール",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Buff]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Chaos]",
+   "[DurationSkill|Duration]",
+   "[Plant]"
+  ],
+  "icon": "SkillGemGarukhansResolveSupport_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTriggeredFleshChunksOnKill",
+  "en": "Flesh Chunks",
+  "ja": "フレッシュチャンク",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Projectile]",
+   "[AoESkill|AoE]",
+   "[Physical]",
+   "[Fragment]"
+  ],
+  "icon": "SkillGemBallisticFleshChunk_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTriggeredImpalingBladeOnStun",
+  "en": "Impaling Blade",
+  "ja": "インペイリングブレード",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[AoESkill|AoE]"
+  ],
+  "icon": "SkillGemTriggeredImpalingBladeOnStun_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTriggeredMoonbeamFromPowerCharge",
+  "en": "Moonbeams",
+  "ja": "ムーンビーム",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[AoESkill|AoE]",
+   "[Cold]"
+  ],
+  "icon": "SkillGemTriggeredMoonbeamFromPowerCharge_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTriggeredBuriedBladeFromFrenzyCharge",
+  "en": "Buried Blade",
+  "ja": "埋もれた刃",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Attack]",
+   "[Trigger]",
+   "[Melee]",
+   "[Sustained]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTriggeredBuriedBladeFromFrenzyCharge_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemTriggeredSkitteringStoneOnSlam",
+  "en": "Skittering Stone",
+  "ja": "這い回る石",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Minion]",
+   "[Trigger]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemTriggeredSkitteringStoneOnSlam_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SupportGemSkitterbots",
+  "en": "Skitterbots",
+  "ja": "スキッターボット",
+  "color": "blue",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Trap]"
+  ],
+  "icon": "SupportGemSkitterbots_icon",
+  "gem": "SupportGemSkitterbots_gem"
+ },
+ {
+  "id": "SkillGemReflection",
+  "en": "Reflection",
+  "ja": "リフレクション",
+  "color": "white",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Sword]"
+  ],
+  "icon": "SkillGemReflection_icon",
+  "gem": "SkillGemMoltenCrash_gem"
+ },
+ {
+  "id": "SkillGemSpiritsOfSolerai",
+  "en": "Spirits of Solerai",
+  "ja": "スピリットオブソレライ",
+  "color": "blue",
+  "support": false,
+  "tags": [
+   "[Spell]",
+   "[Buff]",
+   "[Persistent]",
+   "[AoESkill|AoE]",
+   "[Fire]",
+   "[DurationSkill|Duration]"
+  ],
+  "icon": "SkillGemSpiritsOfSolerai_icon",
+  "gem": "SkillGemSpiritsOfSolerai_gem"
+ },
+ {
+  "id": "SupportGemSandCoated",
+  "en": "Sand and Death",
+  "ja": "砂と死",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]",
+   "[Attack]",
+   "[Melee]",
+   "[Physical]"
+  ],
+  "icon": "SupportGemSandCoated_icon",
+  "gem": "SupportGemSandCoated_gem"
+ },
+ {
+  "id": "SupportGemDeatheater",
+  "en": "Deatheater",
+  "ja": "デスイーター",
+  "color": "green",
+  "support": true,
+  "tags": [
+   "[SupportGem|Support]"
+  ],
+  "icon": "SupportGemDeatheater_icon",
+  "gem": "SupportGemDeatheater_gem"
+ },
+ {
   "id": "Uncut_Skill_Gem",
   "en": "Uncut Skill Gem",
   "ja": "スキルジェムの原石",
