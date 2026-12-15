@@ -34,12 +34,14 @@ const segs = computed<Seg[]>(() => {
 });
 
 function open(seg: Seg, el: HTMLElement): void {
-  if (!seg.tag || !keywordOf(seg.tag)) return;
+  // [gem:鍵|名前] = 文の中のスキル名 (スイッチ skillWords、mod-words.ts)。ゲームの形のスキルの札を開く
+  const gem = seg.tag?.startsWith("gem:") ? seg.tag.slice(4) : null;
+  if (!gem && (!seg.tag || !keywordOf(seg.tag))) return;
   const r = el.getBoundingClientRect();
   // カードは「x + 10」の所に出るので、下線の右端のすぐ横になるように引いておく
   const x = toCss(r.right) - 8;
   const y = toCss(r.top + r.height / 2);
-  const payload = { kind: "keyword" as const, id: seg.tag, label: seg.s };
+  const payload = gem ? { kind: "gem" as const, en: gem } : { kind: "keyword" as const, id: seg.tag!, label: seg.s };
   if (layerKey == null) hoverStack.openRoot(payload, x, y);
   else hoverStack.openChild(layerKey, payload, x, y);
 }
@@ -66,7 +68,7 @@ onBeforeUnmount(stop);
   <span class="whitespace-pre-line"
     ><template v-for="(g, i) in segs" :key="i"
       ><span
-        v-if="g.tag && keywordOf(g.tag)"
+        v-if="g.tag && (g.tag.startsWith('gem:') || keywordOf(g.tag))"
         class="g-hover-name"
         :class="table ? 'g-dash-word' : ''"
         @mouseenter="(ev) => enter(g, ev)"

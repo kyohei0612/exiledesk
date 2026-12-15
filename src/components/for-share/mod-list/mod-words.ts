@@ -8,6 +8,7 @@
 import terms from "./mod-terms.json";
 import grants from "../../../i18n/skill-grants.json";
 import { lang, type Lang } from "../../../i18n/lang";
+import { flag } from "../../../web/release-flags";
 
 const TERMS = terms as { ja: Record<string, string>; en: Record<string, string> };
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -19,11 +20,36 @@ function reOf(l: Lang): RegExp {
   return res[l]!;
 }
 
-/** 文 (印なし) の言葉に印を付ける。印の [ ] | を含む文はそのまま (二重に付けない) */
+/**
+ * 文の中のスキル名 (スイッチ skillWords、skillwordsui1216。オーナー 12-16「○○をトリガーするやらスキル名の表記なの洗って」)。
+ * 表はジン部長の skill-grants.json の words (文に出た形 → 札の鍵)。印は [gem:鍵|名前] = RichText がスキルの札を開く。
+ * 英語は語の境目、日本語はカタカナの続きの中では当てない (「スキル」の前は切れ目)。
+ */
+const WORDS = (grants as unknown as { words?: { en: Record<string, string>; ja: Record<string, string> } }).words;
+const sres: Partial<Record<Lang, RegExp | null>> = {};
+function skillReOf(l: Lang): RegExp | null {
+  if (sres[l] !== undefined) return sres[l]!;
+  const names = Object.keys(WORDS?.[l] ?? {}).sort((a, b) => b.length - a.length).map(esc);
+  sres[l] = !names.length ? null
+    : l === "en" ? new RegExp(`(?<![A-Za-z'-])(?:${names.join("|")})(?![A-Za-z'-])`, "g")
+    : new RegExp(`(?<![\\u30A0-\\u30FF])(?:${names.join("|")})(?!(?!スキル)[\\u30A0-\\u30FF])`, "g");
+  return sres[l]!;
+}
+const SKILL_ON = flag("skillWords");
+
+/** 文 (印なし) の言葉に印を付ける。スキル名が先 ([gem:鍵|名前]、スイッチ skillWords)、残りにキーワード。印の [ ] | を含む文はそのまま (二重に付けない) */
 export function markTerms(text: string, l: Lang = lang.value): string {
   if (!text || /[[\]|]/.test(text)) return text;
   const dict = TERMS[l];
-  return text.replace(reOf(l), (w) => `[${dict[w]}|${w}]`);
+  const words = (s: string): string => s.replace(reOf(l), (w) => `[${dict[w]}|${w}]`);
+  const sre = SKILL_ON ? skillReOf(l) : null;
+  if (!sre) return words(text);
+  let out = "", last = 0;
+  for (const m of text.matchAll(sre)) {
+    out += words(text.slice(last, m.index)) + `[gem:${WORDS![l][m[0]]}|${m[0]}]`;
+    last = m.index! + m[0].length;
+  }
+  return out + words(text.slice(last));
 }
 
 /** 「スキルを付与: 〇〇」/「Grants Skill: 〇〇」の行 → 前の文と、その後ろ (「レベル18 ハートオブアイス」のレベル込み。ゲームの文の形。ブラッド MOD など) */
