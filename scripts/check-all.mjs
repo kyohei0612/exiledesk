@@ -97,7 +97,7 @@ const TABLES = ["scripts/daily-rules-table.mjs", "scripts/daily-rows-table.mjs",
 // MOD のデータと置き場 = src/vendor/poe2htc・src/services/htc・src/services/mods、テストの道具 = tests/held-odds-all・tests/helpers、回し方 = vitest.config・package.json・pnpm-lock
 const HELD_ODDS_TRIGGERS = /^(src\/services\/craft-stage\/|src\/vendor\/poe2htc\/|src\/services\/htc\/|src\/services\/mods\/|tests\/held-odds-all\/|tests\/helpers\/|vitest\.config\.ts$|package\.json$|pnpm-lock\.yaml$)/;
 // poe2db の 2 本 (知らせ) の git の中のきっかけ: 台本・部品・入口・控えと、比べる MOD のデータと置き場
-const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\.baseline\.json|_audit-poe2db(-tags)?-entry\.ts|_poe2db-common\.mjs|_htc-base-tags\.mjs|_htc-client-tables\.mjs|_bundle-ts\.mjs)$|src\/(vendor\/poe2htc|services\/htc|services\/mods)\/)/;const CHECKS = [
+const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\.baseline\.json|check-poe2db-100\.baseline\.json|_audit-poe2db(-tags)?-entry\.ts|_poe2db-common\.mjs|_htc-base-tags\.mjs|_htc-client-tables\.mjs|_bundle-ts\.mjs)$|src\/(vendor\/poe2htc|services\/htc|services\/mods)\/)/;const CHECKS = [
   // 地図は --fresh = 「③ 地図の紙が古い」も赤 (無いと知らせだけで終わりの値 0 になり、古い地図を見逃した。12-11 エミュ部長の知らせ)
   ...MAP_PAPERS.map(([p, x]) => [`地図 ${p}`, [run("scripts/rule-map.mjs"), "--root", tree, "--paper", p, "--prefix", x, "--check", "--fresh"], 120]),
   ...TABLES.map((t) => [`表 ${path.basename(t, ".mjs")}`, [run(t), "--check", "--root", tree], 120]),
@@ -115,8 +115,7 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   // poe2db の 2 本は写し (git の外、data-cache/poe2db-pages) を取り直した時と 30 日ごとだけ回し、赤は止めずに知らせ (notice)。
   // 外の正解の照らしで、写しが古い間は答えが動かないため (表 ⓪ 7、ブラック 269 の決め「取り直しと月 1」= 既知の赤の札の代わり、12-11)
   // きっかけに git の中の物も (12-15 総点検 1215-D-11): 台本と部品と控え・MOD のデータと置き場が変わった時も回す (前は写しを取り直すまで、データを直しても × が居座った)
-  ["audit-poe2db-tags --check (E-01)", [run("scripts/audit-poe2db-tags.mjs"), "--check"], 180, false, { entries: [], also: POE2DB_TRIGGERS, outside: ["data-cache/poe2db-pages"], notice: true }],
-  ["audit-poe2db-mods --check (E-01)", [run("scripts/audit-poe2db-mods.mjs"), "--check"], 180, false, { entries: [], also: POE2DB_TRIGGERS, outside: ["data-cache/poe2db-pages"], notice: true }],
+  ["audit-poe2db-tags --check (E-01、1.0 の写しと比べる。MOD の比べは check-poe2db-100 に任せた 12-15)", [run("scripts/audit-poe2db-tags.mjs"), "--check"], 180, false, { entries: [], also: POE2DB_TRIGGERS, outside: POE2DB100_CACHE ? [POE2DB100_CACHE] : ["data-cache/poe2db-pages"], notice: true }],
   // 1.0 (スイッチ client100) の見張り 4 本 (ジン部長 12-11、587e4897d。オーナー 12-11「その次見張りの適応かな」)。どれも読む物が変わった時と 30 日ごとだけ (AU-11)。
   // check-poe2db-100 は 2 分かかるので取り込み全部 (craft-stage まで 208 ファイル) でなく、MOD のデータ・言葉・台本と 1.0 の写し (git の外) だけを引き金にする
   ["check-client-100 (1.0 の形)", [run("scripts/check-client-100.mjs")], 300, false,

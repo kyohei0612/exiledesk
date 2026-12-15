@@ -280,7 +280,7 @@
 | 全部位 × 骨・お告げ・品質・触媒・ソケットの打てる / 打てない | `tests/item-classes.test.ts` |
 | ベースの選び画面: baseCatalog の全ベースの `cls` が札の一覧 `CATALOG_ROWS` にある (置き場の行が無くてよいのはユニーク専用 `Golden …` と removed-bases.json の消えたベースだけ、E-98) | `scripts/check-base-shelves.mjs` (`pnpm check:base-shelves`) |
 | データの直しが当て先を失っていない (控えに無い外れ 0、E-06) | `scripts/check-data-fixes.mjs` (`pnpm check:data-fixes`) |
-| 置き場・段・タグが poe2db と合う (今ある食い違いは控えに入れ、控えに無い物が出たら落ちる) | `scripts/audit-poe2db-mods.mjs --check`・`audit-poe2db-tags.mjs --check` (控え `scripts/audit-poe2db.baseline.json`、減ったら `--save`) |
+| 置き場・段・タグが poe2db と合う (今ある食い違いは控えに入れ、控えに無い物が出たら落ちる) | 置き場・段は `scripts/check-poe2db-100.mjs` (1.0 の写しで audit-poe2db-mods を回す、控え `check-poe2db-100.baseline.json`)、タグは `audit-poe2db-tags.mjs --check` (既定で check-poe2db-100 と同じ 1.0 の写し、控え `scripts/audit-poe2db.baseline.json`、減ったら `--save`) |
 | 画面がエンジンの中身を自作しない (段・幅の直読み・# 埋め・生 JSON・Math.random) | `scripts/check-engine-entry.mjs` (E、控えから増えたら落ちる) |
 | CoE と合う決まりは CoE の関数名を spec の `source.coe` に持つ | `docs/reviews/2026-10-16-coe-rule-check.md` |
 | ⑧ 数の表 = コードの定数、③ の行の文が同じ数を書いている | `scripts/engine-num-table.mjs --check` (作り直しは付けずに回す) |
