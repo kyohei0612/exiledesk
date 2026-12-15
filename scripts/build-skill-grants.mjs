@@ -11,7 +11,8 @@
  *   - 名前 → 札の鍵: gem-hover-en.json の鍵 (= クライアント 1.0 の SkillGems の BaseItemTypes の英語名)。大文字小文字は問わない
  *   - 絵: src/components/art/skill-art.json の icon (public/skill-art/<icon>.webp。Decompose = SkillGemCorpseCloud のように名前と違う物がある)
  * 出力: src/i18n/skill-grants.json
- *   { source, en: { <文の英語名>: { key, ja, art? } }, ja: { <文の日本語名>: <英語名> }, miss: [札の無い名前] }
+ *   { source, en: { <文の英語名>: { key, ja, art? } }, ja: { <文の日本語名>: <英語名> }, miss: [札の無い名前],
+ *     words: { en / ja: { <文の中に出たスキル名の形>: <札の鍵> } } }   (words = 文の中のスキル名、12-16 skillwords1216。下の節)
  *   引き方: 文から名前を取る (英語 /^Grants Skill:\s*(?:Level [^ ]+ )?(.+)$/、日本語 /^スキルを付与[:：]\s*(?:レベル\s*[^ ]+\s+)?(.+)$/) → en[名前] か ja[名前] → key で gemHoverOf(key)
  *
  *   node scripts/build-skill-grants.mjs   (data-cache/client-export-gems-detail の csd を読むだけ。無くても MOD の文だけで作る。GEM_EXP で別の置き場)
@@ -62,13 +63,50 @@ for (const [te, tj] of pairs) {
   if (en[name].ja) ja[en[name].ja] ??= name;
 }
 
+// ── 文の中のスキル名 (skillwords1216、オーナー 12-16「○○をトリガーするやらスキル名の表記なの洗って」) ──
+// 「敵をヘビースタンさせた時にインペイリングブレードをトリガーする」のように文の中にあるスキル名。文に実際に出た形 → 札の鍵 (words.en / words.ja)。
+// 名前の元: gem-hover-en の skill・meta (サポートは Freeze・Fork などキーワードと同じ名前が多いので入れない)。日本語名は gem-hover-ja の n と
+// クライアントの skills-ja-client (gem-hover-ja が英語のままの「成長の加速」、文と違う「ブラッドプール」(札は「血だまり」))。
+// 外す物: キーワードの言葉 (mod-terms.json にある Flammability・Parry・Grenade などはキーワードの説明が先)、パッシブの行 (Allocates・を割り当てる・
+// Passives in Radius of)、スキルを付与の行 (上の表)、DENY = 名前が同じでスキルでない物 (洗い出しの紙 docs/org/emulator/notes/2026-12-16-skill-words.md)。
+// 英語の文は小さな語の大文字 (Engulf In Darkness) と、複数語の名前の末の s の無い形 (Toxic Pustule) も同じスキル。
+const DENY = new Set(["Nightmare", "Reflection", "Radiance", "Sacrifice", "Rampage", "Intimidate", "Impurity", "Conduit", "Haemorrhage"]);
+const strip = (s) => (s ?? "").replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, (_, a, b) => b ?? a);
+const terms = J("src/components/for-share/mod-list/mod-terms.json");
+const skJa = J("src/i18n/skills-ja-client.json");
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const skillKeys = Object.keys(gemEn).filter((k) => (gemEn[k].k === "skill" || gemEn[k].k === "meta") && !terms.en[k] && !DENY.has(k));
+const enPat = (k) => esc(k).split(" ").map((w, i) => (i > 0 && /^(?:of|in|the|to|on)$/.test(w) ? `(?:${w}|${w[0].toUpperCase()}${w.slice(1)})` : w)).join(" ") + (k.includes(" ") && k.endsWith("s") ? "?" : "");
+const jaOf = new Map(); // 日本語名 → 鍵
+for (const k of skillKeys) {
+  for (const n of [gemJa[k]?.n, skJa[k], k.endsWith("s") ? skJa[k.slice(0, -1)] : undefined]) if (n && n !== k && !terms.ja[n] && n.length >= 2) jaOf.set(n, k);
+}
+const reEn = new RegExp(skillKeys.sort((a, b) => b.length - a.length).map((k) => `(?<![A-Za-z'-])(?<k${skillKeys.indexOf(k)}>${enPat(k)})(?![A-Za-z'-])`).join("|"), "g");
+const KANA = "\\u30A0-\\u30FF";
+const reJa = new RegExp(`(?<![${KANA}])(?:${[...jaOf.keys()].sort((a, b) => b.length - a.length).map(esc).join("|")})(?!(?!スキル)[${KANA}])`, "g"); // 「ファイヤーボールスキル」の「スキル」は切れ目
+const SKIP = /^(?:Allocates |Grants Skill|スキルを付与)|を割り当てる$|Passives in Radius of|を中心とする範囲内/;
+const texts = []; // [英語, 日本語]
+for (const m of Object.values(J("src/i18n/mods-bundle.json"))) texts.push([strip(m.text_en), strip(m.text_ja)]);
+for (const f of ["mod-text-ja", "mod-text-ja-100", "unique-mods-ja"]) for (const [e, j] of Object.entries(J(`src/i18n/${f}.json`))) texts.push([e, typeof j === "string" ? j : ""]);
+for (const m of J("src/services/craft-stage/blood-mods-100.json").mods) texts.push([m.text ?? "", m.textJa ?? ""]);
+const words = { en: {}, ja: {} };
+for (const [te, tj] of texts) {
+  for (const line of te.split(/\n| \/ /)) if (!SKIP.test(line)) for (const m of line.matchAll(reEn)) {
+    const g = Object.entries(m.groups).find(([, v]) => v)[0];
+    words.en[m[0]] ??= skillKeys[+g.slice(1)];
+  }
+  for (const line of tj.split(/\n| \/ /)) if (!SKIP.test(line)) for (const m of line.matchAll(reJa)) words.ja[m[0]] ??= jaOf.get(m[0]);
+}
+
 const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const out = {
-  source: "scripts/build-skill-grants.mjs が作る (手で書かない)。札の中身は gem-hover-ja/en.json (クライアント 1.0)。名前は MOD の文 (mod-text-ja・unique-mods-ja・blood-mods-100) と 1.0 の stat_descriptions.csd",
+  source: "scripts/build-skill-grants.mjs が作る (手で書かない)。札の中身は gem-hover-ja/en.json (クライアント 1.0)。名前は MOD の文 (mod-text-ja・unique-mods-ja・blood-mods-100) と 1.0 の stat_descriptions.csd。words = 文の中のスキル名 (文に出た形 → 札の鍵)",
   en: sortObj(en),
   ja: sortObj(ja),
   miss: [...miss].sort(),
+  words: { en: sortObj(words.en), ja: sortObj(words.ja) },
 };
 writeFileSync(join(root, "src/i18n/skill-grants.json"), JSON.stringify(out, null, 1) + "\n");
 const noArt = Object.entries(en).filter(([, v]) => !v.art).map(([k]) => k);
+console.log(`文の中のスキル名 英語 ${Object.keys(words.en).length}・日本語 ${Object.keys(words.ja).length}`);
 console.log(`スキルを付与の名前 ${Object.keys(en).length} (日本語の名前 ${Object.keys(ja).length})、札の無い名前 ${miss.size} ${[...miss].join(" / ")}、絵の無い ${noArt.length} ${noArt.join(" / ")}`);
