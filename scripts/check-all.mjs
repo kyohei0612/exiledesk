@@ -149,8 +149,8 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   // 抜け道のテスト集は見張り (フック・git の commit-msg とそれが呼ぶ台本 = commit-index.cjs の守りの一覧) が変わった時と 30 日ごと (表 ⓪ 1)。
   // 回すのは main の作業場のフック (--hooks REPO) なので、作業場の書きかけの見張りも変わりに数える。
   // きっかけは絞らない (12-15 監査部長): git の組は commit の見張りを本当に打ち、commit-more が表の台本 (shared-ui-table など) を回す = 守りの一覧のどれが変わっても結果が変わり得る。
-  // 長さ (約 200 秒) は vitest の列と並べて隠す (下の 3.)
-  ["抜け道のテスト集 (B13)", [run("scripts/bypass-cases.mjs"), "--hooks", REPO], 600, false,
+  // 長さ (12-15 の 2116 件で約 700 秒) は vitest の列と並べて隠す (下の 3.)。切りは 1200 秒 (600 では件が増えて時間切れになった)
+  ["抜け道のテスト集 (B13)", [run("scripts/bypass-cases.mjs"), "--hooks", REPO], 1200, false,
     { entries: [], also: /^(\.claude\/(hooks\/|settings\.json$)|\.githooks\/|scripts\/(bypass-cases\.|precommit-guard\.mjs$|commit-[^/]+\.cjs$|index-mirror\.cjs$|replay-commit\.cjs$|_marks\.mjs$|owner-of\.mjs$))/, protectedFiles: true, worktree: true }],
   ["型 vue-tsc", [run("node_modules/vue-tsc/bin/vue-tsc.js"), "--noEmit", "-p", "tsconfig.json"], 600, true],
   // vitest は 2 回に分ける (12-10 監査部長): 長い held-odds-all (ジン、1 ファイル 130〜187 秒) を一緒に並べると、全部通っても vitest の裏の通信
