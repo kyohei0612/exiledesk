@@ -5,7 +5,7 @@
 // 出力: src/data/base-info.json { 英語名: { lv, str, dex, int, spirit, reload, range, block, skills: [ジェムの英語名] } }
 // 2026-12-15 クライアント 1.0.0.1 の表に替えた (スイッチ client100 は本番に出ている。0.4 の表のままで、poe2db の品の頁とタージ・鎧など 200 品ほどの
 //   レベル・能力値の要求が違っていた = 2026-12-15-poe2db-diff.md の 4)。同じ英語名の行が 2 つ以上ある物 (1.0 で Steeltoe Boots が Studded Boots に
-//   名前替えして Cruel 版の Studded Boots と 2 つ、Runemastered Venerable Defender の能力値違い 4 つなど) は 1 行だけを読む: エミュのベースのレベル
+//   名前替えして Cruel 版の Studded Boots と 2 つ、Runemastered Venerable Defender の能力値違い 4 つなど) は 1 行だけを読む (_base-row-100.mjs): ユニークからだけの版でない行の、エミュのベースのレベル
 //   (htcBaseInfo の lvl = 札のレベルの出どころ) と同じ DropLevel の最初の行、無ければ表の最初の行 (poe2db の頁の最初の品と同じ)。
 //   前は最初の行のレベルと後の行の能力値が混ざっていた (Venerable Defender の Str 67・Dex 67・Int 107)。
 //   1.0 に無い 0.4 の名前 (消えたベース・名前の替わる前の名前) は前の書き出しの値を残す (1.0 より前のレシピの札用)。
@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
+import { pickRows } from "./_base-row-100.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DM = process.env.DM ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11";
@@ -27,14 +28,7 @@ const emuLvl = htcBaseInfo(); // 英語名 → { lvl, … } (1.0 を当てた後
 function build(dir) {
   const T = (name) => JSON.parse(readFileSync(join(dir, "English", `${name}.json`), "utf8"));
   const bit = T("BaseItemTypes");
-  const first = new Map(); // 英語名 → 読む 1 行 (エミュのレベルと同じ DropLevel の最初の行、無ければ最初の行)
-  bit.forEach((b, i) => {
-    if (!b.Name) return;
-    const cur = first.get(b.Name);
-    if (cur == null) { first.set(b.Name, i); return; }
-    const lv = emuLvl[b.Name]?.lvl;
-    if (lv != null && bit[cur].DropLevel !== lv && b.DropLevel === lv) first.set(b.Name, i);
-  });
+  const first = pickRows(bit, (n) => emuLvl[n]?.lvl); // 英語名 → 読む 1 行 (_base-row-100.mjs)
   const out = {};
   const row = (i) => {
     const n = bit[i]?.Name;

@@ -14388,7 +14388,7 @@
   "Runeforged Fur Plate": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの毛皮張りのプレート",
-   "lvl": 38,
+   "lvl": 4,
    "defence": {
     "ar": 275,
     "ward": 69
@@ -14469,7 +14469,7 @@
   "Runeforged Colosseum Plate": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージのコロシアムプレート",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 356
    }
@@ -14488,7 +14488,7 @@
   "Runeforged Glorious Plate": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの栄光のプレート",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 430
    }
@@ -14496,7 +14496,7 @@
   "Runeforged Conqueror Plate": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの征服者のプレート",
-   "lvl": 68,
+   "lvl": 67,
    "implicits": [
     {
      "en": "(30-40)% increased Stun Threshold",
@@ -14614,7 +14614,7 @@
   "Runeforged Strider Vest": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージのストライダーベスト",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 356
    }
@@ -14622,7 +14622,7 @@
   "Runeforged Hardleather Coat": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージのハードレザーコート",
-   "lvl": 56,
+   "lvl": 58,
    "defence": {
     "ward": 378
    }
@@ -14630,7 +14630,7 @@
   "Runeforged Exquisite Vest": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの精巧なベスト",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 430
    }
@@ -14756,7 +14756,7 @@
   "Runeforged Imperial Robe": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの帝国のローブ",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 356
    }
@@ -14772,7 +14772,7 @@
   "Runeforged Havoc Raiment": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの破壊の装束",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 430
    }
@@ -14780,7 +14780,7 @@
   "Runeforged Enlightened Robe": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの覚者のローブ",
-   "lvl": 68,
+   "lvl": 73,
    "implicits": [
     {
      "en": "(40-50)% increased Mana Regeneration Rate",
@@ -14794,7 +14794,7 @@
   "Runeforged Arcane Raiment": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの神秘の装束",
-   "lvl": 73,
+   "lvl": 67,
    "implicits": [
     {
      "en": "(20-25)% increased Energy Shield Recharge Rate",
@@ -14888,7 +14888,7 @@
   "Runeforged Lamellar Mail": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージのラメラーメイル",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 356
    }
@@ -14904,7 +14904,7 @@
   "Runeforged Heroic Armour": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの英雄の鎧",
-   "lvl": 65,
+   "lvl": 61,
    "implicits": [
     {
      "en": "+(60-80) to maximum Life",
@@ -14918,7 +14918,7 @@
   "Runeforged Tournament Mail": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージのトーナメントメイル",
-   "lvl": 68,
+   "lvl": 67,
    "implicits": [
     {
      "en": "+(20-25)% to Lightning Resistance",
@@ -15022,7 +15022,7 @@
   "Runeforged Gilded Vestments": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの金装の祭服",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 356
    }
@@ -15030,7 +15030,7 @@
   "Runeforged Venerated Mantle": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの尊者の外套",
-   "lvl": 54,
+   "lvl": 58,
    "defence": {
     "ward": 367
    }
@@ -15038,7 +15038,7 @@
   "Runeforged Revered Vestments": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの畏敬の祭服",
-   "lvl": 65,
+   "lvl": 61,
    "implicits": [
     {
      "en": "+1% to all Maximum Elemental Resistances",
@@ -15052,7 +15052,7 @@
   "Runeforged Corvus Mantle": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの鴉の外套",
-   "lvl": 68,
+   "lvl": 67,
    "implicits": [
     {
      "en": "+(20-30) to Spirit",
@@ -15154,7 +15154,7 @@
   "Runeforged Clandestine Jacket": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの隠密のジャケット",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 356
    }
@@ -15162,7 +15162,7 @@
   "Runeforged Monastic Garb": {
    "cls": "Body_Armours",
    "ja": "ルーンフォージの修道士の服",
-   "lvl": 56,
+   "lvl": 58,
    "defence": {
     "ward": 378
    }
@@ -15498,7 +15498,7 @@
   "Runeforged Sentinel Greathelm": {
    "cls": "Helmets",
    "ja": "ルーンフォージの歩哨のグレートヘルム",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 233
    }
@@ -15506,7 +15506,7 @@
   "Runeforged Goliath Greathelm": {
    "cls": "Helmets",
    "ja": "ルーンフォージのゴライアスのグレートヘルム",
-   "lvl": 57,
+   "lvl": 58,
    "defence": {
     "ward": 252
    }
@@ -15514,7 +15514,7 @@
   "Runeforged Guardian Greathelm": {
    "cls": "Helmets",
    "ja": "ルーンフォージの守護者のグレートヘルム",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 282
    }
@@ -15540,7 +15540,7 @@
   "Runeforged Lace Hood": {
    "cls": "Helmets",
    "ja": "ルーンフォージのレースのフード",
-   "lvl": 38,
+   "lvl": 16,
    "implicits": [
     {
      "en": "(30-50)% increased Ignite Magnitude",
@@ -15600,7 +15600,7 @@
   "Runeforged Velvet Cap": {
    "cls": "Helmets",
    "ja": "ルーンフォージのベルベットの帽子",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 233
    }
@@ -15608,7 +15608,7 @@
   "Runeforged Covert Hood": {
    "cls": "Helmets",
    "ja": "ルーンフォージの隠密のフード",
-   "lvl": 56,
+   "lvl": 57,
    "defence": {
     "ward": 248
    }
@@ -15696,7 +15696,7 @@
   "Runeforged Noble Circlet": {
    "cls": "Helmets",
    "ja": "ルーンフォージの貴族のサークレット",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 233
    }
@@ -15704,7 +15704,7 @@
   "Runeforged Twilight Tiara": {
    "cls": "Helmets",
    "ja": "ルーンフォージの黄昏のティアラ",
-   "lvl": 58,
+   "lvl": 59,
    "defence": {
     "ward": 256
    }
@@ -15712,7 +15712,7 @@
   "Runeforged Magus Tiara": {
    "cls": "Helmets",
    "ja": "ルーンフォージの魔導士のティアラ",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 282
    }
@@ -15780,7 +15780,7 @@
   "Runeforged Decorated Helm": {
    "cls": "Helmets",
    "ja": "ルーンフォージの装飾兜",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 233
    }
@@ -15788,7 +15788,7 @@
   "Runeforged Gallant Helm": {
    "cls": "Helmets",
    "ja": "ルーンフォージの勇士のヘルム",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 282
    }
@@ -15856,7 +15856,7 @@
   "Runeforged Lavish Crown": {
    "cls": "Helmets",
    "ja": "ルーンフォージの豪華な冠",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 233
    }
@@ -15864,7 +15864,7 @@
   "Runeforged Archon Crown": {
    "cls": "Helmets",
    "ja": "ルーンフォージのアルコンの冠",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 282
    }
@@ -15932,7 +15932,7 @@
   "Runeforged Shaded Mask": {
    "cls": "Helmets",
    "ja": "ルーンフォージの遮光の仮面",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 233
    }
@@ -15940,7 +15940,7 @@
   "Runeforged Death Mask": {
    "cls": "Helmets",
    "ja": "ルーンフォージのデスマスク",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 282
    }
@@ -16127,7 +16127,7 @@
   "Runeforged Titan Mitts": {
    "cls": "Gloves",
    "ja": "ルーンフォージのタイタンのミット",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 117
    }
@@ -16197,7 +16197,7 @@
   "Runeforged Hardened Bracers": {
    "cls": "Gloves",
    "ja": "ルーンフォージの焼き入れの弓籠手",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 117
    }
@@ -16205,7 +16205,7 @@
   "Runeforged Engraved Bracers": {
    "cls": "Gloves",
    "ja": "ルーンフォージの彫刻の弓籠手",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ev": 133,
     "ward": 35
@@ -16268,7 +16268,7 @@
   "Runeforged Embroidered Gloves": {
    "cls": "Gloves",
    "ja": "ルーンフォージの刺繍入りの手袋",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 117
    }
@@ -16276,7 +16276,7 @@
   "Runeforged Adorned Gloves": {
    "cls": "Gloves",
    "ja": "ルーンフォージの装飾の手袋",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 141
    }
@@ -16324,7 +16324,7 @@
   "Runeforged Burnished Gauntlets": {
    "cls": "Gloves",
    "ja": "ルーンフォージの研磨されたガントレット",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 117
    }
@@ -16332,7 +16332,7 @@
   "Runeforged Ornate Gauntlets": {
    "cls": "Gloves",
    "ja": "ルーンフォージの装飾のガントレット",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 141
    }
@@ -16380,7 +16380,7 @@
   "Runeforged Righteous Cuffs": {
    "cls": "Gloves",
    "ja": "ルーンフォージの正義のカフス",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 117
    }
@@ -16388,7 +16388,7 @@
   "Runeforged Signet Cuffs": {
    "cls": "Gloves",
    "ja": "ルーンフォージの印章のカフス",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 141
    }
@@ -16436,7 +16436,7 @@
   "Runeforged Furtive Wraps": {
    "cls": "Gloves",
    "ja": "ルーンフォージの隠密のラップ",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 117
    }
@@ -16444,7 +16444,7 @@
   "Runeforged Utility Wraps": {
    "cls": "Gloves",
    "ja": "ルーンフォージの実用的なラップ",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 141
    }
@@ -16601,7 +16601,7 @@
   "Runeforged Monument Greaves": {
    "cls": "Boots",
    "ja": "ルーンフォージのモニュメントグリーヴ",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 175
    }
@@ -16609,7 +16609,7 @@
   "Runeforged Totemic Greaves": {
    "cls": "Boots",
    "ja": "ルーンフォージのトーテムのグリーヴ",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 211
    }
@@ -16671,7 +16671,7 @@
   "Runeforged Leatherplate Boots": {
    "cls": "Boots",
    "ja": "ルーンフォージのレザープレートブーツ",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 175
    }
@@ -16679,7 +16679,7 @@
   "Runeforged Embroidered Boots": {
    "cls": "Boots",
    "ja": "ルーンフォージの刺繍入りブーツ",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 211
    }
@@ -16741,7 +16741,7 @@
   "Runeforged Studded Sandals": {
    "cls": "Boots",
    "ja": "ルーンフォージの鋲付きのサンダル",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 175
    }
@@ -16749,7 +16749,7 @@
   "Runeforged Elaborate Sandals": {
    "cls": "Boots",
    "ja": "ルーンフォージの精巧なサバトン",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 211
    }
@@ -16797,7 +16797,7 @@
   "Runeforged Flexile Sabatons": {
    "cls": "Boots",
    "ja": "ルーンフォージの柔軟なサバトン",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 175
    }
@@ -16805,7 +16805,7 @@
   "Runeforged Bold Sabatons": {
    "cls": "Boots",
    "ja": "ルーンフォージの剛胆なサバトン",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 211
    }
@@ -16853,7 +16853,7 @@
   "Runeforged Gilt Leggings": {
    "cls": "Boots",
    "ja": "ルーンフォージの金装のレギンス",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 175
    }
@@ -16861,7 +16861,7 @@
   "Runeforged Pious Leggings": {
    "cls": "Boots",
    "ja": "ルーンフォージの敬虔なレギンス",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 211
    }
@@ -16909,7 +16909,7 @@
   "Runeforged Velour Shoes": {
    "cls": "Boots",
    "ja": "ルーンフォージのベロアシューズ",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 175
    }
@@ -16917,7 +16917,7 @@
   "Runeforged Bladed Shoes": {
    "cls": "Boots",
    "ja": "ルーンフォージの刃付きシューズ",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 211
    }
@@ -17159,7 +17159,7 @@
   "Runeforged Phalanx Tower Shield": {
    "cls": "Shields",
    "ja": "ルーンフォージのファランクスのタワーシールド",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 146
    },
@@ -17185,7 +17185,7 @@
   "Runeforged Blacksteel Tower Shield": {
    "cls": "Shields",
    "ja": "ルーンフォージの黒鉄のタワーシールド",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 176
    },
@@ -17318,7 +17318,7 @@
   "Runeforged Mosaic Targe": {
    "cls": "Shields",
    "ja": "ルーンフォージのモザイクタージ",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 146
    },
@@ -17344,7 +17344,7 @@
   "Runeforged Grand Targe": {
    "cls": "Shields",
    "ja": "ルーンフォージの大いなるタージ",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 176
    },
@@ -17487,7 +17487,7 @@
   "Runeforged Stoic Crest Shield": {
    "cls": "Shields",
    "ja": "ルーンフォージの不動のクレストシールド",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 146
    },
@@ -17513,7 +17513,7 @@
   "Runeforged Deified Crest Shield": {
    "cls": "Shields",
    "ja": "ルーンフォージの神聖なクレストシールド",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 176
    },
@@ -17680,7 +17680,7 @@
   "Runeforged Array Buckler": {
    "cls": "Bucklers",
    "ja": "ルーンフォージの整列のフォーカス",
-   "lvl": 55,
+   "lvl": 59,
    "defence": {
     "ward": 122
    },
@@ -17693,7 +17693,7 @@
   "Runeforged Aegis Buckler": {
    "cls": "Bucklers",
    "ja": "ルーンフォージのイージスバックラー",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 141
    },
@@ -17970,7 +17970,7 @@
   "Runeforged Elegant Focus": {
    "cls": "Foci",
    "ja": "ルーンフォージのエレガントフォーカス",
-   "lvl": 52,
+   "lvl": 54,
    "defence": {
     "ward": 146
    }
@@ -17986,7 +17986,7 @@
   "Runeforged Magus Focus": {
    "cls": "Foci",
    "ja": "ルーンフォージの魔導士のフォーカス",
-   "lvl": 65,
+   "lvl": 61,
    "defence": {
     "ward": 176
    }
