@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.10",
+  "date": "2026-12-15",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "日本語の画面で英語のまま出ていた MOD の文 (範囲のジュエル・3 属性の部位・盾や杖の冒涜など 29 種) を日本語にしました",
+    "en": "Japanese screen: translated 29 modifier lines added in 1.0 that still showed in English (radius jewels, tri-attribute bases, some Desecrated mods, etc.)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "3 属性の胴の「受ける発火の持続時間」が「増加」と逆に出ていたのを直しました",
+    "en": "Fixed \"Ignite Duration on you\" on tri-attribute body armours showing as \"increased\" instead of \"reduced\""
+   }
+  ]
+ },
+ {
   "v": "1.0.9",
   "date": "2026-12-15",
   "items": [
@@ -830,18 +848,6 @@
     "area": "",
     "text": "ブログの一覧に「投稿」ボタンを付け、記事を書いて投稿できるようにしました",
     "en": "You can now write and publish your own posts from the \"Post\" button on the blog list"
-   }
-  ]
- },
- {
-  "v": "0.1.876",
-  "date": "2026-12-05",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 保存したレシピや共有 URL を開いた時、同じ手で戻る箱があると当たりの箱が抜け、「完成の箱へ一度も着かない」などの要確認が余計に出ることがあったのを直しました",
-    "en": "Simulator: Opening a saved recipe or shared URL could drop a hit box when another box returned with the same craft, adding extra \"never reaches a finished box\" warnings. Fixed"
    }
   ]
  }

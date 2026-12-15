@@ -1,4 +1,8 @@
 {
+  "1.0.10": [
+    "Japanese screen: translated 29 modifier lines added in 1.0 that still showed in English (radius jewels, tri-attribute bases, some Desecrated mods, etc.)",
+    "Fixed \"Ignite Duration on you\" on tri-attribute body armours showing as \"increased\" instead of \"reduced\""
+  ],
   "1.0.9": [
     "Fixed Focus \"more Spell Damage\" values, which were 10x too high on the level 25, 40 and 55 tiers",
     "Matched base requirements, Runeforged levels, belt flask charge generation, some Soul Core and Essence values, and some modifier tags to PoE2 1.0 data"
