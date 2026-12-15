@@ -13,22 +13,19 @@ import { client100On } from "./client-100-on";
 import artJson from "./client-100-art.json";
 import type { BaseInfo } from "./patch-types";
 import type { ItemBase } from "../../vendor/poe2htc/engine/types";
-import { fillHashes, jaOfModLine } from "./mod-text";
+import { implicitJa100 } from "./implicits-100";
 
 type Implicit = { en: string; ja: string };
 const HAS_JA = /[぀-ヿ一-鿿]/;
 /**
- * クライアント 1.0 の日本語が英語のままの地の行は、MOD の文の表 (mod-text-ja-100 = poe2db jp の頁の訳ほか) で引いて数を入れる。
- * 12-15 最終チェック長: 日本語の画面のベース選びで矢筒の地の行「+100% Surpassing chance to Pierce a target」が英語のままだった
- * (poe2db jp は「100%の確率で敵を貫通する」)。表にも無い行 (クロスボウの「… Projectiles of Merging Skills」= poe2db jp も英語) は英語のまま
+ * クライアント 1.0 の日本語が英語のままの暗黙 MOD は、1.0 の暗黙の辞書 (implicits-100.json) の同じ英語の文の日本語を使う。
+ * 12-15 最終チェック長・オーナー「あそこは暗黙MODって辞書登録ね」: 日本語の画面のベース選びで貫通の矢筒の暗黙 MOD が英語のままだった。
+ * 辞書に無い行 (クロスボウの「… Projectiles of Merging Skills」= poe2db jp もゲームも英語) は英語のまま
  */
-const jaImplicit = (l: Implicit): Implicit => {
+const jaImplicit = (base: string) => (l: Implicit): Implicit => {
   if (HAS_JA.test(l.ja)) return l;
-  const t = jaOfModLine(l.en);
-  if (!t || !HAS_JA.test(t)) return l;
-  const vals = [...l.en.matchAll(/\((-?[0-9.]+)-(-?[0-9.]+)\)|-?[0-9]+(?:\.[0-9]+)?/g)].map((m) => (m[1] != null ? [Number(m[1]), Number(m[2])] : [Number(m[0]), Number(m[0])]));
-  if ((t.match(/#/g) ?? []).length !== vals.length) return l;
-  return { en: l.en, ja: fillHashes(t, vals) };
+  const ja = implicitJa100(base, l.en);
+  return ja ? { en: l.en, ja } : l;
 };
 type ImplicitStat = { stats: Array<[string, number, number]>; tags: string[] };
 type Stats = { cls: string; lvl?: number; armour?: number; evasion?: number; es?: number; block?: number; phys?: [number, number]; aps?: number; crit?: number };
@@ -61,7 +58,7 @@ export function applyBases100(bases: Map<string, ItemBase>, info: Record<string,
     if (e.cls) next.cls = e.cls;
     if (e.ja != null) next.ja = e.ja;
     if (e.lvl != null) next.lvl = e.lvl;
-    if (e.implicits) { next.implicits = e.implicits.map(jaImplicit); delete (next as { implicitVariants?: unknown }).implicitVariants; }
+    if (e.implicits) { next.implicits = e.implicits.map(jaImplicit(en)); delete (next as { implicitVariants?: unknown }).implicitVariants; }
     if (e.grants) (next as { grants?: unknown }).grants = e.grants;
     if (e.limits === null) delete next.limits;
     else if (e.limits) next.limits = e.limits;

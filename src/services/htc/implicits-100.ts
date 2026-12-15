@@ -42,6 +42,12 @@ export function applyImplicits100(info: Record<string, BaseInfo>): Record<string
   return out;
 }
 
+/**
+ * そのベースの同じ英語の文の暗黙 MOD の日本語 (無ければ null)。client-100-bases.ts が、クライアント 1.0 の日本語が英語のままの行に使う
+ * (12-15 最終チェック長・オーナー「あそこは暗黙MODって辞書登録ね」: 貫通の矢筒の暗黙 MOD が日本語の画面で英語のままだった)
+ */
+export const implicitJa100 = (base: string, en: string): string | null => TABLE.bases[base]?.find((l) => l.en === en)?.ja ?? null;
+
 /** 1.0 で暗黙が替わったベースの stat (implicit-stats.json と同じ形、baseInfo.implicits と同じ並び)。替わっていなければ null */
 export function implicitStats100(base: string): Array<{ stats: Array<[string, number, number]>; tags: string[] }> | null {
   const lines = TABLE.bases[base];

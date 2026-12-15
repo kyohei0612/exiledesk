@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-10",
  "source": "パッチノート 1.0.0 (docs/org/research/notes/poe2-683-craft/list-2.md の [1403]〜[1407]・[1439]〜[1445]・[1473]・[1476]・[1477]・[1491]・[1495]・[1496])。新しく作る品の暗黙 (Existing items are not affected は既にある品の話)",
- "note": "bases = そのベースの暗黙の全部 (並びどおり)。stats は [stat の id, 最小, 最大] の生の値 (implicit-stats.json と同じ形)、文と stat は同じ言い方の既にある MOD (data-cache/mods.en.json・mods.ja.json) から引いた。stats の無い行は同じ言い方の MOD が無く、文だけ (日本語は既にある言い回しに合わせた仮)。swaps = 部位の全部のベースで、同じ英語の文の暗黙を差し替える",
+ "note": "bases = そのベースの暗黙の全部 (並びどおり)。stats は [stat の id, 最小, 最大] の生の値 (implicit-stats.json と同じ形)、文と stat は同じ言い方の既にある MOD (data-cache/mods.en.json・mods.ja.json) から引いた。stats の無い行は同じ言い方の MOD が無く、文だけ (日本語は既にある言い回しに合わせた仮)。swaps = 部位の全部のベースで、同じ英語の文の暗黙を差し替える。Penetrating Quiver は 12-15 に足した (英語の文と stat はクライアント 1.0.0.1、日本語は poe2db jp の Quivers の頁 = 1.0 の前の「100%の確率で敵を貫通する」と同じ)。client-100-bases.json の日本語が英語のままの暗黙 MOD は、同じ英語の文のこの表の日本語を使う (client-100-bases.ts)",
  "bases": {
   "Dyad Crossbow": [{ "en": "Rain Skills fire an additional Projectile", "ja": "レインスキルは投射物を追加で1個放つ" }],
   "Twin Crossbow": [{ "en": "Rain Skills fire an additional Projectile", "ja": "レインスキルは投射物を追加で1個放つ" }],
@@ -31,6 +31,7 @@
   "Akoyan Club": [{ "en": "Generate 1 Glory when you kill an enemy", "ja": "敵を倒した時にグローリーを1生成する" }],
   "Serrated Quiver": [{ "en": "Attacks have (15-20)% chance to Maim on Hit", "ja": "アタックはヒット時に(15-20)%の確率で重傷を付与する", "stats": [["maim_on_hit_%", 15, 20]], "tags": ["attack"] }],
   "Toxic Quiver": [{ "en": "(15-25)% increased Magnitude of Poison you inflict", "ja": "プレイヤーが付与した毒の強度が(15-25)%増加する", "stats": [["base_poison_effect_+%", 15, 25]], "tags": ["damage", "ailment"] }],
+  "Penetrating Quiver": [{ "en": "+100% Surpassing chance to Pierce a target", "ja": "100%の確率で敵を貫通する", "stats": [["base_chance_to_pierce_%", 100, 100]], "tags": [] }],
   "Fine Belt": [
    { "en": "Has (1-2) Charm Slots", "ja": "(1-2)個のチャームスロットを持つ" },
    { "en": "Flasks gain (0.25-0.33) charges per Second", "ja": "フラスコは毎秒(0.25-0.33)のチャージを獲得する", "stats": [["generate_x_charges_for_any_flask_per_minute", 15, 20]], "tags": [] }

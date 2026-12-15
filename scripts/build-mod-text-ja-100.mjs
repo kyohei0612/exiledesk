@@ -8,7 +8,7 @@
  * 日本語は頭で書かない。出どころの順:
  *   1. poe2db の jp の頁 (us の頁と同じ並びの行。レベル・系統・側が同じ時だけ。E-01 の正)
  *   2. クライアント 1.0 の mods.ja.json (英語の文で引き、訳がある物だけ。DM の datamine の写し)
- * ベースの地の行 (client-100-bases.json の日本語が英語のままの行) もこの表に入れ、client-100-bases.ts が引く。--check は仕上がりの地の行も見る (12-15 矢筒)。
+ * --check はベースの暗黙 MOD も見る (仕上がりの baseInfo に GAME_EN の外の英語が残ると落ちる。直しは 1.0 の暗黙の辞書 implicits-100.json に足す、12-15 矢筒)。
  * どちらにも訳が無い物 (ゲームの日本語でも英語の行) は英語のまま出す。その行は下の GAME_EN に並べ、見張りは「並べた物の外に英語が残る」で落ちる。
  *
  *   node scripts/build-mod-text-ja-100.mjs            表を作り直す (CLIENT100=1 で回す。台本の中で付ける)
@@ -35,7 +35,7 @@ const GAME_EN = [
   "Invocated Spells deal #% more Damage", // AbyssModFocusKurgalPrefixInvocationMoreSpellDamage・AbyssModWandKurgalPrefixInvocatedMoreSpellDamage
   "#% more Spell Damage with Spells that cost Life", // AbyssModStaffAmanamuPrefixMoreSpellDamageWithSpellsThatCostLife・…Wand…
   "#% more Spell Damage while wielding a Melee Weapon", // フォーカスのウラマン (poe2db jp も英語)
-  "#% chance to double Projectiles of Merging Skills", // ベースの地の行: クロスボウ (Esoteric・Extravagant、CrossbowImplicitMergingDoubleProjectiles1。poe2db jp の Crossbows も英語)
+  "#% chance to double Projectiles of Merging Skills", // ベースの暗黙 MOD: クロスボウ (Esoteric・Extravagant、CrossbowImplicitMergingDoubleProjectiles1。poe2db jp の Crossbows も英語)
 ];
 
 const { loadPatchSync, jaOfModLine, htcBaseInfo } = await bundleEntry("scripts/_mod-text-ja-100-entry.ts");
@@ -122,16 +122,9 @@ for (const m of data.mods.values()) {
     left.set(key, (left.get(key) ?? false) || pooled.has(m.id));
   }
 }
-// ベースの地の行 (12-15 最終チェック長: 日本語の画面のベース選びで矢筒の地の行が英語のままだった)。
-// クライアント 1.0 の日本語が英語のままの行は client-100-bases.ts がこの表で引くので、生の client-100-bases.json の行も表に入れる
-const rawBases = JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/client-100-bases.json"), "utf8")).bases ?? {};
-for (const e of Object.values(rawBases)) for (const x of e.implicits ?? []) {
-  const key = plainLine(x.en);
-  if (HAS_JA.test(x.ja) || out[key] || (prev[key] == null && jaOfModLine(x.en))) continue;
-  const ja = lookup(x.en);
-  if (ja) out[key] = ja;
-}
-// 仕上がり (アプリと同じ baseInfo) の地の行で日本語の無い物 = 画面に英語で出る行
+// ベースの暗黙 MOD (12-15 最終チェック長: 日本語の画面のベース選びで貫通の矢筒の暗黙 MOD が英語のままだった)。
+// 直しはこの表でなく 1.0 の暗黙の辞書 src/services/htc/implicits-100.json に足す (オーナー「あそこは暗黙MODって辞書登録ね」)。
+// ここは見張りだけ: 仕上がり (アプリと同じ baseInfo) の暗黙 MOD で日本語の無い物 = 画面に英語で出る行
 const baseLeft = new Map(); // 行 → ベースの名前
 for (const [b, i] of Object.entries(htcBaseInfo())) for (const set of [i.implicits ?? [], ...(i.implicitVariants ?? [])]) for (const x of set) {
   if (!HAS_JA.test(x.ja ?? "") && !baseLeft.has(plainLine(x.en || x.ja))) baseLeft.set(plainLine(x.en || x.ja), b);
@@ -140,9 +133,9 @@ const sorted = Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b 
 const leftPooled = [...left].filter(([, p]) => p).map(([k]) => k);
 const unknown = leftPooled.filter((k) => !GAME_EN.includes(k));
 const unknownBase = [...baseLeft].filter(([k]) => !GAME_EN.includes(k));
-console.log(`表 ${Object.keys(sorted).length} 行 (前 ${Object.keys(prev).length}) / 英語のまま: 置き場にある ${leftPooled.length} 行 (ゲームも英語 ${leftPooled.length - unknown.length}・外 ${unknown.length})、置き場に無い ${left.size - leftPooled.length} 行 / ベースの地の行 ${baseLeft.size} 行 (外 ${unknownBase.length})`);
+console.log(`表 ${Object.keys(sorted).length} 行 (前 ${Object.keys(prev).length}) / 英語のまま: 置き場にある ${leftPooled.length} 行 (ゲームも英語 ${leftPooled.length - unknown.length}・外 ${unknown.length})、置き場に無い ${left.size - leftPooled.length} 行 / ベースの暗黙 MOD ${baseLeft.size} 行 (外 ${unknownBase.length})`);
 for (const k of unknown) console.log(`  英語のまま (出どころに訳が無い): ${k}`);
-for (const [k, b] of unknownBase) console.log(`  ベースの地の行が英語のまま (${b}): ${k}`);
+for (const [k, b] of unknownBase) console.log(`  ベースの暗黙 MOD が英語のまま (${b}、implicits-100.json に足す): ${k}`);
 if (CHECK) {
   const same = JSON.stringify(sorted) === JSON.stringify(prev);
   if (!same) console.log(`表が作り直しと違う: node scripts/build-mod-text-ja-100.mjs で作り直す`);
