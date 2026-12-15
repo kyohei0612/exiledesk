@@ -1,5 +1,29 @@
 [
  {
+  "v": "1.0.12",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュの「今の MOD を取引所で検索」で、取引所で検索できない MOD (ブラッドの MOD など) があると、ボタンの横にその MOD を出すようにしました。検索できる MOD が 1 つも無い時は、空の検索を開かずにお知らせします",
+    "en": "Emulator “Search these mods on trade”: mods that can't be searched on trade (such as Blood mods) are now listed next to the button, and an empty search is no longer opened when none of the mods can be searched"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "MOD 一覧の文の中のスキル名 (「敵をヘビースタンさせた時にインペイリングブレードをトリガーする」などブラッド MOD ほか) にも破線を付け、マウスを乗せるとスキルの説明の札が出るようにしました",
+    "en": "Skill names inside mod text in the mod list (such as “Triggers Impaling Blade when you Heavy Stun an enemy” on Blood mods) are now underlined too, and hovering them shows the skill card"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スキルの説明の札をゲームの札と同じ並びにしました。レベルごとの切り替えをやめて値を幅 (レベル (1—20)・基本の(110—343)% など) で出し、説明は斜体、効果は青、一番下にゲームと同じ決まり文句を出します。説明文は日本語のクライアントの文に合わせ、絵の無かったスキルとサポートにも絵を付けました",
+    "en": "Skill cards now follow the in-game tooltip layout: values are shown as ranges (Level (1—20), (110—343)% of base, etc.) instead of a level switch, with the description in italics, effects in blue and the in-game footer line. Descriptions now match the Japanese client text, and skills and supports that had no icon now have one"
+   }
+  ]
+ },
+ {
   "v": "1.0.11",
   "date": "2026-12-15",
   "items": [
@@ -824,30 +848,6 @@
     "area": "",
     "text": "クラフト箱に投稿した品にも、運営からの返事が届くようにしました",
     "en": "Replies from the operator can now reach your Craft Box submissions too."
-   }
-  ]
- },
- {
-  "v": "0.1.878",
-  "date": "2026-12-05",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの「100 人回した結果」に、1 個あたりの運の幅 (この木の本当の 1 個あたりが、たいてい入る幅) を出しました。完成が 8 割未満の時は出しません",
-    "en": "The Simulator's \"100 crafters\" result now shows the luck range of the cost per item (where this tree's true cost per item most likely lies). It's hidden when under 80% finish."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの順位表で、1 個あたりの数に乗せる (スマホは押す) と運の幅が出るようにしました。これから提出した分から出ます",
-    "en": "On the Daily ranking, hover (or tap on phones) the per-item cost to see its luck range. Shown for submissions from now on."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "残したい MOD を決めたカオスの分かれが、保存して開き直すと消えて完成 0% になる事があったのを直しました",
-    "en": "Fixed Chaos Orb branches with mods to keep being lost when a tree was saved and reopened, which could drop the finish rate to 0%."
    }
   ]
  }

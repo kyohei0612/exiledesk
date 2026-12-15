@@ -1,4 +1,9 @@
 {
+  "1.0.12": [
+    "Emulator “Search these mods on trade”: mods that can't be searched on trade (such as Blood mods) are now listed next to the button, and an empty search is no longer opened when none of the mods can be searched",
+    "Skill names inside mod text in the mod list (such as “Triggers Impaling Blade when you Heavy Stun an enemy” on Blood mods) are now underlined too, and hovering them shows the skill card",
+    "Skill cards now follow the in-game tooltip layout: values are shown as ranges (Level (1—20), (110—343)% of base, etc.) instead of a level switch, with the description in italics, effects in blue and the in-game footer line. Descriptions now match the Japanese client text, and skills and supports that had no icon now have one"
+  ],
   "1.0.11": [
     "Japanese screen: translated the Penetrating Quiver implicit mod, which still showed in English on the base picker"
   ],
