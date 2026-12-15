@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 日本語の画面のベース選びで英語のまま出ていた矢筒 (貫通の矢筒) の地の行を日本語に (スイッチ無し、データの直し G-08。クロスボウ 2 種の「Merging Skills」の行はゲームも英語なので英語のまま。ジン 12-15) | 238e5550e | 日本語の画面のベース選びで、貫通の矢筒の暗黙 MOD が英語のまま出ていたのを直しました | Fixed the Penetrating Quiver implicit showing in English on the Japanese base picker |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
