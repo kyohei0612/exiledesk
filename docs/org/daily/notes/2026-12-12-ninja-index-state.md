@@ -29,5 +29,17 @@
 - 確認用の Chrome で `https://poe.ninja/poe2/builds/conquerorsofwraeclast` を 1 回開いた → 題「しばらくお待ちください...」、本文「Performing security verification」の Cloudflare の確認ページ。/poe2/api/ の口は 1 本も読めていない (頁の JS まで届かず)。
 - 決まりどおりそこで止め、クリックはせず about:blank に戻した。新しい口は分からないまま。
 
+## 新しい口 (12-14、オーナーの「いいよ、読んで」でオーナーの Chrome の通信を読んだ)
+- 確認ページは出なかった。ページを 2 回読み込み、アセンダンシーとキャラを 1 つずつ押した。
+- 検索: `GET https://poe.ninja/api/protected/poe2/builds/{版}/search?class=Master+at+Arms&overview=conquerors-of-wraeclast`
+- キャラ: `GET https://poe.ninja/api/protected/characters/poe2/builds/{版}/character?account=…&name=…&overview=conquerors-of-wraeclast&timeMachine=`
+- `{版}` は 62 字の 16 進の並び (前の "1623-..." の形ではない)。**どこから配られるかは分かっていない** (読み込みの通信に版を返す口は見えなかった)。
+- 道の名が `api/protected` になった。台本から叩けるか (鍵や Cookie が要るか) は確かめていない。
+- **12-14 に 1 本だけ試した → 断られた** (オーナー「1 本だけ試す」)。手元の PC から検索の URL を連絡先なしの名乗り `ExileDesk/web-daily (POE2 craft discovery)` で 1 回 → **403、Cloudflare の "Sorry, you have been blocked"**。ここで終わり。Cookie を借りる・名乗りを変える・確認を解くはしない。この口を直す道 (案 A) は閉じた。次は別の材料 (案 B)。
+- **12-14 に値段の口を 1 本確かめた → 通る** (オーナー「外部からのものは全部ムリかどうか確かめて」): `GET https://poe.ninja/poe2/api/economy/exchange/current/overview?league=Conquerors%20of%20Wraeclast&type=Currency` → 200 JSON 21596 字 (`core`・`lines` 52・`items` 52)。中身は値段だけで装備・MOD は無い (11-01 の調べ)。
+
 ## 次の日曜 (12-13 16:05) の予定のタスク
 - 直さないままだと同じく `failed・1 本・0 人・0 品` になる (index-state の 1 本だけ当てて止まる。poe.ninja への負荷は 1 本)。予定は前の週の型で組まれる。
+
+## 12-16 やめた
+- オーナー 12-16「んで忍者にかんしては諦めよう。他の代替案考えます」。日曜の予定のタスクはブラックが消し、毎日の台本の取り直し (`daily-fetch-home.mjs --more`) も外した。設計図は D-80b・D-80e・D-80f・Y-53 を言い直した (デイリー部長 ninjaoff1216)。お題は貯めた型 (326) で回る。

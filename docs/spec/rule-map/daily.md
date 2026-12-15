@@ -140,13 +140,13 @@
 | D-58d | 表 | ALIGN_FAMILY (表) |
 | D-58c | 口 | — |
 | D-58e | 印 | src/views/daily/DailyPlay.vue:liveRun・src/views/daily/DailyPlay.vue:runN・src/views/daily/daily-cost.ts:FIFTY_FROM・src/web/release-flags.ts:RELEASED |
-| D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 24 |
+| D-59 | 印 | scripts/_daily-redo.mjs:(頭)・scripts/_daily-redo.mjs:NO_RES・scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:Verify・scripts/_daily-roll-entry.ts:ct ほか 25 |
 | D-80 | 印 | server/live/src/daily/api.ts:aims・src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:devSamples・src/views/daily/daily-types.ts:DailyType |
 | D-80b | 印 | scripts/_daily-roll-entry.ts:qOf・server/live/src/ninja/fetch.ts:(頭)・server/live/src/ninja/job.ts:(頭)・server/live/src/ninja/job.ts:people・server/live/src/ninja/protobuf.ts:PbValue ほか 3 |
 | D-80c | 印 | scripts/_daily-roll-entry.ts:plain・server/live/src/ninja/job.ts:(頭)・src/views/daily/daily-gen.ts:(頭) |
 | D-80d | 印 | scripts/_daily-roll-entry.ts:text・server/live/src/ninja/character.ts:(頭)・server/live/src/ninja/character.ts:RareItem |
 | D-80e | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・scripts/daily-roll.mjs:market |
-| D-80f | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:RollInput・scripts/_daily-roll-entry.ts:sampleRowsOf・scripts/_daily-roll-entry.ts:marking ほか 12 |
+| D-80f | 印 | scripts/_daily-roll-entry.ts:RULES_VER・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:RollInput・scripts/_daily-roll-entry.ts:sampleRowsOf・scripts/_daily-roll-entry.ts:marking ほか 11 |
 | D-80g | 印 | scripts/_daily-roll-entry.ts:(頭)・scripts/_daily-roll-entry.ts:PlanRow・scripts/_daily-roll-entry.ts:qOf・scripts/_daily-roll-entry.ts:pinnedFit・scripts/_daily-roll-entry.ts:pick ほか 16 |
 | D-82 | 印 | scripts/_daily-roll-entry.ts:PlanDay・scripts/_daily-roll-entry.ts:fitDay・scripts/_pre-deploy-daily.ts:(頭)・server/live/src/daily/roll.ts:rollPost・server/live/src/daily/roll.ts:fix ほか 5 |
 | D-83 | 印 | src/views/daily/daily-gen.ts:(頭)・src/views/daily/daily-gen.ts:aimsOfSample・src/views/daily/daily-gen.ts:fullAimsOfSample・src/views/daily/daily-gen.ts:pool・src/views/daily/daily-plan-check.ts:planCheck |

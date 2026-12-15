@@ -119,7 +119,7 @@ const hashOf = (s: string): string => {
   return (h >>> 0).toString(36);
 };
 
-/** 取り直し (D-80f、daily-fetch-home.mjs --more) の品 → 週の型の行 (rollPost の week と同じ形 = 部位の札つき)。予定は組み直さない (毎日の台本の toFull が拾う) */
+/** 取り直し (D-80f、daily-fetch-home.mjs --more。12-16 にやめて今は呼ばれない) の品 → 週の型の行 (rollPost の week と同じ形 = 部位の札つき)。予定は組み直さない (毎日の台本の toFull が拾う) */
 export function sampleRowsOf(data: PatchData, items: FetchItem[]): Array<DailySample & { itemClass: string | null }> {
   return samplesOf(data, items).samples.map((s) => ({ ...s, itemClass: classOfBase(s.base) }));
 }
@@ -393,7 +393,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
 
   // 今週の残りの予定 (明日から) も直して Worker の予定を書き換える。台本が回らなかった日の控えもフル MOD になる (お題の出た日は Worker が触らない)
   // D-80f: 表に確かめの印の列があれば、明日から先の予定を全部確かめ、フル MOD (段は D-04) に届いた日に印 (決まりの版) を付けて書き戻す。
-  // 届かない日 (どこにも候補が無い) は印を付けず needMore に出す = daily-roll.mjs が忍者から人数を増やして取り直し、もう一度組む。列の無い D1 は変わった日だけ (前のまま)
+  // 届かない日 (どこにも候補が無い) は印を付けず needMore に出す (記録だけ。忍者の取り直しは 12-16 に外した = 印の無い日はサーバーが前の日のお題を出す D-59)。列の無い D1 は変わった日だけ (前のまま)
   // D-05b: 種類の数えは 出たお題 + 今書くお題 + 先に直した予定の日 (古い日から順に決める)。そのためお題を決めた後に回す
   const nt = body.topic as { day: string; base: string } | undefined;
   const fixedDays = [...shown, ...(nt ? [{ day: nt.day, cls: classOfBase(nt.base) }] : [])];
@@ -408,7 +408,7 @@ export function roll(data: PatchData, inp: RollInput, engineVer: string, verifyO
   const fixes = ahead.filter(([a, b]) => a !== b || (marking && isFull(b) && marked(b.day) !== RULES_VER)).map(([, b]) => b);
   if (fixes.length) body.planFix = fixes.map((p) => ({ day: p.day, slot: p.slot, itemClass: classOfBase(p.base), base: p.base, baseJa: jaTypeName(p.base), sampleId: p.sampleId, ilvl: p.ilvl, aims: p.aims && eleAnyAims(data, p.aims), ...(marking && isFull(p) ? { checked: RULES_VER } : {}) })).map(withEasy);
   const short = ahead.filter(([, b]) => !b.pinned && !isFull(b)).map(([, b]) => b.day);
-  // 取り直しも印の列がある D1 (= D-80f を出した後) だけ。列を本番に当てるまでは前の動きのまま (忍者を取りに行かない)
-  if (short.length && marking) { body.needMore = short; log.push(`お題に使える人が足りない日: ${short.join("・")} (取り直しの合図、D-80f)`); }
+  // 印の列がある D1 (= D-80f を出した後) だけ記録に出す。取り直し (daily-fetch-home.mjs --more) は 12-16 にやめた (Y-53)
+  if (short.length && marking) { body.needMore = short; log.push(`お題に使える人が足りない日: ${short.join("・")} (取り直しはしない、印の無い日は前の日のお題 D-80f)`); }
   return { body, log };
 }

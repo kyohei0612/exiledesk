@@ -15,7 +15,7 @@
  *   node scripts/daily-roll.mjs --d1 [--week-only] [--day …] [--dry]   (鍵なし、D-80e、2026-11-09)
  *     --d1 = 口を通さず、Worker と同じ rollJson・rollPost (server/live/src/daily/roll.ts) を本番の D1 に直に (wrangler d1 execute --remote、オーナーのログイン)。
  *            お題の相場の写しは KV の market を wrangler で読む。覚えていた GET /daily.json (60 秒) は捨てないので、最大 60 秒は前の形が出る
- *     --week-only = 週の予定 (①) だけを書く (日曜 16:05 の週の取得の続き、scripts/daily-fetch-home.mjs)。締め・投稿・お題は書かない
+ *     --week-only = 週の予定 (①) だけを書く (元は日曜 16:05 の週の取得の続き、scripts/daily-fetch-home.mjs。週の取得は 12-16 にやめた Y-53)。締め・投稿・お題は書かない
  *   node scripts/daily-roll.mjs --d1 --redo [--day …] [--dry]   (直す口、D-59、2026-11-12。中身は _daily-redo.mjs)
  *     置いた次の日のお題を、出る前 (16:00 より前)・挑戦が 0 の時だけ消して、同じ回の中で組み直す (箱から出たお題なら箱の印も戻す)。
  *     消す前の行は docs/org/daily/notes/redo-<日>-<時刻>.json に控え、組み直しが落ちたら控えから戻す。手で戻すのは --redo-restore <控え>。
@@ -23,10 +23,10 @@
  *     --pick <箱の id|plan> = 箱の候補をその 1 つだけに (plan = 箱を使わず予定のベース)。選んだ物が出なければ戻して止める (12-06、管理画面の「お題を変える」Y-113 ④)
  *     --reject-box "<訳>" = 今のお題の箱の投稿を落ちた (no) にしてから組み直す
  *     --tune <JSON の字|ファイル> = 次のお題の段・聖別の印 (noFrac)・品質だけを直して組み直す。知らせ (D-85b) は流さない。15:50 まで (12-06、管理画面の「次のお題」。中身は _daily-tune.mjs)
- *   明日から先にお題に使える人のいない日があれば、書いた後に daily-fetch-home.mjs --more で取り直して、もう 1 回だけ回す (D-80f、--no-more で止める)
+ *   明日から先にお題に使える人のいない日があっても取り直さない (D-80f の取り直し = daily-fetch-home.mjs --more は 12-16 に外した。poe.ninja を叩く道を残さない、オーナー 12-16「忍者にかんしては諦めよう」)。
+ *   その日は記録に出すだけで、控えのまま (前の週の型・手の辞書、印の無い日はサーバーが前の日のお題をもう 1 日出す D-59)
  */
 import { readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { longValue, remoteD1, remoteKv } from "./_d1-shim.mjs";
 import { d1WriteGate, rollDefaultDay } from "./_marks.mjs";
@@ -174,7 +174,6 @@ if (D1) {
     process.exit(code);
   }
   await pingTopic();
-  moreAndAgain();
   process.exit(0);
 }
 // 12-15 総点検 1215-F-11: 鍵の道 (Worker の口から本番の D1 に書く) も本番の書き換えの関所を通す (Y-96。日課は --d1 の道だけなので、ここは印か管理画面の名乗りが要る)
@@ -182,7 +181,6 @@ d1WriteGate("お題の書き込み (鍵の道 POST /daily/topic)");
 const w = await fetch(`${BASE}/daily/topic`, { method: "POST", headers, body: JSON.stringify(body) });
 console.log(`topic: ${w.status} ${(await w.text()).slice(0, 200)}`);
 if (!w.ok) process.exit(1);
-moreAndAgain();
 
 /**
  * D-85b: --d1 は Worker を通らずに書くので、お題を書いた後に Worker の鍵なしの口を叩いて #日報・報告 に「今日のお題」を流させる
@@ -199,19 +197,3 @@ async function pingTopic() {
   } catch (e) { console.log(`お題の知らせ (D-85b): 叩けなかった (${String(e).slice(0, 120)})`); }
 }
 
-/**
- * D-80f: 明日から先にお題に使える人のいない日 (needMore) があれば、今日のお題を書いた後に忍者から人数を増やして同じ週をもう 1 回取り
- * (daily-fetch-home.mjs --more、週 2 回まで)、取れたらこの台本をもう 1 回だけ回して予定を組み直す (今日のお題は出た後なので変わらない)。
- * 取り直しの後の回 (--no-more) からは呼ばない
- */
-function moreAndAgain() {
-  if (!body.needMore?.length || args.includes("--no-more") || WEEK_ONLY) return;
-  const run = (file, a) => spawnSync(process.execPath, [new URL(file, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), ...a], { stdio: "inherit", env: process.env });
-  console.log(`取り直し (D-80f): ${body.needMore.join("・")} にお題に使える人がいない → 忍者から人数を増やして取り直す`);
-  const f = run("./daily-fetch-home.mjs", ["--more"]);
-  if (f.status !== 0) { console.log(`取り直しは取れなかった (exit ${f.status})。予定のまま (印の無い日はサーバーが前の日のお題を出す)`); return; }
-  const dayAt = args.indexOf("--day");
-  const keep = args.filter((a, i) => a !== "--dry" && !(dayAt >= 0 && (i === dayAt || i === dayAt + 1)));
-  const again = run("./daily-roll.mjs", [...keep, "--no-more", "--day", target]);
-  console.log(`取り直しの後の組み直し: exit ${again.status}`);
-}
