@@ -14,6 +14,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -41,7 +42,7 @@ export function flagAges(root) {
   for (const { sha, text } of lineSha) { const code = text.replace(/\/\/.*$/, ""); for (const m of code.matchAll(/"([A-Za-z0-9_]+)"/g)) releasedAt.set(m[1], shaTime[sha] ?? 0); }
   // 版が上がった時刻 (package.json の "version" の行が変わった commit)
   const bumps = [];
-  { let t = null; for (const l of git("log", "-p", "--format=C %ct", "--", "package.json").split("\n")) { const c = l.match(/^C (\d+)$/); if (c) { t = +c[1]; continue; } if (t !== null && /^\+\s+"version": "/.test(l)) { bumps.push(t); t = null; } } }
+  { let t = null; for (const l of git("log", "-p", ...createRequire(import.meta.url)("../.claude/hooks/gitplain.cjs").TEXT, "--format=C %ct", "--", "package.json").split("\n")) { const c = l.match(/^C (\d+)$/); if (c) { t = +c[1]; continue; } if (t !== null && /^\+\s+"version": "/.test(l)) { bumps.push(t); t = null; } } }
   // src の中の道 (release-flags の 2 つは除く)
   const files = []; const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|vue|css|js)$/.test(f) && !/release-flags(-list)?\.ts$/.test(f)) files.push(p); } };
   walk(join(root, "src"));

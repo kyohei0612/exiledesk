@@ -99,7 +99,7 @@ function onlyIgnorable(prev, f) {
     return verDigits(was) === verDigits(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version);
   }
   if (!re) return false;
-  const lines = git("diff", "-U0", prev, "--", f).split(/\r?\n/).filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l)).map((l) => l.slice(1));
+  const lines = git("diff", "-U0", ...createRequire(import.meta.url)("../.claude/hooks/gitplain.cjs").TEXT, prev, "--", f).split(/\r?\n/).filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l)).map((l) => l.slice(1));
   return lines.every((l) => l.trim() === "" || re.test(l));
 }
 

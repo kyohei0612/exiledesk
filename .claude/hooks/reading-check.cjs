@@ -8,15 +8,16 @@ const os = require("os");
 const path = require("path");
 
 const DIR = path.join(os.homedir(), ".claude", "exiledesk-reading-ok");
-const BUILD = /build_chapter\.py|\bbuild_chapters\b/;
+const org = require(path.join(__dirname, "org-guard.cjs"));
+// 1215-B-18: 台本の名前 (build_chapter.py) のほか、モジュールの形 (python -m scripts.build_chapter)・python3.12・行の継ぎも
+const BUILD = /\bbuild_chapters?\b/;
+const PYTHON = /(^|[\s"'\/\\])(python[\d.]*w?|py|uv|poetry|pipx)(\.exe)?["']?\s|^\s*\S*build_chapter\.py(?=["'\s]|$)/i;
 
 /** 止める理由 (通すなら null)。cmd は変数を広げた後のコマンド、repo は本線の道 */
-function readingBlock(raw, repo) {
-  // commit の文・heredoc の中身・echo / grep などの字は見ない (動かすコマンドだけ)
-  const cmd = String(raw)
-    .replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\1(?=\s|$)/g, "")
-    .replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "");
-  if (!cmd.split(/[;&|\n]+/).some((s) => BUILD.test(s) && /(^|[\s"'\/\\])(python3?|py|uv)(\.exe)?["']?\s/.test(s))) return null;
+function readingBlock(raw, repo, ps) {
+  // commit の文・heredoc の中身・echo / grep などの字は見ない (動かすコマンドだけ)。行の継ぎは畳む
+  const cmd = org.bare(raw, ps);
+  if (!org.segs(cmd).some((s) => BUILD.test(s.text) && PYTHON.test(s.text) && !org.readOnly(s.text))) return null;
   const m = cmd.match(/([\w.-]+)\.json\b/);
   if (!m) return "動画の章を作る前の読みの確かめ (G-58): どの台本を作るか読めなかった。data/scripts/<名前>.json をコマンドに書いてもう一度";
   const name = m[1];

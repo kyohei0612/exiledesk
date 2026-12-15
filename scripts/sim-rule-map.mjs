@@ -19,8 +19,14 @@ export const CODE_DIRS = ["src", "scripts", "tests", "server"];
 export const REPLACE_DIRS = ["src", "tests"];
 /** index の写しの置き場 (scripts/index-mirror.cjs)。ここでは控えを書かない */
 export const MIRROR = /[\\/]exiledesk-index[\\/]/i;
-/** 見張りのファイル (行の名前がここに在れば「見張りの在る行」、12-10 B16。rule-map も使う) */
-export const WATCH = /^(tests\/|.*\.test\.[cm]?[jt]s$|scripts\/(check-|sim-watch\/|_[\w-]*-probe|[\w-]*-guard|[\w-]*-table\.mjs)|server\/live\/scripts\/|\.claude\/hooks\/)/;
+/** 見張りの置き場 (vitest が回す tests/ とフック)。台本は名前の形でなく watchOf が「本当に回る物」から作る */
+const WATCH_DIR = /^(tests\/|\.claude\/hooks\/)/;
+const SCRIPT_DIR = /^(scripts|server\/live\/scripts)\//;
+/** 回る台本の入口: main 全体の見張り (CHECKS・TABLES)・commit の見張り (commit-more の TABLES・commit-index)。見張りの一覧を別のファイルへ分けたらここに足す */
+const WATCH_ROOTS = ["scripts/check-all.mjs", ".claude/hooks/commit-more.cjs", "scripts/commit-index.cjs"];
+/** 見張りの部品の名前の形 (回る台本が名指しした時だけ見張りに数える) */
+const WATCH_PART = /^scripts\/(check-|sim-watch\/|_[\w.-]+\.ts$|[\w-]*-guard|[\w-]*-table\.mjs$|[\w-]+\.(probe|config|setup)\.ts$)|^server\/live\/scripts\//;
+const SCRIPT_REF = /(?:[\w.-]+\/)*[\w.-]+\.(?:mjs|cjs|ts)(?![\w.-])/g;
 const EXT = /\.(ts|vue|mjs|cjs|js)$/;
 const SKIP_DIR = /^(node_modules|dist|\.git|\.claude|\.wrangler|progress|public)$/;
 const SID = /(?<![A-Za-z0-9-])S-\d+[a-z0-9]*/g;
@@ -35,11 +41,12 @@ export function paperRows(root) {
   const spec = path.join(root, "docs/spec"), rows = [];
   for (const f of readdirSync(spec).filter((x) => PAPER.test(x)).sort()) {
     const paper = PAPER.exec(f)[1];
-    let sec = "", head = null, table = false;
+    let sec = "", head = null, table = false, tableSeen = false;
     for (const ln of readFileSync(path.join(spec, f), "utf8").split(/\r?\n/)) {
       if (/^## /.test(ln)) { sec = ln; head = null; }
       // 表から台本で作る節 (box B = tree-row-table の ROW_RULES、段 1) の行は表が持つ
-      if (/^<!-- ROW_RULES から作る/.test(ln)) table = true;
+      // 1215-D-10: 印を読むのは表の台本 (sim-row-table) が書く紙 box の 1 つ目だけ (ほかの紙・2 つ目の印で行を見張りの数えから外せない)
+      if (paper === "box" && !tableSeen && /^<!-- ROW_RULES から作る/.test(ln)) table = tableSeen = true;
       if (/^<!-- ここまで ROW_RULES/.test(ln)) table = false;
       if (!/^## 例外の表/.test(sec)) continue;
       if (!/^\|/.test(ln)) { head = null; continue; }
@@ -101,6 +108,43 @@ export function commentsOf(root, file, text) {
   for (const m of text.matchAll(/<!--[\s\S]*?-->/g)) if (!scripts.some(([a, b]) => m.index >= a && m.index < b)) out.push([m.index, m.index + m[0].length, "template"]);
   return out;
 }
+
+/** 1215-D-6 本当に回る見張りの台本 (root からの / 区切りの Set): ① 入口 (WATCH_ROOTS) が名指しする台本 ② 守りの一覧 (commit-index の PROTECTED) の台本
+ *  ③ ①②と部品が名指しする部品 (WATCH_PART の形だけ = probe・設定・入口の .ts・別の見張り。作りの台本へは広げない)。名指しはコメントの外の字だけ読む。
+ *  どこからも呼ばれない check-*.mjs・probe は入らない (名前の形だけで「見張りあり」にしない) */
+export function runScripts(root) {
+  const read = (f) => { try { return readFileSync(path.join(root, f), "utf8"); } catch { return null; } };
+  const isFile = (f) => { try { return statSync(path.join(root, f)).isFile(); } catch { return false; } };
+  const out = new Set(), todo = [];
+  const add = (f, any) => { if (SCRIPT_DIR.test(f) && (any || WATCH_PART.test(f)) && !out.has(f) && isFile(f)) { out.add(f); todo.push(f); } };
+  const refs = (from, text, any = false) => {
+    let code = text, cut = 0;
+    for (const [a, b] of scriptComments(tsOf(root), text)) { code = code.slice(0, a - cut) + code.slice(b - cut); cut += b - a; }
+    for (const m of code.matchAll(SCRIPT_REF)) for (const c of [m[0], path.posix.join(path.posix.dirname(from), m[0]), `scripts/${m[0]}`]) add(path.posix.normalize(c), any);
+  };
+  for (const f of WATCH_ROOTS) { const t = read(f); if (t !== null) refs(f, t, true); }
+  const guard = read("scripts/commit-index.cjs");
+  if (guard !== null) {
+    const list = [...((/const PROTECTED = \[([\s\S]*?)\n\];/.exec(guard) || [])[1] || "").matchAll(/String\.raw`([^`]*)`/g)].map((x) => x[1]);
+    // 守りの一覧が読めない時は黙って減らさず落とす (地図の見張りが「回らなかった」で止まる)
+    if (!list.length) throw new Error("scripts/commit-index.cjs の守りの一覧 (PROTECTED) が読めない (地図の「見張りあり」を作れない)");
+    const re = new RegExp(`^(${list.join("|")})$`, "i");
+    for (const f of codeFiles(root, ["scripts", "server/live/scripts"])) if (re.test(f)) add(f, true);
+  }
+  while (todo.length) { const f = todo.pop(), t = read(f); if (t !== null) refs(f, t); }
+  // 地図の台本そのものは数えない (コメントの行の名前は書き方の例で、その行を見張っていない)
+  for (const f of ["scripts/rule-map.mjs", "scripts/sim-rule-map.mjs"]) out.delete(f);
+  return out;
+}
+/** 見張りのファイルか (行の名前がここに在れば「見張りの在る行」、12-10 B16。rule-map も使う) を見る関数 */
+const runMemo = new Map();
+export function watchOf(root) {
+  if (!runMemo.has(root)) runMemo.set(root, runScripts(root)); // 1 回の回しで紙ごとに数え直さない
+  const run = runMemo.get(root);
+  return (f) => WATCH_DIR.test(f) || run.has(f);
+}
+/** commit に入るファイルが見張りの数えを動かし得るか (消した台本・入口の書き換えも。1215-D-6) */
+export const watchTouch = (f) => WATCH_DIR.test(f) || SCRIPT_DIR.test(f);
 
 /** コードのファイル (root からの / 区切り) */
 export function codeFiles(root, dirs = CODE_DIRS) {
@@ -192,7 +236,8 @@ export function mapOf(root) {
     else if (!keys.has(x.name)) perFile.bad[x.file] = (perFile.bad[x.file] || 0) + 1;
   }
   // 見張りの無い行 (12-10 B16): 「コード」が ○・口 で、見張り (テスト・見張りの台本・フック) に直の印が無い行。表の行は表の台本が見るので数えない
-  const watched = new Set(marks.filter((x) => x.kind === "new" && keys.has(x.name) && WATCH.test(x.file)).map((x) => x.name));
+  const isWatch = watchOf(root);
+  const watched = new Set(marks.filter((x) => x.kind === "new" && keys.has(x.name) && isWatch(x.file)).map((x) => x.name));
   const noWatch = rows.filter((r) => !r.table && (isWords(r) || /^○/.test(r.code)) && !watched.has(r.key)).map((r) => r.key);
   const single = [...idx].filter(([, v]) => v.length === 1).map(([s]) => s);
   const codeKinds = new Set(marks.filter((x) => x.kind === "old").map((x) => x.name));
@@ -288,7 +333,8 @@ export function mapCheck(root, m = mapOf(root), only = null, fresh = false) {
   const bp = path.join(root, "scripts/sim-rule-map.baseline.json");
   if (!existsSync(bp)) { stop.push("[地図] 控え scripts/sim-rule-map.baseline.json が無い"); return { stop, notes, c }; }
   const base = JSON.parse(readFileSync(bp, "utf8"));
-  const next = { old: { ...(base.old || {}) }, bad: { ...(base.bad || {}) }, paperOnly: base.paperOnly || [] };
+  // 1215-D-5: 書き直しても控えのほかの鍵 (noWatch・noWatchRows) は落とさない
+  const next = { ...base, old: { ...(base.old || {}) }, bad: { ...(base.bad || {}) }, paperOnly: base.paperOnly || [] };
   let down = false;
   for (const kind of ["old", "bad"]) {
     const now = m.perFile[kind], was = base[kind] || {};
@@ -307,8 +353,9 @@ export function mapCheck(root, m = mapOf(root), only = null, fresh = false) {
   if (papers && newOnly.length) stop.push(`[地図] SR-11 紙の行にコードの印が無い (紙だけ): ${cap(newOnly, 8)}。その決まりを動かすコードのコメントに行の名前を書く。言葉だけの決まりは「コード」を 口 に`);
   if (papers && m.paperOnly.length < wasOnly.size && !newOnly.length) { next.paperOnly = m.paperOnly; down = true; }
   // SR-12 前の数え: 見張りの無い行の数は増やさない、減るのは通す (12-10 B16)。紙か見張りのファイルが入る時だけ
-  if (typeof base.noWatch !== "number") { next.noWatch = m.noWatch.length; next.noWatchRows = m.noWatch; down = true; }
-  else if (papers || only.some((f) => WATCH.test(f))) {
+  // 1215-D-5: 控えに数が無い時は取り直さず止める (鍵を消せば今の数で取り直せた)
+  if (typeof base.noWatch !== "number") stop.push("[地図] 控え scripts/sim-rule-map.baseline.json に見張りの無い行の数 (noWatch) が無い。控えを元に戻す (初めは --init)");
+  else if (papers || only.some(watchTouch)) {
     const wasRows = new Set(base.noWatchRows || []);
     if (m.noWatch.length > base.noWatch) stop.push(`[地図] 見張りの無い行が ${base.noWatch} → ${m.noWatch.length} に増えた (${cap(m.noWatch.filter((k) => !wasRows.has(k)), 8) || "入れ替わり"})。その行の名前をテスト・見張りの台本に書く (見張りを 1 つ足せば別の行を足してよい)`);
     else if (m.noWatch.length < base.noWatch) { next.noWatch = m.noWatch.length; next.noWatchRows = m.noWatch; down = true; }

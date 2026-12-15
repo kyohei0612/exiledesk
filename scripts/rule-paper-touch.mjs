@@ -9,8 +9,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { codeMarks as ruleMarks, funcAt } from "./rule-map.mjs";
 import { codeMarks as simMarks, paperRows as simRows } from "./sim-rule-map.mjs";
+
+// 差分の口と env は git の設定・属性・環境の変数に左右されない形 (.claude/hooks/gitplain.cjs、1215-C-02)
+const { TEXT, FLAGS, plainEnv } = createRequire(import.meta.url)("../.claude/hooks/gitplain.cjs");
 
 /** 地図の紙と行の名前の頭 (.claude/hooks/commit-more.cjs の MAP_PAPERS と同じ) */
 export const PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"]];
@@ -20,8 +24,8 @@ export const OK_WORDS = "決まりは変えない";
 
 /** 変わった行 (新しい側の行の番号、1 から)。消しただけの所はその前の行 */
 function changedLines(root, file, staged) {
-  const args = ["-C", root, "diff", ...(staged ? ["--cached"] : []), "-U0", "--", file];
-  const out = execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20 });
+  const args = ["-C", root, "diff", ...(staged ? ["--cached"] : []), "-U0", ...TEXT, "--", `:(literal)${file}`];
+  const out = execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20, env: plainEnv() });
   const at = [];
   for (const m of out.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
     const s = Number(m[1]), n = m[2] === undefined ? 1 : Number(m[2]);
@@ -80,7 +84,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const root = path.resolve(arg("--root") || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
   const staged = arg("--files") === null;
   const files = staged
-    ? execFileSync("git", ["-C", root, "diff", "--cached", "--name-only", "--diff-filter=ACMR"], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean)
+    ? execFileSync("git", ["-C", root, "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR", ...FLAGS], { encoding: "utf8", maxBuffer: 64 << 20, env: plainEnv() }).split("\0").filter(Boolean)
     : arg("--files").split(",").map((x) => x.trim().replace(/\\/g, "/")).filter(Boolean);
   // 文は --msg のファイルか、env の RULE_TOUCH_MSG (commit-index.cjs の checkIndex が渡す)
   const msg = arg("--msg") ? readFileSync(arg("--msg"), "utf8") : process.env.RULE_TOUCH_MSG ?? null;

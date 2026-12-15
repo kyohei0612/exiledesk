@@ -11,7 +11,7 @@
  *   - 文 = commit-msg に渡る紙 (# の行は除く)
  * 中身は scripts/commit-index.cjs の checkIndex。止めたら終わりの値 1、知らせは標準エラーに出して 0。
  * 外し口は無い (12-10 B3 で環境の変数 EXILEDESK_PRECOMMIT=off を消した。オーナーの手の commit で急ぐ時は git の --no-verify。Claude の --no-verify はフックが止める)。
- * 通った commit は「通った印」(.git の共通の置き場の exiledesk-passed に、入れる差分の patch-id を 1 行) を残す。push の前 (.githooks/pre-push → scripts/push-guard.mjs) は
+ * 通った commit は「通った印」(.git の共通の置き場の exiledesk-passed に、入れる差分の patch-id と通した見張りの版の札を 1 行) を残す。push の前 (.githooks/pre-push → scripts/push-guard.mjs) は
  *   印の無い commit (cherry-pick・am・commit-tree・見張りを外した commit) だけを 1 本ずつ当て直す (12-10 B4)。
  *   node scripts/precommit-guard.mjs <文の紙>          … git の commit-msg から
  *   node scripts/precommit-guard.mjs --mirror-only      … 置き場を作って道を出すだけ (試し・B13 の台本用)
@@ -33,6 +33,14 @@ const idx = path.resolve(process.cwd(), process.env.GIT_INDEX_FILE || path.join(
 // 1. 写しの置き場 (scripts/index-mirror.cjs。前回との差だけ書く)
 const req = createRequire(import.meta.url);
 const ci = req(path.join(here, "commit-index.cjs"));
+// 子の git (写し・台本の中の diff / show / ls-files) を git の設定に左右させない (1215-C-02): 部品 gitplain.cjs の env を載せ、commit の -c で来た設定は外す。
+//   部品は見張りの repo (main の作業場) の物を読む (当て直しの時の here は古い時点の置き場)
+const hooksDir = [ci.REPO, path.resolve(here, "..")].map((d) => path.join(d, ".claude", "hooks")).find((d) => fs.existsSync(path.join(d, "gitplain.cjs")));
+if (hooksDir) {
+  const plain = req(path.join(hooksDir, "gitplain.cjs")).plainEnv();
+  for (const k of Object.keys(process.env)) if (!(k in plain)) delete process.env[k];
+  Object.assign(process.env, plain);
+}
 const { tree, env, changed, git } = req(path.join(here, "index-mirror.cjs")).mirrorIndex(gitDir, idx, { top, repo: ci.REPO });
 const copy = env.GIT_INDEX_FILE;
 if (process.argv.includes("--mirror-only")) { console.log(`${tree}\t${changed}\t${Date.now() - t0}ms`); process.exit(0); }
@@ -84,7 +92,8 @@ if (res.stops.length) {
 }
 // 6. 通った印 (B4): 入れる差分の patch-id (rebase・同じ差分の写しでも変わらない)。当て直しで通った時も書く (次の push で当て直さない)
 try {
-  const { passedFile, patchIdOfIndex } = req(path.join(here, "replay-commit.cjs"));
+  const { passedFile, patchIdOfIndex, passedLine } = req(path.join(here, "replay-commit.cjs"));
   const id = patchIdOfIndex(gitDir, idx, head);
-  if (id) fs.appendFileSync(passedFile(gitDir), `${id}\n`);
+  // 1215-C-01: 印に「通した見張りの版」の札を付ける (この台本の置き場の見張り = ふだんは main の作業場)
+  if (id) fs.appendFileSync(passedFile(gitDir), `${passedLine(id, path.resolve(here, ".."))}\n`);
 } catch {}

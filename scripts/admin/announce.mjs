@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { ROOT, logBefore, logDone } from "./log.mjs";
-import { signalWrite } from "./switch.mjs";
+import { signalAs, signalWrite } from "./switch.mjs";
 
 export const ANN_FILE = join(ROOT, "server", "signal", "public", "announce.json");
 export const ANN_URL = "https://signal.exiledesk.com/announce.json";
@@ -72,7 +72,7 @@ export async function announceSet(ctx, b, tag = "", by = "admin", restore) {
   const what = next ? (before ? "全体アナウンスを差し替える" : "全体アナウンスを出す") : "全体アナウンスを下げる";
   const logId = logBefore({ by, kind: "announce", what: `${what}${tag ? ` ${tag}` : ""}`, target: "signal:announce.json", before, after: next });
   try {
-    await ctx.src.annWrite(formatAnn(next));
+    await signalAs(ctx, "announce", () => ctx.src.annWrite(formatAnn(next)));
     const live = await waitLive(ctx.src, next);
     logDone(logId, live, live ? "" : "置いたがサイトからまだ読めない (少し待って取り直す)");
     return { ok: true, logId, state: next, live };

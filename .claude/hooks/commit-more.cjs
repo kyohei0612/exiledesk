@@ -98,13 +98,14 @@ function ruleGuards(root, list, { fresh = false } = {}) {
 /** G-46 (12-05 ブラック 264、オーナー「なら直し方もんで最良をやろうか」): 地図と表は git の pre-commit (.githooks/pre-commit → scripts/precommit-guard.mjs) が
  *  本当に入るファイルで回す (コマンドの字を読む見張りは `commit -- $(cat files)`・xargs・台本の中の commit を素通りした = beaf2281e)。
  *  それを飛ばす commit の --no-verify / -n と、見張りの場所 core.hooksPath の書き換え・上書き (git config・git -c、印 hooks の無い時) を止める。止める文か null */
-// コマンドから -m の文と heredoc の中身を除き、区切り (; & | 改行) ごとに分ける
-const segsOf = (cmd) => String(cmd).replace(/<<-?\s*["']?(\w+)["']?[^\n]*\n[\s\S]*?\n\1(?=\s|$)/g, "").replace(/(?:-m|--message)\s*("(?:[^"\\]|\\.)*"|'[^']*')/g, "").split(/[;&|\n]+/);
+// コマンドを 1 回そろえ (継ぎ・注・>|)、git の文と heredoc の中身を除いて、区切り (; & | 改行) ごとに分ける (読みの土台は隣の cmd-read.cjs、12-15 総点検 1215-A2-03・21)
+const cr = require(path.join(__dirname, "cmd-read.cjs"));
+const segsOf = (cmd) => cr.bare(cmd).split(/[;&|\n]+/);
 // --no-verify は git が略した形 (--no-ver など) も受ける (監査 F8)
 const NO_VERIFY = /\s--no-v(?:e(?:r(?:i(?:f(?:y)?)?)?)?)?(?=[\s=]|$)/;
 function gateBlock(cmd, hooksOk) {
   for (const s of segsOf(cmd)) {
-    if (!/\bgit\b/.test(s)) continue;
+    if (!/\bgit\b/i.test(s)) continue; // Git・git.exe も (1215-A2-04)
     if (/\bcommit\b/.test(s) && (NO_VERIFY.test(s) || /\s-[a-zA-Z]*n[a-zA-Z]*(?=\s|$)/.test(s)))
       return "commit の --no-verify (-n) は使わない。git の commit-msg の見張り (.githooks/commit-msg、G-46) が止めたなら、出た文のとおりに直す";
     if (/\b(push|merge|am|rebase|cherry-pick|revert)\b/.test(s) && NO_VERIFY.test(s))
@@ -120,37 +121,7 @@ function gateBlock(cmd, hooksOk) {
   return null;
 }
 
-/** B9 壊す系の git と消し (12-10 監査 ⑥-9)。-C の先 (無ければ cwd) が使い捨ての置き場 (Temp・scratchpad・ExileDesk-preview) なら通す。止める文か null */
-const SAFE_DIR = /ExileDesk-preview|[\\/](Temp|tmp|scratchpad)([\\/]|$)/i;
-function wreckBlock(cmd, cwd = "") {
-  const home = String(process.env.USERPROFILE || process.env.HOME || "").replace(/\\/g, "/");
-  for (const s of segsOf(cmd)) {
-    const at = (s.match(/\bgit\s+(?:\S+\s+)*?-C\s+("[^"]+"|'[^']+'|\S+)/) || [])[1];
-    // 先は -C、無ければ同じコマンドの前の cd の先 ((cd X && git …) の形、監査 G16)、無ければ cwd
-    const cdAt = (String(cmd).match(/(?:^|[\s;&|(])cd\s+("[^"]+"|'[^']+'|[^\s;&|)]+)/) || [])[1];
-    const safe = SAFE_DIR.test(at || cdAt || cwd);
-    const g = (re) => new RegExp(String.raw`\bgit\b(?:\s+(?:-C\s+\S+|-c\s+\S+|--\S+))*\s+` + re).test(s);
-    // 遠くの履歴を書き換える・消す (どこからでも止める)
-    if (g(String.raw`push\b`) && (/\s(--force(-with-lease|-if-includes)?|-[a-zA-Z]*f[a-zA-Z]*|--delete|-d|--mirror|--prune)(?=[\s=]|$)/.test(s) || /\s\+\S+|\s:\S+/.test(s.replace(/^.*?\bpush\b/, ""))))
-      return "強制の push・遠くの枝を消す push (--force・+枝・--delete・:枝・--mirror) はしない (B9、G-34)。push が断られたら pull してから";
-    if (g(String.raw`(filter-branch|filter-repo)\b`) || g(String.raw`gc\b[^;&|\n]*--prune=now`) || g(String.raw`reflog\s+(expire|delete)\b`) || g(String.raw`prune\b[^;&|\n]*--expire`))
-      return "履歴と拾い直しの元を消す git (filter-branch・gc --prune=now・reflog expire など) は使わない (B9)。要る時はブラックへ";
-    // repo・.git・メモの置き場を丸ごと消す。絶対の道は cwd が使い捨ての置き場でも止める (12-10 監査 holes76 G10: cwd が Temp だと rm -rf <repo> が通っていた)
-    const rm = s.match(/(?:^|\s)(?:rm\s+(?:-\S+\s+)*-\S*r\S*|Remove-Item\b[^;&|\n]*-Recurse|rmdir\s+\/s)\s+(.+)$/i);
-    if (rm && rm[1].split(/\s+/).map((p) => p.replace(/^["']|["']$/g, "").replace(/\\/g, "/").replace(/^~(?=\/|$)/, home).replace(/\/+$/, "")).some((p) =>
-      (!safe || /^([A-Za-z]:)?\//.test(p)) && (/(^|\/)ExileDesk(\/\.git|\/node_modules|\/\.claude|\/src|\/docs|\/scripts)?$/i.test(p) || /\/\.claude(\/projects(\/[^/]*)?)?$/i.test(p) || /\/memory$/i.test(p))))
-      return "repo・.git・node_modules・.claude・メモの置き場を丸ごと消さない (B9)。要る時はブラックへ";
-    if (safe) continue;
-    if (g(String.raw`reset\b(?:\s+\S+)*\s--(hard|keep|merge)\b`)) return "git reset --hard / --keep / --merge は使わない (本体の書きかけが消える。G-34・B9)";
-    if (g(String.raw`branch\b(?:\s+\S+)*\s(-[a-zA-Z]*[fDM][a-zA-Z]*|--force|--delete\s+--force)(?=\s|$)`)) return "枝を強く動かす・消す (branch -f / -D / -M) はしない (B9、G-34)";
-    if (g(String.raw`(update-ref|symbolic-ref)\b`)) return "本体で update-ref・symbolic-ref は打たない (見張りを通らずに HEAD・枝を動かせる、B9)。使い捨ての worktree (Temp・scratchpad) の中だけ";
-    if (g(String.raw`(checkout|restore)\b(?:\s+\S+)*\s(\.|:\/|\*|'\*'|"\*")(?=\s|$)`) || g(String.raw`checkout-index\b[^;&|\n]*\s-[a-zA-Z]*a`) || g(String.raw`clean\b[^;&|\n]*\s-[a-zA-Z]*f`))
-      return "作業ツリーを丸ごと戻す・消す (checkout -- . ・restore . ・checkout-index -a ・clean -f) はしない (ほかのセッションの書きかけが消える。G-32・B9)。自分のファイルだけパスで";
-    if (g(String.raw`worktree\s+remove\b[^;&|\n]*\s(-f|--force)\b`) && !SAFE_DIR.test(s.replace(/^.*?\bremove\b/, "")))
-      return "ほかのセッションの作業場を worktree remove --force で消さない (片付けはフック wt-clean が見る。B9)。使い捨ての置き場 (Temp・scratchpad) の物だけ";
-    if (g(String.raw`add\s+(?:\S+\s+)*?(-A|--all|-u|--update|\.|:\/|:\/:|\*|'\*'|"\*")(?=\s|$|;)`)) return "git add -A / -u / . / :/ / * は使わない。自分のファイルだけパスで add する (G-32・R-08)";
-  }
-  return null;
-}
+// B9 壊す系の git と消し (G-32・G-34) は隣の wreck.cjs (ほどいた区切りと語・解いた道で見る、12-15 総点検 1215-A2-01〜10)
+const { wreckBlock } = require(path.join(__dirname, "wreck.cjs"));
 
 module.exports = { flagAgeBreaks, ruleGuards, gateBlock, wreckBlock, filesArg };

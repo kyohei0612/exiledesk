@@ -3,6 +3,7 @@
  * lint-hex-ratchet.mjs — 生の色 (hex) の見張り scripts/lint-hex.mjs (shared-ui「生 hex は style.css だけ」、pnpm lint:hex) を main 全体の見張り (check-all) で効かせる口
  * (12-10 監査の直し B11、監査部長 2 代目。オーナー 12-10「できるだけ少数精鋭がいい」= 効かない見張りはつなぐか消す)。
  * 今は 590 か所の古い違反があり、そのままつなぐと毎回赤 = 誰も見ない。ここは数が控え (scripts/lint-hex.baseline.json) より増えたら赤、減ったら知らせ (控えを下げる)。
+ * 見る決まり = shared-ui U-46 (生の色は控えから減らすだけ)。地図はここの行の名前で「見張りあり」に数える (1215-D-6)。
  * 控えを下げる (締める) のは印なしで commit できる (commit-index.cjs の TIGHT_ONLY)。上げるのは G-48 の印。
  *   node scripts/lint-hex-ratchet.mjs [--root <dir>] [--write]   … --write = 今の数が控え以下なら控えに書く
  */

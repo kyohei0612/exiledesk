@@ -39,15 +39,34 @@ const PROTECTED = [
   String.raw`scripts\/([^/]+\.baseline\.json|rule-map\/[^/]+\.baseline\.json|check-golden\.drift\.json|tree-count-baseline\.json|bypass-cases\.json)`,
   String.raw`data-cache\/tree-checks-ok\.json`, String.raw`server\/live\/scripts\/gates-table\.mjs`, String.raw`docs\/org\/owners\.txt`, String.raw`docs\/org\/audit\/known-red\.json`,
   String.raw`\.githooks\/[^/]+`, String.raw`\.github\/workflows\/[^/]+`,
+  // 12-15 総点検 1215-D-2・1215-F-10: check-all・出す前の見張り・レシピ回しが回す台本と部品 (設定・probe・入口・Chrome の口)。足し忘れは scripts/check-guard-list.mjs (check-all の 1 行) が赤にする
+  String.raw`scripts\/(check-guard-list|lint-hex|check-base-shelves|recipe-pick|audit-poe2db-(tags|mods)|_bundle-ts|_poe2db-common|_htc-base-tags|_htc-client-tables|tree-(open-speed|reopen-guard|drift-guard|step-same)|sim-watch\/cdp|_deploy-stamp|_pre-deploy-reuse)\.mjs`,
+  // 1215-D-7: check-all に並べた見張り (前は呼び手が無かった物)。check-poe2db-daily は毎日直す台本なので守りの外 (check-guard-list の待ち、1215-R4-4)
+  String.raw`scripts\/check-(og-card|forge-motion|emu-frame|tree-forge-b|post-plus)\.mjs`,
+  String.raw`scripts\/(_pre-deploy-(design|daily)|_htc-bridge-entry|_audit-poe2db(-tags)?-entry|_data-fixes-entry|_base-shelves-entry|_visual-guard-tree-entry|_tree-field-probe\.setup|tree-(open-speed|reopen-guard|drift-guard|step-same|shown-guard)\.(config|probe))\.ts`, String.raw`vitest\.config\.ts`,
+  // 1215-D-1・1215-E-4・1215-E-7: 見張りの結果の控え (出しの門の通った印・check-all の前の結果と日に 1 回の印・回ごとの控え)。書くのは台本だけ
+  String.raw`data-cache\/(check-all-(last|runs)\.json|check-all-day\.txt|check-all-history\.jsonl|pre-deploy-pass\.json)`,
+  // 1215-F-9: 管理画面の本番に書く口の台本。管理画面のサーバー (server.mjs) は分析の持ち物で毎日直すので守りの外 (check-guard-list の待ち、1215-R4-4)
+  String.raw`scripts\/admin\/(write|source|wr|switch|announce)\.mjs`,
+  // 1215-D-14: check-all に並べた見張り (1 ファイル 500 行・強い上書き = 締めるだけの控え、robots.txt)
+  String.raw`scripts\/check-(file-lines|css-force|robots)\.mjs`,
+  // 1215-C-04・1215-C-05: 見張りの中身 (probe・poe2db の照らしの台本・見本の json)。golden のテスト本体と控えはここでなく commit の文で縛る (下の goldenBreaks、1215-R2-3)。
+  //   手で回す試しの probe (_<名前>-probe.config / .test) は見張りの入口から回らないので守りの外 (回るようになれば check-guard-list が赤にする)
+  String.raw`scripts\/[\w.-]+\.probe\.ts`, String.raw`scripts\/audit-poe2db[\w-]*\.mjs`,
+  String.raw`scripts\/(visual-guard-samples\/boot|pre-deploy-samples\/daily-samples)\.json`,
+  // 1215-E-9: 本番の出しの送る置き場の設定 (assets の先を替えると、門が見た dist-web と違う物が出る)
+  String.raw`server\/web\/wrangler\.jsonc`,
 ];
 const HOOK_FILE = new RegExp(String.raw`(^|\/)(${PROTECTED.join("|")})$`, "i");
 // Bash・PowerShell のコマンドの字で探す形 (道の区切りは / か \)。フック exiledesk-guard.cjs の G-48 の Bash の見張りが使う
 //   scripts の物は置き場の頭が無くても (cwd を scripts にした相対の名前)。前に - や字が付く名前 (sim-rule-map の中の rule-map) は別の名前
 //   置き場の頭の無い名前だけでも当たる物 (owners.txt・gates-table・known-red・tree-checks-ok)。.claude/hooks の中の書き換えは SessionStart と毎回の照らし (integrity.cjs) が見る
 const HOOK_NAME = new RegExp([...PROTECTED.map((s) => s.replace(/^scripts\\\//, String.raw`(?<![\w-])(?:scripts\/)?`).replace(/\\\//g, String.raw`[\\/]+`)),
-  String.raw`(?<![\w-])(owners\.txt|gates-table\.mjs|known-red\.json|tree-checks-ok\.json)`].join("|"), "i");
-// 締める向きなら印なしで通す控え (B12): 数が減る・行が減るだけの書き直し (台本が「減った時だけ書き直す」控え = rule-map・sim-rule-map)
-const TIGHT_ONLY = /(^|\/)scripts\/(rule-map\/[^/]+\.baseline\.json|sim-rule-map\.baseline\.json|lint-hex\.baseline\.json)$/i;
+  String.raw`(?<![\w-])(owners\.txt|gates-table\.mjs|known-red\.json|tree-checks-ok\.json|check-all-(last|runs)\.json|check-all-day\.txt|check-all-history\.jsonl|pre-deploy-pass\.json)`,
+  // 1215-C-01・1215-C-03: .git の中の、見張りを外せる紙 (通った印・worktree ごとの設定・属性)。Edit / Write の道は exiledesk-guard.cjs が同じ名前を見る
+  String.raw`(?<![\w-])(exiledesk-passed|config\.worktree|info[\\/]+attributes)(?![\w.-])`].join("|"), "i");
+// 締める向きなら印なしで通す控え (B12): 数が減る・行が減るだけの書き直し (台本が「減った時だけ書き直す」控え = rule-map・sim-rule-map・lint-hex・check-file-lines・check-css-force)
+const TIGHT_ONLY = /(^|\/)scripts\/(rule-map\/[^/]+\.baseline\.json|sim-rule-map\.baseline\.json|lint-hex\.baseline\.json|check-file-lines\.baseline\.json|check-css-force\.baseline\.json)$/i;
 /** 控えの JSON が HEAD より緩んでいないか: 数は同じか減る・並びは HEAD の部分・ほかの値は同じ。新しい控え (HEAD に無い) は緩む扱い */
 function tightOnly(before, after) {
   if (typeof after === "number" && typeof before === "number") return after <= before;
@@ -72,18 +91,22 @@ function needsHooksMark(root, list) {
   }
   return out;
 }
-/** B8 RELEASED の出入り (src/web/release-flags.ts の const RELEASED の名前): HEAD と index で比べ、{ added, dropped, safeDrop } */
+/** B8 RELEASED の出入り (src/web/release-flags.ts の const RELEASED の名前): HEAD と index で比べ、{ added, dropped, safeDrop, why }。
+ *  why = 印が要る書きの訳 (無ければ null)。読みは道具の書きと同じ部品 .claude/hooks/prod-write.cjs の releasedChange
+ *  (二重引用符の名前の出入りのほか、塊の中の "名前", でない行 = 単引用符の名前・...別の一覧、塊の外の flag・DEV_BUILD・OFF のコードの書き換え) */
 function releasedDiff(root, list) {
   const F = "src/web/release-flags.ts";
   if (!list.some((f) => f.replace(/\\/g, "/").endsWith(F))) return null;
   const blk = (s) => { s = String(s || ""); const a = s.indexOf("const RELEASED"); return a < 0 ? "" : s.slice(a, s.indexOf("]);", a)); };
   const q = (s) => new Set((blk(s).replace(/\/\/.*$/gm, "").match(/"[A-Za-z0-9_]+"/g) || []).map((x) => x.slice(1, -1)));
-  const before = q(headText(root, F)), after = q(idxText(root, F));
+  const [headSrc, idxSrc] = [headText(root, F), idxText(root, F)];
+  const before = q(headSrc), after = q(idxSrc);
   const added = [...after].filter((n) => !before.has(n)), dropped = [...before].filter((n) => !after.has(n));
   // 名前だけ残ったスイッチの片付け (G-56 ②): 足す名前が無く、消す名前がどれも index の表 (release-flags-list.ts) に無ければ印なし
   const listNow = idxText(root, "src/web/release-flags-list.ts");
   const safeDrop = !added.length && listNow !== null && dropped.every((n) => !new RegExp(`^\\s{2}${n}\\s*:`, "m").test(listNow));
-  return { added, dropped, safeDrop };
+  const lf = (s) => String(s || "").replace(/\r\n/g, "\n");
+  return { added, dropped, safeDrop, why: part("prod-write.cjs").releasedChange(lf(headSrc), lf(idxSrc), listNow) };
 }
 const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・docs/org/owners.txt、一覧は G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)${marks.tip("hooks")}`;
 
@@ -131,12 +154,12 @@ function engineGrowth(files, root) {
   return { stop: null, lines: String(r.stdout || "").split(/\r?\n/).filter((l) => /^増えた:/.test(l) && rel.some((f) => l.includes(f))) };
 }
 
-// G-42: エンジンを含む commit の時だけ golden を回し、新しく増えた落ちを返す。控えを取り直す commit は文に「設計図どおり」が要る
+// G-42: エンジンを含む commit の時だけ golden を回し、新しく増えた落ちを返す。控えを取り直す commit とテスト本体・その手伝いの台本 (tests/helpers/spec-parity.ts = 打つ前の状態と比べ方。1215-R3-7) を変える commit は文に「設計図どおり」と番号 (E-xx の形) が要る (1215-R2-3)
 // timeout: Claude のフック (出しの時) は登録の 240 秒の手前で切って「回らなかった」で止める (B5。切れると黙って通っていた)
 function goldenBreaks(msg, dir, files, engine = [], timeout = 240000) {
-  if (!engine.length && !files.some((f) => /(^|\/)(src\/services\/craft-stage\/|docs\/spec\/engine\.md$|tests\/golden\/|tests\/currency-spec-golden)/.test(f))) return [];
-  if (files.some((f) => /(^|\/)tests\/golden\/currency-golden\.json$/.test(f)) && !/設計図どおり/.test(msg))
-    return ["控えを取り直す commit は、文に「設計図どおり」と、どの番号 (E-xx) のとおりに結果が変わったかを書く"];
+  if (!engine.length && !files.some((f) => /(^|\/)(src\/services\/craft-stage\/|docs\/spec\/engine\.md$|tests\/golden\/|tests\/currency-spec-golden|tests\/helpers\/spec-parity\.ts$)/.test(f))) return [];
+  if (files.some((f) => /(^|\/)tests\/(golden\/currency-golden\.json|currency-spec-golden\.test\.ts|helpers\/spec-parity\.ts)$/.test(f)) && !(/設計図どおり/.test(msg) && /(?<![A-Za-z])[A-Z]{1,2}-\d+/.test(msg)))
+    return ["控えを取り直す commit・テスト本体 (tests/currency-spec-golden.test.ts) とその手伝いの台本 (tests/helpers/spec-parity.ts) を変える commit は、文に「設計図どおり」と、どの番号 (E-xx) のとおりに結果が変わったかを書く"];
   if (!fs.existsSync(path.join(dir, "scripts/check-golden.mjs"))) return [`golden が回らなかった (${dir} に scripts/check-golden.mjs が無い)`];
   const r = run(dir, ["scripts/check-golden.mjs"], timeout);
   if (r.status === 0) return [];
@@ -166,8 +189,8 @@ function checkIndex(root, list, msg, { hooksOk = marks.ok("hooks") } = {}) {
   if (guarded.length && !hooksOk) stops.push(`${hooksWhy()} (${guarded.slice(0, 3).join("・")})`);
   // B8 RELEASED (本番で開ける) は git が入れる中身で見る (前は Claude の Edit の字だけ = sed・台本・別の作業場で通った)
   const rel = releasedDiff(root, list);
-  if (rel && (rel.added.length || rel.dropped.length) && !rel.safeDrop && !marks.ok("release"))
-    stops.push(`RELEASED の出入り (${[...rel.added.map((n) => "+" + n), ...rel.dropped.map((n) => "-" + n)].slice(0, 4).join(" ")}) は、オーナーの「出して」の後にブラックが置く印 (exiledesk-release-ok) が要る (G-38 ②・R-02)。名前だけ残ったスイッチを消すなら、先に release-flags-list.ts から名前を消す (G-56 ②)`);
+  if (rel && rel.why && !marks.ok("release"))
+    stops.push(`RELEASED の出入り (${rel.why}) は、オーナーの「出して」の後にブラックが置く印 (exiledesk-release-ok) が要る (G-38 ②・R-02)。名前だけ残ったスイッチを消すなら、先に release-flags-list.ts から名前を消す (G-56 ②)`);
   // ⑥ の頭: フックを変える時は README ⑥ の表を同じ commit で直す。決まりの変わらない直しは文にその G 番号
   if (list.some((f) => /(^|\/)\.claude\/hooks\/[^/]+\.cjs$/i.test(f)) && !list.some((f) => /(^|\/)docs\/spec\/README\.md$/.test(f)) && !/\bG-\d{2}[a-z]?\b/.test(msg))
     stops.push("フック (.claude/hooks/) を変える commit は、同じ commit で設計図 README ⑥ の表を直す (⑥ の頭)。決まりの変わらない直しなら commit の文にその番号 (G-38 など) を書く");
@@ -183,8 +206,10 @@ function checkIndex(root, list, msg, { hooksOk = marks.ok("hooks") } = {}) {
   // G-35 設計図が先 (経緯の紙だけでは設計図を直した事にしない)
   const owned = (srcOwners(list, root) || []).filter(([o]) => SPEC_DEPTS.has(o)).map(([, f]) => f);
   const code = [...new Set([...(engine || []), ...owned])];
-  if (code.length && !list.some((f) => /docs\/spec\/(?!history\/)/.test(f)) && !fixonly.numRe().test(msg))
-    stops.push(`設計図が先 (G-20・G-35): ${code.slice(0, 3).join("・")} などの commit には、同じ commit の docs/spec/ か、commit の文に設計図の番号 (S-50b・M-31 など) が要る。設計図に無い事なら先に設計図に書く`);
+  // 1215-C-07: 文の番号は、紙 (index の docs/spec/*.md) に項目として在る物だけ数える (字面だけの、どの紙にも無い番号では通さない)
+  const cited = msg.match(fixonly.numRe("g")) || [];
+  if (code.length && !list.some((f) => /docs\/spec\/(?!history\/)/.test(f)) && !(fixonly.knownNums ? fixonly.knownNums(root, msg).length : cited.length))
+    stops.push(`設計図が先 (G-20・G-35): ${code.slice(0, 3).join("・")} などの commit には、同じ commit の docs/spec/ か、commit の文に設計図の番号 (S-50b・M-31 など) が要る${cited.length ? ` (文の ${[...new Set(cited)].slice(0, 3).join("・")} はどの紙にも項目が無い)` : ""}。設計図に無い事なら先に設計図に書く`);
   // G-55 B 足すのでなく直す (fix の commit で足すだけ)
   if (fixonly.isFix(msg) && !fixonly.FIX_WORD.test(msg)) {
     const added = fixonly.fixGaps(root, {});

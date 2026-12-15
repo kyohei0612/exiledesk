@@ -94,7 +94,7 @@ function prevRelease() {
 const onlyIgnorable = (f) => {
   const re = IGNORE_LINES[f];
   if (!re) return false;
-  const lines = git("diff", "-U0", ...range, "--", f).split(/\r?\n/).filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l)).map((l) => l.slice(1));
+  const lines = git("diff", "-U0", ...createRequire(import.meta.url)("../.claude/hooks/gitplain.cjs").TEXT, ...range, "--", f).split(/\r?\n/).filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l)).map((l) => l.slice(1));
   return lines.every((l) => l.trim() === "" || re.test(l));
 };
 

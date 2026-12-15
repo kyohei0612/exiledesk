@@ -1,0 +1,12 @@
+{
+ "limit": 500,
+ "files": {
+  "src/services/pob-check/breakdown.ts": 671,
+  "src/services/pob-check/item-text.ts": 705,
+  "src/style.css": 1271,
+  "src/views/pob-check/BuildDiff.vue": 630,
+  "src/views/pob-check/PobCheck.vue": 585,
+  "src/views/pob-check/TreeView.vue": 560,
+  "src/views/pob-check/usePobCheck.ts": 888
+ }
+}

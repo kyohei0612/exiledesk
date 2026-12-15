@@ -29,7 +29,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { longValue, remoteD1, remoteKv } from "./_d1-shim.mjs";
-import { rollDefaultDay } from "./_marks.mjs";
+import { d1WriteGate, rollDefaultDay } from "./_marks.mjs";
 
 const BASE = process.env.EXILEDESK_LIVE_BASE ?? "https://exiledesk-live.exiledesk.workers.dev";
 const KEY = process.env.EXILEDESK_LIVE_KEY;
@@ -177,6 +177,8 @@ if (D1) {
   moreAndAgain();
   process.exit(0);
 }
+// 12-15 総点検 1215-F-11: 鍵の道 (Worker の口から本番の D1 に書く) も本番の書き換えの関所を通す (Y-96。日課は --d1 の道だけなので、ここは印か管理画面の名乗りが要る)
+d1WriteGate("お題の書き込み (鍵の道 POST /daily/topic)");
 const w = await fetch(`${BASE}/daily/topic`, { method: "POST", headers, body: JSON.stringify(body) });
 console.log(`topic: ${w.status} ${(await w.text()).slice(0, 200)}`);
 if (!w.ok) process.exit(1);

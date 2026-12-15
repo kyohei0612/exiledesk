@@ -113,7 +113,8 @@ function humanRows() {
   for (const r of simRows(tree)) all.push(`sim-rules-${r.paper}:${r.key}`);
   const changed = new Set();
   if (since) {
-    const diff = git(["diff", "-U0", since, head, "--", "docs/spec"]);
+    // 差分の口は git の設定・属性に左右されない形 (.claude/hooks/gitplain.cjs、1215-C-02)
+    const diff = git(["diff", "-U0", ...req("../.claude/hooks/gitplain.cjs").TEXT, since, head, "--", "docs/spec"]);
     let file = "";
     for (const l of diff.split(/\r?\n/)) {
       const f = l.match(/^\+\+\+ b\/docs\/spec\/(.+)\.md$/); if (f) { file = f[1]; continue; }

@@ -14,6 +14,7 @@
 import { spawn, execFileSync } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { markWhy } from "../_marks.mjs";
 import { DEPLOY_NAME_RE, DONE_RE, LINES, RUN_LINE_RE, VER_RE, WEB_OK_RE, WEB_START_RE, deployName, hmNow, runLogName } from "./release-format.mjs";
 
 const [ver, cmd, ...rest] = process.argv.slice(2);
@@ -22,14 +23,13 @@ if (!ver || !VER_RE.test(ver)) die(`版は 0.1.904 の形で (今: ${ver ?? "無
 if (!cmd) die("中身が無い");
 
 /** 本体の repo の progress/ (worktree の中からでも本体) */
-function progressDir() {
-  if (process.env.EXILEDESK_RELEASE_REPO) return process.env.EXILEDESK_RELEASE_REPO;
+function realProgress() {
   try {
     const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8", windowsHide: true }).trim();
     return join(dirname(common), "progress");
   } catch { return resolve("progress"); }
 }
-const DIR = progressDir();
+const DIR = process.env.EXILEDESK_RELEASE_REPO || realProgress();
 mkdirSync(DIR, { recursive: true });
 const RUN = join(DIR, runLogName(ver));
 
@@ -55,6 +55,11 @@ if (cmd === "done") {
 }
 
 if (cmd === "deploy") {
+  // 12-15 総点検 1215-F-1: EXILEDESK_RELEASE_DEPLOY_CMD は確かめ用 (本物の deploy を回さずに書き方だけ試す)。記録の置き場を EXILEDESK_RELEASE_REPO で
+  // 本体の progress/ の外に替えた時だけ受ける (本物の run.log に「deploy:web 済み」を書く道にしない)。本物の出しは出しの印が先 (G-38。無ければ回す前に止める)
+  const fakeCmd = process.env.EXILEDESK_RELEASE_DEPLOY_CMD || "";
+  if (fakeCmd && resolve(DIR).toLowerCase() === resolve(realProgress()).toLowerCase()) die("EXILEDESK_RELEASE_DEPLOY_CMD は確かめ用。記録の置き場 EXILEDESK_RELEASE_REPO を本体の progress/ の外にして一緒に付ける");
+  if (!fakeCmd) { const why = markWhy("release"); if (why) die(`出しの印が使えない (${why})。deploy:web はオーナーの「出して」の後にブラックが置く印が要る (G-38)`); }
   const re = DEPLOY_NAME_RE(ver);
   const n = readdirSync(DIR).filter((f) => re.test(f)).length + 1;
   const out = join(DIR, deployName(ver, n));
@@ -62,8 +67,7 @@ if (cmd === "deploy") {
   const file = createWriteStream(out);
   console.log(`[出しの記録] deploy:web の出力 → ${out}`);
   let tail = "";
-  // EXILEDESK_RELEASE_DEPLOY_CMD は確かめ用 (本物の deploy を回さずに書き方だけ試す)
-  const child = spawn(process.env.EXILEDESK_RELEASE_DEPLOY_CMD || "pnpm deploy:web", [], { shell: true, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(fakeCmd || "pnpm deploy:web", [], { shell: true, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
   for (const s of [child.stdout, child.stderr]) s.on("data", (b) => { file.write(b); process.stdout.write(b); tail = (tail + b.toString()).slice(-20000); });
   child.on("close", (rc) => file.end(() => {
     // 出力を書き切ってから run.log に終わりの行

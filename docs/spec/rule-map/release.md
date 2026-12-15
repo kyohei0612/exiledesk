@@ -23,7 +23,7 @@
 | R-06e | 印 | scripts/admin/release-steps.mjs:stageItems・scripts/pre-deploy-scope.mjs:(頭)・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:PICK・scripts/recipe-guards.mjs:ONE ほか 6 |
 | R-07 | 印 | scripts/check-release-tidy.mjs:missing |
 | R-08 | 口 | scripts/admin/release-steps.mjs:(頭) |
-| R-08b | 口 | scripts/reply-put.mjs:(頭) |
+| R-08b | 口 | scripts/deploy-signal.mjs:(頭)・scripts/deploy-signal.mjs:liveDir・scripts/reply-put.mjs:(頭) |
 | R-09 | 口 | scripts/admin/release-log.mjs:(頭)・scripts/admin/release-pre.mjs:NOT・scripts/admin/release.mjs:(頭)・scripts/admin/release.mjs:releaseState・scripts/pre-deploy-guard.mjs:entryCheck ほか 1 |
 | R-10 | 口 | scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-steps.mjs:paperRow・scripts/admin/release.mjs:judge |
 | R-11 | 印 | scripts/build-changelog.mjs:out |
@@ -43,9 +43,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 19
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 18
 
-R-01・R-02・R-04・R-05・R-08・R-08b・R-09・R-10・R-11・R-12・R-13・R-14・R-18・R-19・R-20・R-30・R-31・R-32・R-34
+R-01・R-02・R-04・R-05・R-08・R-08b・R-09・R-10・R-11・R-12・R-13・R-14・R-18・R-19・R-30・R-31・R-32・R-34
 
 ## コードだけ (紙に無い行の名前)
 

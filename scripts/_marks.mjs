@@ -65,11 +65,16 @@ export function d1Routine(argv = process.argv, now = Date.now()) {
 /** 管理画面でオーナーが押した書き込み (Y-113、12-06 オーナー「お勧め機能とか一旦全部実装しておｋ」)。種類は 5 つだけ (plan = 週の予定 D-80g は 12-06 オーナー「あとクラフト箱の設定とかいじれるようにしたい…」、topic は 12-06 オーナー「肝心のこのお題に変更ボタンと今の予定してるクラフトお題を表示した方が良い」)。
  *  合言葉は管理画面のサーバー (scripts/admin/) が立った時に ~/.claude/exiledesk-admin-nonce に置く物と同じ時だけ。AI がこの環境を名乗るのはフック (Y-114) が止める */
 export const ADMIN_KINDS = ["reply", "box", "post", "topic", "plan"];
-export function adminWrite(env = process.env) {
+const adminKind = (env, kinds) => {
   const kind = env.EXILEDESK_ADMIN_WRITE, nonce = env.EXILEDESK_ADMIN_NONCE;
-  if (!ADMIN_KINDS.includes(kind) || !nonce) return null;
+  if (!kinds.includes(kind) || !nonce) return null;
   try { return readFileSync(join(homedir(), ".claude", "exiledesk-admin-nonce"), "utf8").trim() === nonce ? kind : null; } catch { return null; }
-}
+};
+export function adminWrite(env = process.env) { return adminKind(env, ADMIN_KINDS); }
+/** 管理画面でオーナーが押した合図のサイトの置き直し (Y-113 ⑤ 止めるスイッチ = switch・⑦ 全体アナウンス = announce)。scripts/deploy-signal.mjs が照らす。
+ *  D1・KV の書きの名乗り (ADMIN_KINDS) とは別の種類で、d1WriteGate は通さない (12-15 総点検 1215-E-6・1215-F-2) */
+export const SIGNAL_KINDS = ["switch", "announce"];
+export function adminSignal(env = process.env) { return adminKind(env, SIGNAL_KINDS); }
 
 /** 本番の D1・KV に書く前の確かめ (Y-96)。日課でなく印も使えなければ投げる (何も書かずに止まる) */
 export function d1WriteGate(what = "本番の D1・KV への書き込み") {
@@ -96,9 +101,34 @@ export function isRemoteWrite(args) {
   return false;
 }
 
-/** 読むだけの SQL か: どの文も SELECT・EXPLAIN・WITH・PRAGMA (= の無い物) で、'…' の外に書きの語が無い */
+// SQL の字 ('…')・名前 ("…"・`…`・[…]) を外した形。注 (行の注・塊の注) と閉じていない引用は読めない = null (注の中の ' で書きの文が字の中に見えていた)。フック .claude/hooks/marks.cjs の sqlBare と同じ形
+export function sqlBare(sql) {
+  const s = String(sql);
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === "'" || c === '"' || c === "`" || c === "[") {
+      const close = c === "[" ? "]" : c;
+      let j = i + 1;
+      for (; ; j++) {
+        if (j >= s.length) return null;
+        if (s[j] !== close) continue;
+        if (close !== "]" && s[j + 1] === close) { j++; continue; }
+        break;
+      }
+      out += c === "'" ? "''" : " x ";
+      i = j;
+    } else if ((c === "-" && s[i + 1] === "-") || (c === "/" && s[i + 1] === "*")) return null;
+    else out += c;
+  }
+  return out;
+}
+// 読む PRAGMA: 引数つきは表・索引を読む物だけ (user_version(5) は書き)、引数なしは片付けの物 (optimize など) を除く
+const PRAGMA_READ = /^PRAGMA\s+(?:\w+\.)?(?:(?:table_info|table_xinfo|table_list|index_list|index_info|index_xinfo|foreign_key_list|foreign_key_check|integrity_check|quick_check)\s*(?:\(\s*[\w'. ]*\s*\))?|(?!optimize|incremental_vacuum|wal_checkpoint|shrink_memory)\w+)$/i;
+/** 読むだけの SQL か: どの文も SELECT・EXPLAIN・WITH・読む PRAGMA で、字と名前の外に書きの語が無い。replace( は関数。フック .claude/hooks/marks.cjs の readOnlySql と同じ形 */
 export function readOnlySql(sql) {
-  const bare = String(sql).replace(/'(?:[^']|'')*'/g, "''");
-  if (/\b(INSERT|UPDATE|DELETE|REPLACE|UPSERT|CREATE|DROP|ALTER|VACUUM|ATTACH|DETACH|REINDEX)\b/i.test(bare)) return false;
-  return bare.split(";").map((s) => s.trim()).filter(Boolean).every((s) => /^(SELECT|EXPLAIN|WITH)\b/i.test(s) || (/^PRAGMA\b/i.test(s) && !s.includes("=")));
+  const bare = sqlBare(sql);
+  if (bare === null) return false;
+  if (/\b(INSERT|UPDATE|DELETE|UPSERT|CREATE|DROP|ALTER|VACUUM|ATTACH|DETACH|REINDEX)\b/i.test(bare) || /\bREPLACE\b(?!\s*\()/i.test(bare)) return false;
+  return bare.split(";").map((s) => s.trim()).filter(Boolean).every((s) => /^(SELECT|EXPLAIN|WITH)\b/i.test(s) || PRAGMA_READ.test(s));
 }

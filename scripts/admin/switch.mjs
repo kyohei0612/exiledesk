@@ -78,7 +78,7 @@ export async function switchSet(ctx, b, tag = "", by = "admin") {
   if (same(before, next)) throw Object.assign(new Error("変わる所が無い"), { status: 400 });
   const logId = logBefore({ by, kind: "switch", what: `止めるスイッチ${tag ? ` ${tag}` : ""}`, target: "signal:maint.txt", before, after: next });
   try {
-    await ctx.src.maintWrite(formatMaint(next));
+    await signalAs(ctx, "switch", () => ctx.src.maintWrite(formatMaint(next)));
     const live = await waitLive(ctx.src, next);
     logDone(logId, live, live ? "" : "置いたがサイトからまだ読めない (少し待って取り直す)");
     return { ok: true, logId, state: next, live };
@@ -107,6 +107,16 @@ function run(cmd, args, opts = {}) {
     p.on("error", (e) => ok({ status: -1, out: String(e.message) }));
     p.on("close", (status) => ok({ status, out }));
   });
+}
+
+/** 合図のサイトを置き直す間だけ名乗り (kind = switch / announce) と合言葉を置く (12-15 総点検 1215-E-6・1215-F-2: scripts/deploy-signal.mjs は、止めるスイッチ・全体アナウンスを
+ *  変える置き直しをこの名乗りか印が無ければ止める = _marks.mjs の adminSignal。D1・KV の書きの名乗りとは別の種類)。作り物は本番に行かないので置かない */
+export async function signalAs(ctx, kind, fn) {
+  if (ctx.src.fake) return fn();
+  process.env.EXILEDESK_ADMIN_WRITE = kind;
+  process.env.EXILEDESK_ADMIN_NONCE = ctx.nonce;
+  try { return await fn(); }
+  finally { delete process.env.EXILEDESK_ADMIN_WRITE; delete process.env.EXILEDESK_ADMIN_NONCE; }
 }
 
 /** 合図のサイトの 1 ファイル (server/signal/public/<name>) を書き、その 1 ファイルだけ commit (push しない)、合図のサイトを置き直す (スイッチ・全体アナウンス) */

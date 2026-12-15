@@ -2,10 +2,14 @@
 // 使う所: 監査の AU-10 (scripts/audit-run.mjs) と push の前 (scripts/push-guard.mjs ← .githooks/pre-push)。
 // 通った印: commit の見張り (scripts/precommit-guard.mjs) が通した差分の patch-id を、.git の共通の置き場の exiledesk-passed に 1 行ずつ書く。
 //   印の無い commit = 見張りを通らずに入った物 (cherry-pick・am・commit-tree・-c core.hooksPath・台本の中で見張りを外した commit)。
+//   印の 1 行 = 「<patch-id> <札>」(1215-C-01)。札 = patch-id と「通した見張りの版」(見張りのファイルの blob の名前をまとめた物) から作る字。
+//   push の前は、札が main の履歴にある見張りの版 (今の HEAD か、前の版) で作った物と合う印だけを信じる。手で足した素の patch-id・ほかの行の写し・
+//   作業ツリーで書き換えた見張りが通した印は合わないので、当て直しになる (前は patch-id を 1 行足せば当て直しを飛ばせた)。
 // 当て直し: 使い捨ての worktree で「HEAD = 親・index = その commit」にし、その commit の時点 (親) の scripts/precommit-guard.mjs に当てる (AU-10 と同じ形)。
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const crypto = require("crypto");
 const { execFileSync, spawnSync } = require("child_process");
 
 const clean = () => { const e = { ...process.env }; for (const k of Object.keys(e)) if (/^GIT_/.test(k)) delete e[k]; return e; };
@@ -20,7 +24,8 @@ const pid = (diff) => {
   const out = execFileSync("git", ["patch-id", "--stable"], { input: diff, encoding: "utf8", windowsHide: true, env: clean(), maxBuffer: 1 << 28 });
   return (out.trim().split(/\s+/)[0]) || "";
 };
-const DIFF = ["-p", "--no-color", "--no-ext-diff", "--no-textconv", "--full-index"];
+// 差分の形は git の設定に左右させない (1215-C-02。.claude/hooks/gitplain.cjs の FLAGS と同じ口。ここは古い時点の置き場からも読まれるので部品を引かずに字で持つ)
+const DIFF = ["-p", "--no-color", "--no-ext-diff", "--no-textconv", "--full-index", "--src-prefix=a/", "--dst-prefix=b/", "--no-relative"];
 /** commit の見張りの中: index (GIT_INDEX_FILE = idx) と head の差の patch-id */
 function patchIdOfIndex(gitDir, idx, head) {
   const diff = execFileSync("git", ["diff-index", "--cached", ...DIFF, head], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 28, env: { ...clean(), GIT_DIR: gitDir, GIT_INDEX_FILE: idx } });
@@ -31,9 +36,65 @@ function patchIdOfCommit(repo, c) {
   const diff = execFileSync("git", ["-C", repo, "diff-tree", "--root", ...DIFF, c], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 28, env: clean() });
   return pid(diff.replace(/^[0-9a-f]{40}\n/, ""));
 }
-function passedSet(repo) {
+/** 通った印の紙 → Map(patch-id → Set(札))。札の無い行 (前の形・手で足した素の patch-id) は札が空 = 信じない */
+function passedMap(repo) {
   const gitDir = execFileSync("git", ["-C", repo, "rev-parse", "--absolute-git-dir"], { encoding: "utf8", windowsHide: true, env: clean() }).trim();
-  try { return new Set(fs.readFileSync(passedFile(gitDir), "utf8").split(/\r?\n/).filter(Boolean)); } catch { return new Set(); }
+  const map = new Map();
+  let text = "";
+  try { text = fs.readFileSync(passedFile(gitDir), "utf8"); } catch {}
+  for (const l of text.split(/\r?\n/)) {
+    const [id, tag] = l.trim().split(/\s+/);
+    if (!id) continue;
+    if (!map.has(id)) map.set(id, new Set());
+    if (tag) map.get(id).add(tag);
+  }
+  return map;
+}
+
+// 見張りの版 (1215-C-01): commit の見張りとして動くファイル (フックの部品・git の入口・見張りの台本)
+const GUARD = [".claude/hooks", ".githooks", "scripts/precommit-guard.mjs", "scripts/commit-index.cjs", "scripts/index-mirror.cjs", "scripts/replay-commit.cjs"];
+const verOf = (pairs) => crypto.createHash("sha1").update(pairs.sort().join("\n")).digest("hex").slice(0, 16);
+const tagOf = (id, ver) => crypto.createHash("sha1").update(`exiledesk-passed\n${id}\n${ver}`).digest("hex").slice(0, 20);
+/** 置き場 dir に今ある見張りの版 (git が add する時と同じ blob の名前で数える = 改行の付け替えは同じに見る) */
+function guardOnDisk(dir) {
+  const files = [];
+  const walk = (rel) => {
+    let st;
+    try { st = fs.statSync(path.join(dir, rel)); } catch { return; }
+    if (st.isDirectory()) for (const n of fs.readdirSync(path.join(dir, rel))) walk(`${rel}/${n}`); else files.push(rel);
+  };
+  GUARD.forEach(walk);
+  const out = execFileSync("git", ["-C", dir, "hash-object", "--stdin-paths"], { input: files.join("\n") + "\n", encoding: "utf8", windowsHide: true, env: clean() }).trim().split(/\r?\n/);
+  return verOf(files.map((f, i) => `${out[i]} ${f}`));
+}
+/** commit rev の中の見張りの版 */
+function guardAt(repo, rev) {
+  const out = execFileSync("git", ["-C", repo, "-c", "core.quotePath=false", "ls-tree", "-r", rev, "--", ...GUARD], { encoding: "utf8", windowsHide: true, env: clean(), maxBuffer: 1 << 26 });
+  return verOf(out.split(/\r?\n/).filter(Boolean).map((l) => { const [meta, f] = l.split("\t"); return `${meta.split(" ")[2]} ${f}`; }));
+}
+/** 通った印の 1 行 (commit の見張りが通した時に書く)。dir = 見張りの置き場 (main の作業場) */
+const passedLine = (id, dir) => `${id} ${tagOf(id, guardOnDisk(dir))}`;
+/**
+ * 信じる印かを答える関数 (id, 札の Set) → boolean。信じる版 = repo の HEAD の見張り。合わない時だけ、HEAD と tips から辿れる「見張りを変えた commit」40 本の版も見る
+ * (見張りを直す前に通した commit・見張りを直した commit そのもの = その時の置き場の見張りが通した)
+ */
+function trustOf(repo, tips = []) {
+  const vers = new Set();
+  const add = (rev) => { try { vers.add(guardAt(repo, rev)); } catch {} };
+  add("HEAD");
+  let full = false;
+  const hit = (id, tags) => [...vers].some((v) => tags.has(tagOf(id, v)));
+  return (id, tags) => {
+    if (!tags || !tags.size) return false;
+    if (hit(id, tags)) return true;
+    if (!full) {
+      full = true;
+      let revs = [];
+      try { revs = execFileSync("git", ["-C", repo, "log", "-40", "--format=%H", "HEAD", ...tips, "--", ...GUARD], { encoding: "utf8", windowsHide: true, env: clean() }).split(/\r?\n/).filter(Boolean); } catch {}
+      revs.forEach(add);
+    }
+    return hit(id, tags);
+  };
 }
 
 /**
@@ -77,4 +138,4 @@ function replay(repo, commits, { wtName = `exiledesk-replay-${process.pid}`, log
   return res;
 }
 
-module.exports = { passedFile, patchIdOfIndex, patchIdOfCommit, passedSet, replay };
+module.exports = { passedFile, patchIdOfIndex, patchIdOfCommit, passedMap, passedLine, guardOnDisk, guardAt, trustOf, replay };

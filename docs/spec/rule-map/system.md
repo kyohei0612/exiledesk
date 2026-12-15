@@ -56,8 +56,8 @@
 | Y-52 | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:urls・scripts/daily-fetch-home.mjs:fetched・scripts/poe2db-daily.mjs:(頭) |
 | Y-42b | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
 | Y-53 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭)・server/live/src/index.ts:(頭)・server/live/src/index.ts:scheduled ほか 3 |
-| Y-53b | 印 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:bad・scripts/check-poe2db-daily.mjs:urls・scripts/check-poe2db-daily.mjs:outside・scripts/poe2db-daily.mjs:(頭) |
-| Y-53c | 印 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:skill |
+| Y-53b | 印 | scripts/check-all.mjs:NOTICE・scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:bad・scripts/check-poe2db-daily.mjs:urls・scripts/check-poe2db-daily.mjs:outside ほか 1 |
+| Y-53c | 印 | scripts/check-all.mjs:NOTICE・scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:skill |
 | Y-60 | 印 | server/live/src/gates.ts:Num・server/live/src/logs.ts:MAX_BODY・src/views/daily/paste-log.ts:logPaste |
 | Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭) |
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
@@ -79,7 +79,7 @@
 | Y-80 | 印 | src/i18n/lang.ts:(頭) |
 | Y-81 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-82 | 印 | scripts/build-seo-pages.mjs:(頭) |
-| Y-83 | 印 | scripts/build-seo-pages.mjs:(頭) |
+| Y-83 | 印 | scripts/build-seo-pages.mjs:(頭)・scripts/check-robots.mjs:(頭)・scripts/check-robots.mjs:BLOCKED |
 | Y-84 | 印 | scripts/build-seo-pages.mjs:(頭)・scripts/build-seo-pages.mjs:MAKE_BASES・scripts/build-seo-pages.mjs:REMOVED_SITEMAP・server/live/src/daily/past.ts:PAST_PAGE・server/live/src/daily/routes.ts:cache ほか 1 |
 | Y-90 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-reset-one.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
 | Y-91 | 口 | scripts/blog-post-review.mjs:(頭) |
@@ -88,11 +88,11 @@
 | Y-94 | 印 | server/live/src/daily/nick.ts:NICK_PER_HOUR・server/live/src/daily/routes.ts:dailyRoute・server/live/src/gates.ts:Num・server/live/src/gates.ts:Route・server/web/limits.js:WEB_LIMITS ほか 1 |
 | Y-94b | 印 | server/live/src/gates.ts:ROUTES |
 | Y-95 | 口 | — |
-| Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 7 |
+| Y-96 | 印 | scripts/_d1-shim.mjs:wrangler・scripts/_marks.mjs:(頭)・scripts/_marks.mjs:MARK_TTL_MS・scripts/_marks.mjs:d1Routine・scripts/_marks.mjs:d1WriteGate ほか 9 |
 | Y-110 | 口 | scripts/admin/fake.mjs:(頭)・scripts/admin/fingerprint.mjs:(頭)・scripts/admin/launch.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/server.mjs:restartWhenFree ほか 1 |
 | Y-111 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/queue.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:WATCH_MIN・scripts/admin/reply-bg.mjs:(頭) ほか 9 |
 | Y-112 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/comments.mjs:UNDO_COMMENT・scripts/admin/fake.mjs:arrive・scripts/admin/log.mjs:(頭)・scripts/admin/queue.mjs:(頭) ほか 8 |
-| Y-113 | 印 | scripts/_daily-tune.mjs:(頭)・scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:why・scripts/admin/comments.mjs:(頭)・scripts/admin/plan.mjs:(頭) ほか 17 |
+| Y-113 | 印 | scripts/_daily-tune.mjs:(頭)・scripts/_marks.mjs:ADMIN_KINDS・scripts/_marks.mjs:SIGNAL_KINDS・scripts/_marks.mjs:why・scripts/admin/comments.mjs:(頭) ほか 19 |
 | Y-114 | 口 | scripts/_marks.mjs:ADMIN_KINDS・scripts/admin/server.mjs:(頭) |
 | Y-115 | 印 | scripts/admin/server.mjs:get |
 | Y-116 | 印 | scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/switch.mjs:(頭)・scripts/admin/write.mjs:tag ほか 19 |
@@ -113,9 +113,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 91
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 82
 
-Y-01・Y-02・Y-03・Y-04・Y-10・Y-11・Y-12・Y-13・Y-14・Y-15・Y-16・Y-17・Y-20・Y-21・Y-22・Y-22b・Y-23・Y-24・Y-25・Y-26・Y-27・Y-30・Y-32・Y-32b・Y-33・Y-34・Y-35・Y-35b・Y-40・Y-41・Y-42・Y-43・Y-43b・Y-43c・Y-44・Y-45・Y-45b・Y-46・Y-47・Y-50・Y-51・Y-52・Y-42b・Y-53・Y-60・Y-60b・Y-61・Y-62・Y-63・Y-64・Y-65・Y-66・Y-67・Y-70・Y-70b・Y-70c・Y-71・Y-72・Y-73・Y-74・Y-75・Y-76・Y-80・Y-81・Y-82・Y-83・Y-84・Y-90・Y-91・Y-92・Y-94・Y-94b・Y-95・Y-96・Y-110・Y-111・Y-112・Y-113・Y-114・Y-115・Y-117・Y-119・Y-120・Y-120b・Y-120c・Y-100・Y-101・Y-102・Y-103・Y-104・Y-105
+Y-01・Y-02・Y-03・Y-10・Y-11・Y-12・Y-13・Y-14・Y-15・Y-16・Y-17・Y-20・Y-21・Y-22・Y-22b・Y-23・Y-24・Y-25・Y-26・Y-27・Y-30・Y-31・Y-32・Y-32b・Y-33・Y-34・Y-35・Y-35b・Y-40・Y-41・Y-42・Y-43・Y-43b・Y-43c・Y-44・Y-45・Y-46・Y-47・Y-50・Y-51・Y-52・Y-42b・Y-60・Y-60b・Y-61・Y-62・Y-63・Y-64・Y-65・Y-66・Y-67・Y-70・Y-70b・Y-70c・Y-71・Y-72・Y-73・Y-74・Y-75・Y-76・Y-80・Y-81・Y-82・Y-84・Y-91・Y-92・Y-94・Y-94b・Y-95・Y-110・Y-114・Y-115・Y-117・Y-119・Y-120b・Y-120c・Y-100・Y-101・Y-102・Y-103・Y-104・Y-105
 
 ## コードだけ (紙に無い行の名前)
 

@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { commentsOf as scriptOrVue, CODE_DIRS, WATCH, MIRROR } from "./sim-rule-map.mjs";
+import { commentsOf as scriptOrVue, CODE_DIRS, watchOf, watchTouch, MIRROR } from "./sim-rule-map.mjs";
 
 const EXT = /\.(ts|vue|mjs|cjs|js|css)$/;
 const SKIP_DIR = /^(node_modules|dist|\.git|\.claude|\.wrangler|progress|public)$/;
@@ -43,21 +43,32 @@ const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
 /** 行の名前の正規表現 (prefix = ["D"] など)。g つき */
 export const idRe = (prefixes) => new RegExp(`(?<![A-Za-z0-9-])(?:${prefixes.map(escRe).join("|")})-\\d+[a-z0-9]*(?![A-Za-z0-9])`, "g");
 
-/** 紙の行: { id, line, kind: "印"|"口"|"表", table?, title } と、同じ名前が 2 度出た物 */
-export function paperRows(root, paper, prefixes) {
+/** 1215-D-10 「から作る」の印が本物か: 印が名指しする台本が本当に回る表の台本 (isWatch) で、その台本がこの紙の名前と表の名前 (印の字か、字の列) を持つ。
+ *  にせの印の中の行を「表」にすると ②④ から外せた */
+function realTable(root, paper, name, ln, isWatch) {
+  const sc = (/\(node\s+((?:scripts|server\/live\/scripts)\/[\w.-]+\.mjs)[\s)]/.exec(ln) || [])[1];
+  if (!sc || !isWatch(sc)) return false;
+  let src = "";
+  try { src = readFileSync(path.join(root, sc), "utf8"); } catch { return false; }
+  return src.includes(`${paper}.md`) && (src.includes(`<!-- ${name} から作る`) || new RegExp(`["'\`]${escRe(name)}["'\`]`).test(src));
+}
+/** 紙の行: { id, line, kind: "印"|"口"|"表", table?, title } と、同じ名前が 2 度出た物 (dup)・にせの「から作る」の印 (fake) */
+export function paperRows(root, paper, prefixes, isWatch = watchOf(root)) {
   const file = path.join(root, "docs/spec", `${paper}.md`);
   if (!existsSync(file)) throw new Error(`紙が無い: docs/spec/${paper}.md`);
   const P = prefixes.map(escRe).join("|");
   const BULLET = new RegExp(`^\\s*[-*] \\*\\*((?:${P})-\\d+[a-z0-9]*)\\b\\s*([^*]*)`);
   const CELL = new RegExp(`^(?:${P})-\\d+[a-z0-9]*$`);
-  const rows = [], dup = [], seen = new Set();
+  const rows = [], dup = [], fake = [], seen = new Set(), tables = new Set();
   let table = null, head = null, fence = false;
   const lines = readFileSync(file, "utf8").split(/\r?\n/);
   lines.forEach((ln, i) => {
     if (/^```/.test(ln)) fence = !fence;
     if (fence) return;
     const t = /^<!--\s*(\S+)\s+から作る/.exec(ln);
-    if (t) table = t[1];
+    // 同じ名前の印は紙に 1 つ (表の台本が見るのは 1 つ目だけ)
+    if (t && !tables.has(t[1]) && realTable(root, paper, t[1], ln, isWatch)) { table = t[1]; tables.add(t[1]); }
+    else if (t) { table = null; fake.push(`${t[1]} (${i + 1} 行目)`); }
     if (/^<!--\s*ここまで/.test(ln)) table = null;
     let id = null, title = "", words = /〔口〕/.test(ln);
     const b = BULLET.exec(ln);
@@ -75,7 +86,7 @@ export function paperRows(root, paper, prefixes) {
     seen.add(id);
     rows.push({ id, line: i + 1, kind: table ? "表" : words ? "口" : "印", ...(table ? { table } : {}), title: title.slice(0, 40) });
   });
-  return { rows, dup };
+  return { rows, dup, fake };
 }
 
 const DECL = /^\s*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:async\s+)?(?:function\*?\s+([\w$]+)|(?:const|let|var)\s+([\w$]+)\s*[=:(]|class\s+([\w$]+)|(?:interface|type|enum)\s+([\w$]+))/;
@@ -134,7 +145,8 @@ export function codeMarks(root, prefixes, files) {
 /** 紙ごとのコードの置き場 (無ければ CODE_DIRS)。README の G 行はフック (.claude/hooks) が動かすので足す (12-10 B10 の後半) */
 export const PAPER_DIRS = { README: [...CODE_DIRS, ".claude/hooks"] };
 export function mapOf(root, paper, prefixes, dirs = PAPER_DIRS[paper] || CODE_DIRS) {
-  const { rows, dup } = paperRows(root, paper, prefixes), ids = new Set(rows.map((r) => r.id));
+  const isWatch = watchOf(root);
+  const { rows, dup, fake } = paperRows(root, paper, prefixes, isWatch), ids = new Set(rows.map((r) => r.id));
   const marks = codeMarks(root, prefixes, codeFiles(root, dirs));
   const byId = new Map(), codeOnly = [], bad = {};
   for (const x of marks) {
@@ -142,11 +154,10 @@ export function mapOf(root, paper, prefixes, dirs = PAPER_DIRS[paper] || CODE_DI
     else { codeOnly.push(x); bad[x.file] = (bad[x.file] || 0) + 1; }
   }
   const paperOnly = rows.filter((r) => r.kind === "印" && !byId.has(r.id)).map((r) => r.id);
-  // 見張りの無い行 (12-10 B16): 種類が 口・印なのに見張り (テスト・見張りの台本・フック) に行の名前が無い。表は表の台本が見るので数えない
-  const noWatch = rows.filter((r) => r.kind === "口" || (r.kind === "印" && !(byId.get(r.id) || []).some((x) => WATCH.test(x.file)))).map((r) => r.id);
-  return { paper, prefixes, rows, dup, marks, byId, codeOnly, bad, paperOnly, noWatch };
+  // 見張りの無い行 (12-10 B16): 種類が 口・印なのに見張り (テスト・本当に回る見張りの台本・フック、1215-D-6) に行の名前が無い。表は表の台本が見るので数えない
+  const noWatch = rows.filter((r) => r.kind === "口" || (r.kind === "印" && !(byId.get(r.id) || []).some((x) => isWatch(x.file)))).map((r) => r.id);
+  return { paper, prefixes, rows, dup, fake, marks, byId, codeOnly, bad, paperOnly, noWatch };
 }
-export { WATCH };
 
 export function countsOf(m) {
   const k = (x) => m.rows.filter((r) => r.kind === x).length;
@@ -197,7 +208,8 @@ export function mapCheck(root, m, only = null, fresh = false) {
   const bp = basePath(root, m.paper);
   if (!existsSync(bp)) { stop.push(`[${tag}] 控え ${path.relative(root, bp).replace(/\\/g, "/")} が無い (初めは --init)`); return { stop, notes, c }; }
   const base = JSON.parse(readFileSync(bp, "utf8"));
-  const next = { bad: { ...(base.bad || {}) }, paperOnly: base.paperOnly || [] };
+  // 1215-D-5: 書き直しても控えのほかの鍵 (noWatch・noWatchRows) は落とさない
+  const next = { ...base, bad: { ...(base.bad || {}) }, paperOnly: base.paperOnly || [] };
   let down = false;
   const was = base.bad || {};
   for (const f of uniq([...Object.keys(m.bad), ...Object.keys(was)])) {
@@ -212,8 +224,11 @@ export function mapCheck(root, m, only = null, fresh = false) {
   if (paperIn && newOnly.length) stop.push(`[${tag}] ② 紙の行にコードの印が無い (紙だけ): ${cap(newOnly, 8)}。その決まりを動かすコードのコメントに行の名前を書く。言葉だけの決まりは行に 〔口〕`);
   if (paperIn && m.paperOnly.length < wasOnly.size && !newOnly.length) { next.paperOnly = m.paperOnly; down = true; }
   // ④ 見張りの無い行 (口・見張りに行の名前の無い印) の数は増やさない、減るのは通す (12-10 B16)。紙か見張りのファイルが入る時だけ見る
-  const watchIn = paperIn || only.some((f) => WATCH.test(f));
-  if (typeof base.noWatch !== "number") { next.noWatch = m.noWatch.length; next.noWatchRows = m.noWatch; down = true; }
+  const watchIn = paperIn || only.some(watchTouch);
+  // 1215-D-10: にせの「から作る」の印 (表の台本が持たない名前・この紙を書かない台本・2 つ目) は止める
+  if (watchIn && m.fake.length) stop.push(`[${tag}] 「から作る」の印が表の台本と合わない: ${cap(m.fake, 4)}。印は表の台本 (本当に回る物) が書く。手で足さない`);
+  // 1215-D-5: 控えに数が無い時は取り直さず止める (鍵を消せば今の数で取り直せた)
+  if (typeof base.noWatch !== "number") stop.push(`[${tag}] ④ 控え ${path.relative(root, bp).replace(/\\/g, "/")} に見張りの無い行の数 (noWatch) が無い。控えを元に戻す (初めは --init)`);
   else if (watchIn) {
     const wasRows = new Set(base.noWatchRows || []);
     if (m.noWatch.length > base.noWatch) stop.push(`[${tag}] ④ 見張りの無い行が ${base.noWatch} → ${m.noWatch.length} に増えた (${cap(m.noWatch.filter((k) => !wasRows.has(k)), 8) || "入れ替わり"})。その行の名前をテスト・見張りの台本に書く (見張りを 1 つ足せば別の行を足してよい)`);

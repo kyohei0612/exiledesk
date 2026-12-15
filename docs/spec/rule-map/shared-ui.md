@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 139 (印 121・口 18・表 0)。印のある行 128・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 139 (印 121・口 18・表 0)。印のある行 129・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -108,7 +108,7 @@
 | U-43 | 印 | src/styles/game-ui.css:<style>・src/utils/overflow-guard.ts:MARK |
 | U-44 | 印 | src/utils/overflow-guard.ts:MARK |
 | U-45 | 印 | src/components/decor/RichText.vue:<template>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> |
-| U-46 | 印 | src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/styles/forge-ui.css:<style>・src/views/daily/look.css:<style> ほか 1 |
+| U-46 | 印 | scripts/lint-hex-ratchet.mjs:(頭)・src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/styles/forge-ui.css:<style> ほか 2 |
 | U-47 | 印 | src/utils/format-pct.ts:PctOpts |
 | U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template> ほか 2 |
 | U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> ほか 9 |
@@ -135,7 +135,7 @@
 | U-54b | 口 | — |
 | U-54c | 印 | src/views/simulator/tree/use-side-narrow.ts:sideColW・src/views/simulator/tree/use-side-narrow.ts:headNeed・src/views/simulator/tree/use-side-narrow.ts:barNeed・src/views/simulator/tree/use-side-narrow.ts:measure・src/views/simulator/tree/use-side-narrow.ts:mo |
 | U-54d | 口 | — |
-| U-54e | 口 | — |
+| U-54e | 口 | scripts/check-css-force.mjs:(頭) |
 | U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
 | U-60 | 口 | src/web/visual-scene-table.ts:VG_SCENES |
 | U-61 | 口 | — |
@@ -155,9 +155,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 121
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 116
 
-U-01・U-02・U-03・U-04・U-05・U-05b・U-05c・U-05d・U-05f・U-05g・U-10・U-10b・U-10d・U-10c・U-11・U-12・U-12b・U-12c・U-12d・U-12e4・U-12s・U-12f・U-12g・U-12h・U-12h2・U-12i・U-12i2・U-12j・U-12j2・U-12j3・U-12l・U-12k・U-12m・U-12n・U-12o・U-12r・U-12r4・U-12r5・U-12q・U-12q2・U-12q3・U-12r3・U-10e・U-34・U-13・U-13a・U-13b・U-13c・U-13e・U-13f・U-13g・U-14・U-15a・U-16・U-18・U-19・U-19b・U-20・U-21・U-22・U-23・U-24・U-25・U-26・U-28・U-29・U-30・U-32・U-33・U-36・U-37・U-37b・U-37c・U-38・U-70・U-71・U-72・U-73・U-40・U-40b・U-41・U-42・U-43・U-44・U-45・U-46・U-47・U-48・U-49・U-49c・U-50・U-51・U-52・U-53・U-53b・U-53c・U-53d・U-53d2・U-53d2b・U-53d3・U-53d4・U-53d5・U-53e・U-53g・U-54・U-54b・U-54c・U-54d・U-54e・U-55・U-60・U-61・U-80・U-81・U-82・U-83・U-84・U-85・U-86・U-87・U-88
+U-01・U-02・U-03・U-04・U-05・U-05b・U-05c・U-05d・U-05f・U-05g・U-10・U-10b・U-10d・U-10c・U-11・U-12・U-12b・U-12c・U-12d・U-12e4・U-12s・U-12f・U-12g・U-12h・U-12h2・U-12i・U-12i2・U-12j・U-12j2・U-12j3・U-12l・U-12k・U-12m・U-12n・U-12o・U-12r・U-12r4・U-12r5・U-12q・U-12q2・U-12q3・U-12r3・U-10e・U-34・U-13・U-13a・U-13b・U-13c・U-13e・U-13f・U-13g・U-14・U-15a・U-16・U-18・U-19・U-20・U-21・U-22・U-23・U-24・U-25・U-26・U-28・U-29・U-30・U-32・U-33・U-37・U-38・U-70・U-71・U-72・U-73・U-40・U-40b・U-41・U-42・U-43・U-44・U-45・U-47・U-48・U-49・U-49c・U-50・U-51・U-52・U-53・U-53b・U-53c・U-53d・U-53d2・U-53d2b・U-53d3・U-53d4・U-53d5・U-53e・U-53g・U-54・U-54b・U-54c・U-54d・U-54e・U-55・U-60・U-61・U-80・U-81・U-82・U-83・U-84・U-85・U-86・U-87・U-88
 
 ## コードだけ (紙に無い行の名前)
 

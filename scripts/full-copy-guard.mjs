@@ -6,26 +6,29 @@
 //   木の全部の見本・鍵を作り直す = frameOfDoc(  / mateKeys(
 // 減る・同じなら通す (今ある戻すの控え・保存・描く時の 1 回はそのまま)。どうしても要る時は commit の文に「全写しの訳: …」を書けば通す。
 // 使い方: node scripts/full-copy-guard.mjs "<commit の文>"   (staged の差分を見る。止める時は 1 行目「[全写し]」で終わりの値 1)
+// 差分の読み (1215-C-02): git の設定・属性に左右されない口と読み (.claude/hooks/gitplain.cjs)。git が落ちたら終わりの値 2 以上 = 呼ぶ側が「回らなかった」で止める
+// 数え方 (1215-C-08): 足した行・消した行を (注釈の行を除いて) つないだ字で数える = 2 行に割った JSON.parse(⏎JSON.stringify( も、空白を挟んだ structuredClone ( も、
+//   別名に入れる const sc = structuredClone も、clone(doc as Doc)・clone(doc.value)・clone(toRaw(tree)) も同じ 1 個
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 
+const { TEXT, parsePatch, plainEnv } = createRequire(import.meta.url)("../.claude/hooks/gitplain.cjs");
 const msg = process.argv[2] ?? "";
 if (/全写しの訳\s*[:：]\s*\S/.test(msg)) process.exit(0);
 
-const PAT = /JSON\.parse\(\s*JSON\.stringify\(|structuredClone\(|\bclone\(\s*(d|doc|tree)\s*\)|\bframeOfDoc\(|\bmateKeys\(/g;
+const PAT = /\bJSON\s*\.\s*parse\s*\(\s*JSON\s*\.\s*stringify\s*\(|\bstructuredClone\b|\bclone\s*\(\s*(?:toRaw\s*\(\s*)?(?:[\w$]+\s*\.\s*)*(?:d|doc|tree)\b(?:\s*\.\s*value\b)?(?!\s*\.\s*[\w$])|\bframeOfDoc\s*\(|\bmateKeys\s*\(/g;
 const SCOPE = /^src\/(services|views)\/simulator\//;
 const isComment = (s) => /^\s*(\/\/|\*|\/\*)/.test(s);
+const count = (lines) => (lines.filter((l) => !isComment(l)).join("\n").match(PAT) ?? []).length;
 
-const diff = execFileSync("git", ["diff", "--cached", "-U0", "--no-color", "--", "src/services/simulator", "src/views/simulator"], { encoding: "utf8" });
+let diff = "";
+try { diff = execFileSync("git", ["diff", "--cached", "-U0", "-M", ...TEXT, "--", "src/services/simulator", "src/views/simulator"], { encoding: "utf8", maxBuffer: 1 << 28, windowsHide: true, env: plainEnv() }); }
+catch (e) { console.log(`[全写し] 差分を読めなかった (${String(e && e.message).split(/\r?\n/)[0].slice(0, 80)})。もう一度か、ブラックへ`); process.exit(1); }
 const net = new Map();
-let file = "";
-for (const line of diff.split(/\r?\n/)) {
-  const m = /^\+\+\+ b\/(.+)$/.exec(line);
-  if (m) { file = m[1]; continue; }
-  if (line.startsWith("--- ") || !SCOPE.test(file)) continue;
-  const sign = line.startsWith("+") ? 1 : line.startsWith("-") ? -1 : 0;
-  if (!sign || isComment(line.slice(1))) continue;
-  const n = (line.slice(1).match(PAT) ?? []).length;
-  if (n) net.set(file, (net.get(file) ?? 0) + sign * n);
+for (const e of parsePatch(diff)) {
+  if (!SCOPE.test(e.file)) continue;
+  const n = count(e.plus) - count(e.minus);
+  if (n) net.set(e.file, (net.get(e.file) ?? 0) + n);
 }
 const up = [...net].filter(([, n]) => n > 0);
 if (!up.length) process.exit(0);

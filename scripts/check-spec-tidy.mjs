@@ -24,7 +24,7 @@ const only = arg("--only");
 const warn = process.argv.includes("--warn");
 const SPEC = "docs/spec";
 // 番号の書き方はフックの部品 (.claude/hooks/fixonly.cjs の NUM) 1 つ
-const NUM = createRequire(import.meta.url)("../.claude/hooks/fixonly.cjs").NUM;
+const { NUM, isFix } = createRequire(import.meta.url)("../.claude/hooks/fixonly.cjs");
 const DEF = new RegExp(`^\\s*(?:- \\*\\*|\\| ?\\*{0,2})(${NUM})(?![\\w〜])`);
 const REF = new RegExp(`(?<![A-Za-z0-9])${NUM}`, "g");
 const STATE = /有効|オーナー OK 済み|仮|未決|撤回|開発版だけ|開発用の道具/;
@@ -32,7 +32,9 @@ const STATE = /有効|オーナー OK 済み|仮|未決|撤回|開発版だけ|�
 //   末尾「 — 有効 …」(daily・engine・sim-tree・tutorial) / 文中「状態 有効。」(README・release) / 次の行「  - 有効。出どころ …」(system・emu・shared-ui)
 const STATE_HEAD = "(?:有効|開発用の道具|オーナー OK 済み|仮|未決|撤回)";
 
-const git = (...a) => { try { return execFileSync("git", ["-C", root, ...a], { encoding: "utf8", maxBuffer: 1 << 27, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
+// git は設定に左右されない env で打つ (.claude/hooks/gitplain.cjs の plainEnv、1215-C-02。core.quotePath で日本語の名前の紙が一覧から落ちない)
+const GIT_ENV = createRequire(import.meta.url)("../.claude/hooks/gitplain.cjs").plainEnv();
+const git = (...a) => { try { return execFileSync("git", ["-C", root, ...a], { encoding: "utf8", maxBuffer: 1 << 27, windowsHide: true, stdio: ["ignore", "pipe", "ignore"], env: GIT_ENV }); } catch { return null; } };
 // --head <rev> = 作業場でなく、その commit の中身を見る (過去の commit への当て直し用)
 // --index = commit する中身 (index) を見る (フック G-46 の既定、11-22。作業中のファイルを見るとほかの書きかけで止まり、add の後の直しで通っていた)。
 //   --worktree a.md,b.md = 同じコマンドの git add / commit -- で入れる紙。まだ index に無いので、その紙だけ作業中のファイルを読む
@@ -279,7 +281,7 @@ if (msg !== undefined && (!only || only === "N")) {
   const addIds = [...new Set(addWords.flatMap((m) => m[1].match(REF) || []))];
   for (const id of addIds.filter((id) => !touched(id))) out.push(`[足すだけ] ${id} を「書き足し」と書いたが、この変更でその項目を触っていない。言い足した項目の番号を書く (G-29)`);
   const ADD_WORD = addIds.length > 0 && addIds.every(touched) && addWords.some((m) => /[(（]\s*[^\s)）][^)）]*[)）]/.test(m[1]));
-  if (/^(?:fix|hotfix)\b/i.test(msg.split(/\r?\n/).map((s) => s.trim()).find(Boolean) || "") && !NEW_WORD && !ADD_WORD) {
+  if (isFix(msg) && !NEW_WORD && !ADD_WORD) { // 直しの見分けは fixonly.cjs の isFix 1 つ (頭の fixup! / squash! / amend! は読み飛ばす、1215-C-06)
     // 古い行 a の字が全部順に新しい行 b に残り、行の頭 (10 字まで) も同じ = その行の中に書き足しただけ
     const kept = (a, b) => { if (!b.startsWith(a.slice(0, 10))) return false; let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
     // 行の差を塊 (hunk) に割る (同じ行の並びを最長に取る)。塊ごとに、消した行と足した行を並びの順に組にする

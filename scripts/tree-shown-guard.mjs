@@ -24,6 +24,8 @@ const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--gi
 const CACHE = join(dirname(resolve(common)), "data-cache");
 const dirs = ["tree-shown-guard", "tree-reopen-guard"].map((d) => join(CACHE, d)).filter((d) => existsSync(d));
 const files = dirs.flatMap((d) => readdirSync(d).filter((f) => /\.(txt|json)$/.test(f) && (!only.length || only.some((o) => f.includes(o)))).map((f) => join(d, f)));
+// 1215-D-8: 名前で絞らない回し (check-all・commit) で見る木が 0 本なら「回らなかった」で止める (木は git の外。置き場が消えても ○ にしない)。名前で絞った手回しは見ずに通す
+if (!files.length && !only.length) { console.error(`${HEAD} 回らなかった: 見る木が 1 本も無い (${CACHE} の tree-shown-guard・tree-reopen-guard)。木の置き場を戻す`); process.exit(2); }
 if (!files.length) { console.log(`[知らせ] 知らせが指す箱の見張り: 見る木が無い (${CACHE} の tree-shown-guard・tree-reopen-guard)。見ずに通す`); process.exit(0); }
 
 // 木を大きさで釣り合う組に分けて同時に回す (commit の見張りの 30 秒に収める)

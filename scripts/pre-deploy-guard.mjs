@@ -19,7 +19,9 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
+import { STAMP, distAgeWhy, distSha, distVersionWhy, headOf } from "./_deploy-stamp.mjs";
 import { markWhy } from "./_marks.mjs";
+import { reuseCheckAll } from "./_pre-deploy-reuse.mjs";
 import { COMPARES, RELEASE_MARKS } from "./pre-deploy-table.mjs";
 import { prevRelease, screenScope } from "./visual-guard-scope.mjs";
 
@@ -104,43 +106,21 @@ const doVisual = !only("--compare-only");
 const distAt = args.indexOf("--dist");
 const DIST_ARG = distAt >= 0 ? args[distAt + 1] : null;
 const pick = args.filter((a, i) => !a.startsWith("--") && (distAt < 0 || i !== distAt + 1));
+// 手で絞らない全部の回し (⓪ main 全体・① 比べ・② 入口と見た目)。出しの門の通った印を書けるのはこの時だけ
+const FULL = doCompare && doVisual && !pick.length && !DIST_ARG;
 
 // --- ⓪ main 全体の見張り (12-10 監査の直し B1、G-65 ④): HEAD を丸ごと回し (scripts/check-all.mjs = 地図・表・G-40・spec-tidy・poe2db・golden・型・vitest 全部)、
 //     赤が 1 本でもあれば出しを止める。--compare-only・--visual-only (手で一部を回す口) の時は回さない ---
 //     前の結果が使える時は回さない (12-11 テストの片付け ④ A、オーナー 12-11「あてて」= 最終チェック長は通った見張りを回し直さない):
 //     check-all-last.json (本体と作業場の data-cache の新しい方) が (a) 赤 0・--quick / --only でない・既知の赤は今日も札が効く
 //     (b) その HEAD が今の HEAD の祖先で、間の差が版上げのファイルだけ (RELEASE_ONLY。package.json は version の行だけ) (c) 12 時間以内
-const RELEASE_ONLY = /^(src\/data\/changelog(-notes(-en)?|-popup)?\.json|src\/web\/release-flags\.ts|docs\/pending-release\.md|src-tauri\/(Cargo\.toml|tauri\.conf\.json)|package\.json)$/;
-function reuseCheckAll() {
-  const git = (a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
-  const common = dirname(resolve(git(["rev-parse", "--path-format=absolute", "--git-common-dir"]).trim()));
-  const lasts = [resolve(common, "data-cache/check-all-last.json"), resolve(ROOT, "data-cache/check-all-last.json")].filter(existsSync).map((f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } }).filter(Boolean).sort((a, b) => (a.at < b.at ? 1 : -1));
-  const last = lasts[0];
-  if (!last) return { no: "前の結果が無い" };
-  if (last.red?.length || last.quick || last.only) return { no: `前の結果が使えない形 (赤 ${last.red?.length ?? "?"}${last.quick ? "・quick" : ""}${last.only ? "・only" : ""})` };
-  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  let tags = []; try { tags = JSON.parse(readFileSync(resolve(ROOT, "docs/org/audit/known-red.json"), "utf8")); } catch { /* 札なし */ }
-  const lapsed = (last.results || []).filter((r) => !r.ok && !(last.notices || []).includes(r.name) && !tags.some((t) => t.name === r.name && today <= t.until)).map((r) => r.name);
-  if (lapsed.length) return { no: `既知の赤の札が今日は効かない (${lapsed.join("・")})` };
-  const ageH = (Date.now() - Date.parse(`${last.at.replace(" ", "T")}:00+09:00`)) / 3600e3;
-  if (!(ageH <= 12)) return { no: `前の結果が 12 時間より古い (${last.at})` };
-  const head = git(["rev-parse", "HEAD"]).trim();
-  if (last.head !== head) {
-    try { git(["merge-base", "--is-ancestor", last.head, head]); } catch { return { no: `前の結果の HEAD ${last.head.slice(0, 9)} が今の HEAD の祖先でない` }; }
-    const files = git(["diff", "--name-only", last.head, head]).split(/\r?\n/).filter(Boolean);
-    const other = files.filter((f) => !RELEASE_ONLY.test(f));
-    if (other.length) return { no: `前の結果の HEAD ${last.head.slice(0, 9)} から版上げの外のファイルが変わった (${other.slice(0, 3).join("・")}${other.length > 3 ? " …" : ""})` };
-    if (files.includes("package.json")) {
-      const lines = git(["diff", "-U0", last.head, head, "--", "package.json"]).split(/\r?\n/).filter((l) => /^[+-](?![+-])/.test(l));
-      if (lines.some((l) => !/^[+-]\s*"version":/.test(l))) return { no: "package.json の version の外の行が変わった" };
-    }
-  }
-  return { yes: `reused check-all from ${last.head.slice(0, 9)} = 前の結果を使った (HEAD ${last.head.slice(0, 9)}・${last.at}・赤 0${last.known?.length ? `・既知の赤 ${last.known.length}` : ""}。間は版上げのファイルだけ)` };
-}
-const reuse = doCompare && doVisual && !args.includes("--force-check-all") ? reuseCheckAll() : { no: "--force-check-all か一部だけ回す口" };
+//     (d) 作業場に commit していない変わりが無い。決めるのは部品 scripts/_pre-deploy-reuse.mjs (12-15 総点検 1215-D-1・1215-E-7)
+const reuse = doCompare && doVisual && !args.includes("--force-check-all") ? reuseCheckAll(ROOT) : { no: "--force-check-all か一部だけ回す口" };
 if (reuse.yes) log(`main 全体の見張り (check-all) ○: ${reuse.yes}`);
 else if (doCompare && doVisual && existsSync(resolve(ROOT, "scripts/check-all.mjs"))) {
   log(`main 全体の見張り (check-all) 始め (前の結果を使わない訳: ${reuse.no})`);
+  // check-all が回すのは HEAD の写し = 作業場の commit していない変わりは回し直しても見えない。出す中身に入る事を知らせる
+  if (reuse.dirt) notes.push(`作業場の commit していない変わり ${reuse.dirt.length} 件 (${reuse.dirt.slice(0, 3).join("・")}) は main 全体の見張り (HEAD を回す) が見ていない。出す中身に入るなら commit してから出す`);
   const r = spawnSync(process.execPath, [resolve(ROOT, "scripts/check-all.mjs")], { cwd: ROOT, encoding: "utf8", windowsHide: true, timeout: 50 * 60e3, maxBuffer: 1 << 26 });
   const last = `${r.stdout || ""}`.split(/\r?\n/).filter(Boolean).pop() || "";
   if (r.status !== 0) stops.push(`main 全体の見張り (check-all、B1) が赤か回らなかった (終わりの値 ${r.status}): ${last.slice(0, 200)}。中身は progress/check-all-run.log`);
@@ -183,15 +163,22 @@ if (doCompare) {
 // --- ② 見た目の見張り (本番の作り dist-web を 1462 で立てて回す) ---
 if (doVisual) {
   const DIST = resolve(ROOT, DIST_ARG ?? "dist-web");
+  const PORT = 1462;
+  // 1215-E-15: 通った印を書く回し (手で絞らない全部) は、dist-web が今の版の作りで HEAD の commit より後に作った物の時だけ進む (前の版の作りを測って通さない)
+  const stale = FULL && existsSync(join(DIST, "index.html")) ? distVersionWhy(DIST) || distAgeWhy(DIST) : null;
+  // 1215-E-14: 1462 に先客がいると、その別の作りを測って通る。立てる前に応えがあれば止める (繋がったまま 1.5 秒応えない物も先客。繋がらないのが空き)
+  const taken = await fetch(`http://localhost:${PORT}/`, { signal: AbortSignal.timeout(1500) }).then(() => true, (e) => e?.name === "TimeoutError" || e?.name === "AbortError");
   if (!existsSync(join(DIST, "index.html"))) stops.push("dist-web/index.html が無い (build:web の後に回す)");
+  else if (stale) stops.push(`dist-web が今の HEAD の作りでない: ${stale}`);
+  else if (taken) stops.push(`本番の作りの見せ口 ${PORT} に先客がいる (別のサーバーが応えた = その作りを測ってしまう)。止めてからやり直す`);
   else {
-    const PORT = 1462;
     const srv = spawn("pnpm -s exec vite preview --config vite.web.config.ts --port " + PORT + " --strictPort", { cwd: ROOT, shell: true, stdio: "ignore", windowsHide: true, env: { ...process.env, WEB_OUT: DIST } });
     const kill = () => { try { execFileSync("taskkill", ["/PID", String(srv.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true }); } catch { try { srv.kill("SIGKILL"); } catch { /* もう無い */ } } };
     process.on("exit", kill);
     let up = false;
-    for (let i = 0; i < 120 && !up; i++) { try { up = (await fetch(`http://localhost:${PORT}/`)).ok; } catch { await new Promise((r) => setTimeout(r, 500)); } }
-    if (!up) stops.push(`本番の作りの見せ口 ${PORT} が立たない`);
+    // 立った印は自分の子 (vite preview --strictPort) が生きている時だけ (子が落ちた後に別のサーバーが応えても使わない、1215-E-14)
+    for (let i = 0; i < 120 && !up && srv.exitCode === null; i++) { try { up = (await fetch(`http://localhost:${PORT}/`, { signal: AbortSignal.timeout(5000) })).ok; } catch { await new Promise((r) => setTimeout(r, 500)); } }
+    if (!up || srv.exitCode !== null) stops.push(`本番の作りの見せ口 ${PORT} が立たない${srv.exitCode !== null ? ` (見せ口の子が終わりの値 ${srv.exitCode} で落ちた)` : ""}`);
     else {
       // ②a 入口の確かめ (毎回。出す直前の 1460 の手の確かめ = 開く・JS 0・点くスイッチ = RELEASED を台本で、R-09 の言い直しはブラックへ)
       const ent = await entryCheck(`http://localhost:${PORT}`);
@@ -218,9 +205,10 @@ if (doVisual) {
 for (const n of notes) console.log(`[出す前の見張り] 知らせ: ${n}`);
 for (const s of stops) console.error(`[出す前の見張り] 止めました: ${s}`);
 // 出しの門の通った印 (12-10 B7、scripts/deploy-gate.mjs): 全部 (⓪ main 全体・① 比べ・② 入口と見た目) を手で絞らずに回して止め 0 の時だけ。server/web の deploy の頭の門が見る
-if (!stops.length && doCompare && doVisual && !pick.length && !DIST_ARG) {
-  const g = spawnSync(process.execPath, [resolve(ROOT, "scripts/deploy-gate.mjs"), "--stamp"], { cwd: ROOT, encoding: "utf8", windowsHide: true });
-  log(g.status === 0 ? "出しの門の通った印を書いた (B7)" : `出しの門の通った印を書けなかった: ${String(g.stderr || "").slice(0, 120)}`);
+// 書くのはここだけ (deploy-gate.mjs に書く口は無い、1215-E-4。置き場 data-cache/pre-deploy-pass.json は G-48 の守りの一覧)
+if (!stops.length && FULL) {
+  try { mkdirSync(dirname(STAMP), { recursive: true }); writeFileSync(STAMP, JSON.stringify({ at: Date.now(), head: headOf(), dist: distSha() }, null, 1) + "\n"); log("出しの門の通った印を書いた (B7)"); }
+  catch (e) { log(`出しの門の通った印を書けなかった: ${String(e?.message ?? e).slice(0, 120)}`); }
 }
 log(`済み: 止め ${stops.length}・知らせ ${notes.length}`);
 process.exit(stops.length ? 1 : 0);

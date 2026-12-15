@@ -37,7 +37,20 @@ function mirrorIndex(gitDir, indexFile, { tag = "", top = "", repo = "" } = {}) 
   const changed = Object.keys(now).filter((p) => old[p] !== now[p] || dirty(p));
   // 書く前に manifest を消す (途中で落ちたら次は丸ごと書き直す)
   fs.rmSync(manFile, { force: true });
-  if (changed.length) git(["checkout-index", "-f", "-z", "--stdin", `--prefix=${tree.replace(/\\/g, "/")}/`], { input: changed.join("\0") });
+  if (changed.length) {
+    git(["checkout-index", "-f", "-z", "--stdin", `--prefix=${tree.replace(/\\/g, "/")}/`], { input: changed.join("\0") });
+    // 1215-C-02: 写した中身が index の blob と同じかを確かめる。属性 (.gitattributes・.git/info/attributes の filter・ident・working-tree-encoding) と設定の smudge で、
+    //   見張りに見せる写しだけを別の中身にできる。改行の付け替え (autocrlf・eol) だけの差は同じと見て、違う物は blob をそのまま書く
+    const sha = (buf) => crypto.createHash("sha1").update(`blob ${buf.length}\0`).update(buf).digest("hex");
+    const lf = (buf) => Buffer.from(buf.toString("latin1").replace(/\r\n/g, "\n"), "latin1");
+    for (const p of changed) {
+      const want = now[p].split(" ")[1];
+      let buf = null;
+      try { buf = fs.readFileSync(path.join(tree, p)); } catch {}
+      if (buf && (sha(buf) === want || (buf.includes(13) && sha(lf(buf)) === want))) continue;
+      fs.writeFileSync(path.join(tree, p), git(["cat-file", "blob", want], { encoding: "buffer" }));
+    }
+  }
   fs.writeFileSync(manFile, JSON.stringify(now));
   const nm = path.join(tree, "node_modules");
   if (!fs.existsSync(nm)) {

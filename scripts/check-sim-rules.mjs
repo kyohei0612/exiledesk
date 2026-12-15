@@ -141,8 +141,10 @@ export const simRulesCheck = ({ now, old, changed, root }) => {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf("--root");
   const spec = path.join(path.resolve(i >= 0 ? process.argv[i + 1] : process.cwd()), "docs/spec");
+  if (!existsSync(spec)) { console.log(`回らなかった: 紙の置き場が無い (${spec})`); process.exit(2); }
   const texts = new Map(readdirSync(spec).filter((f) => f.endsWith(".md")).map((f) => [f, readFileSync(path.join(spec, f), "utf8")]));
   const res = [...findAll(texts, loadOld(path.dirname(path.dirname(spec)))).values()].map((v) => v.msg);
   console.log(res.length ? res.join("\n") : "落ち 0");
-  if (!existsSync(spec)) process.exit(2);
+  // 1215-D-3: 落ちを出したら終わりの値 1 (main 全体の見張り check-all の 1 本。出すだけで 0 だと赤にならなかった)
+  process.exit(res.length ? 1 : 0);
 }

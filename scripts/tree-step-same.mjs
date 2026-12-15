@@ -18,6 +18,8 @@ const CACHE = join(dirname(resolve(common)), "data-cache");
 const dirs = ["tree-shown-guard", "tree-reopen-guard", ...(process.argv.includes("--all") ? ["leftovers3-daily-trees"] : [])].map((d) => join(CACHE, d)).filter((d) => existsSync(d)); // --all = 本番の提出の木 224 本も (12-05 の調べの置き場、無ければ飛ばす)
 const files = dirs.flatMap((d) => readdirSync(d).filter((f) => /\.(txt|json)$/.test(f) && (!only.length || only.some((o) => f.includes(o)))).map((f) => join(d, f)))
   .filter((f, i, a) => a.findIndex((g) => readFileSync(g, "utf8").trim() === readFileSync(f, "utf8").trim()) === i); // 置き場どうしの写しは 1 回だけ
+// 1215-D-8: 名前で絞らない回し (check-all) で見る木が 0 本なら「回らなかった」で止める (木は git の外。置き場が消えても ○ にしない)。名前で絞った手回しは見ずに通す
+if (!files.length && !only.length) { console.error(`${HEAD} 回らなかった: 見る木が 1 本も無い (${CACHE})。木の置き場を戻す`); process.exit(2); }
 if (!files.length) { say(`見る木が無い (${CACHE})。見ずに通す`); process.exit(0); }
 
 const GROUPS = Math.max(1, Math.min(8, files.length, availableParallelism() - 2));

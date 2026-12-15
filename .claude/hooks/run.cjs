@@ -7,10 +7,12 @@ const path = require("path");
 const fs = require("fs");
 const name = String(process.argv[2] || "").replace(/[^a-z0-9-]/gi, "");
 if (!name) process.exit(0);
-const STRICT = new Set(["exiledesk-guard", "tree-checks-guard"]);
+// 値 = 中の切りの秒 (登録の時間切れより手前。登録の秒で切られると通ってしまう、1215-B-22): exiledesk-guard は登録 240 秒・tree-checks-guard は 30 秒・archive-wait は 10 秒
+const STRICT = new Map([["exiledesk-guard", 220], ["tree-checks-guard", 25], ["archive-wait", 8]]);
 if (STRICT.has(name)) {
-  // 中のフックが標準入力を読んだ後で道具の名前を置く (global.__exiledeskTool)。読む前に落ちた時は止める側
-  const READ_ONLY_TOOLS = /^(Read|Grep|Glob|Monitor|AskUserQuestion|SendUserFile)$/;
+  // 中のフックが標準入力を読んだ後で道具の名前を置く (global.__exiledeskTool)。読む前に落ちた時 (壊れた入力も) は止める側
+  // archive-wait は送り (SendMessage) の覚えだけなので、落ちても送りは通す (止めるのはアーカイブ)
+  const READ_ONLY_TOOLS = name === "archive-wait" ? /^(SendMessage|mcp__ccd_session_mgmt__send_message)$/ : /^(Read|Grep|Glob|Monitor|AskUserQuestion|SendUserFile)$/;
   const fail = (why) => {
     const tool = String(global.__exiledeskTool || "");
     if (READ_ONLY_TOOLS.test(tool)) { process.stderr.write(`[ExileDesk の見張り] 見張り ${name} が落ちた (${why})。読むだけなので通した。ブラックへ\n`); process.exit(0); }
@@ -19,8 +21,8 @@ if (STRICT.has(name)) {
   };
   process.on("uncaughtException", (e) => fail(String(e && e.stack || e).split(/\r?\n/).slice(0, 2).join(" ").slice(0, 160)));
   process.on("unhandledRejection", (e) => fail(String(e && e.message || e).slice(0, 160)));
-  // 登録の時間切れ (240 秒) で切られると通ってしまうので、その手前 (220 秒) で止める。同期で待つ間は鳴らないので、中の台本の待ちは各所で 150 秒まで
-  setTimeout(() => fail("220 秒で終わらなかった"), 220e3).unref();
+  // 登録の時間切れで切られると通ってしまうので、その手前で止める。同期で待つ間は鳴らないので、中の台本の待ちは各所で 150 秒まで (tree-checks-guard の git は 8 秒まで)
+  setTimeout(() => fail(`${STRICT.get(name)} 秒で終わらなかった`), STRICT.get(name) * 1e3).unref();
 }
 let dir = __dirname;
 try {

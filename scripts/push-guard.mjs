@@ -2,7 +2,7 @@
 /**
  * push-guard.mjs — push の前の見張り (12-10 監査の直し B4、監査部長 2 代目。git の pre-push = .githooks/pre-push から)。
  * 監査で、cherry-pick (55 本)・台本の中 (9 本)・別の index の commit が commit の見張りを通らずに main へ入っていた。
- * ここは push する commit のうち「通った印」(scripts/precommit-guard.mjs が通した差分の patch-id) の無い物だけを、
+ * ここは push する commit のうち「通った印」(scripts/precommit-guard.mjs が通した差分の patch-id と、通した見張りの版の札。札の合わない印は無い物と同じ) の無い物だけを、
  * その commit の時点の見張りに 1 本ずつ当て直す (scripts/replay-commit.cjs、AU-10 と同じ形)。止まる commit が 1 本でもあれば push を止める。
  * merge の commit は当てない (main は fast-forward だけ。G-57)。印の付いた commit は数えるだけ (速い)。
  *   git の pre-push: node scripts/push-guard.mjs <遠くの名前> <URL>   (標準入力 = <local ref> <local sha> <remote ref> <remote sha> の行)
@@ -17,7 +17,7 @@ import { fileURLToPath } from "url";
 
 const req = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const { passedSet, patchIdOfCommit, replay } = req(path.join(here, "replay-commit.cjs"));
+const { passedMap, trustOf, patchIdOfCommit, replay } = req(path.join(here, "replay-commit.cjs"));
 const clean = { ...process.env };
 for (const k of Object.keys(clean)) if (/^GIT_/.test(k)) delete clean[k];
 const top = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8", windowsHide: true }).trim();
@@ -49,15 +49,16 @@ for (const [a, b] of ranges) {
 }
 if (!commits.length) process.exit(0);
 
-// 2. 通った印の無い物だけ
-const passed = passedSet(top);
-const todo = commits.filter((c) => { try { const id = patchIdOfCommit(top, c); return id && !passed.has(id); } catch { return true; } });
+// 2. 通った印の無い物だけ。印は「main の履歴にある見張りが通した」と合う札の付いた物だけ信じる (1215-C-01。素の patch-id を手で足した行・書き換えた見張りの印は当て直す)
+const main = (git("worktree", "list", "--porcelain").match(/^worktree (.+)$/m) || [])[1]?.trim() || top;
+const passed = passedMap(top);
+const trusted = trustOf(main, ranges.map(([, b]) => b));
+const todo = commits.filter((c) => { try { const id = patchIdOfCommit(top, c); return id && !trusted(id, passed.get(id)); } catch { return true; } });
 log(`push の前: ${commits.length} 本中 通った印の無い物 ${todo.length} 本`);
 if (!todo.length) process.exit(0);
 console.error(`[push の前の見張り] 通った印の無い commit ${todo.length} 本を当て直す (B4。cherry-pick・am・見張りを外した commit。1 本 十数秒)`);
 
 // 3. 当て直し (見張りの repo = main の作業場。node_modules をそこから繋ぐ)
-const main = (git("worktree", "list", "--porcelain").match(/^worktree (.+)$/m) || [])[1]?.trim() || top;
 const res = replay(main, todo, { wtName: `exiledesk-push-wt-${process.pid}`, log });
 const bad = [...res.stop, ...res.markOnly];
 log(`${bad.length ? "止まり" : "済み"} push の前: 当て直し ${res.n} 本・通った ${res.ok}・止まる ${res.stop.length}・印だけ ${res.markOnly.length}・見張り前 ${res.noGuard}`);

@@ -11,8 +11,9 @@ const OK = [
   new RegExp(`^release-(${VER}|<版>)-deploy[\\d*]*\\.(txt|out|log)$`),
 ];
 // 記録の名前らしい物 (run.log・deploy の出力・板の .md)。頼みの紙 (-brief.md) と台本 (.sh) などは見ない
-const TOKEN = /(?<![\w-])release[\w.\-<>版*]*\.(?:log|md|txt|out)\b/g;
-const isRecord = (n) => /run\.log$|deploy[^.]*\.(txt|out|log)$/.test(n) || (/\.md$/.test(n) && !/-brief\.md$|notes?\.md$/.test(n) && !/release\.md$/.test(n));
+// 1215-B-23: 大文字 (Release888-run.log) と、版の数字つきの deploy の名前 (deploy-1.0.8-run.log) も出しの記録の名前と見る
+const TOKEN = /(?<![\w-])(?:release[\w.\-<>版*]*|deploy[\w.\-<>版*]*\d+\.\d+\.\d+[\w.\-<>版*]*|deploy-?\d{3,}[\w.\-<>版*]*)\.(?:log|md|txt|out)\b/gi;
+const isRecord = (n) => /run\.log$|deploy[^.]*\.(txt|out|log)$/i.test(n) || (/\.md$/i.test(n) && !/-brief\.md$|notes?\.md$/i.test(n) && !/release\.md$/i.test(n));
 
 /** 頼みの文が指す *-brief.md (絶対パス) の中身 */
 function briefs(text) {
