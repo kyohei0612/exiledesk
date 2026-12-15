@@ -112,18 +112,19 @@ def short_telop(img, ln) -> None:  # noqa: ANN001
         draw_emphasis_text(img, row, ((x0 + x1) // 2, top + i * step), x1 - x0 - 70, 52)
 
 
-LONG = 36 if SHORT else 48  # これより長い台詞は字幕を 2 つに分け、声の進みに合わせて出す (字が小さくなりすぎないように)
+LONG = 26 if SHORT else 48  # これより長い台詞は字幕を分け、声の進みに合わせて出す。ショートは 13 字 x 2 行の箱に収まる 26 字まで (3 行だと箱からはみ出す)
 
 
 def telop_parts(text: str) -> list[str]:
-    """長い台詞を、真ん中に近い「。」(無ければ「、」) で 2 つに分ける。"""
+    """長い台詞を、真ん中に近い「。！？」(無ければ「、」) で分ける。LONG 字以下になるまで繰り返す。
+    句読点のすぐ後が閉じかっこ (」』) の所では切らない (次の字幕が「」」で始まらないように)。"""
     if len(text) <= LONG:
         return [text]
     for marks in ("。！？", "、"):
-        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in marks]
+        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in marks and text[i + 1] not in "」』"]
         if cuts:
             k = min(cuts, key=lambda i: abs(i - len(text) / 2))
-            return [text[:k].strip(), text[k:].strip()]
+            return telop_parts(text[:k].strip()) + telop_parts(text[k:].strip())
     return [text]
 
 
@@ -186,7 +187,10 @@ def work(sid: str) -> str:
         who, text, _ = sl.lines[li]
         tp = telop_parts(text)
         prog = (t - starts[li]) / max(0.1, len(mouths[li]) / FPS)  # 声の進み (0〜1)
-        pi = 0 if len(tp) == 1 or prog * len(text) < len(tp[0]) else 1
+        pi, done = 0, len(tp[0])  # 声の進みで何番目の字幕か
+        while pi < len(tp) - 1 and prog * len(text) >= done:
+            pi += 1
+            done += len(tp[pi])
         key = (li, pi, mouth)
         if key not in cache:
             cache[key] = overlay(SPEAKER[who], tp[pi], mouth)

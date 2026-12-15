@@ -30,6 +30,9 @@ WORDS = {
     "レンリー": "レンリー", "ウーナ": "ウーナ", "フィン": "フィン", "アグナー": "アグナー", "レイティス": "レイティス",
     "オリアナ": "オリアナ", "ヴァスティリ": "ヴァスティリ", "サミュエル": "サミュエル", "エグザイルデスク": "エグザイルデスク",
     "アクト 1": "アクトイチ", "森の民": "モリノタミ", "どんな人": "ドンナヒト", "ケルト": "ケルト", "ローマ帝国": "ローマテイコク", "フードをかぶった者": "フードオカブッタモノ",
+    # ショート (short-script.md) で新しく出る言葉
+    "奥さん": "オクサン", "騙され": "ダマサレ", "1 分": "イップン", "縛られ": "シバラレ", "東の砂漠": "ヒガシノサバク",
+    "追い詰め": "オイツメ", "よこせ": "ヨコセ", "捨てられ": "ステラレ", "旅立": "タビダ", "解説": "カイセツ", "闇の力": "ヤミノチカラ",
 }
 
 
@@ -62,6 +65,12 @@ def kana(q: dict) -> str:
 
 
 def main() -> None:
+    import os  # noqa: PLC0415
+
+    short = "--short" in sys.argv  # ショート (slides_short.py) → reading-check-short.md・reading-kana-short.json
+    if short:
+        os.environ["V683_SHORT"] = "1"
+    tail = "-short" if short else ""
     from build_all import load  # noqa: PLC0415
     from poe2tube.audio.voicevox import VoicevoxClient  # noqa: PLC0415
     from poe2tube.script.reading import normalize_speech  # noqa: PLC0415
@@ -74,7 +83,7 @@ def main() -> None:
             sp = normalize_speech(text)
             q = vv._post("/audio_query", params={"text": sp, "speaker": 3 if who == "z" else 2}).json()  # noqa: SLF001
             rows.append({"id": s.id, "n": i + 1, "text": text, "spoken": sp, "kana": kana(q)})
-    (HERE / "reading-kana.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    (HERE / f"reading-kana{tail}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     bad, ok = [], []
     for w, want in WORDS.items():
         hits = [r for r in rows if w in r["text"]]
@@ -83,14 +92,14 @@ def main() -> None:
         miss = [r for r in hits if want not in r["kana"] and stretch(want) not in r["kana"] and norm(want) not in norm(r["kana"])]
         alone = kana(vv._post("/audio_query", params={"text": normalize_speech(w), "speaker": 2}).json())  # noqa: SLF001
         (bad if miss else ok).append((w, want, alone, len(hits), miss))
-    lines = ["# 読みの確かめ表 — ストーリー解説 アクト 1 (VOICEVOX に読ませたカナ)", "",
+    lines = [f"# 読みの確かめ表 — ストーリー解説 アクト 1{' のショート' if short else ''} (VOICEVOX に読ませたカナ)", "",
              f"全 {len(rows)} 行を辞書 (normalize_speech) に通して audio_query に読ませた。言葉 {len(bad) + len(ok)} 語、"
              f"期待のカナと違う行がある語 {len(bad)}。", "", "## 期待と違う物", "", "| 言葉 | 期待 | 単独の読み | 出る行 | 違う行 (その行のカナ) |", "|---|---|---|---|---|"]
     for w, want, alone, n, miss in bad:
         lines.append(f"| {w} | {want} | {alone} | {n} | " + "<br>".join(f"{r['id']} の {r['n']}: {r['kana']}" for r in miss[:3]) + " |")
     lines += ["", "## 期待どおり (全行で同じ読み)", "", "| 言葉 | 読み | 出る行 |", "|---|---|---|"]
     lines += [f"| {w} | {want} | {n} |" for w, want, _, n, _ in ok]
-    (HERE / "reading-check.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (HERE / f"reading-check{tail}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"bad={len(bad)} ok={len(ok)}", file=sys.stderr)
 
 

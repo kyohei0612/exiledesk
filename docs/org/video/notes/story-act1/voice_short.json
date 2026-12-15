@@ -1,0 +1,62 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_65582e8bd636341ea051.wav",
+   "sec": 2.571,
+   "spoken": "伯爵は、奥さんに騙されていたのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_62833c93716830a31406.wav",
+   "sec": 2.592,
+   "spoken": "アクト1のお話を、1分でまとめるわね。"
+  }
+ ],
+ "s-02-seed": [
+  {
+   "wav": "cache/voice/metan_8d8a1ff31ebbe498b1d5.wav",
+   "sec": 4.971,
+   "spoken": "森の土地オガムの伯爵、ジオノールが、とても危ない「種子」を奪ってきたの。"
+  },
+  {
+   "wav": "cache/voice/metan_f93a0f54c8cee19feb00.wav",
+   "sec": 6.069,
+   "spoken": "種子は、世界を狂わせる闇の力のかたまり。そのせいで、死んだ人が起き上がる病が広がったわ。"
+  }
+ ],
+ "s-03-hood": [
+  {
+   "wav": "cache/voice/metan_455f0f472267a20e68b7.wav",
+   "sec": 6.976,
+   "spoken": "種子を守っていたのは、木に縛られていた「フードをかぶった者」。主人公は彼を助けて、伯爵のやかたへ向かうの。"
+  }
+ ],
+ "s-04-oriana": [
+  {
+   "wav": "cache/voice/metan_8fe0b1e932ed25e8df3a.wav",
+   "sec": 5.749,
+   "spoken": "でも伯爵の後ろには、奥さんのオリアナがいて、「力をあげる」と、ささやき続けていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_831726e50d3b72b51e7b.wav",
+   "sec": 7.797,
+   "spoken": "最後に伯爵は「約束したものをよこせ！」と叫ぶ。でもオリアナは「お前は期待外れだった」と言って、魔獣を連れて去るの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_63187170195ea20498d5.wav",
+   "sec": 1.92,
+   "spoken": "伯爵、捨てられちゃったのだ！"
+  }
+ ],
+ "s-05-east": [
+  {
+   "wav": "cache/voice/metan_3568e9540829cd06b1d9.wav",
+   "sec": 5.056,
+   "spoken": "主人公は伯爵を倒して、魔獣を追って東の砂漠へ旅立つ。ここまでがアクト1よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_5a09b0a51e196281bf39.wav",
+   "sec": 3.861,
+   "spoken": "裏で糸を引いていたのは誰なのか、本編で解説しているのだ！"
+  }
+ ]
+}
