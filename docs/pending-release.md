@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | poe2db・クライアント 1.0 との照らしの直し (スイッチ無し、データの直し G-08、ジン 12-15): ① ベースの札の装備条件 (タージ・鎧など約 200 品) とルーンフォージ版のレベル・要求を 1.0 に ② フォーカスの more スペル Lv25・40・55 が 10 倍だった ③ ベルトのフラスコのチャージの単位 ④ Medved 1–20 → 1–15 ⑤ ブリーチのエッセンスの段 Lv72 ⑥ アビスのジュエルの冒涜から毒を外す ⑦ MOD のタグ 45 件 ⑧ 矢筒のヒステリーのエッセンス 36–40 (紙 docs/org/emulator/notes/2026-12-15-poe2db-diff.md の 4・5)。画面で見ていない | ab4617728・9ded22f71・②〜⑧ は _db-100-fix-1215.mjs の commit | ベースの装備条件とルーンフォージ版のレベルを PoE2 1.0 に合わせ、フォーカスの「スペルダメージ (more)」の値・ベルトのフラスコのチャージ・Medved のソウルコア・一部の MOD のタグとエッセンスの値を poe2db に合わせました | Matched base requirements and Runeforged levels to PoE2 1.0, and fixed Focus "more Spell Damage" values, belt flask charge generation, Medved soul core values, and some modifier tags and essence values to match poe2db |
+| MOD のタグを poe2db 1.0 の表示に合わせる 40 件 (スイッチ無し、データの直し、E-01、ジン 12-15): ジュエルのブロック・フラスコの札、スタッフの冒涜のブロック率の札、胴の完璧なエッセンスの札。クラフトの答えは変わらない (紙 docs/org/emulator/notes/2026-12-15-tags-db.md)。画面で見ていない | _db-100-tags-1215b.mjs の commit | ジュエルなど一部の MOD のタグの札を poe2db に合わせました | Matched the tags of some modifiers (mainly jewels) to poe2db |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
