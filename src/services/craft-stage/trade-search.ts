@@ -5,7 +5,7 @@
  * グループ (どれか N つ) は count、固有は入れない ([[trade-search-rules]])。素材は聖別を除く
  */
 import { tradeFiltersFor } from "../htc/buy-or-craft";
-import { buildSpecQuery } from "../trade2/query/spec";
+import { buildSpecQuery, grantedSkillStatId } from "../trade2/query/spec";
 import { hasStatKind, type StatKind } from "../trade2/stat-kinds";
 import { openTradeQuery } from "../pob-check/trade-links";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
@@ -40,28 +40,43 @@ function statGroupsOfMod(data: PatchData, t: ModPick, withMin = false): Array<Ar
  * MOD のグループから取引所の検索を開く (開くだけ)。名前・ベース・種類・アイテムレベル・ソケットは入れない: MOD の組み合わせで種類も決まる
  * (2026-10-07 オーナー「検索する時は基本左側指定なしでおｋ、名前から何から」「MOD できてるから自動で指定しなくても入るでしょ」)
  */
-export async function searchModGroups(
-  data: PatchData,
-  opts: { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (run D16・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare" },
-): Promise<void> {
+export type ModGroupsSearchOpts = { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (run D16・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare" };
+/**
+ * 検索の問い (開かない)。dropped = 取引所の stat に当たらず検索に入らなかった MOD の id (ブラッドの MOD など、M-05)、
+ * empty = 絞りが何も無い (MOD・付与スキル・ベースのどれも入らない) 問い
+ */
+export function modGroupsQuery(data: PatchData, opts: ModGroupsSearchOpts): { query: ReturnType<typeof buildSpecQuery>; dropped: string[]; empty: boolean } {
   const stats: Array<{ id: string; min?: number }> = [];
   const anyOf: Array<{ filters: Array<{ id: string; min?: number }>; count?: number }> = [];
+  const dropped: string[] = [];
   // 段の下限の値: 既定は exact の時だけ。手で打つ画面はベースを合わせない時も入れる (minValues、2026-10-14)
   const withMin = opts.minValues ?? !!opts.exact;
   for (const g of opts.groups) {
     const count = g.count ?? 1;
     // 1 つの MOD だけの条件は、値ごとに「どれかの種類」で (2 つの値の MOD は両方要る)
     if (g.picks.length === 1 && count <= 1) {
-      for (const vg of statGroupsOfMod(data, g.picks[0]!, withMin)) {
+      const vgs = statGroupsOfMod(data, g.picks[0]!, withMin);
+      if (!vgs.length) dropped.push(g.picks[0]!.modId);
+      for (const vg of vgs) {
         if (vg.length === 1) stats.push(vg[0]!);
         else anyOf.push({ filters: vg });
       }
       continue;
     }
     const fs = g.picks.flatMap((p) => statsOfMod(data, p, withMin));
+    if (!fs.length) dropped.push(...g.picks.map((p) => p.modId));
     if (fs.length === 1 && count <= 1) stats.push(fs[0]!);
     else if (fs.length) anyOf.push({ filters: fs, ...(count > 1 ? { count } : {}) });
   }
   const ex = opts.exact;
-  await openTradeQuery(buildSpecQuery({ rarity: opts.rarity ?? "nonunique", stats, anyOf, ...(opts.grantedSkill ? { grantedSkill: opts.grantedSkill } : {}), ...(ex ? { baseType: ex.baseType, ...(ex.ilvlMin != null ? { ilvlMin: ex.ilvlMin } : {}), noSanctified: true, ...(ex.socketsMin > 0 ? { socketsMin: ex.socketsMin } : {}) } : {}) }));
+  const skill = opts.grantedSkill ? grantedSkillStatId(opts.grantedSkill) : null;
+  const query = buildSpecQuery({ rarity: opts.rarity ?? "nonunique", stats, anyOf, ...(opts.grantedSkill ? { grantedSkill: opts.grantedSkill } : {}), ...(ex ? { baseType: ex.baseType, ...(ex.ilvlMin != null ? { ilvlMin: ex.ilvlMin } : {}), noSanctified: true, ...(ex.socketsMin > 0 ? { socketsMin: ex.socketsMin } : {}) } : {}) });
+  return { query, dropped, empty: !stats.length && !anyOf.length && !skill && !ex };
+}
+/** 開く。skipEmpty = 絞りの無い問いは開かない (opened: false、スイッチ tradeDropNote の M-05) */
+export async function searchModGroups(data: PatchData, opts: ModGroupsSearchOpts & { skipEmpty?: boolean }): Promise<{ dropped: string[]; opened: boolean }> {
+  const { query, dropped, empty } = modGroupsQuery(data, opts);
+  if (empty && opts.skipEmpty) return { dropped, opened: false };
+  await openTradeQuery(query);
+  return { dropped, opened: true };
 }
