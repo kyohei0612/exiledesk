@@ -16,11 +16,15 @@ import GemIcon from "./GemIcon.vue";
 import { gemHoverOf, loadGemHover, type GemLevelInfo } from "../../i18n/gem-hover";
 import grantedSkills from "../../data/granted-skills.json";
 import { lang, tr } from "../../i18n/lang";
+import GemCardGame from "./GemCardGame.vue";
+import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ en: string; x: number; y: number; layerKey: number; pinned: boolean; z: number }>();
 onMounted(() => void loadGemHover()); // 言語を切り替えた時は gemHoverOf がその言語の辞書を読み込む
 
 const gem = computed(() => gemHoverOf(props.en));
+/** ゲームの札の並び (スイッチ gemCardGame、skillcard1216。オーナー 12-16「ゲーム仕様にしてくれ他と同じく」「札の形をゲームに」)。ジェムの表に無い付与スキルは下の今の形 */
+const GAME = flag("gemCardGame");
 const g2 = computed(() => (grantedSkills as Record<string, { ja: string; dja: string; den: string }>)[props.en] ?? null);
 const grantedName = computed(() => (g2.value ? (lang.value === "en" ? props.en : g2.value.ja) : null));
 const granted = computed(() => (g2.value ? (lang.value === "en" ? g2.value.den : g2.value.dja) || null : null));
@@ -60,7 +64,8 @@ function paras(t: string | undefined): string[] {
 </script>
 
 <template>
-  <GameItemCard :show="true" :x="x" :y="y" :name="gem?.n ?? grantedName ?? en" tone="gem" :width="420" :layer-key="layerKey" :pinned="pinned" :z="z">
+  <GemCardGame v-if="GAME && gem" :en="en" :x="x" :y="y" :layer-key="layerKey" :pinned="pinned" :z="z" />
+  <GameItemCard v-else :show="true" :x="x" :y="y" :name="gem?.n ?? grantedName ?? en" tone="gem" :width="420" :layer-key="layerKey" :pinned="pinned" :z="z">
     <template v-if="gem">
       <p class="g-dim text-[12px]">{{ kindLine }}</p>
       <p v-if="gem.tags?.length" class="g-white text-[12px]">{{ gem.tags.join(", ") }}</p>

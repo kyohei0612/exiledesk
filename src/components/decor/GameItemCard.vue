@@ -36,8 +36,10 @@ const props = withDefaults(
     z?: number;
     /** 窓の中に置く (指の端末の棚の説明、U-13a): 浮かせず・幅いっぱい・ピン留めなし */
     still?: boolean;
+    /** 見出しの左右に置く絵 (ゲームのスキルの札の頭、スイッチ gemCardGame)。ある時はピン留めを見出しの下へ下げる (右の絵と重ねない) */
+    icon?: string | null;
   }>(),
-  { sub: null, tone: "unique", width: 380, pinned: false, z: 1400, still: false },
+  { sub: null, tone: "unique", width: 380, pinned: false, z: 1400, still: false, icon: null },
 );
 provide("hoverLayerKey", props.layerKey);
 
@@ -118,6 +120,10 @@ function onUp(): void {
   window.removeEventListener("pointermove", onMove);
 }
 onBeforeUnmount(onUp);
+/** 見出しの絵 (読めなかったら出さない。枠だけ残さない) */
+const iconBroken = ref(false);
+watch(() => props.icon, () => (iconBroken.value = false));
+const iconOk = computed(() => !!props.icon && !iconBroken.value);
 </script>
 
 <template>
@@ -134,7 +140,7 @@ onBeforeUnmount(onUp);
     >
       <div class="g-card text-center relative" :class="`g-${tone}`">
         <!-- ピン留め (外へ出ても残す) と、留めた時の × -->
-        <div v-if="!passive && !still" class="absolute right-1.5 top-1.5 flex items-center gap-1 z-10">
+        <div v-if="!passive && !still" class="absolute right-1.5 flex items-center gap-1 z-10" :class="iconOk ? 'top-[60px]' : 'top-1.5'">
           <button
             type="button"
             class="g-plain grid h-6 w-6 place-items-center bg-transparent text-[13px] leading-none transition"
@@ -152,6 +158,8 @@ onBeforeUnmount(onUp);
           :title="pinned ? tr('長押しでつかんで動かせます', 'Press and hold to drag') : undefined"
           @pointerdown="onHeadDown"
         >
+          <img v-if="iconOk" :src="icon!" alt="" draggable="false" class="g-head-icon left-2.5" @error="iconBroken = true" />
+          <img v-if="iconOk" :src="icon!" alt="" draggable="false" class="g-head-icon right-2.5" @error="iconBroken = true" />
           <p class="g-name">{{ name }}</p>
           <p v-if="sub" class="g-name g-sub">{{ sub }}</p>
         </div>
@@ -172,7 +180,9 @@ onBeforeUnmount(onUp);
   font-size: 13.5px;
   line-height: 1.45;
 }
-.g-ihead { padding: 7px 56px 6px; }
+.g-ihead { padding: 7px 56px 6px; position: relative; }
+/* 見出しの左右の絵 (ゲームのスキルの札。名前の帯の両端に縦の真ん中で) */
+.g-head-icon { position: absolute; top: 50%; width: 34px; height: 34px; transform: translateY(-50%); object-fit: contain; border-radius: 2px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8)); pointer-events: none; }
 .g-name { font-weight: 700; font-size: 16px; letter-spacing: 0.04em; }
 .g-sub { font-size: 14px; font-weight: 600; }
 /* ユニーク: 茶の枠と橙の名前 */
@@ -211,6 +221,9 @@ onBeforeUnmount(onUp);
 .g-rare .g-ihead.one { border-image-source: url("/ui-art/ihead-rare-1.webp"); }
 .g-unique .g-ihead.one { border-image-source: url("/ui-art/ihead-unique-1.webp"); }
 .g-rare .g-ihead.two, .g-unique .g-ihead.two { border-image-slice: 0 80 fill; border-image-width: 0 49px; min-height: 54px; }
+/* ジェムの 2 行 (名前 + 種類、ゲームの形のスキルの札 gemCardGame): 1 行の絵を縦に伸ばす。種類は小さく */
+.g-gem .g-ihead.two { min-height: 62px; padding-top: 6px; padding-bottom: 12px; }
+.g-gem .g-ihead.two .g-sub { font-size: 13px; font-weight: 500; opacity: 0.85; }
 .g-rare .g-ihead.two { border-image-source: url("/ui-art/ihead-rare.webp"); }
 .g-unique .g-ihead.two { border-image-source: url("/ui-art/ihead-unique.webp"); }
 /* 名前の色はゲームと同じ (ノーマル白・マジック青・レア黄・ユニーク橙・ジェム青緑・カレンシーベージュ) */
