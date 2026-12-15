@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| tradeDropNote (エミュの「今の MOD を取引所で検索」で入らなかった MOD の知らせ、M-05。オーナー 12-16「OK」、エミュ部長 tradesearch1216。表の行はデザイン 6d960355c) | feb03fe44・943d77e1e | エミュの「今の MOD を取引所で検索」で、取引所で検索できない MOD (ブラッドの MOD など) があると、ボタンの横にその MOD を出すようにしました。検索できる MOD が 1 つも無い時は、空の検索を開かずにお知らせします | Emulator “Search these mods on trade”: mods that can't be searched on trade (such as Blood mods) are now listed next to the button, and an empty search is no longer opened when none of the mods can be searched |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
