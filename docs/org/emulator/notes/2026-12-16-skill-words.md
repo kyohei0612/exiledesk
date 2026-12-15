@@ -3,6 +3,7 @@
 オーナー 12-16「ブラッドモッドでdbに線が引かれてないけどスキル見たいな名前の奴多いでしょ○○をトリガーするやらスキル名の表記なの洗ってそれ多分スキルあるから洗って欲しい」(ブラック 271 経由、頼みの紙 skillwords1216-brief.md)。
 
 ## やり方
+- **選んだ方 = ① スキル名の一覧で MOD の文を全部当てる** (オーナー 12-16「スキル名で全部ソートするかMOD名でスキルに辞書引きさせるか効率良い方ですすめて」)。理由: MOD の文にはスキルの印が無いので、② の「文から辞書で引く」も結局は文の中から名前の場所を探すことになり、① と同じになるため。① なら長い名前を先にした 1 本の当てで済み、台本で 1 回回せば文に出た名前だけが小さな表 (words) に残る (画面は 1500KB のジェムの表を読まずに済む)。
 - 台本 `scripts/build-skill-grants.mjs` (「スキルを付与」の表と同じ台本) に足した。出力は `src/i18n/skill-grants.json` の `words` = 文に出た形 → 札の鍵 (gem-hover-en.json の鍵)。手で書かない。
 - 当てる文: mods-bundle (text_en / text_ja、印は外す)・mod-text-ja・mod-text-ja-100・unique-mods-ja・blood-mods-100 (ブラッドモッド)。フォージマークは印の MOD (mods-bundle の MOD がそのまま印になる) なので mods-bundle で見ている。
 - 名前の元 (クライアント 1.0): gem-hover-en の `k` が skill・meta の物。日本語名は gem-hover-ja の `n` と skills-ja-client.json (クライアントの ActiveSkills の名前)。
