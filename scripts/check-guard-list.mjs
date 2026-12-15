@@ -25,14 +25,10 @@ const ROOTS = ["scripts/check-all.mjs", "scripts/pre-deploy-guard.mjs", "scripts
 const ONLY = { "scripts/pre-deploy-table.mjs": /\bentry:\s*"([^"]+)"/g, "scripts/check-poe2db-daily.mjs": /(?!)/g, "scripts/admin/server.mjs": /(?!)/g };
 /** 守りの外に置くと決めた物 (名前 → 訳)。守りに入れるかはブラックがオーナーに聞く */
 const WAIT = {
-  "scripts/check-client-100.mjs": "1.0 の見張り (ジン)。30 日に 6 回直している = 持ち主に聞いてから",
-  "scripts/check-poe2db-100.mjs": "1.0 の見張り (ジン)。30 日に 4 回直している = 持ち主に聞いてから",
-  "scripts/check-client-vs-db-100.mjs": "1.0 の見張り (ジン)。持ち主に聞いてから",
-  "scripts/check-currency-db-100.mjs": "1.0 の見張り (ジン)。持ち主に聞いてから",
-  "scripts/check-ja-terms.mjs": "言葉の見張り (共通 / ジン)。言葉を足すたびに直す (30 日に 6 回) = 持ち主に聞いてから",
-  "scripts/admin/log.mjs": "管理画面の記録の部品 (switch.mjs が読むだけ。見張りの答えを変えない)",
-  "scripts/admin/server.mjs": "管理画面のサーバー (分析の持ち物)。毎日の直しを印待ちにしない。本番に書く口 (write・source・wr・switch・announce) は守りの中",
-  "scripts/check-poe2db-daily.mjs": "poe2db の毎日の照らしの確かめ (ジン)。毎日の直しを印待ちにしない",
+  // 12-15 オーナー「おすすめで」: 1.0 の門 4 本と admin/log.mjs は守りへ移した。残る 3 本は 6 つの部・毎日の直しを印待ちにしないため待ちのまま
+  "scripts/check-ja-terms.mjs": "言葉の見張り (共通 / ジン)。6 つの部が言葉を足すたびに直す (30 日に 6 回) = 印にすると止まる範囲が広い",
+  "scripts/admin/server.mjs": "管理画面のサーバー (分析の持ち物)。毎日の直しを印待ちにしない。本番に書く口 (write・source・wr・switch・announce・log) は守りの中",
+  "scripts/check-poe2db-daily.mjs": "poe2db の毎日の照らしの確かめ (ジン)。check-all では知らせだけで止める門でない。毎日の直しを印待ちにしない",
 };
 
 // 除くのはコメントだけの行 (頭が // ・ * ・ /*)。コードの行は丸ごと読む (字の中の /* や // を数え違えて名前を落とさない = 迷ったら辿る側)
