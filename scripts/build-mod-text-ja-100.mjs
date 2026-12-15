@@ -8,6 +8,7 @@
  * 日本語は頭で書かない。出どころの順:
  *   1. poe2db の jp の頁 (us の頁と同じ並びの行。レベル・系統・側が同じ時だけ。E-01 の正)
  *   2. クライアント 1.0 の mods.ja.json (英語の文で引き、訳がある物だけ。DM の datamine の写し)
+ * ベースの地の行 (client-100-bases.json の日本語が英語のままの行) もこの表に入れ、client-100-bases.ts が引く。--check は仕上がりの地の行も見る (12-15 矢筒)。
  * どちらにも訳が無い物 (ゲームの日本語でも英語の行) は英語のまま出す。その行は下の GAME_EN に並べ、見張りは「並べた物の外に英語が残る」で落ちる。
  *
  *   node scripts/build-mod-text-ja-100.mjs            表を作り直す (CLIENT100=1 で回す。台本の中で付ける)
@@ -34,9 +35,10 @@ const GAME_EN = [
   "Invocated Spells deal #% more Damage", // AbyssModFocusKurgalPrefixInvocationMoreSpellDamage・AbyssModWandKurgalPrefixInvocatedMoreSpellDamage
   "#% more Spell Damage with Spells that cost Life", // AbyssModStaffAmanamuPrefixMoreSpellDamageWithSpellsThatCostLife・…Wand…
   "#% more Spell Damage while wielding a Melee Weapon", // フォーカスのウラマン (poe2db jp も英語)
+  "#% chance to double Projectiles of Merging Skills", // ベースの地の行: クロスボウ (Esoteric・Extravagant、CrossbowImplicitMergingDoubleProjectiles1。poe2db jp の Crossbows も英語)
 ];
 
-const { loadPatchSync, jaOfModLine } = await bundleEntry("scripts/_mod-text-ja-100-entry.ts");
+const { loadPatchSync, jaOfModLine, htcBaseInfo } = await bundleEntry("scripts/_mod-text-ja-100-entry.ts");
 const data = loadPatchSync();
 const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
 
@@ -100,6 +102,12 @@ for (const b of data.bases.values()) {
 const out = {};
 const left = new Map(); // 英語のまま残る行 → 置き場にあるか
 const plainLine = (l) => unmark(l).replace(RANGE, "#");
+/** 英語 1 行を外の正解 (poe2db jp → クライアント 1.0) で引く。穴の数が合う訳が 1 つだけの時 */
+const lookup = (line) => {
+  const n = norm(line), key = plainLine(line);
+  const pick = (map) => { const c = map.get(n); if (!c) return null; const ok = [...c.keys()].filter((t) => holesJa(t) === holesEn(key)); return ok.length === 1 ? ok[0] : null; };
+  return pick(fromDb) ?? pick(fromClient);
+};
 for (const m of data.mods.values()) {
   if (!m.text || m.textJa) continue;
   // 文全体で引ける MOD (2 行に割れた 1 文) は行ごとに見ない
@@ -109,22 +117,36 @@ for (const m of data.mods.values()) {
     if (out[key]) continue;
     // 表 (mod-text-ja / -htc) で引ける行は入れない。前に入れた行は作り直す
     if (prev[key] == null && jaOfModLine(line)) continue;
-    const n = norm(line);
-    const pick = (map) => { const c = map.get(n); if (!c) return null; const ok = [...c.keys()].filter((t) => holesJa(t) === holesEn(key)); return ok.length === 1 ? ok[0] : null; };
-    const ja = pick(fromDb) ?? pick(fromClient);
+    const ja = lookup(line);
     if (ja) { out[key] = ja; continue; }
     left.set(key, (left.get(key) ?? false) || pooled.has(m.id));
   }
 }
+// ベースの地の行 (12-15 最終チェック長: 日本語の画面のベース選びで矢筒の地の行が英語のままだった)。
+// クライアント 1.0 の日本語が英語のままの行は client-100-bases.ts がこの表で引くので、生の client-100-bases.json の行も表に入れる
+const rawBases = JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/client-100-bases.json"), "utf8")).bases ?? {};
+for (const e of Object.values(rawBases)) for (const x of e.implicits ?? []) {
+  const key = plainLine(x.en);
+  if (HAS_JA.test(x.ja) || out[key] || (prev[key] == null && jaOfModLine(x.en))) continue;
+  const ja = lookup(x.en);
+  if (ja) out[key] = ja;
+}
+// 仕上がり (アプリと同じ baseInfo) の地の行で日本語の無い物 = 画面に英語で出る行
+const baseLeft = new Map(); // 行 → ベースの名前
+for (const [b, i] of Object.entries(htcBaseInfo())) for (const set of [i.implicits ?? [], ...(i.implicitVariants ?? [])]) for (const x of set) {
+  if (!HAS_JA.test(x.ja ?? "") && !baseLeft.has(plainLine(x.en || x.ja))) baseLeft.set(plainLine(x.en || x.ja), b);
+}
 const sorted = Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 const leftPooled = [...left].filter(([, p]) => p).map(([k]) => k);
 const unknown = leftPooled.filter((k) => !GAME_EN.includes(k));
-console.log(`表 ${Object.keys(sorted).length} 行 (前 ${Object.keys(prev).length}) / 英語のまま: 置き場にある ${leftPooled.length} 行 (ゲームも英語 ${leftPooled.length - unknown.length}・外 ${unknown.length})、置き場に無い ${left.size - leftPooled.length} 行`);
+const unknownBase = [...baseLeft].filter(([k]) => !GAME_EN.includes(k));
+console.log(`表 ${Object.keys(sorted).length} 行 (前 ${Object.keys(prev).length}) / 英語のまま: 置き場にある ${leftPooled.length} 行 (ゲームも英語 ${leftPooled.length - unknown.length}・外 ${unknown.length})、置き場に無い ${left.size - leftPooled.length} 行 / ベースの地の行 ${baseLeft.size} 行 (外 ${unknownBase.length})`);
 for (const k of unknown) console.log(`  英語のまま (出どころに訳が無い): ${k}`);
+for (const [k, b] of unknownBase) console.log(`  ベースの地の行が英語のまま (${b}): ${k}`);
 if (CHECK) {
   const same = JSON.stringify(sorted) === JSON.stringify(prev);
   if (!same) console.log(`表が作り直しと違う: node scripts/build-mod-text-ja-100.mjs で作り直す`);
-  process.exit(same && unknown.length === 0 ? 0 : 1);
+  process.exit(same && unknown.length === 0 && unknownBase.length === 0 ? 0 : 1);
 }
 writeFileSync(OUT, JSON.stringify(sorted, null, 1) + NL);
 console.log(`書いた: ${OUT}`);
