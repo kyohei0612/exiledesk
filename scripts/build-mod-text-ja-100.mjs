@@ -35,7 +35,7 @@ const GAME_EN = [
   "Invocated Spells deal #% more Damage", // AbyssModFocusKurgalPrefixInvocationMoreSpellDamage・AbyssModWandKurgalPrefixInvocatedMoreSpellDamage
   "#% more Spell Damage with Spells that cost Life", // AbyssModStaffAmanamuPrefixMoreSpellDamageWithSpellsThatCostLife・…Wand…
   "#% more Spell Damage while wielding a Melee Weapon", // フォーカスのウラマン (poe2db jp も英語)
-  "#% chance to double Projectiles of Merging Skills", // ベースの暗黙 MOD: クロスボウ (Esoteric・Extravagant、CrossbowImplicitMergingDoubleProjectiles1。poe2db jp の Crossbows もクライアント 1.0 も英語。オーナー 12-15「イ」= ゲームと同じ英語のまま、仮の日本語を作らない)
+  "#% chance to double Projectiles of Merging Skills", // ベースの暗黙 MOD: クロスボウ (Esoteric・Extravagant、CrossbowImplicitMergingDoubleProjectiles1。poe2db jp の Crossbows もクライアント 1.0 も英語。poe2db jp でも英語 = E-01 で poe2db に合わせて英語のまま。オーナー 12-15「イ」「dbに合わせるか」、仮の日本語を作らない)
 ];
 
 const { loadPatchSync, jaOfModLine, htcBaseInfo } = await bundleEntry("scripts/_mod-text-ja-100-entry.ts");
