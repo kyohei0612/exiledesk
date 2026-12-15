@@ -4,10 +4,11 @@
  * 監査で「commit の時の見張りは全部緑なのに、main 全体では赤が 7 本」(check-engine-entry・spec-tidy の積み・gem-math・ja-terms・poe2db 2 本・vitest)。
  * commit の見張りは入るファイルしか見ないので、ここで HEAD の中身を丸ごと回す。赤が 1 本でもあれば終わりの値 1。
  * 回すのは HEAD を一時の置き場に写した物 (scripts/index-mirror.cjs、tag "head") = ほかのセッションの書きかけは混じらない。
- * 回す時: ① 本番の出しの前 (--release。scripts/pre-deploy-guard.mjs の頭と最終チェック長の先の 1 回。前の結果が使える時は pre-deploy-guard が回さない、G-65 ④) ② 日に 1 回 (git の commit-msg がその日最初の commit で裏に立てる、--daily = 全部)。
+ * 回す時: ① 本番の出しの前 (--release。scripts/pre-deploy-guard.mjs の頭と最終チェック長の先の 1 回。前の結果が使える時は pre-deploy-guard が回さない、G-65 ④) ② 日に 1 回 (毎朝 9:00 の予定のタスク「毎朝の日報」の段 0b が裏に立てる、--daily = 全部。12-16 から commit では立てない)。
  *   node scripts/check-all.mjs --release       … 出しの分 (12-15 出しの見張りを出す物で選ぶ、オーナー「出すリストによってテスト内容変えないとダメ」「2分くらいかなそこのチェックは上限」):
  *                                                本番の画面に関わる物だけ。出しの外 (OUTSIDE = 開発の見張りの抜け道のテスト集・深い held-odds-all) は回さず、
- *                                                「出しの外の見張りの守り」1 本が、どれも最後の結果が ○ (か札) で、読む物が変わっていないか変わってから 48 時間以内かを見る (外れたら赤)。
+ *                                                「出しの外の見張りの守り」1 本が、深い物 (held-odds-all) の最後の結果が ○ (か札) で、読む物が変わっていないか変わってから 48 時間以内かを見る (外れたら赤)。
+ *                                                抜け道のテスト集 (開発) は守りも見ない = 出しを止めない (日課の赤は日報だけ、12-16)。
  *                                                別の写し (tag head-release) と別の鍵で回す = 裏の回し (日に 1 回・フックの件) を待たない
  *   node scripts/check-all.mjs                 … 全部 (vitest 全部・型込み。「変わった時だけ」の物は変わりが無ければ前の結果を使う。
  *                                                抜け道のテスト集は前の全件の ○ から変わったフックの件だけ = bypass-cases --changed。--daily・--full は全件)
@@ -190,6 +191,9 @@ const NOTICE = [["check-flag-age --gate (G-56、知らせ)", [run("scripts/check
 //   深い = 本番に関わるが長く、代表を毎回見ている物 (held-odds-all 160 秒。代表の held-odds-parity は vitest 全部が毎回回す。vitest どうしは並べられない)
 //   安い開発の見張り (守りの一覧の足し忘れ 0 秒・行数 500 1 秒) は出しの中に残す (外しても縮まず、守りの読みが増えるだけ)
 const OUTSIDE = new Map([["抜け道のテスト集 (B13)", "開発"], ["vitest held-odds-all", "深い"]]);
+// 守りが見るのは「深い」だけ。「開発」(抜け道のテスト集) は出しを止めない = 毎朝 9:00 の日課で全件を回し、赤は日報の 🔧 裏の作業の行だけで知らせる
+// (12-16、オーナー「あれも出しってか赤チェックみたいなイメージ」「デプロイ時は不要になるって話ではあるけどこのチェック」「日報だけでよい」、ブラック 272)
+const GUARDED_KINDS = new Set(["深い"]);
 const GUARD = "出しの外の見張りの守り (AU-11)";
 const GUARD_H = 48; // 読む物が変わってから ○ の回しが無いまま出してよい時間 (日に 1 回の回しが 2 回抜けたら止める)
 const inRelease = ([n]) => !OUTSIDE.has(n);
@@ -331,7 +335,7 @@ const B13 = "抜け道のテスト集 (B13)";
 // 出しの外の見張りの守り (--release、12-15): 回さなかった物の最後の結果を 1 行ずつ書き、抜けっぱなしなら赤
 if (RELEASE) {
   const bad = [], badNames = [], rows = [];
-  for (const [name, , , , when] of outside) {
+  for (const [name, , , , when] of outside.filter(([n]) => GUARDED_KINDS.has(OUTSIDE.get(n)))) {
     const main = runs[name], sub = main?.sub && { ...main.sub, sub: true };
     // 件を絞った回が全件の後に × なら、その後の ○ が無い限り赤 (全件の ○ の 48 時間で隠さない、12-15 レビュー)
     const subRed = sub && !sub.ok && !tagOn(name) && sub.t > (main.t || 0);
