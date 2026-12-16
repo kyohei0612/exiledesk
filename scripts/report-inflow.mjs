@@ -154,13 +154,14 @@ async function noteLine() {
   if (!DRY) writeFileSync(STATE, JSON.stringify(state, null, 1) + "\n");
   const n = Object.keys(known).length;
   // 見出しは「note からの流入」(オーナー 12-16「ノートの紹介記事やなくて、ノートからの流入ってタイトルで」)
-  if (!fresh.length) return `note からの流入 (紹介記事 ${n} 本)`;
+  // 前の日からの差だけを書く。新しい記事が無い日は「前の日と同じ」と明かす (オーナー 12-16「同じノートなら同じって書いた方がええな差分で」)
+  if (!fresh.length) return `note からの流入: 前の日と同じ (紹介記事 ${n} 本)`;
   const short = (t) => (t.length > 25 ? `${t.slice(0, 24)}…` : t);
   // Discord の題のリンク [題](<URL>) = 題を押すと開き、<> でカードを出さない (オーナー 12-16「飛べるように」)。題の中の [ ] は外す
   // 1 本 1 行の箇条書き (オーナー 12-16「URLとタイトルは改行で見やすく」)
   // 新しい物は全部出す (「ほか n 本」で省かない、オーナー 12-16「他3の省略はいらん全部でおけ」)
   const shown = fresh.map((a) => `- [${short(a.title).replace(/[[\]]/g, "")}](<${a.url}>)`);
-  return [`note からの流入 (紹介記事 ${n} 本・新しい物)`, ...shown].join("\n");
+  return [`note からの流入: 新しい記事 ${fresh.length} 本 (紹介記事 ${n} 本)`, ...shown].join("\n");
 }
 
 console.log(inflowLine());
