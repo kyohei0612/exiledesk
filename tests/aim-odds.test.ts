@@ -44,10 +44,11 @@ describe("狙う確率", () => {
     expect(cs.some((c) => c.currency === "transmute")).toBe(false);
   });
   it("一覧を全部 300 回ずつ試しても数秒で終わる", () => {
+    // 上限 16 秒: 単独なら 2.3 秒だが、12-16 の 1.0.13 の出しで PoE2 が動いていて PC が混み、8.7 秒で赤になった (前の上限 8 秒。オーナー 12-16「ゆるくしていい」)
     const cs = aimCombos(data, ring, ["exalt", "exalt_greater", "exalt_perfect", "chaos", "chaos_greater", "chaos_perfect", "desecrate", "desecrate_ancient"]);
     const t0 = performance.now();
     for (const c of cs) aimOdds(data, ring, t, c, 300, 5);
-    expect(performance.now() - t0).toBeLessThan(8000);
+    expect(performance.now() - t0).toBeLessThan(16000);
   });
   it("当たるまで続けて回す: 今の MOD が消えたら外れ (カオスだけはカオススパムで、消えても揃えば当たり)、左の高貴は付く", () => {
     expect(aimChain(data, ring, [t], { currency: "chaos", omens: [] }, 800, 4)).toBeGreaterThan(0);
