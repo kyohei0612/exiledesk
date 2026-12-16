@@ -33,9 +33,10 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 0.1.895 人の記事の一覧の札・右の列「新しい記事」に題から作るサムネ・書く画面で背景を選べる (出した時は 20 通り、今は 66 通り = P-27) (postThumb、94c2bb51c・f08b2c4c5・d470998b9、記事の D1 に 0006_thumb)。オーナー 12-09「出しておｋ」、ブラック 266
   "postThumb",
   // 0.1.894 MOD 一覧の窓の一番上に「完成形の MOD」の枠 (modGoalBox、634fe0df2・47a57c026・8792f7f20、要望 e97f5b18)・幕の上の窓は後ろを押して閉じない (popupNoBackdropClose、b896c24b8、U-15a)。1.0 のクラフトの決まりはスイッチ無し。オーナー 12-09「出せないものチュートリアルと記事以外出そうか」、ブラック 266
-  "modGoalBox", "popupNoBackdropClose",
+  // (modGoalBox は 12-16 に道を片付けて名前を消した、G-56)
+  "popupNoBackdropClose",
   // 0.1.893 自分の記事にコメントが付いたらサイトの中で「お知らせ」の窓で知らせる (postNotify、c4d8ef79d・a5c10fc19・789e3ccb0、要望 d4676ce8、記事の D1 に 0005・Worker の /post/notice)。オーナー 12-09「出して」、ブラック 266
-  "postNotify",
+  // (postNotify は 12-16 に道を片付けて名前を消した、G-56)
   // 0.1.892 デイリーの過去のお題 (dailyPast、046d5c11b・c2bdde4c3・5050aba34、要望 fb-6f787b59、Worker の /daily/past.json)・デイリーから開いた木の戻るで「保存せず進む」でも元の画面へ (dailyBackSave、e9041004e・3a6eb05ec)・ホームの順位の欄に「諦めて順位を見る」(dailyGiveRank、6a453b362・0133086ef)。オーナー 12-09「１だして」、ブラック 266
   "dailyPast", "dailyBackSave", "dailyGiveRank",
   // 0.1.891 スマホで小さいボタンの押せる所を広げる (tap44、600a97e6d・7b20136f7)・スマホのデイリーで要望から戻ると行き来になる件・保存の場所が一杯で控えが消える件 (dailyPhoneFix、91e374c96・b2c23411d・888878a87、要望 fb-8921f13c)。オーナー 12-08「おｋ出して」、ブラック 266

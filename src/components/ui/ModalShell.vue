@@ -3,7 +3,7 @@
 
   オーナー「動きが統一されてない所」「エミュレーターに合わせてくれ、全部ここが原点」。
   原点は「次の手で狙う」の窓 (StageAimPicker.vue) の動き: .g-panel の枠・題の横に × (Icon)・Esc で閉じる・後ろのページは送らない。
-  後ろ (幕) を押しても閉じない (U-15a、12-09 要望 44c34b52。スイッチ popupNoBackdropClose、閉じている間は前どおり後ろでも閉じる)。
+  後ろ (幕) を押しても閉じない (U-15a、12-09 要望 44c34b52)。
   窓はみなこれで包む。重なった時は一番上の窓だけが Esc を受ける (下の窓まで閉じていた)。
   重なりの段: 窓 z-[300]、確認 (ConfirmDialog / WatchReplaceDialog) は窓の上に出す z-[310] (layer="confirm")。ホバーのカード・HelpTip の説明は 1400 以上 (チュートリアルの幕 1100 の上、U-17 の 4)。
   使い方: <ModalShell :open="x" :title="tr(...)" width="w-full max-w-[26rem]" @close="x = false"> 中身 <template #footer>ボタン</template></ModalShell>
@@ -25,10 +25,6 @@ import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from "vue";
 import Icon from "./Icon.vue";
 import { tr } from "../../i18n/lang";
 import { cancelTopIn } from "../../utils/use-dismiss";
-import { flag } from "../../web/release-flags";
-
-/** 幕の上の窓は後ろを押しても閉じない (×・中のボタン・Esc だけ。U-15a、要望 44c34b52、スイッチ popupNoBackdropClose) */
-const NO_BACKDROP = flag("popupNoBackdropClose");
 
 const props = withDefaults(defineProps<{
   open: boolean;
@@ -83,7 +79,7 @@ function onKey(e: KeyboardEvent): void {
 let downOnBackdrop = false;
 const onDown = (e: MouseEvent): void => { downOnBackdrop = e.target === e.currentTarget; };
 // 幕の上の窓は後ろでは閉じない (U-15a)。× の無い下から出る窓 (題の無い sheet) だけは後ろでも閉じる (閉じる手を残す)
-const backdropCloses = computed(() => !NO_BACKDROP || !showHeader.value);
+const backdropCloses = computed(() => !showHeader.value);
 const onBackdrop = (e: MouseEvent): void => { if (downOnBackdrop && e.target === e.currentTarget && backdropCloses.value) close(); downOnBackdrop = false; };
 
 /**

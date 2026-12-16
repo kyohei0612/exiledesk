@@ -116,12 +116,11 @@ const sh = useHeldShares(() => {
 }, () => s.data.value);
 
 /**
- * 完成形の MOD (U-12s、スイッチ modGoalBox。要望 e97f5b18 猫ごたつさん 12-09「完成品に載っているMODについて…強調表示や別枠で表示されていると、探す手間がより省ける」):
+ * 完成形の MOD (U-12s。要望 e97f5b18 猫ごたつさん 12-09「完成品に載っているMODについて…強調表示や別枠で表示されていると、探す手間がより省ける」):
  * 狙いを表と同じ行 (エンジンの modListFor) に当て、一番上の枠に並べ、表の行・畳む行の頭に色の帯と段の札。枠の行を押すと表のその行へ飛ぶ
  */
-const goalOn = flag("modGoalBox");
 const table = ref<InstanceType<typeof ModTable> | null>(null);
-const goalRows = computed(() => (goalOn && props.open && props.goal?.length && s.data.value && item.value ? modListFor(s.data.value, item.value) : []));
+const goalRows = computed(() => (props.open && props.goal?.length && s.data.value && item.value ? modListFor(s.data.value, item.value) : []));
 const hits = computed((): GoalHit[] => (goalRows.value.length ? goalHits(props.goal ?? [], goalRows.value, props.folds) : []));
 const goalOfRow = (id: string): string | null => rowGoalText(hits.value, id);
 const goalFold = (key: string): boolean => hits.value.some((h) => h.fold?.key === key);

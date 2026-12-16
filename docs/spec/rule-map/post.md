@@ -11,7 +11,7 @@
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| P-01 | 印 | scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:POST_CSS |
+| P-01 | 印 | scripts/build-blog-pages.mjs:esc・scripts/build-blog-pages.mjs:POST_CSS |
 | P-02 | 印 | src/views/post/PostPage.vue:<template>・src/web/post-page.ts:(頭)・src/web/visual-scene-table.ts:VG_SCENES |
 | P-03 | 印 | scripts/_blog-ugc-react.js:WIDTH・src/views/post/PostNick.vue:<template>・src/views/post/PostPage.vue:<template> |
 | P-04 | 印 | src/views/post/PostEditor.vue:unzoomed・src/views/post/PostEditor.vue:<template>・src/views/post/PostPage.vue:<template>・src/views/post/post-editor.ts:(頭)・src/views/post/post-paper.css:<style> |
@@ -19,14 +19,14 @@
 | P-06 | 印 | src/views/post/PostSubmitDialog.vue:<template> |
 | P-07 | 印 | src/views/post/PostList.vue:<template>・src/views/post/PostPage.vue:<template>・src/web/post-page.ts:(頭) |
 | P-08 | 印 | server/live/src/post/api.ts:TitleTag・server/web/blog-u.js:(頭)・server/web/blog-u.js:authorsOf・server/web/blog-u.js:postPage |
-| P-09 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:ugcHead・scripts/build-blog-pages.mjs:body ほか 2 |
+| P-09 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/build-blog-pages.mjs:esc・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:ugcHead・scripts/build-blog-pages.mjs:body ほか 2 |
 | P-09b | 印 | src/views/post/post-api.ts:publishedPosts・src/web/SideReads.vue:<template>・src/web/WebApp.vue:SideReads |
 | P-28 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:check・server/live/src/post/check.ts:linkTargetsOf・server/live/src/post/check.ts:splitLinks ほか 10 |
 | P-29 | 印 | scripts/check-post-plus.mjs:(頭)・scripts/check-post-plus.mjs:store・src/views/craft-stage/StageHomeBar.vue:freshPost・src/views/post/PostNewMark.vue:<template>・src/views/post/post-new.ts:(頭) ほか 2 |
 | P-24 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/blog-post-tag-fill.mjs:(頭)・scripts/build-blog-pages.mjs:ugcHead・server/live/src/post/api.ts:tag・server/live/src/post/model.ts:PostTag ほか 5 |
 | P-25 | 印 | scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-mine.js:(頭)・scripts/build-blog-pages.mjs:POST_CSS・scripts/build-blog-pages.mjs:RULES・server/web/blog-u.js:editHref |
-| P-26 | 印 | scripts/_blog-cur-data.mjs:(頭)・scripts/_blog-cur.js:(頭)・scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:RULES・src/web/release-flags.ts:RELEASED |
-| P-27 | 印 | scripts/_blog-thumb-build.mjs:(頭)・scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-list.js:fetch・scripts/build-blog-pages.mjs:THUMB・scripts/post-og-fill.mjs:(頭) ほか 17 |
+| P-26 | 印 | scripts/_blog-cur-data.mjs:(頭)・scripts/_blog-cur.js:(頭)・scripts/build-blog-pages.mjs:esc・scripts/build-blog-pages.mjs:RULES・src/web/release-flags.ts:RELEASED |
+| P-27 | 印 | scripts/_blog-thumb-build.mjs:(頭)・scripts/_blog-ugc-list.js:(頭)・scripts/_blog-ugc-list.js:fetch・scripts/build-blog-pages.mjs:esc・scripts/post-og-fill.mjs:(頭) ほか 17 |
 | P-20 | 印 | src/services/blog/blog-md.ts:ugcInline・src/services/blog/blog-md.ts:ugcLines・src/services/blog/blog-md.ts:ugcHtml・src/services/blog/blog-md.ts:blogHtml・src/views/post/PostEditor.vue:<template> ほか 9 |
 | P-21 | 印 | src/services/blog/blog-md.ts:ugcInline・src/services/blog/blog-md.ts:ugcHtml・src/services/blog/blog-md.ts:blogHtml・src/views/post/post-md.ts:postHtml・tests/blog-md-ugc.test.ts:(頭) |
 | P-22 | 印 | server/live/src/post/api.ts:postSave・server/live/src/post/model.ts:renderUgc・server/web/blog-u.js:(頭)・src/views/post/post-md.ts:(頭)・src/views/post/post-md.ts:postHtml |
@@ -46,7 +46,7 @@
 | P-50 | 印 | scripts/build-blog-pages.mjs:RULES・server/web/blog-u.js:(頭) |
 | P-51 | 印 | server/web/blog-u.js:NOINDEX |
 | P-52 | 印 | server/web/blog-u.js:(頭)・server/web/blog-u.js:ogAt・server/web/blog-u.js:sitemap |
-| P-60 | 印 | scripts/build-blog-pages.mjs:RELEASED・scripts/build-blog-pages.mjs:RULES・src/views/post/PostSubmitDialog.vue:<template> |
+| P-60 | 印 | scripts/build-blog-pages.mjs:esc・scripts/build-blog-pages.mjs:RULES・src/views/post/PostSubmitDialog.vue:<template> |
 | P-70 | 印 | server/live/src/gates.ts:ROUTES・server/live/src/index.ts:(頭)・server/live/src/post/react.ts:(頭)・server/web/blog-u-react.js:esc・server/web/blog-u.js:api ほか 1 |
 | P-71 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:likeBtn・server/live/src/gates.ts:LIMITS・server/live/src/post/react.ts:postLike ほか 2 |
 | P-72 | 印 | scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:form・scripts/_blog-ugc-react.js:WIDTH・server/live/src/post/react.ts:postComment |
@@ -60,7 +60,7 @@
 | P-79 | 印 | scripts/admin/comments.mjs:dropReactions・server/live/src/index.ts:scheduled・server/live/src/post/react.ts:dropReactions・server/live/src/post/views.ts:(頭)・server/web/blog-u-react.js:reactBlock |
 | P-79b | 印 | server/live/src/gates.ts:ROUTES・server/live/src/index.ts:(頭)・server/live/src/post/notice.ts:(頭)・server/live/src/post/routes.ts:REACT_PATHS・src/views/post/post-api.ts:PostNotice ほか 4 |
 | P-100 | 印 | server/live/src/post/api.ts:postList・server/web/blog-u.js:listPage |
-| P-101 | 印 | scripts/build-blog-pages.mjs:THUMB |
+| P-101 | 印 | scripts/build-blog-pages.mjs:esc |
 | P-102 | 印 | scripts/blog-post-review.mjs:unsafeHtml・server/live/src/post/model.ts:unsafeHtml・tests/blog-md-ugc.test.ts:(頭)・tests/blog-md-ugc.test.ts:BAD |
 | P-103 | 印 | server/web/blog-u.js:(頭) |
 | P-104 | 印 | src/views/post/post-draft.ts:(頭) |

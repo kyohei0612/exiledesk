@@ -41,11 +41,8 @@ const M = await bundleEntry(resolve(ROOT, "src/services/blog/blog-md.ts"));
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // 人が書く記事 (docs/spec/post.md) はいつも作る: 一覧の「投稿」ボタン (P-01)・「みんなの記事」の欄 (P-09)・/blog/u.css (⑥-2)・投稿の決まりのページ (P-60)・
-// 記事の中のカレンシー名の札 (P-26)・人の記事のいいね・コメント欄 (post.md H)。スイッチ blogPost・blogCurHover・postReact は 12-10 に片付けた (G-56)。
-// まだスイッチの下の物は src/web/release-flags.ts の RELEASED を読む (読み方は pre-deploy-guard.mjs と同じ)
-const RELEASED = new Set([...(/const RELEASED[^=]*=\s*new Set<Flag>\(\[([\s\S]*?)\]\)/.exec(readFileSync(process.env.RELEASE_FLAGS_SRC ? resolve(process.env.RELEASE_FLAGS_SRC) : resolve(ROOT, "src/web/release-flags.ts"), "utf8"))?.[1] ?? "").replace(/\/\/.*$/gm, "").matchAll(/"(\w+)"/g)].map((m) => m[1]));
-// 人の記事の自動のサムネ (P-27、スイッチ postThumb): 一覧の札の絵を題から描く /blog/u-thumb.js (src/views/post/post-thumb.ts から作る)
-const THUMB = DEV || RELEASED.has("postThumb");
+// 記事の中のカレンシー名の札 (P-26)・人の記事のいいね・コメント欄 (post.md H)・一覧の札の絵を題から描く自動のサムネ /blog/u-thumb.js (P-27、src/views/post/post-thumb.ts から作る)。
+// スイッチ blogPost・blogCurHover・postReact は 12-10、postThumb は 12-16 に片付けた (G-56)。スイッチの下の物をまた作る時は src/web/release-flags.ts の RELEASED を読む (読み方は pre-deploy-guard.mjs と同じ)
 // P-101: 運営の記事の slug に u を使わない (/blog/u/* は web の Worker の道)
 if (readdirSync(SRC).some((f) => /^u\.(ja|en)\.md$/.test(f))) throw new Error("src/data/blog/u.*.md は置けない (/blog/u/* は人の記事の道、post.md P-101)");
 const posts = readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => M.parseBlogFile(f, readFileSync(resolve(SRC, f), "utf8"))).filter(Boolean)
@@ -287,7 +284,7 @@ ${others.length ? `<section class="more"><h2>${l.more}</h2><ul class="posts">${o
   const ld = { "@context": "https://schema.org", "@type": "Blog", name: l.listTitle, url: `${SITE}${l.prefix}/blog/`, inLanguage: lang };
   const head = `<div class="bhead"><h1>${l.blog}</h1><a class="postbtn" href="${l.app}${lang === "ja" ? "?" : "&"}page=post&amp;new=1">${l.write}</a></div>`;
   // P-09: 一覧は人の記事だけ (運営の記事のページ・サイトマップ・ほかの記事・右の列は残す、オーナー 12-06「ア」)。カードは u-list.js が list.json から描く
-  const body = `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}"${THUMB ? " data-thumb" : ""}><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script>${THUMB ? `<script defer src="/blog/u-thumb.js"></script>` : ""}<script defer src="/blog/u-list.js"></script>`;
+  const body = `${head}\n<p>${l.ugcIntro}</p>\n${ugcHead(lang)}<section data-ugc-list data-lang="${lang}" data-api="${API}" data-app="${l.app}" data-edit="${esc(l.edit)}" data-tags="${esc(JSON.stringify(l.tags))}" data-thumb><ul class="cards" data-ugc-items></ul><p class="ugc-empty" data-ugc-empty hidden>${esc(l.ugcEmpty)}</p><noscript><p><a href="/blog/u/${lang === "en" ? "?lang=en" : ""}">${l.ugcAll}</a></p></noscript></section><script defer src="/blog/u-mine.js" data-api="${API}"></script><script defer src="/blog/u-thumb.js"></script><script defer src="/blog/u-list.js"></script>`;
   writeFileSync(resolve(dir, "index.html"), page(lang, { title: l.ugcTitle, desc: l.ugcDesc, path: "/blog/", alt: true, og: { type: "website", image: `${SITE}/web/og.png?v=3` }, ld, body, wide: true }));
   urls.push(`${l.prefix}/blog/`);
   const newest = shown.filter((x) => !x.meta.draft).map((x) => x.meta.updated || x.meta.date).sort().at(-1);
@@ -344,7 +341,7 @@ cpSync(resolve(ROOT, "scripts/_blog-client.js"), resolve(OUT, "blog", "blog.js")
   cpSync(resolve(ROOT, "scripts/_blog-ugc-list.js"), resolve(OUT, "blog", "u-list.js"));
   cpSync(resolve(ROOT, "scripts/_blog-ugc-mine.js"), resolve(OUT, "blog", "u-mine.js"));
   cpSync(resolve(ROOT, "scripts/_blog-ugc-react.js"), resolve(OUT, "blog", "u-react.js"));
-  if (THUMB) writeFileSync(resolve(OUT, "blog", "u-thumb.js"), thumbJs(ROOT));
+  writeFileSync(resolve(OUT, "blog", "u-thumb.js"), thumbJs(ROOT));
 }
 // 記事の中のカレンシー名に名前と動きの札 (P-26): /blog/cur.js・/blog/cur-{ja,en}.json。運営の記事は頭の <script>、人の記事は u-mine.js が読み込む
 {

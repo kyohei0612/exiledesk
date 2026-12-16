@@ -1,5 +1,5 @@
 /**
- * post-notice.ts — 人の記事にコメントが付いたら書いた人に知らせる (設計図 post.md P-79b、スイッチ postNotify、要望 d4676ce8 猫ごたつさん 12-09)。
+ * post-notice.ts — 人の記事にコメントが付いたら書いた人に知らせる (設計図 post.md P-79b、要望 d4676ce8 猫ごたつさん 12-09)。
  * 形 (オーナー 12-09「通知はポップアップでお知らせのタイトルで表示させようか強制で届いた瞬間にお知らせできるように」):
  *   要望の返事・全体アナウンスと同じ飛び出す窓 (題「お知らせ」)。開いている間に付いたら、その場 (次に押した時) で出す。開いていない時は次に開いた時。
  * 聞く時: 開いた時に 1 回 + 今の合図の読み (force-update.ts の readSignal = 押した時、前から 1 分以上) と同じ拍。押していない間・裏のタブは聞かない (Y-100)。
@@ -9,7 +9,6 @@
  * 書いた人: サーバー管理人 (12-09、差分をデザインの持ち場へ)
  */
 import { shallowRef } from "vue";
-import { flag } from "./release-flags";
 
 export interface NoticePost { id: string; title: string; n: number; last: number }
 export interface NoticeView { n: number; posts: NoticePost[]; last: number }
@@ -42,7 +41,7 @@ function keepAsk(at: number, none: boolean): void {
 let asking = false;
 /** 聞く (開いた時・合図の読みの拍)。force = 間を見ない (開発の確かめ用 ?postNotice) */
 export async function pollNotice(force = false): Promise<void> {
-  if (asking || !flag("postNotify") || !hasNick()) return;
+  if (asking || !hasNick()) return;
   if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
   const now = Date.now(), k = lastAsk();
   if (!force && now - k.at < (k.none ? NONE_GAP_MS : GAP_MS)) return;

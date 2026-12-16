@@ -1,5 +1,5 @@
 <!--
-  PostNoticeAsk.vue — 人の記事にコメントが付いた知らせ (post.md P-79b、スイッチ postNotify)。知らせは web/post-notice.ts の noticePending。
+  PostNoticeAsk.vue — 人の記事にコメントが付いた知らせ (post.md P-79b)。知らせは web/post-notice.ts の noticePending。
   要望の返事 (U-36)・全体アナウンス (U-37c) と同じ飛び出す窓で題は「お知らせ」(オーナー 12-09)。開いた時と合図の読みの拍 (force-update.ts の onSignalRead) で聞き、
   あれば人が押した時に出す (addPressAsker、強制更新が先・同時に 2 つは出さない)。記事を押すとその記事のコメントへ。閉じる・×・Esc・後ろを押すでも見た事にする。
 -->
