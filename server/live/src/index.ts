@@ -1,7 +1,7 @@
 /**
  * exiledesk-live: Web 版のサーバー (Cloudflare Worker、無料枠)。
  *
- *   scheduled (1 時間おき) … 相場 (poe2scout → KV "market")。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
+ *   scheduled (1 時間おき) … 相場 (poe2scout、値段の無いフォージマークは poe.ninja → KV "market")。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
  *   scheduled (毎朝 9:00 JST) … 要望の画像の掃除 (90 日)・D1 が 400 MB を超えたら古い日の記録から消す (logs-prune.ts。無料は 1 つの D1 が 500 MB、12-05 に 3 GB から直した)
  *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ

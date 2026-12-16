@@ -80,7 +80,7 @@ Web の画面 (src/web/WebApp.vue → src/views/craft-stage/CraftStage.vue)
 | 土台の MOD・ベースの表 (`src/vendor/poe2htc/data/`) | 上流の取り込み (ゲームの版 0.5.0) | 作る台本は無い。今のゲームとの差は上の行の直しを重ねて埋める |
 | 付き方の正解 | Craft of Exile の写し (`data-cache/coe-beta-package_poe2.js`、重みは `coe-beta-data.json`) とオーナーのゲームでの確認 | 写しを取る台本は無い (控えは非公開の repo exiledesk-data) |
 | ベース・ユニーク・ルーンの絵 | クライアントの DDS → webp (`public/<pack>/`) | `pnpm data:client` |
-| 相場 | poe2scout をサーバーが 1 時間おきに取り、`/boot.json` で配る | server/live |
+| 相場 | poe2scout (値段の無いフォージマークは poe.ninja) をサーバーが 1 時間おきに取り、`/boot.json` で配る | server/live |
 
 ## 配布
 
