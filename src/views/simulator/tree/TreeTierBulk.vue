@@ -12,7 +12,6 @@ import { tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
 import { craftStage as s } from "../../../state/craft-stage";
 import { useDismiss } from "../../../utils/use-dismiss";
-import { flag } from "../../../web/release-flags";
 import type { Aim, TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { fixedAfter, isAimMod, lowerGoalTier, lowerPlainTier, pinPlainTier } from "../../../services/simulator/tree/tree-tier-down";
 import { sideOfMod, tierRankLabel } from "../../../services/craft-stage/engine";
@@ -26,8 +25,8 @@ defineProps<{ frac?: boolean }>();
 const emit = defineEmits<{ close: []; lowered: [modIds: string[]] }>();
 const t = useTree();
 const box = ref<HTMLElement | null>(null);
-// 幕の上の窓なので外 (幕) を押しても閉じない、Esc だけ (U-15a、スイッチ popupNoBackdropClose)
-useDismiss(() => true, [box], () => emit("close"), { escOnly: flag("popupNoBackdropClose") });
+// 幕の上の窓なので外 (幕) を押しても閉じない、Esc だけ (U-15a)
+useDismiss(() => true, [box], () => emit("close"), { escOnly: true });
 
 /** plain = ✦ の印の狙いの普通側の行 (start E14、fracDual)、base = その行の今の段 */
 interface Line { goal: Aim; head: string; locked: boolean; plain: boolean; base: number; tiers: { tier: number; text: string; ilvl: number }[] }
