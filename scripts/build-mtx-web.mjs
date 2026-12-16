@@ -157,6 +157,14 @@ const slugOf = new Map([...us].map(([slug, v]) => [v.name.toLowerCase(), slug]))
 const seriesFirst = new Map();
 for (const it of mtx.items) if (it.t) seriesFirst.set(it.t, Math.min(seriesFirst.get(it.t) ?? Infinity, it.i));
 
+/** 名前か絵が同じ行の分け方 (12-17 オーナー「調べてくれ」): 二重の行は出さない (drop)、別物は名前に添える (add)。行番号の名前が変わったら止める */
+const same = JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-same-1217.json"), "utf8"));
+for (const x of [...same.drop, ...same.add]) {
+  const it = mtx.items.find((m) => m.i === x.i);
+  if (it?.en !== x.en) throw new Error(`mtx-same-1217.json の行 ${x.i} が ${x.en} でない (${it?.en})`);
+}
+const dropSame = new Set(same.drop.map((x) => x.i));
+const addName = new Map(same.add.map((x) => [x.i, x]));
 const items = [];
 /** items と同じ並びのクライアントのシリーズの札 (ShopTag、一式の見分けに使う。出力には入れない) */
 const series = [];
@@ -164,7 +172,7 @@ const tagCount = {};
 /** 外した物 (理由ごと) */
 const dropped = { pack: [], tag: [], dodge: [], store: [], noDb: [] };
 for (const it of mtx.items) {
-  if (it.p !== 3) continue;
+  if (it.p !== 3 || dropSame.has(it.i)) continue;
   const why = poe2Born(it);
   if (why) { dropped[why].push(it.en); continue; }
   const slug = slugOf.get(it.en.toLowerCase()) ?? null;
@@ -176,6 +184,8 @@ for (const it of mtx.items) {
   // 表の行は後から足された物が後ろに付くので、行そのままより札の初めの行の方が発売の順に合う (poedb の 7 つのパックの発売日の順と合うのを見た)。札の無い物は日付が分からないので無し (最後)
   if (it.t) row.o = seriesFirst.get(it.t) + it.i / 100000;
   Object.assign(row, originOf(it.en, it.a));
+  const add = addName.get(it.i); // 出どころは元の名前で引いた後に添える
+  if (add) { row.ja += ` (${add.ja})`; row.en += ` (${add.enAdd})`; }
   items.push(row);
   series.push(it.t ?? "");
   {
@@ -240,8 +250,17 @@ for (const [key, idx] of members) {
   const ja = head.length >= 2 ? head : key.split("\t")[0];
   const main = idx.find((i) => items[i].k === 4) ?? idx.find((i) => items[i].k === 5) ?? idx.find((i) => items[i].a != null) ?? idx[0];
   for (const i of idx) items[i].s = sets.length;
-  sets.push({ en, ja, main });
+  sets.push({ en, ja, main, tag: key.split("\t")[0], idx });
 }
+// 別のシリーズで英語の頭が同じ一式 (Verdant と Verdant Magus) は、シリーズの札の名前を持つ方を長い頭で呼ぶ
+for (const t of sets) {
+  if (t.tag === t.ja || !sets.some((u) => u !== t && u.en === t.en)) continue;
+  const longer = new Map();
+  for (const i of t.idx) for (const p of prefixes(items[i].en)) if (p.startsWith(`${t.en} `)) longer.set(p, (longer.get(p) ?? 0) + 1);
+  const best = [...longer].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0];
+  if (best) { t.en = best[0]; t.ja = t.tag; }
+}
+for (const t of sets) { delete t.tag; delete t.idx; }
 
 const data = {
   generated: new Date().toISOString().slice(0, 10),

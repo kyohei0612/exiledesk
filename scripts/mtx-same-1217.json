@@ -1,0 +1,34 @@
+{
+ "note": "名前か絵が同じ行の分け方 (2026-12-17、build-mtx-web.mjs が読む)。根拠は poedb・poe2db の個別ページの内部 ID と絵、poewiki、公式ショップ。i = src/services/mtx/mtx.json の行番号 (en が合わなければ台本が止まる)。組の一覧は progress/owner-snaps/skins-origin-1216/diff.md",
+ "drop": [
+  { "i": 4522, "en": "Wuzhiqi Body Armour", "why": "4521 と名前・絵・説明が同じ (内部 ID の末尾 2)" },
+  { "i": 6024, "en": "Mel", "why": "プレミアム (6023) の期限切れの状態。名前と絵が同じ" },
+  { "i": 6025, "en": "Mel", "why": "プレミアム (6023) の一時の状態。名前と絵が同じ" }
+ ],
+ "add": [
+  { "i": 6023, "en": "Mel", "ja": "プレミアム", "enAdd": "Premium" },
+  { "i": 7530, "en": "Warp Rune", "ja": "青", "enAdd": "Blue" },
+  { "i": 7531, "en": "Warp Rune", "ja": "赤", "enAdd": "Red" },
+  { "i": 7532, "en": "Warp Rune", "ja": "黄", "enAdd": "Yellow" },
+  { "i": 7533, "en": "Warp Rune", "ja": "橙", "enAdd": "Orange" },
+  { "i": 7534, "en": "Warp Rune", "ja": "紫", "enAdd": "Purple" },
+  { "i": 7535, "en": "Warp Rune", "ja": "緑", "enAdd": "Green" },
+  { "i": 7536, "en": "Warp Rune", "ja": "白", "enAdd": "White" },
+  { "i": 1717, "en": "Maraketh Character Effect", "ja": "強化 1", "enAdd": "Upgrade 1" },
+  { "i": 1718, "en": "Maraketh Character Effect", "ja": "強化 2", "enAdd": "Upgrade 2" },
+  { "i": 1719, "en": "Maraketh Character Effect", "ja": "強化 3", "enAdd": "Upgrade 3" },
+  { "i": 1720, "en": "Maraketh Character Effect", "ja": "強化 4", "enAdd": "Upgrade 4" },
+  { "i": 1721, "en": "Maraketh Character Effect", "ja": "強化 5", "enAdd": "Upgrade 5" },
+  { "i": 1722, "en": "Maraketh Character Effect", "ja": "強化 6", "enAdd": "Upgrade 6" },
+  { "i": 4252, "en": "Alternate Art Stone Of Lazhwar", "ja": "2", "enAdd": "2" },
+  { "i": 4260, "en": "Alternate Art Meginords Girdle", "ja": "2", "enAdd": "2" },
+  { "i": 4303, "en": "Alternate Art Laviangas Spirit", "ja": "2", "enAdd": "2" },
+  { "i": 4312, "en": "Alternate Art Death Rush", "ja": "2", "enAdd": "2" },
+  { "i": 4276, "en": "Alternate Art Atziris Foible", "ja": "2", "enAdd": "2" },
+  { "i": 4319, "en": "Alternate Art Andvarius", "ja": "2", "enAdd": "2" },
+  { "i": 4288, "en": "Alternate Art Sapphire Ring", "ja": "2", "enAdd": "2" },
+  { "i": 4290, "en": "Alternate Art Rustic Sash", "ja": "2", "enAdd": "2" },
+  { "i": 4314, "en": "Alternate Art Coral Ring", "ja": "2", "enAdd": "2" },
+  { "i": 4309, "en": "Alternate Art Dream Fragments", "ja": "2", "enAdd": "2" }
+ ]
+}
