@@ -10,9 +10,11 @@
  * ① 入口: data-cache/logs/<日>.jsonl と前の日の物 (pull-logs.mjs が取った D1 の写し) を読み、訪問 (sid) ごとに最初の visit の ref で入口に分ける。
  *    前の日より増えた入口を差の大きい順に 4 つまで (増えた物が 2 つ未満なら訪問の多い順で足す)。自分の頁から (exiledesk.com) と記録なしは入口に数えない。
  *    Discord・reddit などは ref が残らず「直に来た」に入る。note は記事の住所を送らない (Referrer-Policy の既定でドメインだけ) ので、どの記事からかは②で補う。
- * ② note の紹介記事: note の公開の検索 (api/v3/searches) で "ExileDesk"・"exiledesk.com"・"exile desk" を引き、前に見つけた人の新しい記事 (api/v2/creators) も足し、
- *    本文 (api/v3/notes/<key>) に "exiledesk" がある記事だけを数える。控えは progress/note-articles.json (git の外)。初めて見つけた記事を「新しい物」として 3 本まで出す。
- *    URL は Discord でカードを出さないよう <> で囲む。叩くのは note の公開の口だけ・1 秒おき・合わせて 40 回まで。
+ * ② note の紹介記事: note の公開の検索 (api/v3/searches) で "ExileDesk"・"exiledesk.com"・"exile desk" と遊びの言葉 (クラフトシミュレーター など) を引き、前に見つけた人の新しい記事 (api/v2/creators) も足し、
+ *    本文 (api/v3/notes/<key>、埋め込みのカードの住所も入る) に "exiledesk" がある記事だけを数える。無かった記事も控えて 30 日は読み直さない。控えは progress/note-articles.json (git の外)。初めて見つけた記事を「新しい物」として 3 本まで出す。
+ *    URL は Discord でカードを出さないよう <> で囲む。叩くのは note の公開の口だけ・1 秒おき・合わせて 80 回まで。
+ * ③ 3 行目「材料 (日報に載せない): …」= 人の差と、一番動いた入口 2 つのトップに着いた割合・日本語の割合・時刻の寄り・どこから。
+ *    日報を書く AI が「↳ 増えた訳」の 1 文を書くために読む (人の差が ±10% の内の日は「書かない」と出す。12-16 オーナー「人数報告はおススメで」= 案 C)。
  * 人の ID は出さない (Y-62)。note の書き手の名前 (urlname) は控えにだけ持つ。
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -46,7 +48,8 @@ const catOf = (v) => {
 function visitsByCat(d) {
   const p = resolve(ROOT, `data-cache/logs/${d}.jsonl`);
   if (!existsSync(p)) return null;
-  const first = new Map();
+  const first = new Map(); // sid → { v: 最初の visit, t: その時刻 }
+  const people = new Set();
   for (const l of readFileSync(p, "utf8").split("\n")) {
     if (!l.trim()) continue;
     let x; try { x = JSON.parse(l); } catch { continue; }
@@ -54,18 +57,52 @@ function visitsByCat(d) {
     if (b.app != null && b.app !== "web") continue;
     const sid = b.sid ?? `${b.uid}:${x.at}`;
     for (const r of b.recs ?? []) {
-      if (!first.has(sid)) first.set(sid, null);
-      if (r.k === "visit" && first.get(sid) == null) first.set(sid, r.d ?? {});
+      if (!first.has(sid)) first.set(sid, { v: null, t: r.t });
+      people.add(b.uid);
+      if (r.k === "visit" && first.get(sid).v == null) first.set(sid, { v: r.d ?? {}, t: r.t });
     }
   }
   const c = {};
-  for (const v of first.values()) { const k = catOf(v); c[k] = (c[k] ?? 0) + 1; }
-  return c;
+  const det = {}; // 入口 → 訳の材料 (トップに着いた数・日本語の数・時刻・ref のドメイン)
+  for (const { v, t } of first.values()) {
+    const k = catOf(v);
+    c[k] = (c[k] ?? 0) + 1;
+    const e = (det[k] ??= { n: 0, top: 0, ja: 0, hours: Array(24).fill(0), refs: {} });
+    e.n++;
+    if (v && (v.entry === "top" || v.path === "/")) e.top++;
+    if (v?.lang === "ja") e.ja++;
+    if (t) e.hours[new Date(t + 9 * 3600e3).getUTCHours()]++;
+    if (v?.ref) e.refs[v.ref] = (e.refs[v.ref] ?? 0) + 1;
+  }
+  return { c, det, people: people.size };
 }
+/** 日報の「↳ 増えた訳」を AI が 1 文で書くための材料 (日報には載せない。12-16 オーナー「人数報告はおススメで」= 案 C) */
+function whyLine(now, before) {
+  if (!before) return "材料 (日報に載せない): 前の日の記録が無い";
+  const pd = before.people ? (now.people - before.people) / before.people : 0;
+  const head = `材料 (日報に載せない): 人 ${now.people} (前の日 ${before.people}、${pd >= 0 ? "+" : "−"}${Math.round(Math.abs(pd) * 100)}%)`;
+  if (Math.abs(pd) <= 0.1) return `${head} / 差が ±10% の内 = 訳の行は書かない`;
+  const rows = Object.keys(now.c).filter((k) => k !== "自分" && k !== "記録なし").map((k) => ({ k, d: now.c[k] - (before.c[k] ?? 0) }));
+  const up = pd > 0;
+  const top = rows.sort((a, b) => (up ? b.d - a.d : a.d - b.d)).slice(0, 2);
+  const pc = (a, b) => `${b ? Math.round((a / b) * 100) : 0}%`;
+  const parts = top.map(({ k, d }) => {
+    const e = now.det[k] ?? { n: 0, top: 0, ja: 0, hours: [], refs: {} };
+    const pk = e.hours.indexOf(Math.max(...e.hours));
+    const peak = e.n ? Math.max(...e.hours) / e.n : 0;
+    const refs = Object.entries(e.refs).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([r, n]) => `${r} ${n}`).join("・");
+    return `${k} ${before.c[k] ?? 0} → ${now.c[k] ?? 0} (${d >= 0 ? "+" : "−"}${Math.abs(d)}): トップに着いた ${pc(e.top, e.n)}・日本語 ${pc(e.ja, e.n)}・一番多い時刻 ${pk} 時に ${pc(Math.max(...e.hours), e.n)} (${peak >= 0.2 ? "山がある" : "山は無い"})${refs ? `・どこから ${refs}` : ""}`;
+  });
+  return `${head} / ${up ? "増えた" : "減った"}入口: ${parts.join(" / ")}`;
+}
+let why = "";
 function inflowLine() {
-  const now = visitsByCat(day);
-  if (!now) return `🚪 入口: 記録が無い (${day} の写しが無い)`;
-  const before = visitsByCat(prevDay) ?? {};
+  const nowAll = visitsByCat(day);
+  if (!nowAll) return `🚪 入口: 記録が無い (${day} の写しが無い)`;
+  const beforeAll = visitsByCat(prevDay);
+  why = whyLine(nowAll, beforeAll);
+  const now = nowAll.c;
+  const before = beforeAll?.c ?? {};
   const rows = Object.entries(now).filter(([k]) => k !== "自分" && k !== "記録なし")
     .map(([k, n]) => ({ k, n, d: n - (before[k] ?? 0) }));
   let pick = rows.filter((r) => r.d > 0).sort((a, b) => b.d - a.d || b.n - a.n).slice(0, 4);
@@ -79,7 +116,7 @@ const STATE = resolve(ROOT, "progress/note-articles.json");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let calls = 0;
 async function getJson(path) {
-  if (calls >= 40) return null;
+  if (calls >= 80) return null;
   calls++;
   await sleep(1000);
   try {
@@ -90,8 +127,11 @@ async function getJson(path) {
 async function noteLine() {
   const state = existsSync(STATE) ? JSON.parse(readFileSync(STATE, "utf8")) : { articles: {} };
   const known = state.articles;
+  const miss = (state.miss ??= {}); // 本文を読んで ExileDesk の住所が無かった記事 (key → 読んだ日)。30 日は読み直さない
+  for (const [k, d] of Object.entries(miss)) if (Date.parse(day) - Date.parse(d) > 30 * 86400e3) delete miss[k];
   const cand = new Map(); // key → { title, user }
-  for (const q of ["ExileDesk", "exiledesk.com", "exile desk"]) {
+  // 名前を本文の字に書かず埋め込みのカード (figure data-src) だけで紹介する記事は名前で引けないので、遊びの言葉でも引く (12-16 fair_jacana111 のお弁当作りの記事)
+  for (const q of ["ExileDesk", "exiledesk.com", "exile desk", "クラフトシミュレーター", "poe2 クラフト シミュ", "PoE2 クラフト"]) {
     const j = await getJson(`/api/v3/searches?context=note&q=${encodeURIComponent(q)}&size=20&start=0`);
     for (const c of j?.data?.notes?.contents ?? []) cand.set(c.key, { title: c.name, user: c.user?.urlname });
   }
@@ -99,13 +139,15 @@ async function noteLine() {
     const j = await getJson(`/api/v2/creators/${encodeURIComponent(u)}/contents?kind=note&page=1`);
     for (const c of (j?.data?.contents ?? []).slice(0, 6)) cand.set(c.key, { title: c.name, user: u });
   }
-  if (calls <= 3 && cand.size === 0) return "note の紹介記事: 調べられず (note の検索が返らない)";
+  if (calls <= 6 && cand.size === 0) return "note の紹介記事: 調べられず (note の検索が返らない)";
   const fresh = [];
   for (const [key, c] of cand) {
-    if (known[key]) continue;
+    if (known[key] || miss[key]) continue;
     const j = await getJson(`/api/v3/notes/${key}`);
-    const body = j?.data?.body ?? "";
-    if (!/exiledesk/i.test(body)) continue;
+    if (!j?.data) continue; // 返らなかった (回数の上限・落ちた) 物は次の日に読み直す
+    // 本文の字・リンク・埋め込みのカード (figure の data-src) はどれも body の HTML に入る。embedded_contents も念のため見る
+    const body = `${j.data.body ?? ""} ${JSON.stringify(j.data.embedded_contents ?? [])}`;
+    if (!/exiledesk\.com|exiledesk/i.test(body)) { miss[key] = day; continue; }
     const a = { title: c.title, user: c.user ?? j?.data?.user?.urlname, url: `https://note.com/${c.user ?? j?.data?.user?.urlname}/n/${key}`, firstSeen: day };
     known[key] = a; fresh.push(a);
   }
@@ -120,3 +162,4 @@ async function noteLine() {
 
 console.log(inflowLine());
 if (!args.includes("--no-note")) console.log(await noteLine());
+if (why) console.log(why);
