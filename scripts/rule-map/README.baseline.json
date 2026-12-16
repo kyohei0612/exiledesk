@@ -15,10 +15,7 @@
     "src/views/tutorial/guide-words.ts": 1,
     "tests/step-outcomes-all/sweep.ts": 1
   },
-  "paperOnly": [
-    "G-05",
-    "G-08"
-  ],
+  "paperOnly": [],
   "noWatch": 22,
   "noWatchRows": [
     "G-02",

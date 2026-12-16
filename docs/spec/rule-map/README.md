@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 65 (印 46・口 19・表 0)。印のある行 44・**紙だけ (印なのにコードの印が無い) 2**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
+- 紙の行 65 (印 44・口 21・表 0)。印のある行 44・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
 
 ## 行
 
@@ -15,11 +15,11 @@
 | G-02 | 口 | — |
 | G-03 | 口 | — |
 | G-04 | 口 | — |
-| G-05 | 印 | — |
+| G-05 | 口 | — |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
 | G-07 | 口 | — |
 | G-07b | 口 | — |
-| G-08 | 印 | — |
+| G-08 | 口 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |
 | G-21 | 口 | — |
 | G-22 | 印 | tests/action-class.test.ts:(頭)・tests/engine-rules.test.ts:(頭)・tests/omen-layer.test.ts:(頭)・tests/step-outcomes-all/sweep.ts:(頭) |
@@ -79,7 +79,7 @@
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-G-05・G-08
+無し
 
 ## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 22
 
