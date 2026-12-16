@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from end_craft_materials_2 import bust, metan_point  # noqa: E402
+from end_craft_materials_2 import bust, glow, metan_point  # noqa: E402
 from story_act2 import (  # noqa: E402
     GOLD,
     GREEN,
@@ -106,13 +106,20 @@ def cand_e(plain: bool = False) -> Image.Image:
     return im
 
 
+def metan_f() -> Image.Image:
+    """F のめたん (白い縁つき、元の大きさの透過 PNG)。"""
+    m = glow(bust(metan_point(), 0.45), WHITE, 14)
+    return m.crop(m.getbbox())
+
+
 def cand_f(plain: bool = False) -> Image.Image:
+    """F に決まった (オーナー 12-16)。後ろの赤い集中線は外す (オーナー「集中線の赤はいらない」)。
+    plain = 字の無い版 (地とジャマンラだけ。名前の札・めたんも無し、枠は残す)。"""
     im = scene("act2dreadnaught", 0.32)
-    burst(im, (900, 340), (220, 30, 30), 80)
     b = boss("act2_Jamanra_Abom.png", 720, 50, ABOM_UP)
     im.alpha_composite(b, (900 - b.width // 2, 0))
-    label(im, "王ジャマンラ", 900, 620)
     if not plain:
+        label(im, "王ジャマンラ", 900, 620)
         put(im, bust(metan_point(), 0.45), 260, 340, 150, 735, halo=WHITE)
         text(im, "王は", 300, 60, 100, WHITE, max_w=560)
         text(im, "なぜ戦う？", 300, 180, 100, RED, max_w=560)
@@ -143,6 +150,9 @@ def main() -> None:
         sheet.paste(im.convert("RGB").resize((320, 180), Image.Resampling.LANCZOS), (x, H // 2 + 110))
     d.text((10, H // 2 + 66), "下 = YouTube の一覧の大きさ (320x180)", font=f, fill=(200, 200, 200))
     sheet.save(OUT / "sheet.jpg", quality=88)
+    # 決まった F の渡し物 (オーナー 12-16「また文字なしメタン透過くれそれぞれ」)
+    ims["f_naze"].convert("RGB").save(OUT / "f_final.jpg", quality=95)
+    metan_f().save(OUT / "f_metan.png")
 
 
 if __name__ == "__main__":
