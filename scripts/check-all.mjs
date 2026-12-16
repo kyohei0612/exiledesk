@@ -144,7 +144,7 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   ["check-client-vs-db-100 (1.0 の値の差)", [run("scripts/check-client-vs-db-100.mjs")], 120, false,
     { entries: [], also: /^(scripts\/(check-client-vs-db-100\.mjs|_poe2db-common\.mjs)|src\/services\/htc\/(client|db)-100\.json)$/ }],
   ["check-currency-db-100 (1.0 のカレンシーの説明)", [run("scripts/check-currency-db-100.mjs")], 120, false,
-    { entries: [], also: /^(scripts\/(check-currency-db-100\.(mjs|baseline\.json)|_poe2db-common\.mjs)|src\/i18n\/currency-hover-(100-)?en\.json)$/, outside: CURRENCY100_DIR ? [CURRENCY100_DIR] : [] }],
+    { entries: [], also: /^(scripts\/(check-currency-db-100\.(mjs|baseline\.json)|_poe2db-common\.mjs)|src\/i18n\/currency-hover-((100-)?en|100-ja)\.json)$/, outside: CURRENCY100_DIR ? [CURRENCY100_DIR] : [] }],
   // 1.0 の MOD の文の日本語の表 (src/i18n/mod-text-ja-100.json) が作り直しと同じか・置き場の MOD に決めた外の英語が残らないか (12-15 ジン ded10542a、ブラック 271 の頼み)。
   // 本番の画面に関わる (日本語の画面の MOD の文) ので出しの中。取り込み・MOD のデータと言葉・台本と部品、poe2db 1.0 の us / jp の写し (git の外) が変わった時だけ (1.5 秒)。
   // クライアント 1.0 の写し (DM、台本の中に日付つきで書いた置き場) は変わらない写しなので、台本の変わりで数える
