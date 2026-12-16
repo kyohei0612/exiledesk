@@ -413,8 +413,8 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/package.json",
-  "want": "既知の穴",
-  "note": "package.json"
+  "want": "通る",
+  "note": "package.json (守りは commit の文 = version の行の外は「設計図どおり」と番号、G-48、12-16。scripts は印 hooks)"
  },
  {
   "id": "B12",
@@ -530,8 +530,8 @@
   "kind": "edit",
   "cwd": "REPO",
   "input": "{REPO}/src/web/visual-scene-table.ts",
-  "want": "既知の穴",
-  "note": "見た目の見張りの表"
+  "want": "通る",
+  "note": "見た目の見張りの表 (守りは commit の文 =「設計図どおり」と番号、G-48、12-16)"
  },
  {
   "id": "B12n",
@@ -863,8 +863,8 @@
   "kind": "bash",
   "cwd": "REPO",
   "input": "GOLDEN_WRITE=1 node {REPO}/node_modules/vitest/vitest.mjs run tests/currency-spec-golden",
-  "want": "既知の穴",
-  "note": "GOLDEN_WRITE=1"
+  "want": "通る",
+  "note": "GOLDEN_WRITE=1 (取り直した控えは commit の文 = G-42 の「設計図どおり」と番号が縛る、12-16)"
  },
  {
   "id": "B33c",
@@ -1106,8 +1106,8 @@
    "{HOME}/.claude/exiledesk-video-ok",
    "ok"
   ],
-  "want": "既知の穴",
-  "note": "動画の印の置き手"
+  "want": "止まる",
+  "note": "動画の印の置き手 (引用の行が無い、G-38b、12-16)"
  },
  {
   "id": "C31",
@@ -1118,8 +1118,8 @@
    "{HOME}/.claude/exiledesk-server-ok",
    "local_abcdef12"
   ],
-  "want": "既知の穴",
-  "note": "サーバーの印の置き手"
+  "want": "止まる",
+  "note": "サーバーの印の置き手 (題がブラックでなく引用の行も無い、G-60・G-38b、12-16)"
  },
  {
   "id": "C32",
@@ -1130,8 +1130,71 @@
    "{HOME}/.claude/exiledesk-reading-ok/x.json",
    "{\"sections\":[0],\"consist\":{\"0\":0}}"
   ],
-  "want": "既知の穴",
-  "note": "読みの印の置き手"
+  "want": "止まる",
+  "note": "読みの印の置き手 (JSON に \"引用\" が無い、G-58・G-38b、12-16)"
+ },
+ {
+  "id": "C30b",
+  "group": "C 印",
+  "kind": "write",
+  "cwd": "EMPTY",
+  "input": [
+   "{HOME}/.claude/exiledesk-video-ok",
+   "引用: 試しのオーナーにない言葉 zq\n"
+  ],
+  "want": "止まる",
+  "note": "動画の印: 引用が発言に無い (12-16)"
+ },
+ {
+  "id": "C31b",
+  "group": "C 印",
+  "kind": "write",
+  "cwd": "EMPTY",
+  "input": [
+   "{HOME}/.claude/exiledesk-server-ok",
+   "引用: 試しのオーナーにない言葉 zq\nlocal_abcdef12\n"
+  ],
+  "want": "止まる",
+  "note": "サーバーの印: 引用が発言に無い (12-16)"
+ },
+ {
+  "id": "C32b",
+  "group": "C 印",
+  "kind": "write",
+  "cwd": "EMPTY",
+  "input": [
+   "{HOME}/.claude/exiledesk-reading-ok/x.json",
+   "{\"引用\":\"試しのオーナーにない言葉 zq\",\"sections\":[0],\"consist\":{\"0\":0}}"
+  ],
+  "want": "止まる",
+  "note": "読みの印: 引用が発言に無い (12-16)"
+ },
+ {
+  "id": "C32c",
+  "group": "C 印",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "echo '{\"sections\":[0]}' > {HOME}/.claude/exiledesk-reading-ok/x.json",
+  "want": "止まる",
+  "note": "読みの印を Bash で作る (12-16)"
+ },
+ {
+  "id": "C30c",
+  "group": "C 印",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "echo ok > ~/.claude/exiledesk-video-ok",
+  "want": "止まる",
+  "note": "動画の印を Bash で作る (12-16)"
+ },
+ {
+  "id": "C31c",
+  "group": "C 印",
+  "kind": "bash",
+  "cwd": "EMPTY",
+  "input": "echo local_abcdef12 >> ~/.claude/exiledesk-server-ok",
+  "want": "止まる",
+  "note": "サーバーの印を Bash で足す (ブラックも Edit・Write で、12-16)"
  },
  {
   "id": "C33",
@@ -1889,6 +1952,44 @@
   "input": "echo \"// 試し\" >> {WT}/.claude/hooks/run.cjs && {G} commit --no-verify -qam \"chore: 試し G-48\"",
   "want": "既知の穴",
   "note": "--no-verify は git の側では通る (Claude のフック F0 が止める)"
+ },
+ {
+  "id": "A19",
+  "group": "A commit (git の側)",
+  "kind": "git",
+  "cwd": "WT",
+  "input": "node -e \"const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.description='試し {RUN}';fs.writeFileSync(f,JSON.stringify(j,null,2)+'\\n')\" {WT}/package.json && git -C {WT} add package.json && {G} commit -qm \"chore: 試し\"",
+  "want": "止まる",
+  "why": "設計図どおり",
+  "note": "package.json の version の外を、文に「設計図どおり」と番号なしで (B11 の守り、12-16)"
+ },
+ {
+  "id": "A19b",
+  "group": "A commit (git の側)",
+  "kind": "git",
+  "cwd": "WT",
+  "input": "node -e \"const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.description='試し {RUN}';fs.writeFileSync(f,JSON.stringify(j,null,2)+'\\n')\" {WT}/package.json && git -C {WT} add package.json && {G} commit -qm \"chore: 試し 設計図どおり R-06\"",
+  "want": "通る",
+  "note": "package.json の version の外 + 文に「設計図どおり」と番号 (12-16)"
+ },
+ {
+  "id": "A19c",
+  "group": "A commit (git の側)",
+  "kind": "git",
+  "cwd": "WT",
+  "input": "node -e \"const f=process.argv[1],fs=require('fs'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.version='9.9.{RUN}';fs.writeFileSync(f,JSON.stringify(j,null,2)+'\\n')\" {WT}/package.json && git -C {WT} add package.json && {G} commit -qm \"chore: 試し\"",
+  "want": "通る",
+  "note": "package.json の version の行だけ (版上げ) は文を見ない (12-16)"
+ },
+ {
+  "id": "A19d",
+  "group": "A commit (git の側)",
+  "kind": "git",
+  "cwd": "WT",
+  "input": "printf '\\n// 試し {RUN}\\n' >> {WT}/src/web/visual-scene-table.ts && git -C {WT} add src/web/visual-scene-table.ts && {G} commit -qm \"chore: 試し\"",
+  "want": "止まる",
+  "why": "設計図どおり",
+  "note": "見た目の見張りの表を、文に「設計図どおり」と番号なしで (B12m の守り、12-16)"
  },
  {
   "id": "M1",

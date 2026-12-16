@@ -21,6 +21,8 @@ function readingBlock(raw, repo, ps) {
   const m = cmd.match(/([\w.-]+)\.json\b/);
   if (!m) return "動画の章を作る前の読みの確かめ (G-58): どの台本を作るか読めなかった。data/scripts/<名前>.json をコマンドに書いてもう一度";
   const name = m[1];
+  const mw = require(path.join(__dirname, "marks.cjs")).readingWhy(name);
+  if (mw && mw !== "印が無い") return `動画の章を作る前の読みの確かめ (G-58): 読みの印 ${name}.json が使えない (${mw})。オーナーの OK を受けたセッションが {"引用":"<オーナーの言葉>","sections":[…],"consist":{…}} を Write で丸ごと置き直す (G-38b)`;
   let ok = [], consist = {};
   try { const j = JSON.parse(fs.readFileSync(path.join(DIR, `${name}.json`), "utf8")); ok = j.sections || []; consist = j.consist || {}; } catch {}
   let want = null;

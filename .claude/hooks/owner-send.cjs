@@ -58,8 +58,8 @@ function sendChecks(tool, ti, ctx = {}) {
     notes.push(`立てる頼みの文が ${String(ti.prompt).length} 字 (G-64 ②、${PROMPT_MAX} 字まで): 中身は共有ノートの <名前>-brief.md に置き、文は数行で指す`);
   // H28 (G-64 ③): YouTube の公開・書き込み (--execute) はオーナーの OK の後 (動画の手引き 5)
   if (tool === "Bash" || tool === "PowerShell") {
-    if (videoExecute(ti.command || "", ctx.expand, tool === "PowerShell") &&!fs.existsSync(VIDEO_MARK))
-      return { block: `YouTube の公開・書き込み (python の台本の --execute。publish_video・set_privacy・update_description・apply_channel・desc_head_all) はオーナーの OK の後にブラックが置く印 (${VIDEO_MARK}) が要る (G-64 ③・動画の手引き 5)。--execute なしの試しは通る`, notes };
+    if (videoExecute(ti.command || "", ctx.expand, tool === "PowerShell") && !require(path.join(__dirname, "marks.cjs")).ok("video"))
+      return { block: `YouTube の公開・書き込み (python の台本の --execute。publish_video・set_privacy・update_description・apply_channel・desc_head_all) はオーナーの OK の後にブラックが置く印 (${VIDEO_MARK}) が要る (G-64 ③・動画の手引き 5。置き方は G-38b = 引用の行・2 時間${require(path.join(__dirname, "marks.cjs")).tip("video")})。--execute なしの試しは通る`, notes };
   }
   return { block: null, notes };
 }

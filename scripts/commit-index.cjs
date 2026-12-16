@@ -143,6 +143,17 @@ function engineFiles(files, root = REPO) {
 // 設計図が先 (G-35) の範囲: 設計図の紙のある部の src
 const SPEC_DEPTS = new Set(["ジン", "エミュ", "シミュ", "チュートリアル", "デイリー", "デザイン"]);
 
+// 文で縛る物 (G-48): package.json の version の外 (版上げの version の行だけは数えない。scripts は印 hooks = needsHooksMark)・見た目の見張りの表
+function wordedBreaks(msg, root, list) {
+  const hit = list.filter((f) => /(^|\/)src\/web\/visual-scene-table\.ts$/.test(f)).map(() => "見た目の見張りの表 (src/web/visual-scene-table.ts)");
+  const strip = (s) => { if (s === null) return "(無い)"; try { const j = JSON.parse(s); delete j.version; return JSON.stringify(j); } catch { return `読めない ${s}`; } };
+  for (const f of list.filter((x) => /(^|\/)package\.json$/.test(x) && !/node_modules/.test(x)))
+    if (strip(headText(root, f)) !== strip(idxText(root, f))) hit.push(`${f} (version の行の外)`);
+  if (!hit.length) return [];
+  const nums = fixonly.knownNums ? fixonly.knownNums(root, msg) : msg.match(fixonly.numRe("g")) || [];
+  return /設計図どおり/.test(msg) && nums.length ? [] : [...new Set(hit)];
+}
+
 // 台本を回した時の「回らなかった」の文 (時間切れ・落ちた・立ち上がらない)
 const failWhy = (name, r) => `${name}が回らなかった (${r.error ? String(r.error.message).slice(0, 60) : `終わりの値 ${r.status}`}${r.stderr ? `: ${String(r.stderr).split(/\r?\n/).filter(Boolean).slice(-1)[0]?.slice(0, 80)}` : ""})。台本を直すか、ブラックへ`;
 
@@ -205,6 +216,9 @@ function checkIndex(root, list, msg, { hooksOk = marks.ok("hooks") } = {}) {
   if (engine === null) stops.push(ownersWhy);
   const golden = goldenBreaks(msg, root, list, engine || []);
   if (golden.length) stops.push(`エンジンの控え golden (G-42): ${golden.slice(0, 3).join(" / ")}`);
+  // G-48 の印でなく文で縛る物 (12-16 オーナー「他おすすめで」、監査の既知の穴 B11・B12m): golden の控えと同じ形 = 文に「設計図どおり」と紙に在る番号
+  const worded = wordedBreaks(msg, root, list);
+  if (worded.length) stops.push(`${worded.join("・")} を変える commit は、文に「設計図どおり」と、どの番号 (紙に在る物) のとおりかを書く (G-48、golden の控えと同じ形)`);
   // G-35 設計図が先 (経緯の紙だけでは設計図を直した事にしない)
   const owned = (srcOwners(list, root) || []).filter(([o]) => SPEC_DEPTS.has(o)).map(([, f]) => f);
   const code = [...new Set([...(engine || []), ...owned])];
