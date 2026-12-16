@@ -102,3 +102,10 @@
 @container treehead (max-width: 720px) {
   html:root:root:root body [data-daily-play][data-daily-top-b] [data-tree-head] > .forge-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; overscroll-behavior-x: contain; }
 }
+/* 木の板を窓の下まで (12-16 オーナー「また下枠がせりあがってる」)。シミュの木の板を広く (treeRoom、U-86b) から、木の段は高さを測らず縦の flex で窓の下まで埋める。
+   デイリーは木のページ (data-tree-page) の外にこの欄 (data-daily-play) とページ (daily-root) が挟まり、どちらも block なので段が最小の 200px のまま、板の下に黒い空きが残った (1024・1280 とも)。
+   木を出している間だけ、ページ → この欄 → 木のページを縦の flex でつなぎ、木のページに残りの高さを渡す。ほかの子 (帯・タブ・注意書き) は縮めない。窓が低い時は中身より縮めず (段の最小 200px)、今どおりページを縦に送る */
+.daily-root[data-daily-page]:has(> [data-daily-play][data-daily-tree]) { display: flex; flex-direction: column; }
+.daily-root[data-daily-page] > [data-daily-play][data-daily-tree] { display: flex; flex-direction: column; flex: 1 1 auto; }
+.daily-root[data-daily-page] > [data-daily-play][data-daily-tree] > * { flex-shrink: 0; }
+.daily-root[data-daily-page] > [data-daily-play][data-daily-tree] > [data-tree-page] { flex: 1 1 auto; }
