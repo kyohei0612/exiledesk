@@ -36,6 +36,8 @@
 
 ## 引けない・食い違う物 (作らない、並べるだけ)
 1. **Crater と埋もれた刃**: 英語の文は Crater、日本語の文は「埋もれた刃」(= Buried Blade) で、2 つの言葉で違うスキルを指す。どちらもクライアントにあるジェム。今は文どおり英語は Crater、日本語は Buried Blade の札を出す。どちらが正しいかはゲームで確かめが要る (データの訳の元の食い違い)。
+   - 12-16 の調べ (jin-10-data): **正しいのは Crater の見込みが高い (日本語の訳の誤り)**。① MOD の id `ConquerorsGrantsSpendEnduranceChargeToTriggerCraterOnSlamLanding1`・stat `spend_endurance_charge_to_trigger_crater_on_slam_landing` がどちらも Crater ② Crater の札の説明「スラム使用時にエンデュランスチャージを使用し、複数の亀裂を生成する」が MOD の文 (スラム・エンデュランスチャージ) と合う。埋もれた刃は「地面からブレードを出現させ…雷の連鎖」で合わない ③ 日本語の「埋もれた刃」はクライアント 1.0.0.1 の mods.ja と poe2db jp 12-16 の部位の頁 (片手メイス・タリスマン) の両方にある = ゲームの日本語そのものの誤り。「埋もれた刃」が出る MOD の文はこの 1 つだけ。
+   - 直していない (オーナーの決め): 案 A = 文はゲームのまま「埋もれた刃」、札だけ Crater (クレーター) を出す (words の ja「埋もれた刃」→ Crater。台本 build-skill-grants.mjs に名指しの 1 行) / 案 B = 今のまま (文も札もゲームの日本語どおり) / 案 C = 文を「クレーター」に自前で直す (E-01 の poe2db に合わせるから外れる。12-15「仮の日本語を作らない」とも合わない)。おすすめは A。
 2. **Incendiary Shot の日本語**: mod-text-ja の訳が「インセンディアリ―ショット」(横線「―」U+2015)、ジェムの名前は「インセンディアリーショット」(長音「ー」)。字が違うので日本語の文だけ引けない (訳の表の字の誤り。直すなら訳の表の持ち主へ)。
 3. **Raging Spirit**: 英語の文の `Raging Spirit` (単数) も Raging Spirits の札にしている (末の s の決まり)。
 4. 「スキルを付与」の表の札の無い名前 (前から): Compose Requiem・Skeletal Warrior Minion。
