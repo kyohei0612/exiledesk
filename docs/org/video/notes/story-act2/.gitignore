@@ -1,0 +1,4 @@
+img/
+img_short/
+__pycache__/
+.ruff_cache/
