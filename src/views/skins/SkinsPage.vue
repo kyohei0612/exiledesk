@@ -20,8 +20,8 @@ onMounted(() => { loadSkins().then((x) => { data.value = x; }, () => { failed.va
 
 const en = computed(() => lang.value === "en");
 // 戻る・記事から戻った時は、離れる前の探す・絞る・出した数で (page-memo.ts、スイッチ emuFresh の下。10-25 オーナー「戻るは前の画面」、デザイン 6 本目)
-interface Back { q: string; cat: string; limit: number }
-const back: Back | undefined = remember<Back>("skins", (): Back => ({ q: query.value, cat: cat.value, limit: limit.value }));
+interface Back { q: string; cat: string; sort: Sort | ""; limit: number }
+const back: Back | undefined = remember<Back>("skins", (): Back => ({ q: query.value, cat: cat.value, sort: picked.value, limit: limit.value }));
 onBeforeUnmount(() => forget("skins"));
 const query = ref(back?.q ?? "");
 /**
@@ -29,6 +29,20 @@ const query = ref(back?.q ?? "");
  * 「すべて」と「一式」では一式を 1 枚のカードに (部品は出さない、二重にしない)。ほかのまとめでは部品を 1 枚ずつ
  */
 const cat = ref(back?.cat ?? "");
+/** 並び (オーナー 12-16「並び替えできるように発売日順とか色々」)。added = ExileDesk に登録が新しい順、new / old = 発売、priceDown / priceUp = ショップの値段 */
+type Sort = "added" | "new" | "old" | "name" | "priceDown" | "priceUp";
+const SORTS: Array<{ key: Sort; ja: string; en: string }> = [
+  { key: "added", ja: "登録が新しい順", en: "Recently added" },
+  { key: "new", ja: "発売が新しい順", en: "Newest release" },
+  { key: "old", ja: "発売が古い順", en: "Oldest release" },
+  { key: "name", ja: "名前順", en: "Name" },
+  { key: "priceDown", ja: "値段が高い順", en: "Price: high to low" },
+  { key: "priceUp", ja: "値段が安い順", en: "Price: low to high" },
+];
+/** 自分で選んだ並び ("" = まだ選んでいない。種類を変えても保つ) */
+const picked = ref<Sort | "">(back?.sort ?? "");
+/** 選んでいなければ「すべての種類」は登録が新しい順、種類を選んだ時は発売が新しい順 */
+const sort = computed<Sort>({ get: () => picked.value || (cat.value === "" ? "added" : "new"), set: (v) => { picked.value = v; } });
 /** ショップで買える物も出す (札に値段)。店は PoE1 と PoE2 で共通なので、買える物を外すと PoE1 の物がほぼ消える (オーナー 10-25「ほぼ消えた、ミッドナイトパクトも PoE1 産でしょ」) */
 const setMode = computed(() => cat.value === "" || cat.value === "set");
 const cats = computed(() => SKIN_GROUPS.map((g) => ({ key: g.id, label: en.value ? g.en : g.ja, n: g.id === "set" ? (data.value?.sets ?? []).length : (data.value?.items ?? []).filter((s) => s.group === g).length })));
@@ -61,19 +75,32 @@ const shown = computed((): Card[] => {
   } else {
     for (const s of d.items) if (s.group.id === cat.value && (!q || hit(s, q))) out.push(itemCard(s));
   }
-  // 「すべての種類」は ExileDesk に登録した新しい順 (オーナー 12-16)、同じ回の中と種類を選んだ時は発売が新しい順 (オーナー 10-25「上から発売日が近い順」)。
-  // 発売の日が分からない物はその中の最後で名前の順 (Intl.Collator を 1 つ使い回す)
-  const byAdded = cat.value === "";
-  const c = new Intl.Collator(en.value ? "en" : "ja");
-  return out.sort((x, y) => (byAdded ? y.added - x.added : 0) || (y.order ?? -1) - (x.order ?? -1) || c.compare(x.name, y.name));
+  return out.sort(compare(sort.value));
 });
+/**
+ * 並びの比べ方。発売の日が分からない物・値段の無い物 (一式のカードは値段を持たない) は、どちらの向きでも後ろ。
+ * 同じ物どうしは発売が新しい順、それも同じなら名前の順 (Intl.Collator を 1 つ使い回す)
+ */
+const price = (x: Card): number | null => (x.origin?.kind === "shop" ? x.origin.cost : null);
+const lastIfNone = (a: number | null, b: number | null, dir: 1 | -1): number => (a == null || b == null ? Number(a == null) - Number(b == null) : (a - b) * dir);
+function compare(by: Sort): (x: Card, y: Card) => number {
+  const c = new Intl.Collator(en.value ? "en" : "ja");
+  const name = (x: Card, y: Card): number => c.compare(x.name, y.name);
+  const newest = (x: Card, y: Card): number => lastIfNone(x.order, y.order, -1) || name(x, y);
+  if (by === "added") return (x, y) => y.added - x.added || newest(x, y);
+  if (by === "old") return (x, y) => lastIfNone(x.order, y.order, 1) || name(x, y);
+  if (by === "name") return name;
+  if (by === "priceDown") return (x, y) => lastIfNone(price(x), price(y), -1) || newest(x, y);
+  if (by === "priceUp") return (x, y) => lastIfNone(price(x), price(y), 1) || newest(x, y);
+  return newest;
+}
 /**
  * 一度に出す数。始めは 1〜2 画面分だけ出し、下の「もっと見る」が見えかけたら足す (出しすぎない)。
  * 押しても足せる。STEP 枚の塊ごとに画面の外では描かない (content-visibility)、絵は見える所だけ読む (loading=lazy)
  */
 const STEP = 30;
 const limit = ref(back?.limit ?? STEP);
-watch([query, cat, en], () => { limit.value = STEP; });
+watch([query, cat, sort, en],() => { limit.value = STEP; });
 /** 出す物を STEP 枚ずつの塊に (塊ごとに画面の外では描かない。1 枚ずつに付けると全部出した後に流し直す時に引っかかった) */
 const chunks = computed(() => {
   const out: Card[][] = [];
@@ -109,13 +136,16 @@ const openParts = computed(() => (openSet.value ? openSet.value.parts.map(itemCa
       </p>
 
       <div class="flex flex-wrap items-center gap-2">
-        <span class="relative min-w-0 flex-1 basis-56">
+        <span class="relative min-w-0 flex-1 basis-56 max-md:basis-full">
           <Icon name="search" class="pointer-events-none absolute left-2 top-1/2 size-4 -translate-y-1/2 opacity-50" />
           <input v-model="query" data-skins-search type="search" class="h-8 w-full rounded-lg border border-white/15 bg-black/40 pl-8 pr-2 outline-none focus:border-amber-400/60 max-md:h-11" :placeholder="tr('名前で探す (日本語・英語)', 'Search by name')" />
         </span>
-        <select v-model="cat" data-skins-cat class="h-8 max-w-full rounded-lg border border-white/15 bg-black/40 px-2 outline-none focus:border-amber-400/60 max-md:h-11 max-md:flex-1" :aria-label="tr('種類', 'Type')">
+        <select v-model="cat" data-skins-cat class="h-8 max-w-full rounded-lg border border-white/15 bg-black/40 px-2 outline-none focus:border-amber-400/60 max-md:h-11 max-md:basis-full" :aria-label="tr('種類', 'Type')">
           <option value="">{{ tr("すべての種類", "All types") }} ({{ allCount }})</option>
           <option v-for="c in cats" :key="c.key" :value="c.key">{{ c.label }} ({{ c.n }})</option>
+        </select>
+        <select v-model="sort" data-skins-sort class="h-8 max-w-full rounded-lg border border-white/15 bg-black/40 px-2 outline-none focus:border-amber-400/60 max-md:h-11 max-md:basis-full" :aria-label="tr('並び順', 'Sort by')">
+          <option v-for="s in SORTS" :key="s.key" :value="s.key">{{ en ? s.en : s.ja }}</option>
         </select>
       </div>
 
