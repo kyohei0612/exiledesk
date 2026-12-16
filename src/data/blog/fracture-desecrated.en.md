@@ -49,7 +49,7 @@ First, here is the current rule in one table.
 | How it picks | Evenly among eligible mods | You can't choose the one you want |
 | Counts toward the four | Every mod, including Desecrated mods and Unrevealed slots | Whether you can use it depends on the full count |
 | Not eligible | Unrevealed slots, Desecrated mods (even revealed), regular mods added by a bone | They count, but aren't in the draw |
-| Eligible | Normally rolled mods, Essence mods, crafted mods | One of these is picked evenly |
+| Eligible | Regular mods not added by a bone, Essence mods, crafted mods | One of these is picked evenly |
 
 The key point: they count, but they aren't in the draw.
 
@@ -175,7 +175,7 @@ Then what should I fracture?
 :::
 
 :::metan normal
-Aim for a normally rolled mod, or an Essence or crafted mod.
+Aim for a regular mod not added by a bone, or an Essence or crafted mod.
 :::
 
 :::metan normal
@@ -186,7 +186,7 @@ And the Desecrated mod still counts toward the four.
 Before using a Fracturing Orb, count the eligible mods. Leave out Desecrated mods and Unrevealed slots; whatever is left is the pool picked from evenly.
 :::
 
-Desecrated mods count toward the Fracturing Orb's four, but never get fixed. Pick the mod you want to fracture from normally rolled mods, Essence mods or crafted mods.
+Desecrated mods count toward the Fracturing Orb's four, but never get fixed. Pick the mod you want to fracture from regular mods not added by a bone, Essence mods or crafted mods.
 
 ## Where the Numbers Come From
 
