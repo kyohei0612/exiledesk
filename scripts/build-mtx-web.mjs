@@ -113,13 +113,16 @@ for (const f of readdirSync(resolve(CACHE, "packs")).filter((x) => /^box-.*_Myst
 /** 12-16 に外のページ (公式ショップ・poedb の個別ページ・poewiki) で確かめた出どころ。名前 → 印 1 つ (元と件数は progress/owner-snaps/skins-origin-1216/diff.md) */
 const origin1216 = JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-origin-1216.json"), "utf8"));
 const checked = new Map(Object.entries(origin1216.items).map(([en, v]) => [en.toLowerCase(), v]));
-/** 一覧の値段が安売りの時の値だった物の今の値段 (一覧より先) */
+/** 一覧の値段が公式ショップの定価と違う物の今の値段 (一覧より先)。同じ名前で色の違う物は絵の番号で */
 const priceNow = new Map(Object.entries(origin1216.price).map(([en, c]) => [en.toLowerCase(), c]));
-function originOf(en) {
+/** 一覧に値段があっても単品で売っていない物 (箱の中身など)。一覧の値段は使わない */
+const unsold = new Set(origin1216.unsold.map((en) => en.toLowerCase()));
+function originOf(en, a) {
   const key = en.toLowerCase();
   const info = listInfo.get(key);
+  if (origin1216.priceByArt[a] != null) return { c: origin1216.priceByArt[a] };
   if (priceNow.has(key)) return { c: priceNow.get(key) };
-  if (info?.cost != null) return { c: info.cost };
+  if (info?.cost != null && !unsold.has(key)) return { c: info.cost };
   const tag = info?.tags.find((t) => / Supporter( Packs)?$/.test(t));
   if (packOf.has(key) || tag) return { pk: packOf.get(key) ?? tag.replace(/ Supporter( Packs)?$/, "") };
   if (boxOf.has(key)) return { bx: boxOf.get(key) };
@@ -172,7 +175,7 @@ for (const it of mtx.items) {
   // 発売の順の目安 (大きいほど新しい。2026-10-25 オーナー「上から発売日が近い順」): シリーズの札がある物は、そのシリーズがクライアントの表に初めて出た行 + 自分の行の小数。
   // 表の行は後から足された物が後ろに付くので、行そのままより札の初めの行の方が発売の順に合う (poedb の 7 つのパックの発売日の順と合うのを見た)。札の無い物は日付が分からないので無し (最後)
   if (it.t) row.o = seriesFirst.get(it.t) + it.i / 100000;
-  Object.assign(row, originOf(it.en));
+  Object.assign(row, originOf(it.en, it.a));
   items.push(row);
   series.push(it.t ?? "");
   {

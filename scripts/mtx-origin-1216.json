@@ -1,5 +1,5 @@
 {
- "note": "12-16 に外のページで確かめた出どころ (build-mtx-web.mjs の checked)。元と件数は progress/owner-snaps/skins-origin-1216/diff.md。price = 一覧の値が安売りの時の値だった物の今の値段 (公式ショップと poedb の個別ページで確かめた)",
+ "note": "12-16 に外のページで確かめた出どころ (build-mtx-web.mjs の checked)。元と件数は progress/owner-snaps/skins-origin-1216/diff.md。price / priceByArt = 一覧の値が公式の定価と違う物の今の値段。unsold = 一覧に値段があっても単品で売っていない物",
  "price": {
   "Sorcerer Wand": 230,
   "Arcane Deathnotch Bow": 220,
@@ -17,7 +17,11 @@
   "Suspicious Azurite Rock Pet": 165,
   "Tranquil Sandfish Pet": 270,
   "Baby Dominus Pet": 240,
-  "Transmuted Peddler's Rain Hideout Decoration": 80
+  "Transmuted Peddler's Rain Hideout Decoration": 80,
+  "Stormcaller Tinker's Waypoint": 65,
+  "Cobra Pet": 120,
+  "Tortoise Pet": 120,
+  "Green Basilisk Pet": 85
  },
  "items": {
   "Razer Footprints Effect": {
@@ -278,17 +282,11 @@
   "High Templar's War Regalia Body Armour": {
    "vp": 13
   },
-  "Green Basilisk Pet": {
-   "bx": "St. Patty's"
-  },
   "Mysterious Frog Pet": {
    "gv": "PAX 2013"
   },
   "Demon Hand Pet": {
    "lim": "Halloween 2013"
-  },
-  "Cobra Pet": {
-   "gv": "Humble Bundle"
   },
   "Firefly Swarm": {
    "bx": "Ember"
@@ -937,6 +935,228 @@
   },
   "Blackwater Regent Back Attachment": {
    "ch": "Covens"
+  },
+  "Tukohama's Jade Quicksilver Flask Skin": {
+   "bx": "Curse of the Allflame"
+  },
+  "Zarokh's Temporal Level-up Extra Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Zarokh's Temporal Quicksilver Flask Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Zarokh's Temporal Portal": {
+   "bx": "Curse of the Allflame"
+  },
+  "Zarokh's Temporal Weapon Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Nocturne Watchmen Helmet": {
+   "bx": "Curse of the Allflame"
+  },
+  "Nocturne Watchmen Boots": {
+   "bx": "Curse of the Allflame"
+  },
+  "Nocturne Watchmen Gloves": {
+   "bx": "Curse of the Allflame"
+  },
+  "Nocturne Watchmen Body Armour": {
+   "bx": "Curse of the Allflame"
+  },
+  "Scarlet Watchmen Helmet": {
+   "bx": "Curse of the Allflame"
+  },
+  "Scarlet Watchmen Boots": {
+   "bx": "Curse of the Allflame"
+  },
+  "Scarlet Watchmen Gloves": {
+   "bx": "Curse of the Allflame"
+  },
+  "Scarlet Watchmen Body Armour": {
+   "bx": "Curse of the Allflame"
+  },
+  "Nocturne Watchmen Back Attachment": {
+   "bx": "Curse of the Allflame"
+  },
+  "Scarlet Watchmen Back Attachment": {
+   "bx": "Curse of the Allflame"
+  },
+  "Watchmen Weapon Skin": {
+   "bx": "Curse of the Allflame"
+  },
+  "Tukohama's Jade Unique Finisher Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Zarokh's Temporal Rare Finisher Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Tukohama's Jade Weapon Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Tukohama's Jade Level-up Extra Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Bone Horns Helmet Attachment": {
+   "bx": "Curse of the Allflame"
+  },
+  "Golden Horns Helmet Attachment": {
+   "bx": "Curse of the Allflame"
+  },
+  "Smouldering Horns Helmet Attachment": {
+   "bx": "Curse of the Allflame"
+  },
+  "Silver Avian Knight Helmet": {
+   "bx": "Curse of the Allflame"
+  },
+  "Silver Avian Knight Boots": {
+   "bx": "Curse of the Allflame"
+  },
+  "Silver Avian Knight Gloves": {
+   "bx": "Curse of the Allflame"
+  },
+  "Silver Avian Knight Body Armour": {
+   "bx": "Curse of the Allflame"
+  },
+  "Gold Avian Knight Helmet": {
+   "bx": "Curse of the Allflame"
+  },
+  "Gold Avian Knight Boots": {
+   "bx": "Curse of the Allflame"
+  },
+  "Gold Avian Knight Gloves": {
+   "bx": "Curse of the Allflame"
+  },
+  "Gold Avian Knight Body Armour": {
+   "bx": "Curse of the Allflame"
+  },
+  "Silver Avian Knight Back Attachment": {
+   "bx": "Curse of the Allflame"
+  },
+  "Gold Avian Knight Back Attachment": {
+   "bx": "Curse of the Allflame"
+  },
+  "Silver Avian Knight Weapon Skin": {
+   "bx": "Curse of the Allflame"
+  },
+  "Gold Avian Knight Weapon Skin": {
+   "bx": "Curse of the Allflame"
+  },
+  "Tukohama's Jade Portal": {
+   "bx": "Curse of the Allflame"
+  },
+  "Demonic Slash Rare Finisher Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Spectral Shark Rare Finisher Effect": {
+   "bx": "Curse of the Allflame"
+  },
+  "Fateweaver's Portal": {
+   "bx": "Curse of the Allflame"
+  },
+  "Bandit Otter Pet": {
+   "bx": "Curse of the Allflame"
+  },
+  "Deckhand Otter Pet": {
+   "bx": "Curse of the Allflame"
+  },
+  "Feral Otter Pet": {
+   "bx": "Curse of the Allflame"
+  },
+  "Astrolabe Stash": {
+   "bx": "Curse of the Allflame"
+  },
+  "Currency Coffer Stash": {
+   "bx": "Curse of the Allflame"
+  },
+  "Curio Display Stash": {
+   "bx": "Curse of the Allflame"
+  },
+  "Fountain of Saint Cecilia Map Device": {
+   "bx": "Curse of the Allflame"
+  },
+  "Fire Waypoint": {
+   "bx": "Curse of the Allflame"
+  },
+  "Ice Waypoint": {
+   "bx": "Curse of the Allflame"
+  },
+  "Undying Syndicate Merchant": {
+   "bx": "Curse of the Allflame"
+  },
+  "Fateweaver's Map Device": {
+   "bx": "Curse of the Allflame"
+  },
+  "Vaal Thaumaturge's Crafting Bench": {
+   "bx": "Curse of the Allflame"
+  },
+  "Tracking Scroll of Exotic Items": {
+   "bx": "Curse of the Allflame"
+  },
+  "Vaal Forgemaster's Crafting Bench": {
+   "bx": "Curse of the Allflame"
   }
- }
+ },
+ "priceByArt": {
+  "7530": 50,
+  "7531": 50,
+  "7532": 60,
+  "7533": 60,
+  "7534": 60,
+  "7535": 50,
+  "7536": 60
+ },
+ "unsold": [
+  "Tukohama's Jade Quicksilver Flask Skin",
+  "Zarokh's Temporal Level-up Extra Effect",
+  "Zarokh's Temporal Quicksilver Flask Effect",
+  "Zarokh's Temporal Portal",
+  "Zarokh's Temporal Weapon Effect",
+  "Nocturne Watchmen Helmet",
+  "Nocturne Watchmen Boots",
+  "Nocturne Watchmen Gloves",
+  "Nocturne Watchmen Body Armour",
+  "Scarlet Watchmen Helmet",
+  "Scarlet Watchmen Boots",
+  "Scarlet Watchmen Gloves",
+  "Scarlet Watchmen Body Armour",
+  "Nocturne Watchmen Back Attachment",
+  "Scarlet Watchmen Back Attachment",
+  "Watchmen Weapon Skin",
+  "Tukohama's Jade Unique Finisher Effect",
+  "Zarokh's Temporal Rare Finisher Effect",
+  "Tukohama's Jade Weapon Effect",
+  "Tukohama's Jade Level-up Extra Effect",
+  "Bone Horns Helmet Attachment",
+  "Golden Horns Helmet Attachment",
+  "Smouldering Horns Helmet Attachment",
+  "Silver Avian Knight Helmet",
+  "Silver Avian Knight Boots",
+  "Silver Avian Knight Gloves",
+  "Silver Avian Knight Body Armour",
+  "Gold Avian Knight Helmet",
+  "Gold Avian Knight Boots",
+  "Gold Avian Knight Gloves",
+  "Gold Avian Knight Body Armour",
+  "Silver Avian Knight Back Attachment",
+  "Gold Avian Knight Back Attachment",
+  "Silver Avian Knight Weapon Skin",
+  "Gold Avian Knight Weapon Skin",
+  "Tukohama's Jade Portal",
+  "Demonic Slash Rare Finisher Effect",
+  "Spectral Shark Rare Finisher Effect",
+  "Fateweaver's Portal",
+  "Bandit Otter Pet",
+  "Deckhand Otter Pet",
+  "Feral Otter Pet",
+  "Astrolabe Stash",
+  "Currency Coffer Stash",
+  "Curio Display Stash",
+  "Fountain of Saint Cecilia Map Device",
+  "Fire Waypoint",
+  "Ice Waypoint",
+  "Undying Syndicate Merchant",
+  "Fateweaver's Map Device",
+  "Vaal Thaumaturge's Crafting Bench",
+  "Tracking Scroll of Exotic Items"
+ ]
 }
