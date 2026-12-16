@@ -8,7 +8,7 @@ import { loadPatchSync } from "./_htc-bridge-entry";
 import { healRecipeV1 } from "../src/services/simulator/tree/tree-recipe-v1";
 import { runTree } from "../src/services/simulator/tree/tree-run";
 import { runPrice } from "../src/services/simulator/tree/run-price";
-import { rebuildTree } from "../src/views/simulator/tree/tree-rebuild";
+import { openTree } from "../src/views/simulator/tree/tree-open-core";
 import { NO_FRAC, fillTopicDoc } from "../src/views/daily/daily-aims";
 import { RUN_N, doneOkOf, markMet, perBoxOn, setJudgeDay, topicPrice, unmetDone } from "../src/views/daily/daily-cost";
 import { sureFracOn } from "../src/services/simulator/tree/tree-sure-frac";
@@ -17,7 +17,7 @@ export { loadPatchSync, topicPrice, qualityOfSnap, perBoxOn, RUN_N };
 
 export function fracAdd(data: any, topic: any, recipe: string, price: (k: string) => number): { why?: string; from?: string; add?: number; finished?: number; fracHit?: number; jump?: number } {
   setJudgeDay(topic.day);
-  const doc = rebuildTree(data, healRecipeV1({ ...(JSON.parse(recipe) as Record<string, unknown>), eleAny: 1 }));
+  const doc = openTree(data, healRecipeV1({ ...(JSON.parse(recipe) as Record<string, unknown>), eleAny: 1 }), { copies: "none" }); // 開く口は openTree だけ (recipe E19)
   const frac = doc.memoAims?.find((a: any) => a.fractured)?.modId;
   if (doc.base !== topic.base || (frac && !topic.aims.some((a: any) => a.modId === frac))) return { why: "ベース・✦ がお題と違う" };
   doc.itemLevel = topic.ilvl;

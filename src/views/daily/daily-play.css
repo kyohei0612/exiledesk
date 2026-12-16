@@ -4,6 +4,7 @@
  * 今は飾りを潰さない高さを保ち、中身を楕円の内側に 1 列で収める: [お題の名前 + ボタン 3 つ] [残り時間] [費用・完成率] (提出・諦めるは完成形のカードの下、11-10)。
  * 楕円は絵の上 7 割ほど、下は飾りの彫り = 中身は padding-bottom で上へ寄せる。木を開いた後 (data-daily-tree) も同じ形で、少しだけ低く
  */
+@reference "../../style.css";
 .daily-root[data-daily-page] [data-daily-play] .daily-band { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 0; min-height: 96px; padding: 0; margin-bottom: 12px; }
 .daily-root[data-daily-page] [data-daily-play] .daily-band-topic,
 .daily-root[data-daily-page] [data-daily-play] .daily-band-score { align-self: stretch; align-items: center; padding-top: 0; padding-bottom: 24px; }
@@ -75,15 +76,13 @@
 
 /* 1279 以下の幅で挑戦する時の帯 (D-70・U-53c。PC のブラウザはどの幅でも組めるので、狭い窓でもここを通る)。スマホの形の帯 (daily-skin.css の 1279 以下) と挑戦の帯 (上) が混ざって
    名前が「サ…」に切れ・ボタンが時間に重なった。2 段にする: 1 段目 = お題の名前 + ボタン (入らなければ名前の下へ折り返す) | 残り時間、2 段目 = 費用・完成率 (右寄せ) */
-@media (max-width: 1279px) {
-  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; min-height: 0; padding: 8px 14px 10px; }
-  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-topic { flex-wrap: wrap; gap: 4px 10px; padding: 0; }
-  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-title { flex: 1 1 auto; overflow: visible; white-space: normal; }
-  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-name { overflow: visible; text-overflow: clip; }
-  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-time { padding: 0; }
-  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-time b { font-size: 34px; }
-  :root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-score { grid-column: 1 / -1; justify-content: flex-end; padding: 0; }
-}
+:root:root .daily-root[data-daily-page] [data-daily-play] .daily-band { @variant max-md { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; min-height: 0; padding: 8px 14px 10px; } }
+:root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-topic { @variant max-md { flex-wrap: wrap; gap: 4px 10px; padding: 0; } }
+:root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-title { @variant max-md { flex: 1 1 auto; overflow: visible; white-space: normal; } }
+:root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-name { @variant max-md { overflow: visible; text-overflow: clip; } }
+:root:root .daily-root[data-daily-page] [data-daily-play] .daily-time { @variant max-md { padding: 0; } }
+:root:root .daily-root[data-daily-page] [data-daily-play] .daily-time b { @variant max-md { font-size: 34px; } }
+:root:root .daily-root[data-daily-page] [data-daily-play] .daily-band-score { @variant max-md { grid-column: 1 / -1; justify-content: flex-end; padding: 0; } }
 /* スマホ (390 など、PC の画面で挑戦 D-70c) の幅: 1 段目の名前の列が残り時間に押されてボタン (保存・スタートに戻す・ホームへ戻る) が入らず、時間に重なった (12-11 ブラック 269)。
    3 段にする: 1 段目 = お題の名前 | 残り時間、2 段目 = ボタン (帯の幅いっぱい、入らなければ折り返す)、3 段目 = 費用・完成率・提出 (右寄せ)。
    お題の欄を display: contents にして名前とボタンを帯の格子に直に置く (欄の container は 1280 以上の物で、ここでは使わない) */

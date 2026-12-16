@@ -13,7 +13,7 @@ import { aimModHit, unmetAims } from "../../services/simulator/tree/tree-hit";
 import type { StageItem, StageMod } from "../../services/craft-stage/engine";
 import { easyNewOn, newJudgeNow, setJudgeDay } from "./daily-judge-day";
 import type { TreeDoc } from "../../services/simulator/tree/tree-model";
-import { rebuildTree } from "../simulator/tree/tree-rebuild";
+import { openTree } from "../simulator/tree/tree-open-core";
 import { tidyJunk } from "../simulator/tree/tree-hand-plan";
 import { NO_FRAC, fillTopicDoc } from "./daily-aims";
 import { eleAim, eleSlotPrefer, setEleTopic } from "./daily-ele";
@@ -168,7 +168,8 @@ export function runCost(data: PatchData, topic: { base: string; ilvl: number; ai
   fillBothAims(raw as { picks?: unknown; memoAims?: unknown });
   // シミュの「いずれかの元素耐性」(S-10h ④) に読み替えさせない印 (daily-open.ts と同じ)。お題の判定は元素ごと
   // 写しの「いずれか ①②」の名札 (S-10h2 ⑨) はお題の元素へ戻す (決まった順の火・冷気で戻すと、冷気・雷のお題で完成の箱が合わず数えられない)
-  const doc = rebuildTree(data, healRecipeV1(eleSlotsBack({ ...raw, eleAny: 1 } as unknown as TreeDoc, eleSlotPrefer(topic.aims, data)) as unknown as Record<string, unknown>));
+  // 開く口は openTree だけ (recipe E19。データと候補の鍵を画面とそろえる prepTreeData 込み)
+  const doc = openTree(data, healRecipeV1(eleSlotsBack({ ...raw, eleAny: 1 } as unknown as TreeDoc, eleSlotPrefer(topic.aims, data)) as unknown as Record<string, unknown>), { copies: "none" });
   const frac = doc.memoAims?.find((a) => a.fractured)?.modId;
   // ✦ の無い木 = フラクチャー無し (11-12 のお題から選べる、D-03)。✦ があればお題の狙いの物だけ
   if (doc.base !== topic.base || (frac && !topic.aims.some((a) => sameModId(a.modId, frac)))) return null;
