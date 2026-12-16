@@ -82,7 +82,7 @@ for (const row of (await poedb("Supporter_pack")).match(/<tr.*?<\/tr>/gs) ?? [])
 const poe2Born = (it) => (p2Pack.has(it.en.toLowerCase()) ? "pack" : P2_TAGS.has(it.t) ? "tag" : /Dodge Roll/i.test(it.en) ? "dodge" : P2_NAMES.has(it.en.toLowerCase()) ? "store" : null);
 
 /**
- * 出どころ (2026-10-25 オーナー「札と絞り込み付けて」)。強い順に 1 つ (一覧に出すのは c がある物だけ、下の buyable):
+ * 出どころ (2026-10-25 オーナー「札と絞り込み付けて」)。強い順に 1 つ (一覧に出すのは c がある物だけ、下の buyable。ショップのまとめ売り sh も残す):
  *   c = ショップの値段 (poedb (PoE1) → 無ければ poe2db の一覧の Cost。店は PoE1 と PoE2 で共通で、両方に値段のある 739 件中 733 件が同じ)
  *   pk = サポーターパックの名前 (poedb のパックのページ 52 枚の中身、または一覧の札「〜 Supporter Packs」「〜 Supporter」)
  *   bx = ミステリーボックスの名前 (poedb の箱のページ 52 枚 packs/box-*.html。10-25 に読んだが箱の値段と説明だけで中身の一覧が無く、今は 0 件。中身の出どころが見つかれば足す)
@@ -263,11 +263,11 @@ for (const t of sets) {
 }
 
 /**
- * 一覧に出すのは店で買える物 (ショップの値段 c がある物) だけ (2026-12-17 オーナー「一覧から外す」)。
+ * 一覧に出すのは店で買える物 (ショップの値段 c がある物と、今もショップのまとめ売り sh の物) だけ (2026-12-17 オーナー「一覧から外す」)。
  * 一式の分け方と名前・種類の英語名は外す前の全部で決めてから、一式は買える部品だけ残す (部品が 0 の一式は外す)。
  * 外した物の名前は REMOVED に書く (札の名前は originOf の印)
  */
-const buyable = (x) => x.c != null;
+const buyable = (x) => x.c != null || x.sh != null;
 const shop = items.filter(buyable);
 const shopSets = [];
 const goneSets = [];
@@ -282,13 +282,13 @@ for (const t of sets) {
 const shopKinds = Object.fromEntries(Object.entries(kinds).filter(([c]) => shop.some((x) => x.k === +c)));
 
 const REMOVED = resolve(ROOT, "progress/owner-snaps/skins-shop-only/removed.md");
-const LABELS = [["pk", "サポーターパック"], ["bx", "ミステリーボックス"], ["rr", "レースの報酬"], ["sh", "まとめ売り (値段無し)"], ["ch", "チャレンジ報酬"], ["vp", "ヴォールトパス"], ["gv", "配布"], ["lim", "限定販売"], ["fr", "無料"], [null, "札なし (出どころ不明)"]];
+const LABELS = [["pk", "サポーターパック"], ["bx", "ミステリーボックス"], ["rr", "レースの報酬"], ["ch", "チャレンジ報酬"], ["vp", "ヴォールトパス"], ["gv", "配布"], ["lim", "限定販売"], ["fr", "無料"], [null, "札なし (出どころ不明)"]];
 const labelOf = (x) => LABELS.find(([k]) => k === null || x[k] != null)[1];
 const gone = items.filter((x) => !buyable(x));
 const groups = LABELS.map(([, label]) => [label, gone.filter((x) => labelOf(x) === label).map((x) => x.en).sort()]).filter(([, names]) => names.length);
 mkdirSync(dirname(REMOVED), { recursive: true });
 writeFileSync(REMOVED, [
-  "# スキンの一覧から外した物 (店で買えない物、scripts/build-mtx-web.mjs が書く)",
+  "# スキンの一覧から外した物 (店で買えない物、scripts/build-mtx-web.mjs が書く。ショップのまとめ売りも残す)",
   "",
   `外す前 ${items.length} 件 → 残り ${shop.length} 件 (外した ${gone.length} 件)。一式 ${sets.length} → ${shopSets.length} (部品が 0 になって外した ${goneSets.length})。`,
   "",
@@ -305,7 +305,7 @@ writeFileSync(REMOVED, [
 
 const data = {
   generated: new Date().toISOString().slice(0, 10),
-  source: "client MtxTypes c19 (PoE1) & c20 (PoE2) via src/services/mtx/mtx.json, only items listed in poe2db Microtransactions (us / jp), without PoE2-born items (poedb supporter packs / rewards, PoE2 shop tags, dodge roll), only items with a shop price",
+  source: "client MtxTypes c19 (PoE1) & c20 (PoE2) via src/services/mtx/mtx.json, only items listed in poe2db Microtransactions (us / jp), without PoE2-born items (poedb supporter packs / rewards, PoE2 shop tags, dodge roll), only items sold in the shop (with a price, or in a bundle)",
   url: { ja: "https://poe2db.tw/jp/", en: "https://poe2db.tw/us/" },
   art: "public/mtx-art/<a>.webp",
   kinds: shopKinds,

@@ -39,7 +39,7 @@ const originsOf = d.sets.map(() => []);
 const items = d.items;
 for (const it of items) if (it.s != null) { partsOf[it.s]++; originsOf[it.s].push(it); if (it.o != null && !(newest[it.s] >= it.o)) newest[it.s] = it.o; }
 /** 一式の出どころ: 部品が全部ショップならショップ (値段は出さない)、全部同じパックならそのパック、混ざれば無し (アプリの一覧と同じ) */
-const setOrigin = (l) => (l.every((x) => x.c != null) ? { shop: 1 } : ["pk", "bx", "ch", "vp", "gv", "lim", "fr"].reduce((r, k) => r ?? (l.every((x) => x[k] && x[k] === l[0][k]) ? { [k]: l[0][k] } : null), null) ?? {});
+const setOrigin = (l) => (l.every((x) => x.c != null || x.sh) ? { shop: 1 } : ["pk", "bx", "ch", "vp", "gv", "lim", "fr"].reduce((r, k) => r ?? (l.every((x) => x[k] && x[k] === l[0][k]) ? { [k]: l[0][k] } : null), null) ?? {});
 GROUPS.unshift({ ...G.set, items: d.sets.flatMap((t, i) => (partsOf[i] ? [{ ja: `${t.ja} 一式`, en: `${t.en} Set`, k: -99, a: d.items[t.main].a, slug: d.items[t.main].slug, parts: partsOf[i], o: newest[i], si: i, ...setOrigin(originsOf[i]) }] : [])) });
 const groupOf = new Map(G.groups.flatMap((g) => g.k.map((k) => [k, GROUPS.find((x) => x.id === g.id)])));
 for (const it of items) (groupOf.get(it.k) ?? GROUPS.at(-1)).items.push(it);
