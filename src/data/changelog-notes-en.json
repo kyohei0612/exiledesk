@@ -1,4 +1,8 @@
 {
+  "1.0.14": [
+    "Added 180+ items to the Cosmetics list (PoE1 skins usable in PoE2), including ones that became usable with 1.0",
+    "In the same list, updated some Japanese item names to match poe2db and removed one item that poe2db no longer lists"
+  ],
   "1.0.13": [
     "Box names in the stop window and run report now match the box titles in trees with ✦ marks",
     "Fixed the Daily Challenge tree board not reaching the bottom of the window, which left a black gap below it",

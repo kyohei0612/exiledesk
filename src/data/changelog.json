@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.14",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "コスメティックの一覧 (PoE2 で使える PoE1 のスキン) に、180 件以上を足しました (1.0 で使えるようになった物など)",
+    "en": "Added 180+ items to the Cosmetics list (PoE1 skins usable in PoE2), including ones that became usable with 1.0"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "同じ一覧の一部の日本語の名前を poe2db の表記に直し、poe2db から無くなった 1 件を外しました",
+    "en": "In the same list, updated some Japanese item names to match poe2db and removed one item that poe2db no longer lists"
+   }
+  ]
+ },
+ {
   "v": "1.0.13",
   "date": "2026-12-16",
   "items": [
@@ -866,18 +884,6 @@
     "area": "",
     "text": "記事は投稿するとすぐ公開されるようになりました。続けての投稿は 1 分あければできます",
     "en": "Articles are now published right after you post them. You can post again after one minute."
-   }
-  ]
- },
- {
-  "v": "0.1.880",
-  "date": "2026-12-06",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "不具合のあるカレンシーやページだけを一時的に止められるようにしました (止めている間は「メンテナンス中」と出ます)",
-    "en": "Individual currencies or pages can now be paused temporarily during maintenance (they show “Under maintenance”)."
    }
   ]
  }
