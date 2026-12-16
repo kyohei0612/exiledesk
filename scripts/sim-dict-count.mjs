@@ -29,13 +29,13 @@ export const readDispo = (text) => {
 /** defs = oldDefs の結果、rules = 話の紙の名前 → 中身、gone = readDispo の結果 */
 export const countSim = (defs, rules, gone) => {
   // 例外の表で 1 列目が「A1」の形の行の「元」の列 (右から 2 つ目) に出る番号 = 移った先。
-  // 1 列目が「G-01」の形の食い違いの行に出るだけの番号 = 食い違い (行き先はオーナーの答えの後)
+  // 1 列目が「SG-01」の形の食い違いの行に出るだけの番号 = 食い違い (行き先はオーナーの答えの後)
   const placed = new Map(), clash = new Map();
   for (const [f, t] of rules) t.split(/\r?\n/).forEach((s) => {
     const cells = s.split("|").slice(1, -1).map((c) => c.trim());
     if (cells.length < 3) return;
     if (/^[A-Z]\d+$/.test(cells[0])) for (const id of cells[cells.length - 2].match(ID) ?? []) placed.set(id, [...(placed.get(id) ?? []), `${f}:${cells[0]}`]);
-    else if (/^G-\d+/.test(cells[0])) for (const id of s.match(ID) ?? []) clash.set(id, `${f}:${cells[0].replace(/\s.*/, "")}`);
+    else if (/^S?G-\d+/.test(cells[0])) for (const id of s.match(ID) ?? []) clash.set(id, `${f}:${cells[0].replace(/\s.*/, "")}`);
   });
   let moved = 0, dropped = 0; const open = [], clashed = []; const byFile = Object.fromEntries(OLD.map((f) => [f, 0]));
   for (const [id, d] of defs) {
