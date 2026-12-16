@@ -97,6 +97,11 @@ for (const [te, tj] of texts) {
   }
   for (const line of tj.split(/\n| \/ /)) if (!SKIP.test(line)) for (const m of line.matchAll(reJa)) words.ja[m[0]] ??= jaOf.get(m[0]);
 }
+// ゲームの日本語の訳の誤りで、文の名前と指すスキルが違う物 (文はゲームのまま、札だけ正しいスキル)。
+// 「埋もれた刃」= ブラッドモッド「…to Trigger Crater」の日本語 (クライアント 1.0.0.1・poe2db jp とも)。MOD の id・stat は Crater、Crater の札の説明と合う。
+// オーナー 12-16「3つのきめはおすすめで」(案 A、紙 docs/org/emulator/notes/2026-12-16-skill-words.md)
+const JA_WORD_FIX = { "埋もれた刃": "Crater" };
+for (const [w, k] of Object.entries(JA_WORD_FIX)) if (words.ja[w] && gemEn[k]) words.ja[w] = k;
 
 const sortObj = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
 const out = {
