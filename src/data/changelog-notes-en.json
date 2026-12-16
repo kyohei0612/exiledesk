@@ -1,4 +1,7 @@
 {
+  "1.0.16": [
+    "Added source labels (Free, Challenge reward, Vault Pass, Promo, Limited and more) to about 300 items in the Cosmetics list that had none"
+  ],
   "1.0.15": [
     "The Cosmetics list now shows \"All types\" with the most recently added items first, and you can choose the sort order (release date, name, price and more)"
   ],

@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.16",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "コスメティックの一覧で、札の無かった約 300 件に入手方法の札 (無料・チャレンジ報酬・ヴォールトパス・配布・限定販売など) を付けました",
+    "en": "Added source labels (Free, Challenge reward, Vault Pass, Promo, Limited and more) to about 300 items in the Cosmetics list that had none"
+   }
+  ]
+ },
+ {
   "v": "1.0.15",
   "date": "2026-12-16",
   "items": [
@@ -866,18 +878,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、削減・消去の手や理想手の道が外れに飛ぶ不具合と、フラックスで変えた MOD が外れ扱いになる不具合を直しました",
     "en": "Fixed simulator tree issues where whittling/annulment hands or the ideal path jumped to junk, and where mods changed by a Flux were treated as junk."
-   }
-  ]
- },
- {
-  "v": "0.1.882",
-  "date": "2026-12-06",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事を書く画面のタグ選びの表示を直し、クラフト台の右の列の新しい記事を皆さんの記事にしました",
-    "en": "Fixed the tag picker layout on the article editor, and the side column on the craft page now shows community articles."
    }
   ]
  }
