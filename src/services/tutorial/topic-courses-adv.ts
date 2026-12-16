@@ -6,7 +6,7 @@
 import { BASE_MAX_QUALITY, RAISED_MAX_QUALITY, displayedValue, type Force } from "../craft-stage/engine";
 import type { TopicCourse } from "./topic-courses";
 import { S, H, ALWAYS } from "./topic-steps";
-import { TUT_OMEN } from "./tut-omens";
+import { TUT_OMEN, omenJa } from "./tut-omens";
 
 const BT = (mod: string, tier: string, x: Partial<Force> = {}): Force => ({ mod: `Boots_str/${mod}`, tier, ...x });
 const JI = (mod: string): Force => ({ mod: `Jewels_int/${mod}`, tier: "T1" });
@@ -64,7 +64,7 @@ export const ADV_COURSES: TopicCourse[] = [
     steps: [
       { ...ALWAYS(H("desecrate", ["骨 → 発現 → エッセンスで元に戻る", "Bone → reveal → essence puts it back"], [
         ["不在のアミュレットはプレフィックスが 2 つまで。今は「固定した最大マナ」と「強化のエッセンス」で満杯", "Absent Amulets hold only 2 prefixes. Now: a Fractured Mana mod + the Enhancement essence mod (full)"],
-        ["左のネクロマンシーの骨: 満杯なので、固定していない方 (強化) が冒涜に入れ替わる", "Bone with Sinistral Necromancy: prefixes are full, so the unfractured one (Enhancement) becomes the Desecration"],
+        [`${omenJa(TUT_OMEN.sinNecro)}を付けた骨: 満杯なので、固定していない方 (強化) が冒涜に入れ替わる`, "Bone with Sinistral Necromancy: prefixes are full, so the unfractured one (Enhancement) becomes the Desecration"],
         ["発現して、狙い (スピリットなど) が無ければほかを選ぶ", "Reveal; if your target (Spirit etc.) isn't there, pick another"],
         ["強化のエッセンス: 付ける側 (プレフィックス) が満杯なので、プレフィックスから消す。固定した MOD は消えないので、消えるのは必ず冒涜。結晶化のお告げはいらない", "Enhancement essence: its side (prefix) is full, so it removes a prefix. The Fractured one stays, so it's always the Desecration. No crystallisation omen needed"],
         ["これで最初と同じ形に戻る。ボタンも骨に戻るので、そのままもう 1 周。光のお告げを使わずに、狙い (スピリット +50) が出るまで何回でも回せる", "You're back to the start. The buttons go back to the bone, so loop again: repeat until your target (+50 Spirit) shows up, without Omen of Light"],

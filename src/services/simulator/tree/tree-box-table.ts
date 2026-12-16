@@ -114,7 +114,6 @@ export const SMALL_TAGS = {
   whittleGoneEq: { where: "tag", text: ["半々で消える", "50% removed"], tone: "warn", title: ["外れと MOD レベルが同じなので、次の削減でこの MOD か外れが半々で消える", "Same mod level as the miss: whittling removes this mod or the miss, half and half"], file: WHITTLE, src: "box G16" },
   whittleGoneShare: { where: "tag", text: ["1/{n} で消える", "1/{n} removed"], tone: "warn", title: ["MOD レベルが一番低い {n} つ (外れを含む) のうちどれか 1 つが、次の削減で消える", "One of the {n} lowest-level mods (the miss included) is removed by the next whittling"], file: WHITTLE, src: "box G16b" },
   whittleGoneLo: { where: "tag", text: ["残る", "Stays"], tone: "info", title: ["外れの MOD レベルの方が低いので、次の削減では外れが消えてこの MOD は残る", "The miss has a lower mod level, so whittling removes the miss and this mod stays"], file: WHITTLE, src: "box G16" },
-  whittleCompared: { where: "tag", text: ["比べる相手", "Compared"], tone: "info", title: ["外れ以外で MOD レベルが一番低い MOD (削減で次に消える物)。外れ MOD の ▼ ＝ ▲ はこれと比べた", "The lowest-level mod other than the miss (the next to go with whittling). The miss's ▼ = ▲ compares with this"], file: WHITTLE, src: "S-65c ⑧" },
   whittleMiss: { where: "tag", text: ["外れ MOD", "Miss mod"], tone: "bad", replace: true, noTier: true, file: WHITTLE, src: "S-65c ⑧" },
   // 外れの行の後ろの組の印 (低い = 緑・同じ = 金黄・高い = 紅。箱の下の帯も同じ色。元の番号は src の列)
   whittleLvLo: { where: "after", text: ["▼ MOD レベルが低い", "▼ lower mod level"], rgb: "122,196,132", title: ["外れの MOD レベルが比べる相手より低い = 次の削減で外れが消える", "The miss mod level is lower than the compared mod: whittling removes the miss"], file: WHITTLE, src: "S-65c ⑧" },
@@ -124,7 +123,7 @@ export const SMALL_TAGS = {
   // 道の MOD の束 (完成形のカード)
   wayDesecrated: { where: "tag", text: ["どれか 1 つ", "Any 1"], tone: "info", title: ["冒涜の MOD はアイテムに 1 つまで。束のどれか 1 つが付く (ツリーの骨の手はベースに付く MOD 全部から選べる)", "Only 1 desecrated mod per item. One of the group is added (Bones in the tree can pick from every mod the base can have)"], file: WAY, src: "S-10b" },
   wayBundle: { where: "tag", text: ["どれか {lim} つ残る", "Any {lim} stay"], tone: "info", title: ["エッセンス・合金の MOD は同時に {lim} つまで。束のどれかが残り、ほかは途中で付けて消える (ツリーはゲームどおり)", "Up to {lim} Essence / Alloy mod(s) at once. One of the group stays, the others are added and removed on the way (the tree follows the game)"], file: WAY, src: "S-10b" },
-  // 打てない枝の箱の同じ系統の行 (スイッチ simLeftSmall、box B17。オーナー 12-02 夜「同一ファミリーMODって名前に」= 段は人ごとに違うので名前ごと替えて段を出さない。数えは変えない)
+  // 打てない枝の箱の同じ系統の行 (box B17。オーナー 12-02 夜「同一ファミリーMODって名前に」= 段は人ごとに違うので名前ごと替えて段を出さない。数えは変えない)
   clashFamily: { where: "tag", text: ["同一ファミリー MOD", "Same-family mod"], tone: "warn", replace: true, noTier: true, title: ["{pre}{ess} と同じ系統の MOD (この MOD があると {ess} が打てない。付いた段は人ごとに違う): {mod}", "A mod of the same group as {preEn}{ess} ({ess} can't be used while it's on; the tier differs per run): {mod}"], file: "tree-row-tags", src: "box B17" },
   // 完成形の札
   goalFlux: { where: "tag", text: ["フラックス ← {was}", "Flux ← {was}"], tone: "info", title: ["完成形はフラックスで変えた形 (狙いは変える前の {was})", "The final item after the Flux (the target is {was} before it)"], file: GOAL, src: "S-10h" },

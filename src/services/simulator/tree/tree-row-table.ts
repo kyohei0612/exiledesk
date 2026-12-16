@@ -72,7 +72,7 @@ export const CLASS_LABEL: Readonly<Record<RowClass, string>> = {
 };
 export const LOOK_LABEL: Readonly<Record<RowLook, string>> = {
   plain: "ふつう", name: "名前 + 外れの色", miss: "「外れ MOD」", low: "紫「低ティア MOD」", asIs: "替えない", clash: "+ 黄「同じ系統」", anyEle: "「いずれかの元素耐性 (幅)」",
-  anyOf: "「A か B」", unwanted: "「× 要らない」", base: "(見分けない)", keep: "☑ の間は箱の札", craftName: "クラフト MOD は文 + 段", whittle: "削減の小札 (残る・比べる相手)", ask: "決めて",
+  anyOf: "「A か B」", unwanted: "「× 要らない」", base: "(見分けない)", keep: "☑ の間は箱の札", craftName: "クラフト MOD は文 + 段", whittle: "削減の小札 (消える・半々で消える・1/n で消える・残る)", ask: "決めて",
 };
 export const AFTER_LABEL: Readonly<Record<NonNullable<RowCell["after"]>, string>> = { mayGo: " +「消えてもいい」", sameGroup: " +「同じ系統」" };
 export const cellLabel = (c: RowCell): string => `${LOOK_LABEL[c.look]}${c.after ? AFTER_LABEL[c.after] : ""}${c.flag ? ` (${c.flag})` : ""}`;

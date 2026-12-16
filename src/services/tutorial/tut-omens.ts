@@ -3,7 +3,7 @@
  * 名前は持たず、側のあるお告げはエンジンの omenFor(手の種類, 側)、勢力のお告げはエンジンの FACTION_TAG (お告げ → 勢力の MOD のタグ) から引く。
  * 1.0 でお告げの名前が変わってもエンジンのデータの直し 1 か所で効く。引けない時は読み込みで落とす (テストで気づく)
  */
-import { FACTION_TAG, omenFor, type StageSide } from "../craft-stage/engine";
+import { FACTION_TAG, jaOfOmen, omenFor, type StageSide } from "../craft-stage/engine";
 
 const side = (kind: string, s: StageSide): string => {
   const key = omenFor(kind, s);
@@ -38,3 +38,10 @@ export const TUT_OMEN = {
   amanamu: faction("amanamu_mod"),
   kurgal: faction("kurgal_mod"),
 } as const;
+
+/** お告げの日本語名 (エンジンの jaOfOmen = データ currency-hover-ja と同じ名前)。文の中で縮めた呼び名を書かず、ここから入れる (T-08、12-16)。引けない時は読み込みで落とす */
+export const omenJa = (key: string): string => {
+  const name = jaOfOmen(key);
+  if (!name) throw new Error(`tut-omens: お告げ ${key} の日本語名がエンジンに無い`);
+  return name;
+};

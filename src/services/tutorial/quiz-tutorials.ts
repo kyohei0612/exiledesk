@@ -15,7 +15,7 @@
  */
 import { quizSlot, type QuizAction, type QuizRecipe, type QuizRule } from "../simulator/quiz-recipe";
 import { OMEN_KEY, catalysingMultiplier, BASE_MAX_QUALITY, maxQualityForBase } from "../craft-stage/engine";
-import { TUT_OMEN } from "./tut-omens";
+import { TUT_OMEN, omenJa } from "./tut-omens";
 
 /** 触媒の高貴のレシピの指輪 (Refined Breach Ring) の品質の上限 (エンジンの maxQualityForBase、45%) */
 const RING_Q = maxQualityForBase("Refined Breach Ring");
@@ -144,7 +144,7 @@ function gloves(): QuizTutorial {
   const CRIT = "essence:perfect:" + G + "PerfectEssence_CriticalStrikeMultiplier";
   const SPEED = "essence:perfect:" + G + "PerfectEssence_IncreasedAttackSpeed";
   const critWrong = [
-    d(use(CRIT, TUT_OMEN.sinCrystal), "左の結晶化はプレフィックスを消す。フラットダメージが減る", "Sinistral Crystallisation removes a prefix (flat damage)"),
+    d(use(CRIT, TUT_OMEN.sinCrystal), `${omenJa(TUT_OMEN.sinCrystal)}はプレフィックスを消す。フラットダメージが減る`, "Sinistral Crystallisation removes a prefix (flat damage)"),
     d(use(CRIT), "お告げ無しだと、プレフィックスのフラットダメージが消えることがある", "Without an omen it may remove a flat damage prefix"),
   ] as const;
   return {
@@ -199,7 +199,7 @@ function gloves(): QuizTutorial {
           rule({ A: 3, B: 2, C: 2, D: 2, aug: 2, E: 2, F: 0, "s.junk": 1 }, use(SPEED, TUT_OMEN.dexCrystal),
             ["2 つ目のエッセンスの枠に攻撃速度を入れるには?", "Add Attack Speed in the 2nd essence slot?"],
             ["合金もエッセンスと同じく右の結晶化で。消えるのは外れかクリダメのどちらか (半々)", "The alloy works like an essence: with Dextral Crystallisation it removes either the junk suffix or Critical Damage (50/50)"],
-            [d(use(SPEED, TUT_OMEN.sinCrystal), "左の結晶化はプレフィックスのフラットダメージを消す", "Sinistral Crystallisation removes a flat damage prefix"),
+            [d(use(SPEED, TUT_OMEN.sinCrystal), `${omenJa(TUT_OMEN.sinCrystal)}はプレフィックスのフラットダメージを消す`, "Sinistral Crystallisation removes a flat damage prefix"),
               d(use("exalt", TUT_OMEN.dexExalt), "高貴だと攻撃速度が付くとは限らない。合金なら確実", "An Exalted Orb won't guarantee Attack Speed; the alloy does")],
             ["2 つ目は適応の合金にした。動画は印からの冒涜", "The 2nd one is Adaptive Alloy; the video desecrates via the mark instead"]),
           rule({ A: 3, B: 2, C: 2, D: 2, aug: 2, "s.junk": 0, "s.free": [1, 2] }, use("exalt", TUT_OMEN.dexExalt),
@@ -297,7 +297,7 @@ function ring(): QuizTutorial {
  * カオススパム、エッセンスリロールも学ばしたい。深淵エッセンス冒涜の 3 MOD フラクチャーとか」):
  * 3 MOD のアミュレットに冒涜で未発現を足して 4 MOD (未発現・冒涜はフラクチャーで選ばれない) → スピリットが 3 分の 1 で固定 →
  * 壁の未発現を光のお告げで外す → サフィをカオススパム (右の抹消) で全元素耐性 → 空いたサフィに冒涜、発現 (反響) で全てのスキルのレベル
- * (外れは光のお告げで消して冒涜し直す) → プレの外れを左の結晶化 + エッセンスでグローバル防御 (固定のスピリットは消えないので必ず外れが消える)。
+ * (外れは光のお告げで消して冒涜し直す) → プレの外れを左側の結晶化のお告げ + エッセンスでグローバル防御 (固定のスピリットは消えないので必ず外れが消える)。
  * 不在のアミュレットはプレ 2・サフィ 2 まで。
  * エッセンスは 2026-10-16 オーナー「グローバル防御にしようか」(前は受けたダメージのライフ回収、サフィ)
  */
@@ -366,7 +366,7 @@ function amulet(): QuizTutorial {
             desWrong),
           rule({ A: 3, S: 2, B: 2, E: 0, "p.junk": 1 }, use(ESS, TUT_OMEN.sinCrystal),
             ["プレフィックスはスピリットと外れ 1 つ。外れをグローバル防御のエッセンスに置き換えるには?", "Prefixes are Spirit and 1 junk mod. Swap the junk for the Global Defences essence?"],
-            ["左の結晶化 + エッセンス。固定のスピリットは消えないので、消えるのは必ず外れ", "Sinistral Crystallisation + essence. The fractured Spirit can't be removed, so it always hits the junk"],
+            [`${omenJa(TUT_OMEN.sinCrystal)} + エッセンス。固定のスピリットは消えないので、消えるのは必ず外れ`, "Sinistral Crystallisation + essence. The fractured Spirit can't be removed, so it always hits the junk"],
             [d(use(ESS), "お告げ無しだと完成したサフィックスが消えることもある", "Without an omen it may remove a finished suffix"),
               d(use("annul", TUT_OMEN.sinAnnul), "消去は消すだけ。エッセンスは入らない", "Annulment only removes; no essence goes in")]),
         ],

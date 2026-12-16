@@ -1,6 +1,6 @@
 /**
  * tree-whittle-marks.ts — 削減の手前の枠 (S-65c ⑧、11-10 オーナーの選び「案4」) の箱のカードの印:
- * 比べる相手 (外れ以外で一番 MOD レベルの低い消せる MOD) の行に「比べる相手」、外れ MOD (外れのうち一番低い物) の行の後ろに ▼ MOD レベルが低い / ＝ 同じ / ▲ 高い。
+ * 比べる相手 (外れ以外で一番 MOD レベルの低い消せる MOD) の行に次の削減での行き先の小札 (消える・半々で消える・1/n で消える・残る、box G16・G16b)、外れ MOD (外れのうち一番低い物) の行の後ろに ▼ MOD レベルが低い / ＝ 同じ / ▲ 高い。
  * どの行かは表示する品の MOD レベル (エンジンの whittleLevel) と外れの式 (aimedMiss) で、組の字は箱の鍵 (l:) から
  */
 import { whittleLevel, type PatchData, type StageItem, type StageMod } from "../../../services/craft-stage/engine";

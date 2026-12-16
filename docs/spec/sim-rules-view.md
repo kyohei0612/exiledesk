@@ -171,7 +171,6 @@
 | whittleGoneEq | 行の札 | 半々で消える | 橙 | 外れと MOD レベルが同じなので、次の削減でこの MOD か外れが半々で消える | tree-whittle-marks | box G16 | ○ |
 | whittleGoneShare | 行の札 | 1/{n} で消える | 橙 | MOD レベルが一番低い {n} つ (外れを含む) のうちどれか 1 つが、次の削減で消える | tree-whittle-marks | box G16b | ○ |
 | whittleGoneLo | 行の札 | 残る | 青 | 外れの MOD レベルの方が低いので、次の削減では外れが消えてこの MOD は残る | tree-whittle-marks | box G16 | ○ |
-| whittleCompared | 行の札 | 比べる相手 | 青 | 外れ以外で MOD レベルが一番低い MOD (削減で次に消える物)。外れ MOD の ▼ ＝ ▲ はこれと比べた | tree-whittle-marks | S-65c ⑧ | ○ |
 | whittleMiss | 行の札 | 外れ MOD | 赤・行の名前ごと・段なし | — | tree-whittle-marks | S-65c ⑧ | ○ |
 | whittleLvLo | 行の後ろ | ▼ MOD レベルが低い | 印 122,196,132 | 外れの MOD レベルが比べる相手より低い = 次の削減で外れが消える | tree-whittle-marks | S-65c ⑧ | ○ |
 | whittleLvEq | 行の後ろ | ＝ 同じ MOD レベル | 印 226,190,96 | 外れの MOD レベルが比べる相手と同じ = 次の削減は外れか比べる相手が半々で消える | tree-whittle-marks | S-65c ⑧ | ○ |
