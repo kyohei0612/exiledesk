@@ -1,5 +1,5 @@
 /**
- * tree-hand-bulk.ts — 手の窓の「同じ手の箱 n 個もまとめて替える」(sim-rules-hand A8、スイッチ handBulk。オーナー 12-06 夜「まとめて変えれる手の札」→ 案 ア)。
+ * tree-hand-bulk.ts — 手の窓の「同じ手の箱 n 個もまとめて替える」(sim-rules-hand A8。オーナー 12-06 夜「まとめて変えれる手の札」→ 案 ア)。
  * ☑ の入切は窓 (TreeHandPage) が持ち、決めた時に SimTreePage の pickHand が同じ edit の中で pickBulk を呼ぶ = 1 つ戻すで全部戻る。
  * 置き方は手の窓の決定と同じ applyPick (tree-chaos-skip と同じ)。それぞれの箱の ☑ の狙いはその箱のまま
  */

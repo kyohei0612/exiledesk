@@ -411,7 +411,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
       if (outs?.length) doneBodies.add(bodyK);
       // 「いずれか」の番号の印を打った後の品へ写す (配置 tree-frame・回す tree-run と同じ、S-10h2 ⑥)。前は写さず、① の火が消えると残った ② の冷気が ① を取り直した鍵 (ele1R1) の箱を作り、
       // 配置の鍵 (ele1) の人の行き先が無く、誰も来ない箱が親の品のまま出た (12-02 オーナー、r/ecM3wj3E の 15 段目のカオス)
-      const reps = outs && !w && !byCard ? kindReps(data, doc, boxId, h, it, outs, aims, extra) : null; // (hand A9b、スイッチ outsByKind) 箱の種類を決める物が同じ結果は 1 本だけ仕分ける
+      const reps = outs && !w && !byCard ? kindReps(data, doc, boxId, h, it, outs, aims, extra) : null; // (hand A9b) 箱の種類を決める物が同じ結果は 1 本だけ仕分ける
       for (const o of reps ?? outs ?? []) carryEleNos(data, doc, it, o.item);
       // 枝に分けられない手は、エンジンの 1 手そのもの (applyCurrency) を決まった乱数で RAW_DRAWS 回打ち、回す時と同じ分け方で狙いが消える人がいるかだけ見る
       // (11-11 枝のフルチェック: 狙い 1 のマジックに錬金 = 振り直しで大半の人の狙いが消えるのに、手の種類の既定 (当たり + 外れ) に「狙いが消えた」が無く止まった)
