@@ -1,0 +1,69 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_c849dc539bbb9075f91c.wav",
+   "sec": 2.581,
+   "spoken": "王様は、一度死んだ英雄だったのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_db427af4db333003169d.wav",
+   "sec": 2.603,
+   "spoken": "アクト2のお話を、1分でまとめるわね。"
+  }
+ ],
+ "s-02-desert": [
+  {
+   "wav": "cache/voice/metan_1ee540b8644bf7255998.wav",
+   "sec": 6.315,
+   "spoken": "魔獣を追って、主人公は東の砂漠ヴァスティリへ。砂漠のたみマラケスのリーダー、アサラが味方になるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_fb04f94888f97d876be8.wav",
+   "sec": 5.088,
+   "spoken": "敵は、マラケスに置いていかれた人たちのたみ、ファリドゥン。その王が、ジャマンラよ。"
+  }
+ ],
+ "s-03-oriana": [
+  {
+   "wav": "cache/voice/metan_6e79c11508e7615bf264.wav",
+   "sec": 5.419,
+   "spoken": "ジャマンラは昔の英雄。オリアナが穢れの力でよみがえらせて、魔獣を育てさせていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0e5a07aa84b6c65b2b5c.wav",
+   "sec": 1.312,
+   "spoken": "またオリアナなのだ！"
+  }
+ ],
+ "s-04-horn": [
+  {
+   "wav": "cache/voice/metan_dfb568810e6d64ead57e.wav",
+   "sec": 5.6,
+   "spoken": "王は魔法の砂嵐で道をふさぐ。主人公は牙と炎と水を集めて、伝説の角笛で嵐を晴らすわ。"
+  }
+ ],
+ "s-05-last": [
+  {
+   "wav": "cache/voice/metan_075fea7a2294c94d4818.wav",
+   "sec": 5.323,
+   "spoken": "最後に王は化け物の姿で戦って、「われは、真の戦士として死ぬ」と言って倒れるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_80ae246dccb642f4f863.wav",
+   "sec": 2.069,
+   "spoken": "敵だけど、かっこいいのだ……。"
+  }
+ ],
+ "s-06-end": [
+  {
+   "wav": "cache/voice/metan_c749bd0c0f774b09716e.wav",
+   "sec": 4.043,
+   "spoken": "でも、オリアナと魔獣は、また逃げてしまう。ここまでがアクト2よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_fd88baa1f0717c8231c0.wav",
+   "sec": 3.595,
+   "spoken": "フードをかぶった者の正体は、本編で解説しているのだ！"
+  }
+ ]
+}
