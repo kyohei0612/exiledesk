@@ -48,7 +48,7 @@
 | G-38b | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:marks・.claude/hooks/exiledesk-guard.cjs:releaseOk・.claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-guard.cjs:plan ほか 8 |
 | G-39 | 口 | — |
 | G-40 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・scripts/check-engine-entry.mjs:(頭)・scripts/check-engine-entry.mjs:files・scripts/check-engine-entry.mjs:grew・scripts/commit-index.cjs:fs ほか 11 |
-| G-41 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:foreignFiles・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/keep.cjs:fs・.claude/hooks/org-guard.cjs:fs ほか 4 |
+| G-41 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:foreignFiles・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/keep.cjs:fs・.claude/hooks/org-guard.cjs:fs ほか 5 |
 | G-42 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:READ_ONLY・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-golden.mjs:(頭)・scripts/check-guard-list.mjs:add ほか 4 |
 | G-43 | 口 | — |
 | G-44 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:relRead・.claude/hooks/exiledesk-guard.cjs:READ_ONLY・.claude/hooks/exiledesk-guard.cjs:bare・.claude/hooks/exiledesk-guard.cjs:plan ほか 2 |

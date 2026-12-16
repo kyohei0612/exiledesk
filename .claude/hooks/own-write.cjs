@@ -96,13 +96,57 @@ function exprPath(expr, code, depth = 0) {
   if (!parts.length) return null;
   return { s: parts.join(join).replace(/\/{2,}/g, "/"), open: open || /[^\s"'`+,()\w$.{}\\/-]/.test(e.replace(/(["'`])(?:(?!\1)[^\\\n]|\\.)*\1/g, "")) };
 }
-function codeTargets(code, cwd, add) {
+// 台本のファイル (監査 G-41 12-17): python s.py・bash s.sh で書くと中身が見えず素通しだった。
+//   同じコマンドで heredoc から作った物はその中身、ほかは repo の外か追跡していない置いてある物だけ読む (追跡している台本は持ち主の道具なので読まない)
+const tracked = (f) => { try { execFileSync("git", ["-C", path.dirname(f), "ls-files", "--error-unmatch", "--", f], { stdio: "ignore", windowsHide: true, timeout: 5000 }); return true; } catch { return false; } };
+function scriptText(file, made) {
+  const abs = path.resolve(file);
+  const h = made.get(slash(abs).toLowerCase());
+  if (h != null) return h;
+  try {
+    const st = fs.statSync(abs);
+    if (!st.isFile() || st.size > 200000) return null;
+    const real = realPath(abs);
+    if (real.toLowerCase().startsWith(`${REPO.toLowerCase()}/`) && tracked(real)) return null;
+    return fs.readFileSync(abs, "utf8");
+  } catch { return null; }
+}
+// 通訳の引数のうち台本のファイル ("-" は標準入力、-m はモジュールなので無し)
+function scriptArg(vals) {
+  for (let i = 0; i < vals.length; i++) {
+    const a = vals[i];
+    if (a === "-") return { file: "-", rest: vals.slice(i + 1) };
+    if (/^\d*[<>]/.test(a)) break;
+    if (a === "-m") return null;
+    if (/^(?:-X|-W|-r|--require|--import|--loader)$/.test(a)) { i++; continue; }
+    if (/^-/.test(a)) continue;
+    return { file: a, rest: vals.slice(i + 1) };
+  }
+  return { file: "-", rest: [] };
+}
+// 台本のファイルで書く先が追えない時、読むだけの呼びと取り込みに渡した字は書く先に数えない
+const READ_BEFORE = /(?:\bimport\b[^'"`;\n]*|\bfrom\s*|\b(?:require|import|readFile|readFileSync|readdirSync|existsSync|statSync)\s*\(\s*(?:[\w$.]+\s*\+\s*)?)$/;
+function readOnlyLiteral(code, m) {
+  const before = code.slice(Math.max(0, m.index - 120), m.index), after = code.slice(m.index + m[0].length, m.index + m[0].length + 60);
+  if (READ_BEFORE.test(before)) return true;
+  if (/\bopen\s*\(\s*(?:[\w$.]+\s*\+\s*)?$/.test(before)) return !/^\s*,\s*(?:mode\s*=\s*)?["'][rbt]*[wax+]/.test(after);
+  return /\bPath\s*\(\s*$/.test(before) && /^\s*\)\s*\.read_/.test(after);
+}
+// 台本のファイルの字は、空白の無い道の字で、repo に今ある物だけ (試しの件の文・作り物の名前・repo の外の写しの道は数えない)
+function inRepo(lit, rest) {
+  const s = slash(winPath(lit));
+  if (/\s/.test(s) || (/^(?:[A-Za-z]:|\/)/.test(s) && !s.toLowerCase().startsWith(`${REPO.toLowerCase()}/`))) return false;
+  return fs.existsSync(`${REPO}/${slash(rest)}`);
+}
+function codeTargets(code, cwd, add, file = false) {
   code = String(code);
   let lost = false;
   const put = (expr) => {
     const r = exprPath(expr, code);
     if (!r) { lost = true; return; }
     add(r.s);
+    // 台本のファイルで道の後ろが追えない (R + path) 時も、下の「道の字を数える」へ回す
+    if (file && r.open && !slash(r.s).match(DIRS) && `${slash(winPath(r.s))}/`.toLowerCase().startsWith(`${REPO.toLowerCase()}/`)) lost = true;
     // 頭が追えない (REPO + '/src/…') 時は「src/…」からの残りで照らす
     const t = r.open && slash(r.s).match(DIRS);
     if (t) { const w = rooted(r.s); if (w) add(w); else add(t[1], null); }
@@ -126,7 +170,8 @@ function codeTargets(code, cwd, add) {
     else put(a[0]);
   }
   // 書く先が字で追えない (回しの変数など) 時は、台本の中の src・server・scripts の道の字を全部書く先と数える (止める側)
-  if (lost) for (const m of code.matchAll(/(["'`])((?:(?!\1)[^\\\n$]|\\.)*)\1/g)) { const t = slash(m[2]).match(DIRS); if (t) { add(m[2]); const w = rooted(m[2]); if (w) add(w); else add(t[1], null); } }
+  if (lost) for (const m of code.matchAll(/(["'`])((?:(?!\1)[^\\\n$]|\\.)*)\1/g)) { const t = slash(m[2]).match(DIRS); if (t && !(file && (readOnlyLiteral(code, m) || !inRepo(m[2], t[1])))) { add(m[2]); const w = rooted(m[2]); if (w) add(w); else add(t[1], null); } }
+  return lost;
 }
 
 /** Bash / PowerShell のコマンドが書く先 */
@@ -134,7 +179,10 @@ function writeTargets(cmd, cwd0, depth = 0, ps = false) {
   const out = [];
   let cwd = winPath(cwd0 || process.cwd());
   // base = null は「src/…」からの残り (頭の分からない道) をそのまま返す
+  const loops = new Map(); // for f in a b; do … $f
   const add = (p, base = cwd) => {
+    const v = String(p || "").trim().match(/^\$\{?(\w+)\}?$/);
+    if (v && loops.has(v[1])) { for (const w of loops.get(v[1])) if (!w.startsWith("$")) add(w, base); return; }
     let s = winPath(String(p || "").trim());
     if (!s || /^[-$&]|^(?:\/dev\/null|nul|\$null)$/i.test(s)) return;
     if (/[*?[]/.test(s)) s = s.replace(/[^\\/]*[*?[][\s\S]*$/, ""); // glob は当たる前の場所まで
@@ -144,14 +192,30 @@ function writeTargets(cmd, cwd0, depth = 0, ps = false) {
   const diffFiles = (pf, base) => { try { for (const m of fs.readFileSync(path.resolve(base, winPath(pf)), "utf8").matchAll(/^\+\+\+ (?:b\/)?(\S+)/gm)) if (m[1] !== "/dev/null") add(m[1], base); } catch {} };
   // heredoc: 通訳 (node・python・シェル) に食わせる中身は台本として読む。ほかの中身は読まない
   const docs = [];
+  const made = new Map(); // 同じコマンドで heredoc から作るファイル (cat > s.py <<EOF … && python s.py)
   const body = cr.tidy(String(cmd), ps) // 行の継ぎ・注・>| は土台でそろえる
     .replace(/([^\n;&|]*)<<-?\s*(["']?)(\w+)\2([^\n]*)\n([\s\S]*?)\n[ \t]*\3(?=\s|$)/g, (all, head, q, tag, rest, doc) => {
       const who = toks(head).map((t) => bin(t.val)).find((x) => INTERP.test(x) || SHELL.test(x));
       if (who) docs.push({ shell: SHELL.test(who), doc });
+      else {
+        const line = `${head} ${rest}`, to = line.match(/(?:>{1,2}|\btee\s+(?:-a\s+)?)\s*(["']?)([^\s"'<>|;&]+)\1/);
+        if (to) made.set(slash(path.resolve(cwd, winPath(to[2]))).toLowerCase(), doc);
+      }
       return `${head} ${rest}`;
     })
     .replace(/(?:-m|--message)(?:\s+|=)("(?:[^"\\]|\\.)*"|'[^']*')/g, '-m ""');
-  for (const { text } of org.segs(body)) {
+  for (const m of body.matchAll(/(?:^|[;&|\n]\s*)for\s+(\w+)\s+in\s+([^;\n]+)/g)) loops.set(m[1], toks(m[2]).map((t) => t.val));
+  // 台本のファイルの中身を読んで書く先を足す
+  const runScript = (file, rest, shell) => {
+    const src = scriptText(path.resolve(cwd, winPath(file)), made);
+    if (src == null) return;
+    if (shell) { if (depth < 2) out.push(...writeTargets(src, cwd, depth + 1, false)); }
+    else if (codeTargets(src, cwd, add, true)) rest.filter((a) => DIRS.test(a)).forEach((a) => add(a));
+  };
+  let piped = []; // | で前から流れてくる区切りの語
+  for (const { text, sep } of org.segs(body)) {
+    const from = piped;
+    piped = sep === "|" ? [...from, ...toks(text).map((t) => t.val)] : [];
     const all = toks(text);
     // 向け先 (> >>) は先に抜く。引用の中の > ・2>&1・>/dev/null は数えない
     const t = [];
@@ -164,10 +228,14 @@ function writeTargets(cmd, cwd0, depth = 0, ps = false) {
       if (m[1] && !/^[12&]$/.test(m[1])) t.push({ raw: m[1], val: m[1] });
     }
     let i = 0;
-    while (i < t.length && (/^(?:nohup|time|exec|command|sudo|env|npx|bunx|\(|\{|&)$/.test(t[i].val) || /^\w+=/.test(t[i].raw))) i++;
+    while (i < t.length && (/^(?:nohup|time|exec|command|sudo|env|npx|bunx|\(|\{|&|do|then|else|elif|if|while|until|!)$/.test(t[i].val) || /^\w+=/.test(t[i].raw))) i++;
     if (/^(?:pnpm|yarn|npm)(?:\.cmd)?$/i.test((t[i] || {}).val || "") && /^(?:exec|dlx|x)$/.test((t[i + 1] || {}).val || "")) i += 2;
+    let xargs = false;
+    if (bin((t[i] || {}).val) === "xargs") { xargs = true; i++; while (i < t.length && /^-/.test(t[i].val)) i += /^-[InPLd]$/.test(t[i].val) ? 2 : 1; }
     const verb = bin((t[i] || {}).val), v = verb.toLowerCase();
     const args = t.slice(i + 1), vals = args.map((a) => a.val);
+    // xargs で書き換える時の先は、前から流れてくる区切りの道
+    if (xargs && ((/^(?:sed|perl)$/.test(v) && vals.some((a) => /^-[a-zA-Z]*i|^--in-place/.test(a))) || /^(?:rm|mv|truncate|tee)$/.test(v))) from.filter((a) => /^(?:\.\/)?(?:src|server|scripts)\//.test(slash(a)) || /[\\/](?:src|server|scripts)[\\/]/.test(a)).forEach((a) => add(a));
     const plain = vals.filter((a) => a && !/^-/.test(a) && !/^\d*</.test(a));
     if (/^(?:cd|pushd|set-location|sl)$/.test(v) && plain[0]) { cwd = path.resolve(cwd, winPath(plain[0])); continue; }
     const flag = (re) => vals.some((a) => re.test(a));
@@ -194,13 +262,29 @@ function writeTargets(cmd, cwd0, depth = 0, ps = false) {
       // 1215-R2-9: patch -p1 -i <差分>・patch < <差分> も、差分の中の道で見る
       const src = after(/^(?:-i|--input)$/) || (vals.find((a) => /^--input=/.test(a)) || "").slice(8) || (text.match(/<\s*(?!<)["']?([^\s"'<>|;&]+)/) || [])[1];
       if (src) diffFiles(src, cwd);
+    } else if (v === "sort") { const o = after(/^(?:-o|--output)$/); if (o) add(o); }
+    else if (/^g?awk$/.test(v) && after(/^-i$/) === "inplace") plain.slice(2).forEach((a) => add(a));
+    else if (v === "find" && (flag(/^-delete$/) || (flag(/^-exec(?:dir)?$/) && flag(/^(?:rm|mv|truncate)$|^-[a-zA-Z]*i$|^--in-place/)))) {
+      const k = vals.findIndex((a) => /^-/.test(a)), name = after(/^-i?name$/);
+      vals.slice(0, k).forEach((d) => add(name && !/[*?[]/.test(name) ? `${d.replace(/\/+$/, "")}/${name}` : d));
     } else if (INTERP.test(verb)) {
       const k = vals.findIndex((a) => /^(?:-e|-p|-pe|-E|--eval|--print|-c)$/.test(a));
+      const eq = vals.find((a) => /^--(?:eval|print)=/.test(a));
       if (k >= 0 && vals[k + 1]) codeTargets(vals[k + 1], cwd, add);
+      else if (eq) codeTargets(args[vals.indexOf(eq)].raw.replace(/^--\w+=/, "").replace(/^(["'])([\s\S]*)\1$/, "$2"), cwd, add);
+      else {
+        const s = scriptArg(vals);
+        const stdin = (text.match(/(?<![<\d])<\s*(?!<)["']?([^\s"'<>|;&]+)/) || [])[1];
+        if (s && s.file !== "-") runScript(s.file, s.rest, false);
+        else if (s && stdin) runScript(stdin, s.rest, false);
+        else if (s && from[0] === "cat") from.slice(1).filter((a) => !/^-/.test(a)).forEach((a) => runScript(a, s.rest, false));
+      }
     } else if (SHELL.test(verb) && depth < 2) {
       const k = vals.findIndex((a) => /^(?:-c|-lc|-Command|\/c)$/i.test(a));
       if (k >= 0 && vals[k + 1]) out.push(...writeTargets(vals.slice(k + 1).join(" "), cwd, depth + 1, /^(?:pwsh|powershell)$/i.test(verb)));
-    }
+      else { const f = vals.find((a) => /^-File$/i.test(a)) ? after(/^-File$/i) : plain[0]; if (f) runScript(f, [], true); }
+    } else if ((v === "source" || v === ".") && plain[0]) runScript(plain[0], [], true);
+    else if (/\.sh$/i.test(verb)) runScript((t[i] || {}).val, [], true);
   }
   for (const d of docs) { if (d.shell) { if (depth < 2) out.push(...writeTargets(d.doc, cwd, depth + 1, false)); } else codeTargets(d.doc, cwd, add); }
   return [...new Set(out)];

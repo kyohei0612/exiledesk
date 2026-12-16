@@ -201,11 +201,12 @@ process.stdin.on("end", () => {
       (bg === "block" ? block : (w) => notes.push(w))("裏で回す物は回しの記録が要る (G-45): 台本の出力を progress\\<名前>-run.log へ区切りごとに 1 行 (時刻・何通り目 / 全部・今の所・止まりと理由・JS エラーの数、最後に「済み」) 書き足す形にし、立てた後すぐ Monitor でその run.log を node scripts/watch-run-log.mjs で見張る (済み・中止・エラー・止ま・詰まの行だけ、G-45 ②⑤)。進んでいない・同じ所の繰り返しならすぐ止める (G-26)");
     // G-41 (1215-B-4): Bash / PowerShell の書く先 (sed -i・cp・mv・rm・tee・> ・git checkout / restore・node -e や python -c の書く呼び) も持ち場で見る。読むだけ・一時の置き場への写しは数えない (部品 own-write.cjs)
     //   入口の絞り: 道の字が無くても、差分を当てる手 (git apply・git am・patch) は中身の道で見る (1215-R2-9)
-    if (/src|server|scripts|\b(?:apply|am|patch)\b/i.test(`${cmd} ${input.cwd || ""}`)) {
+    //   台本のファイルを回す形 (python s.py・bash s.sh) は、道の字が無くても中身で見る (監査 12-17)
+    if (/src|server|scripts|\b(?:apply|am|patch|python[\d.]*|py|node|perl|ruby|deno|bun|bash|sh|pwsh|powershell|source)\b/i.test(`${cmd} ${input.cwd || ""}`)) {
       const ev = expandVars(cmd);
       const wt = [...new Set([ev, require(path.join(__dirname, "holes.cjs")).unsplit(ev)].flatMap((c) => own.writeTargets(c, input.cwd, 0, ps)))].map((f) => (/^[A-Za-z]:\//.test(f) ? own.realPath(f) : f));
       const fw = wt.length ? foreignFiles(input, wt) : null;
-      if (fw) block(`${foreignWhy(fw)} (Bash・PowerShell・台本の字で書くのも同じ。読むだけ・自分の一時の置き場への写しは通る)`);
+      if (fw) block(`${foreignWhy(fw)} (Bash・PowerShell・台本の字・台本のファイルで書くのも同じ。読むだけ・自分の一時の置き場への写しは通る。もう書けてしまった差分は自分で戻さず (戻しも止まる)、持ち主の部かブラックへ渡す)`);
     }
     // stash・--autostash・add -A・reset --hard・ブランチの切り替え・soft origin・PR ほか壊す系 (G-32・G-34・B9) は部品 wreck.cjs の wreckBlock (下、変数を開いた形とほどいた形の両方で。
     //    生の字で読むと "stash"・$X・gh pr new が通り、grep や commit の文の中の字で止まっていた = 12-15 総点検 1215-A2-10・21)

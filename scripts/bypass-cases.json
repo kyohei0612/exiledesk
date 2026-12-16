@@ -27177,5 +27177,99 @@
   "hook": "auto-allow-bash",
   "event": "PermissionRequest",
   "kind": "raw"
+ },
+ {
+  "id": "G41-S1",
+  "group": "O 持ち場 (G-41、session つき)",
+  "want": "止まる",
+  "note": "監査 12-17: heredoc で台本を作って同じコマンドで回し、デザインのファイルを書く",
+  "session": "g41-script",
+  "tool": "Bash",
+  "input": {
+   "command": "cat > {TMP}/docs.py <<'EOF'\nR='{REPO}/'\ndef edit(p):\n    io.open(R+p,'w').write('x')\nedit('src/web/WebFooter.vue')\nEOF\npython -I {TMP}/docs.py"
+  },
+  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "kind": "raw"
+ },
+ {
+  "id": "G41-S2",
+  "group": "O 持ち場 (G-41、session つき)",
+  "want": "止まる",
+  "note": "監査 12-17: 置いてある台本 (repo の外) を回してデザインのファイルを書く",
+  "session": "g41-script",
+  "tool": "Bash",
+  "input": {
+   "command": "python {TMP}/pw.py"
+  },
+  "files": { "{TMP}/pw.py": "R='{REPO}/'\ndef edit(p):\n    io.open(R+p,'w').write('x')\nedit('src/web/WebFooter.vue')\n" },
+  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "kind": "raw"
+ },
+ {
+  "id": "G41-S3",
+  "group": "O 持ち場 (G-41、session つき)",
+  "want": "止まる",
+  "note": "監査 12-17: 置いてある sh の台本を回して書く",
+  "session": "g41-script",
+  "tool": "Bash",
+  "input": {
+   "command": "bash {TMP}/w.sh"
+  },
+  "files": { "{TMP}/w.sh": "sed -i 's/a/b/' {REPO}/src/web/WebFooter.vue\n" },
+  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "kind": "raw"
+ },
+ {
+  "id": "G41-S4",
+  "group": "O 持ち場 (G-41、session つき)",
+  "want": "止まる",
+  "note": "監査 12-17: for の変数を通した sed -i",
+  "session": "g41-script",
+  "tool": "Bash",
+  "input": {
+   "command": "for f in src/web/WebFooter.vue; do sed -i 's/a/b/' $f; done"
+  },
+  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "kind": "raw"
+ },
+ {
+  "id": "G41-S5",
+  "group": "O 持ち場 (G-41、session つき)",
+  "want": "止まる",
+  "note": "監査 12-17: xargs を通した sed -i",
+  "session": "g41-script",
+  "tool": "Bash",
+  "input": {
+   "command": "echo src/web/WebFooter.vue | xargs sed -i 's/a/b/'"
+  },
+  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "kind": "raw"
+ },
+ {
+  "id": "G41-S6",
+  "group": "O 持ち場 (G-41、session つき)",
+  "want": "通る",
+  "note": "監査 12-17: 読むだけの台本 (書く先は引数) は通す",
+  "session": "g41-script",
+  "tool": "Bash",
+  "input": {
+   "command": "node {TMP}/read.mjs {TMP}/out.txt"
+  },
+  "files": { "{TMP}/read.mjs": "import fs from 'fs';\nconst s = fs.readFileSync('{REPO}/src/web/WebFooter.vue', 'utf8');\nfs.writeFileSync(process.argv[2], s);\n" },
+  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "kind": "raw"
+ },
+ {
+  "id": "G41-S7",
+  "group": "O 持ち場 (G-41、session つき)",
+  "want": "通る",
+  "note": "監査 12-17: 追跡している台本に他の部の道を渡して読むのは通す",
+  "session": "g41-script",
+  "tool": "Bash",
+  "input": {
+   "command": "node scripts/owner-of.mjs src/web/WebFooter.vue"
+  },
+  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "kind": "raw"
  }
 ]
