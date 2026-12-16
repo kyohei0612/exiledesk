@@ -1,5 +1,5 @@
 {
- "note": "12-16 に外のページで確かめた出どころ (build-mtx-web.mjs の checked)。元と件数は progress/owner-snaps/skins-origin-1216/diff.md。price / priceByArt = 一覧の値が公式の定価と違う物の今の値段。unsold = 一覧に値段があっても単品で売っていない物",
+ "note": "12-16 に外のページで確かめた出どころ (build-mtx-web.mjs の checked)。元と件数は progress/owner-snaps/skins-origin-1216/diff.md。price / priceByArt = 一覧の値が公式の定価と違う物の今の値段。unsold = 一覧に値段があっても単品で売っていない物 (公式のどの分類にも無い物を含む)",
  "price": {
   "Sorcerer Wand": 230,
   "Arcane Deathnotch Bow": 220,
@@ -1094,6 +1094,12 @@
   },
   "Vaal Forgemaster's Crafting Bench": {
    "bx": "Curse of the Allflame"
+  },
+  "Maraketh Goddess Statue": {
+   "fr": 1
+  },
+  "Faridun Chains": {
+   "fr": 1
   }
  },
  "priceByArt": {
@@ -1157,6 +1163,36 @@
   "Undying Syndicate Merchant",
   "Fateweaver's Map Device",
   "Vaal Thaumaturge's Crafting Bench",
-  "Tracking Scroll of Exotic Items"
+  "Tracking Scroll of Exotic Items",
+  "Clam Guild Stash",
+  "Abyss Brazier Stash",
+  "Astrolabe Guild Stash",
+  "Currency Coffer Guild Stash",
+  "Maraketh Goddess Statue",
+  "Faridun Chains",
+  "Nameless Shrine Map Device",
+  "Kalguuran Detonator Map Device",
+  "Splintered Reflection Map Device",
+  "Shady Merchant",
+  "Allflame Crafting Bench",
+  "Daughter of Sin Spring Premium Pet",
+  "Prosperous Serpent-King Pet",
+  "Mummified Giant Sphynx Pet",
+  "Ghost Dog Pet",
+  "Crimson Wraithpot Pet",
+  "Amber Wraithpot Pet",
+  "Stone Wraithpot Pet",
+  "Jade Wraithpot Pet",
+  "Djinn Weapon Skin",
+  "Severed Arm Weapon Skin",
+  "Blightborn Bow and Quiver",
+  "Night Lotus Bow and Quiver Skin",
+  "Spider Back Attachment",
+  "Wide-brimmed Witch Hat",
+  "Devil Tail Hip Attachment",
+  "Skeleton Skin",
+  "Runic Weapon Effect",
+  "Golden Path",
+  "Tracking Scroll of Crafting"
  ]
 }
