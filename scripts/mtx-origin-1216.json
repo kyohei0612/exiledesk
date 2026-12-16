@@ -1,5 +1,24 @@
 {
- "note": "12-16 に外のページで確かめた出どころ (build-mtx-web.mjs の checked)。元と件数は progress/owner-snaps/skins-origin-1216/diff.md",
+ "note": "12-16 に外のページで確かめた出どころ (build-mtx-web.mjs の checked)。元と件数は progress/owner-snaps/skins-origin-1216/diff.md。price = 一覧の値が安売りの時の値だった物の今の値段 (公式ショップと poedb の個別ページで確かめた)",
+ "price": {
+  "Sorcerer Wand": 230,
+  "Arcane Deathnotch Bow": 220,
+  "Mana Tank Back Attachment": 120,
+  "Steampunk Mana Tank Back Attachment": 145,
+  "Azure Shardbound Portal Effect": 170,
+  "Electroswarm Character Effect": 230,
+  "Lunar Paladin Portal Effect": 195,
+  "Engineer's Cobalt Prototype": 310,
+  "Immortal Spirit Helmet": 130,
+  "Immortal Spirit Gloves": 80,
+  "Immortal Spirit Boots": 80,
+  "Immortal Spirit Body Armour": 250,
+  "Synthesised Footprints Effect": 105,
+  "Suspicious Azurite Rock Pet": 165,
+  "Tranquil Sandfish Pet": 270,
+  "Baby Dominus Pet": 240,
+  "Transmuted Peddler's Rain Hideout Decoration": 80
+ },
  "items": {
   "Razer Footprints Effect": {
    "gv": "Razer"

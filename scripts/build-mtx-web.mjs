@@ -111,10 +111,14 @@ for (const f of readdirSync(resolve(CACHE, "packs")).filter((x) => /^box-.*_Myst
   for (const n of mtxNames(readFileSync(resolve(CACHE, "packs", f), "utf8"))) if (!/mystery box/.test(n) && !boxOf.has(n)) boxOf.set(n, name);
 }
 /** 12-16 に外のページ (公式ショップ・poedb の個別ページ・poewiki) で確かめた出どころ。名前 → 印 1 つ (元と件数は progress/owner-snaps/skins-origin-1216/diff.md) */
-const checked = new Map(Object.entries(JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-origin-1216.json"), "utf8")).items).map(([en, v]) => [en.toLowerCase(), v]));
+const origin1216 = JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-origin-1216.json"), "utf8"));
+const checked = new Map(Object.entries(origin1216.items).map(([en, v]) => [en.toLowerCase(), v]));
+/** 一覧の値段が安売りの時の値だった物の今の値段 (一覧より先) */
+const priceNow = new Map(Object.entries(origin1216.price).map(([en, c]) => [en.toLowerCase(), c]));
 function originOf(en) {
   const key = en.toLowerCase();
   const info = listInfo.get(key);
+  if (priceNow.has(key)) return { c: priceNow.get(key) };
   if (info?.cost != null) return { c: info.cost };
   const tag = info?.tags.find((t) => / Supporter( Packs)?$/.test(t));
   if (packOf.has(key) || tag) return { pk: packOf.get(key) ?? tag.replace(/ Supporter( Packs)?$/, "") };
