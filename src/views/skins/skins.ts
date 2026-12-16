@@ -32,6 +32,8 @@ export interface Skin {
   set: SkinSet | null;
   /** 発売の順の目安 (大きいほど新しい、build-mtx-web.mjs の o)。日付が分からない物は null (最後に並べる) */
   order: number | null;
+  /** ExileDesk に登録した回 (大きいほど新しい、build-mtx-web.mjs の r) */
+  added: number;
   origin: SkinOrigin | null;
 }
 /** 一式のカード (絵と飛び先は代表の部品 = 鎧 → 背面 → 初めの物。poe2db に一式のページは無い) */
@@ -42,12 +44,14 @@ export interface SkinSet {
   parts: Skin[];
   /** 中の一番新しい物の順 (無ければ null) */
   order: number | null;
+  /** 中の一番新しく登録した物の回 */
+  added: number;
   /** 部品が全部同じ出どころならそれ (全部ショップ = ショップ・値段無し、全部同じパック / 箱 = それ)。混ざれば null */
   origin: SkinOrigin | null;
 }
 export interface SkinData { items: Skin[]; sets: SkinSet[] }
 /** 一覧のカード 1 枚 (部品 1 つ、または一式。SkinCard.vue) */
-export interface SkinCardData { key: string; name: string; sub: string; kind: string; art: string | null; url: string; parts: number; order: number | null; set: SkinSet | null; origin: SkinOrigin | null }
+export interface SkinCardData { key: string; name: string; sub: string; kind: string; art: string | null; url: string; parts: number; order: number | null; added: number; set: SkinSet | null; origin: SkinOrigin | null }
 
 let cache: Promise<SkinData> | null = null;
 export function loadSkins(): Promise<SkinData> {
@@ -56,7 +60,7 @@ export function loadSkins(): Promise<SkinData> {
       url: { ja: string; en: string };
       kinds: Record<string, { ja: string | null; en: string | null }>;
       sets: Array<{ en: string; ja: string; main: number }>;
-      items: Array<{ en: string; ja: string; k: number; slug: string; a?: number; s?: number; o?: number; c?: number; pk?: string; bx?: string; rr?: number }>;
+      items: Array<{ en: string; ja: string; k: number; slug: string; a?: number; s?: number; o?: number; r: number; c?: number; pk?: string; bx?: string; rr?: number }>;
     };
     const items = d.items.map((x): Skin => {
       const group = groupOf(x.k);
@@ -70,15 +74,17 @@ export function loadSkins(): Promise<SkinData> {
         art: x.a != null ? `/mtx-art/${x.a}.webp` : null,
         set: null,
         order: x.o ?? null,
+        added: x.r,
         origin: x.c != null ? { kind: "shop", cost: x.c } : x.pk ? { kind: "pack", name: x.pk } : x.bx ? { kind: "box", name: x.bx } : x.rr ? { kind: "race" } : null,
       };
     });
-    const sets = d.sets.map((s): SkinSet => ({ en: s.en, ja: s.ja, main: items[s.main]!, parts: [], order: null, origin: null }));
+    const sets = d.sets.map((s): SkinSet => ({ en: s.en, ja: s.ja, main: items[s.main]!, parts: [], order: null, added: 0, origin: null }));
     d.items.forEach((x, i) => {
       if (x.s == null) return;
       const t = sets[x.s]!;
       items[i]!.set = t;
       t.parts.push(items[i]!);
+      t.added = Math.max(t.added, x.r);
       if (x.o != null && (t.order == null || x.o > t.order)) t.order = x.o;
     });
     for (const t of sets) {

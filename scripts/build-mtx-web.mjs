@@ -10,7 +10,7 @@
  * 種類 k はクライアントの MicrotransactionCategory (日本語名は kinds)。英語名は poe2db の一覧の種類の札がその種類の 6 割以上で同じ時だけ、それ以外は null。
  *   種類ではない札 (シリーズの Race Rewards・別の種類の Pet) は英語名にしない (NOT_KIND)。
  *   node scripts/build-mtx-web.mjs [--fetch]   (--fetch で poe2db の 2 ページを取り直す、ふだんは data-cache/poe2db-mtx の写し)
- *   out: src/data/mtx-poe1-in-poe2.json
+ *   out: src/data/mtx-poe1-in-poe2.json (items[].r = ExileDesk に登録した回。前の出力から引き継ぐので、出力を消してから回さない)
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -173,6 +173,18 @@ for (const it of mtx.items) {
     t[key] = (t[key] ?? 0) + 1;
   }
 }
+
+/**
+ * 登録の回 r (2026-12-16 オーナー「エグザイルデスクに登録された順に」)。値 = YYMMDD のあとにその日の何回目 (1 始まり) の 1 桁。大きいほど新しい。
+ * 前の出力にある物 (鍵 slug|k) は前の値のまま、無い物は今回の回。今日の回がもう前の出力にあれば、その次の番号。
+ * 一度一覧から消えて戻った物と、poe2db でページ名が変わった物は、今回の回になる。
+ */
+const keyOf = (x) => `${x.slug}|${x.k}`;
+const before = new Map(existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")).items.map((x) => [keyOf(x), x.r]) : []);
+const now = new Date();
+const today = ((now.getFullYear() % 100) * 10000 + (now.getMonth() + 1) * 100 + now.getDate()) * 10;
+const round = Math.max(today, ...[...before.values()].filter((r) => r > today && r < today + 10)) + 1;
+for (const it of items) it.r = before.get(keyOf(it)) ?? round;
 
 const NOT_KIND = new Set(["Race Rewards", "Pet"]);
 const kinds = {};

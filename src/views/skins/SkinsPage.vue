@@ -34,7 +34,7 @@ const setMode = computed(() => cat.value === "" || cat.value === "set");
 const cats = computed(() => SKIN_GROUPS.map((g) => ({ key: g.id, label: en.value ? g.en : g.ja, n: g.id === "set" ? (data.value?.sets ?? []).length : (data.value?.items ?? []).filter((s) => s.group === g).length })));
 /** 「すべて」の件数 (一式のカード + 一式に入っていない物) */
 const allCount = computed(() => (data.value ? data.value.sets.length + data.value.items.filter((s) => !s.set).length : 0));
-const itemCard = (s: Skin): Card => ({ key: `i:${s.en}:${s.kind.ja}`, name: en.value ? s.en : s.ja, sub: en.value ? "" : s.en, kind: en.value ? s.kind.en : s.kind.ja, art: s.art, url: en.value ? s.url.en : s.url.ja, parts: 0, order: s.order, set: null, origin: s.origin });
+const itemCard = (s: Skin): Card => ({ key: `i:${s.en}:${s.kind.ja}`, name: en.value ? s.en : s.ja, sub: en.value ? "" : s.en, kind: en.value ? s.kind.en : s.kind.ja, art: s.art, url: en.value ? s.url.en : s.url.ja, parts: 0, order: s.order, added: s.added, set: null, origin: s.origin });
 /** 一式のカード: 名前は「○○ 一式」、種類の行は部品の種類を並べる (例 兜スキン・靴スキン・ポートレートフレーム) */
 const setCard = (t: SkinSet): Card => ({
   key: `s:${t.en}:${t.ja}`,
@@ -45,6 +45,7 @@ const setCard = (t: SkinSet): Card => ({
   url: en.value ? t.main.url.en : t.main.url.ja,
   parts: t.parts.length,
   order: t.order,
+  added: t.added,
   set: t,
   origin: t.origin,
 });
@@ -60,9 +61,11 @@ const shown = computed((): Card[] => {
   } else {
     for (const s of d.items) if (s.group.id === cat.value && (!q || hit(s, q))) out.push(itemCard(s));
   }
-  // 発売が新しい順 (オーナー 10-25「上から発売日が近い順」)、日付が分からない物は最後で名前の順 (Intl.Collator を 1 つ使い回す)
+  // 「すべての種類」は ExileDesk に登録した新しい順 (オーナー 12-16)、同じ回の中と種類を選んだ時は発売が新しい順 (オーナー 10-25「上から発売日が近い順」)。
+  // 発売の日が分からない物はその中の最後で名前の順 (Intl.Collator を 1 つ使い回す)
+  const byAdded = cat.value === "";
   const c = new Intl.Collator(en.value ? "en" : "ja");
-  return out.sort((x, y) => (y.order ?? -1) - (x.order ?? -1) || c.compare(x.name, y.name));
+  return out.sort((x, y) => (byAdded ? y.added - x.added : 0) || (y.order ?? -1) - (x.order ?? -1) || c.compare(x.name, y.name));
 });
 /**
  * 一度に出す数。始めは 1〜2 画面分だけ出し、下の「もっと見る」が見えかけたら足す (出しすぎない)。
