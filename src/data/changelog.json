@@ -1,5 +1,47 @@
 [
  {
+  "v": "1.0.13",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "✦ の印を付けた木で、止まりの窓や回しの報告に出る箱の名前が、箱のカードの題と同じになるように直しました",
+    "en": "Box names in the stop window and run report now match the box titles in trees with ✦ marks"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーの挑戦の画面で、木の板が窓の下まで届かず、下に黒い空きが残っていたのを直しました",
+    "en": "Fixed the Daily Challenge tree board not reaching the bottom of the window, which left a black gap below it"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "チュートリアルの文のお告げの名前を、棚と同じ名前にそろえました",
+    "en": "Omen names in the tutorial text now match the names on the shelf"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブラッド MOD「スラムした時に…埋もれた刃をトリガーする」の名前の札を、実際に発動するクレーターに直しました (文はゲームの日本語のまま)",
+    "en": "The skill card for the Blood modifier that triggers Crater now shows Crater in the Japanese text too (the in-game Japanese text calls it \"Buried Blade\")"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スキルの札「マナバースト」に出ていた、ゲームで使われていない英語の作りかけの行を外しました",
+    "en": "Removed an unused placeholder line from the Mana Burst skill card"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "天体の合金の説明に「マーシャル武器に付く: 命中力 +(327-427) / クリティカルヒット率が(5-8)%増加する」の行が抜けていたのを直しました (打った結果は前から 1.0 のとおり)",
+    "en": "Restored the missing \"Martial Weapon: +(327-427) to Accuracy Rating / (5-8)% increased Critical Hit Chance\" line in the Celestial Alloy description (the crafting result was already correct for 1.0)"
+   }
+  ]
+ },
+ {
   "v": "1.0.12",
   "date": "2026-12-16",
   "items": [
@@ -836,18 +878,6 @@
     "area": "",
     "text": "不具合のあるカレンシーやページだけを一時的に止められるようにしました (止めている間は「メンテナンス中」と出ます)",
     "en": "Individual currencies or pages can now be paused temporarily during maintenance (they show “Under maintenance”)."
-   }
-  ]
- },
- {
-  "v": "0.1.879",
-  "date": "2026-12-06",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "クラフト箱に投稿した品にも、運営からの返事が届くようにしました",
-    "en": "Replies from the operator can now reach your Craft Box submissions too."
    }
   ]
  }

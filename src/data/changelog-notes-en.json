@@ -1,4 +1,12 @@
 {
+  "1.0.13": [
+    "Box names in the stop window and run report now match the box titles in trees with ✦ marks",
+    "Fixed the Daily Challenge tree board not reaching the bottom of the window, which left a black gap below it",
+    "Omen names in the tutorial text now match the names on the shelf",
+    "The skill card for the Blood modifier that triggers Crater now shows Crater in the Japanese text too (the in-game Japanese text calls it \"Buried Blade\")",
+    "Removed an unused placeholder line from the Mana Burst skill card",
+    "Restored the missing \"Martial Weapon: +(327-427) to Accuracy Rating / (5-8)% increased Critical Hit Chance\" line in the Celestial Alloy description (the crafting result was already correct for 1.0)"
+  ],
   "1.0.12": [
     "Emulator “Search these mods on trade”: mods that can't be searched on trade (such as Blood mods) are now listed next to the button, and an empty search is no longer opened when none of the mods can be searched",
     "Skill names inside mod text in the mod list (such as “Triggers Impaling Blade when you Heavy Stun an enemy” on Blood mods) are now underlined too, and hovering them shows the skill card",
