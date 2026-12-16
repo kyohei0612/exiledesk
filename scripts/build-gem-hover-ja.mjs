@@ -179,7 +179,8 @@ function levelEntry(ge, g, attackTag, fixedReq) {
       if ((isAttack && !dealsNoDamage(m)) || row.BaseMultiplier) part.dmg = 100 + Math.round(row.BaseMultiplier / 100);
     }
     if (table.length) part.tb = table;
-    part.stats = lines;
+    // [DNT-UNUSED] などの作りかけの行はゲームに出ないので札に出さない (12-16 Mana Burst の 1 行、ジン部長 jin-10-data)
+    part.stats = lines.filter((x) => !/\[DNT/.test(x));
     if (k === 0) Object.assign(e, part);
     else {
       const li = ssE[si]?.Label;
