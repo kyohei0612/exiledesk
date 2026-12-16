@@ -139,7 +139,7 @@ async function noteLine() {
     const j = await getJson(`/api/v2/creators/${encodeURIComponent(u)}/contents?kind=note&page=1`);
     for (const c of (j?.data?.contents ?? []).slice(0, 6)) cand.set(c.key, { title: c.name, user: u });
   }
-  if (calls <= 6 && cand.size === 0) return "note の紹介記事: 調べられず (note の検索が返らない)";
+  if (calls <= 6 && cand.size === 0) return "note からの流入: 調べられず (note の検索が返らない)";
   const fresh = [];
   for (const [key, c] of cand) {
     if (known[key] || miss[key]) continue;
@@ -153,13 +153,14 @@ async function noteLine() {
   }
   if (!DRY) writeFileSync(STATE, JSON.stringify(state, null, 1) + "\n");
   const n = Object.keys(known).length;
-  if (!fresh.length) return `note の紹介記事 ${n}`;
+  // 見出しは「note からの流入」(オーナー 12-16「ノートの紹介記事やなくて、ノートからの流入ってタイトルで」)
+  if (!fresh.length) return `note からの流入 (紹介記事 ${n} 本)`;
   const short = (t) => (t.length > 25 ? `${t.slice(0, 24)}…` : t);
   // Discord の題のリンク [題](<URL>) = 題を押すと開き、<> でカードを出さない (オーナー 12-16「飛べるように」)。題の中の [ ] は外す
   // 1 本 1 行の箇条書き (オーナー 12-16「URLとタイトルは改行で見やすく」)
   const shown = fresh.slice(0, 3).map((a) => `- [${short(a.title).replace(/[[\]]/g, "")}](<${a.url}>)`);
   const more = fresh.length > 3 ? [`- ほか ${fresh.length - 3} 本`] : [];
-  return [`note の紹介記事 ${n} (新しい物)`, ...shown, ...more].join("\n");
+  return [`note からの流入 (紹介記事 ${n} 本・新しい物)`, ...shown, ...more].join("\n");
 }
 
 console.log(inflowLine());
