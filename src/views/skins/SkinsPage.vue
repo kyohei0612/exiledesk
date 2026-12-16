@@ -43,9 +43,9 @@ const SORTS: Array<{ key: Sort; ja: string; en: string }> = [
 const picked = ref<Sort | "">(back?.sort ?? "");
 /** 選んでいなければ「すべての種類」は登録が新しい順、種類を選んだ時は発売が新しい順 */
 const sort = computed<Sort>({ get: () => picked.value || (cat.value === "" ? "added" : "new"), set: (v) => { picked.value = v; } });
-/** ショップで買える物も出す (札に値段)。店は PoE1 と PoE2 で共通なので、買える物を外すと PoE1 の物がほぼ消える (オーナー 10-25「ほぼ消えた、ミッドナイトパクトも PoE1 産でしょ」) */
+/** データは店で買える物だけ (12-17 オーナー「一覧から外す」、build-mtx-web.mjs)。中身が 0 のまとめは選び物に出さない */
 const setMode = computed(() => cat.value === "" || cat.value === "set");
-const cats = computed(() => SKIN_GROUPS.map((g) => ({ key: g.id, label: en.value ? g.en : g.ja, n: g.id === "set" ? (data.value?.sets ?? []).length : (data.value?.items ?? []).filter((s) => s.group === g).length })));
+const cats = computed(() => SKIN_GROUPS.map((g) => ({ key: g.id, label: en.value ? g.en : g.ja, n: g.id === "set" ? (data.value?.sets ?? []).length : (data.value?.items ?? []).filter((s) => s.group === g).length })).filter((c) => !data.value || c.n > 0));
 /** 「すべて」の件数 (一式のカード + 一式に入っていない物) */
 const allCount = computed(() => (data.value ? data.value.sets.length + data.value.items.filter((s) => !s.set).length : 0));
 const itemCard = (s: Skin): Card => ({ key: `i:${s.id}`, name: en.value ? s.en : s.ja, sub: en.value ? "" : s.en, kind: en.value ? s.kind.en : s.kind.ja, art: s.art, url: en.value ? s.url.en : s.url.ja, parts: 0, order: s.order, added: s.added, set: null, origin: s.origin });
@@ -132,7 +132,7 @@ const openParts = computed(() => (openSet.value ? openSet.value.parts.map(itemCa
       <!-- 断り (オーナー「DB 調べって話と責任持てませんって話」、11-23「注意目立たせないと簡潔に書いて目立たせて」= 枠と「!」の印の注意の帯) -->
       <p data-skins-note role="note" class="mb-3 flex items-start gap-2.5 rounded-lg border border-amber-300/50 bg-amber-400/10 px-3 py-2 text-[14px] leading-snug text-amber-100 max-md:text-[13px]">
         <span aria-hidden="true" class="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-amber-400 text-[13px] font-bold leading-none text-black">!</span>
-        <span class="min-w-0"><b class="font-bold text-amber-200">{{ tr("注意:", "Note:") }}</b> {{ tr("PoE1 の MTX のうち PoE2 でも使える物の一覧です (poe2db 調べ)。ゲームで使えるか・見た目どおりかは保証しません。", "PoE1 MTX that are also usable in PoE2 (from poe2db). We can't guarantee they work or look right in the game.") }}</span>
+        <span class="min-w-0"><b class="font-bold text-amber-200">{{ tr("注意:", "Note:") }}</b> {{ tr("PoE1 の MTX のうち PoE2 でも使え、公式ショップで買える物の一覧です (poe2db 調べ)。ゲームで使えるか・見た目どおりかは保証しません。", "PoE1 MTX that are also usable in PoE2 and can be bought in the official shop (from poe2db). We can't guarantee they work or look right in the game.") }}</span>
       </p>
 
       <div class="flex flex-wrap items-center gap-2">

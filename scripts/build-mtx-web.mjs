@@ -82,7 +82,7 @@ for (const row of (await poedb("Supporter_pack")).match(/<tr.*?<\/tr>/gs) ?? [])
 const poe2Born = (it) => (p2Pack.has(it.en.toLowerCase()) ? "pack" : P2_TAGS.has(it.t) ? "tag" : /Dodge Roll/i.test(it.en) ? "dodge" : P2_NAMES.has(it.en.toLowerCase()) ? "store" : null);
 
 /**
- * 出どころ (2026-10-25 オーナー「札と絞り込み付けて」。外さずにカードに札)。強い順に 1 つ:
+ * 出どころ (2026-10-25 オーナー「札と絞り込み付けて」)。強い順に 1 つ (一覧に出すのは c がある物だけ、下の buyable):
  *   c = ショップの値段 (poedb (PoE1) → 無ければ poe2db の一覧の Cost。店は PoE1 と PoE2 で共通で、両方に値段のある 739 件中 733 件が同じ)
  *   pk = サポーターパックの名前 (poedb のパックのページ 52 枚の中身、または一覧の札「〜 Supporter Packs」「〜 Supporter」)
  *   bx = ミステリーボックスの名前 (poedb の箱のページ 52 枚 packs/box-*.html。10-25 に読んだが箱の値段と説明だけで中身の一覧が無く、今は 0 件。中身の出どころが見つかれば足す)
@@ -250,9 +250,8 @@ for (const [key, idx] of members) {
   // 日本語は部品の名前の頭 (日本語の付け方がばらばらで 1 文字しか揃わない時はシリーズの札の名前。例 Celestial = 天体)
   const head = lcp(idx.map((i) => items[i].ja)).replace(/[の・\s-]+$/, "");
   const ja = head.length >= 2 ? head : key.split("\t")[0];
-  const main = idx.find((i) => items[i].k === 4) ?? idx.find((i) => items[i].k === 5) ?? idx.find((i) => items[i].a != null) ?? idx[0];
   for (const i of idx) items[i].s = sets.length;
-  sets.push({ en, ja, main, tag: key.split("\t")[0], idx });
+  sets.push({ en, ja, tag: key.split("\t")[0], idx });
 }
 // 別のシリーズで英語の頭が同じ一式 (Verdant と Verdant Magus) は、シリーズの札の名前を持つ方を長い頭で呼ぶ
 for (const t of sets) {
@@ -262,22 +261,62 @@ for (const t of sets) {
   const best = [...longer].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0];
   if (best) { t.en = best[0]; t.ja = t.tag; }
 }
-for (const t of sets) { delete t.tag; delete t.idx; }
+
+/**
+ * 一覧に出すのは店で買える物 (ショップの値段 c がある物) だけ (2026-12-17 オーナー「一覧から外す」)。
+ * 一式の分け方と名前・種類の英語名は外す前の全部で決めてから、一式は買える部品だけ残す (部品が 0 の一式は外す)。
+ * 外した物の名前は REMOVED に書く (札の名前は originOf の印)
+ */
+const buyable = (x) => x.c != null;
+const shop = items.filter(buyable);
+const shopSets = [];
+const goneSets = [];
+for (const t of sets) {
+  const parts = t.idx.map((i) => items[i]).filter(buyable);
+  if (!parts.length) { goneSets.push(t); continue; }
+  // 代表の部品 = 鎧 → 背面 → 絵のある初めの物 → 初めの物
+  const main = parts.find((x) => x.k === 4) ?? parts.find((x) => x.k === 5) ?? parts.find((x) => x.a != null) ?? parts[0];
+  for (const x of parts) x.s = shopSets.length;
+  shopSets.push({ en: t.en, ja: t.ja, main: shop.indexOf(main) });
+}
+const shopKinds = Object.fromEntries(Object.entries(kinds).filter(([c]) => shop.some((x) => x.k === +c)));
+
+const REMOVED = resolve(ROOT, "progress/owner-snaps/skins-shop-only/removed.md");
+const LABELS = [["pk", "サポーターパック"], ["bx", "ミステリーボックス"], ["rr", "レースの報酬"], ["sh", "まとめ売り (値段無し)"], ["ch", "チャレンジ報酬"], ["vp", "ヴォールトパス"], ["gv", "配布"], ["lim", "限定販売"], ["fr", "無料"], [null, "札なし (出どころ不明)"]];
+const labelOf = (x) => LABELS.find(([k]) => k === null || x[k] != null)[1];
+const gone = items.filter((x) => !buyable(x));
+const groups = LABELS.map(([, label]) => [label, gone.filter((x) => labelOf(x) === label).map((x) => x.en).sort()]).filter(([, names]) => names.length);
+mkdirSync(dirname(REMOVED), { recursive: true });
+writeFileSync(REMOVED, [
+  "# スキンの一覧から外した物 (店で買えない物、scripts/build-mtx-web.mjs が書く)",
+  "",
+  `外す前 ${items.length} 件 → 残り ${shop.length} 件 (外した ${gone.length} 件)。一式 ${sets.length} → ${shopSets.length} (部品が 0 になって外した ${goneSets.length})。`,
+  "",
+  "| 札 | 数 |",
+  "|---|---|",
+  ...groups.map(([label, names]) => `| ${label} | ${names.length} |`),
+  ...groups.flatMap(([label, names]) => ["", `## ${label} (${names.length})`, "", ...names.map((n) => `- ${n}`)]),
+  "",
+  `## 外した一式 (${goneSets.length})`,
+  "",
+  ...goneSets.map((t) => `- ${t.en} Set`),
+  "",
+].join("\n"));
 
 const data = {
   generated: new Date().toISOString().slice(0, 10),
-  source: "client MtxTypes c19 (PoE1) & c20 (PoE2) via src/services/mtx/mtx.json, only items listed in poe2db Microtransactions (us / jp), without PoE2-born items (poedb supporter packs / rewards, PoE2 shop tags, dodge roll)",
+  source: "client MtxTypes c19 (PoE1) & c20 (PoE2) via src/services/mtx/mtx.json, only items listed in poe2db Microtransactions (us / jp), without PoE2-born items (poedb supporter packs / rewards, PoE2 shop tags, dodge roll), only items with a shop price",
   url: { ja: "https://poe2db.tw/jp/", en: "https://poe2db.tw/us/" },
   art: "public/mtx-art/<a>.webp",
-  kinds,
-  sets,
-  items,
+  kinds: shopKinds,
+  sets: shopSets,
+  items: shop,
 };
 writeFileSync(OUT, JSON.stringify(data));
-console.log(`${items.length} 件 → ${OUT} (poe2db の一覧 ${us.size} 件、PoE2 のパックの名前 ${p2Pack.size} 件)`);
+console.log(`${shop.length} 件 → ${OUT} (poe2db の一覧 ${us.size} 件、PoE2 のパックの名前 ${p2Pack.size} 件)`);
+console.log(`店で買えないので外した ${gone.length} 件 → ${REMOVED}: ${groups.map(([label, names]) => `${label} ${names.length}`).join("・")}`);
 console.log(`外した: PoE2 のパック・報酬 ${dropped.pack.length}・PoE2 の札 ${dropped.tag.length}・ドッジロール ${dropped.dodge.length}・店の説明 ${dropped.store.length}・poe2db に無い ${dropped.noDb.length}`);
-for (const [c, k] of Object.entries(kinds)) console.log(c, k.ja, "/", k.en ?? "(英語名なし)", items.filter((x) => x.k === +c).length);
-console.log(`一式 ${sets.length} (部品 ${items.filter((x) => x.s != null).length})、例: ${sets.slice(0, 8).map((x) => `${x.en} / ${x.ja} (${items.filter((y) => sets[y.s] === x).length})`).join("、")}`);
-console.log(`出どころ: ショップ ${items.filter((x) => x.c != null).length}・サポーターパック ${items.filter((x) => x.pk).length}・ミステリーボックス ${items.filter((x) => x.bx).length}・レースの報酬 ${items.filter((x) => x.rr).length}・チャレンジ ${items.filter((x) => x.ch).length}・ヴォールトパス ${items.filter((x) => x.vp).length}・配布 ${items.filter((x) => x.gv).length}・まとめ売り ${items.filter((x) => x.sh).length}・限定販売 ${items.filter((x) => x.lim).length}・無料 ${items.filter((x) => x.fr).length}・不明 ${items.filter((x) => [x.c, x.sh, x.pk, x.bx, x.rr, x.ch, x.vp, x.gv, x.lim, x.fr].every((v) => v == null)).length} (パックのページ ${new Set(packOf.values()).size} 枚・箱 ${new Set(boxOf.values()).size} 個)`);
+for (const [c, k] of Object.entries(shopKinds)) console.log(c, k.ja, "/", k.en ?? "(英語名なし)", shop.filter((x) => x.k === +c).length);
+console.log(`一式 ${shopSets.length} (部品 ${shop.filter((x) => x.s != null).length})、例: ${shopSets.slice(0, 8).map((t, n) => `${t.en} / ${t.ja} (${shop.filter((x) => x.s === n).length})`).join("、")}`);
 console.log("ドッジロール:", dropped.dodge.join(", "), "/ 店の説明:", dropped.store.join(", "));
 console.log("poe2db に無い:", dropped.noDb.join(", "));

@@ -35,7 +35,7 @@ const GROUPS = [...G.groups, G.other].map((g) => ({ ...g, items: [] }));
 const partsOf = d.sets.map(() => 0);
 const newest = d.sets.map(() => undefined);
 const originsOf = d.sets.map(() => []);
-/** ショップで買える物も出す (札に値段。店は PoE1 と PoE2 で共通なので外すと PoE1 の物がほぼ消える、オーナー 10-25) */
+/** データは店で買える物だけ (12-17 オーナー「一覧から外す」、build-mtx-web.mjs)。中身が 0 のまとめはページも表の行も出さない */
 const items = d.items;
 for (const it of items) if (it.s != null) { partsOf[it.s]++; originsOf[it.s].push(it); if (it.o != null && !(newest[it.s] >= it.o)) newest[it.s] = it.o; }
 /** 一式の出どころ: 部品が全部ショップならショップ (値段は出さない)、全部同じパックならそのパック、混ざれば無し (アプリの一覧と同じ) */
@@ -43,6 +43,7 @@ const setOrigin = (l) => (l.every((x) => x.c != null) ? { shop: 1 } : ["pk", "bx
 GROUPS.unshift({ ...G.set, items: d.sets.flatMap((t, i) => (partsOf[i] ? [{ ja: `${t.ja} 一式`, en: `${t.en} Set`, k: -99, a: d.items[t.main].a, slug: d.items[t.main].slug, parts: partsOf[i], o: newest[i], si: i, ...setOrigin(originsOf[i]) }] : [])) });
 const groupOf = new Map(G.groups.flatMap((g) => g.k.map((k) => [k, GROUPS.find((x) => x.id === g.id)])));
 for (const it of items) (groupOf.get(it.k) ?? GROUPS.at(-1)).items.push(it);
+for (let i = GROUPS.length - 1; i >= 0; i--) if (!GROUPS[i].items.length) GROUPS.splice(i, 1);
 const total = items.length;
 
 // 読み物のページ (build-seo-pages.mjs) と同じ見た目 + 絵つきのカード
@@ -124,8 +125,8 @@ ${alt ? `<link rel="alternate" hreflang="${other}" href="${SITE}${LANGS[other].p
 </html>
 `;
   const note = ja
-    ? `<p class="warn" role="note"><i aria-hidden="true">!</i><span><b>注意:</b> PoE1 の MTX のうち PoE2 でも使える物の一覧です (poe2db 調べ)。ゲームで使えるか・見た目どおりかは保証しません。</span></p><p class="note">カードを押すと poe2db のページが開きます。</p>`
-    : `<p class="warn" role="note"><i aria-hidden="true">!</i><span><b>Note:</b> PoE1 MTX that are also usable in PoE2 (from poe2db). We can't guarantee they work or look right in the game.</span></p><p class="note">Click a card to open it on poe2db.</p>`;
+    ? `<p class="warn" role="note"><i aria-hidden="true">!</i><span><b>注意:</b> PoE1 の MTX のうち PoE2 でも使え、公式ショップで買える物の一覧です (poe2db 調べ)。ゲームで使えるか・見た目どおりかは保証しません。</span></p><p class="note">カードを押すと poe2db のページが開きます。</p>`
+    : `<p class="warn" role="note"><i aria-hidden="true">!</i><span><b>Note:</b> PoE1 MTX that are also usable in PoE2 and can be bought in the official shop (from poe2db). We can't guarantee they work or look right in the game.</span></p><p class="note">Click a card to open it on poe2db.</p>`;
   const cta = `<p><a class="cta" href="${L.skins}">${ja ? "名前で探す・種類で絞る (ExileDesk のコスメティックの一覧)" : "Search and filter (ExileDesk cosmetics list)"}</a></p>`;
   /** 発売が新しい順 (build-mtx-web.mjs の o、一式は中の一番新しい物)、日付が分からない物は最後で名前の順 (アプリの一覧と同じ) */
   const sortByNew = (list) => [...list].sort((a, b) => (b.o ?? -1) - (a.o ?? -1) || L.name(a).localeCompare(L.name(b), code));
