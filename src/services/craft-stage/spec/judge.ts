@@ -135,7 +135,7 @@ export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string 
       if (n < max) return null;
       return n > max ? tr(`ソケットが規格外 (${n})。熟練工のオーブで足せるのは ${max} まで`, `Sockets over the limit (${n}); Artificer's Orbs add up to ${max}`) : tr(`ソケットが上限 (${max})`, `Sockets are maxed (${max})`);
     }
-    case "noSameRes": // E-73 の 1.0 の行 (オーナー 12-09 の仮)
+    case "noSameRes": // E-73 の 1.0 の行 (オーナー 12-16 本決まり)
       return hasResOf(ess?.data ?? null, item, l.element) ? tr("同じ属性の耐性モッドがもう付いている", "Already has a resistance mod of this element") : null;
     case "fracturableClass":
       return canFracture(item.cls.category) ? null : tr("この部位はフラクチャーできない", "This item class can't be Fractured");

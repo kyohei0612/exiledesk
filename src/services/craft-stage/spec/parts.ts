@@ -276,7 +276,7 @@ function convertElements(ctx: PartCtx, item: StageItem, res: boolean): StageAppl
   if (!f) return skip(item, tr("フラックスの種類が分からない", "Unknown Flux"));
   const c = convertByTable(ctx.data, item, f.element, f.eats, res, "flux");
   if (!c.mods.length) return skip(item, tr("変換できる耐性モッドが無い", "No resistance mod to convert"));
-  // E-73 の 1.0 の行 (オーナー 12-09 の仮): 変えられる MOD のうち等しく 1 つだけ変える ("transform a single random modifier")
+  // E-73 の 1.0 の行 (オーナー 12-16 本決まり): 変えられる MOD のうち等しく 1 つだけ変える ("transform a single random modifier")
   const one = c.mods[Math.floor(ctx.rng() * c.mods.length)]!;
   return { applied: true, item: replaced(item, one.from, one.to), added: [one.to], removed: [one.from], converted: { element: f.element, mods: [one] } };
 }

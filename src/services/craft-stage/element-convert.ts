@@ -90,7 +90,7 @@ function viaTable(data: PatchData, m: StageMod, md: Mod, element: string, eats: 
 }
 
 /**
- * その属性の耐性の MOD が付いているか (E-73 の 1.0 の行、オーナー 12-09 の仮「火耐性が付いていたら火炎フラックスは使えない」)。
+ * その属性の耐性の MOD が付いているか (E-73 の 1.0 の行、オーナー 12-09「火耐性が付いていたら火炎フラックスは使えない」、12-16 本決まり)。
  * 系統の名前に属性の言葉を含み Resistance で終わる物 (火耐性・火と混沌の耐性の冒涜など)。最大耐性・ミニオン・ジュエルの範囲の物は数えない。未発現は数えない
  */
 export function hasResOf(data: PatchData | null, item: StageItem, element: string): boolean {

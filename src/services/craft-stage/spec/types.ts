@@ -83,7 +83,7 @@ export type Limit =
   | { kind: "fracturableClass" }
   /** 作った MOD が 1 つも無い (液化した感情: 前の感情で付いた MOD がある間は使えない。2026-10-12 オーナー) */
   | { kind: "noCrafted" }
-  /** 1.0 のフラックス: その属性の耐性の MOD がもう付いていない (E-73 の 1.0 の行、"can no longer create multiple modifiers of the same type"。オーナー 12-09 の仮) */
+  /** 1.0 のフラックス: その属性の耐性の MOD がもう付いていない (E-73 の 1.0 の行、"can no longer create multiple modifiers of the same type"。オーナー 12-16 本決まり) */
   | { kind: "noSameRes"; element: string };
 
 /**

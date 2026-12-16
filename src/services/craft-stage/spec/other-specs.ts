@@ -156,7 +156,7 @@ export const FLUX_SPECS: readonly CurrencySpec[] = Object.entries(FLUX_TEXT).map
   text: { en: [t.en], ja: [t.ja] },
   target: {},
   actions: [{ convertElements: { res: true } }],
-  // E-73 の 1.0 の行: 同じ属性の耐性がもう付いている品には打てない (オーナー 12-09 の仮)
+  // E-73 の 1.0 の行: 同じ属性の耐性がもう付いている品には打てない (オーナー 12-16 本決まり)
   limits: [{ kind: "noSameRes", element: FLUX[stageKey]!.element }],
   // フラスコ・ジェムにも打てる (変える物が無いので「変換できる耐性モッドが無い」で弾かれる、今の関数と同じ)
   modless: true,
