@@ -13,6 +13,8 @@
  *   - エミュにだけある段: 外す (MOD の段が全部無くなれば置き場から外す)。属性違いをまとめた頁 (ワンド・スタッフ・クロスボウ) は系統ごと頁に無い時だけ
  * 冒涜の DropChance は poe2db でも 1 (非公開) なので重みは今のまま、新しい冒涜の段は同じ行の冒涜の重みの一番多い値。
  *
+ * 日本語 (textJa) の無い MOD は画面では訳の表 (mod-text-ja*.json) から引く。抜けの見張りは build-mod-text-ja-100.mjs --check (画面の引き方で数える。ここの noJa の数は画面の英語の数ではない)。
+ *
  *   node scripts/build-db-100.mjs [--cache data-cache/poe2db-pages-us-2026-12-11] [--out src/services/htc/db-100.json]
  * 試し: --cache に 12-09 (0.4) の写しを渡すと、今のエミュとの差 = 0.4 の頃から残っている差だけになる (1.0 の差と分けるのに使う)
  */
@@ -201,7 +203,8 @@ function run(cacheDir) {
           if (m.text && normLines(tpl) !== normLines(m.text) && !mods.get(o.id)?.textSet && !/\[[\d.,-]+\]/.test(tpl) && hashes === t.ranges.length && !ambiguous(e)) {
             const c = clientOf(e.Name, Number(e.Level), o.side, e.ModFamilyList, e.str);
             const ja = c && MJA[c.Id]?.text && MJA[c.Id].text !== MEN[c.Id]?.text ? jaTemplate(MJA[c.Id].text, valuesOf(e.str)) : null;
-            setMod({ ...m, text: tpl, ...(ja ? { textJa: ja } : {}), textSet: true });
+            const { textJa: _old, ...rest } = m; // 文が替わるので前の文の日本語は残さない
+            setMod({ ...rest, text: tpl, ...(ja ? { textJa: ja } : {}), textSet: true });
             counts.text++;
           }
         };

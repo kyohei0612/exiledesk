@@ -77,6 +77,9 @@ const STEPS = [
   { g: "client100", name: "1.0 のカレンシーの説明を poe2db に合わせる (currency-hover-100-ja/en.json)", cmd: n("check-currency-db-100.mjs", "--fix"), needs: [] },
   { g: "client100", name: "1.0 の未公開の重みの仮 (0.4 から推す、weights-100.json。測った数は残す)", cmd: n("build-weights-100.mjs"), needs: [] },
   { g: "client100", name: "1.0 のフォージマーク・ブラッドマークの素材 16 品 (poe2db、marks-db-100.json)", cmd: n("build-marks-db-100.mjs"), needs: [] },
+  // 1.0 の MOD の文の日本語: db-100.json の textJa の無い MOD は画面ではこの表から日本語になる。表の後の --check が、決めた一覧 (台本の GAME_EN) の外の英語を 1 行でも見たら止める (12-17 ジン)
+  { g: "client100", name: "1.0 の MOD の文の日本語の表 (mod-text-ja-100.json)", cmd: n("build-mod-text-ja-100.mjs"), needs: ["poe2db-pages-us-"] },
+  { g: "client100", name: "1.0 の MOD に日本語の抜けが無いか (画面の引き方で数える)", cmd: n("build-mod-text-ja-100.mjs", "--check"), needs: ["poe2db-pages-us-"] },
   { g: "trade", name: "トレードに並ぶベース (tradeable-bases.json、照らすだけ = E-01)", cmd: n("build-tradeable-bases.mjs"), needs: ["trade2-items.json"], net: true },
   { g: "trade", name: "トレードの stat の対応 (取りに行く)", cmd: n("build-trade2-stat-mapping.mjs"), needs: [], net: true },
   { g: "trade", name: "トレードの stat の文", cmd: n("build-trade2-stat-text.mjs"), needs: ["trade2-stats.json"] },
