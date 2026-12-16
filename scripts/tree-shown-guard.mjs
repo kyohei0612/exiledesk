@@ -28,8 +28,9 @@ const files = dirs.flatMap((d) => readdirSync(d).filter((f) => /\.(txt|json)$/.t
 if (!files.length && !only.length) { console.error(`${HEAD} 回らなかった: 見る木が 1 本も無い (${CACHE} の tree-shown-guard・tree-reopen-guard)。木の置き場を戻す`); process.exit(2); }
 if (!files.length) { console.log(`[知らせ] 知らせが指す箱の見張り: 見る木が無い (${CACHE} の tree-shown-guard・tree-reopen-guard)。見ずに通す`); process.exit(0); }
 
-// 木を大きさで釣り合う組に分けて同時に回す (commit の見張りの 30 秒に収める)
-const GROUPS = Math.max(1, Math.min(8, files.length, availableParallelism() - 2));
+// 木を大きさで釣り合う組に分けて同時に回す。組は 2 まで (出しの check-all で vitest 全部と同時に回り、組 5 + tree-step-same の 5 でメモリが詰まり vitest が時間切れになった。
+// 単独の秒は組 5 で 9 秒・組 2 で 6 秒と変わらない = 立ち上げの重さが大半。オーナー 12-16「木の同時の組を減らす」)
+const GROUPS = Math.max(1, Math.min(2, files.length, availableParallelism() - 2));
 const groups = Array.from({ length: GROUPS }, () => ({ size: 0, files: [] }));
 for (const f of [...files].sort((a, b) => statSync(b).size - statSync(a).size)) { const g = groups.reduce((m, x) => (x.size < m.size ? x : m)); g.files.push(f); g.size += statSync(f).size; }
 const t0 = Date.now();

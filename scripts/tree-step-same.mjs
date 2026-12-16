@@ -22,7 +22,8 @@ const files = dirs.flatMap((d) => readdirSync(d).filter((f) => /\.(txt|json)$/.t
 if (!files.length && !only.length) { console.error(`${HEAD} 回らなかった: 見る木が 1 本も無い (${CACHE})。木の置き場を戻す`); process.exit(2); }
 if (!files.length) { say(`見る木が無い (${CACHE})。見ずに通す`); process.exit(0); }
 
-const GROUPS = Math.max(1, Math.min(8, files.length, availableParallelism() - 2));
+// 組は 2 まで (出しの check-all で vitest 全部と同時に回るのでメモリを詰まらせない。単独の秒は組 5 で 11 秒・組 2 で 9 秒。オーナー 12-16「木の同時の組を減らす」)
+const GROUPS = Math.max(1, Math.min(2, files.length, availableParallelism() - 2));
 const groups = Array.from({ length: GROUPS }, () => ({ size: 0, files: [] }));
 for (const f of [...files].sort((a, b) => statSync(b).size - statSync(a).size)) { const g = groups.reduce((m, x) => (x.size < m.size ? x : m)); g.files.push(f); g.size += statSync(f).size; }
 const t0 = Date.now();
