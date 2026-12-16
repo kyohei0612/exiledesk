@@ -50,12 +50,12 @@ const cls = "group relative flex min-w-0 flex-col items-center rounded-xl border
     @click="card.set && $emit('open')"
   >
     <!-- 出どころの札 (取れた物だけ、小さく) -->
-    <span v-if="card.origin" data-skins-origin class="absolute left-2 top-2 max-w-[60%] truncate rounded-full px-2 py-0.5 text-[10px]" :class="originClass[card.origin.kind]" :title="originLabel(card.origin)">{{ originLabel(card.origin) }}</span>
+    <span v-if="card.origin" data-skins-origin class="absolute left-2 top-2 truncate rounded-full px-2 py-0.5 text-[10px]" :class="[originClass[card.origin.kind], card.parts ? 'max-w-[60%]' : 'max-w-[calc(100%-16px)]']" :title="originLabel(card.origin)">{{ originLabel(card.origin) }}</span>
     <span v-if="card.parts" class="absolute right-2 top-2 rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-200">{{ tr(`${card.parts} 点`, `${card.parts} pcs`) }}</span>
     <span class="grid h-[136px] w-full place-items-center max-md:h-[120px]">
       <img v-if="card.art && !broken" :src="card.art" alt="" loading="lazy" decoding="async" draggable="false" class="max-h-[128px] max-w-[128px] object-contain transition group-hover:scale-105 max-md:max-h-[112px] max-md:max-w-[112px]" @error="broken = true" />
     </span>
-    <span class="mt-2 line-clamp-2 w-full text-[15px] leading-snug text-[var(--exile-color-text-title)] max-md:text-[12px]">{{ card.name }}</span>
+    <span class="mt-2 line-clamp-2 w-full text-[15px] leading-snug text-[var(--exile-color-text-title)] max-md:line-clamp-none max-md:text-[12px]">{{ card.name }}</span>
     <span v-if="card.sub" class="mt-0.5 block w-full truncate text-[11px] opacity-45 max-md:text-[10px]">{{ card.sub }}</span>
     <span class="mt-0.5 block w-full truncate text-[12px] text-[var(--exile-color-text-secondary)] max-md:text-[11px]">{{ card.kind }}</span>
   </component>

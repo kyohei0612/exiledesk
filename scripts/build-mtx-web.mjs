@@ -159,12 +159,14 @@ for (const it of mtx.items) if (it.t) seriesFirst.set(it.t, Math.min(seriesFirst
 
 /** 名前か絵が同じ行の分け方 (12-17 オーナー「調べてくれ」): 二重の行は出さない (drop)、別物は名前に添える (add)。行番号の名前が変わったら止める */
 const same = JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-same-1217.json"), "utf8"));
-for (const x of [...same.drop, ...same.add]) {
+for (const x of [...same.drop, ...same.add, ...same.noArt]) {
   const it = mtx.items.find((m) => m.i === x.i);
   if (it?.en !== x.en) throw new Error(`mtx-same-1217.json の行 ${x.i} が ${x.en} でない (${it?.en})`);
 }
 const dropSame = new Set(same.drop.map((x) => x.i));
 const addName = new Map(same.add.map((x) => [x.i, x]));
+/** ゲームの表の絵が別の品の物で、正しい絵が無い行は絵を出さない */
+const noArt = new Set(same.noArt.map((x) => x.i));
 const items = [];
 /** items と同じ並びのクライアントのシリーズの札 (ShopTag、一式の見分けに使う。出力には入れない) */
 const series = [];
@@ -179,7 +181,7 @@ for (const it of mtx.items) {
   // poe2db の一覧に無い物は出さない (2026-10-25 オーナー「DB に無ければそもそも表示無くていい」)
   if (!slug) { dropped.noDb.push(it.en); continue; }
   const row = { en: us.get(slug).name, ja: jp.get(slug)?.name ?? it.ja, k: it.c, slug };
-  if (it.a != null) row.a = it.a;
+  if (it.a != null && !noArt.has(it.i)) row.a = it.a;
   // 発売の順の目安 (大きいほど新しい。2026-10-25 オーナー「上から発売日が近い順」): シリーズの札がある物は、そのシリーズがクライアントの表に初めて出た行 + 自分の行の小数。
   // 表の行は後から足された物が後ろに付くので、行そのままより札の初めの行の方が発売の順に合う (poedb の 7 つのパックの発売日の順と合うのを見た)。札の無い物は日付が分からないので無し (最後)
   if (it.t) row.o = seriesFirst.get(it.t) + it.i / 100000;
