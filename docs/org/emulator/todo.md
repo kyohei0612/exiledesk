@@ -37,7 +37,7 @@
 - `apply-currency.ts` の `ilvl:` の欄・`apply-force.ts:140` の指名・`tier-rank.ts` の `minIlvlFor` が冒涜専用 MOD (段 65) をアイテムレベルで弾く = E-11b の例外 (冒涜専用はアイテムレベルを見ない) と食い違う疑い。3 か所まとめて確かめる。
 - `scripts/data-all.mjs` の STEPS に `build-essence-families-from-client.mjs` が無い (E-06「台本を足したらこの表に 1 行」)。
 - データ: `poe2db-pool-fixes.json` の `Body_Armours_str_dex_int/Desecrated_Strength` 2427・`Desecrated_Dexterity` 3846 (E-62「冒涜専用どうしの重みは全部同じ」= 2500 でない)。異界の指輪 800 / 1200 はオーナーに聞く。`patch.ts:334` のコメントも同じ。
-- `apply-extra.ts:73` のインフューザーの `+ 10` 直書き・`apply-currency.ts:25 INFUSER_OVER` は使う所が無い・既定の上限 `apply-act.ts` の `QUALITY_MAX` と `htc/quality.ts` の `BASE_MAX_QUALITY` の 2 つ持ち (engine.md ⑧ の数の表が見ない)。
+- (12-16 済み: インフューザーの `+ 10` 直書きと使われない `INFUSER_OVER` は `htc/quality.ts` の `INFUSER_OVER_QUALITY` 1 本に) 残り: 既定の上限 `apply-act.ts` の `QUALITY_MAX` と `htc/quality.ts` の `BASE_MAX_QUALITY` の 2 つ持ち (engine.md ⑧ の数の表が見ない)。
 - `stage-draw.ts` の `removeOne` はどこからも呼ばれない (stage-core の再輸出だけ)。`stage-core.ts:218` のコメントが無い「⑦8」を指す。
 - 画面の文の「普通の MOD」(E-95 違反、omen-words.ts はジン・ほかはデザイン・エミュ・チュートリアル・シミュ) と、本番の mark100 を「開発版だけ」と書く説明 (`release-flags*.ts`・`craft-stage-shelf.ts`、デザイン)。ブラックへ報告済み。
 - 12-10 監査 C7 (監査部長 3 代目の手伝い、不具合の候補・直していない): 消去のオーブをノーマルに打った時の文が「マジックかレアのアイテムにだけ使える」(spec/judge.ts:29) でユニークを言わない (E-36 はユニークにも打てる)・届かない分かれ parts.ts:231 / essence-specs.ts:124 の `clash` (essenceFamilyFree が先に弾く)・omen-words.ts の説明文 4 か所と types.ts のコメントが紙と食い違う。

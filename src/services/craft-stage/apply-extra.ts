@@ -17,6 +17,7 @@ import { augmentRule } from "./augment-rules";
 import type { StageApply, StageItem, StageMod } from "./types";
 import { allMods, maxQualityOf, skip, without } from "./stage-core";
 import { QUALITY_MAX, QUALITY_STEP } from "./apply-act";
+import { INFUSER_OVER_QUALITY } from "../htc/quality";
 import { inAny, inGroup, type ItemGroup } from "../mods/item-classes";
 import { enchantPool, ENCHANTS, rollEnchantValues, rollText } from "./apply-vaal";
 import { uniquesOfSameClass } from "./stage-bases";
@@ -72,7 +73,7 @@ export function applyExtra(item: StageItem, key: string, rng: () => number, outc
   if (inf) {
     if (!inAny(item.cls.category, inf.groups)) return skip(item, tr(`${inf.ja}にだけ使える`, `${inf.en} only`));
     const base = inGroup(item.cls.category, "jewellery") ? maxQualityOf(item) : QUALITY_MAX;
-    const cap = base + 10;
+    const cap = base + INFUSER_OVER_QUALITY; // E-70a
     if (item.quality >= cap) return skip(item, tr(`品質が上限 (${cap}%)`, `Quality is maxed (${cap}%)`));
     const quality = Math.min(cap, item.quality + QUALITY_STEP.item);
     // 上限を超えた分だけコラプトの危険 (outcome "corrupted" / "safe" で指定できる)

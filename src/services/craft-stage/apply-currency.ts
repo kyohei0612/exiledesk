@@ -22,8 +22,6 @@ export const isQualitySet = (key: string): boolean => key.startsWith(QUALITY_SET
 const CATALYST_SET = SET_PREFIX.catalystQuality;
 export const catalystSetKey = (n: number, tag: string): string => `${CATALYST_SET}${n}:${tag}`;
 export const isCatalystSet = (key: string): boolean => key.startsWith(CATALYST_SET);
-/** ヴァールのインフューザーで品質の上限を超えられる分 (クライアントの説明「上限を最大 10% 超えて」、E-70a) */
-export const INFUSER_OVER = 10;
 /**
  * 品質の欄の「最大」= 足し算: ベースの上限 (普通 20%、ブリーチの指輪 +20 / 洗練 +25) + 「品質の最大値 +#%」の MOD。
  * 2026-10-10 オーナー「上限を固定値にせず合計で伸びるように、マックス値を設定できるだけで、これ以上つけれないってしないで」。
