@@ -209,7 +209,7 @@ function d1Block(cmd, cwd, ps) {
   // 食わせる台本 ($( )・シェルや node の heredoc) は丸ごとでも見る (行をまたぐ配列の中の d1・execute・--remote)
   for (const body of cr.inners(String(cmd), !!ps)) d1Found(body, null, found);
   if (!found.length || ok("d1")) return null;
-  return `本番の D1・KV の書き換え (${[...new Set(found)].slice(0, 2).join(" / ")}) は、オーナーの言葉の後にブラックが置く印 ${markPath("d1")} が要る (Y-96・G-38b)。日課 (予定のタスクの daily-roll --d1 その日の分・daily-fetch-home・post-ai-review の昨日今日) は台本の中で通る。読むだけなら SELECT${tip("d1")}`;
+  return `本番の D1・KV の書き換え (${[...new Set(found)].slice(0, 2).join(" / ")}) は、オーナーの言葉の後にブラックが置く印 ${markPath("d1")} が要る (Y-96・G-38b)。日課 (予定のタスクの daily-roll --d1 その日の分・post-ai-review の昨日今日) は台本の中で通る。読むだけなら SELECT${tip("d1")}`;
 }
 
 module.exports = { ok, why, tip, placeBlock, d1Block, ownerTurns, quoteFound, readOnlySql, sqlBare, markPath, isMarkFile, LEDGER, sha };

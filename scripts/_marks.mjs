@@ -5,7 +5,7 @@
  *   d1Routine()    … 今の回しが日課 (予定のタスクの形) ならその名前、でなければ null
  *   d1WriteGate()  … 本番の D1・KV に書く前に呼ぶ。日課なら通し、それ以外は印 exiledesk-d1-ok が無ければ投げる
  * 日課 = ① daily-roll.mjs --d1 のその日の分 (--day を付けないか、付けても既定の日。--redo・--redo-restore・--after・--reject-box・--verify は除く)
- *        ② daily-fetch-home.mjs (引数なし = 日曜の週の取得、--more = daily-roll の取り直し)  ③ post-ai-review.mjs の昨日か今日の分
+ *        ② post-ai-review.mjs の昨日か今日の分。daily-fetch-home.mjs (週の取得・取り直し) は 12-16 に週の取得をやめて日課から外した (Y-53・Y-96。回すなら印 d1)
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -54,7 +54,6 @@ export function d1Routine(argv = process.argv, now = Date.now()) {
     if (at >= 0 && a[at + 1] !== rollDefaultDay(now)) return null;
     return "daily-roll --d1 (その日の分)";
   }
-  if (script === "daily-fetch-home.mjs" && only(["--more"])) return "daily-fetch-home (週の取得・取り直し)";
   if (script === "post-ai-review.mjs") {
     const days = a.filter((x) => x !== "--dry");
     if (days.length <= 1 && (!days.length || [jstDay(now, 1), jstDay(now)].includes(days[0]))) return "post-ai-review (昨日・今日の日報)";
@@ -81,7 +80,7 @@ export function d1WriteGate(what = "本番の D1・KV への書き込み") {
   if (d1Routine()) return;
   if (adminWrite()) return; // Y-113 管理画面でオーナーが押した書き込み (返事・箱・記事・次のお題の差し替え・週の予定 D-80g の 5 種類。スイッチ Y-113 ⑤ は D1・KV に書かないのでここを通らない)
   const why = markWhy("d1");
-  if (why) throw new Error(`${what}を止めた (Y-96): 日課 (予定のタスクの daily-roll --d1 その日の分・daily-fetch-home・post-ai-review の昨日今日) でない回しは、オーナーの言葉の後にブラックが置く印が要る — ${why}`);
+  if (why) throw new Error(`${what}を止めた (Y-96): 日課 (予定のタスクの daily-roll --d1 その日の分・post-ai-review の昨日今日) でない回しは、オーナーの言葉の後にブラックが置く印が要る — ${why}`);
 }
 
 /** wrangler の引数が本番の D1・KV の書き換えか (読み = SELECT・PRAGMA の読み・kv get / list は false)。_d1-shim の wrangler() が使う */
