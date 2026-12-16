@@ -108,12 +108,12 @@ The engine shows 1, 2 or 3 Desecrated-only mods at 85% / 14% / 1%. That's a comm
 :::
 
 :::metan normal
-The other options are normal mods picked by weight. Two mods from the same group never appear together.
+The other options are regular mods picked by weight. Two mods from the same group never appear together.
 :::
 
 | Desecrated-only mods among the options | Share | What happens |
 |---|---:|---|
-| 1 | 85% | The usual case. The other two are normal mods |
+| 1 | 85% | The usual case. The other two are regular mods |
 | 2 | 14% | More chances for Arcane Surge to show up |
 | 3 | 1% | All three are Desecrated-only mods |
 

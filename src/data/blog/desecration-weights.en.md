@@ -63,7 +63,7 @@ I opened Intelligence gloves there (Sirenscale Gloves, Item Level 82). The Desec
 :::
 
 :::metan troubled
-But it has no weight column, unlike the normal mod tables.
+But it has no weight column, unlike the regular mod tables.
 :::
 
 :::metan troubled
@@ -94,7 +94,7 @@ That's the share of how many Desecrated-only mods land among the three reveal op
 
 | Desecrated-only mods among the 3 reveal options | Share | What happens |
 |---|---:|---|
-| zero | never | all three options are never normal mods |
+| zero | never | all three options are never regular mods |
 | one | 85% | almost always this |
 | two | 14% | sometimes two |
 | three | 1% | all three Desecrated-only is rare |

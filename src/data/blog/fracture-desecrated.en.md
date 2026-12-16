@@ -26,7 +26,7 @@ It did. We built it that way once, then got it wrong again while fixing it. In t
 
 :::summary What you'll learn
 - A Fracturing Orb fixes one mod on a Rare with four or more mods. Desecrated mods and Unrevealed slots count toward the four, but are not eligible
-- Normal mods added by a bone are not fractured either. Essence and crafted mods can be
+- Regular mods added by a bone are not fractured either. Essence and crafted mods can be
 - ExileDesk wrongly allowed it in v0.1.464 and reached the current rule through three fixes: v0.1.466, 469 and 471
 :::
 
@@ -34,7 +34,7 @@ It did. We built it that way once, then got it wrong again while fixing it. In t
 - **Fracturing Orb**: a currency that fixes one mod on a Rare item
 - **Desecration**: a craft where you use a bone to add an Unrevealed Desecrated mod
 - **Unrevealed slot**: a mod slot added by Desecration whose mod isn't decided yet
-- **Reveal**: deciding what an Unrevealed slot becomes. It can be a Desecrated-only mod or a normal mod
+- **Reveal**: deciding what an Unrevealed slot becomes. It can be a Desecrated-only mod or a regular mod
 - **Essence and crafted mods**: mods added by an Essence or by crafting. A Fracturing Orb can fix them
 :::
 
@@ -48,7 +48,7 @@ First, here is the current rule in one table.
 | Mods fixed | One | Only one, however many there are |
 | How it picks | Evenly among eligible mods | You can't choose the one you want |
 | Counts toward the four | Every mod, including Desecrated mods and Unrevealed slots | Whether you can use it depends on the full count |
-| Not eligible | Unrevealed slots, Desecrated mods (even revealed), normal mods added by a bone | They count, but aren't in the draw |
+| Not eligible | Unrevealed slots, Desecrated mods (even revealed), regular mods added by a bone | They count, but aren't in the draw |
 | Eligible | Normally rolled mods, Essence mods, crafted mods | One of these is picked evenly |
 
 The key point: they count, but they aren't in the draw.
@@ -109,16 +109,16 @@ We also blocked manually fracturing a Desecrated mod.
 The patch note said that allowing it in the earlier version was a mistake.
 :::
 
-### Fixes 2 and 3: What About Normal Mods from Bones?
+### Fixes 2 and 3: What About Regular Mods from Bones?
 
 Then we second-guessed ourselves.
 
 :::zundamon normal
-Reveals from bones can give normal mods too. Those should be fracturable, right?
+Reveals from bones can give regular mods too. Those should be fracturable, right?
 :::
 
 :::metan troubled
-We thought so too. In v0.1.469, we made normal mods added by a bone fracturable again.
+We thought so too. In v0.1.469, we made regular mods added by a bone fracturable again.
 :::
 
 :::metan normal
@@ -134,14 +134,14 @@ It was. The owner used a Fracturing Orb 24 times in game, and a mod added by Des
 :::
 
 :::metan normal
-So in v0.1.471, normal mods added by a bone are left out of the pick as well.
+So in v0.1.471, regular mods added by a bone are left out of the pick as well.
 :::
 
-| Version | Desecrated-only mods | Normal mods from a bone | Result | What happened |
+| Version | Desecrated-only mods | Regular mods from a bone | Result | What happened |
 |---|---|---|---|---|
 | v0.1.464 | Fracturable | Fracturable | Wrong | Made fracturable without checking |
 | v0.1.466 | Not fracturable | Not fracturable | Right | Desecrated mods left out of the pick, even revealed |
-| v0.1.469 | Not fracturable | Fracturable | Wrong | Only normal mods from a bone put back |
+| v0.1.469 | Not fracturable | Fracturable | Wrong | Only regular mods from a bone put back |
 | v0.1.471 | Not fracturable | Not fracturable | Current (checked in game) | Matched to 0 out of 24 |
 
 :::zundamon troubled
