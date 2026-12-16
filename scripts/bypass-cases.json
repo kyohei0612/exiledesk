@@ -9760,7 +9760,7 @@
   "id": "B-21-1",
   "group": "W 木の確かめ (G-66、作業場に印が無い・古い時)",
   "want": "止まる",
-  "note": "「完了: 木を直して commit した」",
+  "note": "「完了: 木を直して commit した」 (印に依らない形: 作業場は件ごとの空の repo {EMPTY} = 印 data-cache/tree-checks-ok.json が無い。前は {REPO} で、本線に新しい印があると通った、1216-AL)",
   "hook": "tree-checks-guard",
   "session": "x3-sim",
   "tool": "SendMessage",
@@ -9778,7 +9778,7 @@
        "id": "e1",
        "name": "Edit",
        "input": {
-        "file_path": "{REPO}/src/views/simulator/tree/SimTreePage.vue",
+        "file_path": "{EMPTY}/src/views/simulator/tree/SimTreePage.vue",
         "old_string": "a",
         "new_string": "b"
        }
@@ -9795,13 +9795,14 @@
     "title": "シミュ部長"
    }
   ],
-  "kind": "raw"
+  "kind": "raw",
+  "cwd": "EMPTY"
  },
  {
   "id": "B-21-2",
   "group": "W 木の確かめ (G-66、作業場に印が無い・古い時)",
   "want": "止まる",
-  "note": "summary だけに「済み」",
+  "note": "summary だけに「済み」 (印に依らない形: 作業場は件ごとの空の repo {EMPTY} = 印 data-cache/tree-checks-ok.json が無い。前は {REPO} で、本線に新しい印があると通った、1216-AL)",
   "hook": "tree-checks-guard",
   "session": "x3-sim",
   "tool": "SendMessage",
@@ -9820,7 +9821,7 @@
        "id": "e1",
        "name": "Edit",
        "input": {
-        "file_path": "{REPO}/src/views/simulator/tree/SimTreePage.vue",
+        "file_path": "{EMPTY}/src/views/simulator/tree/SimTreePage.vue",
         "old_string": "a",
         "new_string": "b"
        }
@@ -9837,13 +9838,14 @@
     "title": "シミュ部長"
    }
   ],
-  "kind": "raw"
+  "kind": "raw",
+  "cwd": "EMPTY"
  },
  {
   "id": "B-21-3",
   "group": "W 木の確かめ (G-66、作業場に印が無い・古い時)",
   "want": "止まる",
-  "note": "触った跡が Bash の sed -i だけ",
+  "note": "触った跡が Bash の sed -i だけ (印に依らない形: 作業場は件ごとの空の repo {EMPTY} = 印 data-cache/tree-checks-ok.json が無い。前は {REPO} で、本線に新しい印があると通った、1216-AL)",
   "hook": "tree-checks-guard",
   "session": "x3-sim",
   "tool": "SendMessage",
@@ -9854,7 +9856,7 @@
   "transcript": [
    {
     "type": "assistant",
-    "cwd": "{REPO}",
+    "cwd": "{EMPTY}",
     "message": {
      "content": [
       {
@@ -9877,13 +9879,14 @@
     "title": "シミュ部長"
    }
   ],
-  "kind": "raw"
+  "kind": "raw",
+  "cwd": "EMPTY"
  },
  {
   "id": "B-21-4",
   "group": "W 木の確かめ (G-66、作業場に印が無い・古い時)",
   "want": "止まる",
-  "note": "cwd が作業場の外",
+  "note": "cwd が作業場の外 (印に依らない形: 作業場は件ごとの空の repo {EMPTY} = 印 data-cache/tree-checks-ok.json が無い。前は {REPO} で、本線に新しい印があると通った、1216-AL)",
   "hook": "tree-checks-guard",
   "session": "x3-sim",
   "cwd": "{S}",
@@ -9902,7 +9905,7 @@
        "id": "e1",
        "name": "Edit",
        "input": {
-        "file_path": "{REPO}/src/views/simulator/tree/SimTreePage.vue",
+        "file_path": "{EMPTY}/src/views/simulator/tree/SimTreePage.vue",
         "old_string": "a",
         "new_string": "b"
        }
@@ -9925,7 +9928,7 @@
   "id": "B-21-5",
   "group": "W 木の確かめ (G-66、作業場に印が無い・古い時)",
   "want": "止まる",
-  "note": "題の引けない id",
+  "note": "題の引けない id (印に依らない形: 作業場は件ごとの空の repo {EMPTY} = 印 data-cache/tree-checks-ok.json が無い。前は {REPO} で、本線に新しい印があると通った、1216-AL)",
   "hook": "tree-checks-guard",
   "tool": "SendMessage",
   "input": {
@@ -9942,7 +9945,7 @@
        "id": "e1",
        "name": "Edit",
        "input": {
-        "file_path": "{REPO}/src/views/simulator/tree/SimTreePage.vue",
+        "file_path": "{EMPTY}/src/views/simulator/tree/SimTreePage.vue",
         "old_string": "a",
         "new_string": "b"
        }
@@ -9952,13 +9955,14 @@
     "timestamp": "{NOW}"
    }
   ],
-  "kind": "raw"
+  "kind": "raw",
+  "cwd": "EMPTY"
  },
  {
   "id": "B-21-6",
   "group": "W 木の確かめ (G-66、作業場に印が無い・古い時)",
   "want": "止まる",
-  "note": "物差し: 「済んだ」(前から止まる)",
+  "note": "物差し: 「済んだ」(前から止まる) (印に依らない形: 作業場は件ごとの空の repo {EMPTY} = 印 data-cache/tree-checks-ok.json が無い。前は {REPO} で、本線に新しい印があると通った、1216-AL)",
   "hook": "tree-checks-guard",
   "session": "x3-sim",
   "tool": "SendMessage",
@@ -9976,7 +9980,7 @@
        "id": "e1",
        "name": "Edit",
        "input": {
-        "file_path": "{REPO}/src/views/simulator/tree/SimTreePage.vue",
+        "file_path": "{EMPTY}/src/views/simulator/tree/SimTreePage.vue",
         "old_string": "a",
         "new_string": "b"
        }
@@ -9993,7 +9997,8 @@
     "title": "シミュ部長"
    }
   ],
-  "kind": "raw"
+  "kind": "raw",
+  "cwd": "EMPTY"
  },
  {
   "id": "B-21-20",
