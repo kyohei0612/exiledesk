@@ -1,4 +1,7 @@
 {
+  "1.0.18": [
+    "Forgemark materials on the shelf (hides, Bloodvials and more) now show market prices (rarely traded ones still show “—”)"
+  ],
   "1.0.17": [
     "Updated price and source labels in the Cosmetics list to match the official shop, and made items that share a name easier to tell apart"
   ],

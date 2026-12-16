@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.18",
+  "date": "2026-12-17",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "棚のフォージマークの素材 (皮・血の小瓶など) にも相場の値段が出るようにしました (取引の少ない物は「—」のままです)",
+    "en": "Forgemark materials on the shelf (hides, Bloodvials and more) now show market prices (rarely traded ones still show “—”)"
+   }
+  ]
+ },
+ {
   "v": "1.0.17",
   "date": "2026-12-17",
   "items": [
@@ -860,24 +872,6 @@
     "area": "",
     "text": "偉大なる高貴なお告げを空きが 2 つ無い時に使えないように、ルーンの強さのかっこ内の数値を直しました",
     "en": "Omen of Greater Exaltation now needs 2 open slots; fixed rune magnitude ranges in brackets"
-   }
-  ]
- },
- {
-  "v": "0.1.884",
-  "date": "2026-12-06",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "運営からのお知らせを、サイトを開いている人に 1 回だけポップで出せるようにしました",
-    "en": "Added a one-time popup for announcements from ExileDesk"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのお題の MOD の段を T3 以上にしました (スキルのレベルは T1 のまま)",
-    "en": "Daily challenge mods now require tier 3 or higher (skill levels stay at tier 1)"
    }
   ]
  }
