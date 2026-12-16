@@ -6,7 +6,7 @@
 import { BASE_MAX_QUALITY, RAISED_MAX_QUALITY, displayedValue, type Force } from "../craft-stage/engine";
 import type { TopicCourse } from "./topic-courses";
 import { S, H, ALWAYS } from "./topic-steps";
-import { TUT_OMEN, omenJa } from "./tut-omens";
+import { TUT_OMEN, omenJa, omenEn } from "./tut-omens";
 
 const BT = (mod: string, tier: string, x: Partial<Force> = {}): Force => ({ mod: `Boots_str/${mod}`, tier, ...x });
 const JI = (mod: string): Force => ({ mod: `Jewels_int/${mod}`, tier: "T1" });
@@ -64,7 +64,7 @@ export const ADV_COURSES: TopicCourse[] = [
     steps: [
       { ...ALWAYS(H("desecrate", ["骨 → 発現 → エッセンスで元に戻る", "Bone → reveal → essence puts it back"], [
         ["不在のアミュレットはプレフィックスが 2 つまで。今は「固定した最大マナ」と「強化のエッセンス」で満杯", "Absent Amulets hold only 2 prefixes. Now: a Fractured Mana mod + the Enhancement essence mod (full)"],
-        [`${omenJa(TUT_OMEN.sinNecro)}を付けた骨: 満杯なので、固定していない方 (強化) が冒涜に入れ替わる`, "Bone with Sinistral Necromancy: prefixes are full, so the unfractured one (Enhancement) becomes the Desecration"],
+        [`${omenJa(TUT_OMEN.sinNecro)}を付けた骨: 満杯なので、固定していない方 (強化) が冒涜に入れ替わる`, `Bone with ${omenEn(TUT_OMEN.sinNecro)}: prefixes are full, so the unfractured one (Enhancement) becomes the Desecration`],
         ["発現して、狙い (スピリットなど) が無ければほかを選ぶ", "Reveal; if your target (Spirit etc.) isn't there, pick another"],
         ["強化のエッセンス: 付ける側 (プレフィックス) が満杯なので、プレフィックスから消す。固定した MOD は消えないので、消えるのは必ず冒涜。結晶化のお告げはいらない", "Enhancement essence: its side (prefix) is full, so it removes a prefix. The Fractured one stays, so it's always the Desecration. No crystallisation omen needed"],
         ["これで最初と同じ形に戻る。ボタンも骨に戻るので、そのままもう 1 周。光のお告げを使わずに、狙い (スピリット +50) が出るまで何回でも回せる", "You're back to the start. The buttons go back to the bone, so loop again: repeat until your target (+50 Spirit) shows up, without Omen of Light"],
@@ -112,7 +112,7 @@ export const ADV_COURSES: TopicCourse[] = [
       ], [CONTEMPT])), startMods: JEWEL_HIT, cont: true, chain: [S("reveal", ["発現", "Reveal"])],
       target: "Jewels_int/JewelCastSpeed", wantReveal: { mod: "Jewels_int/JewelCastSpeed", from: 1, label: ["キャストスピード", "Cast Speed"] } },
       { ...ALWAYS(H("annul", ["「+1 個」を消しても残る", "Remove the “+1”: the mod stays"], [
-        ["プレフィックスは「何でも良い MOD」と「サフィックスモッド +1 個」の 2 つ。左側の消去のお告げで、プレフィックスから 1 つ消す", "Prefixes: a don't-care mod and “+1 Suffix Modifier allowed”. Omen of Sinistral Annulment removes one prefix"],
+        [`プレフィックスは「何でも良い MOD」と「サフィックスモッド +1 個」の 2 つ。${omenJa(TUT_OMEN.sinAnnul)}で、プレフィックスから 1 つ消す`, `Prefixes: a don't-care mod and “+1 Suffix Modifier allowed”. ${omenEn(TUT_OMEN.sinAnnul)} removes one prefix`],
         ["このコースでは「サフィックスモッド +1 個」が消える例を見せる", "This course shows “+1 Suffix Modifier allowed” being removed"],
         ["消してもサフィックスの 3 つ目は消えない。一度付いた MOD は、枠が戻っても残る", "The 3rd suffix stays. A mod that's already there remains even after the slot goes away"],
       ], [CONTEMPT, "force:Jewels_int/JewelCastSpeed|T1|d"])), omens: [TUT_OMEN.sinAnnul], startMods: JEWEL_HIT, cont: true,
@@ -138,7 +138,7 @@ export const ADV_COURSES: TopicCourse[] = [
         [`+${SPELL_RAW} は品質 ${SPELL_EDGE}% でちょうど +${displayedValue(SPELL_RAW, SPELL_EDGE)} になる (${SPELL_RAW} × ${SPELL_EDGE_X} = ${SPELL_EDGE_V} の切り捨て)。${SPELL_EDGE - 1}% では +${displayedValue(SPELL_RAW, SPELL_EDGE - 1)} のまま`, `+${SPELL_RAW} becomes +${displayedValue(SPELL_RAW, SPELL_EDGE)} at exactly ${SPELL_EDGE}% (${SPELL_RAW} × ${SPELL_EDGE_X} = ${SPELL_EDGE_V}, rounded down). At ${SPELL_EDGE - 1}% it stays +${displayedValue(SPELL_RAW, SPELL_EDGE - 1)}`],
       ], [BREACH]), startMods: [AM("EnergyShield", "T3"), AM("IncreasedCastSpeed", "T3"), AM("ManaRegeneration", "T3")], untilQuality: SPELL_EDGE, cont: true },
       { ...ALWAYS(H("chaos", ["品質を上げてからカオスを回す", "Quality first, then spam Chaos"], [
-        ["右側の抹消のお告げを掛けたカオスで、サフィックスだけを入れ替える (プレフィックスのブリーチは消えない)", "Chaos with Omen of Dextral Erasure swaps only suffixes (the Breach prefix stays)"],
+        [`${omenJa(TUT_OMEN.dexErase)}を掛けたカオスで、サフィックスだけを入れ替える (プレフィックスのブリーチは消えない)`, `Chaos with ${omenEn(TUT_OMEN.dexErase)} swaps only suffixes (the Breach prefix stays)`],
         [`このコースでは「全てのスペルスキルのレベル +${SPELL_RAW}」(T1) が付いた例を見せる。品質 ${SPELL_EDGE}% が掛かって +${displayedValue(SPELL_RAW, SPELL_EDGE)} になる`, `This course shows a hit: “+${SPELL_RAW} to Level of all Spell Skills” (T1), which becomes +${displayedValue(SPELL_RAW, SPELL_EDGE)} at ${SPELL_EDGE}% quality`],
         ["先に品質を上げておけば、当たった MOD がそのまま伸びた数字で出る", "With quality raised first, a hit shows up already boosted"],
       ], [BREACH, `qset:${SPELL_EDGE}:caster`])), omens: [TUT_OMEN.dexErase], want: { mod: "Amulets/GlobalIncreaseSpellSkillGemLevel", tier: "T1" }, cont: true,

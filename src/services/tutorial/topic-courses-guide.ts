@@ -7,7 +7,7 @@
 import { OMEN_KEY, SANCTIFY_MIN, SANCTIFY_MAX, BASE_MAX_QUALITY, RAISED_MAX_QUALITY, displayedValue, sanctifiedValue, sanctifyChanceAtLeast, type Force } from "../craft-stage/engine";
 import type { TopicCourse } from "./topic-courses";
 import { H } from "./topic-steps";
-import { TUT_OMEN } from "./tut-omens";
+import { TUT_OMEN, omenJa, omenEn } from "./tut-omens";
 
 const AM = (mod: string, tier: string): Force => ({ mod: `Amulets/${mod}`, tier });
 const SPELL = "Amulets/GlobalIncreaseSpellSkillGemLevel";
@@ -42,7 +42,7 @@ export const GUIDE_COURSES: TopicCourse[] = [
       { ...H("ess:the Breach:perfect", [`品質の上限を ${CAP}% に (運なし)`, `Max quality to ${CAP}% (no luck)`], [
         [`始めは黄 (レア) の不在のアミュレット。サフィックスに「全てのスペルスキルのレベル +${RAW}」(T1) とキャストスピード、プレフィックスは何でも良い MOD が 1 つだけ`, `Start: a yellow (Rare) Absent Amulet with “+${RAW} to Level of all Spell Skills” (T1) and Cast Speed as suffixes, and only 1 don't-care prefix`],
         [`+${RAW} (T1) を当てる所は上級の「品質を上げてからカオス」で。ここは持っている所から`, `Hitting +${RAW} (T1) is in the Advanced course “Quality first, then Chaos”. Here you already have it`],
-        ["左側の結晶化のお告げを掛けたブリーチのエッセンス。消えるのはプレフィックスで、プレフィックスは外れ 1 つしか無いので、消えるのは必ずそれ", "Essence of the Breach with Omen of Sinistral Crystallisation removes a prefix. There is only the don't-care one, so that is always the one removed"],
+        [`${omenJa(TUT_OMEN.sinCrystal)}を掛けたブリーチのエッセンス。消えるのはプレフィックスで、プレフィックスは外れ 1 つしか無いので、消えるのは必ずそれ`, `Essence of the Breach with ${omenEn(TUT_OMEN.sinCrystal)} removes a prefix. There is only the don't-care one, so that is always the one removed`],
         [`「品質の最大値 +${CAP - BASE_MAX_QUALITY}%」が付いて、品質の上限が ${BASE_MAX_QUALITY}% から ${CAP}% になる`, `It adds “+${CAP - BASE_MAX_QUALITY}% to Maximum Quality”: max quality goes from ${BASE_MAX_QUALITY}% to ${CAP}%`],
       ], "rare"), omens: [TUT_OMEN.sinCrystal], startMods: ABSENT_SPELL },
       { ...H("catalyst_caster", [`キャスターの品質を ${CAP}% に (運なし)`, `Caster quality to ${CAP}% (no luck)`], [

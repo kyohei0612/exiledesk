@@ -18,7 +18,7 @@
 | T-05 | 印 | src/state/tutorial/craft-lesson.ts:prepareStep・src/state/tutorial/prep-step.ts:(頭)・src/state/tutorial/prep-step.ts:revealSeed・tests/tutorial/topic-courses.test.ts:keep |
 | T-06 | 印 | src/services/tutorial/topic-courses-adv.ts:ADV_COURSES・src/services/tutorial/topic-courses.ts:ALWAYS |
 | T-07 | 印 | scripts/tut-rule-table.mjs:(頭)・src/services/tutorial/course-release.ts:RELEASED |
-| T-08 | 印 | scripts/check-ja-terms.mjs:PENDING・src/services/tutorial/tut-omens.ts:omenJa・src/state/tutorial/craft-topic.ts:(頭) |
+| T-08 | 印 | scripts/check-ja-terms.mjs:PENDING・src/services/tutorial/tut-omens.ts:omenJa・src/services/tutorial/tut-omens.ts:omenEn・src/state/tutorial/craft-topic.ts:(頭) |
 | T-09 | 印 | src/views/simulator/tutorial/tut-route.ts:TUT_GOALS |
 | T-10 | 印 | src/views/simulator/tutorial/tut-rule-table.ts:DONE_RULES・src/views/simulator/tutorial/use-sim-tutorial.ts:(頭)・src/views/simulator/tutorial/use-sim-tutorial.ts:DONE |
 | T-11 | 印 | src/views/simulator/tutorial/tut-data.ts:TUT_EDITABLE |

@@ -4,6 +4,7 @@
  * 1.0 でお告げの名前が変わってもエンジンのデータの直し 1 か所で効く。引けない時は読み込みで落とす (テストで気づく)
  */
 import { FACTION_TAG, jaOfOmen, omenFor, type StageSide } from "../craft-stage/engine";
+import { enOf } from "../../state/for-share/craft-stage-shelf";
 
 const side = (kind: string, s: StageSide): string => {
   const key = omenFor(kind, s);
@@ -43,5 +44,11 @@ export const TUT_OMEN = {
 export const omenJa = (key: string): string => {
   const name = jaOfOmen(key);
   if (!name) throw new Error(`tut-omens: お告げ ${key} の日本語名がエンジンに無い`);
+  return name;
+};
+/** お告げの英語名 (ゲームの英語名、棚と同じ enOf)。英語の文の中もここから (T-08、12-16) */
+export const omenEn = (key: string): string => {
+  const name = enOf(key, null);
+  if (name === key) throw new Error(`tut-omens: お告げ ${key} の英語名が無い`);
   return name;
 };

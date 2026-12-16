@@ -12,7 +12,7 @@ import { essenceShelf } from "../../state/for-share/craft-stage-shelf";
 import { ADV_COURSES } from "./topic-courses-adv";
 import { GUIDE_COURSES } from "./topic-courses-guide";
 import { S, H, ALWAYS } from "./topic-steps";
-import { TUT_OMEN } from "./tut-omens";
+import { TUT_OMEN, omenJa, omenEn } from "./tut-omens";
 
 /** how = 案内に出すやさしい箇条書き (2026-10-17 オーナー「赤ちゃんに説明するくらい簡単に」)。無い手はカードの公式の説明と決まりの文を出す */
 /** prep = 今のアイテムにこの手が打てない時、白 (start があればそのレア度の MOD 0 個) から打ってこの手が打てる状態を作る手 ([] = 白。craft-lesson.ts) */
@@ -187,7 +187,7 @@ export const TOPIC_COURSES: TopicCourse[] = [
         ["付ける側 (プレフィックス / サフィックス) が埋まっている時は、その側から消える", "If the side it adds to (prefix / suffix) is full, the removed mod comes from that side"],
       ], ["alchemy"])),
       { ...ALWAYS(H("ess:Opulence:perfect", ["お告げで消す側を決める", "Pick the side to remove with an omen"], [
-        ["右側の結晶化のお告げを掛けると、消える MOD がサフィックスからだけになる (左側ならプレフィックスから)", "With Omen of Dextral Crystallisation, the removed mod is a suffix only (Sinistral: prefix only)"],
+        [`${omenJa(TUT_OMEN.dexCrystal)}を掛けると、消える MOD がサフィックスからだけになる (左側ならプレフィックスから)`, `With ${omenEn(TUT_OMEN.dexCrystal)}, the removed mod is a suffix only (Sinistral: prefix only)`],
         ["付くのは、いつも通りエッセンスの MOD (必ず付く)", "The essence's mod is still always added"],
       ], ["alchemy"])), omens: [TUT_OMEN.dexCrystal] },
       ALWAYS(H("ess:Adaptive Alloy:perfect", ["合金 = パーフェクトと同じ", "Alloys work like Perfect essences"], [
@@ -224,7 +224,7 @@ export const TOPIC_COURSES: TopicCourse[] = [
   },
   {
     id: "desecrate", level: 2, title: ["冒涜を学ぶ", "Learn desecration"], base: "Gold Ring", itemLevel: 64,
-    learn: ["骨 4 種と発現・左右のネクロマンシー・アビスの反響・勢力のお告げ (ウラマン・アマナム・クルガル)・光のお告げ・アビスのエッセンス・腐食のお告げ", "4 bones and revealing, Necromancy, Abyssal Echoes, faction omens (Ulaman, Amanamu, Kurgal), Omen of Light, Essence of the Abyss, Omen of Putrefaction"],
+    learn: [`骨 4 種と発現・${omenJa(TUT_OMEN.sinNecro)}・${omenJa(TUT_OMEN.dexNecro)}・アビスの反響・勢力のお告げ (ウラマン・アマナム・クルガル)・光のお告げ・アビスのエッセンス・腐食のお告げ`, `4 bones and revealing, ${omenEn(TUT_OMEN.sinNecro)}, ${omenEn(TUT_OMEN.dexNecro)}, Abyssal Echoes, faction omens (Ulaman, Amanamu, Kurgal), Omen of Light, Essence of the Abyss, Omen of Putrefaction`],
     // 2026-10-17 オーナー「次は冒涜のチュートリアル。勢力系はアマナムとか付ける時はそのアイテムのアマナムだけ一覧で」。
     // 骨 → 発現は 1 つの手 (chain)。冒涜の MOD は 1 つのアイテムに 1 つまでなので、骨の手は毎回 MOD 4 つの黄 (レア) から (ALWAYS)
     steps: [
@@ -246,7 +246,7 @@ export const TOPIC_COURSES: TopicCourse[] = [
         ["発現の候補に、異界の MOD も入る", "The reveal options can also include Otherworldly mods"],
       ], ["alchemy"])), chain: [S("reveal", ["発現", "Reveal"])] },
       { ...ALWAYS(H("desecrate", ["お告げで付く側を決める", "Pick the side with an omen"], [
-        ["左手のネクロマンシーのお告げを掛けると、未発現の MOD がプレフィックスに付く (右側ならサフィックス)", "With Omen of Sinistral Necromancy, the Unrevealed mod goes to a prefix (Dextral: suffix)"],
+        [`${omenJa(TUT_OMEN.sinNecro)}を掛けると、未発現の MOD がプレフィックスに付く (右側ならサフィックス)`, `With ${omenEn(TUT_OMEN.sinNecro)}, the Unrevealed mod goes to a prefix (Dextral: suffix)`],
         ["その側が埋まっている時は、その側の MOD がランダムに 1 つ消えて入れ替わる", "If that side is full, a random mod on that side is replaced"],
         // 始めはプレ 2・サフィ 2 で決める: アルケミーでサフィ 3 つになると左側のお告げが「今は意味なし」で外れ、手が終わらなかった (11-05、T-06)
       ], "rare")), startMods: [{ mod: "Rings/IncreasedLife", tier: "T6" }, { mod: "Rings/IncreasedAccuracy", tier: "T7" }, { mod: "Rings/FireResistance", tier: "T5" }, { mod: "Rings/Strength", tier: "T4" }],
@@ -291,25 +291,25 @@ export const TOPIC_COURSES: TopicCourse[] = [
     // 付ける手は黄 (レア) の MOD 0 個から、消す手は MOD 4 つ (錬金術)、入れ替える手は MOD 6 つの満杯 (FULL) から。最後は神 (聖別) で完了
     steps: [
       { ...H("exalt", ["プレフィックスにだけ足す", "Add only a prefix"], [
-        ["左側の高貴なお告げを掛けると、高貴なオーブはプレフィックスにだけ MOD を足す", "With Omen of Sinistral Exaltation, the Exalted Orb adds only a prefix"],
+        [`${omenJa(TUT_OMEN.sinExalt)}を掛けると、高貴なオーブはプレフィックスにだけ MOD を足す`, `With ${omenEn(TUT_OMEN.sinExalt)}, the Exalted Orb adds only a prefix`],
         ["お告げはカレンシーより先に掛ける。使うと 1 枚なくなる", "Apply the omen before the currency. It's used up when you use the currency"],
       ], "rare"), omens: [TUT_OMEN.sinExalt] },
       { ...H("exalt", ["サフィックスにだけ足す", "Add only a suffix"], [
-        ["右側の高貴なお告げを掛けると、高貴なオーブはサフィックスにだけ MOD を足す", "With Omen of Dextral Exaltation, the Exalted Orb adds only a suffix"],
+        [`${omenJa(TUT_OMEN.dexExalt)}を掛けると、高貴なオーブはサフィックスにだけ MOD を足す`, `With ${omenEn(TUT_OMEN.dexExalt)}, the Exalted Orb adds only a suffix`],
       ], "rare"), omens: [TUT_OMEN.dexExalt] },
       { ...H("exalt", ["1 回で 2 つ足す", "Add 2 at once"], [
         ["偉大なる高貴なお告げを掛けると、高貴なオーブ 1 個で MOD が 2 つ付く", "With Omen of Greater Exaltation, one Exalted Orb adds 2 mods"],
         ["どちらの側に付くかは運。空きが 1 つしか無ければ 1 つだけ", "Which side is luck. If only 1 slot is open, only 1 is added"],
       ], "rare"), omens: [OMEN_KEY.greater] },
       { ...H("exalt", ["プレフィックスに 2 つ足す", "Add 2 prefixes"], [
-        ["お告げは重ねて掛けられる。偉大なる高貴 + 左側の高貴なら、プレフィックスに 2 つ", "Omens stack. Greater + Sinistral Exaltation adds 2 prefixes"],
+        [`お告げは重ねて掛けられる。偉大なる高貴 + ${omenJa(TUT_OMEN.sinExalt)}なら、プレフィックスに 2 つ`, `Omens stack. Greater + ${omenEn(TUT_OMEN.sinExalt)} adds 2 prefixes`],
       ], "rare"), omens: [OMEN_KEY.greater, TUT_OMEN.sinExalt] },
       { ...ALWAYS(H("annul", ["プレフィックスからだけ消す", "Remove only a prefix"], [
-        ["左側の消去のお告げを掛けると、消去のオーブはプレフィックスからだけ 1 つ消す", "With Omen of Sinistral Annulment, the Orb of Annulment removes only a prefix"],
+        [`${omenJa(TUT_OMEN.sinAnnul)}を掛けると、消去のオーブはプレフィックスからだけ 1 つ消す`, `With ${omenEn(TUT_OMEN.sinAnnul)}, the Orb of Annulment removes only a prefix`],
         ["どのプレフィックスが消えるかは運 (フラクチャーは消えない)", "Which prefix is luck (Fractured mods stay)"],
       ], ["alchemy"])), omens: [TUT_OMEN.sinAnnul] },
       { ...ALWAYS(H("annul", ["サフィックスからだけ消す", "Remove only a suffix"], [
-        ["右側の消去のお告げを掛けると、消去のオーブはサフィックスからだけ 1 つ消す", "With Omen of Dextral Annulment, the Orb of Annulment removes only a suffix"],
+        [`${omenJa(TUT_OMEN.dexAnnul)}を掛けると、消去のオーブはサフィックスからだけ 1 つ消す`, `With ${omenEn(TUT_OMEN.dexAnnul)}, the Orb of Annulment removes only a suffix`],
       ], ["alchemy"])), omens: [TUT_OMEN.dexAnnul] },
       // 削減は MOD レベルが同じだと運になるので、一番低い物が 1 つだけの決まった MOD で始める (2026-10-18 オーナー「同じ MOD レベルだとランダムでややこしい、どれか 1 つ確定で消せる話に」)
       { ...H("chaos", ["一番 MOD レベルの低い MOD を入れ替える", "Replace the lowest-level mod"], [
@@ -322,18 +322,18 @@ export const TOPIC_COURSES: TopicCourse[] = [
         { mod: "Rings/ColdResistance", tier: "T2" }, { mod: "Rings/Strength", tier: "T8" },
       ] },
       { ...ALWAYS(H("chaos", ["プレフィックスを入れ替える", "Replace a prefix"], [
-        ["左側の抹消のお告げを掛けると、カオスオーブはプレフィックスからだけ 1 つ消す", "With Omen of Sinistral Erasure, the Chaos Orb removes only a prefix"],
+        [`${omenJa(TUT_OMEN.sinErase)}を掛けると、カオスオーブはプレフィックスからだけ 1 つ消す`, `With ${omenEn(TUT_OMEN.sinErase)}, the Chaos Orb removes only a prefix`],
         ["MOD が 6 つで満杯の時は、空いたプレフィックスに新しい MOD が付く (入れ替え)", "With all 6 slots full, the new mod goes into the freed prefix (a swap)"],
       ], FULL)), omens: [TUT_OMEN.sinErase] },
       { ...ALWAYS(H("chaos", ["サフィックスを入れ替える", "Replace a suffix"], [
-        ["右側の抹消のお告げを掛けると、カオスオーブはサフィックスからだけ 1 つ消す", "With Omen of Dextral Erasure, the Chaos Orb removes only a suffix"],
+        [`${omenJa(TUT_OMEN.dexErase)}を掛けると、カオスオーブはサフィックスからだけ 1 つ消す`, `With ${omenEn(TUT_OMEN.dexErase)}, the Chaos Orb removes only a suffix`],
         ["MOD が 6 つで満杯の時は、空いたサフィックスに新しい MOD が付く (入れ替え)", "With all 6 slots full, the new mod goes into the freed suffix (a swap)"],
       ], FULL)), omens: [TUT_OMEN.dexErase] },
       { ...H("chaos", ["一番低いプレフィックスを入れ替える", "Replace the lowest prefix"], [
-        ["削減と左側の抹消は一緒に掛けられる。プレフィックスの中で MOD レベルが一番低い物を消す", "Whittling and Sinistral Erasure stack: the lowest-level prefix is removed"],
+        [`削減と${omenJa(TUT_OMEN.sinErase)}は一緒に掛けられる。プレフィックスの中で MOD レベルが一番低い物を消す`, `Whittling and ${omenEn(TUT_OMEN.sinErase)} stack: the lowest-level prefix is removed`],
         ["このアイテムでは プレフィックスの 命中力 (MOD レベル 11) が必ず消える。サフィックスの筋力 (MOD レベル 1) の方が低くても、サフィックスは消えない", "On this item the Accuracy prefix (mod level 11) is always removed. Strength (mod level 1) is lower, but it's a suffix, so it stays"],
         ["満杯なので、空いたプレフィックスに新しい MOD が付く", "The item is full, so the new mod goes into the freed prefix"],
-        ["左右の抹消どうし (左 + 右) は一緒に掛けられない", "Sinistral and Dextral Erasure can't be used together"],
+        [`${omenJa(TUT_OMEN.sinErase)}と${omenJa(TUT_OMEN.dexErase)}は一緒に掛けられない`, `${omenEn(TUT_OMEN.sinErase)} and ${omenEn(TUT_OMEN.dexErase)} can't be used together`],
       ], "rare"), omens: [OMEN_KEY.whittling, TUT_OMEN.sinErase], startMods: [
         { mod: "Rings/IncreasedLife", tier: "T1" }, { mod: "Rings/IncreasedMana", tier: "T3" }, { mod: "Rings/IncreasedAccuracy", tier: "T7" },
         { mod: "Rings/FireResistance", tier: "T2" }, { mod: "Rings/IncreasedCastSpeed", tier: "T2" }, { mod: "Rings/Strength", tier: "T8" },
