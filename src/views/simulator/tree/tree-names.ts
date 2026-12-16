@@ -146,7 +146,7 @@ function clashHead(ess: string): string {
   return isAlloyKey(ess) ? tr("合金と同一ファミリーがついた", "A mod of the same family as the Alloy was added") : tr("エッセンスと同一ファミリーがついた", "A mod of the same family as the Essence was added");
 }
 /**
- * 低ティアの箱の題。1 つだけは「<狙い> 低ティア MOD」。スイッチ lowTierNet の下で同じ手の下に 1 枚に重なる低ティアの箱 (lowTierMates) が 2 つ以上なら、
+ * 低ティアの箱の題。1 つだけは「<狙い> 低ティア MOD」。同じ手の下に 1 枚に重なる低ティアの箱 (lowTierMates) が 2 つ以上なら、
  * 狙いを全部並べ札に収まるよう終わりの MOD を外す (「混沌・火・冷気・雷耐性 低ティア」、S-33g hand G12c。12-03 オーナー「まぁ確かに1枠でよさそうだもんなその予測不可の処理」)
  */
 function lowTierHead(b: Pick<TreeBox, "out" | "junkKey"> & { parent?: string | null; id?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
@@ -159,11 +159,11 @@ function lowTierHead(b: Pick<TreeBox, "out" | "junkKey"> & { parent?: string | n
 }
 /**
  * 箱の題。種類 (tree-box-kind の titleKindOf、表 tree-box-table の BOX_PICK_ORDER の順) を選び、表の題の作り (BOX_LOOK の title) で呼び分ける。
- * 親の手は今のタブの木から、片方だけ当たりは描いている木 drawn で見る (前と同じ)
+ * 親の手は今のタブの木から、片方だけ当たりは描いている木 drawn で見る (前と同じ)。✦ の印の有る無し (hand H6・view H4) も今のタブの木から、boxHeadOf (boxKindOf) と同じ見方
  */
 export function headOf(b: Pick<TreeBox, "out" | "aim" | "anyOf" | "mergedOuts"> & { parent?: string | null; junkKey?: string }, aimShort: (a: NonNullable<TreeBox["aim"]>) => string, drawn?: TreeDoc): string {
-  const ph = b.parent ? useTree().doc.value.boxes[b.parent]?.hand : null;
-  return headByKind(titleKindOf(b, ph, () => halfHitBox(b, drawn)), b, ph, aimShort);
+  const doc = useTree().doc.value, ph = b.parent ? doc.boxes[b.parent]?.hand : null;
+  return headByKind(titleKindOf(b, ph, () => halfHitBox(b, drawn), fractureMarks(doc).length > 0), b, ph, aimShort);
 }
 type HeadBox = Parameters<typeof headOf>[0];
 /** 木の箱の枠の題 (TreeBox): 打たない箱・帯で見せる枠の頭 (bands) も表の種類 (tree-box-kind の boxKindOf) で */
@@ -224,7 +224,7 @@ function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNull
   const k = b.junkKey, doc0 = useTree().doc.value;
   // 狙いが消えた人に付ける狙いが付いた箱 (S-27d、鍵 g:) も題は「狙いが消えた」だけ (付けた瞬間の事なので。10-31 オーナー「狙いが消えただけでいいんじゃない？日本語的に」)。付いた狙いはカードの狙いの行で分かる
   // 完成形に無いエッセンスの MOD は外れなので、消えても MOD 名の題は作らない (hand G2、11-07。前の「<MOD> が消えた」は撤回)
-  // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道で低ティア MOD が消えた箱 (鍵 lk:0) は「低ティア MOD が消えた」(外れの箱へまとめない)
+  // (S-33g ⑨) 低ティアの道で低ティア MOD が消えた箱 (鍵 lk:0) は「低ティア MOD が消えた」(外れの箱へまとめない)
   const base0 = b.out === "any" && b.parent && veilKeep(doc0.boxes[b.parent]?.hand) ? tr("未発現の冒涜が付いた", "Unrevealed desecrated mod added") : lowTierGoneOf(k) && b.out !== "lost" ? tr("低ティア MOD が消えた", "Low-tier mod removed") : essJunkHead(b, ph, aimShort) ?? junkSideHead(b, k) ?? outsName(b);
   // 木の手で付けたエッセンス / 合金の MOD が消えた枝 (鍵 n:、S-65b): MOD の名前は出さず「エッセンスの MOD が消えた」とだけ付ける (hand G2 の MOD 名の題は作らないまま)
   // 合金で付けた MOD なら「合金の MOD が消えた」(11-11 オーナー「おけ」)。種類は親の見本にあってこの箱の見本に無いクラフト MOD をエンジンの craftedKindOf で

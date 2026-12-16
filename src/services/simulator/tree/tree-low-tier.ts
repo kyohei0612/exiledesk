@@ -62,7 +62,7 @@ function lowTierNetAbove(doc: TreeDoc, id: string | undefined): TreeBox | undefi
   return undefined;
 }
 /**
- * (スイッチ lowTierNet、S-33g ⑨、12-03 オーナー「ネームドにしないと同じ枠にいっちゃうよね？そいつだけの処理で決めてあげた方が良さそうだね最後まで」)
+ * (S-33g ⑨、12-03 オーナー「ネームドにしないと同じ枠にいっちゃうよね？そいつだけの処理で決めてあげた方が良さそうだね最後まで」)
  * 箱 at (低ティアの箱かその下) の品 item の MOD m が低ティアの MOD (重なる狙いの系統を段の足りない形で持つ) ならその狙い = ネームド (tree-mod-kind の why "lowTier")
  */
 export const lowTierHeldAim = (data: PatchData, doc: TreeDoc, m: StageMod, item: StageItem | null | undefined, at: string | undefined): Aim | undefined => {

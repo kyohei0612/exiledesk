@@ -162,7 +162,7 @@ export function contentOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed: R
   const c = contentParts(data, doc, it, aimed, eleJunk);
   // 狙いとして発現した冒涜の MOD の数 (#a。骨の手のある箱と比べる時だけ見る = 冒涜の MOD は 1 品 1 つ E-60。外れの冒涜は #d)
   const da = [...it.prefixes, ...it.suffixes].filter((m) => m.desecrated && !m.unrevealed && !m.fractured && !isMissMod(m, c.miss, it)).length;
-  // 完成形と同じ MOD の置き石は完成形の狙いと同じ印 (名前と側・冒涜で付いたか「印@冒」で分ける、S-33n4。前の別の札 #s は ⑦ R8 でやめた)
+  // 完成形と同じ MOD の置き石は完成形の狙いと同じ印 (名前と側・冒涜で付いたか「印@冒」で分ける、S-33n4・box D1。前の別の札 #s は ⑦ R8 でやめた)
   return `${[...c.keys].sort().join(",")}${frameOf(it)}#${junkOne(c.body)}#a${da}`;
 }
 /** 中身の鍵の部分 (keys = 印の札、miss = 印の札での外れの式の相手、body = 体)。contentOf と止まりの文 (contentDiff) が同じ物を使う */
@@ -171,7 +171,7 @@ export function contentOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed: R
 export function contentParts(data: PatchData, doc: TreeDoc, it: StageItem, aimed: ReadonlySet<string>, eleJunk = false): { keys: Set<string>; miss: MissAims; body: string } {
   // 完成形と同じ MOD の置き石もほかのネームドと同じ: 印ありは名前の印、印なしは外れ (S-33n3・S-33n4、⑦ R8)
   const goals = aimedAims(data, doc, aimed), opts = aimOpts(data), miss = missAims(data, goals);
-  const keys = new Set<string>(), dupN = new Map<string, number>(); // (S-60・hand D14) 同じ名前の印の MOD が 2 つ以上なら「印×2」も鍵に (1 つと 2 つは別の中身)
+  const keys = new Set<string>(), dupN = new Map<string, number>(); // (S-60・hand D14・box D4) 同じ名前の印の MOD が 2 つ以上なら「印×2」も鍵に (1 つと 2 つは別の中身)
   for (const m of [...it.prefixes, ...it.suffixes]) { const g = goals.find((a) => !a.anyEle && isAimMod(m, targetsOf(data, [heldGoal(a, it)]), opts)); if (g) { const mk = markOf(doc, g); if (keys.has(mk) && !m.unrevealed) { const n = (dupN.get(mk) ?? 1) + 1; dupN.set(mk, n); keys.add(`${mk}×${n}`); } keys.add(mk); } const w = g && !m.fractured && !m.unrevealed ? (m.desecrated ? "冒" : m.crafted || craftedKindOf(data, m) ? "E" : "") : ""; if (w) keys.add(`${markOf(doc, g!)}@${w}`); if (g && m.abyssMark) keys.add(`${markOf(doc, g)}@${m.side === "prefix" ? "p" : "s"}`); } // (S-60) 名前の印のうちアビサルロードの紋章だけはどちらの側にも付く (E-52) ので「印@p」「印@s」も入れる = 側違いは別の中身 (r/P0faWp98)。(スイッチ wayJoin、S-60e) 名前の印の MOD が冒涜・エッセンス / 合金で付いたら「印@冒」「印@E」も入れる = どの MOD が冒涜で付いたかが違えば別の中身 (オーナー 11-25「冒涜絡むと違う箱判定でいいのでは」)
   // いずれかの元素耐性の n 番は、当たる元素耐性が n 個ある時だけ (S-10h ②。MOD ごとに 1 番目の札へ寄せると 2 番が鍵に入らなかった)
   // (スイッチ eleNoMark、S-10h2 ⑥・決め 4) 番号は結び (eleClaimOf、前の品の番号の印を先に見る) で取った本 = ① が消えて ② が残った箱と ② が消えて ① が残った箱は別の中身
@@ -260,7 +260,7 @@ export function blockMarkOf(data: PatchData, doc: TreeDoc, it: StageItem, aimed:
 /** 外れの印の覚え (品ごと) */
 const MARKS = new WeakMap<StageItem, Map<string, string>>();
 /**
- * 枠に入れるエンチャント・予見済み。全部同じ時だけ同じ枠 (S-60b)。品質 (値・カタリストの種類・カタリストの品質) は 11-08 から入れない (オーナー「品質はやっぱり無視だな。
+ * 枠に入れるエンチャント・予見済み。全部同じ時だけ同じ枠 (S-60b・box D8)。品質 (値・カタリストの種類・カタリストの品質) は 11-08 から入れない (オーナー「品質はやっぱり無視だな。
  * 同じ箱リストにはいれないでおこう」「カタリストって絶対にしょくばい使うならそのカタリストで上書きする」。前は 11-04「品質も枠に入れて全部同じ時だけで」)。
  * 品質の欄 ~q0.. は配置の鍵 (tree-frame の frameKeyOf) と理由の文 (contentDiff) の並びのために空で残す
  * 品に刺さっているルーン (augments) は名前の組で入れる (順は見ない、11-05)。刺したルーンで確率・打てる手が変わるので別の状態 (11-07 オーナー「ルーンは手で付けたところとかでおｋ
@@ -280,7 +280,7 @@ function junkOne(body: string): string {
   const [pp, px, pc] = side(p), [ss, sx, sc] = side(s);
   return `${[pp, ss, ...rest].join("|")}#d${px}.${sx}#c${pc}.${sc}`;
 }
-/** (S-60d ②) 人にクラフト MOD の空きがあるか (アストリッドの創造性で枠が増えた人はクラフトの外れを持っていてもエッセンスを打てる、E-11h のエンジンの craftedSlot と同じ数え) */
+/** (S-60d ②・box D10) 人にクラフト MOD の空きがあるか (アストリッドの創造性で枠が増えた人はクラフトの外れを持っていてもエッセンスを打てる、E-11h のエンジンの craftedSlot と同じ数え) */
 const craftRoom = (it: StageItem): boolean => allMods(it).filter((m) => m.crafted).length < craftedLimitOf(it);
 export { looseKey, failRuneFreeAt, runeFreeAt, needsDesecrated, needsBoneFree, aimCount } from "./tree-judge-keys";
 import { runeCutAt, runesAt, keyAt, looseKey, needsDesecrated, needsBoneFree, aimCount } from "./tree-judge-keys";
@@ -400,7 +400,7 @@ export function judgeMemo(data: PatchData, doc: TreeDoc): Judge {
     looseMemo.set(id, out);
     return out;
   };
-  /** to と比べる中身 (to が光のお告げの手のある箱なら冒涜の発現済みの数も) */
+  /** to と比べる中身 (to が光のお告げの手のある箱なら冒涜の発現済みの数も。1 品 1 つの手の箱へ入る比べ = box D9) */
   // room = 人にクラフト MOD の空きがある (S-60d ②): エッセンスの手の箱へもエッセンスの外れの数を見ない (打てるので分けない)
   const keyFor = (to: string, k: string, room = false): string => runesAt(doc, to, keyAt(k, needsDesecrated(doc, to), needsCrafted(doc, to) && !room, needsBoneFree(doc, to)));
   const setFor = (to: string, id: string, room = false): ReadonlySet<string> | null => {

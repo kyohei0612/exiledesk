@@ -64,7 +64,7 @@ function contentOfBox(data: PatchData, d: TreeDoc, id: string, f: Frame | undefi
   const mods = [...f.item.prefixes, ...f.item.suffixes];
   // ✦ はネームドだけ名前で、ネームレスの ✦ は数だけ (外れの ✦ が何の MOD かで兄弟を分けない、S-33n9・S-161。洗いの K4)
   const fr = mods.filter((m) => m.fractured), frNamed = fr.filter((m) => modKindOf(data, d, m as StageMod, f.item as StageItem, id).kind === "named").map((m) => m.modId).sort();
-  // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道の低ティア MOD (ネームド) も名前の組に (低ティアの箱そのものは重ねたまま = G12b) = 持つ箱と消えた箱を兄弟にせず手を写さない。持たない木は鍵を変えない
+  // (S-33g ⑨) 低ティアの道の低ティア MOD (ネームド) も名前の組に (低ティアの箱そのものは重ねたまま = G12b) = 持つ箱と消えた箱を兄弟にせず手を写さない。持たない木は鍵を変えない
   const lt = isLowTierBox(b) ? [] : mods.filter((m) => !m.fractured && !!lowTierHeldAim(data, d, m as StageMod, f.item as StageItem, id)).map((m) => m.modId).sort();
   const names = JSON.stringify([[...f.aimed].sort(), frNamed, fr.length - frNamed.length, ...(lt.length ? [lt] : [])]);
   const both = bothOf(b.junkKey).sort().join("+");

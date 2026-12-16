@@ -47,7 +47,7 @@ const ownOf = (doc: TreeDoc, b: Pick<TreeBox, "outs">): Aim[] => {
   const k = (a: Aim): string => `${aimKey(a)}#${a.anyEle ?? 0}`;
   return xs.filter((a, i) => xs.findIndex((x) => k(x) === k(a)) === i);
 };
-/** 外れ・打った後・外れが消えた・狙いが消えたに側の鍵を付ける (S-65・run E5。狙いが消えたは消去もほかの手と同じく側で分ける、11-04。鍵があればそのまま) */
+/** 外れ・打った後・外れが消えた・狙いが消えたに側の鍵を付ける (S-65・run E5・box E1。狙いが消えたは消去もほかの手と同じく側で分ける、11-04。鍵があればそのまま) */
 function sided(oc: Outcome, before: StageItem, after: StageItem): Outcome {
   // 狙いの付かないエッセンスの結果 (当たりで札が空) は洗い出しでは打った後の箱
   const bare = oc.out === "hit" && !oc.hits.length;
@@ -57,7 +57,7 @@ function sided(oc: Outcome, before: StageItem, after: StageItem): Outcome {
 }
 
 /**
- * 箱 b の手の結果 (回す・見本・精査・配置で同じ)。☑ の無い MOD は外れ MOD (10-27 オーナー「チェックなしは外れ MOD 扱いでしょ」): 当たりはこの手の当たりの箱の札 (☑) だけ、
+ * 箱 b の手の結果 (回す・見本・精査・配置で同じ、100 人回しの当たりも = box C8)。☑ の無い MOD は外れ MOD (10-27 オーナー「チェックなしは外れ MOD 扱いでしょ」): 当たりはこの手の当たりの箱の札 (☑) だけ、
  * 狙いが消えたは打つ前の ☑ で付いた狙い (aimed) だけで数え、木のほかの箱の狙いは外れ MOD として外れ・外れが消えたに入れる。
  * 前は木全部の狙いで数え、☑ の無いキャストスピードが付いた・消えた人に行き先が無く止まった (r/ibMlQuAV の 2 段目のカオスで 30 人中 28 人)。aims は木の狙い (エッセンス・フラクチャーはそのまま)。
  * aimed = 打つ前のアイテムの ☑ で付いた狙い (tree-judge)。渡すと、付いていて ☑ の無い完成形の MOD は外れ MOD として数える
@@ -197,7 +197,7 @@ function beforeCounts(data: PatchData, doc: TreeDoc, h: Hand | null | undefined,
 function nextKeyed<T extends { out: OutKind; junkKey?: string }>(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, oc: T, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined, eg?: string): T {
   if ((oc.out === "hit" && (oc as { hits?: readonly Aim[] }).hits?.length !== 0) || fracFree(doc, h)) return oc;
   // 発現で選ぶ手は打った後に未発現が残らない (③ 見積もりは発現の前の形)
-  // 名前の印の MOD が消えた鍵は、残したい MOD を決めていない手の、狙いが消えた以外の結果だけ (決めた手は選んだ MOD が狙い = 消えたら狙いが消えた、選ばなければ外れ。S-27d)
+  // 名前の印の MOD が消えた鍵は、残したい MOD を決めていない手の、狙いが消えた以外の結果だけ (box E6。決めた手は選んだ MOD が狙い = 消えたら狙いが消えた、選ばなければ外れ。S-27d)
   const nk = joinKeys(joinKeys(nextKeyOf(before, after, kept, veilPick(h), starAimOf(data, doc, kept, after)), !h?.keep && oc.out !== "lost" ? namedGoneKey(doc, before, after, kept) : undefined), oc.out === "lost" ? lostKeyOf(before, after, kept, doc, eg, data, dupGoneOf(data, doc, h, before, after)) : undefined);
   const rv = veilPick(h) ? revealedOf(before, after) : null, all = joinKeys(nk, wayKeyOf(data, doc, before, after, kept, rv)); // 外れの付き方の増減も枝の鍵に (S-60e2、スイッチ wayBranch。比べ contentOf と同じ体で数える)。発現で選ぶ手で発現した MOD は付き方に数えない (箱は発現の前の形で作る ③ と同じ。前は鍵が合わず最初の外れの箱へ落ちた)
   return all ? { ...oc, junkKey: joinKeys(oc.junkKey, all) } : oc;
@@ -220,7 +220,7 @@ function lostKeyOf(before: StageItem, after: StageItem, kept: ReadonlySet<string
   return gone.length ? `d:${gone.join(",")}` : undefined;
 }
 /**
- * 名前の印の付いた完成形に無い MOD (木の手のエッセンス / 合金で付けた物、hand G2) が消えた数の鍵 `n:<数>` (S-65b)。側の数は同じでも、中身 (名前の印の組) が打つ前と違うので別の枝
+ * 名前の印の付いた完成形に無い MOD (木の手のエッセンス / 合金で付けた物、hand G2) が消えた数の鍵 `n:<数>` (S-65b・box E5)。側の数は同じでも、中身 (名前の印の組) が打つ前と違うので別の枝
  * (11-11 枝のフルチェック: 完成のエッセンスの後のカオスで、エッセンスの MOD が普通の外れに替わった人が「外れ (同じ側)」= ↩ 前の箱 に混ざり、前の箱と中身が違って止まった)
  */
 function namedGoneKey(doc: TreeDoc, before: StageItem, after: StageItem, kept: ReadonlySet<string> | null | undefined): string | undefined {

@@ -89,7 +89,7 @@ export function useHandKeep(o: { boxId: string; current: Hand | null; item: Ref<
     if (!d) return [];
     // (hand D14) 同じ MOD の ② 以降は完成形で要る数 (完成形にその MOD がいくつあるか、普通 1) までだけ既定に入れる (オーナー 11-27「デフォでチェック完成形にいる数はまじで正論だね」)
     const need = (a: Aim): number => Math.max(1, (t.doc.value.memoAims ?? []).filter((g) => sameAimMod(d, g, a)).length);
-    // (S-33g ⑨、スイッチ lowTierNet) 低ティア MOD は選べるが既定の ☑ に入れない (消えていい側。人が ☑ した時だけ残す、オーナー 12-03「残すMODのデフォチェックは切らんといかんよな」)
+    // (S-33g ⑨) 低ティア MOD は選べるが既定の ☑ に入れない (消えていい側。人が ☑ した時だけ残す、オーナー 12-03「残すMODのデフォチェックは切らんといかんよな」)
     const base = picks.value.filter((c) => !c.mod.unrevealed && (c.aim.nth ?? 1) <= need(c.aim) && !lowTierOf(c.mod));
     if (isRemove.value && picks.value.length >= choices.value.length) return [];
     return base.map((c) => aimKey(c.aim));

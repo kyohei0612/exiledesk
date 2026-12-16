@@ -119,7 +119,7 @@ function lookTag(d: PatchData, doc: TreeDoc, m: StageMod, cls: RowClass, c: RowC
     // whittle = 削減の手前の小札 (tree-whittle-marks が箱の札の後に付ける。見せ方の表は段 3)
     case "plain": case "asIs": case "base": case "keep": case "craftName": case "whittle": case "ask": return null;
     case "miss": return { text: tr("外れ MOD", "Miss"), tone: "bad", replace: true, title, noTier: true };
-    // (S-33g ⑨、スイッチ lowTierNet) 低ティアの道の低ティア MOD は「外れ MOD」と同じ形で紫の「低ティア MOD」だけ (オーナー 12-03「ハズレMODみたいな感じで紫で低ティアMODって名前出しておk」)
+    // (S-33g ⑨) 低ティアの道の低ティア MOD は「外れ MOD」と同じ形で紫の「低ティア MOD」だけ (オーナー 12-03「ハズレMODみたいな感じで紫で低ティアMODって名前出しておk」)
     case "low": return { text: tr("低ティア MOD", "Low-tier mod"), tone: "bad", replace: true, noTier: true, rgb: LOW_RGB, title: tr(`狙いと同じ MOD が狙いより低い段で付いた (付いたのは ${modText(m)})`, `The target mod was added at a lower tier (${modText(m)})`) };
     case "anyEle": return { text: o.text ?? "", tone: "info", replace: true, title: o.text ?? "" };
     case "anyOf": return { text: o.text ?? "", tone: "info", replace: true, title: o.title ?? "" };
@@ -269,7 +269,7 @@ export function treeRowTags(d: PatchData, doc: TreeDoc, unwanted: readonly strin
     if (any && isAimMod(m, anyT, o)) { const mt = eleDailyText(d, doc, m.modId, modText(m)); return cell(m, "anyOf", { text: anyText, title: tr(`どれか 1 つが付けば当たり (この見本は ${mt})`, `Any one of these is a hit (this sample has ${mt})`) }); }
     // 7 × の印 (前の試し打ち) の行は「× 要らない」
     if (isAimMod(m, bad, o)) return cell(m, "unwanted");
-    // 8 (S-31h ⑦、スイッチ essChaosHit、12-03 オーナー「普通にエッセンスの色でいいのでは元の色で表示してあげたら」) フラックスで変えたエッセンスの MOD は元のエッセンスの MOD と同じ色
+    // 8 (S-31h ⑦、12-03 オーナー「普通にエッセンスの色でいいのでは元の色で表示してあげたら」) フラックスで変えたエッセンスの MOD は元のエッセンスの MOD と同じ色
     if (m.convertedBy === "flux" && !!craftedKindOf(d, m)) return cell(m, "fluxed");
     // 9 外れの式に当たる行 (view C7: 乱数でたまたま完成形の狙いを満たす MOD も ☑ が無ければ外れ): 上 6 つの種類を rowVerdictOf が見分ける (表の列「ふつうの箱」)
     if (isMissMod(m, miss, it)) return missTag(d, doc, m, missWhy(), { it, at, marks: pam });

@@ -1,5 +1,5 @@
 /**
- * tree-whittle-shown.ts — 削減の手の下の箱のカードで、数えるための差し替え (box G5・G6) を親の見本へ戻して出す (box G20、スイッチ whittleShown)。
+ * tree-whittle-shown.ts — 削減の手の下の箱のカードで、数えるための差し替え (box G5・G6) を親の見本へ戻して出す (box G20)。
  * 削減の結果の箱の代表の品は、親の見本の外れ・狙いの段を差し替えた品 (tree-whittle の rankVariants) に手を打った物なので、
  * 親のカードと見比べると外れが別の MOD に替わり「MOD が 2 つ増えた / 2 つ消えた」ように見えた (オーナー 12-04 の木 r/ASbfJycl の b129、
  * 共有 progress/chaos-cut.md #2・#4)。出す時だけ、差し替えで入った MOD を親の見本の元の MOD に戻す (回す・割合・判定の品は変えない)。

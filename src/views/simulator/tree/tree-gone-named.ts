@@ -39,7 +39,7 @@ function droppedOf(d: PatchData, doc: TreeDoc, boxId: string): { px: StageItem |
   // 「いずれか」の ☑ (keep の札は番号つき) はその本が取った元素耐性を残した = 外していない (S-10h2 ①、tree-keep の eleClaimedOf と同じ結び)。
   // 前は札の番号と品の MOD の番号が合わず、☑ した「いずれか」まで次の箱で「消えてもいい」と出た (段 4 の洗い)
   const claimed = eleClaimedOf(d, doc, px), keptEle = new Set(keep.flatMap((a) => (a.anyEle && claimed.get(a.anyEle) ? [claimed.get(a.anyEle)!] : [])));
-  // (S-33g ⑨、スイッチ lowTierNet) 低ティア MOD は「消えてもいい」の行で運ばない (消えた人は「低ティア MOD が消えた」の箱 lk:0 に分かれる = それだけの処理)
+  // (S-33g ⑨) 低ティア MOD は「消えてもいい」の行で運ばない (消えた人は「低ティア MOD が消えた」の箱 lk:0 に分かれる = それだけの処理)
   return { px, mods: [...px.prefixes, ...px.suffixes].filter((m) => !m.fractured && !m.unrevealed && cands.includes(m) && !keptEle.has(m) && !lowTierHeldAim(d, doc, m, px, p.id) && [...ids].some((id) => sameAimMod(d, { modId: id, tier: 99 }, { modId: m.modId, tier: 99 })) && !keep.some((a) => sameAimMod(d, a, { modId: m.modId, tier: 99 }))) };
 }
 

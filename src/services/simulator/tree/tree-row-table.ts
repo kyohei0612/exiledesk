@@ -56,7 +56,7 @@ export const ROW_PICK_ORDER: readonly { readonly cls: RowClass | "miss"; readonl
   { cls: "anyEle", when: "「いずれか」が取った元素耐性" },
   { cls: "anyOf", when: "「どれか」の当たりの箱の一覧に当たる" },
   { cls: "unwanted", when: "× の印の MOD" },
-  { cls: "fluxed", when: "フラックスで変えたエッセンスの MOD (スイッチ essChaosHit)" },
+  { cls: "fluxed", when: "フラックスで変えたエッセンスの MOD" },
   { cls: "miss", when: "その箱の外れの式に当たる" },
   { cls: "hit", when: "ほか (その箱の当たりに数える)" },
 ];
@@ -104,7 +104,7 @@ export const ROW_NOTES: readonly RowNote[] = [
   { id: "B17", scene: "「打てない」の枝の箱 (鍵 ec:)", box: "後のエッセンス / 合金と同じ系統", how: "行の名前ごと黄の「同一ファミリー MOD」・段なし (小札 clashFamily、この MOD があると打てない。見本の段は人ごとに違う、表示だけ)。✦ の行も同じ。ほかの場面は見分けない", src: "S-33e2", code: "○", covers: [[["clash"], ALL8]] },
   { id: "B18", scene: "「どれか」の当たりの箱", box: "一覧に当たる行", how: "「A か B」(どれか 1 つが付けば当たり)。消える手で ☑ した間は札のまま。ほかの場面は見分けない", src: "S-52b", code: "○", covers: [[["anyOf"], ALL8]] },
   { id: "B19", scene: "ふつうの箱", box: "× の印の MOD (前の試し打ちで要らないとした物)", how: "「× 要らない」(名前は替えない)。ほかの場面は見分けない", src: "—", code: "○", covers: [[["unwanted"], ALL8]] },
-  { id: "B20", scene: "ふつうの箱", box: "フラックスで変えたエッセンスの MOD", how: "札なし (元のエッセンスの MOD と同じ色)。ほかの場面は見分けない", src: "S-31h", code: "○ (スイッチ essChaosHit)", covers: [[["fluxed"], ALL8]] },
+  { id: "B20", scene: "ふつうの箱", box: "フラックスで変えたエッセンスの MOD", how: "札なし (元のエッセンスの MOD と同じ色)。ほかの場面は見分けない", src: "S-31h", code: "○", covers: [[["fluxed"], ALL8]] },
   { id: "B21", scene: "ふつうの箱・✦", box: "その箱の当たりに数える行", how: "札なし (名前とティアのふつうの表示)。ほかの場面は見分けない", src: "S-22・S-60", code: "○", covers: [[["hit"], ALL8]] },
   { id: "B22", scene: "スマホの道の画面", box: "エッセンス・合金で付いた行 (✦ の外)", how: "外れの色の札の種類 (印あり・印なし・同系統・低ティア・外れ MOD) は、完成形の狙いなら札なし・ほかは MOD の文とティア (外れの色)。ほかの種類は箱の札のまま", src: "S-94h", code: "○", covers: [[[...ROW_CLASSES], ["route"]]] },
   { id: "B23", scene: "削減の手前の枠の箱", box: "比べる相手の行に次の削減での行き先の小札「残る」/「消える」/「半々で消える」/「1/n で消える」", how: "小札は tree-whittle-marks が付ける (S-65c ⑧・box G16、見せ方の表は段 3)。消える手で ☑ した間は小札のまま。ほかの場面は見分けない", src: "S-65c", code: "○", covers: [[["whittleStay"], ALL8]] },

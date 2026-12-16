@@ -36,7 +36,7 @@ export function modKindOf(data: PatchData, doc: TreeDoc, m: StageMod, it?: Stage
   // ✦ は MOD の種類を変えない (オーナー 12-02「ネームドがネームレスになるルールって存在しなくない？」): ネームドを ✦ で固定した物はネームドのまま、ネームレスの ✦ だけ外れ (S-33n7)
   if (m.fractured) return { kind: aim || family ? "named" : "miss", why: "fixed", family };
   if (aim) return { kind: "named", why: "aim", family };
-  // (S-33g ⑨、スイッチ lowTierNet) 低ティアの箱とその下で、その箱の狙いと同じ MOD を低い段で持つ間はネームド (オーナー 12-03「そいつだけの処理で決めてあげた方が良さそうだね最後まで」)
+  // (S-33g ⑨) 低ティアの箱とその下で、その箱の狙いと同じ MOD を低い段で持つ間はネームド (オーナー 12-03「そいつだけの処理で決めてあげた方が良さそうだね最後まで」)
   if (lowTierHeldAim(data, doc, m, it, at)) return { kind: "named", why: "lowTier", family };
   if (!family) return { kind: "miss", why: "random", family: null };
   // (box A3) 「いずれか」の系統で余った元素耐性は「いずれか」の札の名前だけ (why "aim" = 印なしなら名前 + 外れの色)。同じ系統の札 (小札「同じ系統」) には数えない。

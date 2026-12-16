@@ -15,7 +15,7 @@ import { whittleShown } from "./tree-whittle-shown";
 const LOW_ROLL = (): number => 0;
 
 export function fixedValues(data: PatchData, doc: TreeDoc, sample: StageItem, boxId?: string): StageItem {
-  // 削減の差し替え (box G5・G6) で入った MOD は親の見本の元の MOD に戻して出す (box G20、スイッチ whittleShown)
+  // 削減の差し替え (box G5・G6) で入った MOD は親の見本の元の MOD に戻して出す (box G20)
   const item = whittleShown(data, doc, sample, boxId);
   const goals = doc.memoAims ?? [];
   const fix = (m: StageMod): StageMod => {
