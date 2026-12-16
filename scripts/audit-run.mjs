@@ -31,8 +31,11 @@ const DATE = arg("--date") || jst().slice(0, 10);
 /** 監査で見る紙 (地図のある紙)。audit 自身も足す */
 const MAP_PAPERS = [...PAPERS, ["audit", "AU"]];
 
-// 前回の控え (今日より前の一番新しい audit-*.json)
-const prevFile = fs.existsSync(NOTES) ? fs.readdirSync(NOTES).filter((n) => /^audit-\d{4}-\d{2}-\d{2}\.json$/.test(n) && n < `audit-${DATE}.json`).sort().pop() : null;
+// 前回の控え (今日より前の一番新しい audit-<日付>.json。--date に後ろの字 (2026-12-10-rerun) を付けた回は同じ日の素の控えも前回に数える。
+// 名前のまま比べると「-」<「.」で同じ日の控えを取り落とし AU-10 を飛ばしていた、12-10 監査の再回しで見つけた)
+const DAY = DATE.slice(0, 10);
+const prevFile = fs.existsSync(NOTES) ? fs.readdirSync(NOTES).filter((n) => /^audit-\d{4}-\d{2}-\d{2}\.json$/.test(n)
+  && (n.slice(6, 16) < DAY || (n.slice(6, 16) === DAY && DATE.length > 10))).sort().pop() : null;
 const prev = prevFile ? JSON.parse(fs.readFileSync(path.join(NOTES, prevFile), "utf8")) : null;
 const head = git(["rev-parse", "HEAD"]).trim();
 const since = arg("--since") || prev?.head || null;
