@@ -5,12 +5,11 @@
 import { nextTick, ref } from "vue";
 import { packJson } from "../../services/craft-stage/share";
 import { openSharedRecipe } from "../../state/for-share/sim-links";
-import { closeDailyPage, openDailyPage } from "../../web/page";
+import { openDailyPage } from "../../web/page";
 import { dailyPage, type DailyView } from "../../state/web-page";
 import { DAILY_BUILT, rankRecipeOf, viewPost } from "./daily-api";
 import type { Course } from "./daily-course";
 import { fillBothAims } from "./daily-both-aims";
-import { flag } from "../../web/release-flags";
 
 /**
  * デイリーのページに戻った時、URL の #recipe= を外す (D-50b)。上の openRankRecipe は木を開くために一覧の履歴に #recipe= を置くので、
@@ -38,12 +37,10 @@ async function openRankRecipe(id: string, name: string, day: string, course?: Co
   const code = await packJson({ v: 2, n: `${name} (${day})`, t });
   // #recipe= は一覧を閉じる前に置く (閉じると木のページが開き、開き直し resumeTree が #recipe= を見て前のレシピを戻さない。
   // 後に置くと、前に開いた昨日のレシピで今日のレシピが上書きされた、11-14 オーナーのスマホ。URL の書き直し urlFor は # を残す)
-  // (dailyBackSave、オーナー 12-09「修正しようか」) 履歴の番号 (history.state の edIdx) を残し、一覧は先に閉じない。
+  // (オーナー 12-09「修正しようか」) 履歴の番号 (history.state の edIdx) を残し、一覧は先に閉じない。
   // 前は state を null にし、一覧を閉じて (クラフト台の履歴が 1 つ積まれる) から木を開いたので、木からの戻るの窓で「保存せず進む」を選ぶとクラフト台へ落ちた。
   // 木を開く openTreePage がデイリーを閉じるのと木を開くのを一度にするので、戻るは 木 → 開いた元のデイリーの画面
-  const back = flag("dailyBackSave");
-  history.replaceState(back ? history.state : null, "", `${location.pathname}${location.search}#recipe=${code}`);
-  if (!back) closeDailyPage();
+  history.replaceState(history.state, "", `${location.pathname}${location.search}#recipe=${code}`);
   openSharedRecipe();
   return true;
 }

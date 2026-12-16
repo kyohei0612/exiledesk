@@ -11,7 +11,7 @@ import { liveFlush } from "./daily-live";
 import type { Course } from "./daily-course";
 
 /** course = 順位のタブのコース (D-50c ②)。その時はそのコースだけを諦めにし、文もコースの名前で言う */
-/** rank = 「諦めて順位を見る」(D-37b2、スイッチ dailyGiveRank): レシピでなく順位の表の数を見るための窓 (name は要らない) */
+/** rank = 「諦めて順位を見る」(D-37b2): レシピでなく順位の表の数を見るための窓 (name は要らない) */
 const props = defineProps<{ id: string; name: string | null; course?: Course | null; rank?: boolean }>();
 const emit = defineEmits<{ close: []; done: [] }>();
 const failed = ref(false);

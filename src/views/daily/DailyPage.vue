@@ -46,9 +46,8 @@ const post = computed(() => view.value === "detail" && (q.value === "post" || q.
 /** 投稿の中のエミュ (D-12)。中はエミュのタブと全く同じ見た目にするので、この間は外枠からデイリーの皮を外す (皮の枠の絵が中のエミュの面に重なり、工程と MOD 一覧の見出しを潰していた。オーナー 11-12「この投稿ページはエミュと全く同じデザインで作っておk」) */
 const postEmu = computed(() => view.value === "detail" && q.value === "post-emu");
 const skins = computed(() => view.value === "detail" && q.value === "skins");
-/** 過去のお題の一覧 (D-50m、スイッチ dailyPast) */
-const pastOn = (): boolean => flag("dailyPast" as Flag); // 表の行 (デザインの持ち場) は progress/daily-past-flag.patch
-const pastList = computed(() => view.value === "detail" && q.value === "past" && pastOn());
+/** 過去のお題の一覧 (D-50m) */
+const pastList = computed(() => view.value === "detail" && q.value === "past");
 // メンテナンス中はデイリーの画面の中身をメンテナンス中に替える (D-104)。どの入口から来ても同じ。開いたままの画面も秒の時計で替わる
 const maint = ref(dailyMaint());
 // 挑戦の URL を直に開いた時は戻るで一覧へ (D-37k)
@@ -71,9 +70,9 @@ const today = computed(() => week.value.find((x) => x.today)?.t ?? null);
 const pw = computed(() => (squaredDay(todayId()) ? "²" : ""));
 const topic = computed(() => (q.value ? topicOfId(jaTypeName, q.value) : null));
 // 今週の外の締めた日は 1 日分を読みに行く (D-50m)。今週の一覧を読んだ後に見る (今週の日を二重に読まない)
-watch([q, () => daily.remote], () => { if (pastOn() && daily.remote && isDayId(q.value) && !topic.value) void loadPastDay(q.value); }, { immediate: true });
+watch([q, () => daily.remote], () => { if (daily.remote && isDayId(q.value) && !topic.value) void loadPastDay(q.value); }, { immediate: true });
 /** お題のページの戻る口: 過去のお題の一覧から来た日は一覧の過去のお題へ */
-const fromPast = computed(() => !!topic.value && pastOn() && isPastDay(topic.value.id));
+const fromPast = computed(() => !!topic.value && isPastDay(topic.value.id));
 const solved = (t: DailyTopic): boolean => !!getTry(t.id)?.best;
 const box = computed(() => myBox().filter((b) => b.status !== "used"));
 const boxWhy = (b: DailyBoxItem): string => (b.why === "no-mods" ? tr("お題にできる MOD が無い", "No usable mods") : b.why === "not-full" ? tr("MOD の数がそのベースの上限の合計に届かない", "Fewer mods than the base allows") : b.why === "bad-word" ? tr("名前か一言に使えない言葉がある", "The name or note has a banned word") : b.why === "genesis-2" ? genesisWhy() : b.why === "no-normal" ? tr("ジュエルはお題にできない (ノーマルの無いベース。デイリーは白い品から始める)", "Jewels can't be daily topics (no normal rarity; the daily starts from a plain base)") : b.why ?? "");
@@ -185,7 +184,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
         </section>
         <div class="daily-bottom g-section">
           <section class="min-w-0">
-            <div class="g-sec-head"><h3 class="g-sec-title">{{ tr("今週のお題", "This week's challenges") }}</h3><button v-if="pastOn()" type="button" class="daily-past-open" data-daily-past-list @click="goDaily({ view: 'detail', q: 'past' })">{{ tr("過去のお題 →", "Past challenges →") }}</button></div>
+            <div class="g-sec-head"><h3 class="g-sec-title">{{ tr("今週のお題", "This week's challenges") }}</h3><button type="button" class="daily-past-open" data-daily-past-list @click="goDaily({ view: 'detail', q: 'past' })">{{ tr("過去のお題 →", "Past challenges →") }}</button></div>
             <!-- 投稿の優先 (D-84、11-09 夜オーナー「投稿のお題を優先いたしますって注意書きがいるね」) -->
             <p data-daily-week-note class="daily-week-note">{{ tr("投稿されたお題がある日は、そちらを優先します (下の部位と違うこともあります)", "On days with a posted challenge, the post comes first (it may differ from the slot below)") }}</p>
             <DailyRankTabs v-if="weekTabs" v-model="weekCourse" week />
@@ -215,8 +214,8 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
         <button v-else type="button" class="g-btn sm daily-back" data-daily-back @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
         <DailyHero :topic="topic" :today="topic.id === todayId()" :now="now" />
       </div>
-      <p v-else-if="pastOn() && isDayId(q) && (past.day[q] === 'busy' || (!past.day[q] && !topic))" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
-      <p v-else-if="pastOn() && isDayId(q) && past.day[q] === 'fail'" class="daily-note">{{ tr("サーバーにつながらない。少し待ってからもう一度読む。", "Couldn't reach the server. Wait a moment and reload.") }} <button type="button" class="g-btn sm" @click="delete past.day[q!]; loadPastDay(q!)">{{ tr("もう一度読む", "Reload") }}</button></p>
+      <p v-else-if="isDayId(q) && (past.day[q] === 'busy' || (!past.day[q] && !topic))" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
+      <p v-else-if="isDayId(q) && past.day[q] === 'fail'" class="daily-note">{{ tr("サーバーにつながらない。少し待ってからもう一度読む。", "Couldn't reach the server. Wait a moment and reload.") }} <button type="button" class="g-btn sm" @click="delete past.day[q!]; loadPastDay(q!)">{{ tr("もう一度読む", "Reload") }}</button></p>
       <p v-else class="daily-note">{{ tr("このお題はまだ無い。お題は毎日 16:00 に出る。", "This challenge isn't out yet. A new one opens every day at 16:00 JST.") }} <button type="button" class="g-btn sm" @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button></p>
       <!-- 一番下の決まり事 (U-39、スイッチ pageFooter): 読むページなので出す。挑戦 (木を組む) では出さない -->
       <WebFooter v-if="flag('pageFooter' as Flag)" class="mt-10" />

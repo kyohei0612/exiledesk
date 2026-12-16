@@ -71,7 +71,7 @@
 | D-36f | 印 | src/views/daily/DailyPlay.vue:openTree |
 | D-37 | 印 | src/views/daily/DailyPlayBar.vue:<template>・src/views/daily/daily-play.css:<style>・src/views/daily/daily-skin.css:<style> |
 | D-37b | 印 | server/live/src/daily/api.ts:dailyGiveup・src/views/daily/DailyGiveUpAsk.vue:<template>・src/views/daily/DailyPlay.vue:over・src/views/daily/DailyPlayBar.vue:<template>・src/views/daily/daily-api.ts:giveUpTry ほか 1 |
-| D-37b2 | 印 | src/views/daily/DailyHero.vue:props・src/views/daily/DailyPeekAsk.vue:props・src/views/daily/DailyRank.vue:props・src/views/daily/DailyRank.vue:rankOn |
+| D-37b2 | 印 | src/views/daily/DailyHero.vue:props・src/views/daily/DailyPeekAsk.vue:props・src/views/daily/DailyRank.vue:props・src/views/daily/DailyRank.vue:rankAsk |
 | D-37c | 印 | src/views/daily/DailyFracPick.vue:<template>・src/views/daily/DailyPlay.vue:genesisAim・src/views/daily/daily-skin.css:<style> |
 | D-37d | 印 | src/views/daily/DailyPlayBar.vue:blank・src/views/daily/DailyPlayBar.vue:<template> |
 | D-37e | 印 | src/views/daily/DailyAimCard.vue:<template>・src/views/daily/DailyHero.vue:rankCourse・src/views/daily/DailyHero.vue:<template>・src/views/daily/DailyPost.vue:<template>・src/views/daily/daily-skin.css:<style> ほか 2 |
@@ -124,7 +124,7 @@
 | D-50g2 | 印 | server/live/src/daily/api.ts:endFn・server/live/src/daily/turnout.ts:Turnout・server/live/src/daily/turnout.ts:AWAY_MS・server/live/src/daily/turnout.ts:turnoutOf・src/views/daily/daily-course.ts:seen ほか 2 |
 | D-50k | 印 | server/live/src/daily/api.ts:courseSql・server/live/src/daily/api.ts:aims・server/live/src/daily/api.ts:hard・server/live/src/daily/api.ts:topicsBundle・src/views/daily/DailyHero.vue:period ほか 8 |
 | D-50l | 印 | src/views/daily/DailyBandTip.vue:<template>・src/views/daily/DailyRank.vue:tipOf・src/views/daily/daily-band.ts:BAND_RATE_MIN・src/views/daily/daily-shape.ts:DailyRankRow |
-| D-50m | 印 | server/live/src/daily/past.ts:(頭)・server/live/src/daily/routes.ts:cache・src/views/daily/DailyPage.vue:pastOn・src/views/daily/DailyPage.vue:topic・src/views/daily/DailyPast.vue:<template> ほか 5 |
+| D-50m | 印 | server/live/src/daily/past.ts:(頭)・server/live/src/daily/routes.ts:cache・src/views/daily/DailyPage.vue:pastList・src/views/daily/DailyPage.vue:topic・src/views/daily/DailyPast.vue:<template> ほか 5 |
 | D-51 | 印 | scripts/_blog-ugc-react.js:WIDTH・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:BAD・src/views/daily/DailyHero.vue:choosing・src/views/daily/DailyHero.vue:<template> ほか 7 |
 | D-51b | 印 | src/views/daily/DailyPlay.vue:askNick・src/views/daily/daily-api.ts:wiped・src/views/daily/daily-api.ts:startTry |
 | D-51a | 印 | scripts/_blog-ugc-react.js:WIDTH・server/live/src/daily/nick.ts:NICK_WIDTH_MAX・server/live/src/daily/nick.ts:nameError・server/live/src/post/check.ts:(頭)・src/views/daily/DailyNick.vue:decide ほか 2 |

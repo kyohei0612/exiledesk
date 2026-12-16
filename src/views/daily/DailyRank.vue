@@ -14,7 +14,6 @@ import DailyPeekAsk from "./DailyPeekAsk.vue";
 import DailyNoteEdit from "./DailyNoteEdit.vue";
 import DailyTurnout from "./DailyTurnout.vue";
 import DailyRankTabs from "./DailyRankTabs.vue";
-import { flag } from "../../web/release-flags";
 import { courseOfTry, courseTopic, hasEasy, lastCourse, rememberViewed, viewedCourse, type Course } from "./daily-course";
 
 /** home = デイリーのホームの今日のお題の順位 (「諦めて順位を見る」はここだけ、D-37b2) */
@@ -67,11 +66,10 @@ function press(name: string, me?: boolean): void {
   peekName.value = name;
 }
 /**
- * 「諦めて順位を見る」(D-37b2、スイッチ dailyGiveRank、オーナー 12-09「レシピに飛ぶからちょっと使いづらい時ある」): ぼかしている今日の表の上のボタン。
+ * 「諦めて順位を見る」(D-37b2、オーナー 12-09「レシピに飛ぶからちょっと使いづらい時ある」): ぼかしている今日の表の上のボタン。
  * 置くのはデイリーのホームの順位だけ (お題のページには出さない。オーナー 12-09「デイリーのホーム画面に設置するだけ…始めなくても諦めれるから」)。始めていない人も押せる。
  * レシピを見る前の窓 (D-50c) と同じ諦め (タブのコースごと・名前が無ければ先に決める) で、終えたらその場でぼかしが外れる (レシピは開かない)
  */
-const rankOn = flag("dailyGiveRank");
 const rankAsk = ref(false);
 const nickRank = ref(false);
 function pressRank(): void {
@@ -94,7 +92,7 @@ function peeked(): void {
     <p v-if="score" class="daily-rank-what" data-daily-rank-score-what>{{ closed ? tr(`${topic.day} のお題の順位。費用は完成 1 個あたり`, `Ranking for ${topic.day}. Cost is per finished item`) : tr("今日のお題の順位。費用は完成 1 個あたり", "Today's ranking. Cost is per finished item") }}</p>
     <p v-else class="daily-rank-what">{{ closed ? tr(`${topic.day} のお題の順位。完成 1 個あたりの費用の安い順`, `Ranking for ${topic.day}: cheapest per finished item first`) : tr("今日のお題の順位。完成 1 個あたりの費用の安い順", "Today's ranking: cheapest per finished item first") }}</p>
     <template v-if="rows.length">
-      <p v-if="rankOn && home && veiled && canStillTry(topic.id)" class="mb-2"><button type="button" class="g-btn sm" data-daily-rank-giveup @click="pressRank">{{ tr("諦めて順位を見る", "Give up and see ranking") }}</button></p>
+      <p v-if="home && veiled && canStillTry(topic.id)" class="mb-2"><button type="button" class="g-btn sm" data-daily-rank-giveup @click="pressRank">{{ tr("諦めて順位を見る", "Give up and see ranking") }}</button></p>
       <p class="daily-cols" aria-hidden="true"><span class="flex-1">{{ tr("名前", "Name") }}</span><span v-if="showTime" class="w-12 daily-rank-time">{{ tr("時間", "Time") }}</span><span class="w-10">{{ tr("完成率", "Done") }}</span><span class="w-16" :class="{ 'daily-rank-cost': score }" :title="tr('完成 1 個あたりの費用', 'Cost per finished item')">{{ tr("1 個あたり", "Per item") }}</span><span v-if="score" class="w-14" :title="tr(`1 個あたりの費用 ÷ 完成率${pw}。小さいほど上`, `Cost per item ÷ finish rate${pw}. Lower is better`)">{{ tr("スコア", "Score") }}</span><span class="daily-rank-views" :title="tr('このレシピを開いた人の数', 'People who opened this recipe')">{{ tr("閲覧", "Views") }}</span></p>
       <ol>
         <li v-for="(r, i) in rows" :key="r.name" class="daily-rank-row" data-daily-rank-row :class="r.me ? 'me' : ''">
@@ -121,7 +119,7 @@ function peeked(): void {
     <DailyTurnout :topic="view" where="list" :closed="closed" :veiled="veiled" />
     <DailyPeekAsk :id="topic.id" :name="peekName" :course="peekCourse" @close="peekName = null" @done="peeked" />
     <DailyNoteEdit :id="topic.id" :open="noteOpen" :course="cur" @close="noteOpen = false" />
-    <DailyPeekAsk v-if="rankOn && home" :id="topic.id" :name="null" :rank="rankAsk" :course="peekCourse" @close="rankAsk = false" @done="rankAsk = false" />
+    <DailyPeekAsk v-if="home" :id="topic.id" :name="null" :rank="rankAsk" :course="peekCourse" @close="rankAsk = false" @done="rankAsk = false" />
     <DailyNick v-if="nickRank" @done="nickRank = false; rankAsk = true" @close="nickRank = false" />
     <DailyNick v-if="nickFor" @done="peekName = nickFor; nickFor = null" @close="nickFor = null" />
   </div>
