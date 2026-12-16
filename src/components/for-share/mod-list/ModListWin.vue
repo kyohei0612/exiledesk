@@ -21,7 +21,6 @@ import { craftStage as s } from "../../../state/craft-stage";
 import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type StageItem } from "../../../services/craft-stage/engine";
 import { baseNameOf, tr } from "../../../i18n/lang";
 import { runeChipsOf, runeRoomOf, runeStackOf } from "./rune-on";
-import { flag } from "../../../web/release-flags";
 import ModGoalBox from "./ModGoalBox.vue";
 import { goalHits, rowGoalText, type GoalHit, type ModGoal } from "./mod-goal";
 import { modListFor } from "../../../services/craft-stage/engine";
@@ -62,13 +61,12 @@ const runeSwitch = (ja: string): { on: boolean; why: string | null; icon: string
 const on = ref<string | null>(null);
 const omens = ref<string[]>([]);
 function off(): void { on.value = null; omens.value = []; }
-function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)) { on.value = k; omens.value = keepOmen ? omensFor(k) : []; } }
+function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)) { on.value = k; omens.value = omensFor(k); } }
 /**
- * お告げの覚え (U-12e4、スイッチ modWinOmenKeep。オーナー 12-06 夜「同じ高貴ならお告げはリセットせずに…また高貴とかに選んだら高貴の時にお告げを選んでたらそれおぼえておいて表示して欲しい」):
+ * お告げの覚え (U-12e4。オーナー 12-06 夜「同じ高貴ならお告げはリセットせずに…また高貴とかに選んだら高貴の時にお告げを選んでたらそれおぼえておいて表示して欲しい」):
  * 掛けたお告げを覚え (wish)、札を替えた時はその札に掛けられる物だけ掛け直す = 同じ高貴の段なら残る・カオスなど掛けられない札では外れて見えるだけ・高貴に戻すとまた出る。
  * お告げを押して外した物は覚えからも消す。オフ (off)・品の替わりでは覚えは消さない。掛けられるか・押せないかはエンジン (omensAllowedFor・omenBlock) の答えのまま
  */
-const keepOmen = flag("modWinOmenKeep");
 const wish = ref<string[]>([]);
 function omensFor(k: string): string[] {
   const ok = heldOmensOf(k).filter((o) => !props.hidden?.(o, item.value));
@@ -99,7 +97,8 @@ const chips = computed((): string[] => {
 const omenChips = computed(() => (on.value ? heldOmensOf(on.value).filter((o) => !props.hidden?.(o, item.value)) : []));
 function toggleOmen(o: string): void {
   const next = toggleHeld(omens.value, o);
-  if (keepOmen) { const w = wish.value.filter((x) => !omens.value.includes(x) || next.includes(x)); wish.value = next.includes(o) && !w.includes(o) ? toggleHeld(w, o) : w; }
+  const w = wish.value.filter((x) => !omens.value.includes(x) || next.includes(x));
+  wish.value = next.includes(o) && !w.includes(o) ? toggleHeld(w, o) : w;
   omens.value = next;
 }
 // 札はいつもの棚のアイコン (ShelfButton)。棚の文脈 = この窓の品・オンの物・掛けたお告げ (エミュの今の品とは別)。止めた札 (Y-116) も灰色にしない (見るだけの窓、nomaint。ブラック 264 の決め 2)

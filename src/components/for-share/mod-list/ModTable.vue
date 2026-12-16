@@ -7,7 +7,6 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { flag } from "../../../web/release-flags";
 import { isEssenceGroup, modListFor, rowHasModId, rowModIds, rowTopTier, sameModId, tagLabel, type ListRow, type ListTier, type ModGroup, type PatchData, type StageItem } from "../../../services/craft-stage/engine";
 import { FACTION_TAGS, factionOf, groupLabelOf, runeEnOf, shownTags, TAG_STYLE } from "../../../services/craft-stage/mod-list";
 import { fmtPct } from "../../../utils/format-pct";
@@ -145,8 +144,8 @@ const mixed = (r: { group: ModGroup; socketed?: boolean }): boolean => !!props.r
 const inGroup = (r: { group: ModGroup; socketed?: boolean }, g: ModGroup): boolean => (mixed(r) ? g === "normal" : r.group === g || (g === "essence" && isEssenceGroup(r.group)));
 const useGroups = computed(() => (props.groups ? GROUPS.filter((g) => props.groups!.includes(g)) : GROUPS));
 const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.value.filter((r) => inGroup(r, g)).length])) as Record<ModGroup, number>);
-const query = ref(""); useSearchHit(() => listEl.value, query, flag("modSearchHit")); // 当たった字に色 (U-12r5、要望 72ff8a12)
-const findBack = flag("modSearchBack"); // 検索欄を外して案内を出す (U-12r、オーナー 12-01)。findBack = 検索欄だけ戻す (U-12r4、オーナー 12-06 夜「検索機能はツリーとMOD一覧内でもやっぱり復活させて」)。案内は文字の幅の目立つ札 (U-12r2、12-02、styles/mod-source.css)
+const query = ref(""); useSearchHit(() => listEl.value, query); // 当たった字に色 (U-12r5、要望 72ff8a12)
+// 検索欄は U-12r4 で戻した (オーナー 12-06 夜)。下の金の案内は文字の幅の目立つ札 (U-12r2、12-02、styles/mod-source.css)
 /** U-12r3 (オーナー 12-02。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
 const multi = (r: ListRow): boolean => rowModIds(r).length > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
 /** 開いている段の表 (種類:系統) */
@@ -345,7 +344,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
 <template>
   <div ref="listEl" data-mod-list class="@container text-[12px]">
     <!-- 目次 (押すとその種類までスクロール。スクロールしても上に残る) と検索。スマホは検索を目次の横送りの外 -->
-    <input v-if="findBack" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="mb-2 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 pcv:hidden" />
+    <input v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="mb-2 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 pcv:hidden" />
     <div ref="tocEl" data-mod-toc :style="stickTop ? { top: `${stickTop}px`, boxShadow: `0 -${stickTop}px 0 0 var(--exile-color-panel-toc)` } : undefined" class="sticky top-0 z-10 -mx-3 mb-4 flex flex-wrap items-center gap-1.5 bg-panel-toc/95 px-3 py-1.5 backdrop-blur vo:static vo:flex-nowrap vo:overflow-x-auto">
       <button v-if="props.toCraft" type="button" class="tbtn mr-1 vo:shrink-0" :title="tr('アイテムのカードへ戻る', 'Back to the item')" @click="props.toCraft()">{{ tr("↑ クラフトへ", "↑ Craft") }}</button>
       <!-- 節の切り替えはほかのタブと同じ .g-tab (2026-10-18 オーナーの UI 点検)。細い帯に合うよう低く -->
@@ -366,7 +365,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
         </button>
       </template>
       <slot name="toc-extra" />
-      <input v-if="findBack" v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
+      <input v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="ml-auto w-60 rounded-lg border border-white/15 bg-black/30 px-2 py-0.5 vo:hidden" />
     </div>
     <!-- 検索欄の代わりの案内 (スイッチ modJumpHint、オーナー 12-01)。金の枠で目立たせる -->
     <p data-mod-jump-hint class="mod-jump-hint2">{{ tr("上の枠を押すと、その欄へ飛べます。", "Press a box above to jump to that section.") }}</p>

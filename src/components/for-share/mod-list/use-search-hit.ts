@@ -1,5 +1,5 @@
 /**
- * use-search-hit.ts — MOD の表 (ModTable) の検索で当たった字に色を付ける (U-12r5、スイッチ modSearchHit。要望 72ff8a12 猫ごたつさん「検索したものがハイライトされるとなおよし」)。
+ * use-search-hit.ts — MOD の表 (ModTable) の検索で当たった字に色を付ける (U-12r5。要望 72ff8a12 猫ごたつさん「検索したものがハイライトされるとなおよし」)。
  * DOM は書き換えず CSS Custom Highlight API (CSS.highlights) で字の範囲だけ塗る (ModText の札・数字の分かれ目をまたいでも塗れる)。
  * 色は styles/mod-source.css の ::highlight(mod-search-hit)。対応しないブラウザーでは何もしない (絞るのは今のまま)。
  * 塗る所 = 系統の行・畳む行・開いた段の表の文と札 (タグ・エッセンス名など)。% ・ティア・Lv の数の欄 (data-chip) は塗らない。
@@ -48,9 +48,9 @@ function rangesIn(block: Element, q: string): Range[] {
   return out;
 }
 
-/** root = 表の外枠 (ModTable の listEl)、query = 検索欄の字。on = スイッチ */
-export function useSearchHit(root: () => HTMLElement | null, query: Ref<string>, on: boolean): void {
-  if (!on || !reg()) return;
+/** root = 表の外枠 (ModTable の listEl)、query = 検索欄の字 */
+export function useSearchHit(root: () => HTMLElement | null, query: Ref<string>): void {
+  if (!reg()) return;
   const id = Symbol(NAME);
   let raf = 0, mo: MutationObserver | null = null;
   const paint = (): void => {

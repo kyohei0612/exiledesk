@@ -32,7 +32,7 @@
 | U-12c | 印 | src/views/craft-stage/StageAimPicker.vue:<template> |
 | U-12d | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:tiersOf・src/components/for-share/mod-list/ModTable.vue:parts・src/components/for-share/mod-list/ModTable.vue:<template> |
 | U-12e | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModListWin.vue:canUse・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/shelf/ShelfButton.vue:props・src/state/for-share/craft-stage-shelf.ts:ORBS ほか 3 |
-| U-12e4 | 印 | src/components/for-share/mod-list/ModListWin.vue:keepOmen |
+| U-12e4 | 印 | src/components/for-share/mod-list/ModListWin.vue:wish |
 | U-12s | 印 | src/components/for-share/mod-list/ModGoalBox.vue:<template>・src/components/for-share/mod-list/ModListWin.vue:props・src/components/for-share/mod-list/ModListWin.vue:table・src/components/for-share/mod-list/ModListWin.vue:<template>・src/components/for-share/mod-list/mod-goal.ts:(頭) |
 | U-12u | 印 | scripts/shared-ui-table.mjs:modWordsProblems・src/components/decor/GemCardGame.vue:<template>・src/components/decor/RichText.vue:TABLE_DELAY・src/components/decor/RichText.vue:<style>・src/components/decor/RichText.vue:<template> ほか 8 |
 | U-12f | 印 | src/components/for-share/trade/GrantedSkillPick.vue:<template>・src/components/for-share/trade/granted-skills.ts:(頭)・src/services/craft-stage/trade-search.ts:ModGroupsSearchOpts・src/state/emulator/trade-skill.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template> ほか 2 |
@@ -50,9 +50,9 @@
 | U-12m | 印 | src/components/for-share/mod-list/ModTable.vue:onPicked・src/components/for-share/mod-list/pick-close.ts:PICK_CLOSE・src/web/release-flags.ts:RELEASED |
 | U-12n | 印 | src/components/for-share/mod-list/ModListWin.vue:runeOn・src/components/for-share/mod-list/ModListWin.vue:runeRoom・src/components/for-share/mod-list/ModListWin.vue:fullWhy・src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:mixed ほか 5 |
 | U-12o | 印 | src/components/for-share/mod-list/ModNameTip.vue:<template>・src/components/for-share/mod-list/ModTable.vue:rowFams・src/components/for-share/mod-list/ModTable.vue:nameTip・src/components/for-share/mod-list/family-names.ts:(頭)・src/components/for-share/mod-list/use-name-tip.ts:(頭) |
-| U-12r | 印 | src/components/for-share/mod-list/ModTable.vue:findBack・src/web/release-flags.ts:RELEASED |
-| U-12r2 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModTable.vue:findBack・src/components/for-share/mod-list/ModText.vue:<template>・src/components/for-share/mod-list/mod-chip-table.ts:ChipRule・src/styles/mod-source.css:<style> ほか 1 |
-| U-12r4 | 印 | src/components/for-share/mod-list/ModTable.vue:findBack・src/web/release-flags.ts:RELEASED |
+| U-12r | 印 | src/web/release-flags.ts:RELEASED |
+| U-12r2 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/mod-list/ModTable.vue:multi・src/components/for-share/mod-list/ModText.vue:<template>・src/components/for-share/mod-list/mod-chip-table.ts:ChipRule・src/styles/mod-source.css:<style> ほか 1 |
+| U-12r4 | 印 | src/components/for-share/mod-list/ModTable.vue:multi・src/web/release-flags.ts:RELEASED |
 | U-12r5 | 印 | src/components/for-share/mod-list/ModTable.vue:query・src/components/for-share/mod-list/use-search-hit.ts:(頭)・src/styles/mod-source.css:<style> |
 | U-12q | 印 | src/components/for-share/mod-list/ModTable.vue:same・src/components/for-share/mod-list/family-names.ts:sameModOf・src/components/for-share/mod-list/family-names.ts:sameFamilyRows・src/components/for-share/mod-list/family-names.ts:push・src/web/release-flags.ts:RELEASED |
 | U-12q2 | 印 | src/components/for-share/mod-list/ModTable.vue:same・src/components/for-share/mod-list/family-names.ts:sameFamilyRows・src/state/for-share/craft-stage-shelf.ts:iconOfEn・src/web/release-flags.ts:RELEASED |
