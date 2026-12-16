@@ -1,0 +1,923 @@
+{
+ "note": "12-16 に外のページで確かめた出どころ (build-mtx-web.mjs の checked)。元と件数は progress/owner-snaps/skins-origin-1216/diff.md",
+ "items": {
+  "Razer Footprints Effect": {
+   "gv": "Razer"
+  },
+  "Perandus Footprints Effect": {
+   "ch": "Perandus"
+  },
+  "Prophecy Footprints Effect": {
+   "ch": "Prophecy"
+  },
+  "Essence Footprints Effect": {
+   "ch": "Essence"
+  },
+  "Breach Footprints Effect": {
+   "ch": "Breach"
+  },
+  "Legacy Footprints Effect": {
+   "ch": "Legacy"
+  },
+  "Fire and Ice Helmet": {
+   "bx": "Fire and Ice"
+  },
+  "Fire and Ice Boots": {
+   "bx": "Fire and Ice"
+  },
+  "Fire and Ice Gloves": {
+   "bx": "Fire and Ice"
+  },
+  "Fire and Ice Body Armour": {
+   "bx": "Fire and Ice"
+  },
+  "Azurite Back Attachment": {
+   "ch": "Delve"
+  },
+  "Dragon Hunter Bow": {
+   "sh": 1
+  },
+  "Dragon Hunter Quiver": {
+   "sh": 1
+  },
+  "Wild Gold Footprints Effect": {
+   "bx": "Frontier"
+  },
+  "Silver Wrangler Footprints Effect": {
+   "bx": "Frontier"
+  },
+  "Jovial Ringmaster Footprints Effect": {
+   "bx": "Carnival"
+  },
+  "Dismal Harlequin Footprints Effect": {
+   "bx": "Carnival"
+  },
+  "Metamorph Footprints Effect": {
+   "ch": "Metamorph"
+  },
+  "Harvest Footprints Effect": {
+   "ch": "Harvest"
+  },
+  "Expedition Footprints Effect": {
+   "ch": "Expedition"
+  },
+  "Scourge Weapon": {
+   "ch": "Scourge"
+  },
+  "Scourge Wings": {
+   "ch": "Scourge"
+  },
+  "Archnemesis Weapon": {
+   "ch": "Archnemesis"
+  },
+  "Archnemesis Wings": {
+   "ch": "Archnemesis"
+  },
+  "Cursed Hat": {
+   "pk": "Cursed"
+  },
+  "Cursed Helmet": {
+   "pk": "Cursed"
+  },
+  "Cursed Boots": {
+   "pk": "Cursed"
+  },
+  "Cursed Gloves": {
+   "pk": "Cursed"
+  },
+  "Cursed Body Armour": {
+   "pk": "Cursed"
+  },
+  "Cursed Footprints Effect": {
+   "pk": "Cursed"
+  },
+  "Kingsmarch Portal Effect": {
+   "ch": "Settlers"
+  },
+  "Kalguuran Cloak": {
+   "ch": "Settlers"
+  },
+  "Autumn Knight Helmet": {
+   "ch": "Phrecia"
+  },
+  "Autumn Knight Boots": {
+   "ch": "Phrecia"
+  },
+  "Autumn Knight Gloves": {
+   "ch": "Phrecia"
+  },
+  "Autumn Knight Body Armour": {
+   "ch": "Phrecia"
+  },
+  "The Originator's Portal": {
+   "gv": "Twitch"
+  },
+  "Skull of Undeath": {
+   "gv": "Twitch"
+  },
+  "Syndicate's Demise Unique Finisher Effect": {
+   "gv": "Twitch"
+  },
+  "Rose Charge Effect": {
+   "gv": "Twitch"
+  },
+  "Archon of the Atlas Helmet": {
+   "vp": 10
+  },
+  "Archon of the Atlas Boots": {
+   "vp": 10
+  },
+  "Archon of the Atlas Gloves": {
+   "vp": 10
+  },
+  "Archon of the Atlas Body Armour": {
+   "vp": 10
+  },
+  "Watcher's Wrath Helmet": {
+   "ch": "Mercenaries"
+  },
+  "Watcher's Wrath Boots": {
+   "ch": "Mercenaries"
+  },
+  "Watcher's Wrath Gloves": {
+   "ch": "Mercenaries"
+  },
+  "Watcher's Wrath Body Armour": {
+   "ch": "Mercenaries"
+  },
+  "Mercenaries Gauntlet": {
+   "gv": "Gauntlet"
+  },
+  "Mirage Gauntlet": {
+   "gv": "Gauntlet"
+  },
+  "Incarnation of Dread Portal Effect": {
+   "gv": "Twitch"
+  },
+  "Xesht's Slam Rare Finisher Effect": {
+   "gv": "Twitch"
+  },
+  "Keeper of the Flame Helmet": {
+   "ch": "Keepers"
+  },
+  "Keeper of the Flame Boots": {
+   "ch": "Keepers"
+  },
+  "Keeper of the Flame Gloves": {
+   "ch": "Keepers"
+  },
+  "Keeper of the Flame Body Armour": {
+   "ch": "Keepers"
+  },
+  "Breachlord's Claw Character Effect": {
+   "gv": "Twitch"
+  },
+  "Echoes of the Maven Helmet": {
+   "vp": 11
+  },
+  "Echoes of the Maven Boots": {
+   "vp": 11
+  },
+  "Echoes of the Maven Gloves": {
+   "vp": 11
+  },
+  "Echoes of the Maven Body Armour": {
+   "vp": 11
+  },
+  "Mirage Weapon Effect": {
+   "gv": "Twitch"
+  },
+  "Orb Regalia Helmet": {
+   "ch": "Mirage"
+  },
+  "Orb Regalia Boots": {
+   "ch": "Mirage"
+  },
+  "Orb Regalia Gloves": {
+   "ch": "Mirage"
+  },
+  "Orb Regalia Body Armour": {
+   "ch": "Mirage"
+  },
+  "Eradicator of Decay Helmet": {
+   "vp": 12
+  },
+  "Eradicator of Decay Boots": {
+   "vp": 12
+  },
+  "Eradicator of Decay Gloves": {
+   "vp": 12
+  },
+  "Eradicator of Decay Body Armour": {
+   "vp": 12
+  },
+  "Eradicator of Decay Back Attachment": {
+   "vp": 12
+  },
+  "Remidus Portrait Frame": {
+   "pk": "Curse of the Allflame"
+  },
+  "Remidus Knight Helmet": {
+   "pk": "Curse of the Allflame"
+  },
+  "Remidus Knight Boots": {
+   "pk": "Curse of the Allflame"
+  },
+  "Remidus Knight Gloves": {
+   "pk": "Curse of the Allflame"
+  },
+  "Remidus Knight Body Armour": {
+   "pk": "Curse of the Allflame"
+  },
+  "Remidus Weapon Skin": {
+   "pk": "Curse of the Allflame"
+  },
+  "Remidus Knight Back Attachment": {
+   "pk": "Curse of the Allflame"
+  },
+  "Remidus Knight Weapon Effect": {
+   "pk": "Curse of the Allflame"
+  },
+  "Captain's Wheel Back Attachment": {
+   "ch": "Allflame"
+  },
+  "Oceanic Weapon Effect": {
+   "ch": "Allflame"
+  },
+  "Oceanic Portal": {
+   "ch": "Allflame"
+  },
+  "High Templar's War Regalia Helmet": {
+   "vp": 13
+  },
+  "High Templar's War Regalia Boots": {
+   "vp": 13
+  },
+  "High Templar's War Regalia Gloves": {
+   "vp": 13
+  },
+  "High Templar's War Regalia Body Armour": {
+   "vp": 13
+  },
+  "Green Basilisk Pet": {
+   "bx": "St. Patty's"
+  },
+  "Mysterious Frog Pet": {
+   "gv": "PAX 2013"
+  },
+  "Demon Hand Pet": {
+   "lim": "Halloween 2013"
+  },
+  "Cobra Pet": {
+   "gv": "Humble Bundle"
+  },
+  "Firefly Swarm": {
+   "bx": "Ember"
+  },
+  "Rolling Head Pet": {
+   "lim": "Halloween 2014"
+  },
+  "Baby Black Death Pet": {
+   "lim": "Origins #2"
+  },
+  "Wild Turkey Pet": {
+   "lim": "2014-11"
+  },
+  "Koala Bear Pet": {
+   "lim": "Australia Day 2015"
+  },
+  "Heist Cat Pet": {
+   "ch": "Heist"
+  },
+  "Fangtooth Moray Pet": {
+   "ch": "Allflame"
+  },
+  "Demonic Fabrications Pet": {
+   "c": 150
+  },
+  "Hiveborn Crawler Pet": {
+   "gv": "Twitch"
+  },
+  "Medi-Rhoa Pet": {
+   "pk": "Curse of the Allflame"
+  },
+  "Vaal Pillar": {
+   "fr": 1
+  },
+  "Relic Locker": {
+   "fr": 1
+  },
+  "Desert Pavilion": {
+   "fr": 1
+  },
+  "Desert Tent": {
+   "fr": 1
+  },
+  "Potted Cactus": {
+   "fr": 1
+  },
+  "Comfortable Cushions": {
+   "fr": 1
+  },
+  "Desert Statue": {
+   "fr": 1
+  },
+  "Pitch Burner": {
+   "fr": 1
+  },
+  "Rhoa Race Flag (Cyan)": {
+   "fr": 1
+  },
+  "Rhoa Race Flag (Purple)": {
+   "fr": 1
+  },
+  "Rhoa Race Flag (Yellow)": {
+   "fr": 1
+  },
+  "Rhoa Race Flag (Red)": {
+   "fr": 1
+  },
+  "Rhoa Race Flag (Green)": {
+   "fr": 1
+  },
+  "Rhoa Race Flag (Blue)": {
+   "fr": 1
+  },
+  "Rhoa Race Controller": {
+   "fr": 1
+  },
+  "Rhoa Race Spectate": {
+   "fr": 1
+  },
+  "Extra Rhoa Race Flag": {
+   "fr": 1
+  },
+  "Extra Rhoa Race Controller": {
+   "fr": 1
+  },
+  "Extra Rhoa Race Spectate": {
+   "fr": 1
+  },
+  "Decorative Rhoa Race Flag": {
+   "fr": 1
+  },
+  "Decorative Rhoa Race Controller": {
+   "fr": 1
+  },
+  "Decorative Rhoa Race Spectate": {
+   "fr": 1
+  },
+  "Maraketh Cursor": {
+   "sh": 1
+  },
+  "Vaal Cursor": {
+   "sh": 1
+  },
+  "Eternal Cursor": {
+   "sh": 1
+  },
+  "Karui Cursor": {
+   "sh": 1
+  },
+  "Ezomyte Cursor": {
+   "sh": 1
+  },
+  "Maraketh Trinkets": {
+   "fr": 1
+  },
+  "Maraketh Pillows": {
+   "fr": 1
+  },
+  "Maraketh Mat": {
+   "fr": 1
+  },
+  "Maraketh Ruin": {
+   "fr": 1
+  },
+  "Maraketh Shelter": {
+   "fr": 1
+  },
+  "Vaal Ruined Statues": {
+   "fr": 1
+  },
+  "Karui Decoration": {
+   "fr": 1
+  },
+  "Karui Fence": {
+   "fr": 1
+  },
+  "Karui Seat": {
+   "fr": 1
+  },
+  "Faridun Cargo": {
+   "fr": 1
+  },
+  "Faridun Ballista": {
+   "fr": 1
+  },
+  "Faridun Tools": {
+   "fr": 1
+  },
+  "Faridun Ropes": {
+   "fr": 1
+  },
+  "Faridun Weapons": {
+   "fr": 1
+  },
+  "Faridun Lights": {
+   "fr": 1
+  },
+  "Faridun Barricade": {
+   "fr": 1
+  },
+  "Faridun Gazebo": {
+   "fr": 1
+  },
+  "Faridun Throne": {
+   "fr": 1
+  },
+  "Faridun Burner": {
+   "fr": 1
+  },
+  "Faridun Cloth": {
+   "fr": 1
+  },
+  "Faridun Cages": {
+   "fr": 1
+  },
+  "Hideout Music Player": {
+   "c": 50
+  },
+  "Twilight Potted Tree": {
+   "fr": 1
+  },
+  "Twilight Potted Plant": {
+   "fr": 1
+  },
+  "Twilight Planter": {
+   "fr": 1
+  },
+  "Twilight Tree": {
+   "fr": 1
+  },
+  "Twilight Market Stall": {
+   "fr": 1
+  },
+  "Twilight Telescope": {
+   "fr": 1
+  },
+  "Twilight Indoor Chair": {
+   "fr": 1
+  },
+  "Twilight Outdoor Chair": {
+   "fr": 1
+  },
+  "Twilight Banquet Table": {
+   "fr": 1
+  },
+  "Twilight Table": {
+   "fr": 1
+  },
+  "Twilight Bench": {
+   "fr": 1
+  },
+  "Twilight Carpet": {
+   "fr": 1
+  },
+  "Twilight Container": {
+   "fr": 1
+  },
+  "Twilight Stockpile": {
+   "fr": 1
+  },
+  "Lounger": {
+   "fr": 1
+  },
+  "Marble Bench": {
+   "fr": 1
+  },
+  "Marble Fountain": {
+   "fr": 1
+  },
+  "Marble Pillar": {
+   "fr": 1
+  },
+  "Marble Spire": {
+   "fr": 1
+  },
+  "Marble Table": {
+   "fr": 1
+  },
+  "Marble Walls": {
+   "fr": 1
+  },
+  "Ornate Gazebo": {
+   "fr": 1
+  },
+  "Ornate Statue": {
+   "fr": 1
+  },
+  "Summit Brazier": {
+   "fr": 1
+  },
+  "Summit Planter": {
+   "fr": 1
+  },
+  "Tree Planter": {
+   "fr": 1
+  },
+  "Exile's Treasurer Hideout Decoration": {
+   "gv": "Twitch"
+  },
+  "Arcane Astronomy Tool": {
+   "fr": 1
+  },
+  "Arcane Cabinet": {
+   "fr": 1
+  },
+  "Arcane Chair": {
+   "fr": 1
+  },
+  "Arcane Research Board": {
+   "fr": 1
+  },
+  "Arcane Research Material": {
+   "fr": 1
+  },
+  "Arcane Research Table": {
+   "fr": 1
+  },
+  "Arcane Shelf": {
+   "fr": 1
+  },
+  "Arcane Ruin Walls": {
+   "fr": 1
+  },
+  "Arcane Ruin Structures": {
+   "fr": 1
+  },
+  "Arcane Ruin Stairs": {
+   "fr": 1
+  },
+  "Arcane Plant Pot": {
+   "fr": 1
+  },
+  "Arcane Broken Plant Pot": {
+   "fr": 1
+  },
+  "Arcane Planter": {
+   "fr": 1
+  },
+  "Arcane Overgrown Post": {
+   "fr": 1
+  },
+  "Clothesline": {
+   "fr": 1
+  },
+  "Fishermans Display": {
+   "fr": 1
+  },
+  "Fishing Supplies": {
+   "fr": 1
+  },
+  "Fish Storage": {
+   "fr": 1
+  },
+  "Hammock": {
+   "fr": 1
+  },
+  "Marine Frames": {
+   "fr": 1
+  },
+  "Mutineers Cages": {
+   "fr": 1
+  },
+  "Mutineers Tree": {
+   "fr": 1
+  },
+  "Shipwreck Barrels": {
+   "fr": 1
+  },
+  "Shipwreck Crate Cluster": {
+   "fr": 1
+  },
+  "Shipwreck Crates": {
+   "fr": 1
+  },
+  "Shipwreck Lanterns": {
+   "fr": 1
+  },
+  "Shipwreck Seat": {
+   "fr": 1
+  },
+  "Shipwreck Storage Cluster": {
+   "fr": 1
+  },
+  "Shipwreck Table": {
+   "fr": 1
+  },
+  "Blood Pots": {
+   "fr": 1
+  },
+  "Sacrifice Altar": {
+   "fr": 1
+  },
+  "Sacrifice Basin": {
+   "fr": 1
+  },
+  "Sacrifice Bed": {
+   "fr": 1
+  },
+  "Sacrifice Bench": {
+   "fr": 1
+  },
+  "Sacrificed Body": {
+   "fr": 1
+  },
+  "Sacrifice Pile Large": {
+   "fr": 1
+  },
+  "Sacrifice Pile Small": {
+   "fr": 1
+  },
+  "Sacrifice Pillar": {
+   "fr": 1
+  },
+  "Sacrifice Table": {
+   "fr": 1
+  },
+  "Sacrifice Throne": {
+   "fr": 1
+  },
+  "Overgrown Vaal Artifact Large": {
+   "fr": 1
+  },
+  "Overgrown Vaal Artifact Medium": {
+   "fr": 1
+  },
+  "Overgrown Vaal Artifact Small": {
+   "fr": 1
+  },
+  "Overgrown Vaal Artifact Trim Corner": {
+   "fr": 1
+  },
+  "Overgrown Vaal Artifact Trim": {
+   "fr": 1
+  },
+  "Root Bound Statue": {
+   "fr": 1
+  },
+  "Root Bound Statue Small": {
+   "fr": 1
+  },
+  "Vaal Bone Pile": {
+   "fr": 1
+  },
+  "Vaal Crates Large": {
+   "fr": 1
+  },
+  "Vaal Crates Small": {
+   "fr": 1
+  },
+  "Webbed Vaal Crates": {
+   "fr": 1
+  },
+  "Jungle Plant Cluster": {
+   "fr": 1
+  },
+  "Vaal Brazier": {
+   "fr": 1
+  },
+  "Manor Bookshelf": {
+   "fr": 1
+  },
+  "Manor Book Stand": {
+   "fr": 1
+  },
+  "Manor Carpet": {
+   "fr": 1
+  },
+  "Manor Chair": {
+   "fr": 1
+  },
+  "Manor Fireplace": {
+   "fr": 1
+  },
+  "Manor Garden": {
+   "fr": 1
+  },
+  "Manor Garden Corner": {
+   "fr": 1
+  },
+  "Manor Instrument": {
+   "fr": 1
+  },
+  "Manor Lights": {
+   "fr": 1
+  },
+  "Manor Locker": {
+   "fr": 1
+  },
+  "Manor Poker Stand": {
+   "fr": 1
+  },
+  "Manor Side Table": {
+   "fr": 1
+  },
+  "Manor Storage": {
+   "fr": 1
+  },
+  "Manor Storage Bench": {
+   "fr": 1
+  },
+  "Manor Structure Corner": {
+   "fr": 1
+  },
+  "Manor Structure Door": {
+   "fr": 1
+  },
+  "Manor Structure Pillar": {
+   "fr": 1
+  },
+  "Manor Structure Wall": {
+   "fr": 1
+  },
+  "Manor Table": {
+   "fr": 1
+  },
+  "Manor Wall Decoration": {
+   "fr": 1
+  },
+  "Manor Wrecked Wagon": {
+   "fr": 1
+  },
+  "Manor Wrecked Wagon Small": {
+   "fr": 1
+  },
+  "Manor Bed": {
+   "fr": 1
+  },
+  "Manor Cabinet": {
+   "fr": 1
+  },
+  "Caged People": {
+   "fr": 1
+  },
+  "Manor Dining Table": {
+   "fr": 1
+  },
+  "Aloe Vera": {
+   "fr": 1
+  },
+  "Large Cactus": {
+   "fr": 1
+  },
+  "Small Cactus": {
+   "fr": 1
+  },
+  "Desert Altar": {
+   "fr": 1
+  },
+  "Desert Gate": {
+   "fr": 1
+  },
+  "Desert Wall": {
+   "fr": 1
+  },
+  "Desert Oasis": {
+   "fr": 1
+  },
+  "Desert Pillar": {
+   "fr": 1
+  },
+  "Desert Tree": {
+   "fr": 1
+  },
+  "Mirage Quicksilver Flask Effect": {
+   "gv": "Twitch"
+  },
+  "Gem Mining Cart Large": {
+   "fr": 1
+  },
+  "Gem Mining Cart Small": {
+   "fr": 1
+  },
+  "Gem Mining Table": {
+   "fr": 1
+  },
+  "Gem Pile": {
+   "fr": 1
+  },
+  "Reservoir of Benediction Stash Skin (Flask)": {
+   "pk": "Curse of the Allflame"
+  },
+  "Reservoir of Benediction Guild Stash Skin (Flask)": {
+   "pk": "Curse of the Allflame"
+  },
+  "Monastery Bush": {
+   "fr": 1
+  },
+  "Monastery Dead Bush": {
+   "fr": 1
+  },
+  "Monastery Dead Hedge": {
+   "fr": 1
+  },
+  "Monastery Dead Oak": {
+   "fr": 1
+  },
+  "Monastery Decaying Bush": {
+   "fr": 1
+  },
+  "Monastery Decaying Hedge": {
+   "fr": 1
+  },
+  "Monastery Hedge": {
+   "fr": 1
+  },
+  "Monastery Grass": {
+   "fr": 1
+  },
+  "Monastery Wall": {
+   "fr": 1
+  },
+  "Monastery Door": {
+   "fr": 1
+  },
+  "Monastery Path": {
+   "fr": 1
+  },
+  "Monastery Path Connection": {
+   "fr": 1
+  },
+  "Monastery Pillar": {
+   "fr": 1
+  },
+  "Monastery Rubble": {
+   "fr": 1
+  },
+  "Monastery Ruined Wall": {
+   "fr": 1
+  },
+  "Ship Cluster": {
+   "fr": 1
+  },
+  "Ship Containers": {
+   "fr": 1
+  },
+  "Ship Pipe Rusted": {
+   "fr": 1
+  },
+  "Ship Pipe": {
+   "fr": 1
+  },
+  "Ship Ropes": {
+   "fr": 1
+  },
+  "Ship Rug": {
+   "fr": 1
+  },
+  "Ship Sack": {
+   "fr": 1
+  },
+  "Ship Tank": {
+   "fr": 1
+  },
+  "Ship Tank Rusted": {
+   "fr": 1
+  },
+  "Ship Valve": {
+   "fr": 1
+  },
+  "Ship Valve Rusted": {
+   "fr": 1
+  },
+  "Blightborn Helmet": {
+   "sh": 1
+  },
+  "Blightborn Boots": {
+   "sh": 1
+  },
+  "Blightborn Gloves": {
+   "sh": 1
+  },
+  "Blightborn Body Armour": {
+   "sh": 1
+  },
+  "Blackwater Regent Helmet": {
+   "ch": "Covens"
+  },
+  "Blackwater Regent Boots": {
+   "ch": "Covens"
+  },
+  "Blackwater Regent Gloves": {
+   "ch": "Covens"
+  },
+  "Blackwater Regent Body Armour": {
+   "ch": "Covens"
+  },
+  "Blackwater Regent Back Attachment": {
+   "ch": "Covens"
+  }
+ }
+}

@@ -86,7 +86,9 @@ const poe2Born = (it) => (p2Pack.has(it.en.toLowerCase()) ? "pack" : P2_TAGS.has
  *   c = ショップの値段 (poedb (PoE1) → 無ければ poe2db の一覧の Cost。店は PoE1 と PoE2 で共通で、両方に値段のある 739 件中 733 件が同じ)
  *   pk = サポーターパックの名前 (poedb のパックのページ 52 枚の中身、または一覧の札「〜 Supporter Packs」「〜 Supporter」)
  *   bx = ミステリーボックスの名前 (poedb の箱のページ 52 枚 packs/box-*.html。10-25 に読んだが箱の値段と説明だけで中身の一覧が無く、今は 0 件。中身の出どころが見つかれば足す)
- *   rr = レースの報酬 (一覧の札 Race Rewards)。どれも無い物は出どころ不明
+ *   rr = レースの報酬 (一覧の札 Race Rewards)
+ *   上のどれも無い物は scripts/mtx-origin-1216.json (12-16 に外のページで確かめた表)。そこの印: sh = 今もショップのまとめ売り (値段無し)・ch = チャレンジの報酬 (リーグ名)・
+ *   vp = Kirac's Vault Pass のシーズン・gv = 配布・イベント・lim = 昔の限定販売・fr = 無料の飾り。表にも無い物は出どころ不明
  */
 const listInfo = new Map();
 for (const html of [await poedb("Microtransactions"), await page("us")]) {
@@ -108,6 +110,8 @@ for (const f of readdirSync(resolve(CACHE, "packs")).filter((x) => /^box-.*_Myst
   const name = f.replace(/^box-/, "").replace(/_Mystery_Box\.html$/, "").replace(/_/g, " ");
   for (const n of mtxNames(readFileSync(resolve(CACHE, "packs", f), "utf8"))) if (!/mystery box/.test(n) && !boxOf.has(n)) boxOf.set(n, name);
 }
+/** 12-16 に外のページ (公式ショップ・poedb の個別ページ・poewiki) で確かめた出どころ。名前 → 印 1 つ (元と件数は progress/owner-snaps/skins-origin-1216/diff.md) */
+const checked = new Map(Object.entries(JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-origin-1216.json"), "utf8")).items).map(([en, v]) => [en.toLowerCase(), v]));
 function originOf(en) {
   const key = en.toLowerCase();
   const info = listInfo.get(key);
@@ -116,7 +120,7 @@ function originOf(en) {
   if (packOf.has(key) || tag) return { pk: packOf.get(key) ?? tag.replace(/ Supporter( Packs)?$/, "") };
   if (boxOf.has(key)) return { bx: boxOf.get(key) };
   if (info?.tags.includes("Race Rewards")) return { rr: 1 };
-  return {};
+  return checked.get(key) ?? {};
 }
 
 const us = parse(await page("us"));
@@ -246,6 +250,6 @@ console.log(`${items.length} 件 → ${OUT} (poe2db の一覧 ${us.size} 件、P
 console.log(`外した: PoE2 のパック・報酬 ${dropped.pack.length}・PoE2 の札 ${dropped.tag.length}・ドッジロール ${dropped.dodge.length}・店の説明 ${dropped.store.length}・poe2db に無い ${dropped.noDb.length}`);
 for (const [c, k] of Object.entries(kinds)) console.log(c, k.ja, "/", k.en ?? "(英語名なし)", items.filter((x) => x.k === +c).length);
 console.log(`一式 ${sets.length} (部品 ${items.filter((x) => x.s != null).length})、例: ${sets.slice(0, 8).map((x) => `${x.en} / ${x.ja} (${items.filter((y) => sets[y.s] === x).length})`).join("、")}`);
-console.log(`出どころ: ショップ ${items.filter((x) => x.c != null).length}・サポーターパック ${items.filter((x) => x.pk).length}・ミステリーボックス ${items.filter((x) => x.bx).length}・レースの報酬 ${items.filter((x) => x.rr).length}・不明 ${items.filter((x) => x.c == null && !x.pk && !x.bx && !x.rr).length} (パックのページ ${new Set(packOf.values()).size} 枚・箱 ${new Set(boxOf.values()).size} 個)`);
+console.log(`出どころ: ショップ ${items.filter((x) => x.c != null).length}・サポーターパック ${items.filter((x) => x.pk).length}・ミステリーボックス ${items.filter((x) => x.bx).length}・レースの報酬 ${items.filter((x) => x.rr).length}・チャレンジ ${items.filter((x) => x.ch).length}・ヴォールトパス ${items.filter((x) => x.vp).length}・配布 ${items.filter((x) => x.gv).length}・まとめ売り ${items.filter((x) => x.sh).length}・限定販売 ${items.filter((x) => x.lim).length}・無料 ${items.filter((x) => x.fr).length}・不明 ${items.filter((x) => [x.c, x.sh, x.pk, x.bx, x.rr, x.ch, x.vp, x.gv, x.lim, x.fr].every((v) => v == null)).length} (パックのページ ${new Set(packOf.values()).size} 枚・箱 ${new Set(boxOf.values()).size} 個)`);
 console.log("ドッジロール:", dropped.dodge.join(", "), "/ 店の説明:", dropped.store.join(", "));
 console.log("poe2db に無い:", dropped.noDb.join(", "));

@@ -15,8 +15,8 @@ const GROUP_OF = new Map<number, SkinGroup>(G.groups.flatMap((g) => g.k.map((k) 
 const SINGLE = new Set<SkinGroup>(G.groups.filter((g) => g.k.length === 1));
 export const groupOf = (k: number): SkinGroup => GROUP_OF.get(k) ?? G.other;
 
-/** 出どころ (build-mtx-web.mjs の c / pk / rr。2026-10-25 オーナー「札と絞り込み付けて」)。取れない物は null */
-export type SkinOrigin = { kind: "shop"; cost: number | null } | { kind: "pack"; name: string } | { kind: "box"; name: string } | { kind: "race" };
+/** 出どころ (build-mtx-web.mjs の c / pk / bx / rr / ch / vp / gv / lim / fr。2026-10-25 オーナー「札と絞り込み付けて」)。取れない物は null。shop の cost が null = 値段無し (まとめ売り) */
+export type SkinOrigin = { kind: "shop"; cost: number | null } | { kind: "pack"; name: string } | { kind: "box"; name: string } | { kind: "race" } | { kind: "challenge"; name: string } | { kind: "vault"; name: string } | { kind: "gift"; name: string } | { kind: "limited"; name: string } | { kind: "free" };
 
 export interface Skin {
   en: string;
@@ -53,6 +53,21 @@ export interface SkinData { items: Skin[]; sets: SkinSet[] }
 /** 一覧のカード 1 枚 (部品 1 つ、または一式。SkinCard.vue) */
 export interface SkinCardData { key: string; name: string; sub: string; kind: string; art: string | null; url: string; parts: number; order: number | null; added: number; set: SkinSet | null; origin: SkinOrigin | null }
 
+/** データの 1 件の印から出どころ (強い順に 1 つ) */
+function originOf(x: { c?: number; sh?: number; pk?: string; bx?: string; rr?: number; ch?: string; vp?: number; gv?: string; lim?: string; fr?: number }): SkinOrigin | null {
+  if (x.c != null) return { kind: "shop", cost: x.c };
+  if (x.sh) return { kind: "shop", cost: null };
+  if (x.pk) return { kind: "pack", name: x.pk };
+  if (x.bx) return { kind: "box", name: x.bx };
+  if (x.rr) return { kind: "race" };
+  if (x.ch) return { kind: "challenge", name: x.ch };
+  if (x.vp) return { kind: "vault", name: String(x.vp) };
+  if (x.gv) return { kind: "gift", name: x.gv };
+  if (x.lim) return { kind: "limited", name: x.lim };
+  if (x.fr) return { kind: "free" };
+  return null;
+}
+
 let cache: Promise<SkinData> | null = null;
 export function loadSkins(): Promise<SkinData> {
   cache ??= import("../../data/mtx-poe1-in-poe2.json").then((m) => {
@@ -60,7 +75,7 @@ export function loadSkins(): Promise<SkinData> {
       url: { ja: string; en: string };
       kinds: Record<string, { ja: string | null; en: string | null }>;
       sets: Array<{ en: string; ja: string; main: number }>;
-      items: Array<{ en: string; ja: string; k: number; slug: string; a?: number; s?: number; o?: number; r: number; c?: number; pk?: string; bx?: string; rr?: number }>;
+      items: Array<{ en: string; ja: string; k: number; slug: string; a?: number; s?: number; o?: number; r: number; c?: number; sh?: number; pk?: string; bx?: string; rr?: number; ch?: string; vp?: number; gv?: string; lim?: string; fr?: number }>;
     };
     const items = d.items.map((x): Skin => {
       const group = groupOf(x.k);
@@ -75,7 +90,7 @@ export function loadSkins(): Promise<SkinData> {
         set: null,
         order: x.o ?? null,
         added: x.r,
-        origin: x.c != null ? { kind: "shop", cost: x.c } : x.pk ? { kind: "pack", name: x.pk } : x.bx ? { kind: "box", name: x.bx } : x.rr ? { kind: "race" } : null,
+        origin: originOf(x),
       };
     });
     const sets = d.sets.map((s): SkinSet => ({ en: s.en, ja: s.ja, main: items[s.main]!, parts: [], order: null, added: 0, origin: null }));
@@ -89,9 +104,9 @@ export function loadSkins(): Promise<SkinData> {
     });
     for (const t of sets) {
       const o = t.parts.map((p) => p.origin);
-      const named = (x: SkinOrigin | null): string => (x && (x.kind === "pack" || x.kind === "box") ? `${x.kind}:${x.name}` : "");
+      const named = (x: SkinOrigin | null): string => (x && "name" in x ? `${x.kind}:${x.name}` : "");
       if (o.every((x) => x?.kind === "shop")) t.origin = { kind: "shop", cost: null };
-      else if (named(o[0]!) && o.every((x) => named(x) === named(o[0]!))) t.origin = o[0]!;
+      else if (o.every((x) => x?.kind === "free") || (named(o[0]!) && o.every((x) => named(x) === named(o[0]!)))) t.origin = o[0]!;
     }
     return { items, sets };
   });
