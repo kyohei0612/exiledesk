@@ -137,6 +137,9 @@ for (const it of mtx.items) {
   const fill = ok1216.fill.items[it.en];
   if (fill && it.c === -1) { it.c = fill.c; it.a = fill.a; }
 }
+// 1.0 の表で増えた行のうち PoE1 産と見分けた物 (12-16 オーナー「見分けて出す」)。名前・種類・札は 1.0 の表、i は 1.0 の行番号、
+// 絵は 1.0 から作り public/mtx-art/<100000 + 1.0 の行番号>.webp (前の行番号の絵と名前がぶつからないように)。見分けの元は diff.md
+for (const x of ok1216.add?.items ?? []) if (!mtx.items.some((it) => it.en.toLowerCase() === x.en.toLowerCase())) mtx.items.push({ ...x, p: 3 });
 const slugOf = new Map([...us].map(([slug, v]) => [v.name.toLowerCase(), slug]));
 
 /** シリーズの札 → クライアントの表に初めて出た行 (PoE1 だけの物も含めた全部で) */

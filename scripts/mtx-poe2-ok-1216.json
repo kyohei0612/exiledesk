@@ -291,5 +291,129 @@
     "a": 7832
    }
   }
+ },
+ "add": {
+  "note": "1.0 の表で増えた行のうち PoE1 産と見分けた 14 件 (12-16 オーナー「見分けて出す」)。i = 1.0 の行番号、絵 a = 100000 + i",
+  "items": [
+   {
+    "i": 5293,
+    "en": "Blightborn Bow and Quiver",
+    "ja": "ブライトボーン弓および矢筒",
+    "c": 0,
+    "t": "ブライト",
+    "a": 105293
+   },
+   {
+    "i": 5432,
+    "en": "Blightborn Helmet",
+    "ja": "ブライトボーンヘルメット",
+    "c": 6,
+    "t": "ブライト",
+    "a": 105432
+   },
+   {
+    "i": 5433,
+    "en": "Blightborn Boots",
+    "ja": "ブライトボーンブーツ",
+    "c": 9,
+    "t": "ブライト",
+    "a": 105433
+   },
+   {
+    "i": 5434,
+    "en": "Blightborn Gloves",
+    "ja": "ブライトボーングローブ",
+    "c": 8,
+    "t": "ブライト",
+    "a": 105434
+   },
+   {
+    "i": 5435,
+    "en": "Blightborn Body Armour",
+    "ja": "ブライトボーンアーマー",
+    "c": 4,
+    "t": "ブライト",
+    "a": 105435
+   },
+   {
+    "i": 5505,
+    "en": "Night Lotus Bow and Quiver Skin",
+    "ja": "夜の睡蓮弓および矢筒スキン",
+    "c": 0,
+    "t": "夜の睡蓮",
+    "a": 105505
+   },
+   {
+    "i": 5693,
+    "en": "Umbral Portal",
+    "ja": "ウンブラのポータル",
+    "c": 11,
+    "t": "Covens of Umbra",
+    "a": 105693
+   },
+   {
+    "i": 5694,
+    "en": "Umbral Portal",
+    "ja": "ウンブラのポータル",
+    "c": -1,
+    "t": ""
+   },
+   {
+    "i": 5861,
+    "en": "Blackwater Regent Helmet",
+    "ja": "ブラックウォーターの摂政ヘルメット",
+    "c": 6,
+    "t": "Covens of Umbra",
+    "a": 105861
+   },
+   {
+    "i": 5862,
+    "en": "Blackwater Regent Boots",
+    "ja": "ブラックウォーターの摂政ブーツ",
+    "c": 9,
+    "t": "Covens of Umbra",
+    "a": 105862
+   },
+   {
+    "i": 5863,
+    "en": "Blackwater Regent Gloves",
+    "ja": "ブラックウォーターの摂政グローブ",
+    "c": 8,
+    "t": "Covens of Umbra",
+    "a": 105863
+   },
+   {
+    "i": 5864,
+    "en": "Blackwater Regent Body Armour",
+    "ja": "ブラックウォーターの摂政アーマー",
+    "c": 4,
+    "t": "Covens of Umbra",
+    "a": 105864
+   },
+   {
+    "i": 5865,
+    "en": "Blackwater Regent Back Attachment",
+    "ja": "ブラックウォーターの摂政背面装飾品",
+    "c": 5,
+    "t": "Covens of Umbra",
+    "a": 105865
+   },
+   {
+    "i": 5866,
+    "en": "Umbral Tentacle Slam Rare Finisher Effect",
+    "ja": "ウンブラの触手スラムレアフィニッシャーエフェクト",
+    "c": 3,
+    "t": "Covens of Umbra",
+    "a": 105866
+   },
+   {
+    "i": 8572,
+    "en": "Sacrificial Trader",
+    "ja": "生贄の商人",
+    "c": 20,
+    "t": "ヴァール",
+    "a": 108572
+   }
+  ]
  }
 }
