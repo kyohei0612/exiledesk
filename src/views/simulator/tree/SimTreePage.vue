@@ -182,7 +182,7 @@ function pickHand(h: Hand, kind: HandKind, aims: Aim[], pre: string | null = nul
   const first = !doc.value.boxes[id]?.hand && !doc.value.boxes[id]?.sameOff; // 初めて手を置く箱か。付け直し・替え (手があった・人が消した箱) でできた箱へは兄弟枠の手を写さない (S-190d ③、11-23)
   const redo0 = first ? [] : redoMatesOf(doc.value, id); // 決め直し = 替える前と同じ手の兄弟も替え直す (S-190d ④、スイッチ checkMissOpen)
   const stamp = Date.now(); // 手を替えた時刻 (この箱と替え直した兄弟の下に後からできた箱へ、前の兄弟の手を写さない)
-  const oldHand = doc.value.boxes[id]?.hand ?? null, bulk = flag("handBulk") && bulkOn.value && oldHand ? bulkMatesOf(doc.value, id) : []; // 同じ手の箱もまとめて替える (hand A8)
+  const oldHand = doc.value.boxes[id]?.hand ?? null, bulk = bulkOn.value && oldHand ? bulkMatesOf(doc.value, id) : []; // 同じ手の箱もまとめて替える (hand A8)
   simAct("hand", kind);
   // 外れの箱で打つ前の箱・同じ形の箱と同じ手は applyPick (tree-shape の sameHandReturn) が戻す (end D3。前の sameHandRetry は本番の goalShape で使われなくなったので消した)
   let at = id;

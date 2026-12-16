@@ -16,7 +16,7 @@ import TreeRunLayer from "./TreeRunLayer.vue";
 import TreeLaneTags from "./TreeLaneTags.vue"; import TreeColTags from "./TreeColTags.vue"; import { handFind, handFindLit } from "./tree-hand-find";
 import TreeZoomHold from "./TreeZoomHold.vue";
 import { usePaneSizes } from "./use-pane-sizes";
-import { DEV_BUILD, flag } from "../../../web/release-flags";
+import { DEV_BUILD } from "../../../web/release-flags";
 import { LINE } from "./use-tree-edges";
 import { laneBandW } from "./tree-lane-band";
 import { BOX_H, BOX_W, type TreeBox as Box, type TreeDoc } from "../../../services/simulator/tree/tree-model";
@@ -160,9 +160,9 @@ const loopSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
   const g = drawnLook(f.boxes, f.look, (id) => !!pos(id), (id) => sf.shownUp(id));
   return confirmSpot(doc.value, g.boxes, shownEdges.value as SpotEdge[], { posOf: pos, bodyH, drawnBack: (id) => (pos(id) ? drawnBackOf(doc.value, id) : null), chipK: chipInv.value, k: inv.value, lk: 1 / Math.max(0.1, zoom.value * pageZ.value), ...(g.look ? { look: g.look } : {}) });
 };
-/** ツリー内の検索 (view B11、スイッチ handFind): 押したカレンシーの手の札と打つ前・打った後の箱を照らす */
+/** ツリー内の検索 (view B11): 押したカレンシーの手の札と打つ前・打った後の箱を照らす */
 const findSpot = (): { key: string; arcs: SpotArc[]; css: string } | null => {
-  const k = flag("handFind") ? handFind.value : null, f = k ? handFindLit(doc.value, k, (id) => drawnIds.value.has(id)) : null;
+  const k = handFind.value, f = k ? handFindLit(doc.value, k, (id) => drawnIds.value.has(id)) : null;
   return k && f?.chips.length ? { key: `find:${k}`, arcs: [], css: spotCss(`find:${k}`, f.boxes.map((id) => ({ id, back: false })), f.chips.map((id) => ({ id, back: false })), chipInv.value) } : null;
 };
 const spot = computed((): { key: string; arcs: SpotArc[]; css: string } | null => {
@@ -194,7 +194,7 @@ const HEAD_TAG = 14;
   <!-- 面の外枠 (段の札と描き面。置き場の v-show はこの外の枠に掛ける)。段の札の列は木の面 (点々の地) の左端に重ねる (11-11 オーナー、前は置き場) -->
   <div ref="root" data-tree-surface :data-tree-lod="lod" class="contents">
   <TreeLaneTags v-if="!t.needBase.value" inside :style="{ zoom: 1 / pageZ }" :lanes="lanes" :ty="v.flow.viewport.value.y" :k="v.flow.viewport.value.zoom" />
-  <TreeColTags v-if="!t.needBase.value && flag('treeCols')" :style="{ zoom: 1 / pageZ }" :boxes="(shown as Box[]).map((b) => ({ ...posOf(b), h: bodyH(b.id) }))" :tx="v.flow.viewport.value.x" :ty="v.flow.viewport.value.y" :h="v.flow.dimensions.value.height" :k="v.flow.viewport.value.zoom" :left="laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)" /><!-- 列の札 (横軸の座標、layout H4) -->
+  <TreeColTags v-if="!t.needBase.value" :style="{ zoom: 1 / pageZ }" :boxes="(shown as Box[]).map((b) => ({ ...posOf(b), h: bodyH(b.id) }))" :tx="v.flow.viewport.value.x" :ty="v.flow.viewport.value.y" :h="v.flow.dimensions.value.height" :k="v.flow.viewport.value.zoom" :left="laneBandW(lanes.map((l: Lane) => l.text), v.flow.viewport.value.zoom)" /><!-- 列の札 (横軸の座標、layout H4) -->
   <component :is="'style'" v-if="spot">{{ spot.css }}</component>
   <!-- (S-28h ③) 引き戸で滑っている間だけ隠す箱・線・手の札 -->
   <component :is="'style'" v-if="slideCss">{{ slideCss }}</component>

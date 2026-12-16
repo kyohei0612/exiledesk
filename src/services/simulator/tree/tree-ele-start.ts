@@ -1,12 +1,11 @@
 /**
- * tree-ele-start.ts — 始まりの品の「いずれか」の MOD の元素を、木のエッセンスの手とぶつからない元素へ借り直す (sim-rules-start H9b、スイッチ eleStartFree)。
+ * tree-ele-start.ts — 始まりの品の「いずれか」の MOD の元素を、木のエッセンスの手とぶつからない元素へ借り直す (sim-rules-start H9b)。
  * 要望 5e473b5c (猫ごたつさん 12-05)「いずれか耐性が付いた状態だと、火耐性のグレーターエッセンスが打てない」:
  * 「いずれか」の札は借りた元素 (空いた火 → 冷気 → 雷) の modId で始まりの品に実物として付くので、同じ系統のエッセンス (火耐性) をエンジンが正しく弾いていた (E-11a)。
  * ここは元素の候補ごとに始まりの品を作り、木のエッセンスの手が打てるか (エンジンの canUse) を数えて、打てない手が一番少ない元素を選ぶだけ (同じ数なら今の元素)。
  * 呼ぶのは tree-sample の startItemOf (見本・最終チェック・100 人回しで同じ品)
  */
 import { mulberry32, parseKey, type PatchData, type StageItem } from "../../craft-stage/engine";
-import { flag } from "../../../web/release-flags";
 import { fullExample, type RecipeExample } from "./tree-recipe-v1";
 import { eleIdsOf, isEleMod, startEleClaim } from "./tree-ele-any";
 import { canUse, startWith } from "./tree-hand-core";
@@ -15,11 +14,10 @@ import type { TreeDoc, TreeStart } from "./tree-model";
 type StartMod = TreeStart["mods"][number];
 
 /**
- * 保存の例のアイテム (URL・レシピから開いた木の examples) が、借り直した始まりの品と MOD が違う = 借り直す前の元素で古い (スイッチ eleStartFree の間だけ見る)。
+ * 保存の例のアイテム (URL・レシピから開いた木の examples) が、借り直した始まりの品と MOD が違う = 借り直す前の元素で古い。
  * 配置の見本 (tree-frame) は例を代表にするので、見ないと始まりが借りた火耐性のまま残り、火耐性のエッセンスが棚で灰色だった (要望 5e473b5c)
  */
 export function eleExampleStale(start: StageItem, examples: Record<string, RecipeExample>, keys: ReadonlyMap<string, string>): boolean {
-  if (!flag("eleStartFree")) return false;
   const e0 = examples[keys.get("start") ?? ""];
   if (!e0) return false;
   const ids = (it: StageItem): string => [...it.prefixes, ...it.suffixes].map((m) => m.modId).sort().join();

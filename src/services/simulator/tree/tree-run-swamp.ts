@@ -7,7 +7,6 @@
  */
 import type { TreeDoc } from "./tree-model";
 import { RESTART } from "./tree-shape";
-import { flag, type Flag } from "../../../web/release-flags";
 
 /** 打ち直した箱 → 戻される元・その人数・打ち直した手の数の合計・その箱の手を打った回数と当たりの箱へ行った回数 (100 人全員) */
 export type SwampRedo = Record<string, { from: string; n: number; hands: number; tries: number; hits: number }>;
@@ -57,7 +56,6 @@ const topOf = (m: Map<string, number>): string | undefined => [...m].sort((a, z)
 /** 上限に届いた人の沼った場所 (loopAt)・打ち直した箱 (redo)・完成率が低い訳 (lowWhy) */
 export function swampOf(doc: TreeDoc, people: readonly Walker[], cap: { div: number; steps: number }): { loopAt: Record<string, number>; redo: SwampRedo; lowWhy: LowWhy | null } {
   const capped = people.filter((p) => p.end === "capped");
-  const self = flag("swampSelf" as Flag); // (run D5b) 同じ箱への打ち直しも数える
   // 段とまとめの鍵は箱ごとに 1 回だけ (来訪は 1 人 2 万を超える)
   const gm = new Map<string, string>(), dm = new Map<string, number>();
   const grp = (id: string): string => gm.get(id) ?? (gm.set(id, groupOf(doc, id)), gm.get(id)!);
@@ -78,8 +76,8 @@ export function swampOf(doc: TreeDoc, people: readonly Walker[], cap: { div: num
       if (!b?.back || v.pass) continue;
       const t = b.back === RESTART ? "start" : doc.boxes[b.back] ? b.back : p.visits[i + 1]!.box;
       const o = backOrigin(doc, v.box, t);
-      // (run D5b、スイッチ swampSelf) 外れて同じ手の箱へ ↩ = その箱の打ち直し 1 手 (前は戻りに数えず、何万回の打ち直しより 1 回の前の段への戻りが勝った)
-      if (!o && self && doc.boxes[t]?.hand && selfRetry(doc, v.box, t)) {
+      // (run D5b) 外れて同じ手の箱へ ↩ = その箱の打ち直し 1 手 (前は戻りに数えず、何万回の打ち直しより 1 回の前の段への戻りが勝った)
+      if (!o && doc.boxes[t]?.hand && selfRetry(doc, v.box, t)) {
         const g = grp(t); add(byFrom, g); add(redoBy.get(g) ?? redoBy.set(g, new Map()).get(g)!, g);
         continue;
       }

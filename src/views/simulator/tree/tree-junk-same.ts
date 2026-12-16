@@ -17,7 +17,6 @@ import { autoDoneDue } from "./tree-hand-done";
 import { effectOf } from "../../../services/simulator/tree/tree-hands";
 import { lvPart } from "../../../services/simulator/tree/tree-whittle";
 import { mateKeys, nextSig } from "../../../services/simulator/tree/tree-mates"; import { frameOfDoc } from "../../../services/simulator/tree/tree-frame"; import { mateNextSig } from "./tree-mate-next";
-import { flag } from "../../../web/release-flags";
 
 /** 同じ外れに数える結果の種類 (当たり・完成への道・塞がった箱は入れない) */
 const KINDS = new Set(["junk", "junkGone", "lost", "any"]);
@@ -142,7 +141,7 @@ export function copyToMates(data: PatchData, d: TreeDoc, src: string, ids: reado
     if (!b || b.done || id === src) continue;
     if ((how === "fresh" || how === "later") && !open(d, id)) continue;
     // (view D11b) 同じ手を持つ畳んだ兄弟は替えが無いので置き直さない
-    if (how === "mirror" && b.hand && flag("mirrorSameKeep") && sameHand(b.hand, h)) continue;
+    if (how === "mirror" && b.hand && sameHand(b.hand, h)) continue;
     const fresh = (x: TreeDoc): void => { if (how === "reborn") { clearHand(x, id); const c = x.boxes[id]!; delete c.sameOff; delete c.touched; delete c.redoAt; } };
     let same = false;
     if (playable(data, d, id, h, pre) && fitsAt(data, d, id, h)) {

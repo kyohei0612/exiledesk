@@ -14,7 +14,6 @@ import { canHoldMore, holdsAt } from "../../../services/simulator/tree/tree-fore
 import { craftStage } from "../../../state/craft-stage";
 import { chaosSkipOk } from "./tree-chaos-skip";
 import { bulkMatesOf, bulkOn } from "./tree-hand-bulk";
-import { flag } from "../../../web/release-flags";
 
 const props = defineProps<{ boxId: string; current: Hand | null }>();
 const t = useTree();
@@ -27,8 +26,8 @@ const title = computed(() => (hold.value ? (props.current ? tr("持つ手を替�
 const emit = defineEmits<{ pick: [hand: Hand, kind: HandKind, aims: Aim[], preCatalyst: string | null, only: OnlyOut]; clear: []; close: []; aim: []; skip: []; done: [] }>();
 /** 「カオススパムまでスキップ」を出すか (スタートのノーマル品・まだ手が無い、hand A7・スイッチ chaosSkip) */
 const skipOk = computed(() => chaosSkipOk(craftStage.data.value, t.doc.value, props.boxId));
-/** 同じ手のほかの箱の数 (hand A8、スイッチ handBulk)。☑ は開くたびに外す */
-const mates = computed(() => (flag("handBulk") && props.current ? bulkMatesOf(t.doc.value, props.boxId).length : 0));
+/** 同じ手のほかの箱の数 (hand A8)。☑ は開くたびに外す */
+const mates = computed(() => (props.current ? bulkMatesOf(t.doc.value, props.boxId).length : 0));
 bulkOn.value = false;
 /** 持つ / 打つ の選びを手に写す (持つ = held の印。打つは印を外す) */
 function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only: OnlyOut): void {

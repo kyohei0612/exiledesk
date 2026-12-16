@@ -1,6 +1,6 @@
 /**
  * tree-outs-kind.ts — 手を置いた時の結果の箱の数え (tree-outcome の possibleOutsIn) で、出うる結果を「箱の種類を決める物」でまとめ、まとまりごとに 1 本だけ仕分ける
- * (sim-rules-hand A9b、スイッチ outsByKind。オーナー 12-06 夜「箱作るだけやん下にゆーて何通りも何千通りも通る意味が分からない」)。
+ * (sim-rules-hand A9b。オーナー 12-06 夜「箱作るだけやん下にゆーて何通りも何千通りも通る意味が分からない」)。
  * 偉大なる高貴なお告げは 2 つ付く組み合わせで 6,954 通り (ふつうの高貴は 107 通り) になり、1 通りずつ仕分けて 1.5 秒ほど固まっていた。
  *
  * まとめの鍵 (打った後の品の MOD の並び。打つ前からある MOD はその場所の番号、新しく付いた・変わった MOD は下の札):
@@ -11,7 +11,6 @@
  */
 import { ANY_ELE_FAMILIES, unrevealedOf, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import type { StepOutcome } from "../sim-engine/outcomes";
-import { flag } from "../../../web/release-flags";
 import { modHits } from "./tree-hit";
 import { missAims } from "./tree-miss";
 import { boxAims, type Aim, type Hand, type TreeDoc } from "./tree-model";
@@ -37,7 +36,7 @@ const noLvBox = (doc: TreeDoc, boxId: string): boolean => { const b = doc.boxes[
  * aims・extra = 呼ぶ側が当たりに数える札 (木の狙い・手の ☑)
  */
 export function kindReps(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, it: StageItem, outs: readonly StepOutcome[], aims: readonly Aim[], extra: readonly Aim[]): StepOutcome[] | null {
-  if (forcedOff || !flag("outsByKind")) return null;
+  if (forcedOff) return null;
   const key = kindKeyFn(data, doc, boxId, h, it, outs.map((o) => o.item), aims, extra);
   if (!key) return null;
   const seen = new Set<string>(), reps: StepOutcome[] = [];

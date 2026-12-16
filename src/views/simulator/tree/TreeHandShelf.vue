@@ -25,7 +25,7 @@ import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./Tr
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
 import { RESULT, RESULT_NO_LOST } from "./tree-hand-result"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
-import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { flag } from "../../../web/release-flags"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
+import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { fracNoneWhy, noMarkFrac, sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
 import { useTree } from "./use-tree"; import TreeBackClear from "./TreeBackClear.vue";
 import { useSimShelf } from "../use-sim-shelf";
@@ -50,7 +50,7 @@ const emit = defineEmits<{ pick: [hand: Hand, kind: HandKind, aims: Aim[], preCa
 const t = useTree();
 
 /** 見本は箱のカードと同じ物 (S-82、11-02 オーナー「仕組みとしてはツリーで出してるカードとイコールでおｋ」) */
-const sample = computed(() => (s.data.value ? shapeSampleWithNote(s.data.value, flag("eleStartFree") ? withEleHeld(s.data.value, t.doc.value, held.value, omens.value) : t.doc.value, props.boxId) : null)); // 持ったエッセンスとぶつからない元素で「いずれか」を付ける (start H9b)
+const sample = computed(() => (s.data.value ? shapeSampleWithNote(s.data.value, withEleHeld(s.data.value, t.doc.value, held.value, omens.value), props.boxId) : null)); // 持ったエッセンスとぶつからない元素で「いずれか」を付ける (start H9b)
 const item = computed(() => sample.value?.item ?? null);
 /** 出すカードの MOD の値は木の中で揃える (箱・完成形のカードと同じ、tree-fixed-values。10-26 夜 カードが +49・手の窓が +48 で食い違った)。打つ・判定は見本の値のまま */
 /**
@@ -281,7 +281,7 @@ const hitAims = computed((): Aim[] => {
 });
 /** 結果が 1 通りの手か (tree-hand-plan の onlyOf) */
 const onlyNow = computed(() => (hand.value && s.data.value && !holdLazy(hand.value) ? onlyOf(s.data.value, t.doc.value, props.boxId, hand.value, null, hitAims.value) : null));
-/** (hand A9、スイッチ holdNoCount) 持っただけでは数えず、置く時に 1 回だけ数える (同じ手・同じ木なら使い回す)。goneClick = 置く時に数えた「替えると消える箱」 */
+/** (hand A9) 持っただけでは数えず、置く時に 1 回だけ数える (同じ手・同じ木なら使い回す)。goneClick = 置く時に数えた「替えると消える箱」 */
 const goneClick = ref(0); let clickMemo: { k: string; v: OnlyOut } | null = null;
 const countNow = (): OnlyOut => { const h = hand.value, d = s.data.value; if (!holdLazy(h) || !h || !d) return onlyNow.value; const k = handKey(); if (clickMemo?.k !== k) clickMemo = { k, v: onlyOf(d, t.doc.value, props.boxId, h, null, hitAims.value) }; return clickMemo.v; };
 /** 印の無い木の狙い無しのフラクチャーで、打てるのに狙いの MOD が品に 1 つも無い (sim-rules-hand H4) = 「使う」でポップを出して置かせない (手の窓の「打てない」にはしない) */
