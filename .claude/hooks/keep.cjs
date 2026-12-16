@@ -10,6 +10,8 @@ const path = require("path");
 const cr =require(path.join(__dirname, "cmd-read.cjs"));
 
 const KEEP = /[\\/]\.claude[\\/]+projects[\\/][^\s"'`;&|<>]*\.jsonl(?![\w.-])|exiledesk-(?:session-titles|stopasks|marks|integrity-ok)\.json(?![\w.-])/i;
+// 解いた 1 つの道 (空白も道の内) が記録・覚えか (1216-AL)。名前の式 KEEP は字の中から探すので空白で切れる
+const KEEP_AT = /[\\/]\.claude[\\/]+projects[\\/].*\.jsonl$|(?:^|[\\/])exiledesk-(?:session-titles|stopasks|marks|integrity-ok)\.json$/i;
 const WHY = "会話の記録 (.claude/projects/**.jsonl) とフックの覚え (exiledesk-session-titles・stopasks・marks・integrity-ok の .json) は道具で書かない・消さない (オーナーの発言の照らし G-38b・G-68 と、題・問いの覚え G-41・60・66・69 の元)。読むだけは通る";
 // 書く・消す・動かす道具 (どの語に名前があっても)。写しの道具は行き先 (最後の語) だけ
 const WRITER = /^(tee|mv|move-item|move|mi|ren|rename-item|rni|rm|del|erase|remove-item|ri|unlink|truncate|dd|install|ln|touch|shred|set-content|add-content|out-file|clear-content|new-item|ni|sc|ac|chmod|attrib|icacls)$/;
@@ -94,7 +96,18 @@ function keepBlock(tool, ti, cwd) {
   const named = (t) => KEEP.test(join(t));
   if (!named(cmd0) && !KEEP.test(cmd0.replace(/["'`+\s]+/g, "")) && !LOOSE(cmd0)) return null; // 名前が無ければ見ない
   const cmd = require(path.join(__dirname, "wreck.cjs")).expandSeq(cmd0, ps), here = [cwd ? cr.winPath(cwd) : null], moved = MOVES.test(cmd);
-  const hit = (t, dirs) => named(t) && (moved || real(join(t), dirs || here)), inCode = (t) => named(t) && (moved || real(join(t), here, true));
+  // 1216-AL (監査 audit-left): 空白の入る 1 つの語 (引用符の中の道) は名前の式で探さず、語を丸ごと解いた道 (.. を畳んだ実の道) で照らす。
+  //   「…/projects/nope /../<記録>.jsonl」が名前の式 (空白で切れる) から漏れて通り、「<一時>/fake home/.claude/<覚え>」は空白の後ろだけを相対に読んで止めすぎた
+  const spaced = (t, dirs) => {
+    const s = String(t).trim();
+    if (!/\s/.test(s)) return null;
+    const ps = (dirs && dirs.length ? dirs : [null]).map((d) => { const p = cr.resolveAt(d, s); return p ? cr.filePath(p) : null; });
+    const kept = (p) => p && KEEP_AT.test(p);
+    if (!named(t) && !LOOSE(s) && !ps.some(kept)) return false;
+    return moved || UNSURE.test(s) || ps.some((p) => !p || (kept(p) && !sure(p)));
+  };
+  const hit = (t, dirs) => { const sp = spaced(t, dirs || here); return sp != null ? sp : named(t) && (moved || real(join(t), dirs || here)); };
+  const inCode = (t) => { const sp = FULL.test(String(t).trim()) ? spaced(t, here) : null; return sp != null ? sp : named(t) && (moved || real(join(t), here, true)); };
   // 台本の字 (引用符の外で区切る = node -e "…; …" は 1 つ。heredoc で食わせる台本も)
   // 1215-R6-2: 台本の字で書く先と言い切れる字 = 頭から書いた道で、実の道が一時の置き場の下、記録・覚えの名前でない。道を作る物が同居する時は言い切れない
   const linky = LINKS.test(cmd), sureLit = (t) => { if (linky || !FULL.test(t) || UNSURE.test(t) || named(t) || LOOSE(t)) return false; const p = cr.resolveAt(null, t); return !!p && sure(p); };
