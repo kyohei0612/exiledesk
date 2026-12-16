@@ -1,5 +1,5 @@
 /**
- * use-forge-rows.ts — アイテムのカードの MOD の行の、1.0 の印 (フォージマーク・ブラッドマーク) の見せ方 (M-18b、開発版 flag mark100)。
+ * use-forge-rows.ts — アイテムのカードの MOD の行の、1.0 の印 (フォージマーク・ブラッドマーク) の見せ方 (M-18b)。
  * カードは for-share の StageItemCard の rowTags をそのまま使う (カードは触らない)。ゲームと同じ形 (オーナー 12-09「選んだMODが…フォージマークドの表示もそっくりまねて」):
  * 印の付いた MOD の行は、その行そのものが赤い帯の「FORGEMARKED」(ブラッドは BLOODMARKED、日本語でも英語のまま) に替わり、元の文は品から消える
  * (帯の色と字は CraftStage.vue の CSS。行の札の title が Forgemarked / Bloodmarked で始まるのを目印にする)。固定になった後は普通の固定の行。

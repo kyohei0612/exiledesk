@@ -44,7 +44,7 @@ import { sanctifyK } from "../../state/for-share/stage-tuning";
 import { previewUse, unsocketKey, sanctifySetKey, catalystSetKey, implicitSetKey, qualityCapKey, qualitySetKey } from "../../services/emulator/emu-engine";
 import { courseActive as inLesson, courseHidesEmulator, courseHidesShelf, endLesson, CourseHost } from "../tutorial/course-entry"; // チュートリアルのコースの間 (2026-10-17)。隠す判定は course-host に 1 か所 (R4 手 2)
 import RevealPanel from "./RevealPanel.vue";
-import StageReforgePanel from "./StageReforgePanel.vue"; // 1.0 の印を選んでリフォージ (M-18b・M-18c、開発版 mark100)
+import StageReforgePanel from "./StageReforgePanel.vue"; // 1.0 の印を選んでリフォージ (M-18b・M-18c)
 import { useForgeRows } from "./use-forge-rows";
 import { forgeAttach, forgeDisarm, forgeKey, isPendingMark } from "../../state/emulator/forge-pick";
 import { useOmenMemory } from "../../state/emulator/omen-memory";

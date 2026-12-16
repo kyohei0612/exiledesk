@@ -45,7 +45,7 @@ watch(() => s.held.value, () => { helpOpen.value = false; });
     <template v-else>
       <!-- 次が打てない理由は出す (「使う」が灰色の訳が見えなかった。2026-10-08 使い倒しテスト) -->
       <p v-if="heldWhy" class="mb-1 text-[12px] text-rose-300">{{ heldWhy }}</p>
-      <!-- M-18b・M-18c 1.0 の印: 「使う」かカードのタップで付けた後、アイテムの MOD をタップして印 (開発版 mark100) -->
+      <!-- M-18b・M-18c 1.0 の印: 「使う」かカードのタップで付けた後、アイテムの MOD をタップして印 -->
       <p v-else-if="forgeKey" data-bar-forge class="mb-1 text-[12px] text-[#ffb27a]">{{ tr("アイテムの MOD をタップして印 (もう一度で外す)", "Tap mods on the item to mark (again to unmark)") }}<span v-if="forgePending.length" class="ml-1 tabular-nums">· {{ tr(`印 ${forgePending.length}`, `${forgePending.length} marked`) }}</span></p>
       <!-- 付ける前で印が待っている時: 印の数と「リフォージ」(下の段は「使う」= 付ける のまま。赤いボタンは 1 つ = 「使う」、ここは普通のボタン) -->
       <div v-else-if="forgeHeldKey && forgePending.length" data-bar-forge class="mb-1 flex items-center gap-2 text-[12px] text-[#ffb27a]"><span class="min-w-0 flex-1">{{ tr(`印 ${forgePending.length} · 次の印は「使う」かアイテムをタップ`, `${forgePending.length} marked · “Use” or tap the item for the next`) }}</span><button type="button" data-bar-reforge class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" :disabled="!!forgeWhy" :title="forgeWhy ?? undefined" @click="forgeReforge">{{ tr("リフォージ", "Reforge") }}</button></div>

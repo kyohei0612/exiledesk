@@ -1,5 +1,5 @@
 <!--
-  StageReforgePanel.vue — 1.0 のフォージマーク・ブラッドマークの「フォージマスターベンチ」(M-18c、開発版 flag mark100)。
+  StageReforgePanel.vue — 1.0 のフォージマーク・ブラッドマークの「フォージマスターベンチ」(M-18c)。
   冒涜の発現 (RevealPanel.vue) と同じ所・同じ格: 太い装飾の枠・上の真ん中の紋章・出るたびに走る光・枠付きの濃い札。下の「リフォージ」(鍵 REFORGE) で打つ。
   見た目はオーナー 12-09 の選んだ案 2c (見本 progress/owner-snaps/emu-forge-2/pick.html):
   - 枠の形 (太さ・四隅の飾り) は冒涜の窓の枠の絵 (ui-art/abyss-panel.webp) を銀に抜いて使い、暗い地だけを自作の黒い石積み (下の CSS の SVG) に替える

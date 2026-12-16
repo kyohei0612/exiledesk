@@ -1,6 +1,7 @@
 /**
  * 1.0 のフォージマーク・ブラッドマーク (E-43、apply-mark.ts、ジン部長 12-09)。
  * 2 手: 素材の手で選んだ MOD に印 → リフォージの手 (`reforge`) で印の MOD が外れ、カオスと同じ選び方のランダムな MOD が付いて固定になる (オーナー 12-09)
+ * これは client100 無し (12-09 の仮の表 marks-100.json = 6 品・印は 3 つまで・アイテムレベル 64 まで) の決まり。本番 (client100) の決まりは tests/marks-db-100.test.ts。
  */
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
