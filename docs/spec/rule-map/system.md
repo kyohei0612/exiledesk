@@ -48,7 +48,7 @@
 | Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |
 | Y-44 | 印 | server/live/src/gates.ts:Num・server/live/src/monitor.ts:ALERT_TTL |
 | Y-45 | 印 | scripts/daily-roll.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:dailyLine・server/live/src/ai-review.ts:(頭) |
-| Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT |
+| Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT・scripts/report-inflow.mjs:(頭) |
 | Y-46 | 印 | server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num |
 | Y-47 | 口 | — |
 | Y-50 | 口 | — |
@@ -61,7 +61,7 @@
 | Y-60 | 印 | server/live/src/gates.ts:Num・server/live/src/logs.ts:MAX_BODY・src/views/daily/paste-log.ts:logPaste |
 | Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭) |
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
-| Y-62 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/log.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:prev・scripts/admin/read.mjs:boxList ほか 5 |
+| Y-62 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/log.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:prev・scripts/admin/read.mjs:boxList ほか 6 |
 | Y-63 | 印 | server/live/src/forget.ts:MAX・server/live/src/gates.ts:Num・src/views/daily/daily-api.ts:livePost・src/views/daily/daily-api.ts:viewPost・src/views/daily/paste-log.ts:logPaste ほか 1 |
 | Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 2 |
 | Y-65 | 印 | src/state/tutorial/craft-lesson.ts:retryStep・src/state/tutorial/craft-topic.ts:topicNext・src/web/ui-tally.ts:(頭) |
