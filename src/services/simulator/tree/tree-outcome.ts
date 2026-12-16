@@ -287,7 +287,7 @@ function boxOutcomeRaw(data: PatchData, doc: TreeDoc, h: Hand | null | undefined
   const key = h?.currency;
   // ルーンの手は確定の手: はめた人は全員「打った後」の 1 箱へ (当たり / 外れに分けない、S-31e、hand-table A19)
   if (key && isRuneHand(key)) return { out: "any", hits: [] };
-  // 耐性のフラックス: 打った後の 1 箱 (S-31h・S-31b)。1.0 は外れの耐性が変わりネームドが残った人だけ外れ (hand E6a、オーナー 12-09 の仮)
+  // 耐性のフラックス: 打った後の 1 箱 (S-31h・S-31b)。1.0 は外れの耐性が変わりネームドが残った人だけ外れ (hand E6a、オーナー 12-16 本決まり)
   if (fluxOn(key)) return fluxJunk(data, doc, aims, before, after, key!) ? { out: "junk", hits: [] } : { out: "any", hits: [] };
   if (key && infiniteAim(key)) return infiniteHit(data, outcomeOf(data, before, after, aims, key), own, before, after, key);
   // 印の無い木の狙い無しのフラクチャー: 固定された MOD の箱 (スイッチ fracPick)

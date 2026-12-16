@@ -14,7 +14,7 @@ import { goalFluxAims } from "./tree-goal-flux";
 export const fluxOn = (key: string | null | undefined): boolean => !!key && isFluxHand(key);
 
 /**
- * (sim-rules-hand E6a、1.0 のフラックス = E-73 の 1.0 の行、オーナー 12-09 の仮) エンジンは変えられる耐性から等しく 1 つだけ変える。
+ * (sim-rules-hand E6a、1.0 のフラックス = E-73 の 1.0 の行、オーナー 12-16 本決まり) エンジンは変えられる耐性から等しく 1 つだけ変える。
  * 木は「ネームドの耐性が変わった」= 今までの打った後の箱、「外れの耐性が変わりネームドは残った」= 外れの箱。どれが変わりうるかはエンジンに乱数を替えて打って集める (自前で数えない)
  */
 const FLUX_RNG = 12;
