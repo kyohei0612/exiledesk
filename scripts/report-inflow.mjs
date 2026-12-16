@@ -158,9 +158,9 @@ async function noteLine() {
   const short = (t) => (t.length > 25 ? `${t.slice(0, 24)}…` : t);
   // Discord の題のリンク [題](<URL>) = 題を押すと開き、<> でカードを出さない (オーナー 12-16「飛べるように」)。題の中の [ ] は外す
   // 1 本 1 行の箇条書き (オーナー 12-16「URLとタイトルは改行で見やすく」)
-  const shown = fresh.slice(0, 3).map((a) => `- [${short(a.title).replace(/[[\]]/g, "")}](<${a.url}>)`);
-  const more = fresh.length > 3 ? [`- ほか ${fresh.length - 3} 本`] : [];
-  return [`note からの流入 (紹介記事 ${n} 本・新しい物)`, ...shown, ...more].join("\n");
+  // 新しい物は全部出す (「ほか n 本」で省かない、オーナー 12-16「他3の省略はいらん全部でおけ」)
+  const shown = fresh.map((a) => `- [${short(a.title).replace(/[[\]]/g, "")}](<${a.url}>)`);
+  return [`note からの流入 (紹介記事 ${n} 本・新しい物)`, ...shown].join("\n");
 }
 
 console.log(inflowLine());
