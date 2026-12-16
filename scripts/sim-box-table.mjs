@@ -15,7 +15,7 @@ const HEAD = "### H. 箱の種類 × 見せ方・小札";
 /** 表を読む (node 24 の型の削りで .ts を直に) */
 export const loadTable = async (root = ROOT) => import(pathToFileURL(path.join(root, "src/services/simulator/tree/tree-box-table.ts")).href);
 
-const TITLE = { hitName: "<狙い>が付いた", divine: "目標以上 / 目標未満", fracIfMiss: "外れ MOD がフラクチャーされた場合", fracMiss: "外れ MOD が固定された", catalyst: "品質を上げた後", outName: "結果の名前", clash: "<エッセンス> が打てない…", lowTier: "<狙い> 低ティア MOD", stop: "打てず止まり", seen: "外れ (打たない)", bandHead: "MOD レベルごとの設定" };
+const TITLE = { hitName: "<狙い>が付いた", divine: "目標以上 / 目標未満", fracIfMiss: "外れ MOD がフラクチャーされた場合", fracMiss: "外れ MOD が固定された", catalyst: "品質を上げた後", outName: "結果の名前", clash: "エッセンスと同一ファミリーがついた (合金は「合金と同一ファミリーがついた」)", lowTier: "<狙い> 低ティア MOD", stop: "打てず止まり", seen: "外れ (打たない)", bandHead: "MOD レベルごとの設定" };
 const TAILS = { hit: "当たりの付け足し", tail: "鍵の付け足し全部", none: "—" };
 const MERGED = { outs: "結果の名前を・で", aims: "狙いを・/ かで", lowTierMates: "低ティアの狙いを並べる", joined: "当たり以外 n 通り", none: "—" };
 const TONE = { bad: "赤", warn: "橙", good: "緑", info: "青" };
