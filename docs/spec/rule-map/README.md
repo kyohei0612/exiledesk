@@ -74,7 +74,7 @@
 | G-65 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:relRead・.claude/hooks/exiledesk-guard.cjs:READ_ONLY・.claude/hooks/exiledesk-guard.cjs:plan ほか 7 |
 | G-66 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/bypass-cases.mjs:(頭)・scripts/recipe-guards.mjs:(頭)・scripts/recipe-guards.mjs:ONE・scripts/recipe-guards.mjs:run ほか 3 |
 | G-67 | 印 | .claude/hooks/tree-checks-guard.cjs:fs・scripts/commit-index.cjs:fs・scripts/commit-index.cjs:fc |
-| G-68 | 印 | .claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/keep.cjs:fs・.claude/hooks/start-guard.cjs:path・.claude/hooks/start-guard.cjs:ASK・scripts/bypass-cases.mjs:(頭) |
+| G-68 | 印 | .claude/hooks/exiledesk-guard.cjs:raw・.claude/hooks/exiledesk-habits.cjs:fs・.claude/hooks/exiledesk-habits.cjs:tp・.claude/hooks/keep.cjs:fs・.claude/hooks/start-guard.cjs:fs ほか 2 |
 | G-69 | 印 | .claude/hooks/archive-wait.cjs:fs・.claude/hooks/keep.cjs:fs |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)

@@ -3,6 +3,10 @@
 // 今の作業を別のセッションへ渡す hand_off_to_session。
 // 会話の記録の一番新しいオーナーの発言 (marks.cjs の ownerTurns = turnOrigin human・2 時間以内、ほかのセッションの送り・知らせ・自動の番は数えない) に
 // 「たてて」か「立てて」が無ければ止める。打ち消しの形 (立ててはだめ・立ててない・まだ立てて…待って) は「たてて」と数えない。Agent (ブラックの中の手伝い) には掛けない。
+// 先回り (オーナー 12-16「何回やるんソのミス　フックで修正しといて」): 止めるだけでは呼ぶ前に気づけないので、ブラックの番の始め (UserPromptSubmit、
+// exiledesk-habits.cjs) に startNotice で「この番は立てられない」を文脈に足し、止めた時は番ごとの回数を書く (countBlock)。
+const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const marks = require(path.join(__dirname, "marks.cjs"));
 
@@ -34,7 +38,30 @@ function startBlock(tool, ti, input, title) {
   if (saysStart(last)) return "";
   // 12-11 オーナー「出して　は最終チェック長がたってリリースまでの流れの言葉」: 最終チェック長を立てる時だけ「出して」でも通す (R-09 ③)
   if (/最終チェック長/.test(String(ti.title || "")) && /出して/.test(last)) return "";
-  return hand ? `${why}。今の作業を別のセッションへ渡す (hand_off_to_session) のも立てるのと同じ` : why;
+  const c = countBlock(input.session_id, last);
+  const times = `。止めたのはこの番で ${c.n} 回目 (このセッションで ${c.total} 回目)。この番はもう呼ばず、wrap_up の ask で聞いて actions の 1 つ目を {"label":"たてて"} にする`;
+  return (hand ? `${why}。今の作業を別のセッションへ渡す (hand_off_to_session) のも立てるのと同じ` : why) + times;
+}
+
+// 止めた回数。番 = 一番新しいオーナーの発言 (中身が変われば数え直す)。覚えは os.tmpdir()/exiledesk-notices/<sid>-start-block.json
+function countBlock(sid, last) {
+  const f = path.join(os.tmpdir(), "exiledesk-notices", `${String(sid || "nosid").replace(/[^\w-]/g, "_")}-start-block.json`);
+  let st = {};
+  try { st = JSON.parse(fs.readFileSync(f, "utf8")) || {}; } catch {}
+  const key = require("crypto").createHash("sha1").update(String(last || "")).digest("hex").slice(0, 12);
+  if (st.key !== key) { st.key = key; st.n = 0; }
+  st.n = (st.n || 0) + 1;
+  st.total = (st.total || 0) + 1;
+  try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(st)); } catch {}
+  return st;
+}
+
+// 番の始めの知らせ (ブラックの番だけ、exiledesk-habits.cjs の UserPromptSubmit から)。オーナーの番は今の言葉 (prompt)、
+// ほかの番 (送り・知らせ・自動) は記録の一番新しいオーナーの発言 (startBlock と同じ読み) で見て、「たてて」が無ければ 1 行、あれば ""
+function startNotice(tp, prompt) {
+  const last = prompt != null ? String(prompt).replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "") : ((marks.ownerTurns(String(tp || "")) || []).slice(-1)[0] || "");
+  if (saysStart(last)) return "";
+  return "【立てる】この番はオーナーの言葉に「たてて」が無い = start_session・hand_off_to_session は止まる (G-68)。立てたい物があれば呼ばずに、wrap_up の ask で聞いて actions の 1 つ目を {\"label\":\"たてて\"} にする (本文の最後にも「たててと送ってください」)。札だけ (initiation \"offer\"・\"own_initiative\") は出せる。";
 }
 
 // G-68 の後半 (オーナー 12-12「そのたててのポップいいね」「それフックで」): ブラックが立てる前に聞く時は、次の一手の箱 (wrap_up) の
@@ -50,4 +77,4 @@ function buttonBlock(tool, ti, title) {
   return "立てる前に聞く時は、答えのボタンに「たてて」を付ける (G-68、オーナー 12-12「それフックで」)。actions の 1 つ目を {\"label\":\"たてて\"} にして打ち直す。リモートでは箱が出ない事があるので、本文の最後にも「たててと送ってください」を書く";
 }
 
-module.exports = { startBlock, buttonBlock, saysStart, WORD };
+module.exports = { startBlock, buttonBlock, saysStart, startNotice, WORD };

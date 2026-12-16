@@ -3,7 +3,8 @@
 // Stop (G-36・G-45 ③): 返事を終える時に、このセッションが残したスクリーンショット・確認の Chrome・自分で立てた dev サーバー・止め残りの子プロセス・
 //   「済み」で終わらず伸びていない回しの記録を知らせる (1 回だけ止めて片付けさせる)
 // UserPromptSubmit (G-30・G-48 は始まりと compact の後に 1 回、G-53 ① は画面を直した後に 1 回、【控え】【終わり】は並びが変わった時だけ = 11-18 の整理)
-// (G-37): 作業の量 (始めの 1 手の分を引いた会話) が 6 万で控えの紙、10 万 (限界) で引き継いで交代するよう差し込む
+// (G-37): 作業の量 (始めの 1 手の分を引いた会話) が 6 万で進みの紙を書くよう差し込む (12-03 から交代しない = 10 万の交代と「たてて」の差し込みは切った)
+// (G-68 先回り、12-16): ブラックの番で、オーナーの言葉に「たてて」が無ければ「この番は立てられない」を差し込む (start-guard.cjs の startNotice)
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -58,6 +59,9 @@ process.stdin.on("end", () => {
     const prompt = String(input.prompt || "");
     // 部長の報告・自動チェックの番は、頭に system-reminder などが付くので文の中のどこかで見る (11-07 オーナーの番だけに出す)
     const ownerTurn = !/<cross-session-message|<side-sessions-event|<task-notification|【自動チェック|Another Claude session sent a message/.test(prompt);
+    // G-68 先回り (オーナー 12-16「何回やるんソのミス　フックで修正しといて」): 呼んで止められる前に、この番が立てられないかを知らせる。
+    // オーナーの番は今の言葉、ほかの番は記録の一番新しいオーナーの発言で見る (start-guard.cjs の startBlock と同じ)
+    if (black) { const sn = require(path.join(__dirname, "start-guard.cjs")).startNotice(tp, ownerTurn ? prompt : null); if (sn) process.stdout.write(`${sn}\n`); }
     // 11-29 オーナー「限界きたら教えてくらいでええよな」: SPARE (6 万) は紙だけ (送らない・聞かない)。12-03 から交代しない
     // 12-03 オーナー「こっからなおしにかんしては　一気通貫でやるから途中で交代はない」→「切って」: 10 万 (LONG) での交代・「たてて」の差し込みは出さない。
     // 会話は自動の要約で続くので、工程の最後まで走る。6 万 (SPARE) の控えの紙 (要約で忘れた時の助け) だけ残す
