@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| スイッチ無し (G-56 の片付け、見た目・挙動は変わらない): 本番で常に入っていた modGoalBox・postNotify の道と名前、popupNoBackdropClose (ModalShell)・postThumb (右の列の新しい記事・ブログの作り) の道を外し本番の側だけに。残りの道 (デイリー・シミュ・記事・ジンの持ち物) は各部 (12-16 デザイン部長) | この commit | (更新内容に出さない = 中の片付け) | (not shown) |
+| 天体の合金の説明にマーシャル武器の行 (スイッチ無し、データの直し、ジン部長 jin-10-data 12-16) | (この行の commit) | 天体の合金の説明に「マーシャル武器に付く: 命中力 +(327-427) / クリティカルヒット率が(5-8)%増加する」の行が抜けていたのを直しました (打った結果は前から 1.0 のとおり) | Restored the missing "Martial Weapon: +(327-427) to Accuracy Rating / (5-8)% increased Critical Hit Chance" line in the Celestial Alloy description (the crafting result was already correct for 1.0) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
