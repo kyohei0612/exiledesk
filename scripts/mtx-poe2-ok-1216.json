@@ -1,0 +1,295 @@
+{
+ "generated": "2026-12-16",
+ "source": "PoE2 client 1.0 (Steam 2026-12-15) MtxTypes c19 & c20 = true, c20 was false in src/services/mtx/mtx.json (2026-09-29)",
+ "items": [
+  "Aesir Lightning Rare Finisher Effect",
+  "Angelic Footprints Effect",
+  "Apocalypse Footprints Effect",
+  "Automaton Footprints Effect",
+  "Azurite Footprints Effect",
+  "Balefire Oblivion Wings I",
+  "Balefire Oblivion Wings II",
+  "Balefire Oblivion Wings III",
+  "Black Footprints Effect",
+  "Black and White Footprints Effect",
+  "Blade Soul Pet",
+  "Blade Soul Premium Expired Pet",
+  "Blade Soul Premium Pet",
+  "Blood Guard Footprints Effect",
+  "Blue God of Thunder Footprints Effect",
+  "Blue God of Thunder Pet",
+  "Blue God of Thunder Premium Expired Pet",
+  "Blue God of Thunder Premium Pet",
+  "Breach Footprints Effect",
+  "Celestial Footprints Effect",
+  "Chiyou Footprints Effect",
+  "Corpsebloom Footprints Effect",
+  "Corsair Footprints Effect",
+  "Cursed Footprints Effect",
+  "Darkprism Footprints Effect",
+  "Darkwood Footprints Effect",
+  "Daughter of Sin",
+  "Daughter of Sin Premium Expired Pet",
+  "Daughter of Sin Premium Pet",
+  "Daughter of Sin Spring Premium Expired Pet",
+  "Daughter of Sin Spring Premium Pet",
+  "Demonic Footprints Effect",
+  "Dismal Harlequin Footprints Effect",
+  "Draconic Companion Pet",
+  "Draconic Companion Premium Expired Pet",
+  "Draconic Companion Premium Pet",
+  "Dragon Hunter Apparition Effect",
+  "Dragon Hunter Body Armour",
+  "Dragon Hunter Boots",
+  "Dragon Hunter Bow",
+  "Dragon Hunter Character Effect",
+  "Dragon Hunter Gloves",
+  "Dragon Hunter Helmet",
+  "Dragon Hunter Helmet Attachment",
+  "Dragon Hunter Longsword",
+  "Dragon Hunter Pet",
+  "Dragon Hunter Portal Effect",
+  "Dragon Hunter Premium Expired Pet",
+  "Dragon Hunter Premium Pet",
+  "Dragon Hunter Quiver",
+  "Dragon Hunter Sword",
+  "Dragon Hunter Weapon Effect",
+  "Dragon Hunter Wings",
+  "Essence Footprints Effect",
+  "Expedition Footprints Effect",
+  "Faith Guard Footprints Effect",
+  "Freya Pet",
+  "Freya Premium Expired Pet",
+  "Freya Premium Pet",
+  "Freya Summer Premium Expired Pet",
+  "Freya Summer Premium Pet",
+  "Ghostrider Blue Premium Expired Pet",
+  "Ghostrider Blue Premium Pet",
+  "Ghostrider Companion Pet",
+  "Ghostrider Companion Premium Expired Pet",
+  "Ghostrider Companion Premium Pet",
+  "God of Thunder Footprints Effect",
+  "Goddess Blue Footprints Effect",
+  "Goddess Footprints Effect",
+  "Golden Chiyou Footprints Effect",
+  "Golden Path",
+  "Harlequin Footprints Effect",
+  "Harvest Footprints Effect",
+  "Hasina Pet",
+  "Hasina Premium Expired Pet",
+  "Hasina Premium Pet",
+  "Hasina Spring Premium Expired Pet",
+  "Hasina Spring Premium Pet",
+  "Heritage Footprints Effect",
+  "Innocence Footprints Effect",
+  "Jingwei Footprints Effect",
+  "Jovial Ringmaster Footprints Effect",
+  "Karui Decoration",
+  "Karui Fence",
+  "Karui Seat",
+  "Legacy Footprints Effect",
+  "Lightbringer Footprints Effect",
+  "Lithomancer's Character Effect I",
+  "Lithomancer's Character Effect II",
+  "Lithomancer's Character Effect III",
+  "Lunar Apparition Effect",
+  "Lunar Body Armour",
+  "Lunar Body Armour Upgraded",
+  "Lunar Boots",
+  "Lunar Character Effect",
+  "Lunar Cloak",
+  "Lunar Footprints Effect",
+  "Lunar Gloves",
+  "Lunar Helmet",
+  "Lunar Rabbit Pet",
+  "Lunar Rabbit Premium Expired Pet",
+  "Lunar Rabbit Premium Pet",
+  "Lunar Shield",
+  "Lunar Weapon Effect",
+  "Lunar Weapon Skin",
+  "Maraketh Character Effect",
+  "Maraketh Character Effect",
+  "Maraketh Character Effect",
+  "Maraketh Goddess Statue",
+  "Maraketh Mat",
+  "Maraketh Pillows",
+  "Maraketh Ruin",
+  "Maraketh Shelter",
+  "Maraketh Trinkets",
+  "Mel",
+  "Mel",
+  "Mel",
+  "Metamorph Footprints Effect",
+  "Miracle Footprints Effect",
+  "Miracle Map Device I",
+  "Miracle Map Device II",
+  "Miracle Map Device III",
+  "Mist Footprints Effect",
+  "Mystic Footprints Effect",
+  "Necrotic Cat Pet",
+  "Necrotic Cat Premium Expired Pet",
+  "Necrotic Cat Premium Pet",
+  "Oriath Footprints Effect",
+  "Pandemonium Footprints Effect",
+  "Perandus Footprints Effect",
+  "Project Footprints Effect",
+  "Prophecy Footprints Effect",
+  "Purple Footprints Effect",
+  "Razer Footprints Effect",
+  "Reaper Footprints Effect",
+  "Ringmaster Footprints Effect",
+  "Scientist Footprints Effect",
+  "Seraph Footprints Effect",
+  "Sin Footprints Effect",
+  "Sin and Innocence Footprints Effect",
+  "Snake Companion Pet",
+  "Snake Companion Premium Expired Pet",
+  "Snake Companion Premium Pet",
+  "Spectre Footprints Effect",
+  "Stalker Wings Upgrade 1",
+  "Stalker Wings Upgrade 2",
+  "Stalker Wings Upgrade 3",
+  "Stygian Footprints Effect",
+  "Suffering Footprints Effect",
+  "Sulphite Shatter Rare Finisher Effect",
+  "Sunrise Footprints Effect",
+  "Talisman of the Victor",
+  "Thaumaturgy Footprints Effect",
+  "Transcendence Footprints Effect",
+  "Twilight Footprints Effect",
+  "Ultimate Chaos Footprints Effect",
+  "Vaal Pillar",
+  "Vaal Ruined Statues",
+  "Vampiric Footprints Effect",
+  "Verdant Footprints Effect",
+  "Wasteland Footprints Effect",
+  "Water Elemental Footprints Effect",
+  "White Footprints Effect",
+  "Winter Dragon Body Armour",
+  "Winter Dragon Boots",
+  "Winter Dragon Bow",
+  "Winter Dragon Character Effect",
+  "Winter Dragon Footprints Effect",
+  "Winter Dragon Gloves",
+  "Winter Dragon Helmet",
+  "Winter Dragon Portal Effect",
+  "Winter Dragon Weapon Effect",
+  "Winter Dragon Wings",
+  "Zenith Back Attachment I",
+  "Zenith Back Attachment II",
+  "Zenith Back Attachment III"
+ ],
+ "fill": {
+  "note": "9-29 の表で種類も絵も無かった物 (PoE1 だけの時は PoE2 の側の行が無かった)。種類 c は 1.0 の表、絵は 1.0 のクライアントから作り public/mtx-art/<前の行番号>.webp に置いた",
+  "items": {
+   "Blue God of Thunder Footprints Effect": {
+    "c": 10,
+    "a": 3411
+   },
+   "Golden Chiyou Footprints Effect": {
+    "c": 10,
+    "a": 4075
+   },
+   "Talisman of the Victor": {
+    "c": 24,
+    "a": 4284
+   },
+   "Blue God of Thunder Pet": {
+    "c": 14,
+    "a": 5983
+   },
+   "Blue God of Thunder Premium Pet": {
+    "c": 14,
+    "a": 5984
+   },
+   "Blue God of Thunder Premium Expired Pet": {
+    "c": 14,
+    "a": 5985
+   },
+   "Ghostrider Companion Pet": {
+    "c": 14,
+    "a": 6050
+   },
+   "Ghostrider Companion Premium Pet": {
+    "c": 14,
+    "a": 6051
+   },
+   "Ghostrider Companion Premium Expired Pet": {
+    "c": 14,
+    "a": 6052
+   },
+   "Ghostrider Blue Premium Pet": {
+    "c": 14,
+    "a": 6053
+   },
+   "Ghostrider Blue Premium Expired Pet": {
+    "c": 14,
+    "a": 6054
+   },
+   "Necrotic Cat Pet": {
+    "c": 14,
+    "a": 6058
+   },
+   "Necrotic Cat Premium Pet": {
+    "c": 14,
+    "a": 6059
+   },
+   "Necrotic Cat Premium Expired Pet": {
+    "c": 14,
+    "a": 6060
+   },
+   "Draconic Companion Pet": {
+    "c": 14,
+    "a": 6070
+   },
+   "Draconic Companion Premium Pet": {
+    "c": 14,
+    "a": 6071
+   },
+   "Draconic Companion Premium Expired Pet": {
+    "c": 14,
+    "a": 6072
+   },
+   "Maraketh Goddess Statue": {
+    "c": 20,
+    "a": 7823
+   },
+   "Maraketh Trinkets": {
+    "c": 20,
+    "a": 7824
+   },
+   "Maraketh Pillows": {
+    "c": 20,
+    "a": 7825
+   },
+   "Maraketh Mat": {
+    "c": 20,
+    "a": 7826
+   },
+   "Maraketh Ruin": {
+    "c": 20,
+    "a": 7827
+   },
+   "Maraketh Shelter": {
+    "c": 20,
+    "a": 7828
+   },
+   "Vaal Ruined Statues": {
+    "c": 20,
+    "a": 7829
+   },
+   "Karui Decoration": {
+    "c": 20,
+    "a": 7830
+   },
+   "Karui Fence": {
+    "c": 20,
+    "a": 7831
+   },
+   "Karui Seat": {
+    "c": 20,
+    "a": 7832
+   }
+  }
+ }
+}

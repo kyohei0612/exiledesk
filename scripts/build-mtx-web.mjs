@@ -69,9 +69,9 @@ const mtxNames = (html) => [...html.matchAll(/<a class="MTXTypes"[^>]*>([^<]+)<\
  *   ④ 名前に Dodge Roll (ドッジロールは PoE2 だけの動き。PoE1 の同じ種類は水銀フラスコのエフェクト)
  *   ⑤ ①の名前の言い方が違うだけの物 (poedb の Return of the Ancients の店の説明に Storm of Divinity の portal・Bloodreaver の charges)
  */
-const P2_PACKS = ["Path_of_Exile_2_Early_Access", "Rise_of_the_Abyssal", "Last_of_the_Druids", "Return_of_the_Ancients"];
+const P2_PACKS = ["Path_of_Exile_2_Early_Access", "Rise_of_the_Abyssal", "Last_of_the_Druids", "Return_of_the_Ancients", "Full_Release"];
 const P2_REWARD = /^(Path of Exile 2|Dawn of the Hunt|The Third Edict|The Last of the Druids|Return of the Ancients|The Game Awards)/i;
-const P2_TAGS = new Set(["Path of Exile 2 早期アクセス", "Dawn of the Hunt", "サードエディクト", "ラストオブドルイド", "Return of the Ancients"]);
+const P2_TAGS = new Set(["Path of Exile 2 早期アクセス", "Dawn of the Hunt", "サードエディクト", "ラストオブドルイド", "Return of the Ancients", "Path of Exile 2 正式リリース"]);
 const P2_NAMES = new Set(["storm of divinity portal effect", "bloodreaver charges effect"]);
 const p2Pack = new Set();
 for (const p of P2_PACKS) for (const n of mtxNames(await poedb(`${p}_supporter_pack`))) p2Pack.add(n);
@@ -122,6 +122,21 @@ function originOf(en) {
 const us = parse(await page("us"));
 const jp = parse(await page("jp"));
 const mtx = JSON.parse(readFileSync(resolve(ROOT, "src/services/mtx/mtx.json"), "utf8"));
+/**
+ * 1.0 で PoE2 でも使えるようになった PoE1 の物 (2026-12-16 スキン部長、オーナー「コスメティックも差分で出して」)。
+ * 1.0 のクライアントの MtxTypes で列 20 が true になった 176 件 (mtx.json の 09-29 の表では PoE1 だけ)。
+ * mtx.json (アプリの物) と絵は作り直さない (1.0 の表は行の番号がずれ、絵の名前 <行番号>.webp が全部変わるため)。前からある行なので絵はそのまま使える。
+ * 1.0 の表で増えた 93 件は出どころ (PoE1 / PoE2) の見分けがまだなので出さない (progress/owner-snaps/skins-diff-1216/diff.md)。
+ */
+const ok1216 = JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-poe2-ok-1216.json"), "utf8"));
+const nowBoth = new Set(ok1216.items.map((x) => x.toLowerCase()));
+for (const it of mtx.items) {
+  if (it.p !== 1 || !nowBoth.has(it.en.toLowerCase())) continue;
+  it.p = 3;
+  // 9-29 の表で種類も絵も無かった 27 件 (PoE2 の側の行が無かった) は 1.0 の表の種類と、1.0 から作った絵 (<前の行番号>.webp)
+  const fill = ok1216.fill.items[it.en];
+  if (fill && it.c === -1) { it.c = fill.c; it.a = fill.a; }
+}
 const slugOf = new Map([...us].map(([slug, v]) => [v.name.toLowerCase(), slug]));
 
 /** シリーズの札 → クライアントの表に初めて出た行 (PoE1 だけの物も含めた全部で) */
