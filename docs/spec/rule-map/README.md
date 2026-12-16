@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 65 (印 47・口 18・表 0)。印のある行 44・**紙だけ (印なのにコードの印が無い) 3**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
+- 紙の行 65 (印 46・口 19・表 0)。印のある行 44・**紙だけ (印なのにコードの印が無い) 2**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
 
 ## 行
 
@@ -32,7 +32,7 @@
 | G-26 | 印 | .claude/hooks/exiledesk-habits.cjs:spawned |
 | G-26b | 印 | .claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:idle・.claude/hooks/owner-send.cjs:sendChecks |
 | G-26d | 印 | scripts/build-blood-mods-100.mjs:body・scripts/check-file-lines.mjs:(頭)・src/web/release-flags-list.ts:FLAGS |
-| G-26e | 印 | — |
+| G-26e | 口 | — |
 | G-28 | 口 | — |
 | G-29 | 印 | .claude/hooks/fixonly.cjs:fs・scripts/check-spec-tidy.mjs:(頭)・scripts/check-spec-tidy.mjs:msg |
 | G-29b | 印 | scripts/check-flag-age.mjs:(頭)・scripts/count-growth.mjs:(頭)・tests/engine-rules.test.ts:(頭) |
@@ -79,7 +79,7 @@
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)
 
-G-05・G-08・G-26e
+G-05・G-08
 
 ## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 22
 
