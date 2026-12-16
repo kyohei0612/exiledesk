@@ -1,6 +1,6 @@
 // commit の時の見張りの部品 (guard が 500 行を超えないよう分けた、フック係 11-23)。作業場 (root) の台本を回す。台本の無い古い作業場は見ない。
 //   G-56 古いスイッチ: スイッチの表 (release-flags-list.ts の FLAGS) に新しい名前を足す commit で scripts/check-flag-age.mjs --gate
-//   G-46・G-48 決まりの機械管理 (12-04): 6 紙の地図 rule-map.mjs と表の台本 6 本の --check (ruleGuards)
+//   G-46・G-48 決まりの機械管理 (12-04): 各紙の地図 rule-map.mjs (紙は MAP_PAPERS) と表の台本 (TABLES) の --check (ruleGuards)
 //   G-65 出す前の見張り (12-04): 見た目の見張りの表・比べの表・入口に触れた commit で scripts/pre-deploy-guard.mjs --check (TABLES の最後の行)
 const fs = require("fs");
 const path = require("path");

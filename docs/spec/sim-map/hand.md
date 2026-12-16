@@ -6,7 +6,7 @@
 | 行 | コード | 直の印 | 古い印の候補 |
 |---|---|---|---|
 | A0 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
-| A1 | ○ | scripts/sim-rule-map.mjs:(頭)・scripts/sim-rule-map.mjs:paperRows・src/views/simulator/use-sim-shelf.ts:putrefyHidden・src/views/simulator/use-sim-shelf.ts:markHidden | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) ほか 1 |
+| A1 | ○ | src/views/simulator/use-sim-shelf.ts:putrefyHidden・src/views/simulator/use-sim-shelf.ts:markHidden | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) ほか 1 |
 | A2 | ○ | — | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:alchemyHidden (S-20d ほか 1 行) |
 | A3 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
 | A4 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
@@ -17,7 +17,7 @@
 | A9 | ○ | src/views/simulator/tree/TreeHandShelf.vue:goneClick・src/views/simulator/tree/TreeHandShelf.vue:shownOnly・src/views/simulator/tree/TreeHandShelf.vue:ok・src/views/simulator/tree/tree-hand-lazy.ts:(頭) | — |
 | A9b | ○ | src/services/simulator/tree/tree-outcome.ts:reps・src/services/simulator/tree/tree-outs-kind.ts:(頭) | — |
 | A9d | ○ | src/services/simulator/tree/tree-frame.ts:co・src/services/simulator/tree/tree-outs-kind.ts:kindMerged・src/services/simulator/tree/tree-outs-kind.ts:altReach・src/services/simulator/tree/tree-step-memo.ts:modSig | — |
-| A9e | ○ | scripts/sim-rule-map.mjs:newNameRe・src/services/simulator/tree/tree-card-outs.ts:(頭)・src/services/simulator/tree/tree-outs-kind.ts:kindCards・src/services/simulator/tree/tree-step-memo.ts:stepOutsByCardShared | — |
+| A9e | ○ | src/services/simulator/tree/tree-card-outs.ts:(頭)・src/services/simulator/tree/tree-outs-kind.ts:kindCards・src/services/simulator/tree/tree-step-memo.ts:stepOutsByCardShared | — |
 | B0 | ○ | src/services/simulator/tree/tree-outcome.ts:(頭)・src/services/simulator/tree/tree-outcome.ts:keep | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 46 |
 | B1 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
 | B2 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |

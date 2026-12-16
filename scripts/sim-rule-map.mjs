@@ -1,5 +1,6 @@
 // sim-rule-map.mjs — シミュの紙の行 ⇄ コードの地図 (段 2、12-03 夜。オーナー「機械的に管理しようルールを全て」・ブラック 262 の揉み)。
-//   紙 = docs/spec/sim-rules-*.md の例外の表の行 (「<紙> <番号>」、例 hand A1)。コードの印 = コメントの中の行の名前 (`box B4`) と古い S-xx。
+//   紙 = docs/spec/sim-rules-*.md の例外の表の行 (「<紙> <番号>」、例は紙 hand の行 A1)。コードの印 = コメントの中の行の名前 (`<紙> <番号>` の形) と古い S-xx。
+//   (ここの注の例は紙とつなぐ印にならない形で書く = 紙の名前と番号の間に「の行」を挟む。12-16 監査: 前の例の字が紙 box の行 B4・紙 hand の行 A1 と A9e の直の印に数えられていた)
 //   古い S-xx は紙の「元」の列で行へ引く (1 行だけに当たる物は --replace で行の名前へ置き換える。2 行以上・紙に無い物は地図に候補として出す)。
 //   SR-10 コードのコメントに古い S-xx・紙に無い行の名前を新しく書いた (ファイルごとの数が控えより増えた) → 止める
 //   SR-11 紙に新しく足した行 (「コード」が ○) にコードの印が 1 つも無い (紙だけが控えより増えた) → 止める。言葉だけの決まりは「コード」を 口 に
@@ -36,7 +37,7 @@ const hit = (re, s) => { re.lastIndex = 0; const r = re.test(s); re.lastIndex = 
 const cellsOf = (ln) => ln.split("|").slice(1, -1).map((c) => c.trim());
 const isSep = (cells) => cells.every((c) => /^:?-+:?$/.test(c));
 
-/** 紙の行: { key: "hand A1", paper, id, src: [S-xx], code } */
+/** 紙の行: { key: "<紙> <番号>", paper, id, src: [S-xx], code } */
 export function paperRows(root) {
   const spec = path.join(root, "docs/spec"), rows = [];
   for (const f of readdirSync(spec).filter((x) => PAPER.test(x)).sort()) {
@@ -65,7 +66,7 @@ export const srcIndexOf = (rows) => {
   for (const r of rows) for (const s of r.src) m.set(s, [...(m.get(s) || []), r.key]);
   return m;
 };
-// 長い形「sim-rules-hand A9e」も同じ行の名前 (前の `sim-rules-` は読み飛ばす。12-10 監査 B10: 前が - だと弾いて 118 か所を数えていなかった)
+// 長い形「sim-rules-<紙> <番号>」も同じ行の名前 (前の `sim-rules-` は読み飛ばす。12-10 監査 B10: 前が - だと弾いて 118 か所を数えていなかった)
 const newNameRe = (papers) => new RegExp(`(?<![\\w-])(?:sim-rules-)?(${[...papers].sort((a, b) => b.length - a.length).map((p) => p.replace(/-/g, "\\-")).join("|")}) ([A-Z]\\d+[a-z0-9]*)(?![\\w])`, "g");
 
 let TS = null;

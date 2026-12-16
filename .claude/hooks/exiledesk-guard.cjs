@@ -1,7 +1,7 @@
 // ExileDesk の PreToolUse の見張り (10-28 夜に始め、決まりの正は設計図 docs/spec/README.md ⑥ G-30〜62)
 // G-32 stash・autostash・add -A / G-33 cd のつなぎ / G-34 本体の reset --hard・ブランチの切り替え
 // commit の時: G-35 設計図が先・G-40 エンジンの見張り・G-41 持ち場・G-42 golden
-// commit の時 (12-04 足した): 決まりの機械管理 = 6 紙 (daily・shared-ui・emu・system・release・engine) の地図 rule-map.mjs と表の台本 6 本 (部品 commit-more.cjs の ruleGuards)
+// commit の時 (12-04 足した): 決まりの機械管理 = 各紙の地図 rule-map.mjs と表の台本 (紙の一覧は部品 commit-more.cjs の MAP_PAPERS、台本は TABLES、回すのは ruleGuards)
 // G-38 ① 本番の出し・② RELEASED は印 ~/.claude/exiledesk-release-ok (オーナーの「出して」の後にブラックが作り、出し終えたら消す) が要る・G-44 更新内容の日英
 // G-38b 印は引用を入れて Write で置き 2 時間で切れる・Y-96 本番の D1・KV の書き換えは日課のほか印 d1 (部品 marks.cjs)
 // G-45 立てる頼みの進み具合・裏の回しの記録・表の 2 分超え / G-59 返事は強制で
@@ -36,7 +36,7 @@ const HOOK_NAME = { test: (s) => ci().HOOK_NAME.test(s), get source() { return c
 const WRITE_VERB = new RegExp(String.raw`(?:^|[\s("'\x60])(?:sed\s+(?:-[^\s]*\s+)*-[a-zA-Z]*i|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|ln|truncate|install|dd|Set-Content|Out-File|Add-Content|Clear-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item|sc|ac|del|copy|move|ren)\b|\b(?:write|append|copy|rm|unlink|rename|truncate)File\w*|\bfs\.(?:write|append|copy|rm|unlink|rename|truncate)\w*|${fixonly.GITP}(?:checkout|restore|apply|mv|rm|am)\b|\bpatch\b|\[IO\.File\]::Write`, "i");
 // 止めずに知らせる文 (G-51 など)。終わりに 1 回だけ Claude へ返す
 const notes = [];
-const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・scripts/check-spec-tidy・check-sim-rules・sim-dict-count・check-golden・check-engine-entry・check-release-tidy・owner-of・sim-row-table・sim-box-table・check-sim-rows (+ 控え)・sim-rule-map (+ 控え)・rule-map (+ 控え scripts/rule-map/*.baseline.json)・daily-rules-table・daily-rows-table (+ 入口 _daily-rows-entry)・shared-ui-table・emu-rule-table・emu-case-table (+ 入口 _emu-case-entry)・tut-rule-table・engine-num-table・server/live/scripts/gates-table・本番の書く口 scripts/_marks・_d1-shim・post-ai-review・数えが甘くなった時に止める tree-shown-guard (+ 控え scripts/tree-count-baseline.json、recipe E20)・docs/org/owners.txt) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)${marks.tip("hooks")}`;
+const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え・持ち物の表 (.claude/hooks/・.claude/settings(.local).json・.githooks/・scripts の見張りの台本と控え・本番の書く口・docs/org/owners.txt。一覧の正は scripts/commit-index.cjs の PROTECTED 1 つ、決まりは G-48) の書き換えは、オーナーの OK の後にブラックが置く印 (${HOOKS_MARK}) が要る (G-48)${marks.tip("hooks")}`;
 // git の前の全体の口 (-C <場所>・-c k=v・--no-pager など) を挟んだ git <sub> を読む。式は部品 fixonly.cjs の GITP 1 つ
 const gitRe = (sub, flags = "") => new RegExp(fixonly.GITP + sub, flags);
 

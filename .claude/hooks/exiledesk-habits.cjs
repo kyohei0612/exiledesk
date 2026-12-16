@@ -43,7 +43,7 @@ process.stdin.on("end", () => {
       try { ver = execSync('git log -1 --format=%h_%cd --date=short -- .claude/hooks scripts/check-spec-tidy.mjs', { cwd: REPO, encoding: "utf8", windowsHide: true, timeout: 4000, stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
       process.stdout.write(`【フック】ExileDesk の見張りが入っている (.claude/hooks/、版 ${ver || "不明"})。\n${RULES}\n`);
     }
-    // 始めの分の見張り (G-54 ⑧、11-30 オーナー「1.2進めた方がええのでわ」): 最初の 1 手の読み込みが 3.8 万を超えたら 1 セッション 1 回だけ出す
+    // 始めの分の見張り (G-54 ⑧、11-30 オーナー「1.2進めた方がええのでわ」): 最初の 1 手の読み込みが目安 (下の HEAD_MAX) を超えたら 1 セッション 1 回だけ出す
     if (!st.head) {
       const h = headTokens(tp);
       if (h) {
