@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.17",
+  "date": "2026-12-17",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "コスメティックの一覧の値段と入手方法の札を公式ショップに合わせ、同じ名前の物を見分けやすくしました",
+    "en": "Updated price and source labels in the Cosmetics list to match the official shop, and made items that share a name easier to tell apart"
+   }
+  ]
+ },
+ {
   "v": "1.0.16",
   "date": "2026-12-16",
   "items": [
@@ -866,18 +878,6 @@
     "area": "",
     "text": "デイリーのお題の MOD の段を T3 以上にしました (スキルのレベルは T1 のまま)",
     "en": "Daily challenge mods now require tier 3 or higher (skill levels stay at tier 1)"
-   }
-  ]
- },
- {
-  "v": "0.1.883",
-  "date": "2026-12-06",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、削減・消去の手や理想手の道が外れに飛ぶ不具合と、フラックスで変えた MOD が外れ扱いになる不具合を直しました",
-    "en": "Fixed simulator tree issues where whittling/annulment hands or the ideal path jumped to junk, and where mods changed by a Flux were treated as junk."
    }
   ]
  }

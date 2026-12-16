@@ -1,4 +1,7 @@
 {
+  "1.0.17": [
+    "Updated price and source labels in the Cosmetics list to match the official shop, and made items that share a name easier to tell apart"
+  ],
   "1.0.16": [
     "Added source labels (Free, Challenge reward, Vault Pass, Promo, Limited and more) to about 300 items in the Cosmetics list that had none"
   ],
