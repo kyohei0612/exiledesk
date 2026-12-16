@@ -11,7 +11,7 @@
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| G-01 | 印 | scripts/rule-paper-touch.mjs:CODE・scripts/rule-paper-touch.mjs:simG・scripts/sim-dict-count.mjs:placed |
+| G-01 | 印 | scripts/check-poe2db-100.mjs:(頭)・scripts/sim-dict-count.mjs:placed |
 | G-02 | 口 | — |
 | G-03 | 口 | — |
 | G-04 | 口 | — |

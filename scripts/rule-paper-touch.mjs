@@ -18,7 +18,7 @@ const { TEXT, FLAGS, plainEnv } = createRequire(import.meta.url)("../.claude/hoo
 
 /** 地図の紙と行の名前の頭 (.claude/hooks/commit-more.cjs の MAP_PAPERS と同じ) */
 export const PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"]];
-// README の G は 12-10 に地図へ足した (シミュの「hand-table G-01」などはシミュ部長が SG-xx へ付け替えるまで README の G に見える)
+// README の G は 12-10 に地図へ足した (シミュの紙の食い違いの行は SG-xx へ付け替え済み。昔の「<紙> G-数」の形の印を README の G に見ない読み替えは simG に残す)
 export const CODE = /^(src|server|scripts|tests)\/.*\.(ts|tsx|js|mjs|cjs|vue|css)$/;
 export const OK_WORDS = "決まりは変えない";
 
@@ -48,7 +48,7 @@ export function touchCheck(root, files, msg = null, staged = true) {
     const lines0 = changedLines(root, f, staged);
     if (!lines0.length) continue;
     const src = readFileSync(path.join(root, f), "utf8").split("\n");
-    // 「hand-table G-01」のようなシミュの紙の G は README の G ではない (シミュ部長が SG-xx へ付け替えるまで)
+    // 昔の「hand-table G-数」の形 (シミュの紙の食い違いの行、今は SG-xx) は README の G ではない
     const simG = (x) => x.id.startsWith("G-") && [...simPapers].some((p) => (src[x.line - 1] || "").includes(`${p} ${x.id}`));
     const marks = [...ruleMarks(root, prefixes, [f]).filter((x) => !simG(x)).map((x) => ({ func: x.func, id: x.id, paper: paperOfRule(x.id) })),
       ...simMarks(root, [f], simPapers).filter((x) => x.kind === "new").map((x) => ({ func: x.func, id: x.name, paper: paperOfSim(x.name) }))];

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * check-poe2db-100.mjs — スイッチ client100 (1.0) の MOD を poe2db 1.0 の写しと段ごとに照らす見張り (E-01・E-10 の client100 の行、ジン部長 12-11)
+ * check-poe2db-100.mjs — スイッチ client100 (1.0) の MOD を poe2db 1.0 の写しと段ごとに照らす見張り (G-01 ゲームどおりの MOD の付き方・E-01・E-10 の client100 の行、ジン部長 12-11)
  *
  * オーナー 12-11「dbに全て形合わせてくれ」「その次見張りの適応かな」(ブラック経由)。
  * 0.4 の見張り audit-poe2db-mods.mjs --check は 0.4 の写し (data-cache/poe2db-pages) と本番の形を比べる。1.0 の形 (CLIENT100=1) を
