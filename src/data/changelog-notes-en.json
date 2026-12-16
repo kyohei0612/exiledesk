@@ -1,4 +1,7 @@
 {
+  "1.0.15": [
+    "The Cosmetics list now shows \"All types\" with the most recently added items first, and you can choose the sort order (release date, name, price and more)"
+  ],
   "1.0.14": [
     "Added 180+ items to the Cosmetics list (PoE1 skins usable in PoE2), including ones that became usable with 1.0",
     "In the same list, updated some Japanese item names to match poe2db and removed one item that poe2db no longer lists"

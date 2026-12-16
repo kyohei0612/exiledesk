@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.15",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "コスメティックの一覧で「すべての種類」を ExileDesk に登録が新しい順にし、並び順 (発売日・名前・値段など) を選べるようにしました",
+    "en": "The Cosmetics list now shows \"All types\" with the most recently added items first, and you can choose the sort order (release date, name, price and more)"
+   }
+  ]
+ },
+ {
   "v": "1.0.14",
   "date": "2026-12-16",
   "items": [
@@ -866,24 +878,6 @@
     "area": "",
     "text": "記事を書く画面のタグ選びの表示を直し、クラフト台の右の列の新しい記事を皆さんの記事にしました",
     "en": "Fixed the tag picker layout on the article editor, and the side column on the craft page now shows community articles."
-   }
-  ]
- },
- {
-  "v": "0.1.881",
-  "date": "2026-12-06",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "ブログを皆さんの記事だけにしました。記事にはタグ (初心者向け・上級者向け・稼ぎ紹介) を付けられ、自分の記事はあとから編集できます",
-    "en": "The blog now lists community articles only. Articles can be tagged (Beginner / Advanced / Farming), and you can edit your own articles later."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事は投稿するとすぐ公開されるようになりました。続けての投稿は 1 分あければできます",
-    "en": "Articles are now published right after you post them. You can post again after one minute."
    }
   ]
  }
