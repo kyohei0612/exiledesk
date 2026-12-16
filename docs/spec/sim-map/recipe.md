@@ -73,7 +73,7 @@
 | E17 | ○ | — | src/components/for-share/item/mod-range.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:(頭) (S-202 ほか 7 行)・src/services/simulator/sim-engine/outcomes.ts:LOW (S-202 ほか 7 行)・src/services/simulator/tree/tree-divine.ts:(頭) (S-202 ほか 7 行) ほか 29 |
 | E18 | ○ | — | src/services/simulator/tree/tree-model.ts:TreeBox (S-107 ほか 6 行)・src/services/simulator/tree/tree-recipe-v1.ts:RecipeOrphan (S-107 ほか 6 行)・src/views/simulator/tree/TreeBox.vue:<template> (S-107 ほか 6 行)・src/views/simulator/tree/tree-rebuild.ts:(頭) (S-107 ほか 6 行) ほか 6 |
 | E19 | ○ | scripts/_daily-recount-frac-entry.ts:doc・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-engine-entry.mjs:(頭)・src/views/daily/daily-cost.ts:doc | src/services/simulator/tree/tree-junk-tidy.ts:(頭) (S-196 ほか 6 行)・src/services/simulator/tree/tree-junk-tidy.ts:guideOn (S-196 ほか 6 行)・src/views/simulator/tree/SimTreePage.vue:<template> (S-196 ほか 6 行)・src/views/simulator/tree/TreeLoadingCover.vue:<template> (S-196 ほか 6 行) ほか 14 |
-| E20 | ○ | — | src/services/simulator/tree/tree-junk-tidy.ts:(頭) (S-196 ほか 6 行)・src/services/simulator/tree/tree-junk-tidy.ts:guideOn (S-196 ほか 6 行)・src/views/simulator/tree/SimTreePage.vue:<template> (S-196 ほか 6 行)・src/views/simulator/tree/TreeLoadingCover.vue:<template> (S-196 ほか 6 行) ほか 8 |
+| E20 | ○ | scripts/tree-shown-guard.mjs:(頭) | src/services/simulator/tree/tree-junk-tidy.ts:(頭) (S-196 ほか 6 行)・src/services/simulator/tree/tree-junk-tidy.ts:guideOn (S-196 ほか 6 行)・src/views/simulator/tree/SimTreePage.vue:<template> (S-196 ほか 6 行)・src/views/simulator/tree/TreeLoadingCover.vue:<template> (S-196 ほか 6 行) ほか 8 |
 | F1 | 口 | — | — |
 | F2 | 口 | — | — |
 | F3 | 口 | — | — |

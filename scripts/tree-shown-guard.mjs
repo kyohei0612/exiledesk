@@ -4,7 +4,7 @@
  * 要確認が描かない箱を指して直す所が無かった穴を、置き場の木ごとに突き合わせて見る (中身は tree-shown-guard.probe.ts)。
  * 木の置き場 (repo の外、人の木なので公開のリポジトリに入れない): data-cache/tree-shown-guard/ (この見張りの木) と data-cache/tree-reopen-guard/ (開き直しの見張りの木、読むだけ)。
  * node scripts/tree-shown-guard.mjs [--check] [--root <作業場>] [木の名前の一部 …]。× があれば「[知らせが指す箱]」で始まる行を出して終わりの値 1。
- * 箱と手の形が同じなのに未設定・要確認・描く箱が控え (scripts/tree-count-baseline.json、HEAD の物。試しは --base <file>) より減った木があれば「[数えが甘くなった]」の行を出して終わりの値 3 (--write-baseline で控えを書く)
+ * recipe E20 (置き場の木の数え): 箱と手の形が同じなのに未設定・要確認・描く箱が控え (scripts/tree-count-baseline.json、HEAD の物。試しは --base <file>) より減った木があれば「[数えが甘くなった]」の行を出して終わりの値 3 (--write-baseline で控えを書く)
  */
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
