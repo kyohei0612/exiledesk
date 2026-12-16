@@ -133,7 +133,7 @@ export function essenceShelf(data: PatchData | null, item: StageItem | null): Sh
 
 /**
  * フォージマーク 3・ブラッドヴァイアル 3 (E-43・E-43a。client100 の間は 17 品)。
- * 名前は英語の仮 (currency-hover-ja.json に無い。日本語は出たら marks-100.json の ja に差す)。
+ * 名前は markNameOf (apply-mark.ts) が marks-100.json・marks-db-100.json の ja (公式の日本語名) から引く。
  * 鍵は `mark:<英語名>` (apply-mark.ts の markKey)。置き換える MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で渡す
  * (選ぶ操作はエミュの画面)。絵は base-art (Crimson Iron など 6 つ、public/base-art/Currency_Forge_*.webp)
  */
@@ -175,7 +175,7 @@ const spamIconKey = (key: string): string => { const sp = parseSpam(key); return
 export function nameOfKey(key: string, item: StageItem | null): string {
   // 発現は棚に無い手 (チュートリアルの選択肢のカードの見出し。2026-10-16)
   if (key === "reveal") return tr("発現", "Reveal");
-  // 印の素材は日本語が出るまで英語の仮 (marks-100.json の ja)
+  // 印の素材は marks-100.json・marks-db-100.json の ja (公式の日本語名。英語の画面は英語名、markNameOf)
   if (isMark(key)) return markNameOf(key);
   // 英語の画面ではゲームの英語名 (無い物 = 発現などは日本語のまま。2026-10-10 英語版)
   if (lang.value === "en") { const st = stepEn(key); if (st) return st; const en = enOf(key, item); if (en !== key) return en; }
