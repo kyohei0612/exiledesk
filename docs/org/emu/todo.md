@@ -11,7 +11,6 @@
 - (12-10 監査 C で見つけたコードの側の候補。紙は今のコードに合わせ済み、直すのはブラックの OK の後)
   - MOD 一覧の窓の × の説明 `CraftStage.vue` の close-title「閉じる (Esc / Tab / 枠の外を押す)」と上のコメントが古い (U-15a で枠の外では閉じない)。文を「Esc / Tab」に。
   - `use-tab-fresh.ts` の `else if (dirty()) askLeave(…)` は届かない枝 (dirty なら inMaking が必ず真)。頭のコメントも「ベース選びの空から・金の指輪」のまま。枝とコメントを片付ける。
-  - `StageHomeBar.vue` がデイリーの画面のコード `views/daily/daily-time` の todayId を import (M-06b「デイリーの画面のコードを import しない」に反する)。todayId を共通の置き場へ移すのはデイリー部長と。
   - 品質の上限の title「= ベース + 品質の最大値の MOD + インフューザー」(`for-share/item/StageQualityBar.vue:88`・コメント :22) は計算 (E-70a、超えの分を足さない) と違う → デザイン部長へ。
   - 傑作のルーンで上げた札「1 段上に!」(`for-share/use-stage-fx.ts:54`) が M-49・U-62 (「段」と書かない) に反する。`state/for-share/tier-word.ts:3` のコメント (スイッチ tierWord) も古い → デザイン部長へ。
   - 片付けたスイッチ・「開発版だけ」のコメントの残り (mark100 の 7 か所・StageRoutesPage.vue「始めの状態 (開発版だけ)」・StageWeightEdit.vue:2・trade-skill.ts:2 の tradeSkill)。M-32 の pick (StageAimPanel.vue) に印が無い。
@@ -24,3 +23,4 @@
 - スパムシミュの返事待ち 3 つ (今のアイテムからの時の高貴の道の灰色・この形の X のシェア・既定の始めの状態) — 決着 (10-25 夜オーナー: X のシェアは出さない・既定は今のまま・「それなら灰色でおｋ」)
 - tierWord (画面の「段」→「ティア」、M-49) と、スイッチ無しの狙い 0 個の灰色 (M-60)・工程の共有を消した (M-65) — v0.1.637 で本番 (fc7f1578b)
 - 他の部のスイッチでエミュの画面に出る物 (omenRow・dismiss・tierClose・modeTabs・monkey1023・fitZoom・baseValues・weights) — v0.1.598 で本番
+- `StageHomeBar.vue` の `views/daily/daily-time` の todayId の import (12-10 監査 C の候補) — 閉じた (12-16 ブラック 272 の決め: 今の紙 M-06b = 852b18f7c で広げた形「純粋な式 daily-time.ts の todayId から引く」でよい、コードは直さない)
