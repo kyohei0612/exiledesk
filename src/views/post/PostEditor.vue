@@ -20,7 +20,6 @@ import PostSubmitDialog from "./PostSubmitDialog.vue";
 import PostThumbPick from "./PostThumbPick.vue";
 import PostLinkPick from "./PostLinkPick.vue";
 import ModalShell from "../../components/ui/ModalShell.vue";
-import { flag } from "../../web/release-flags";
 import { PAPER_NARROW } from "../../utils/use-phone";
 import { POST_LIMITS } from "./post-limits";
 import "./post-paper.css";
@@ -210,7 +209,7 @@ const saveText = computed(() => {
 });
 function back(): void { if (d.dirty.value) void d.save(); emit("list"); }
 const submitOpen = ref(false);
-/** サムネの背景を選ぶ窓 (P-27、スイッチ postThumb) */
+/** サムネの背景を選ぶ窓 (P-27) */
 const thumbOpen = ref(false);
 function pickThumb(v: string | null): void { d.thumb.value = v; d.changed(); thumbOpen.value = false; }
 function onLang(): void { d.changed(); }
@@ -230,7 +229,7 @@ function onLang(): void { d.changed(); }
         <select v-if="d.tag.value" :value="d.tag.value" data-post-tag-pick class="h-8 rounded-md border border-white/15 bg-black/40 px-1 max-md:h-10" :aria-label="tr('タグ', 'Tag')" @change="pickTag(($event.target as HTMLSelectElement).value as PostTag)">
           <option v-for="t in POST_TAGS" :key="t" :value="t">{{ tagLabel(t) }}</option>
         </select>
-        <button v-if="flag('postThumb') && d.tag.value" type="button" data-post-thumb-open class="g-btn sm max-md:min-h-10" :title="tr('一覧の札に出る絵の背景を選ぶ', 'Pick the card image background')" @click="thumbOpen = true">{{ tr("サムネ背景設定", "Thumbnail background") }}</button>
+        <button v-if="d.tag.value" type="button" data-post-thumb-open class="g-btn sm max-md:min-h-10" :title="tr('一覧の札に出る絵の背景を選ぶ', 'Pick the card image background')" @click="thumbOpen = true">{{ tr("サムネ背景設定", "Thumbnail background") }}</button>
         <span class="min-w-0 truncate opacity-60" data-post-saved>{{ saveText }}</span>
         <span class="ml-auto flex flex-wrap items-center gap-2">
           <button type="button" data-post-save class="g-btn sm max-md:min-h-10" :disabled="d.saving.value || d.wait.value > 0" @click="d.save()">{{ d.wait.value > 0 ? tr(`下書き保存 (${d.wait.value} 秒)`, `Save draft (${d.wait.value}s)`) : tr("下書き保存", "Save draft") }}</button>

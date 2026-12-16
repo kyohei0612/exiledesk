@@ -1,5 +1,5 @@
 <!--
-  PostThumb.vue — 人の記事の自動のサムネ (post.md P-27、スイッチ postThumb)。題から post-thumb.ts の thumbSvg で SVG を作って出す。
+  PostThumb.vue — 人の記事の自動のサムネ (post.md P-27)。題から post-thumb.ts の thumbSvg で SVG を作って出す。
   入れ物の幅いっぱい・比は 1200:630。題の字は thumbSvg が全部逃がす (v-html はその文字列だけ)
 -->
 <script setup lang="ts">

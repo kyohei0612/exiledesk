@@ -12,7 +12,6 @@ import { isErr, myPosts, publishedPosts, type PostLang } from "./post-api";
 import { dayText } from "./post-words";
 import PostThumb from "./PostThumb.vue";
 import ModalShell from "../../components/ui/ModalShell.vue";
-import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ self: string | null; lang: PostLang }>();
 const emit = defineEmits<{ close: []; pick: [p: { id: string; title: string }] }>();
@@ -54,7 +53,7 @@ const loading = computed(() => (tab.value === "mine" ? mine.value : all.value) =
       <ul v-else class="flex max-h-[55vh] flex-col gap-1 overflow-y-auto">
         <li v-for="r in rows" :key="r.id">
           <button type="button" class="flex w-full gap-2 rounded-lg p-1.5 text-left hover:bg-white/10" :data-post-link-row="r.id" @click="emit('pick', { id: r.id, title: r.title })">
-            <PostThumb v-if="flag('postThumb')" :id="r.id" :title="r.title" :tag="r.tag" :lang="r.lang" :pick="r.thumb" small class="w-[88px] shrink-0 self-start rounded" />
+            <PostThumb :id="r.id" :title="r.title" :tag="r.tag" :lang="r.lang" :pick="r.thumb" small class="w-[88px] shrink-0 self-start rounded" />
             <span class="min-w-0">
               <span class="line-clamp-2 font-bold leading-snug">{{ r.title || tr("(題なし)", "(No title)") }}</span>
               <span class="flex flex-wrap gap-x-1.5 text-[11px] opacity-60"><span v-if="r.author">{{ r.author }}</span><span>{{ dayText(r.at) }}</span></span>

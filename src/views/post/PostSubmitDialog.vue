@@ -61,15 +61,15 @@ async function copy(): Promise<void> {
           <a :href="RULES()" target="_blank" rel="noopener" class="underline text-[var(--exile-color-accent-focus)]" data-post-rules>{{ tr("投稿の決まり", "Posting rules") }}</a>
           {{ tr("を読んでから投稿してください。", "— please read them before posting.") }}
         </p>
-        <!-- P-27: 一覧の札に出る自動のサムネ (スイッチ postThumb、保存済みの記事 = id がある時) -->
-        <div v-if="flag('postThumb') && d.id.value" class="flex items-center gap-3 text-[12px] opacity-90" data-post-submit-thumb>
+        <!-- P-27: 一覧の札に出る自動のサムネ (保存済みの記事 = id がある時) -->
+        <div v-if="d.id.value" class="flex items-center gap-3 text-[12px] opacity-90" data-post-submit-thumb>
           <PostThumb :id="d.id.value" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" :pick="d.thumb.value" class="w-[168px] shrink-0 rounded-md border border-white/10 max-md:w-[124px]" />
           <span class="flex min-w-0 flex-col items-start gap-1.5">
             <span class="opacity-75">{{ tr("一覧ではこの絵が出ます (題から自動で作ります)。", "This image is shown in the post list (made from your title).") }}</span>
             <button type="button" class="g-btn sm" data-post-thumb-change @click="picking = !picking">{{ picking ? tr("閉じる", "Close") : tr("背景を変える", "Change background") }}</button>
           </span>
         </div>
-        <div v-if="picking && flag('postThumb') && d.id.value" class="max-h-[46vh] overflow-y-auto pr-1 max-md:max-h-none max-md:overflow-visible max-md:pr-0">
+        <div v-if="picking && d.id.value" class="max-h-[46vh] overflow-y-auto pr-1 max-md:max-h-none max-md:overflow-visible max-md:pr-0">
           <PostThumbPick :id="d.id.value" :title="d.title.value" :tag="d.tag.value" :lang="d.postLang.value" :value="d.thumb.value" @pick="pickThumb" />
         </div>
         <p v-if="d.status.value === 'published'" class="text-[13px] text-amber-200">{{ tr("公開中の記事の直しです。機械の確かめを通れば、すぐ公開版が入れ替わります。", "This edits a published post. If it passes the automatic check, the published version is replaced right away.") }}</p>
