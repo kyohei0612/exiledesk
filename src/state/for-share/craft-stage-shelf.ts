@@ -132,7 +132,7 @@ export function essenceShelf(data: PatchData | null, item: StageItem | null): Sh
 }
 
 /**
- * フォージマーク 3・ブラッドヴァイアル 3 (E-43・E-43a、開発版の flag mark100 の時だけ。閉じている間は markKeys() が空 = 節ごと出ない)。
+ * フォージマーク 3・ブラッドヴァイアル 3 (E-43・E-43a。client100 の間は 17 品)。
  * 名前は英語の仮 (currency-hover-ja.json に無い。日本語は出たら marks-100.json の ja に差す)。
  * 鍵は `mark:<英語名>` (apply-mark.ts の markKey)。置き換える MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で渡す
  * (選ぶ操作はエミュの画面)。絵は base-art (Crimson Iron など 6 つ、public/base-art/Currency_Forge_*.webp)
