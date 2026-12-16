@@ -1,5 +1,5 @@
 #!/bin/sh
-# 本番の書き出し (1920x1080): 声 → 全章の見張り → 全部 0 なら撮って重ねて 1 本 (video/output/story_act2.mp4 と _phone.mp4)。
+# 本番の書き出し (1920x1080): 声 → 全章の見張り → 全部 0 なら撮って重ねて 1 本 (video/output/story_act2-v2.mp4 と _phone.mp4)。
 # 使い方: sh run_full.sh   進みは 共有メモ progress/video-story-act2-run.log
 T=C:/Users/kyohei/ExileDesk/docs/org/video/notes/story-act2
 PY=/c/Users/kyohei/ExileDesk/video/.venv/Scripts/python.exe
@@ -17,4 +17,4 @@ done
 $PY -I $T/build_all.py --jobs 4 > /dev/null 2>&1 || { log "エラー: 本番の撮り"; exit 1; }
 log "済み: 本番の撮り (1920x1080)"
 $PY -I $T/compose.py --jobs 3 > /dev/null 2>&1 || { log "エラー: 本番の重ね"; exit 1; }
-log "済み: 本番 1 本 (video/output/story_act2.mp4・story_act2_phone.mp4)"
+log "済み: 本番 1 本 (video/output/story_act2-v2.mp4・story_act2-v2_phone.mp4)"

@@ -1,59 +1,38 @@
-"""章 1 砂漠の民マラケス (script-ch1.md、16 行)。ヴァスティリ平原・マラケス・アカーラ・セケマ・キャラバンの人・ジンガク・誓い。"""
+"""章 1 砂漠の民と、最初のボス (script-ch1.md、22 行)。ヴァスティリ・マラケス・キャラバン → ボス ラスブレイカー → アサラ・約束 → まとめ。"""
 
-from kit import (
-    GOLD,
-    GREEN,
-    PINK,
-    RED,
-    arrow,
-    big,
-    box,
-    chdoor,
-    chip,
-    face,
-    scene,
-    slides_of,
-)
+from kit import GOLD, GREEN, PINK, RED, box, boss, chdoor, chip, face, recap, scene, slides_of
 
 S = slides_of("1")
-GREY = "#8a7a66"
 SAND = "#d8a048"
 
-S1_DOOR = S("1-00-door", "", 1, 1, lambda w: chdoor("1", "砂漠の民マラケス", "砂の国「ヴァスティリ」", SAND))
+S1_DOOR = S("1-00-door", "", 1, 1, lambda w: chdoor("1", "砂漠の民と、最初のボス", "砂の国「ヴァスティリ」", SAND))
 
-S1_LAND = S("1-01-land", "ヴァスティリ平原", 2, 3, lambda w: [
+S1_LAND = S("1-01-land", "ヴァスティリ", 2, 3, lambda w: [
     scene("caravanlandscape"),
-    box("昔は、七つの川が流れる<br>緑の土地", 360, 250, 1200, color=GREEN, size=64, sub="「世界の食料庫」と呼ばれた", L=0, o=w(0, "七つ", -0.3), se="plaque"),
+    box("昔は、川が流れる<br>緑の土地", 360, 250, 1200, color=GREEN, size=64, sub="「世界の食料庫」と呼ばれた", L=0, o=1.0, se="plaque"),
     chip("今は、ほとんど砂漠", 700, 640, SAND, size=52, L=1, o=0.1)])
 
-S1_PEOPLE = S("1-02-people", "砂漠の民マラケス", 4, 5, lambda w: [
+S1_PEOPLE = S("1-02-people", "砂漠の民マラケス", 4, 7, lambda w: [
     box("マラケス", 160, 240, 760, color=SAND, size=64, sub="砂漠を旅して暮らす民", L=0, o=1.0, se="plaque"),
-    chip("町ほどもある大きなキャラバン", 160, 500, GOLD, size=42, L=0, o=w(0, "キャラバン", -0.3)),
-    box("アカーラ", 1000, 240, 760, color=GOLD, size=64, sub="家族のような集まり", L=1, o=w(1, "アカーラ", -0.3)),
-    chip("たとえるなら → 中東の砂漠の、遊牧の民", 400, 640, GOLD, size=44, L=1, o=w(1, "たとえる", -0.2)),
-    chip("※ たとえ。ゲームの設定そのものではありません", 520, 760, GREY, fg="#fff", size=34, L=1, o=w(1, "遊牧", 0.0))])
+    box("キャラバン", 1000, 240, 760, color=GOLD, size=64, sub="町のように大きな車の列", L=1, o=w(1, "キャラバン", -0.3)),
+    chip("リーダー ＝ みんなに認められた強い女の人", 330, 560, GOLD, size=44, L=2, o=w(2, "リーダー", -0.3)),
+    chip("生まれ ✕ → 中身 ○ (アクト 1 と同じ！)", 420, 690, PINK, size=44, L=3, o=w(3, "テーマ", -0.3))])
 
-S1_SEKHEMA = S("1-03-sekhema", "リーダーは「セケマ」", 6, 7, lambda w: [
-    box("セケマ", 560, 240, 800, color=SAND, size=72, sub="アカーラをまとめる女の人", L=0, o=w(0, "セケマ", -0.3), se="plaque"),
-    chip("生まれ ✕ → みんなに認められた強さ ○", 420, 560, GOLD, size=48, L=0, o=w(0, "生まれ", -0.2)),
-    chip("アクト 1 のテーマと同じ！", 650, 700, PINK, size=48, L=1, o=w(1, "テーマ", -0.3))])
+S1_STOP = S("1-03-stop", "止まったキャラバン", 8, 10, lambda w: [
+    scene("caravan"),
+    box("キャラバンが<br>止まっている", 160, 280, 700, color=SAND, size=56, L=0, o=1.0),
+    box("道の先に<br>ハイエナのような賊", 1060, 280, 700, color=RED, size=56, L=2, o=w(2, "ハイエナ", -0.3), se="plaque")])
 
-S1_RIDE = S("1-04-ride", "キャラバンに乗る", 8, 8, lambda w: [
-    scene("caravanlandscape"),
-    box("ハイエナのような賊", 160, 300, 680, color=RED, size=56, sub="砂漠の道を荒らす", L=0, o=1.0),
-    arrow(890, 340, L=0, o=w(0, "お礼", -0.3)),
-    box("アードゥラの<br>キャラバン", 1060, 280, 700, color=SAND, size=60, sub="乗せてもらえる！", L=0, o=w(0, "アードゥラ", -0.3), se="plaque")])
+S1_BOSS = S("1-04-boss", "ボス ラスブレイカー", 11, 17, lambda w: boss(
+    "bosses/act2_Rathbreaker.jpg", "ラスブレイカー",
+    "ハイエナの姿の、獣人の群れのかしら", "交易の道をふさいで、<br>キャラバンが進めない", "道がひらけて、<br>キャラバンに乗れる",
+    ((2, 0.3), (4, 0.3), (6, 0.3))))
 
-S1_CAST = S("1-05-cast", "キャラバンの人たち", 9, 12, lambda w: [
-    face("act_2_zarka", "ザーカ", "昔話を語りつぐ<br>おばあさん", 160, 220, h=340, color=GOLD, L=0, o=1.0),
-    face("act_2_asala", "セケマのアサラ", "アードゥラのリーダー<br>若くて強い", 780, 220, h=340, color=SAND, L=2, o=w(2, "アサラ", -0.3)),
-    face("act_2_shambrin", "シャンブリン", "元は戦士。今は<br>武器と防具の商人", 1400, 220, h=340, color=GREEN, L=3, o=w(3, "シャンブリン", -0.3))])
+S1_ASALA = S("1-05-asala", "リーダーのアサラ", 18, 21, lambda w: [
+    face("act_2_asala", "アサラ", "キャラバンのリーダー<br>若くて強い", 160, 220, h=340, color=SAND, L=0, o=1.0),
+    box("「穢れが戻ってきたら<br>必ず追いかけて消し去る」", 680, 250, 1080, color=RED, size=52, sub="マラケスの昔からの約束", L=1, o=w(1, "約束", -0.3), se="plaque"),
+    chip("だから、主人公の味方に", 900, 620, GREEN, size=48, L=2, o=w(2, "味方", -0.4))])
 
-S1_JINGAK = S("1-06-jingak", "主人公の呼び名", 13, 14, lambda w: [
-    big("ジンガク ＝ <span style='color:#ffd36b'>よそ者</span>", 260, 320, 1400, size=110, L=0, o=1.0, se="plaque")])
+S1_SUM = S("1-06-sum", "", 22, 22, lambda w: [recap("賊のかしらを倒して<br>魔獣を追う砂漠の民の仲間に", L=0, o=0.6)])
 
-S1_OATH = S("1-07-oath", "マラケスの誓い", 15, 16, lambda w: [
-    box("「もし穢れが戻ってきたら<br>必ず追いかけて消し去る」", 160, 260, 1080, color=RED, size=54, sub="ずっと昔、前の魔獣が倒された時の約束", L=0, o=1.0, se="plaque"),
-    face("act_2_asala", "アサラ", "頼れる味方", 1380, 220, h=340, color=SAND, L=1, o=w(1, "味方", -0.4))])
-
-SLIDES = [S1_DOOR, S1_LAND, S1_PEOPLE, S1_SEKHEMA, S1_RIDE, S1_CAST, S1_JINGAK, S1_OATH]
+SLIDES = [S1_DOOR, S1_LAND, S1_PEOPLE, S1_STOP, S1_BOSS, S1_ASALA, S1_SUM]

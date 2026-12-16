@@ -35,7 +35,7 @@ if LOW:
 SHORT = os.environ.get("V683_SHORT") == "1" or "--short" in sys.argv  # ショート (縦 1080x1920、置き場は short_layout.py)
 if SHORT:
     os.environ["V683_SHORT"] = "1"
-STEM = "story_act2-short" if SHORT else "story_act2"
+STEM = "story_act2-short" if SHORT else "story_act2-v2"  # v2 = 12-16 の直し。v1 の story_act2.mp4 は残す
 WORK = OUTDIR / "work" / (STEM + ("-low" if LOW else ""))
 FULL = (1080, 1920) if SHORT else (1920, 1080)  # 字幕と顔の層を描く大きさ
 W, H = (FULL[0] // 2, FULL[1] // 2) if LOW else FULL

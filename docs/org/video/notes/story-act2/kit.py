@@ -137,5 +137,33 @@ def who_box(name: str, desc: str, x: int, y: int, w: int = 360, h: int = 380, co
              f'<div class=serif style="font-size:40px;font-weight:900;color:#ffe27a;padding:10px 10px 0;line-height:1.2">{name}</div>{d}</div>', x, y, **kw)
 
 
-__all__ = ["P", "GOLD", "RED", "GREEN", "BLUE", "PINK", "slides_of", "box", "chip", "big", "quote", "arrow", "stamp", "xmark", "chdoor",
+def row(label: str, text: str, y: int, color: str, x: int = 680, w: int = 1080, **kw) -> str:
+    """ボスの段の 1 行 (左に色の帯 + 小さい見出し + 字)。"""
+    return P(f'<div style="width:{w}px;display:flex;gap:22px;align-items:center;background:rgba(20,16,11,.9);border-left:12px solid {color};'
+             f'padding:16px 24px;border-radius:12px;box-shadow:0 0 22px #000"><div class=serif style="font-size:34px;font-weight:900;color:{color};'
+             f'white-space:nowrap">{label}</div><div class=serif style="font-size:40px;font-weight:900;color:#f0e2bd;line-height:1.35">{text}</div></div>',
+             x, y, **kw)
+
+
+def boss(file: str, name: str, who: str, why: str, win: str, at: tuple[float, float, float], color: str = RED) -> list[str]:
+    """ボスの段 (アクト 1 の形: 絵 → 誰か → なぜ戦う → 倒すと)。file = bosses/ の絵 (poe2wiki.net の切り抜き)。
+    絵が無ければ影絵の札で代える。at = (誰か・なぜ・倒すと) の出る (行, 秒) を o の秒で。"""
+    (lw, ow), (ly, oy), (ln, on) = at
+    card = (face("", name, "ボス", 160, 250, w=440, h=380, file=file, color=color, L=0, o=1.0, se="plaque") if (NPC / file).exists()
+            else who_box(name, "ボス", 160, 250, w=440, h=380, color=color, L=0, o=1.0, se="plaque"))
+    return [card,
+            row("誰？", who, 250, GOLD, L=lw, o=ow),
+            row("なぜ戦う？", why, 460, RED, L=ly, o=oy),
+            row("倒すと", win, 670, GREEN, L=ln, o=on)]
+
+
+def recap(text: str, **kw) -> str:
+    """章の終わりの「ここまでのまとめ」の札。"""
+    return P(f'<div style="width:1500px;text-align:center;border:4px solid {GOLD};border-radius:18px;background:rgba(20,16,11,.92);'
+             f'box-shadow:0 0 30px {GOLD}66;padding:26px 30px"><div style="font-size:34px;color:{GOLD};font-weight:900;letter-spacing:4px">ここまでのまとめ</div>'
+             f'<div class=serif style="font-size:52px;font-weight:900;color:#f0e2bd;line-height:1.4;margin-top:12px">{text}</div></div>',
+             210, 280, se="plaque", fx="up", **kw)
+
+
+__all__ = ["P", "row", "boss", "recap", "GOLD", "RED", "GREEN", "BLUE", "PINK", "slides_of", "box", "chip", "big", "quote", "arrow", "stamp", "xmark", "chdoor",
            "scene", "face", "who_box"]
