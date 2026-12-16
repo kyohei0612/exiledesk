@@ -23,6 +23,8 @@
  *     レアリティ・品質を作り直す ({ ...item, prefixes: … })・H3 数え上げの確率に掛ける / 割る (p: a.p * b.p)・H4 段の値・重みを直に比べる / 割る
  *     (.ranges … >=・.weight / total)・H5 打たずに「打てた」結果を作る (applied: true, item)。コメントは数えない。今ある分は控え、ファイルごとに増えた時だけ落とす。
  *     増えた時の出口は 2 つ: 設計図に書いてオーナーの OK をもらい engine.md の一覧 (E-100〜) に 1 行足す / エンジンに口を頼む (ジン)
+ *   I 木の組み直しの口 (recipe E19、12-16): rebuildTree を書いてよいのは openTree の tree-open-core.ts と tree-rebuild.ts 自身だけ (src と scripts の .ts・.mjs・.vue、コメントは数えない)。
+ *     ほかは openTree を通す (prepTreeData を飛ばさない)。今ある分は 0 なので控えに持たず、1 つでも当たれば止める
  *   A (入口の外) は 10-25 夜にやめた (画面はエンジンの関数を直接呼んでよい)
  * 今の数をファイルごとに控え (check-engine-entry.baseline.json) に持ち、決まりごとの合計が控えより増えた時だけ落ちる (オーナー 10-20 OK)。
  * ファイルを割って移っただけの時は合計が同じなので落とさず、ファイルごとの増えは知らせだけ。減ったら `--head --write` で控えを取り直す。
@@ -149,6 +151,12 @@ for (const f of files) {
   }
 }
 
+// I: rebuildTree を直に呼ぶのは openTree だけ (控え無し。scripts/ の台本も見る = _daily-recount-frac-entry.ts が直に呼んでいた、12-16)。
+// この台本は決まりの字として名前を持つので数えない
+const I_ALLOW = new Set(["src/views/simulator/tree/tree-open-core.ts", "src/views/simulator/tree/tree-rebuild.ts", "scripts/check-engine-entry.mjs"]);
+const I_FILES = [...files, ...sh(head ? "git ls-tree -r --name-only HEAD scripts" : "git ls-files -co --exclude-standard scripts").split("\n").filter((f) => /\.(ts|mjs|vue)$/.test(f))];
+const iHits = I_FILES.filter((f) => !I_ALLOW.has(f) && /\brebuildTree\b/.test(stripComments(read(f))));
+
 const RULES = ["B", "C", "D", "E", "F", "H"];
 const count = {};
 for (const h of hits) count[`${h.rule} ${h.file}`] = (count[`${h.rule} ${h.file}`] ?? 0) + 1;
@@ -183,5 +191,7 @@ const grew = (k) => over.includes(k[0]) || k[0] === "F" || k[0] === "H"; // H �
 for (const [k, n] of worse) console.log(`${grew(k) ? "増えた" : "移った? (合計は増えていない)"}: ${k} … ${base[k] ?? 0} → ${n}${grew(k) ? ` (${WHY[k[0]]})` : ""}`);
 for (const r of over) console.log(`増えた: ${r} の合計 ${sumOf(base, r)} → ${sumOf(count, r)} (${WHY[r]})`);
 if (better.length) console.log(`減った ${better.length} ファイル: 良い。\`node scripts/check-engine-entry.mjs --head --write\` で控えを取り直す`);
+for (const f of iHits) console.log(`増えた: I ${f} … rebuildTree を直に呼んでいる (木を開くのは openTree (tree-open-core.ts) を通す。prepTreeData を飛ばさない、recipe E19)`);
+if (iHits.length) process.exit(1);
 if (over.length || worse.some(([k]) => k[0] === "F" || k[0] === "H")) process.exit(1);
 console.log("増えた所なし");
