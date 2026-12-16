@@ -19,6 +19,8 @@ export const groupOf = (k: number): SkinGroup => GROUP_OF.get(k) ?? G.other;
 export type SkinOrigin = { kind: "shop"; cost: number | null } | { kind: "pack"; name: string } | { kind: "box"; name: string } | { kind: "race" } | { kind: "challenge"; name: string } | { kind: "vault"; name: string } | { kind: "gift"; name: string } | { kind: "limited"; name: string } | { kind: "free" };
 
 export interface Skin {
+  /** データの中の番号 (一覧の行の key。同じ名前・同じ絵の行があるので名前からは作らない) */
+  id: number;
   en: string;
   ja: string;
   /** 種類 (日本語はクライアントの種類の名前、英語は poe2db の種類の英語名。英語名の無い種類と、種類が 1 つだけのまとめはまとめの名前) */
@@ -38,6 +40,8 @@ export interface Skin {
 }
 /** 一式のカード (絵と飛び先は代表の部品 = 鎧 → 背面 → 初めの物。poe2db に一式のページは無い) */
 export interface SkinSet {
+  /** データの中の番号 (行の key。同じ名前の一式がある) */
+  id: number;
   en: string;
   ja: string;
   main: Skin;
@@ -77,10 +81,11 @@ export function loadSkins(): Promise<SkinData> {
       sets: Array<{ en: string; ja: string; main: number }>;
       items: Array<{ en: string; ja: string; k: number; slug: string; a?: number; s?: number; o?: number; r: number; c?: number; sh?: number; pk?: string; bx?: string; rr?: number; ch?: string; vp?: number; gv?: string; lim?: string; fr?: number }>;
     };
-    const items = d.items.map((x): Skin => {
+    const items = d.items.map((x, id): Skin => {
       const group = groupOf(x.k);
       const k = d.kinds[x.k];
       return {
+        id,
         en: x.en,
         ja: x.ja,
         kind: SINGLE.has(group) ? { ja: group.ja, en: group.en } : { ja: k?.ja ?? group.ja, en: k?.en ?? group.en },
@@ -93,7 +98,7 @@ export function loadSkins(): Promise<SkinData> {
         origin: originOf(x),
       };
     });
-    const sets = d.sets.map((s): SkinSet => ({ en: s.en, ja: s.ja, main: items[s.main]!, parts: [], order: null, added: 0, origin: null }));
+    const sets = d.sets.map((s, id): SkinSet => ({ id, en: s.en, ja: s.ja, main: items[s.main]!, parts: [], order: null, added: 0, origin: null }));
     d.items.forEach((x, i) => {
       if (x.s == null) return;
       const t = sets[x.s]!;

@@ -48,10 +48,10 @@ const setMode = computed(() => cat.value === "" || cat.value === "set");
 const cats = computed(() => SKIN_GROUPS.map((g) => ({ key: g.id, label: en.value ? g.en : g.ja, n: g.id === "set" ? (data.value?.sets ?? []).length : (data.value?.items ?? []).filter((s) => s.group === g).length })));
 /** 「すべて」の件数 (一式のカード + 一式に入っていない物) */
 const allCount = computed(() => (data.value ? data.value.sets.length + data.value.items.filter((s) => !s.set).length : 0));
-const itemCard = (s: Skin): Card => ({ key: `i:${s.en}:${s.kind.ja}`, name: en.value ? s.en : s.ja, sub: en.value ? "" : s.en, kind: en.value ? s.kind.en : s.kind.ja, art: s.art, url: en.value ? s.url.en : s.url.ja, parts: 0, order: s.order, added: s.added, set: null, origin: s.origin });
+const itemCard = (s: Skin): Card => ({ key: `i:${s.id}`, name: en.value ? s.en : s.ja, sub: en.value ? "" : s.en, kind: en.value ? s.kind.en : s.kind.ja, art: s.art, url: en.value ? s.url.en : s.url.ja, parts: 0, order: s.order, added: s.added, set: null, origin: s.origin });
 /** 一式のカード: 名前は「○○ 一式」、種類の行は部品の種類を並べる (例 兜スキン・靴スキン・ポートレートフレーム) */
 const setCard = (t: SkinSet): Card => ({
-  key: `s:${t.en}:${t.ja}`,
+  key: `s:${t.id}`,
   name: en.value ? `${t.en} Set` : `${t.ja} 一式`,
   sub: en.value ? "" : `${t.en} Set`,
   kind: [...new Set(t.parts.map((s) => (en.value ? s.kind.en : s.kind.ja)))].join(en.value ? " · " : "・"),
