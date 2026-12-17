@@ -89,32 +89,20 @@ if (existsSync(`${DM}/mods100/mods.ja.json`)) {
   }
 } else console.log(`注: クライアント 1.0 の写しが無い (${DM})。poe2db jp だけで引く`);
 /**
- * 出どころ 3・4: クライアントの stat の文 (stat_descriptions.csd の English ⇄ Japanese、同じ説明の同じ並び)。3 = 1.0 (DM)、4 = 前の版 (data-cache/client-export、
- * 1.0 の写しに無い部位専用の stat はこちらにだけある)。12-17 ジン: 異界の手袋 (ハンドラップの特殊 MOD) の 3 つが英語のままだった
- * (mods.ja の訳はあるが「憤怒1スタック」の 1 を穴に数えて落ちる・英語が 2 行で日本語が 1 行・1.0 で英語の言い回しが変わった)。
- * {0} → # ({0:+d} は日本語で +#)。穴の並びが英語と違う物・日本語が複数行の物は入れない。英語が 2 行の物は 2 行をつないだ鍵 (下の lookup で次の行とつなぐ)
+ * 出どころ 3: クライアントの stat の文の英日の組 src/i18n/mod-lines-ja-en.json (ゲームの stat_descriptions.csd の English ⇄ Japanese、
+ * build-mod-lines-ja-en.mjs が作った物。repo の中なので、出しの確かめの置き場でも同じに引ける)。12-17 ジン: 異界の手袋 (ハンドラップの特殊 MOD) が英語のままだった
+ * (mods.ja の訳はあるが「憤怒1スタック」の 1 を穴に数えて落ちる・1.0 で英語の言い回しが変わった per player level)。
+ * 12-18: 前は data-cache の csd を直に読んでいて、出しの確かめ (check-all --release) の置き場に写しが無く 2 行が落ちた → repo の組に替えた。
+ * {0} → # ({0:+d} は日本語で +#)。穴の並びが英語と違う物は入れない
  */
-const { decodeCsd, parseStatDescriptions } = await import("./parse-stat-descriptions.mjs");
 const PH = /\{(\d+)(?::([^}]*))?\}/g;
-const fromCsd = (path) => {
-  const map = new Map();
-  if (!existsSync(path)) { console.log(`注: stat の文が無い (${path})`); return map; }
-  for (const d of parseStatDescriptions(decodeCsd(readFileSync(path))).descriptors) {
-    const en = d.langs?.English ?? [], ja = d.langs?.Japanese ?? [];
-    if (!en.length || en.length !== ja.length) continue;
-    en.forEach((e, k) => {
-      const j = ja[k]?.text ?? "";
-      if (!HAS_JA.test(j) || j.includes(NL) || JSON.stringify(e.limits) !== JSON.stringify(ja[k].limits)) return;
-      const ei = [...e.text.matchAll(PH)].map((x) => x[1]), ji = [...j.matchAll(PH)].map((x) => x[1]);
-      if (ei.join() !== ji.join()) return;
-      const et = unmark(e.text).replace(PH, "#"), jt = unmark(j).replace(PH, (_m, _i, f) => (f && f.includes("+") ? "+#" : "#"));
-      add(map, norm(et), jt, `stat ${d.stats.join(",")}`);
-    });
-  }
-  return map;
-};
-const fromCsd100 = fromCsd(`${DM}/files/Data@StatDescriptions@stat_descriptions.csd`);
-const fromCsdOld = fromCsd(resolve(ROOT, "data-cache/client-export/files/Data@StatDescriptions@stat_descriptions.csd"));
+const fromLines = new Map();
+for (const [j, e] of JSON.parse(readFileSync(resolve(ROOT, "src/i18n/mod-lines-ja-en.json"), "utf8"))) {
+  if (!HAS_JA.test(j)) continue;
+  const ei = [...e.matchAll(PH)].map((x) => x[1]), ji = [...j.matchAll(PH)].map((x) => x[1]);
+  if (ei.join() !== ji.join()) continue;
+  add(fromLines, norm(e.replace(PH, "#")), j.replace(PH, (_m, _i, f) => (f && f.includes("+") ? "+#" : "#")), "stat の文 mod-lines-ja-en");
+}
 
 /** 英語の行の穴 (# と書かれた数) と、日本語のテンプレートの # の数 (fillModText が英語の並びで埋める) */
 const holesEn = (s) => (unmark(s).replace(RANGE, "#").match(/#|[0-9]+(?:\.[0-9]+)?/g) ?? []).length;
@@ -130,11 +118,11 @@ for (const b of data.bases.values()) {
 const out = {};
 const left = new Map(); // 英語のまま残る行 → 置き場にあるか
 const plainLine = (l) => unmark(l).replace(RANGE, "#");
-/** 英語 1 行を外の正解 (poe2db jp → クライアント 1.0 の mods → stat の文 1.0 → stat の文 前の版) で引く。穴の数が合う訳が 1 つだけの時 */
+/** 英語 1 行を外の正解 (poe2db jp → クライアント 1.0 の mods → クライアントの stat の文) で引く。穴の数が合う訳が 1 つだけの時 */
 const lookup = (line) => {
   const n = norm(line), key = plainLine(line);
   const pick = (map) => { const c = map.get(n); if (!c) return null; const ok = [...c.keys()].filter((t) => holesJa(t) === holesEn(key)); return ok.length === 1 ? ok[0] : null; };
-  return pick(fromDb) ?? pick(fromClient) ?? pick(fromCsd100) ?? pick(fromCsdOld);
+  return pick(fromDb) ?? pick(fromClient) ?? pick(fromLines);
 };
 for (const m of data.mods.values()) {
   if (!m.text || m.textJa) continue;
