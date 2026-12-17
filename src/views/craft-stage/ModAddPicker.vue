@@ -23,7 +23,7 @@ const startable = computed(() => canStart.value && (props.group === "normal" || 
 
 interface Way { flag: ForceFlag; label: string; why: string | null; way: boolean; run: () => void }
 /**
- * 3 つの付け方と、この MOD・このアイテムで付けられない理由。理由はエンジンの forceReason 1 本 (冒涜の置き場は冒涜で・冒涜は 1 つまで・フラクチャーは 1 つまで・
+ * 3 つの付け方と、この MOD・このアイテムで付けられない理由。理由はエンジンの forceReason 1 本 (冒涜の置き場は冒涜で・冒涜は 1 つまで・フラクチャーは道具なので 6 つまで (オーナー 12-18)・
  * 冒涜は固定できない、M-19)。始めの状態を組む時も今のアイテム (始めの MOD を足した物) に同じ鍵で聞く
  */
 const ways = computed<Way[]>(() => {
