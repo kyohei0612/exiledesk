@@ -4,7 +4,6 @@
  * 前は 390 幅で右の列が 277px を取り、木の枠が 13px に潰れて完成形が木の上に乗っていた (11-26 sim-fluxbtn4 の気づき)。
  */
 import { onBeforeUnmount, ref, watch, type Ref } from "vue";
-import { flag } from "../../../web/release-flags";
 
 /** 狭い間に開いた右の列 (木の上に浮かぶ引き出し) の見た目。位置は side-top.css (デザインの持ち場) のまま */
 export const NARROW_SIDE = "z-30 rounded-lg bg-[#0c0a08]/95 p-2 shadow-[0_10px_30px_rgba(0,0,0,0.7)]";
@@ -15,10 +14,8 @@ export const NARROW_SIDE = "z-30 rounded-lg bg-[#0c0a08]/95 p-2 shadow-[0_10px_3
 export const NARROW_PANEL = { "--st-w": "-8px" } as Record<string, string>;
 export const NARROW_SIDE_W = { "--st-w": "298px" } as Record<string, string>;
 
-/** 右の列の幅 (298px) + 間 (8px) + 木の枠の最低の幅 (360px) */
-export const SIDE_NARROW_PX = 298 + 8 + 360;
 
-/** (U-54c、スイッチ sideGrid) 右の区画の幅 (板の --side-like-w、無ければ 298) */
+/** (U-54c) 右の区画の幅 (板の --side-like-w、無ければ 298) */
 const sideColW = (panel: HTMLElement) => parseFloat(getComputedStyle(panel).getPropertyValue("--side-like-w")) || 298;
 /** (U-54c) 頭の段 (タブ・コピー・1〜4 の手順) を 1 行に並べるのに要る幅。中身の幅の足し算なので、右の列を畳んでも開いても同じ値 (形が行き来しない) */
 function headNeed(panel: HTMLElement): number {
@@ -62,20 +59,19 @@ export function useSideNarrow(row: Ref<HTMLElement | null>) {
   watch(row, (el) => {
     ro?.disconnect(); ro = null; mo?.disconnect(); mo = null;
     if (!el || typeof ResizeObserver === "undefined") return;
-    // 測るのは板 (.g-panel、左右の余白 px-3 = 24px を引く)。木の列は右の列を出すと side-top.css で狭まるので、列で測ると形が行き来する
+    // 測るのは板 (.g-panel)。木の列は右の列を出すと side-top.css で狭まるので、列で測ると形が行き来する
     const panel = el.closest<HTMLElement>(".g-panel") ?? el;
     const measure = (): void => {
-      const w = panel.getBoundingClientRect().width - (panel === el ? 0 : 24), grid = flag("sideGrid");
       // (U-54c) 頭の段の中身 (タブ名・手順の札) は後から入って幅が変わるので、その札も測る (同じ物を何度 observe しても 1 つ)
-      if (grid) panel.querySelectorAll<HTMLElement>("[data-tree-tabs] > *, [data-tree-flow] > *, [data-tree-bar-two], [data-tree-bar-tools]").forEach((k) => ro?.observe(k));
+      panel.querySelectorAll<HTMLElement>("[data-tree-tabs] > *, [data-tree-flow] > *, [data-tree-bar-two], [data-tree-bar-tools]").forEach((k) => ro?.observe(k));
       // 区画の作りでは板の縁 (border) と余白を正しく引く (中身の幅 = clientWidth − 左右の padding)
       const pc = getComputedStyle(panel), inner = panel.clientWidth - (parseFloat(pc.paddingLeft) || 0) - (parseFloat(pc.paddingRight) || 0);
-      narrow.value = grid ? inner - sideColW(panel) - (parseFloat(pc.columnGap) || 0) < Math.max(360, headNeed(panel), barNeed(panel)) : w < SIDE_NARROW_PX;
+      narrow.value = inner - sideColW(panel) - (parseFloat(pc.columnGap) || 0) < Math.max(360, headNeed(panel), barNeed(panel));
     };
     ro = new ResizeObserver(measure);
     ro.observe(panel);
     // (U-54c) 帯の 2 行目と道具 (Teleport defer) は最初に測った後に入る事がある。入った物は上の observe に乗らず、板の幅が変わるまで測り直さなかったので、物が増えたら測り直す (次の絵の前に 1 回)
-    if (flag("sideGrid") && typeof MutationObserver !== "undefined") {
+    if (typeof MutationObserver !== "undefined") {
       let queued = false;
       mo = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measure(); }); });
       mo.observe(panel, { childList: true, subtree: true });
