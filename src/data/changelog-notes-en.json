@@ -1,4 +1,8 @@
 {
+  "1.0.19": [
+    "The Cosmetics list now shows only items and bundles you can buy in the official shop",
+    "Fixed a line in the Japanese description of Essence of Delirium that was still in English"
+  ],
   "1.0.18": [
     "Forgemark materials on the shelf (hides, Bloodvials and more) now show market prices (rarely traded ones still show “—”)"
   ],

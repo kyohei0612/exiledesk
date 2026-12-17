@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.19",
+  "date": "2026-12-17",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "コスメティックの一覧を、公式ショップで買える物とまとめ売りだけにしました",
+    "en": "The Cosmetics list now shows only items and bundles you can buy in the official shop"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "錯乱のエッセンスの説明に残っていた英語を日本語にしました",
+    "en": "Fixed a line in the Japanese description of Essence of Delirium that was still in English"
+   }
+  ]
+ },
+ {
   "v": "1.0.18",
   "date": "2026-12-17",
   "items": [
@@ -836,42 +854,6 @@
     "area": "",
     "text": "カレンシーの棚の「使用可能」で、同じ系統の MOD が付いていて打てないエッセンス・合金を消さずに灰色で残し、打てない理由を出すようにしました",
     "en": "In the currency shelf's \"Usable\" view, essences and alloys blocked by a mod of the same group now stay visible (greyed out) with the reason shown"
-   }
-  ]
- },
- {
-  "v": "0.1.885",
-  "date": "2026-12-07",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事のカレンシー名にカーソルを合わせると、絵と名前・動きの札が出るようにしました",
-    "en": "Hovering a currency name in articles now shows its icon, name and effect"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "みんなの記事に、いいね・コメント・シェアと閲覧数を付けました (コメントはデイリーのニックネームが要ります)",
-    "en": "User articles now have likes, comments, share buttons and view counts (comments need your daily nickname)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧に検索欄を戻し、当たった字を色で示すようにしました",
-    "en": "The mod list search box is back, and matching text is highlighted"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュの木に、手の札の検索 (押すと関わる箱が光る) などを足しました。いずれか耐性のある品にも火耐性のグレーターエッセンスが打てるように直しました",
-    "en": "Added hand-card search (click to light up related boxes) and more to the simulator tree. Fixed Greater Essence of Insulation being blocked by an \"any resistance\" mod"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "偉大なる高貴なお告げを空きが 2 つ無い時に使えないように、ルーンの強さのかっこ内の数値を直しました",
-    "en": "Omen of Greater Exaltation now needs 2 open slots; fixed rune magnitude ranges in brackets"
    }
   ]
  }
