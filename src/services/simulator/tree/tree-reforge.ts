@@ -83,16 +83,20 @@ export function reforgeOutcome(data: PatchData, own: readonly Aim[], before: Sta
 const DRAWS = 400;
 /** 手を置く時の結果の箱 (見本ごとにエンジンの行き先をたどって分ける、hand I6・I7)。打てる見本が無ければ null */
 export function reforgeOuts(data: PatchData, aims: readonly Aim[], items: readonly StageItem[], key: string, marks: readonly string[], own: readonly Aim[]): Array<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null {
-  const found = new Map<string, { out: OutKind; aim: Aim | null; junkKey?: string }>();
+  const found = new Map<string, { out: OutKind; aim: Aim | null; junkKey?: string }>(), pairs: Array<[StageItem, StageItem]> = [];
   for (const it of items) {
     const ts = reforgeTargets(data, aims, it, marks);
     if (!ts?.length) continue;
     const r = reforgeOutcomesOf(data, it, key, ts);
     const afters = r === "tooMany" ? Array.from({ length: DRAWS }, (_, i) => applyReforgeHand(data, it, key, mulberry32(i + 1), ts)).filter((x) => x.applied).map((x) => x.item) : (r ?? []).filter((o) => !o.void).map((o) => o.item);
-    for (const a of afters) {
-      const oc = reforgeOutcome(data, own, it, a), e = { out: oc.out, aim: oc.hits[0] ?? null, ...(oc.junkKey ? { junkKey: oc.junkKey } : {}) };
-      found.set(`${e.out}:${e.aim?.modId ?? ""}:${e.junkKey ?? ""}`, e);
-    }
+    for (const a of afters) pairs.push([it, a]);
+  }
+  // (hand I6) 回す・見本の分け (tree-outcome の ownOf) は当たりの箱の札だけを ☑ と数える。当たりの箱にならない ☑ の狙い (付いても外れと一緒にしか付かない) は外れに数え直す
+  // (前は手を置く時だけ ☑ を当たりに数え、「外れ 1 個」の箱に誰も着かず見本がリフォージ前の品のままだった、12-18)
+  const hitAims = own.filter((a) => pairs.some(([it, x]) => { const oc = reforgeOutcome(data, own, it, x); return oc.out === "hit" && oc.hits.includes(a); }));
+  for (const [it, a] of pairs) {
+    const oc = reforgeOutcome(data, hitAims, it, a), e = { out: oc.out, aim: oc.hits[0] ?? null, ...(oc.junkKey ? { junkKey: oc.junkKey } : {}) };
+    found.set(`${e.out}:${e.aim?.modId ?? ""}:${e.junkKey ?? ""}`, e);
   }
   return found.size ? [...found.values()].sort((x, y) => (x.out === y.out ? (x.junkKey ?? "").localeCompare(y.junkKey ?? "") : x.out === "hit" ? -1 : 1)) : null;
 }
