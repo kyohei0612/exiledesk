@@ -24,6 +24,7 @@
  *
  * 1.0 (12-18、監査 pre100 #12): 読む所の既定を 1.0 に替えた。MOD = DM/mods100 (1.0 のクライアント)、文 = 同じ所の mods.en/ja (1.0 で替わった言い回し。
  *   無い時だけ mods-bundle)、ベース・タグ・種類 = DM/dicts100、ユニーク名 → ベース = DM/others/trade2-www-items.json (12-11 の 1.0 のトレード)。
+ *   トレードの写しに無いユニーク (1.0 で増えた物) は poe2db 1.0 の jp の頁のベース名で足す (12-18 夜、下の「1.0 (12-18)」の所)。
  *   9 月の物で作る時は DM=old (data-cache を読む)。base_items.json (継承タグ) と trade2-stat-mapping・unique-names-ja は前と同じ。
  *
  * Usage: node scripts/build-vaal-enchants-from-client.mjs
@@ -128,6 +129,38 @@ for (const g of t2items.result ?? t2items) {
     for (const t of [...(classTags[base.cls] ?? []), ...base.tags]) cur.tags.add(t);
     byName.set(e.name, cur);
   }
+}
+// 1.0 (12-18): 12-11 のトレードの写しは 1.0 の全部ではない (Abyssus ほか 1.0 で増えたユニークが無い)。写しに無い物は
+//   poe2db 1.0 の jp のユニークの頁 (data-cache/poe2db-unique-pages-2026-12-18、UNIQUE_PAGES= で替える) の 2 行目 (typeLine) の
+//   日本語のベース名を、1.0 の BaseItemTypes の日本語の表の同じ行の英語名に戻して足す。名前の元は 1.0 のクライアントの
+//   UniqueStashLayout (src/services/assets/unique-art.json の名前)。種類 (group) は写しの中の同じクラスの物から引き、無いクラス
+//   (フラスコ・チャーム・お守りなど) は足さない。DM=old の時は足さない (9 月の作りのまま)
+if (DM) {
+  const PAGES = resolve(ROOT, process.env.UNIQUE_PAGES ?? "data-cache/poe2db-unique-pages-2026-12-18");
+  const bitJa = rows(await rd(`${DM}/dicts100/tables/Japanese/BaseItemTypes.json`));
+  const enOfJa = new Map();
+  bitJa.forEach((x, i) => { const en = bit[i]?.Name; if (x?.Name && en && !enOfJa.has(x.Name)) enOfJa.set(x.Name, en); });
+  const groupOf = new Map([...byName.values()].map((u) => [u.cls, u.group]));
+  const { existsSync, readFileSync } = await import("node:fs");
+  const slugOf = (n) => n.replace(/['’]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  let added = 0;
+  for (const name of Object.keys(await rd("src/services/assets/unique-art.json"))) {
+    if (byName.has(name)) continue;
+    const f = `${PAGES}/${slugOf(name)}_jp.html`;
+    if (!existsSync(f)) { skipped.push(`${name} (poe2db の頁なし)`); continue; }
+    const m = readFileSync(f, "utf8").match(/itemName typeLine">\s*<span class="lc">([^<]+)<\/span>/);
+    const type = m ? enOfJa.get(m[1].trim()) : undefined;
+    const base = type ? bases.get(type) : undefined;
+    // 写しに 1 つも無いクラス (1.0 の両手剣など) は、受け継ぎ + ベースのタグに weapon があれば weapon
+    const group = base ? (groupOf.get(base.cls) ?? ([...(classTags[base.cls] ?? []), ...base.tags].includes("weapon") ? "weapon" : undefined)) : undefined;
+    if (!uniqueJa[name]) { skipped.push(`${name} (日本語名なし)`); continue; }
+    if (!type || !base) { skipped.push(`${name} (${m?.[1] ?? "?"}: ベース不明)`); continue; }
+    if (!group) { skipped.push(`${name} (${type}: ${base.cls} はヴァールの表の種類の外)`); continue; }
+    const tags = new Set([...(classTags[base.cls] ?? []), ...base.tags]);
+    byName.set(name, { types: [type], cls: base.cls, group, tags });
+    added++;
+  }
+  console.log(`[build-vaal-enchants] poe2db 1.0 の頁から足したユニーク ${added}`);
 }
 const poolFor = (tags, isJewel) =>
   Object.entries(mods)
