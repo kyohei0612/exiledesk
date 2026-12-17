@@ -22,7 +22,7 @@
   ],
   "category_id": "20",
   "default_language": "ja",
-  "privacy": "private",
-  "publish_at": "2026-12-17T18:00:00+09:00",
+  "privacy": "public",
+  "publish_at": null,
   "playlist_key": null
 }
