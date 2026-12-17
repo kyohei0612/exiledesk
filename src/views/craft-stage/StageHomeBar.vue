@@ -1,8 +1,8 @@
 <!--
   StageHomeBar.vue — エミュの入口の細い帯 (M-02・M-03。オーナー 12-04「１P目は頑丈なハンマーからスタート」、ブラック 263 経由)。
   前のベース選びのページにあった紹介文を 1 行だけ残し、同じ帯に入口を並べる。
-  一新 B (スイッチ forgeLook) の時は入口を「記事」と「チュートリアル」の 2 つの札にし、開いた 1 回目に新しい記事があれば記事の札を光らせる
-  (M-02 の帯の行、オーナー 12-11「ここにチュートリアルと記事への誘導をしたい新しいUIデザインで」)。印の無い時は前の 3 つのボタンのまま。
+  入口は「記事」と「チュートリアル」の 2 つの札にし、開いた 1 回目に新しい記事があれば記事の札を光らせる
+  (M-02 の帯の行、オーナー 12-11「ここにチュートリアルと記事への誘導をしたい新しいUIデザインで」)。スイッチ forgeLook は 12-17 に外した (前の 3 つのボタンの枝は消した)。
   スマホ縦でも棚を下へ押しすぎないよう 1 本 (文は 1 行で切り、入口は 1 行)。移り方は上のタブと同じ道 (page.ts・tab-arrive)
 -->
 <script setup lang="ts">
@@ -10,22 +10,7 @@ import { onMounted, ref } from "vue";
 import { lang, tr } from "../../i18n/lang";
 import { hasNewPosts } from "../post/post-new";
 import { BLOG_ON } from "../../state/web-page";
-import { openDailyPage, openGuide, openTreePage, topOfPage } from "../../web/page";
-import { flag } from "../../web/release-flags";
-import { tabPicked } from "../../utils/tab-arrive";
-import { todayId } from "../daily/daily-time";
-
-const NEW_LOOK = flag("forgeLook");
-
-/** 今日のお題 (16:00 JST 区切りの日) */
-function toDaily(): void {
-  openDailyPage({ view: "detail", q: todayId() });
-  topOfPage();
-}
-/** シミュレーター (上のタブ「シミュレーター」と同じ: 最初のベース選びから) */
-function toSim(): void {
-  tabPicked("sim", () => { openTreePage("base"); topOfPage(); });
-}
+import { openGuide, topOfPage } from "../../web/page";
 /** チュートリアル = 使い方・コツのページ (コース一覧、tutorial.md T-40 の表の帯の行) */
 function toGuide(): void {
   openGuide();
@@ -38,17 +23,17 @@ function toGuide(): void {
  */
 const freshPost = ref(false);
 onMounted(async () => {
-  if (!NEW_LOOK || !BLOG_ON || new URLSearchParams(location.search).has("nonew")) return;
+  if (!BLOG_ON || new URLSearchParams(location.search).has("nonew")) return;
   try { freshPost.value = await hasNewPosts(lang.value === "en" ? "en" : "ja"); } catch { /* 読めない時は光らせない */ }
 });
 </script>
 
 <template>
-  <div data-home-bar :data-home-new="NEW_LOOK ? '' : undefined" class="mb-3 flex items-center gap-2 rounded-lg border border-[var(--exile-color-border-brass)]/40 bg-black/40 px-3 py-1.5 max-md:flex-wrap max-md:gap-1.5 max-md:px-2">
+  <div data-home-bar class="mb-3 flex items-center gap-2 rounded-lg border border-[var(--exile-color-border-brass)]/40 bg-black/40 px-3 py-1.5 max-md:flex-wrap max-md:gap-1.5 max-md:px-2">
     <p class="g-antique min-w-0 flex-1 truncate text-[13px] leading-snug text-[var(--exile-color-text-title)] max-md:basis-full max-md:text-[12px]" :title="tr('ExileDesk は PoE2 のクラフトを無料で試せるエミュレーターです。カレンシーを押して持ち、アイテムを押すと 1 回使います', 'ExileDesk is a free crafting emulator for Path of Exile 2. Tap a currency to hold it, then tap the item to use it')">
       {{ tr("ExileDesk は PoE2 のクラフトを無料で試せるエミュレーターです", "ExileDesk is a free crafting emulator for Path of Exile 2") }}
     </p>
-    <span v-if="NEW_LOOK" class="hb-links">
+    <span class="hb-links">
       <a v-if="BLOG_ON" data-home-blog :data-fresh="freshPost ? '' : undefined" :href="tr('/blog/', '/en/blog/')" class="hb-link g-plain">
         <span class="hb-mark hb-mark-page" aria-hidden="true"><i /></span>
         <span class="hb-words">
@@ -63,11 +48,6 @@ onMounted(async () => {
           <small>{{ tr("はじめての使い方", "How to start") }}</small>
         </span>
       </button>
-    </span>
-    <span v-else class="flex shrink-0 items-center gap-1.5 max-md:flex-1">
-      <button type="button" data-home-daily class="g-btn sm max-md:flex-1" @click="toDaily">{{ tr("今日のデイリー", "Today's Daily") }}</button>
-      <a v-if="BLOG_ON" data-home-blog :href="tr('/blog/', '/en/blog/')" class="g-btn sm max-md:flex-1">{{ tr("記事", "Articles") }}</a>
-      <button type="button" data-home-sim class="g-btn sm max-md:flex-1" @click="toSim">{{ tr("シミュレーター", "Simulator") }}</button>
     </span>
   </div>
 </template>
