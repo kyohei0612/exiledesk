@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 1.0.20 エミュの「今の MOD を取引所で検索」に今の品のベースの種類とアイテムカテゴリーを入れる (tradeBaseType、dcd2fdf84・dbb92a479)。オーナー 12-17「見た目おk」「出して たてて」
+  "tradeBaseType",
   // 1.0.12 エミュの「今の MOD を取引所で検索」で入らなかった MOD の知らせ (tradeDropNote、feb03fe44・943d77e1e)・MOD の文の中のスキル名の破線と札 (skillWords、30743afc2)・スキルの札をゲームの並びに (gemCardGame、2186fa253)。オーナー 12-16「OK」「出して」、ブラック 272
   "tradeDropNote", "skillWords", "gemCardGame",
   // 1.0.8 MOD 一覧のタブを出どころの色の石の札に・ブラッド MOD の名前と札 (modTabStone、d72b02912・17f101d50・b3cbdb97a)・言葉の破線の説明をすぐ (modWordFast)。オーナー 12-15「確認したから出しておｋ」、ブラック 271
