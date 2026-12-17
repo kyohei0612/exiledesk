@@ -1,4 +1,10 @@
 {
+  "1.0.20": [
+    "The Simulator and Daily trees can now use 17 version 1.0 Citadel materials (3 upgrades, 10 Forgemarks, 4 Bloodvials). Forgemarks work as reforge hands where you pick the unwanted mods, and Bloodvials let you aim at Blood mods in the finished item",
+    "Fixed \"Search current mods on the trade site\" not finding Blood mods and others (the trade stat table was refreshed for 1.0)",
+    "\"Search current mods on the trade site\" now also fills in the item's base type and item category",
+    "Runes, Soul Cores and Idols now use their version 1.0 values (e.g. Desert/Glacial/Storm Rune 14% on wands and staves, Soul Core of Vizoma 20%)"
+  ],
   "1.0.19": [
     "The Cosmetics list now shows only items and bundles you can buy in the official shop",
     "Fixed a line in the Japanese description of Essence of Delirium that was still in English"
