@@ -1,0 +1,711 @@
+{
+ "generated": "2026-12-17",
+ "source": "クライアント 1.0.0.1 の Mods (datamine-2026-12-11) を段の名前 + stat で MOD に結んだ物。scripts/build-spell-tags-100.mjs が作る (手で書かない)",
+ "mods": {
+  "Foci/ChaosDamageWeaponPrefix": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Foci/ColdDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Foci/FireDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Foci/LightningDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Foci/PhysicalSpellDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Jewels_dex/JewelRadiusShockChance": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Jewels_diamond/JewelFreezeAmount": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Jewels_diamond/JewelIgniteChance": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Jewels_diamond/JewelRadiusShockChance": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Jewels_int/JewelFreezeAmount": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Jewels_int/JewelIgniteChance": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Jewels_int/JewelRadiusShockChance": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Jewels_str/JewelIgniteChance": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Quarterstaves/DB100_AdditionalChargeChance_suffix": {
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Staves_chaos/DB100_IncreasedDecay_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves_chaos/DB100_WitheredEffect_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves_cold/DB100_IncreaseSocketedGemLevel_prefix_cold": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Staves_fire/DB100_IncreaseSocketedGemLevel_prefix_fire": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Staves_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Staves_physical/DB100_AdditionalChargeChance_suffix": {
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Staves_physical/DB100_IncreaseSocketedGemLevel_prefix_physical": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Staves/ChaosDamageWeaponPrefix": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves/ColdDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Staves/DB100_AdditionalChargeChance_suffix": {
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Staves/DB100_IncreasedDecay_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_chaos": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_cold": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_fire": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_lightning": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Staves/DB100_IncreaseSocketedGemLevel_prefix_physical": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Staves/DB100_WitheredEffect_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves/FireDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Staves/FreezeDamageIncrease": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Staves/GlobalIncreaseChaosSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Staves/GlobalIncreaseColdSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Staves/GlobalIncreaseFireSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Staves/GlobalIncreaseLightningSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Staves/GlobalIncreasePhysicalSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Staves/IgniteChanceIncrease": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Staves/LightningDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Staves/PhysicalSpellDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Staves/ShockChanceIncrease": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Talismans/DB100_AdditionalChargeChance_suffix_2": {
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Wands_chaos/DB100_IncreasedDecay_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands_chaos/DB100_IncreaseSocketedGemLevel_prefix_chaos": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands_chaos/DB100_WitheredEffect_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands_cold/DB100_IncreaseSocketedGemLevel_prefix_cold": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Wands_fire/DB100_IncreaseSocketedGemLevel_prefix_fire": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Wands_lightning/DB100_IncreaseSocketedGemLevel_prefix_lightning": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Wands_physical/DB100_AdditionalChargeChance_suffix": {
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Wands_physical/DB100_IncreaseSocketedGemLevel_prefix_physical": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Wands/ChaosDamageWeaponPrefix": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands/ColdDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Wands/DB100_AdditionalChargeChance_suffix": {
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Wands/DB100_IncreasedDecay_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_chaos": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_cold": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_fire": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_lightning": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Wands/DB100_IncreaseSocketedGemLevel_prefix_physical": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Wands/DB100_WitheredEffect_suffix": {
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands/FireDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Wands/FreezeDamageIncrease": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Wands/GlobalIncreaseChaosSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_chaos_spell_mods"
+   ]
+  },
+  "Wands/GlobalIncreaseColdSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_cold_spell_mods"
+   ]
+  },
+  "Wands/GlobalIncreaseFireSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Wands/GlobalIncreaseLightningSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Wands/GlobalIncreasePhysicalSpellSkillGemLevelWeapon": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Wands/IgniteChanceIncrease": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_fire_spell_mods"
+   ]
+  },
+  "Wands/LightningDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_physical_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  },
+  "Wands/PhysicalSpellDamageWeaponPrefix": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods",
+    "no_lightning_spell_mods"
+   ],
+   "blocked": [
+    "no_physical_spell_mods"
+   ]
+  },
+  "Wands/ShockChanceIncrease": {
+   "adds": [
+    "no_chaos_spell_mods",
+    "no_cold_spell_mods",
+    "no_fire_spell_mods"
+   ],
+   "blocked": [
+    "no_lightning_spell_mods"
+   ]
+  }
+ }
+}

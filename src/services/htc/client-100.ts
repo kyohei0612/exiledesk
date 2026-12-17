@@ -15,6 +15,7 @@ import { basesOfRow100 } from "./client-100-bases";
 import table from "./client-100.json";
 import dbJson from "./db-100.json";
 import weightsJson from "./weights-100.json";
+import { applySpellTags100 } from "./spell-tags";
 
 type Row = [name: string, ilvl: number, from: number[][], to: number[][], toIlvl: number, text: 0 | 1];
 const MODS = (table as unknown as { mods: Record<string, Row[]> }).mods;
@@ -51,6 +52,8 @@ export function applyClient100(data: PatchData): PatchData {
   // poe2db に頁の無い部位 (キャノン・3 属性の兜 / 手袋 / 靴) は、1.0 の値をクライアントの表で (db-100.json の noPage)
   const noPage = new Set(DB.noPage ?? []);
   for (const [id, m] of clientValues100({ ...data, mods })) if (noPage.has(id.split("/")[0])) mods.set(id, m);
+  // 1.0 の MOD が品に足すタグで付かなくなる組 (E-11i の 1.0 の行。db-100 の MOD は丸ごと替わるので spell-tags.ts の型の表が当たらない)
+  applySpellTags100(mods);
   const bases = new Map(data.bases);
   // 1.0 で出た部位で行の無い物 (片手剣・両手剣・ダガー・トラップ、db-100.json の rows)。ベースの名前は client-100-bases.json の row
   for (const [cls, r] of Object.entries(DB.rows ?? {})) if (!bases.has(cls)) bases.set(cls, { ...r, bases: basesOfRow100(cls) });

@@ -17,7 +17,7 @@
 | E-03b | 印 | src/services/htc/patch.ts:(頭) |
 | E-04 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-05 | 口 | — |
-| E-06 | 印 | scripts/_data-fixes-entry.ts:(頭)・scripts/check-data-fixes.mjs:(頭)・scripts/data-all.mjs:(頭)・scripts/data-backup.mjs:(頭)・scripts/data-status.mjs:(頭) ほか 9 |
+| E-06 | 印 | scripts/_data-fixes-entry.ts:(頭)・scripts/build-spell-tags-100.mjs:(頭)・scripts/check-data-fixes.mjs:(頭)・scripts/data-all.mjs:(頭)・scripts/data-backup.mjs:(頭) ほか 10 |
 | E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 14 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |
@@ -29,7 +29,7 @@
 | E-11f | 印 | src/services/craft-stage/apply-mark.ts:fixMark・src/services/craft-stage/held-odds.ts:sp・src/services/craft-stage/spec/basis.ts:addSidesOf・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/orb-specs.ts:ORBS ほか 3 |
 | E-11g | 印 | src/services/craft-stage/spec/basis.ts:removeSideOf・src/services/craft-stage/spec/basis.ts:addSidesOf・src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/spec/desecrate-specs.ts:OMEN_SPECS・src/services/craft-stage/spec/desecrate-specs.ts:faction ほか 5 |
 | E-11h | 印 | src/services/craft-stage/apply-essence.ts:ASTRID_EN・src/services/craft-stage/apply-essence.ts:craftedLimitOf・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/start-place.ts:PlacedMod・src/services/simulator/tree/tree-hit.ts:isEss ほか 3 |
-| E-11i | 印 | scripts/build-spell-tags-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:essenceTierVerdict・src/services/craft-stage/mod-list.ts:ListRow・src/services/htc/patch.ts:applyExtras ほか 9 |
+| E-11i | 印 | scripts/build-spell-tags-100.mjs:(頭)・scripts/build-spell-tags-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:essenceTierVerdict・src/services/craft-stage/mod-list.ts:ListRow ほか 11 |
 | E-12 | 印 | src/services/craft-stage/spec/use-words.ts:GROUP・src/services/mods/item-classes.ts:inGroup |
 | E-13 | 印 | src/services/htc/genesis-pools.ts:genesisBaseOk・src/services/htc/patch.ts:htcDropOnly・tests/grasping-mail.test.ts:it0・tests/mod-weights.test.ts:b |
 | E-14 | 印 | src/services/craft-stage/stage-core.ts:rollValue |

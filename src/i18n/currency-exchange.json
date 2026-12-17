@@ -69,6 +69,11 @@
       "id": "Gems",
       "nameEn": "Gems",
       "nameJa": "ジェム"
+    },
+    {
+      "id": "Conquerors",
+      "nameEn": "Conquerors",
+      "nameJa": "征服者"
     }
   ],
   "subcategories": {
@@ -215,6 +220,10 @@
     "StarlitOre": {
       "nameEn": "Starlit Ore",
       "nameJa": "星明りの鉱石"
+    },
+    "Conquerors": {
+      "nameEn": "Conquerors",
+      "nameJa": "征服者"
     }
   },
   "items": {
@@ -2948,6 +2957,11 @@
       "sub": "LineageSupports",
       "enabled": true
     },
+    "Viridi's Lead": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
     "Kulemak's Invitation": {
       "category": "Abyss",
       "sub": "FragmentsPinnacle",
@@ -3273,7 +3287,7 @@
       "sub": "GreaterRunes",
       "enabled": true
     },
-    "Rune of Acrobatics": {
+    "Rune of Liberation": {
       "category": "Runes",
       "sub": "GreaterRunes",
       "enabled": true
@@ -3324,6 +3338,21 @@
       "enabled": true
     },
     "Rune of Confrontation": {
+      "category": "Runes",
+      "sub": "GreaterRunes",
+      "enabled": true
+    },
+    "Ancient Rune of Extraction": {
+      "category": "Runes",
+      "sub": "GreaterRunes",
+      "enabled": true
+    },
+    "Ancient Rune of Blades": {
+      "category": "Runes",
+      "sub": "GreaterRunes",
+      "enabled": true
+    },
+    "Ancient Rune of Mechanism": {
       "category": "Runes",
       "sub": "GreaterRunes",
       "enabled": true
@@ -3631,7 +3660,7 @@
     "Catha's Brilliance": {
       "category": "Gems",
       "sub": "LineageSupports",
-      "enabled": true
+      "enabled": false
     },
     "Mórrigan's Insight": {
       "category": "Gems",
@@ -3651,6 +3680,176 @@
     "Olroth's Conviction": {
       "category": "Gems",
       "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Meginord's Pride": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Ngamahu's Fire": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Hyrri's Draw": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Lundara's Gale": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Sevira's Malice": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Darktongue's Reproach": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Sevira's Devotion": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Greatwolf's Bane": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Solerai's Spite": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Silas' Hunger": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Sin's Lament": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Innocence's Ambition": {
+      "category": "Gems",
+      "sub": "LineageSupports",
+      "enabled": true
+    },
+    "Crimson Copper": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Crimson Leather": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Crimson Silver": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Crimson Iron": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Sanguine Iron": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Sovereign Iron": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Scarlet Hide": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Incurable Hide": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Undying Hide": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Vermilion Gold": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Auric Gold": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Eternal Gold": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Raw Bloodstone": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Bloodvial of Komaki": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Bloodvial of Eldra": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Bloodvial of Rithva": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Bloodvial of Sevira": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Bloodstone of Sevira": {
+      "category": "Conquerors",
+      "sub": "Currency",
+      "enabled": true
+    },
+    "Sevira's First Signet": {
+      "category": "Conquerors",
+      "sub": "Conquerors",
+      "enabled": true
+    },
+    "Sevira's Second Signet": {
+      "category": "Conquerors",
+      "sub": "Conquerors",
+      "enabled": true
+    },
+    "Sevira's Third Signet": {
+      "category": "Conquerors",
+      "sub": "Conquerors",
+      "enabled": true
+    },
+    "Mark of Silas": {
+      "category": "Conquerors",
+      "sub": "Conquerors",
       "enabled": true
     }
   }
