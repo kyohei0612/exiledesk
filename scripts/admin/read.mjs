@@ -214,6 +214,7 @@ const WATCH_MIN = { feedback: 12e3, box: 20e3, posts: 20e3, topics: 20e3 };
 const FB_LIST_MIN = 110e3;
 let fbHead = null;
 let fbHeadAt = 0;
+let fbMiss = 0;
 /** 要望の見張りの読み: 印が変わった (か印の無いサーバーで 110 秒たった) 時だけ list。印も 12 秒より短く読み直さない */
 async function feedbackWatch(src, now) {
   if (fbHead && now - fbHeadAt < (src.fake ? 1000 : WATCH_MIN.feedback)) return { data: await feedbackList(src, false, { watch: true }), read: false };
@@ -222,7 +223,13 @@ async function feedbackWatch(src, now) {
   const at = cachedAt("feedback");
   const list = head ? head !== fbHead || !at : !at || now - Date.parse(at) >= (src.fake ? 3000 : FB_LIST_MIN);
   const data = await feedbackList(src, list, { watch: true });
-  if (head) fbHead = head;
+  // KV の list は置いてから少し遅れて出る (最大 1 分ほど) ことがある。印が指す要望が一覧に無い間は印を覚えず、次の読み (12 秒後) でまた list する
+  // (覚えると次に誰かが置くまで取り直さず、新しい要望が管理画面に出ないままになる = 12-17「管理画面に要望がでない」)。落ちた時の無限の list を避け 5 回で諦める
+  if (head) {
+    const id = parse(head, {})?.id;
+    const seen = !list || !id || data.some((t) => t.thread.some((m) => m.id === id));
+    if (seen) { fbHead = head; fbMiss = 0; } else if (++fbMiss >= 5) { fbHead = head; fbMiss = 0; }
+  }
   return { data, read: list };
 }
 export const WATCH_PARTS = Object.keys(WATCH_MIN);
