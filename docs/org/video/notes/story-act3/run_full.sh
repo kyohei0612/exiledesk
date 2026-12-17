@@ -8,7 +8,7 @@ S=C:/Users/kyohei/AppData/Local/Temp/claude/s/347251216448/scratchpad
 log() { echo "$(date +%H:%M) $*" >> $L; }
 $PY -I $T/voice.py > /dev/null 2> "$S/voice.err" || { log "エラー: 声"; exit 1; }
 bad=0
-for n in 0 1 2 3 4 5 6; do
+for n in 0 1 2 3 4 5 6 7; do
   $PY -I /c/Users/kyohei/ExileDesk/video/scripts/check_overlap.py $T "$n-" --out "$S/full$n.md" > /dev/null 2> "$S/full$n.err"
   log "済み: 本番前 章 $n 見張り $(tail -1 $S/full$n.md)"
   grep -q "重なり 0 か所" "$S/full$n.md" || bad=1
