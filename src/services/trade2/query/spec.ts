@@ -20,6 +20,11 @@ export interface SpecQueryOptions {
    */
   category?: string;
   /**
+   * ベース名を渡してもカテゴリーも送る (取引所の左の欄に両方出す。エミュの「今の MOD を取引所で検索」M-05、オーナー 12-17「ベースまで足す」)。
+   * カテゴリーは確かめた値 (buy-or-craft の tradeCategoryOf) だけを渡すこと
+   */
+  categoryWithBase?: boolean;
+  /**
    * ベース名で完全一致させる (英語名。JP サイトなら localizeQueryForSite が日本語に直す)。
    * クラフトの試算は必ず 1 つのベースを狙うので、こちらを使うほうが正確。
    * カテゴリの内部値が未確認なクラス (武器 / 帯 / 盾) でも引けるのが効く。
@@ -74,7 +79,7 @@ export function buildSpecQuery(o: SpecQueryOptions) {
   // ベース名を指定した時はカテゴリを送らない。同じ物を 2 通りで絞ることになるうえ、
   // カテゴリの内部値が未確認のクラスでは間違った値を送りかねない
   const type: Record<string, unknown> = { rarity: { option: o.rarity } };
-  if (!o.baseType && o.category) type.category = { option: o.category };
+  if (o.category && (!o.baseType || o.categoryWithBase)) type.category = { option: o.category };
   if (o.ilvlMin != null) type.ilvl = { min: o.ilvlMin };
   if (o.qualityMin != null) type.quality = { min: o.qualityMin };
   const equipment: Record<string, unknown> = {};

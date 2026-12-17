@@ -165,7 +165,10 @@ const TRADE_CATEGORY: Record<string, string> = {
   Bow: "weapon.bow", Crossbow: "weapon.crossbow", "One Hand Mace": "weapon.onemace", "Two Hand Mace": "weapon.twomace",
   Warstaff: "weapon.warstaff", Spear: "weapon.spear", Talisman: "weapon.talisman", Wand: "weapon.wand", Sceptre: "weapon.sceptre", Staff: "weapon.staff",
   Jewel: "jewel",
-  // 新しい武器 (剣・斧・短剣・爪・フレイル) は取引所の名前を確かめてから足す (推測で書かない)。無い時は null = ベース名で引く
+  // 1.0 の剣・短剣 (クライアントの部位 Id は item-classes の ENGINE_100)。取引所の値は data-cache/trade2-filters-jp.json の category の選択肢
+  // (weapon.onesword「片手剣」・weapon.twosword「両手剣」・weapon.dagger「短剣」) で確かめた (12-17、エミュの取引所の検索にカテゴリーを入れる時、エミュ部長)
+  "One Hand Sword": "weapon.onesword", "Two Hand Sword": "weapon.twosword", Dagger: "weapon.dagger",
+  // 斧・爪・フレイルはエンジンの部位がまだ無い。取引所の名前を確かめてから足す (推測で書かない)。無い時は null = ベース名で引く
 };
 
 /** そのクラスを取引所で引けるか。引けなければ null (取引所のカテゴリが未確認なので、間違った値段を出さないよう検索を組まない) */

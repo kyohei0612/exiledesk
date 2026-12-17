@@ -4,11 +4,11 @@
  * 完成品の検索と同じくゆるく: どの MOD も 普通 / 固定済み / 冒涜 のどれでもいい (付け方で種類が変わるので)。
  * グループ (どれか N つ) は count、固有は入れない ([[trade-search-rules]])。素材は聖別を除く
  */
-import { tradeFiltersFor } from "../htc/buy-or-craft";
+import { tradeCategoryOf, tradeFiltersFor } from "../htc/buy-or-craft";
 import { buildSpecQuery, grantedSkillStatId } from "../trade2/query/spec";
 import { hasStatKind, type StatKind } from "../trade2/stat-kinds";
 import { openTradeQuery } from "../pob-check/trade-links";
-import type { PatchData } from "../../vendor/poe2htc/engine/types";
+import type { ItemBase, PatchData } from "../../vendor/poe2htc/engine/types";
 
 interface ModPick { modId: string; minTierIndex: number }
 /** 1 つの条件: 候補 (picks) のうち count 個 (既定 1) */
@@ -37,10 +37,17 @@ function statGroupsOfMod(data: PatchData, t: ModPick, withMin = false): Array<Ar
 }
 
 /**
- * MOD のグループから取引所の検索を開く (開くだけ)。名前・ベース・種類・アイテムレベル・ソケットは入れない: MOD の組み合わせで種類も決まる
+ * MOD のグループから取引所の検索を開く (開くだけ)。既定では名前・ベース・種類・アイテムレベル・ソケットは入れない: MOD の組み合わせで種類も決まる。
+ * エミュの手で打つ画面は kind でベースの種類とカテゴリーを入れる (12-17 オーナー「ベースまで足す」、MOD だけだと別の部位の物が出た)
  * (2026-10-07 オーナー「検索する時は基本左側指定なしでおｋ、名前から何から」「MOD できてるから自動で指定しなくても入るでしょ」)
  */
-export type ModGroupsSearchOpts = { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (run D16・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare" };
+export type ModGroupsSearchOpts = { groups: readonly ModGroup[]; exact?: { baseType: string; ilvlMin?: number; socketsMin: number }; minValues?: boolean; /** 付与スキル (英語の名前、U-12f。null = どれでも) */ grantedSkill?: string | null; /** 今の品のレアリティ (run D16・M-05、スイッチ tradeRarity。無ければユニーク以外) */ rarity?: "normal" | "magic" | "rare";
+  /**
+   * 今の品のベースの種類 (英語名) とクラス (取引所のカテゴリーは tradeCategoryOf の確かめた値だけ、無ければ送らない)。exact が無い時もこれで左の欄の「アイテムカテゴリー・ベース」を埋める
+   * (M-05、スイッチ tradeBaseType。オーナー 12-17「アイテムカテゴリーとかアイテムベースとかは設定してないからでてないだけかな？」→「ベースまで足す」)。
+   * 絞りの有無 (empty) には数えない: MOD が全部入らない時に、ベースだけの検索を開かない (M-05 の 12-16 の決まり)
+   */
+  kind?: { baseType: string; cls: ItemBase } };
 /**
  * 検索の問い (開かない)。dropped = 取引所の stat に当たらず検索に入らなかったグループの番号 (groups の並び。ブラッドの MOD など、M-05)、
  * empty = 絞りが何も無い (MOD・付与スキル・ベースのどれも入らない) 問い
@@ -70,7 +77,9 @@ export function modGroupsQuery(data: PatchData, opts: ModGroupsSearchOpts): { qu
   });
   const ex = opts.exact;
   const skill = opts.grantedSkill ? grantedSkillStatId(opts.grantedSkill) : null;
-  const query = buildSpecQuery({ rarity: opts.rarity ?? "nonunique", stats, anyOf, ...(opts.grantedSkill ? { grantedSkill: opts.grantedSkill } : {}), ...(ex ? { baseType: ex.baseType, ...(ex.ilvlMin != null ? { ilvlMin: ex.ilvlMin } : {}), noSanctified: true, ...(ex.socketsMin > 0 ? { socketsMin: ex.socketsMin } : {}) } : {}) });
+  const cat = opts.kind ? tradeCategoryOf(opts.kind.cls) : null;
+  const kind = opts.kind ? { baseType: opts.kind.baseType, ...(cat ? { category: cat, categoryWithBase: true } : {}) } : {};
+  const query = buildSpecQuery({ rarity: opts.rarity ?? "nonunique", stats, anyOf, ...kind, ...(opts.grantedSkill ? { grantedSkill: opts.grantedSkill } : {}), ...(ex ? { baseType: ex.baseType, ...(ex.ilvlMin != null ? { ilvlMin: ex.ilvlMin } : {}), noSanctified: true, ...(ex.socketsMin > 0 ? { socketsMin: ex.socketsMin } : {}) } : {}) });
   return { query, dropped, empty: !stats.length && !anyOf.length && !skill && !ex };
 }
 /** 開く。skipEmpty = 絞りの無い問いは開かない (opened: false、スイッチ tradeDropNote の M-05) */
