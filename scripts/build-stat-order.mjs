@@ -29,6 +29,8 @@ for (const p of ["src/services/htc/db-100.json", "src/services/htc/implicits-100
 const ALIAS = {
   "stun_threshold_+_from_%_maximum_energy_shield": "add_%_maximum_energy_shield_to_stun_threshold",
   "ailment_threshold_+_from_%_maximum_energy_shield": "add_%_maximum_energy_shield_to_ailment_threshold",
+  // タリスマンの「近接アタックのトーテムの数」(12-18): 1.0 のクライアントの Mods (AbyssModAllMacesUlamanPrefixMaximumMeleeAttackTotems) は additional_melee_attacking_totems_allowed
+  "melee_attack_skills_additional_totems_allowed": "additional_melee_attacking_totems_allowed",
 };
 for (const [o, n] of Object.entries(ALIAS)) if (!order.has(o) && order.has(n)) order.set(o, order.get(n));
 const out = {};
