@@ -88,6 +88,33 @@ if (existsSync(`${DM}/mods100/mods.ja.json`)) {
     el.forEach((x, k) => { if (HAS_JA.test(jl[k])) add(fromClient, norm(x), jaTemplate(jl[k], x), `client 1.0 ${id}`); });
   }
 } else console.log(`注: クライアント 1.0 の写しが無い (${DM})。poe2db jp だけで引く`);
+/**
+ * 出どころ 3・4: クライアントの stat の文 (stat_descriptions.csd の English ⇄ Japanese、同じ説明の同じ並び)。3 = 1.0 (DM)、4 = 前の版 (data-cache/client-export、
+ * 1.0 の写しに無い部位専用の stat はこちらにだけある)。12-17 ジン: 異界の手袋 (ハンドラップの特殊 MOD) の 3 つが英語のままだった
+ * (mods.ja の訳はあるが「憤怒1スタック」の 1 を穴に数えて落ちる・英語が 2 行で日本語が 1 行・1.0 で英語の言い回しが変わった)。
+ * {0} → # ({0:+d} は日本語で +#)。穴の並びが英語と違う物・日本語が複数行の物は入れない。英語が 2 行の物は 2 行をつないだ鍵 (下の lookup で次の行とつなぐ)
+ */
+const { decodeCsd, parseStatDescriptions } = await import("./parse-stat-descriptions.mjs");
+const PH = /\{(\d+)(?::([^}]*))?\}/g;
+const fromCsd = (path) => {
+  const map = new Map();
+  if (!existsSync(path)) { console.log(`注: stat の文が無い (${path})`); return map; }
+  for (const d of parseStatDescriptions(decodeCsd(readFileSync(path))).descriptors) {
+    const en = d.langs?.English ?? [], ja = d.langs?.Japanese ?? [];
+    if (!en.length || en.length !== ja.length) continue;
+    en.forEach((e, k) => {
+      const j = ja[k]?.text ?? "";
+      if (!HAS_JA.test(j) || j.includes(NL) || JSON.stringify(e.limits) !== JSON.stringify(ja[k].limits)) return;
+      const ei = [...e.text.matchAll(PH)].map((x) => x[1]), ji = [...j.matchAll(PH)].map((x) => x[1]);
+      if (ei.join() !== ji.join()) return;
+      const et = unmark(e.text).replace(PH, "#"), jt = unmark(j).replace(PH, (_m, _i, f) => (f && f.includes("+") ? "+#" : "#"));
+      add(map, norm(et), jt, `stat ${d.stats.join(",")}`);
+    });
+  }
+  return map;
+};
+const fromCsd100 = fromCsd(`${DM}/files/Data@StatDescriptions@stat_descriptions.csd`);
+const fromCsdOld = fromCsd(resolve(ROOT, "data-cache/client-export/files/Data@StatDescriptions@stat_descriptions.csd"));
 
 /** 英語の行の穴 (# と書かれた数) と、日本語のテンプレートの # の数 (fillModText が英語の並びで埋める) */
 const holesEn = (s) => (unmark(s).replace(RANGE, "#").match(/#|[0-9]+(?:\.[0-9]+)?/g) ?? []).length;
@@ -96,29 +123,38 @@ const holesJa = (s) => (s.match(/#/g) ?? []).length;
 const pooled = new Set();
 for (const b of data.bases.values()) {
   const p = b.pools ?? {};
-  for (const pool of [p.normal, p.desecrated, p.essence, ...Object.values(p.rune ?? {})]) for (const id of [...(pool?.prefixes ?? []), ...(pool?.suffixes ?? [])]) pooled.add(id);
+  // special・otherworldly も MOD 一覧に出る (12-17 ジン: 異界の手袋の英語の行が見張りに掛からなかった)
+  for (const pool of [p.normal, p.desecrated, p.essence, p.special, p.otherworldly, ...Object.values(p.rune ?? {})]) for (const id of [...(pool?.prefixes ?? []), ...(pool?.suffixes ?? [])]) pooled.add(id);
 }
 
 const out = {};
 const left = new Map(); // 英語のまま残る行 → 置き場にあるか
 const plainLine = (l) => unmark(l).replace(RANGE, "#");
-/** 英語 1 行を外の正解 (poe2db jp → クライアント 1.0) で引く。穴の数が合う訳が 1 つだけの時 */
+/** 英語 1 行を外の正解 (poe2db jp → クライアント 1.0 の mods → stat の文 1.0 → stat の文 前の版) で引く。穴の数が合う訳が 1 つだけの時 */
 const lookup = (line) => {
   const n = norm(line), key = plainLine(line);
   const pick = (map) => { const c = map.get(n); if (!c) return null; const ok = [...c.keys()].filter((t) => holesJa(t) === holesEn(key)); return ok.length === 1 ? ok[0] : null; };
-  return pick(fromDb) ?? pick(fromClient);
+  return pick(fromDb) ?? pick(fromClient) ?? pick(fromCsd100) ?? pick(fromCsdOld);
 };
 for (const m of data.mods.values()) {
   if (!m.text || m.textJa) continue;
   // 文全体で引ける MOD (2 行に割れた 1 文) は行ごとに見ない
   if (m.text.includes(NL) && prev[plainLine(m.text)] == null && jaOfModLine(m.text)) continue;
-  for (const line of m.text.split(NL)) {
+  const lines = m.text.split(NL);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     const key = plainLine(line);
     if (out[key]) continue;
     // 表 (mod-text-ja / -htc) で引ける行は入れない。前に入れた行は作り直す
     if (prev[key] == null && jaOfModLine(line)) continue;
     const ja = lookup(line);
     if (ja) { out[key] = ja; continue; }
+    // 1 文が 2 行に割れた物 (「…dealing a」「tenth of …」)。2 行をつないだ鍵で入れる (mod-text.ts の jaOfModAlways が次の行とつないで引く)
+    const next = lines[i + 1];
+    const pair = next != null ? `${key}${NL}${plainLine(next)}` : null;
+    if (pair && (out[pair] || (prev[pair] == null && jaOfModLine(`${line}${NL}${next}`)))) { i++; continue; }
+    const jaPair = pair ? lookup(`${line} ${next}`) : null;
+    if (jaPair) { out[pair] = jaPair; i++; continue; }
     left.set(key, (left.get(key) ?? false) || pooled.has(m.id));
   }
 }

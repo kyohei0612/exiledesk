@@ -108,7 +108,14 @@ export function jaOfModAlways(mod: Mod): string {
   if (mod.textJa) return mod.textJa.split(NL).map((l) => l.replace(/\(-?[0-9.]+--?[0-9.]+\)/g, "#")).join(" / ");
   const whole = jaOfModLine(text);
   if (whole) return whole;
-  return text.split(NL).map((l) => jaOfModLine(l) ?? l).join(" / ");
+  // 1 文が 2 行に割れた行 (「…Explode, dealing a」「tenth of …」) は、引けない行を次の行とつないで引く (日本語は 1 行。12-17 ジン、異界の手袋)
+  const lines = text.split(NL), out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const one = jaOfModLine(lines[i]!);
+    const pair = one == null && i + 1 < lines.length ? jaOfModLine(`${lines[i]}${NL}${lines[i + 1]}`) : null;
+    if (pair) { out.push(pair); i++; } else out.push(one ?? lines[i]!);
+  }
+  return out.join(" / ");
 }
 
 /** 英語の 1 行: クライアントの印 ([Reservation] / [a|b]) を外し、範囲 (12-18) は # に */
