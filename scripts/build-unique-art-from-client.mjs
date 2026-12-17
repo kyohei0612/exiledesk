@@ -21,7 +21,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const STEAM = "C:/Program Files (x86)/Steam/steamapps/common/Path of Exile 2";
 const OUT = resolve(ROOT, "public/unique-art");
-const schema = JSON.parse(readFileSync(resolve(ROOT, "data-cache/client-export/schema.min.json"), "utf8"));
+// 表の形: 既定は 1.0 のクライアントの書き出しの時の形 (12-11、版 7。12-18 監査 pre100 #5)。9 月の形は SCHEMA=data-cache/client-export/schema.min.json
+const schema = JSON.parse(readFileSync(resolve(ROOT, process.env.SCHEMA ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11/bases100/schema.min.json"), "utf8"));
 const loader = await loaders.FileLoader.create(new loaders.CachingBundleLoader(new loaders.SteamBundleLoader(STEAM)));
 
 async function table(name) {
