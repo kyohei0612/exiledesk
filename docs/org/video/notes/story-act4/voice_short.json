@@ -1,0 +1,79 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_b5dc8946e1f4c419763b.wav",
+   "sec": 2.155,
+   "spoken": "船の仲間が裏切り者だったのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_02317ef2dd9bace2782f.wav",
+   "sec": 2.752,
+   "spoken": "アクト4のカヌの裏切りのお話を1分でまとめるわね。"
+  }
+ ],
+ "s-02-ship": [
+  {
+   "wav": "cache/voice/metan_5fdb183fd812ea08ebec.wav",
+   "sec": 4.911,
+   "spoken": "舞台はカルイの島々。いっこうは船長マコルの船で魔獣をこわす武器の部品を探しているの。"
+  },
+  {
+   "wav": "cache/voice/metan_88fda134baceba0c3430.wav",
+   "sec": 3.339,
+   "spoken": "一等航海士のカヌはマコルをお手本としてしたうカルイの若者よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d79e46087510a5979d76.wav",
+   "sec": 1.067,
+   "spoken": "いい人そうなのだ。"
+  }
+ ],
+ "s-03-isle": [
+  {
+   "wav": "cache/voice/metan_3c699be49a9518faabb7.wav",
+   "sec": 4.389,
+   "spoken": "武器を仕上げるかじばの場所を教えてくれたのもカヌ。黄昏の教団の島アラスタスよ。"
+  },
+  {
+   "wav": "cache/voice/metan_6f99bacc0014d309cf71.wav",
+   "sec": 4.943,
+   "spoken": "でも島の地下の発掘現場にいたのはカヌと教団の幹部だったの。マコルはカヌ！なんてことを！？。"
+  }
+ ],
+ "s-04-oriana": [
+  {
+   "wav": "cache/voice/metan_116e2b1bda9699dd0e8f.wav",
+   "sec": 3.285,
+   "spoken": "そこへアクト1から追ってきた伯爵夫人オリアナが姿を見せるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_0eec0dee98cb90929e94.wav",
+   "sec": 4.933,
+   "spoken": "島の手紙の署名は第三の母、オリアナ。オリアナは黄昏の教団の頭の一人だったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8bd284339e2d58e9a73d.wav",
+   "sec": 2.432,
+   "spoken": "アクト1から追ってきた相手がここにいたのだ……！"
+  }
+ ],
+ "s-05-oriath": [
+  {
+   "wav": "cache/voice/metan_467fbba42b490696409c.wav",
+   "sec": 3.887,
+   "spoken": "残されたカヌは命ごいで明かすわ。魔獣の居場所を知っている！オリアスだ！。"
+  },
+  {
+   "wav": "cache/voice/metan_dfd020a8b4700f550096.wav",
+   "sec": 1.536,
+   "spoken": "でも裏切りは許されなかったの。"
+  }
+ ],
+ "s-06-end": [
+  {
+   "wav": "cache/voice/zundamon_78ce80efa481ff916e5c.wav",
+   "sec": 3.424,
+   "spoken": "武器と族長タヴァカイの続きは本編で解説しているのだ！"
+  }
+ ]
+}

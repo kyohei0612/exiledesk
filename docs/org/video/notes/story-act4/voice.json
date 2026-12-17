@@ -1,0 +1,1183 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_7fb7c1d6e4c103ec13c8.wav",
+   "sec": 3.456,
+   "spoken": "アクト3の続きなのだ！今日はアクト4を教えてほしいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_aa0aa60cdcad6a97ee05.wav",
+   "sec": 3.471,
+   "spoken": "ええ。今日も中学生でも分かる言葉で順番に話していくわ。"
+  }
+ ],
+ "0-02-recap": [
+  {
+   "wav": "cache/voice/metan_daef8235d4e9a9379f10.wav",
+   "sec": 1.419,
+   "spoken": "まずはアクト3のおさらいから。"
+  },
+  {
+   "wav": "cache/voice/metan_24f62cc58266f1b7eab7.wav",
+   "sec": 4.288,
+   "spoken": "主人公はときのもんをくぐって二せんねん前の魔術師ドリヤニを今の時代へ連れてきたわ。"
+  },
+  {
+   "wav": "cache/voice/metan_a6fb3100abce36405539.wav",
+   "sec": 4.117,
+   "spoken": "ドリヤニは魔獣をこわせるかもしれない古の武器の部品を一つ首から下げていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e0e5392b18c6fcf36182.wav",
+   "sec": 1.909,
+   "spoken": "残りの部品はどこにあるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8cbeac1f2b565089c5e7.wav",
+   "sec": 4.314,
+   "spoken": "南の海のカルイの島々よ。だからいっこうはみなとまちキングスマーチへ向かったの。"
+  }
+ ],
+ "0-03-plot": [
+  {
+   "wav": "cache/voice/metan_5b599ec4a2a3047b7b17.wav",
+   "sec": 4.181,
+   "spoken": "アクト4を一言で言うと船で島をめぐって武器の部品を集め、鍛え直すお話。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8369cdf89cf213968a41.wav",
+   "sec": 0.747,
+   "spoken": "船旅なのだ！"
+  }
+ ],
+ "0-04-myst": [
+  {
+   "wav": "cache/voice/metan_d057ecfc33802d144ea2.wav",
+   "sec": 3.333,
+   "spoken": "そう。でもその途中で島の部族の族長とぶつかってしまうの。"
+  },
+  {
+   "wav": "cache/voice/metan_a021ea4c2402566518f5.wav",
+   "sec": 3.296,
+   "spoken": "それにアクト1からずっと追ってきたあの女の人の正体も分かるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8eb905b77d8d591fe879.wav",
+   "sec": 1.035,
+   "spoken": "わくわくするのだ！"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_d88a24eebd0b5fa387e1.wav",
+   "sec": 2.144,
+   "spoken": "キングスマーチってどんな所なのだ？"
+  }
+ ],
+ "1-01-town": [
+  {
+   "wav": "cache/voice/metan_fda37d8159d6538abe55.wav",
+   "sec": 6.383,
+   "spoken": "カルイの島々の入り口にあるみなとまちよ。東の遠い大陸から来たカルグール人が二十年ほどで作った交易の町なの。"
+  },
+  {
+   "wav": "cache/voice/metan_89281acf938d8fb75ea8.wav",
+   "sec": 4.416,
+   "spoken": "カルグール人は星から生まれた金属ヴェリシウムにルーンを刻むるーんかじの技を持っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_b8ab9e94126453b545ae.wav",
+   "sec": 2.693,
+   "spoken": "本人たちは魔法じゃないぞ。科学だ！と言うの。"
+  }
+ ],
+ "1-02-karui": [
+  {
+   "wav": "cache/voice/zundamon_6fe18232d0a2acbdaca6.wav",
+   "sec": 1.845,
+   "spoken": "島に住んでいるのはだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_113a203efb2af24b01aa.wav",
+   "sec": 4.431,
+   "spoken": "海のたみカルイよ。島ごとに部族があって道という戦士の掟を守って暮らしているの。"
+  },
+  {
+   "wav": "cache/voice/metan_b8f9281e888bc69bb8ab.wav",
+   "sec": 2.059,
+   "spoken": "カルイはこの島々をナーマカヌイと呼ぶわ。"
+  },
+  {
+   "wav": "cache/voice/metan_36071fa7bfb49ba7b5ce.wav",
+   "sec": 5.637,
+   "spoken": "でもカルイとカルグール人の仲は少しぎくしゃくしているの。カルグールの船が神聖なクジラを狩ったことがあったからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c9a4cadc5728f38637d0.wav",
+   "sec": 1.333,
+   "spoken": "なんだか心配なのだ……。"
+  }
+ ],
+ "1-03-piece": [
+  {
+   "wav": "cache/voice/metan_f6a3b945221818535199.wav",
+   "sec": 4.261,
+   "spoken": "ドリヤニは言うわ。部品は強い穢れを出していて穢れの強い所に引きよせられる。"
+  },
+  {
+   "wav": "cache/voice/metan_7022ca894abe11b472d6.wav",
+   "sec": 2.944,
+   "spoken": "島が危険であるほど、そこに部品がある可能性が高い。"
+  }
+ ],
+ "1-04-port": [
+  {
+   "wav": "cache/voice/metan_4d95a39fba381afb80b5.wav",
+   "sec": 3.205,
+   "spoken": "港で迎えてくれるのが港長のトゥージェン。町の世話役よ。"
+  },
+  {
+   "wav": "cache/voice/metan_497b2cfaa2e072432fe7.wav",
+   "sec": 3.072,
+   "spoken": "アルヴァはウトザールから持ってきた宝を物流係のログに売るの。"
+  },
+  {
+   "wav": "cache/voice/metan_81e3ce440f71986df983.wav",
+   "sec": 2.731,
+   "spoken": "ログはそのお金で船を借りる契約書を作ってくれるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_e8ea54e468266fe11e0e.wav",
+   "sec": 3.77,
+   "spoken": "アルヴァはここで一行と別れるの。血の魔法の本を研究してくるそうよ。"
+  }
+ ],
+ "1-05-ship": [
+  {
+   "wav": "cache/voice/zundamon_64950b5ca3b3dee58505.wav",
+   "sec": 1.269,
+   "spoken": "船長はだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_bd166d738b6f271bf70d.wav",
+   "sec": 3.023,
+   "spoken": "船オーロラメイ号の船長マコル。カルイの女の人よ。"
+  },
+  {
+   "wav": "cache/voice/metan_fa5049dff1d3d72c220b.wav",
+   "sec": 3.701,
+   "spoken": "若いころに家を出てカルグールの船で初めてのカルイの船長になった人なの。"
+  },
+  {
+   "wav": "cache/voice/metan_c5bde6fc8e51a4e28ca5.wav",
+   "sec": 3.883,
+   "spoken": "他の船長たちじゃ絶対に行かないような場所もね！とどこへでも連れていってくれるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_5b25993ac064c07900bc.wav",
+   "sec": 4.527,
+   "spoken": "船の仲間は二人。一等航海士のカヌはマコルをお手本としてしたうカルイの若者。"
+  },
+  {
+   "wav": "cache/voice/metan_bfd37434331183fb6bc3.wav",
+   "sec": 2.981,
+   "spoken": "もう一人は大男のロードリ。この船では料理番よ。"
+  }
+ ],
+ "1-06-order": [
+  {
+   "wav": "cache/voice/metan_dfd1f9d8f2ab5d9ad357.wav",
+   "sec": 3.616,
+   "spoken": "それから町の広場では黄昏の教団の宣教師ロランディスがさけんでいるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_fd73eeabfecf8c6f016a.wav",
+   "sec": 2.901,
+   "spoken": "黄昏の教団ってアクト1で名前が出てきたのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_ed34a2eb10246211424c.wav",
+   "sec": 4.367,
+   "spoken": "そう。教団は神様も穢れもない楽園を作る救世主がやってくると言っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_302585cc9b0780872752.wav",
+   "sec": 3.183,
+   "spoken": "シンは意外にもほめるの。彼らの努力は称賛に値する。"
+  }
+ ],
+ "1-07-sum": [
+  {
+   "wav": "cache/voice/metan_05a528e43ad8e1326d41.wav",
+   "sec": 4.89,
+   "spoken": "ここまでのまとめ。みなとまちで船と船長を手に入れて穢れの強い島をめぐる準備ができたわ。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_0304f595c812dcafe2a5.wav",
+   "sec": 1.355,
+   "spoken": "どの島から行くのだ？"
+  }
+ ],
+ "2-01-sail": [
+  {
+   "wav": "cache/voice/metan_07e205efea8fa2c9100a.wav",
+   "sec": 3.461,
+   "spoken": "島の順番は自由よ。マコルに島を選んで船を出してもらうの。"
+  },
+  {
+   "wav": "cache/voice/metan_8ef057a5b5903dcff8fe.wav",
+   "sec": 7.123,
+   "spoken": "部品が見つかるとシンを呼ぶわ。シンはこう言って受け取るの。最初の部品を見つけたようだな。良くやった。私が保管しておこう。"
+  }
+ ],
+ "2-02-kin": [
+  {
+   "wav": "cache/voice/metan_7844b1a75be0664ccafa.wav",
+   "sec": 3.098,
+   "spoken": "まずはキンの島。島というより活火山みたいな所よ。"
+  },
+  {
+   "wav": "cache/voice/metan_171f989eaa71b3f7377e.wav",
+   "sec": 3.317,
+   "spoken": "こびとのキンフォークが硫黄の鉱石サルファイトを山へ運びこんでいるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_90ee1a5b897ae50777bd.wav",
+   "sec": 1.376,
+   "spoken": "こびとがいっぱいいるのだ！"
+  }
+ ],
+ "2-03-krutog": [
+  {
+   "wav": "cache/voice/metan_5c9838c83b34382eedce.wav",
+   "sec": 2.923,
+   "spoken": "奥の火山地帯で待っているボスがキンの暴君、クルトォグ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c8347727d58340259c6f.wav",
+   "sec": 1.76,
+   "spoken": "クルトォグって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_e3066000a17cb7b353d9.wav",
+   "sec": 3.887,
+   "spoken": "キンフォークの神よ。マコルの話では見つけるたびに大きくなっているらしいの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_710a697376189e843b6f.wav",
+   "sec": 3.307,
+   "spoken": "マコルによると、この神が武器の部品を一つ手に入れたようだからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_345a08d1971621fe9f59.wav",
+   "sec": 5.519,
+   "spoken": "火山地帯の檻にとらわれていたカルイの長老を助け出せるわ。この人はあとで大事な場所へ案内してくれるの。"
+  }
+ ],
+ "2-04-shrike": [
+  {
+   "wav": "cache/voice/metan_f6104b378b5679ebacd0.wav",
+   "sec": 4.879,
+   "spoken": "次はモズの島。カルイの若者が崖を登って鳥の卵を取ってくる成人の儀式の島よ。"
+  },
+  {
+   "wav": "cache/voice/metan_e0a71098b38336060a02.wav",
+   "sec": 3.845,
+   "spoken": "島のふだには族長の言葉が残っているわ。死体は部族の役に立たぬ。"
+  }
+ ],
+ "2-05-scourge": [
+  {
+   "wav": "cache/voice/metan_bdeb99b7a26b1c54738a.wav",
+   "sec": 4.613,
+   "spoken": "でも近ごろは頂上に巨大でおぞましいものが巣を作っているの。それがボス空のスカージ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_37704d0c223fed36fb29.wav",
+   "sec": 1.973,
+   "spoken": "空のスカージって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_065d357b0b4fac4f7e62.wav",
+   "sec": 2.261,
+   "spoken": "島の頂上に巣を作った巨大な化け物よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_31a98b3fbfc8455bbc96.wav",
+   "sec": 4.442,
+   "spoken": "マコルはその化け物は部品の穢れのせいだと思い当たったの。だから頂上を目指すわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_2247c1037392e4ac8644.wav",
+   "sec": 3.061,
+   "spoken": "攻略サイトの流れでは部品が見つかってシンが受け取りに来るの。"
+  }
+ ],
+ "2-06-sum": [
+  {
+   "wav": "cache/voice/metan_83692f7d48c57b31de27.wav",
+   "sec": 4.239,
+   "spoken": "ここまでのまとめ。火山の島の神と空の化け物を倒して部品を探していくわ。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_a5b2d663a198d371f75b.wav",
+   "sec": 1.248,
+   "spoken": "次はどの島なのだ？"
+  }
+ ],
+ "3-01-whakapanu": [
+  {
+   "wav": "cache/voice/metan_b73e5810728d6f01b771.wav",
+   "sec": 3.845,
+   "spoken": "ワーカパヌ島。この辺りでいちばん美しくて緑ゆたかな島の一つよ。"
+  },
+  {
+   "wav": "cache/voice/metan_fe9aca63c2ef56083025.wav",
+   "sec": 2.571,
+   "spoken": "でも住みついたカルイの人たちが一人ずつ消えていったの。"
+  }
+ ],
+ "3-02-carvings": [
+  {
+   "wav": "cache/voice/metan_031a58354aa23f23a1dc.wav",
+   "sec": 4.175,
+   "spoken": "島の彫刻にはこう残っているわ。満月の夜、我らのうちの一人が消えた。"
+  },
+  {
+   "wav": "cache/voice/metan_45129b7f919b48933fb3.wav",
+   "sec": 2.965,
+   "spoken": "最後はみんな洞窟の奥の肉の口へよろこんで降りていった。"
+  },
+  {
+   "wav": "cache/voice/metan_53d2a1c9bf12b866ab4c.wav",
+   "sec": 3.499,
+   "spoken": "きっと歌を歌っていたのだろう……そしてそれが聞こえないのは私だけだった。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bda6c1bda1b491c85b86.wav",
+   "sec": 0.736,
+   "spoken": "こわいのだ……。"
+  }
+ ],
+ "3-03-diamora": [
+  {
+   "wav": "cache/voice/metan_d7ac2321bf613ebbb139.wav",
+   "sec": 2.475,
+   "spoken": "歌う大洞窟の奥にいるボスが死の歌、ディアモラ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e2ef5e241dba160bfe0a.wav",
+   "sec": 1.632,
+   "spoken": "ディアモラって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_3815c31615980d81f57d.wav",
+   "sec": 3.77,
+   "spoken": "洞窟にひそむセイレーンよ。セイレーンは歌で人をさそう怪物のこと。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_24c81a09feecf87c0880.wav",
+   "sec": 5.103,
+   "spoken": "島の人たちを洞窟へさそいこんだ歌のぬしだからよ。ゲームの中でも彼女をすぐに倒せと出るわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1bc44f7e14ab5a4df44f.wav",
+   "sec": 3.285,
+   "spoken": "クエストが終わって攻略サイトの流れではここでも部品が見つかるわ。"
+  }
+ ],
+ "3-04-prison": [
+  {
+   "wav": "cache/voice/metan_2c8f4602b6d841766721.wav",
+   "sec": 5.221,
+   "spoken": "もう一つは放棄された監獄。アクト1の昔の大帝国永遠なる帝国が建てた牢屋の島よ。"
+  },
+  {
+   "wav": "cache/voice/metan_1d0fbe69b5f67e58d3b6.wav",
+   "sec": 6.324,
+   "spoken": "マコルは言うわ。大災害から三百年たっても囚人はまだ中にいる。今でも鉄格子ごしにさけぶ声が聞こえるの。"
+  },
+  {
+   "wav": "cache/voice/metan_d801a1c570e2fd6aa166.wav",
+   "sec": 4.181,
+   "spoken": "看守の日記によると帝国が助けに来ると信じて待ち続けたけど、だれも来なかったの。"
+  },
+  {
+   "wav": "cache/voice/metan_ba2795578c7801bac751.wav",
+   "sec": 5.402,
+   "spoken": "いちばん奥の部屋の扉には皇帝の警告があるわ。この奥の囚人は死を越え、武力を越えている。"
+  }
+ ],
+ "3-05-prisoner": [
+  {
+   "wav": "cache/voice/metan_d634ef87feba19d814a6.wav",
+   "sec": 1.568,
+   "spoken": "その奥のボスがそのまま囚人。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ce81eec41541824d63e4.wav",
+   "sec": 1.397,
+   "spoken": "囚人って何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ad1af46acda9d040fc1f.wav",
+   "sec": 6.213,
+   "spoken": "帝国の魔術師が魔石の力で死ねない体にした兵士のなれの果てよ。皇帝の命令でここに永遠に閉じこめられたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_e07d744144c135621f22.wav",
+   "sec": 6.479,
+   "spoken": "この監獄の中心にかくれた暗いものの正体だからよ。マコルもあの場所の中心には何か問題があるに違いないと言っていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_099d7f5a1b1f9a080674.wav",
+   "sec": 7.269,
+   "spoken": "ゲームでは彼を倒せ……できるならと出て最後はバリスタという大きな弓矢の兵器を使うの。攻略サイトの流れではここでも部品が見つかるわ。"
+  }
+ ],
+ "3-06-sum": [
+  {
+   "wav": "cache/voice/metan_44a67b8d0fa0ebb06276.wav",
+   "sec": 4.805,
+   "spoken": "ここまでのまとめ。歌で人をさそうセイレーンと、死ねない囚人を倒して部品を集めたわ。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_b850a09e53d42454f669.wav",
+   "sec": 1.792,
+   "spoken": "霧の島ってどんな所なのだ？"
+  }
+ ],
+ "4-01-fog": [
+  {
+   "wav": "cache/voice/metan_6660a087202bd7f65747.wav",
+   "sec": 4.741,
+   "spoken": "ケッジ湾の辺りでは霧が出て船が戻らないの。港長トゥージェンが霧を払ってくれとたのむわ。"
+  },
+  {
+   "wav": "cache/voice/metan_533fc83ee7ef6f65f853.wav",
+   "sec": 5.263,
+   "spoken": "座礁した船長の航海日誌にはこうあるの。彼女が私に呼び掛けてきた！彼女の声を聞いたんだ！。"
+  }
+ ],
+ "4-02-totem": [
+  {
+   "wav": "cache/voice/metan_8981f231a24f14bba9e9.wav",
+   "sec": 3.499,
+   "spoken": "霧の島旅の終わりにはカルイの先祖の柱の像トーテムが立っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_f22e6dca1628c40c7d8b.wav",
+   "sec": 5.407,
+   "spoken": "族長のふだには警告があったの。それの言葉に耳を貸してはならない。話す言葉の全てが嘘だ。"
+  }
+ ],
+ "4-03-freya": [
+  {
+   "wav": "cache/voice/metan_115f4bbefd72d4b66d55.wav",
+   "sec": 3.584,
+   "spoken": "トーテムの中にはフレイヤハートリンと名乗る女の人が閉じこめられていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_c3585409e07e568c0f3d.wav",
+   "sec": 4.085,
+   "spoken": "トゥージェンの知り合いの船乗りの母親で船が岩にぶつかってからずっとここにいると言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_3144d3fd7522d4eb1d48.wav",
+   "sec": 3.211,
+   "spoken": "最後に一度だけ、あの子に会いにいけますね……と助けを求めるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_72f8f44c17cbf392dedd.wav",
+   "sec": 1.216,
+   "spoken": "助けてあげたいのだ！"
+  }
+ ],
+ "4-04-nail": [
+  {
+   "wav": "cache/voice/metan_06966ee42bfe23ce4768.wav",
+   "sec": 4.341,
+   "spoken": "町のかじしダニグがヴェリシウムにルーンを刻んだ釘を作り、その釘で封印を破るわ。"
+  },
+  {
+   "wav": "cache/voice/metan_84cff55322214863b9f1.wav",
+   "sec": 1.888,
+   "spoken": "でも女の人はフレイヤではなかったの。"
+  },
+  {
+   "wav": "cache/voice/metan_1b1fa0e56ef1bbf92179.wav",
+   "sec": 4.032,
+   "spoken": "攻略サイトでは正体は恐怖の顕現、オムニフォビアというボスだとされているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_26732446ca5803fd96e2.wav",
+   "sec": 4.41,
+   "spoken": "トゥージェンはあとでくやむの。あれが何だったのかわからねえが、考えるだけで寒気がする。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0768c1a1ee771a691a67.wav",
+   "sec": 0.928,
+   "spoken": "だまされたのだ……！"
+  }
+ ],
+ "4-05-tavakai": [
+  {
+   "wav": "cache/voice/metan_cc26acff8a2480dd7a3d.wav",
+   "sec": 3.157,
+   "spoken": "そこへ怒って町に乗りこんでくるのがトゥコハマ族の族長タヴァカイ。"
+  },
+  {
+   "wav": "cache/voice/metan_83839185d3b8890e057b.wav",
+   "sec": 2.635,
+   "spoken": "お前は欺く者、テカルを解放してしまったのだ！。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a5b87fbc3670242ad44e.wav",
+   "sec": 1.301,
+   "spoken": "テカルってだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1e13e97bb4334a75e131.wav",
+   "sec": 5.519,
+   "spoken": "昔カルイの部族が封じてトゥコハマ族がずっと見張ってきたものよ。どんな姿にもなれて人の心をまどわすの。"
+  },
+  {
+   "wav": "cache/voice/metan_c3534ed18c2e14e4c35a.wav",
+   "sec": 3.573,
+   "spoken": "二十年前に目を覚ましてからずっと霧や難破や悪夢を起こしてきたそうよ。"
+  },
+  {
+   "wav": "cache/voice/metan_66643a818792beff8143.wav",
+   "sec": 4.623,
+   "spoken": "タヴァカイはよそ者がきらいなの。昔からほかの国にカルイの人たちが連れ去られてきたからよ。"
+  }
+ ],
+ "4-06-fever": [
+  {
+   "wav": "cache/voice/zundamon_cbe6dfd27dabb5f205cd.wav",
+   "sec": 1.547,
+   "spoken": "主人公はどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_a3f27593387259686e03.wav",
+   "sec": 5.562,
+   "spoken": "武器の話をするとタヴァカイの目の色が変わるの。島々で広がる病けつねつも治せそうだと考えたからよ。"
+  },
+  {
+   "wav": "cache/voice/metan_cf2a9b3adbfe37b65d0c.wav",
+   "sec": 3.211,
+   "spoken": "けつねつは穢れが血をよごすのが原因だとカルイは考えているの。"
+  },
+  {
+   "wav": "cache/voice/metan_a3c64adf6f4726d77553.wav",
+   "sec": 4.937,
+   "spoken": "タヴァカイは捜索を許すわ。私が求めるのは言葉ではなく行動だ。お前を見ているぞ。"
+  }
+ ],
+ "4-07-daughter": [
+  {
+   "wav": "cache/voice/metan_06bde08368a957387463.wav",
+   "sec": 3.93,
+   "spoken": "そしてもう一つ分かることがあるの。船長マコルはタヴァカイの娘だったのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bce19ecae7296885e368.wav",
+   "sec": 0.939,
+   "spoken": "親子なのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_a8a0c1b9655ed59dffc8.wav",
+   "sec": 6.164,
+   "spoken": "掟を守る父と外の世界へ出た娘。マコルは世界は変わり続ける。カルイだって変わらないといけないと言い返すの。"
+  }
+ ],
+ "4-08-sum": [
+  {
+   "wav": "cache/voice/metan_a7bce20740fc2004df05.wav",
+   "sec": 5.295,
+   "spoken": "ここまでのまとめ。知らずにカルイの封印を破ってしまったけど族長タヴァカイは武器探しを許してくれたわ。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_de9652873bc7782f9120.wav",
+   "sec": 1.888,
+   "spoken": "助けた長老はどうなったのだ？"
+  }
+ ],
+ "5-01-matiki": [
+  {
+   "wav": "cache/voice/metan_08bb8ec6c899c3736702.wav",
+   "sec": 4.826,
+   "spoken": "長老の名前はマティキ。霧に見せられた亡くなった奥さんのまぼろしを追って檻にとらわれていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_0ab2dafd1bdca364ce39.wav",
+   "sec": 2.347,
+   "spoken": "見えているものが現実ではないと気づくべきだった！。"
+  },
+  {
+   "wav": "cache/voice/metan_a1a06cf68e805026cded.wav",
+   "sec": 3.584,
+   "spoken": "マティキはカルイのいちばん神聖な場所ヒネコラの目へ主人公を連れていくわ。"
+  },
+  {
+   "wav": "cache/voice/metan_fd1f7b14d48387583acd.wav",
+   "sec": 3.648,
+   "spoken": "番人ナヴァリの力で主人公は死者の殿堂に入り先祖の試練を受けるの。"
+  }
+ ],
+ "5-02-yama": [
+  {
+   "wav": "cache/voice/metan_ebf4f9a4c0c96f22ec85.wav",
+   "sec": 1.867,
+   "spoken": "殿堂で待っているボスがハクエンのヤマ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8df369d8bb00ed9d570c.wav",
+   "sec": 1.397,
+   "spoken": "ヤマって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1a3a647a8f72b80bd90d.wav",
+   "sec": 5.381,
+   "spoken": "死者の殿堂で挑戦者をためす白い猿よ。ヤマがヒネコラにふさわしいか見たる！と笑いながら出てくるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_49f4dba38395b6514c8b.wav",
+   "sec": 4.389,
+   "spoken": "先祖の試練を進むためよ。ここは昔の強い戦士たちがずっと戦っている場所なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1225bed09626bffeab2f.wav",
+   "sec": 3.781,
+   "spoken": "ヤマ見える。お前ふさわしいと認めてくれて、死の母ヒネコラに会えるわ。"
+  }
+ ],
+ "5-03-nakanu": [
+  {
+   "wav": "cache/voice/metan_e17f453c3c9479825556.wav",
+   "sec": 5.061,
+   "spoken": "そのあとトゥコハマ族の村ナカヌでタヴァカイは主人公にこう言うの。どうやらお前に借りができたようだな。"
+  },
+  {
+   "wav": "cache/voice/metan_c70825bc4efda7c9d91b.wav",
+   "sec": 2.027,
+   "spoken": "村ではナクラマコイの言い伝えも聞けるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_9838538291bd20c8b0da.wav",
+   "sec": 6.255,
+   "spoken": "掟を守るためなら命までささげる戦士のことよ。最後はその戦士が世界を戦いにかりたてて倒れるという言い伝えなの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_486bcec26208722aeeb3.wav",
+   "sec": 1.259,
+   "spoken": "なんだか不吉なのだ……。"
+  }
+ ],
+ "5-04-precursor": [
+  {
+   "wav": "cache/voice/metan_ec14f162bf5df75710d9.wav",
+   "sec": 6.106,
+   "spoken": "いっぽう集めた部品には先人の文字が刻まれていたの。先人はヴァールよりずっと昔に世界をおさめていた人たちよ。"
+  },
+  {
+   "wav": "cache/voice/metan_cfdebb8a51c79c6ba699.wav",
+   "sec": 2.65,
+   "spoken": "ドリヤニでも読めない。読めたのはなぜかシンだったの。"
+  },
+  {
+   "wav": "cache/voice/metan_02833b369ab27bd5495a.wav",
+   "sec": 5.093,
+   "spoken": "シンは子供のころの記憶を思い出すわ。私がとても若い頃、少年で、まだ人間だった頃……。"
+  },
+  {
+   "wav": "cache/voice/metan_38fa6d3aab7d10156447.wav",
+   "sec": 4.922,
+   "spoken": "先人の本を読んでくれる女の人のひざに乗っていたというの。それがだれなのかはまだ分からないわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_9fe4addea53a44424ad5.wav",
+   "sec": 1.963,
+   "spoken": "シンも昔は人間だったのだ！？"
+  }
+ ],
+ "5-05-forge": [
+  {
+   "wav": "cache/voice/metan_88d0e2bba14ac6a9b702.wav",
+   "sec": 3.333,
+   "spoken": "三つ目の部品にはこう書かれていたの。鍛造しなければならない。"
+  },
+  {
+   "wav": "cache/voice/metan_46ddb87b489dfe81f601.wav",
+   "sec": 4.985,
+   "spoken": "シンは言うわ。鍛造という言葉が名前のように描かれている。動作ではない。場所だ。"
+  },
+  {
+   "wav": "cache/voice/metan_233ab94cc1c0f8fd439c.wav",
+   "sec": 2.453,
+   "spoken": "武器を仕上げるには古い先人のかじばが要るのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_0948f1e85def90f068df.wav",
+   "sec": 4.303,
+   "spoken": "場所を知っていたのはカヌだったわ。先祖の言い伝えによるとかじばはアラスタスにあるの。"
+  }
+ ],
+ "5-06-sum": [
+  {
+   "wav": "cache/voice/metan_6fb6227cfedc02d2f140.wav",
+   "sec": 5.434,
+   "spoken": "ここまでのまとめ。部品の文字から武器を仕上げるには先人のかじばが要ると分かり、場所はアラスタスだったわ。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_f5a89dad5fef2c432181.wav",
+   "sec": 1.781,
+   "spoken": "アラスタスってどんな島なのだ？"
+  }
+ ],
+ "6-01-arastas": [
+  {
+   "wav": "cache/voice/metan_ecb30f8391902ad403bb.wav",
+   "sec": 4.805,
+   "spoken": "黄昏の教団が住みついている島よ。タヴァカイは軍事組織のような臭いがすると言っていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_8135650c3140bdcf1b31.wav",
+   "sec": 4.213,
+   "spoken": "門を守る従者マリウスはここへ入れるのは我々に誓いを立てた者たちだけだと言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_77a31fda94e9b4be8abf.wav",
+   "sec": 5.024,
+   "spoken": "教会で宣教師ロランディスに古のかじばのことを聞くと第一の使者を連れてこよう！と席を外すの。"
+  }
+ ],
+ "6-02-trap": [
+  {
+   "wav": "cache/voice/metan_fbbafde557ba9e95c802.wav",
+   "sec": 4.405,
+   "spoken": "しばらくすると外がさわがしくなって、主人公は力の場に閉じこめられ待ちぶせされるのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_9a1620f7c2d3e60d547a.wav",
+   "sec": 3.808,
+   "spoken": "ロランディスは我々に部品を渡すのだ……楽園を受け入れよ！とおそってくるの。"
+  },
+  {
+   "wav": "cache/voice/metan_777de27c3d265b158b41.wav",
+   "sec": 5.327,
+   "spoken": "倒れたロランディスの最後の言葉は君を……救おうとしていたのに……。本気で人を救おうとしていた人なのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8e96399b401fb4fe43c3.wav",
+   "sec": 0.853,
+   "spoken": "悲しいのだ……。"
+  }
+ ],
+ "6-03-torvian": [
+  {
+   "wav": "cache/voice/metan_99d9722e4031f4ebb18b.wav",
+   "sec": 2.613,
+   "spoken": "続いて出てくるボスが救世主の片腕、トーヴィアン。"
+  },
+  {
+   "wav": "cache/voice/zundamon_60b4825ee0bdd58e48a4.wav",
+   "sec": 1.707,
+   "spoken": "トーヴィアンって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4fe5016aca6a05cf5020.wav",
+   "sec": 3.749,
+   "spoken": "教団の戦士よ。教団が待っている救世主の片腕と呼ばれているの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_55db9671af93f5883eac.wav",
+   "sec": 2.613,
+   "spoken": "教団が武器の部品をうばおうと待ちぶせしてきたからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_50ca738d3e3c2d585a0a.wav",
+   "sec": 4.026,
+   "spoken": "島の地下の発掘現場に入れるわ。武器を鍛え直す方法を探しに行くの。"
+  }
+ ],
+ "6-04-kanu": [
+  {
+   "wav": "cache/voice/metan_e23f5dc895103a00d21f.wav",
+   "sec": 3.727,
+   "spoken": "発掘現場にいたのはなんと船員のカヌ。教団の幹部と一緒だったの。"
+  },
+  {
+   "wav": "cache/voice/metan_51727922569e33c9920e.wav",
+   "sec": 2.33,
+   "spoken": "マコルはさけぶわ。カヌ！なんてことを！？。"
+  },
+  {
+   "wav": "cache/voice/metan_555819b11273a90f499a.wav",
+   "sec": 3.403,
+   "spoken": "そこへ姿を見せるのが、アクト1から追ってきた伯爵夫人オリアナ。"
+  },
+  {
+   "wav": "cache/voice/metan_c23ada5247858e518e79.wav",
+   "sec": 3.744,
+   "spoken": "神々のいない世界……苦しみのない世界……神性という病のない世界。"
+  }
+ ],
+ "6-05-mother": [
+  {
+   "wav": "cache/voice/metan_c4dc4e1ff663488e2320.wav",
+   "sec": 5.359,
+   "spoken": "島で見つかる手紙の署名は第三の母、オリアナ。オリアナは黄昏の教団の頭の一人だったのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a5d2bfb1b955e53f112a.wav",
+   "sec": 3.061,
+   "spoken": "アクト1の伯爵をそそのかしたのも教団だったのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_3af4d2dc09bd713a7f0c.wav",
+   "sec": 5.449,
+   "spoken": "そう。教団もずっと武器を探していたの。魔獣をこわせる武器は教団にはいちばんじゃまな物だからよ。"
+  }
+ ],
+ "6-06-benedictus": [
+  {
+   "wav": "cache/voice/metan_49f7524dc18e33084bc6.wav",
+   "sec": 3.52,
+   "spoken": "オリアナが命じて戦うボスがユートピアの第一の使者、ベネディクタス。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7763c50d03a52ef8fd08.wav",
+   "sec": 1.867,
+   "spoken": "ベネディクタスって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b4f870e406fefef7da45.wav",
+   "sec": 3.333,
+   "spoken": "教団の幹部よ。オリアナをお嬢様と呼んで守っている人なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_890f2e742fb9dd744be6.wav",
+   "sec": 3.104,
+   "spoken": "オリアナが第一の使者よ……こいつらを始末しろと命じたからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_31bdb930114202fa6145.wav",
+   "sec": 3.861,
+   "spoken": "お嬢様……お逃げください！とさけんで倒れ、そのすきにオリアナはにげてしまうの。"
+  }
+ ],
+ "6-07-oriath": [
+  {
+   "wav": "cache/voice/metan_467fbba42b490696409c.wav",
+   "sec": 3.887,
+   "spoken": "残されたカヌは命ごいで明かすわ。魔獣の居場所を知っている！オリアスだ！。"
+  },
+  {
+   "wav": "cache/voice/metan_d8c965049cb0b6e3a10f.wav",
+   "sec": 3.019,
+   "spoken": "でもカヌは許されず、かけつけたタヴァカイの手で命を落とすの。"
+  }
+ ],
+ "6-08-sum": [
+  {
+   "wav": "cache/voice/metan_ce3a31cd83b9f05bdc97.wav",
+   "sec": 4.559,
+   "spoken": "ここまでのまとめ。オリアナは教団の頭の一人で、魔獣はオリアスにいると分かったわ。"
+  }
+ ],
+ "7-00-door": [
+  {
+   "wav": "cache/voice/zundamon_9fa1a4d9ab24220f2470.wav",
+   "sec": 1.344,
+   "spoken": "武器はどうなったのだ？"
+  }
+ ],
+ "7-01-forge": [
+  {
+   "wav": "cache/voice/metan_b861a4db33161f1f19cd.wav",
+   "sec": 4.666,
+   "spoken": "発掘現場の奥がついに見つけた先人のかじば。壁画には武器と魔獣が描かれていたわ。"
+  },
+  {
+   "wav": "cache/voice/metan_db60da0ff59418bdf56d.wav",
+   "sec": 3.552,
+   "spoken": "シンは残っている力をほとんど使って部品を一本の槍に鍛え直すの。"
+  }
+ ],
+ "7-02-name": [
+  {
+   "wav": "cache/voice/metan_f5919e6d4ebdc4b3bcf6.wav",
+   "sec": 4.197,
+   "spoken": "すると隠れていた文字が浮かぶわ。武器の本当の名前は第三のちょくれいの装具。"
+  },
+  {
+   "wav": "cache/voice/metan_d1ac647731a6f28fe58a.wav",
+   "sec": 4.096,
+   "spoken": "穢れを浄化し……魔獣を破壊するという唯一の目的のために設計されたようだ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a799f9f8874e6b74e04e.wav",
+   "sec": 1.141,
+   "spoken": "ついに完成なのだ！"
+  }
+ ],
+ "7-03-grab": [
+  {
+   "wav": "cache/voice/metan_f6b648f6003dbcbe2f81.wav",
+   "sec": 3.461,
+   "spoken": "でもその槍をつかんだのはタヴァカイだったの。見よ！カルイの力を！。"
+  },
+  {
+   "wav": "cache/voice/metan_7de50fb902978a167d29.wav",
+   "sec": 4.0,
+   "spoken": "止めに入ったマコルが傷つき、タヴァカイは娘をかかえて村ナカヌへ去ってしまうの。"
+  },
+  {
+   "wav": "cache/voice/metan_58339a22b75038d0bbc4.wav",
+   "sec": 4.325,
+   "spoken": "シンは言うわ。武器は強い穢れを出していて近づく者を弱らせ、狂わせてしまう。"
+  }
+ ],
+ "7-04-village": [
+  {
+   "wav": "cache/voice/metan_156017f99f14d2d2cfe9.wav",
+   "sec": 2.261,
+   "spoken": "村に着くとけつねつが村中に広がっていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_ae22208173160ce376a6.wav",
+   "sec": 4.634,
+   "spoken": "村のふだにはタヴァカイの宣言が貼られていたわ。最強の一人だけが残るまで戦うのだ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_05359d97d44c9661df8d.wav",
+   "sec": 1.728,
+   "spoken": "ナクラマコイの言い伝えなのだ……！"
+  }
+ ],
+ "7-05-tavakai": [
+  {
+   "wav": "cache/voice/metan_55ab2e54b5872d85b10b.wav",
+   "sec": 5.321,
+   "spoken": "そう。言い伝えを自分で始めてしまったの。部族の中心で待つ最後のボスが族長、タヴァカイ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_45009ff6ebf52e405998.wav",
+   "sec": 1.643,
+   "spoken": "タヴァカイって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f9ef265b1215eb44e33d.wav",
+   "sec": 4.261,
+   "spoken": "トゥコハマ族の族長でマコルのお父さんよ。今は武器の穢れと熱に呑まれているの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6b60b0669f239d6271ee.wav",
+   "sec": 1.28,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_55300fa2d5654383804d.wav",
+   "sec": 4.986,
+   "spoken": "狂ったタヴァカイを止めて武器を取り戻すためよ。カルイの神様に力を求めても拒まれてしまうの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee013a5f78290b91f2f0.wav",
+   "sec": 1.333,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d9786d9a389db3132f20.wav",
+   "sec": 3.189,
+   "spoken": "タヴァカイは正気に戻って許してくれ……我が娘よとあやまるわ。"
+  }
+ ],
+ "7-06-heal": [
+  {
+   "wav": "cache/voice/metan_a28e2f92a9ec6f76ade0.wav",
+   "sec": 2.507,
+   "spoken": "シンが武器で熱を吸い取ってタヴァカイとマコルを治すの。"
+  },
+  {
+   "wav": "cache/voice/metan_5e7c319d725484e24fc6.wav",
+   "sec": 5.919,
+   "spoken": "その代わりシンはカルイに約束してもらうの。オリアナと戦う時に力を貸してほしい。タヴァカイは約束しよう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f49352337cde80971417.wav",
+   "sec": 1.611,
+   "spoken": "仲直りできてよかったのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_a7c73de0dc21e49eb5ef.wav",
+   "sec": 3.659,
+   "spoken": "マコルもこれがあたしと父さんの関係を癒やすきっかけとなるかもしれないと言うわ。"
+  }
+ ],
+ "7-07-sail": [
+  {
+   "wav": "cache/voice/metan_e3f0d819a9dd542b9db0.wav",
+   "sec": 2.421,
+   "spoken": "町にはアクト2のマラケスの長アサラも来ていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_1a64cefc327277dc8987.wav",
+   "sec": 4.18,
+   "spoken": "シンは言うわ。運命の時……オリアスへの帰還だ。直ちに出航するぞ。"
+  }
+ ],
+ "7-08-side": [
+  {
+   "wav": "cache/voice/metan_790d23bab4ba811fef43.wav",
+   "sec": 4.133,
+   "spoken": "寄り道のボスもいるわ。キンの島の盲目の獣とワーカパヌ島のホホジロザメ。"
+  },
+  {
+   "wav": "cache/voice/metan_d6cab28fd09bde826b31.wav",
+   "sec": 4.826,
+   "spoken": "ホホジロザメは村のまじないしカイマナの頼みよ。けつねつの薬に使う鮫のヒレを取ってくるの。"
+  }
+ ],
+ "7-09-sum1": [
+  {
+   "wav": "cache/voice/metan_5946ede31c8c50753c8c.wav",
+   "sec": 5.413,
+   "spoken": "ここまでのまとめ。武器を鍛え直し狂った族長を止めて、カルイとマラケスを味方にオリアスへ船を出すわ。"
+  }
+ ],
+ "7-10-sum": [
+  {
+   "wav": "cache/voice/metan_d7e1e5c7712078799a44.wav",
+   "sec": 1.568,
+   "spoken": "じゃあアクト4の全体のまとめ。"
+  },
+  {
+   "wav": "cache/voice/metan_a8d7ab90014150ceaf71.wav",
+   "sec": 3.2,
+   "spoken": "船でカルイの島々をめぐって魔獣をこわす武器の部品を集めた。"
+  },
+  {
+   "wav": "cache/voice/metan_9e90585aa2fdf203ff80.wav",
+   "sec": 3.797,
+   "spoken": "黄昏の教団の頭の一人はオリアナで、魔獣はオリアスにいると分かった。"
+  },
+  {
+   "wav": "cache/voice/metan_39e9f81405a76f37c77e.wav",
+   "sec": 3.189,
+   "spoken": "武器の穢れで狂った族長タヴァカイを止めてカルイが味方になったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7caee3e458ca562544c0.wav",
+   "sec": 1.696,
+   "spoken": "敵の正体が見えてきたのだ！"
+  }
+ ],
+ "7-11-ad": [
+  {
+   "wav": "cache/voice/metan_c468a59a0581c20263b9.wav",
+   "sec": 4.751,
+   "spoken": "それと宣伝を少しだけ。私たちはエグザイルデスクというクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_1ab797ef5719da1ad6a2.wav",
+   "sec": 4.203,
+   "spoken": "装備づくりのクラフトを無料で試せるから気になったら概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b0bbc8e7c1966bb30f30.wav",
+   "sec": 2.517,
+   "spoken": "初心者さん向けの記事もいま準備中なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_55645477b095d6d72d1d.wav",
+   "sec": 0.811,
+   "spoken": "それじゃあまたね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_499b6f2b0e8b97b968ea.wav",
+   "sec": 0.725,
+   "spoken": "またなのだ！"
+  }
+ ]
+}
