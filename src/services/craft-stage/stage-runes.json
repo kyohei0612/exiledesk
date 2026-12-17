@@ -2152,7 +2152,7 @@
     },
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "pin_duration_+%",
@@ -2190,7 +2190,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "maximum_life_+%",
@@ -2228,7 +2228,7 @@
     },
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "maximum_mana_+%",
@@ -2304,7 +2304,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_maximum_fire_damage_resistance_%",
@@ -2342,7 +2342,7 @@
     },
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "base_maximum_cold_damage_resistance_%",
@@ -2380,7 +2380,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_maximum_lightning_damage_resistance_%",
@@ -2418,7 +2418,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "gold_+%_from_enemies",
@@ -2456,7 +2456,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "non_damaging_ailment_effect_+%_on_self",
@@ -2494,7 +2494,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_slow_potency_+%",
@@ -2532,7 +2532,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_self_critical_strike_multiplier_-%",
@@ -3290,7 +3290,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "curse_effect_+%",
@@ -3302,7 +3302,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_attack_speed_+%",
@@ -3328,7 +3328,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "minion_maximum_life_+%",
@@ -3340,7 +3340,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_damage_+%",
@@ -3366,7 +3366,7 @@
    "effects": [
     {
      "cat": "Focus",
-     "catJa": "Focus",
+     "catJa": "フォーカス",
      "stats": [
       {
        "id": "base_cooldown_speed_+%",
@@ -3378,7 +3378,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_cast_speed_+%",
@@ -3404,7 +3404,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "accuracy_rating_+%",
@@ -3416,7 +3416,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_critical_strike_chance_+%",
@@ -3442,7 +3442,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_bleeding_effect_+%",
@@ -3454,7 +3454,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_critical_strike_multiplier_+",
@@ -3480,7 +3480,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "projectile_chance_to_fork_%",
@@ -3492,7 +3492,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_attack_minimum_added_lightning_damage",
@@ -3522,7 +3522,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "gain_x_rage_on_melee_hit",
@@ -3534,7 +3534,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_life_regeneration_rate_per_minute_equal_to_your_maximum_life_%",
@@ -3560,7 +3560,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "base_skill_area_of_effect_+%",
@@ -3572,7 +3572,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_attack_minimum_added_physical_damage",
@@ -3614,7 +3614,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_resist_all_elements_%",
@@ -3640,7 +3640,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_item_found_rarity_+%",
@@ -3652,7 +3652,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "local_spirit_+%",
@@ -3678,7 +3678,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "local_idols_gain_additional_socketable_mods",
@@ -3694,7 +3694,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "presence_area_+%",
@@ -3822,7 +3822,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "deflection_rating_+%_while_moving",
@@ -3848,7 +3848,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_movement_velocity_+%",
@@ -3874,7 +3874,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "curse_effect_on_self_+%",
@@ -3900,7 +3900,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "experience_gain_+%",
@@ -3926,7 +3926,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "exposure_effect_+%",
@@ -3978,7 +3978,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "energy_shield_recharge_rate_+%",
@@ -4004,7 +4004,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_damaging_ailment_effect_+%",
@@ -4030,7 +4030,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "non_damaging_ailment_effect_+%",
@@ -4056,7 +4056,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_cast_speed_+%",
@@ -4082,7 +4082,7 @@
    "effects": [
     {
      "cat": "Bow",
-     "catJa": "Bow",
+     "catJa": "弓",
      "stats": [
       {
        "id": "number_of_additional_arrows",
@@ -4134,7 +4134,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "withered_magnitude_+%",
@@ -4250,7 +4250,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "attack_minimum_added_physical_damage",
@@ -4280,7 +4280,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_damage_removed_from_mana_before_life_%",
@@ -4306,7 +4306,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "attack_speed_+%",
@@ -4318,7 +4318,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_movement_speed_+%",
@@ -4360,7 +4360,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_presence_attack_minimum_added_chaos_damage",
@@ -4390,7 +4390,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "warcry_monster_power_+%",
@@ -4402,7 +4402,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "damage_+%_per_different_companion_in_presence",
@@ -4428,7 +4428,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "base_skill_cost_efficiency_+%",
@@ -4440,7 +4440,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "mana_recovery_rate_+%_while_companion_in_presence",
@@ -4466,7 +4466,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "enemies_damage_taken_+%_while_cursed",
@@ -4478,7 +4478,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "base_curse_duration_+%",
@@ -4504,7 +4504,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "num_charm_slots",
@@ -4516,7 +4516,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "generate_x_charges_for_any_flask_per_minute",
@@ -4542,7 +4542,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "reservation_efficiency_+%_of_minion_skills",
@@ -4554,7 +4554,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "global_armour_evasion_energy_shield_while_in_presence_of_companion_+%",
@@ -4592,7 +4592,7 @@
     },
     {
      "cat": "Buckler",
-     "catJa": "Buckler",
+     "catJa": "バックラー",
      "stats": [
       {
        "id": "base_deflection_rating_%_of_evasion_rating",
@@ -4604,7 +4604,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "companion_damage_+%_final_from_idol_per_different_dead_companion",
@@ -4630,7 +4630,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "plant_skill_effect_duration_+%",
@@ -4642,7 +4642,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "chance_%_for_plants_to_overgrow_when_entering_your_presence",
@@ -4668,7 +4668,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "charge_skip_consume_chance_%",
@@ -4680,7 +4680,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "allies_in_your_presence_share_charges_with_you",
@@ -4706,7 +4706,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "chance_to_gain_1_more_endurance_charge_%",
@@ -4718,7 +4718,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "endurance_only_conduit",
@@ -4744,7 +4744,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "chance_to_gain_1_more_power_charge_%",
@@ -4756,7 +4756,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "power_only_conduit",
@@ -4782,7 +4782,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "chance_to_gain_1_more_frenzy_charge_%",
@@ -4794,7 +4794,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "frenzy_only_conduit",
@@ -4832,7 +4832,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "companions_in_presence_gain_x_rage_on_hit",
@@ -4874,7 +4874,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "companions_in_presence_non_skill_base_all_damage_%_to_gain_as_random_element",
@@ -4920,7 +4920,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "aura_effect_+%",
@@ -4966,7 +4966,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "minion_commanded_skill_damage_+%",
@@ -4996,7 +4996,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_armour_%_applies_to_chaos_damage",
@@ -5008,7 +5008,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "minion_chaos_resistance_%",
@@ -5034,7 +5034,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "deflection_rating_+%",
@@ -5046,7 +5046,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "companion_attack_speed_+%",
@@ -5072,7 +5072,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_all_damage_bypass_energy_shield_%",
@@ -5084,7 +5084,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "companion_maximum_life_+%",
@@ -5110,7 +5110,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "base_armour_%_applies_to_cold_damage",
@@ -5136,7 +5136,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_armour_%_applies_to_lightning_damage",
@@ -5162,7 +5162,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_armour_%_applies_to_fire_damage",
@@ -5188,7 +5188,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "energy_shield_from_focus_+%",
@@ -5200,7 +5200,7 @@
     },
     {
      "cat": "Focus",
-     "catJa": "Focus",
+     "catJa": "フォーカス",
      "stats": [
       {
        "id": "maximum_energy_shield_from_body_armour_+%",
@@ -5226,7 +5226,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "skill_effect_duration_+%",
@@ -5256,7 +5256,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "maximum_rage",
@@ -5282,7 +5282,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_curse_duration_+%",
@@ -5426,7 +5426,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "recoup_speed_+%",
@@ -5438,7 +5438,7 @@
     },
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "damage_taken_goes_to_life_over_4_seconds_%",
@@ -5464,7 +5464,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "enemies_chaos_resistance_%_while_cursed",
@@ -5490,7 +5490,7 @@
    "effects": [
     {
      "cat": "Bow",
-     "catJa": "Bow",
+     "catJa": "弓",
      "stats": [
       {
        "id": "projectile_chance_to_chain_1_extra_time_from_terrain_%",
@@ -5558,7 +5558,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "minion_commanded_skill_damage_+%",
@@ -5922,7 +5922,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "soul_core_cannot_roll_no_outcome_with_corruption",
@@ -5952,7 +5952,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "soul_core_cannot_roll_no_outcome_with_corruption",
@@ -5982,7 +5982,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "soul_core_cannot_roll_no_outcome_with_corruption",
@@ -6012,7 +6012,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "soul_core_cannot_roll_no_outcome_with_corruption",
@@ -6042,7 +6042,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "remove_damaging_ailment_on_using_command_skill",
@@ -6054,7 +6054,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "armour_+_per_1_spirit",
@@ -6066,7 +6066,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "abyss_socketable_movement_speed_is_only_base_+%_per_15_spirit_up_to_+40%",
@@ -6092,7 +6092,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "life_regeneration_rate_per_minute_%",
@@ -6104,7 +6104,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_life_cost_efficiency_+%",
@@ -6116,7 +6116,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "movement_velocity_+%_when_on_low_life",
@@ -6142,7 +6142,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "additive_modifiers_to_life_regeneration_also_apply_to_mana_regeneration_rate",
@@ -6154,7 +6154,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "arcane_surge_effect_on_self_+%",
@@ -6166,7 +6166,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "mana_cost_efficiency_+%_if_not_dodge_rolled_recently",
@@ -6192,7 +6192,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "accuracy_rating_+_per_evasion_rating_on_helmet",
@@ -6204,7 +6204,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "critical_chance_luck_against_parry_debuffed_enemies",
@@ -6216,7 +6216,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_damage_%_deflected",
@@ -6242,7 +6242,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "gain_armour_from_%_life_loss_from_hits_lasting_8_seconds",
@@ -6254,7 +6254,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "physical_damage_prevented_recouped_as_life_%",
@@ -6266,7 +6266,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "life_loss_%_per_minute_while_sprinting",
@@ -6296,7 +6296,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "recoup_life_equal_to_%_of_hit_damage_dealt_to_your_offerings",
@@ -6308,7 +6308,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "revive_random_persistent_minion_on_offering_expiration",
@@ -6320,7 +6320,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "sacrifice_%_life_to_gain_as_guard_on_dodge_roll",
@@ -6346,7 +6346,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "gain_X_max_mana_per_3_armour_on_equipped_helmet",
@@ -6358,7 +6358,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "energy_shield_recharge_starts_after_spending_2000_mana_every_2_seconds",
@@ -6370,7 +6370,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "increases_and_reductions_to_move_speed_apply_to_es_recharge_rate",
@@ -6396,7 +6396,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "mark_grants_%_max_glory_to_random_skill_on_activate",
@@ -6408,7 +6408,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "energy_shield_recharge_start_when_minions_reform",
@@ -6420,7 +6420,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "armour_%_also_applies_to_chaos_damage_while_at_full_es",
@@ -6446,7 +6446,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "gain_X_max_life_per_8_armour_on_equipped_helmet",
@@ -6458,7 +6458,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "gain_maximum_energy_shield_equal_to_%_total_strength_requirement_of_equipped_armour_items",
@@ -6470,7 +6470,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "self_take_no_extra_damage_from_critical_strikes_while_on_consecrated_ground",
@@ -6496,7 +6496,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "chaos_damage_from_hits_%_taken_as_random_element",
@@ -6508,7 +6508,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "non_skill_base_all_damage_%_to_gain_as_random_element_per_socketed_rune",
@@ -6520,7 +6520,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "ward_regeneration_rate_+%_while_sprinting",
@@ -6546,7 +6546,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "gain_endurance_charge_on_reaching_low_life_once_per_2s",
@@ -6558,7 +6558,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_banner_life_regeneration_rate_per_minute_%_to_apply",
@@ -6570,7 +6570,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "gain_guard_after_sprinting_equal_to_x%_of_maximum_life_per_second_sprinted_up_to_20%",
@@ -6596,7 +6596,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "hits_cannot_be_evaded_vs_blinded_maimed_bleeding_enemies",
@@ -6608,7 +6608,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "life_regeneration_per_minute_%_if_used_a_command_skill_recently",
@@ -6620,7 +6620,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "thorns_damage_is_lucky_against_enemies_with_fully_broken_armour",
@@ -6646,7 +6646,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "cannot_miss_against_full_life_enemies",
@@ -6658,7 +6658,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_damage_%_deflected_if_you_have_not_deflected_recently",
@@ -6670,7 +6670,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "gain_onslaught_for_x_seconds_when_your_marks_activate",
@@ -6696,7 +6696,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_spirit_per_socketed_idol",
@@ -6708,7 +6708,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "companions_gain_onslaught_on_hitting_enemies_marked_by_you_ms",
@@ -6720,7 +6720,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "sprint_movement_speed_+%_per_active_persistent_minion",
@@ -6746,7 +6746,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "gain_guard_%_of_maximum_life_for_4_seconds_on_taking_savage_hit",
@@ -6758,7 +6758,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "additional_maximum_block_%_if_blocked_with_active_block_recently",
@@ -6770,7 +6770,7 @@
     },
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "stun_threshold_+%_if_stunned_recently",
@@ -6796,7 +6796,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "enemies_you_blind_have_no_crit_bonus_for_x_seconds",
@@ -6808,7 +6808,7 @@
     },
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "critical_hits_apply_life_regeneration_rate_+%_for_4_seconds",
@@ -6820,7 +6820,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "slows_have_no_potency_on_you_while_sprinting",
@@ -6846,7 +6846,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "local_item_can_be_instilled",
@@ -7210,7 +7210,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "energy_shield_recharge_rate_+%_per_X_maximum_ward",
@@ -7236,7 +7236,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "armour_and_evasion_rating_+%_while_on_low_ward",
@@ -7288,7 +7288,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "+_deflection_rating_per_10_maximum_ward",
@@ -7314,7 +7314,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_maximum_life_%_to_gain_as_maximum_ward",
@@ -7418,7 +7418,7 @@
    "effects": [
     {
      "cat": "Wand",
-     "catJa": "Wand",
+     "catJa": "ワンド",
      "stats": [
       {
        "id": "damage_cannot_be_taken_from_ward",
@@ -7478,7 +7478,7 @@
    "effects": [
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "recover_x%_of_maximum_ward_on_persistent_minion_death",
@@ -7504,7 +7504,7 @@
    "effects": [
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "minions_in_presence_have_onslaught_while_you_are_on_low_ward",
@@ -7664,7 +7664,7 @@
    "effects": [
     {
      "cat": "Bow",
-     "catJa": "Bow",
+     "catJa": "弓",
      "stats": [
       {
        "id": "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks",
@@ -7690,7 +7690,7 @@
    "effects": [
     {
      "cat": "Buckler",
-     "catJa": "Buckler",
+     "catJa": "バックラー",
      "stats": [
       {
        "id": "parried_magnitude_+%",
@@ -7716,7 +7716,7 @@
    "effects": [
     {
      "cat": "Two Hand Mace",
-     "catJa": "Two Hand Mace",
+     "catJa": "両手メイス",
      "stats": [
       {
        "id": "your_slam_aftershock_chance_%",
@@ -7742,7 +7742,7 @@
    "effects": [
     {
      "cat": "One Hand Mace",
-     "catJa": "One Hand Mace",
+     "catJa": "片手メイス",
      "stats": [
       {
        "id": "broken_armour_and_sundered_armour_debuff_effect_+%",
@@ -7768,7 +7768,7 @@
    "effects": [
     {
      "cat": "Spear",
-     "catJa": "Spear",
+     "catJa": "スピア",
      "stats": [
       {
        "id": "chance_to_gain_1_more_charge_%",
@@ -7794,7 +7794,7 @@
    "effects": [
     {
      "cat": "Quarterstaff",
-     "catJa": "Quarterstaff",
+     "catJa": "クォータースタッフ",
      "stats": [
       {
        "id": "hit_damage_immobilisation_multiplier_+%",
@@ -7820,7 +7820,7 @@
    "effects": [
     {
      "cat": "Staff",
-     "catJa": "Staff",
+     "catJa": "スタッフ",
      "stats": [
       {
        "id": "chance_%_to_create_additional_remnant",
@@ -7846,7 +7846,7 @@
    "effects": [
     {
      "cat": "Wand",
-     "catJa": "Wand",
+     "catJa": "ワンド",
      "stats": [
       {
        "id": "withered_magnitude_+%",
@@ -7872,7 +7872,7 @@
    "effects": [
     {
      "cat": "Focus",
-     "catJa": "Focus",
+     "catJa": "フォーカス",
      "stats": [
       {
        "id": "curse_area_of_effect_+%",
@@ -7898,7 +7898,7 @@
    "effects": [
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "minion_attack_and_cast_speed_+%",
@@ -7924,7 +7924,7 @@
    "effects": [
     {
      "cat": "Talisman",
-     "catJa": "Talisman",
+     "catJa": "タリスマン",
      "stats": [
       {
        "id": "gain_X_druidic_prowess_on_heavy_stunning_rare_or_unique_enemy",
@@ -7950,7 +7950,7 @@
    "effects": [
     {
      "cat": "Crossbow",
-     "catJa": "Crossbow",
+     "catJa": "クロスボウ",
      "stats": [
       {
        "id": "grenade_skill_%_chance_to_explode_twice",
@@ -8040,7 +8040,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "sprint_movement_speed_+%",
@@ -8052,7 +8052,7 @@
     },
     {
      "cat": "Sceptre",
-     "catJa": "Sceptre",
+     "catJa": "セプター",
      "stats": [
       {
        "id": "companion_damage_+%",
@@ -8090,7 +8090,7 @@
     },
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "dodge_roll_base_travel_distance",
@@ -8116,7 +8116,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "additional_combo_gain_chance_%",
@@ -8154,7 +8154,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "glory_generation_+%",
@@ -8192,7 +8192,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "base_life_gain_per_target",
@@ -8234,7 +8234,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "local_base_physical_damage_reduction_rating",
@@ -8268,7 +8268,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_resist_all_elements_%",
@@ -8298,7 +8298,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_spirit",
@@ -8328,7 +8328,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "critical_strike_chance_+%",
@@ -8370,7 +8370,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "remnant_effect_+%",
@@ -8506,7 +8506,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "dummy_display_stat_rune_create_jewel_socket",
@@ -8558,7 +8558,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "warping_rune_add_item_tag_1",
@@ -8584,7 +8584,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "warping_rune_add_item_tag_4",
@@ -8610,7 +8610,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "warping_rune_add_item_tag_3",
@@ -8662,7 +8662,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "warping_rune_add_item_tag_2",
@@ -8688,7 +8688,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "warping_rune_add_item_tag_5",
@@ -8740,7 +8740,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "melee_physical_damage_taken_%_to_deal_to_attacker",
@@ -8766,7 +8766,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "armour_%_applies_to_fire_cold_lightning_damage",
@@ -8792,7 +8792,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_chance_to_inflict_bleeding_%",
@@ -8822,7 +8822,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "recover_%_life_per_endurance_charge_consumed",
@@ -8848,7 +8848,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "gain_x_rage_when_hit",
@@ -8878,7 +8878,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "movement_velocity_+%_when_on_full_life",
@@ -8908,7 +8908,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_cannot_be_ignited",
@@ -8938,7 +8938,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "base_deflection_rating_%_of_evasion_rating",
@@ -8964,7 +8964,7 @@
    "effects": [
     {
      "cat": "Body Armour",
-     "catJa": "Body Armour",
+     "catJa": "鎧",
      "stats": [
       {
        "id": "hit_damage_bypass_energy_shield_%_when_below_half_energy_shield",
@@ -8990,7 +8990,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "armour_+%_per_rage",
@@ -9020,7 +9020,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "stun_threshold_+%_per_rage",
@@ -9050,7 +9050,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "base_skill_area_of_effect_+%",
@@ -9080,7 +9080,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "corpses_in_your_area_of_effect_explode_dealing_%_maximum_life_physical_damage_on_warcry",
@@ -9106,7 +9106,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "generate_x_charges_for_charms_per_minute",
@@ -9136,7 +9136,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "companion_takes_%_damage_before_you",
@@ -9166,7 +9166,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "keystone_pain_attunement",
@@ -9192,7 +9192,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "base_all_attributes",
@@ -9218,7 +9218,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "accuracy_rating",
@@ -9272,7 +9272,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "aggravate_bleeding_on_attack_crit_chance_%",
@@ -9298,7 +9298,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "unique_damage_+%_vs_rare_or_unique_enemy_per_second_ever_in_presence_up_to_max",
@@ -9324,7 +9324,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "override_weapon_base_critical_strike_chance",
@@ -9350,7 +9350,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "chance_to_ignite_is_doubled",
@@ -9380,7 +9380,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "kill_enemy_on_hit_if_under_10%_life",
@@ -9406,7 +9406,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "additional_block_%",
@@ -9432,7 +9432,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "overkill_damage_%_as_physical_to_nearby_enemies",
@@ -9458,7 +9458,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_thorns_critical_strike_chance",
@@ -9484,7 +9484,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_physical_damage_can_pin",
@@ -9510,7 +9510,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "slows_have_no_potency_on_you",
@@ -9536,7 +9536,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "keystone_iron_reflexes",
@@ -9562,7 +9562,7 @@
    "effects": [
     {
      "cat": "Boots",
-     "catJa": "Boots",
+     "catJa": "靴",
      "stats": [
       {
        "id": "base_stun_recovery_+%",
@@ -9718,7 +9718,7 @@
    "effects": [
     {
      "cat": "Buckler",
-     "catJa": "Buckler",
+     "catJa": "バックラー",
      "stats": [
       {
        "id": "parried_magnitude_+%",
@@ -9744,7 +9744,7 @@
    "effects": [
     {
      "cat": "Buckler",
-     "catJa": "Buckler",
+     "catJa": "バックラー",
      "stats": [
       {
        "id": "curse_on_block_enfeeble_chance_%",
@@ -9770,7 +9770,7 @@
    "effects": [
     {
      "cat": "One Hand Mace",
-     "catJa": "One Hand Mace",
+     "catJa": "片手メイス",
      "stats": [
       {
        "id": "local_double_hit_damage_stun_build_up",
@@ -9796,7 +9796,7 @@
    "effects": [
     {
      "cat": "One Hand Mace",
-     "catJa": "One Hand Mace",
+     "catJa": "片手メイス",
      "stats": [
       {
        "id": "additive_modifiers_to_minion_attack_speed_also_affect_you",
@@ -9822,7 +9822,7 @@
    "effects": [
     {
      "cat": "One Hand Mace",
-     "catJa": "One Hand Mace",
+     "catJa": "片手メイス",
      "stats": [
       {
        "id": "local_intelligence_requirement_+",
@@ -9852,7 +9852,7 @@
    "effects": [
     {
      "cat": "Two Hand Mace",
-     "catJa": "Two Hand Mace",
+     "catJa": "両手メイス",
      "stats": [
       {
        "id": "local_attacks_have_added_min_cold_damage_equal_to_%_of_maximum_mana",
@@ -9882,7 +9882,7 @@
    "effects": [
     {
      "cat": "Two Hand Mace",
-     "catJa": "Two Hand Mace",
+     "catJa": "両手メイス",
      "stats": [
       {
        "id": "local_critical_strike_chance",
@@ -9912,7 +9912,7 @@
    "effects": [
     {
      "cat": "Two Hand Mace",
-     "catJa": "Two Hand Mace",
+     "catJa": "両手メイス",
      "stats": [
       {
        "id": "your_slam_aftershock_chance_%",
@@ -9938,7 +9938,7 @@
    "effects": [
     {
      "cat": "Two Hand Mace",
-     "catJa": "Two Hand Mace",
+     "catJa": "両手メイス",
      "stats": [
       {
        "id": "local_all_damage_can_electrocute",
@@ -9964,7 +9964,7 @@
    "effects": [
     {
      "cat": "Wand",
-     "catJa": "Wand",
+     "catJa": "ワンド",
      "stats": [
       {
        "id": "spell_skill_gem_level_+",
@@ -9990,7 +9990,7 @@
    "effects": [
     {
      "cat": "Quarterstaff",
-     "catJa": "Quarterstaff",
+     "catJa": "クォータースタッフ",
      "stats": [
       {
        "id": "unique_gain_x_guard_for_500_ms_per_combo_lost_using_skills",
@@ -10016,7 +10016,7 @@
    "effects": [
     {
      "cat": "Spear",
-     "catJa": "Spear",
+     "catJa": "スピア",
      "stats": [
       {
        "id": "melee_splash",
@@ -10042,7 +10042,7 @@
    "effects": [
     {
      "cat": "Quarterstaff",
-     "catJa": "Quarterstaff",
+     "catJa": "クォータースタッフ",
      "stats": [
       {
        "id": "ignite_chance_+%",
@@ -10076,7 +10076,7 @@
    "effects": [
     {
      "cat": "Wand",
-     "catJa": "Wand",
+     "catJa": "ワンド",
      "stats": [
       {
        "id": "max_power_charges",
@@ -10102,7 +10102,7 @@
    "effects": [
     {
      "cat": "Wand",
-     "catJa": "Wand",
+     "catJa": "ワンド",
      "stats": [
       {
        "id": "curse_skill_gem_level_+",
@@ -10128,7 +10128,7 @@
    "effects": [
     {
      "cat": "Staff",
-     "catJa": "Staff",
+     "catJa": "スタッフ",
      "stats": [
       {
        "id": "non_skill_base_physical_damage_%_to_gain_as_fire",
@@ -10154,7 +10154,7 @@
    "effects": [
     {
      "cat": "Quarterstaff",
-     "catJa": "Quarterstaff",
+     "catJa": "クォータースタッフ",
      "stats": [
       {
        "id": "local_bleed_on_hit",
@@ -10188,7 +10188,7 @@
    "effects": [
     {
      "cat": "Bow",
-     "catJa": "Bow",
+     "catJa": "弓",
      "stats": [
       {
        "id": "local_attack_speed_+%",
@@ -10218,7 +10218,7 @@
    "effects": [
     {
      "cat": "Bow",
-     "catJa": "Bow",
+     "catJa": "弓",
      "stats": [
       {
        "id": "main_hand_attacks_with_this_weapon_minimum_added_physical_damage_per_1%_block_chance",
@@ -10248,7 +10248,7 @@
    "effects": [
     {
      "cat": "Talisman",
-     "catJa": "Talisman",
+     "catJa": "タリスマン",
      "stats": [
       {
        "id": "gain_druidic_prowess_per_X_rage_spent",
@@ -10274,7 +10274,7 @@
    "effects": [
     {
      "cat": "Talisman",
-     "catJa": "Talisman",
+     "catJa": "タリスマン",
      "stats": [
       {
        "id": "x%_damage_taken_recouped_as_life_per_5_rage",
@@ -10330,7 +10330,7 @@
    "effects": [
     {
      "cat": "Helmet",
-     "catJa": "Helmet",
+     "catJa": "兜",
      "stats": [
       {
        "id": "has_trickster_alternating_damage_taken_+%_final",
@@ -10356,7 +10356,7 @@
    "effects": [
     {
      "cat": "One Hand Mace",
-     "catJa": "One Hand Mace",
+     "catJa": "片手メイス",
      "stats": [
       {
        "id": "local_maximum_added_lightning_damage_equal_to_total_monster_power_of_enemies_hit_in_past_20_seconds_up_to_X",
@@ -10408,7 +10408,7 @@
    "effects": [
     {
      "cat": "One Hand Mace",
-     "catJa": "One Hand Mace",
+     "catJa": "片手メイス",
      "stats": [
       {
        "id": "local_maximum_quality_is_%",
@@ -10434,7 +10434,7 @@
    "effects": [
     {
      "cat": "Wand",
-     "catJa": "Wand",
+     "catJa": "ワンド",
      "stats": [
       {
        "id": "local_rune_effect_+%",
@@ -10460,7 +10460,7 @@
    "effects": [
     {
      "cat": "Gloves",
-     "catJa": "Gloves",
+     "catJa": "手袋",
      "stats": [
       {
        "id": "gain_armour_equal_to_strength",

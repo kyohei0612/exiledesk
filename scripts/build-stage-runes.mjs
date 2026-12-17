@@ -36,6 +36,13 @@ const cores = load(`${T}/English/SoulCores.json`);
 const coreStats = load(`${T}/English/SoulCoreStats.json`);
 const catEn = load(`${T}/English/SoulCoreStatCategories.json`);
 const catJa = load(`${T}/Japanese/SoulCoreStatCategories.json`);
+// 部位 1 つの札 (Helmet・Wand ほか 16 種) は日本語のクライアントでも Display が英語のまま。その時はクライアントの部位名 (ItemClasses の日本語) を使う (12-18、エミュ部長の見つけ)。
+// 札の Id → ItemClasses の Id はほぼ同じ名前、クォータースタッフだけ Warstaff
+const HAS_JA = /[぀-ヿ一-鿿]/;
+const CLS = resolve(ROOT, "data-cache/client-export-classes/tables");
+const clsEn = load(`${CLS}/English/ItemClasses.json`), clsJa = load(`${CLS}/Japanese/ItemClasses.json`);
+const CAT_CLASS = { Quarterstaff: "Warstaff" };
+const classJa = (id) => { const i = clsEn.findIndex((c) => c.Id === (CAT_CLASS[id] ?? id)); return i >= 0 ? strip(clsJa[i]?.Name) : ""; };
 const stats = load(`${T}/English/Stats.json`);
 const bEn = load(`${T}/English/BaseItemTypes.json`);
 const bJa = load(`${T}/Japanese/BaseItemTypes.json`);
@@ -87,7 +94,7 @@ cores.forEach((c, i) => {
     const cat = catEn[r.StatCategory];
     effects.push({
       cat: cat?.Id ?? String(r.StatCategory),
-      catJa: strip(catJa[r.StatCategory]?.Display) || strip(cat?.Display) || cat?.Id || "",
+      catJa: ((j) => (HAS_JA.test(j) ? j : classJa(cat?.Id) || j))(strip(catJa[r.StatCategory]?.Display) || strip(cat?.Display) || cat?.Id || ""),
       stats: ids.map((id, k) => ({ id, value: Number(vals[k]) || 0 })),
       ja: ja.join("、"),
       en: en.join(", "),
