@@ -13,7 +13,7 @@ import { treeHidden } from "../use-sim-shelf";
 import { stepOutcomes } from "../../../services/simulator/sim-engine";
 import { rolledOutcomes } from "../../../services/simulator/tree/tree-uncountable";
 import { aimHeldOn, reachableAims } from "../../../services/simulator/tree/tree-aim";
-import { canSpam, CATALYSING, ECHO, effectOf, engineOmens, isBone, isFixedHand, PICK_EFFECTS, rerollsValues } from "../../../services/simulator/tree/tree-hands";
+import { canSpam, CATALYSING, ECHO, effectOf, engineOmens, isBone, isFixedHand, PICK_EFFECTS, rerollsValues } from "../../../services/simulator/tree/tree-hands"; import { isForgeHand, reforgeAims } from "../../../services/simulator/tree/tree-reforge";
 import { aimsOf, handProblem, holdDocSig, possibleOutsOf, sampleOf } from "../../../services/simulator/tree/tree-sample";
 import { handBlockOn } from "../../../services/simulator/tree/tree-hand-block";
 import { addOut } from "../../../services/simulator/tree/tree-model-ops";
@@ -199,6 +199,7 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
 export function hitChoicesOf(data: PatchData, doc: TreeDoc, boxId: string, item: StageItem, p: Pick<HandPick, "held" | "omens" | "echo" | "veil">, goals: readonly Aim[]): Aim[] {
   // 印の無い木の乱数のフラクチャーも ☑ で狙いを選べる (候補 = 見本に付いている完成の狙い。スイッチ fracPick)
   if (effectOf(p.held) === "fracture" && !fractureMarks(doc).length) return hitAimsOf(data, doc, boxId, item, { ...handOf({ held: p.held, omens: p.omens }), pick: "random" }, goals);
+  if (isForgeHand(p.held)) return reforgeAims(data, goals, item, p.held); // フォージマーク・血の小瓶: その素材で付きうる完成形の狙い (hand I5)
   if (!FREE_EFFECTS.includes(effectOf(p.held)) || isFixedHand(p.held)) return [];
   return hitAimsOf(data, doc, boxId, item, handOf({ held: p.held, omens: p.omens, echo: p.echo, veil: p.veil }), goals, true);
 }
@@ -228,6 +229,7 @@ const sameTier = (a: Aim, b: Aim): boolean => sameModId(a.modId, b.modId) && a.t
 /** この箱の見本に打てない手は確定させない (お告げが効かない・消せる物が無い等。オーナー 10-22「進行不能」、tree-sample の handProblem) */
 export function problemOf(data: PatchData, item: StageItem, h: Hand, hitAims: Aim[]): string | null {
   // 当たるまで繰り返すのに狙いが 1 つも無い時は決めさせない (MOD を選んでいない・まだ付いていない狙いが無い・このカレンシーでは付かない)
+  if (isForgeHand(h.currency) && !hitAims.length) return tr("狙う MOD を 1 つ以上選ぶ (リフォージの手は狙い無しにできない)", "Pick at least one target mod (a reforge craft needs a target)"); // hand I5
   if (kindOf(h) === "spam" && !hitAims.length) return tr("狙う MOD を選んで (当たるまで繰り返す手は狙う MOD が要る。候補が無い時は、完成の MOD に足してから)", "Pick a target mod (a repeat-until-hit craft needs one; if there are none, add one to the final mods first)");
   // 品質の無い品で触媒のお告げを持つ: 前にカタリストの手を自動で足さず打てない (sim-rules-hand E26・E9、オーナー 12-03「自動はダメ。止まるが正解」。予見の箱はヒネコラの前に、S-39 ⑦)
   if (h.omens.includes(CATALYSING) && !(item.quality > 0)) return !item.foreseen ? tr("品質が要る: 前にカタリストの手を置く", "Needs quality: put a catalyst craft before this") : tr("品質が要る: カタリストはヒネコラの前に打つ (ヒネコラの後に打つと予見が消える)", "Needs quality: use the catalyst before Hinekora’s Lock (anything used after it clears the foresight)");

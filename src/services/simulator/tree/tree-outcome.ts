@@ -13,7 +13,7 @@ import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sampl
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
 import { isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit";
 import { essenceModsOf, midAims, isRevealHand, revealedOf, revealHitOf, veilKeep, veilPick } from "./tree-veil";
-import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick"; import { noSampleOuts } from "./tree-no-sample";
+import { fracFree, fracFreeHit, fracFreeOuts, junkKeyOf, newlyFractured } from "./tree-frac-pick"; import { noSampleOuts } from "./tree-no-sample"; import { isForgeHand, reforgeOutcome, reforgeOuts } from "./tree-reforge";
 import { namedGoneOf, nextKeyOf, sideKeyOf } from "./tree-junk-side";
 import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stripLv, withLv } from "./tree-whittle";
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
@@ -146,6 +146,7 @@ const craftMarks = (data: PatchData, doc: TreeDoc, h: Hand | null | undefined, a
 function handOutcome(data: PatchData, doc: TreeDoc, h0: Hand | null | undefined, own: readonly Aim[], got: readonly Aim[], before: StageItem, after: StageItem, aims0: readonly Aim[], aimed0?: ReadonlySet<string> | null): Outcome {
   // 光のお告げの消去は消えうる冒涜 MOD の印を落としてから数える = 印ありでも消えたら外れが消えた (S-33n5 ①、オーナー 12-02 夜「２そろえるで」、hand-table A11)
   const { h, aimed } = lightKept(data, doc, h0, before, aimed0), key = h?.currency;
+  if (isForgeHand(key)) return reforgeOutcome(data, own, before, after); // フォージマーク・血の小瓶: 当たりの組 / 外れの数 (hand I6、tree-reforge)
   // 目標の数値を決めた神 (S-202): 目標に全部届いたら以上 (当たりの箱、鍵 dv:ge で入る = A27)、どれか届かなければ未満
   if (isDivineAim(h)) return divineOutcome(after, h!);
   // 打たなかったエッセンス / 合金 (品が変わらない): 同格以上も飛ばさず塞がったの箱 (S-33e ⑧)。「打てない」の枝 (S-33e2) があれば boxOutcomeOf の clashOutcomeOf がそこへ、無ければ止まり
@@ -358,6 +359,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   if (h.repeat || isCatalyst(h.currency)) return null;
   // ルーンの手は確定の手: はめた後のアイテムの「打った後」1 箱 (カタリストと同じ、S-31e。前は当たり (付く MOD 無し) と外れに分かれて輪になった)
   if (isOneAfterHand(h.currency)) return [{ out: "any", aim: null }];
+  if (isForgeHand(h.currency)) return reforgeOuts(data, aimsOf(data, doc), Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1)).filter((x) => x.note !== "none" && !x.note?.startsWith("cant:")).map((x) => x.item), h.currency, h.marks ?? [], extra); // (hand I6) 見本ごとにエンジンの行き先で分ける
   // 耐性のフラックス: 打った後の 1 箱 (S-31h・S-31b)。1.0 は見本でネームドと外れの両方が変わりうる時だけ外れの箱も (hand E6a)
   if (fluxOn(h.currency)) return fluxOuts(data, doc, aimsOf(data, doc), Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1)).filter((x) => x.note !== "none" && !x.note?.startsWith("cant:")).map((x) => x.item), h.currency);
   // ヒネコラの髪束は MOD を変えない手: 直下に予見した「打った後」の 1 箱だけ (S-39 ①、11-11 オーナー「1枠ヒネコラ打ったらその直下に枠出来るだけじゃないのそもそも」。

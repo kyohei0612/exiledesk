@@ -46,7 +46,7 @@
 | C5 | ○ | — | src/services/simulator/tree/tree-chip-under.ts:whittleNoAim (S-23 ほか 1 行)・src/views/simulator/tree/tree-hand-plan.ts:hitAimsOf (S-23 ほか 1 行)・src/views/simulator/tree/tree-rebuild.ts:noHitHand (S-23 ほか 1 行)・src/views/simulator/tree/tree-rebuild.ts:p (S-23 ほか 1 行) ほか 1 |
 | C6 | ○ | src/services/simulator/tree/tree-frame.ts:extra・src/services/simulator/tree/tree-frame.ts:sigAims・src/services/simulator/tree/tree-frame.ts:alts・src/services/simulator/tree/tree-frame.ts:oddMiss・src/services/simulator/tree/tree-goal-stop.ts:goalStopAt・src/services/simulator/tree/tree-judge.ts:nextAimed ほか 5 | src/services/simulator/tree/tree-frame.ts:anyEle (S-21b2 ほか 1 行)・src/services/simulator/tree/tree-goal-stop.ts:goalOnly (S-21b2 ほか 1 行)・src/services/simulator/tree/tree-run.ts:gm (S-21b2 ほか 1 行) |
 | C7 | ○ | src/services/simulator/tree/tree-frame.ts:xs | src/services/simulator/tree/tree-frame.ts:anyEle (S-21b2 ほか 1 行)・src/services/simulator/tree/tree-goal-stop.ts:goalOnly (S-21b2 ほか 1 行)・src/services/simulator/tree/tree-run.ts:gm (S-21b2 ほか 1 行) |
-| C8 | ○ | src/services/simulator/tree/tree-ele-any.ts:nextEleOnly・src/services/simulator/tree/tree-fold-frac-chaos.ts:both・src/services/simulator/tree/tree-ideal-first.ts:routeMemo・src/services/simulator/tree/tree-ideal-first.ts:bothPartOf・src/services/simulator/tree/tree-ideal-hide.ts:bothPart・src/services/simulator/tree/tree-judge.ts:nextAimed ほか 15 | — |
+| C8 | ○ | src/services/simulator/tree/tree-ele-any.ts:nextEleOnly・src/services/simulator/tree/tree-fold-frac-chaos.ts:both・src/services/simulator/tree/tree-ideal-first.ts:routeMemo・src/services/simulator/tree/tree-ideal-first.ts:bothPartOf・src/services/simulator/tree/tree-ideal-hide.ts:bothPart・src/services/simulator/tree/tree-judge.ts:nextAimed ほか 16 | — |
 | C9 | ○ | src/views/simulator/tree/use-tree-edges.ts:bad | src/views/simulator/tree/TreeBox.vue:kind (S-22d2 ほか 2 行)・src/views/simulator/tree/tree-names.ts:eleGoneNos (S-22d2 ほか 2 行) |
 | C10 | ○ | src/views/simulator/tree/tree-hand-plan.ts:hitChoicesOf | — |
 | C11 | ○ | src/views/simulator/tree/tree-aim-why.ts:lockedAimRows | — |
@@ -152,13 +152,13 @@
 | H11 | ○ | src/services/simulator/tree/tree-base-cost.ts:(頭)・src/services/simulator/tree/tree-base-cost.ts:costed | — |
 | H12 | ○ | src/services/simulator/tree/tree-check.ts:checkRest | — |
 | H13 | ○ | src/services/simulator/tree/tree-sure-frac.ts:fracNoneWhy | src/services/simulator/tree/tree-frac-pick.ts:(頭) (S-41b ほか 3 行)・src/services/simulator/tree/tree-frame.ts:fi (S-41b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn (S-41b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:bare (S-41b ほか 3 行) ほか 2 |
-| I0 | 後 | src/services/simulator/tree/tree-hand-core.ts:applyReforgeHand | — |
-| I1 | 後 | src/services/simulator/tree/tree-hand-core.ts:HandSpec・src/services/simulator/tree/tree-hand-core.ts:applyReforgeHand・src/services/simulator/tree/tree-model.ts:Hand・src/views/simulator/tree/tree-names.ts:reforge | — |
-| I2 | 後 | src/views/simulator/tree/TreeHandShelf.vue:rf・src/views/simulator/tree/use-hand-reforge.ts:(頭) | — |
+| I0 | 後 | src/services/simulator/tree/tree-hand-core.ts:applyReforgeHand・src/services/simulator/tree/tree-reforge.ts:(頭)・src/services/simulator/tree/tree-reforge.ts:fixedNow | — |
+| I1 | 後 | src/services/simulator/tree/tree-chip-under.ts:noteParts・src/services/simulator/tree/tree-hand-core.ts:HandSpec・src/services/simulator/tree/tree-hand-core.ts:applyReforgeHand・src/services/simulator/tree/tree-model.ts:Hand・src/services/simulator/tree/tree-reforge.ts:(頭)・src/views/simulator/tree/tree-names.ts:reforge | — |
+| I2 | 後 | src/services/simulator/tree/tree-reforge.ts:reforgeRows・src/views/simulator/tree/TreeHandShelf.vue:rf・src/views/simulator/tree/use-hand-reforge.ts:(頭) | — |
 | I2a | 後 | src/views/simulator/tree/use-hand-reforge.ts:(頭) | — |
 | I2b | 後 | src/services/simulator/tree/tree-hands.ts:isUpgradeHand・src/views/simulator/tree/use-hand-reforge.ts:(頭) | — |
-| I3 | 後 | src/services/simulator/tree/tree-frame.ts:rs | — |
-| I4 | 後 | src/services/simulator/tree/tree-hands.ts:isOneAfterHand・src/services/simulator/tree/tree-hands.ts:isFixedHand・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw | — |
-| I5 | 後 | — | — |
-| I6 | 後 | — | — |
+| I3 | 後 | src/services/simulator/tree/tree-frame.ts:rs・src/services/simulator/tree/tree-frame.ts:fi・src/services/simulator/tree/tree-hand-core.ts:junkFirst・src/services/simulator/tree/tree-reforge.ts:(頭)・src/services/simulator/tree/tree-reforge.ts:JUNK・src/services/simulator/tree/tree-reforge.ts:reforgeMarkOf ほか 3 | — |
+| I4 | 後 | src/services/simulator/tree/tree-hands.ts:isOneAfterHand・src/services/simulator/tree/tree-hands.ts:isFixedHand・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw・src/services/simulator/tree/tree-reforge.ts:isForgeHand | — |
+| I5 | 後 | src/services/simulator/tree/tree-reforge.ts:(頭)・src/services/simulator/tree/tree-reforge.ts:isForgeHand・src/services/simulator/tree/tree-reforge.ts:reforgeAims・src/views/simulator/tree/TreeHandShelf.vue:canFree・src/views/simulator/tree/TreeHandShelf.vue:freeShown・src/views/simulator/tree/tree-hand-plan.ts:hitChoicesOf ほか 1 | — |
+| I6 | 後 | src/services/simulator/tree/tree-done-rule.ts:bs・src/services/simulator/tree/tree-outcome.ts:handOutcome・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn・src/services/simulator/tree/tree-reforge.ts:(頭)・src/services/simulator/tree/tree-reforge.ts:MISS・src/services/simulator/tree/tree-reforge.ts:reforgeOutcome ほか 3 | — |
 | I7 | 後 | — | — |

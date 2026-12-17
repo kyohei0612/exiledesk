@@ -8,12 +8,12 @@
  */
 import { aimHits, mulberry32, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
-import { revealOutcomes } from "../sim-engine/reveal-outcomes";
+import { revealOutcomes } from "../sim-engine/reveal-outcomes"; import { markReforgeOutcomes } from "../sim-engine"; import { reforgeHandOn } from "./tree-reforge";
 import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
 import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsByCardShared, stepOutsShared } from "./tree-step-memo"; import { altReach, kindMerged } from "./tree-outs-kind"; import { cardsFor } from "./tree-card-outs";
 import { famOf, goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
-import { engineOmens, isCatalyst } from "./tree-hands";
+import { engineOmens, isCatalyst, isFortressHand } from "./tree-hands";
 import { applyHand, regains } from "./tree-hand-core";
 import { aimsOf, docHeld, holdDocSig, playHand, putCapped, startItemOf } from "./tree-sample";
 import { aimHeldOn } from "./tree-aim";
@@ -84,7 +84,7 @@ function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly A
     const s = (cards ? stepOutsByCardShared(data, item, key, engineOmens(h), cards) : undefined) ?? stepOutsShared(data, item, key, engineOmens(h)); // 洗い出しと同じ数え上げ (run F11 ⑦)。(A9e) 札 cards があれば数える時から札ごと (未発現が付く・表せない手は 1 本ずつ)
     if (s === "tooMany") return s;
     if (s) rs = s.filter((r) => !r.void);
-    else { const r = applyHand(data, item, key, mulberry32(1), { omens: h.omens, marks: h.marks }); rs = r.applied ? [{ p: 1, item: r.item }] : []; } // リフォージの手は marks (hand I3)
+    else { const mo = h.marks && isFortressHand(key) ? markReforgeOutcomes(data, item, key, h.marks) : null, r = Array.isArray(mo) ? null : applyHand(data, item, key, mulberry32(1), { omens: h.omens, marks: h.marks }); rs = Array.isArray(mo) ? mo.filter((x) => !x.void).map((x) => ({ p: x.p, item: x.item })) : r?.applied ? [{ p: 1, item: r.item }] : []; } // リフォージの手はエンジンの行き先 (hand I3・I7、多すぎれば 1 回打つ)
   }
   // 骨がこの手で消した MOD (数え上げの removed) は発現で取り戻さない (回す時の tree-hand-core の revealFirst と同じ、S-60e2。残りで割合を割り直す)
   if (veilPick(h)) rs = rs.flatMap((r) => { if (!unrevealedOf(r.item)) return [r]; const gone = (r as { removed?: ReadonlyArray<{ modId: string }> }).removed ?? [], all = revealOutcomes(data, r.item), kept = all.filter((x) => !x.added.some((m) => regains(data, gone, m))), use = kept.length ? kept : all, t = use.reduce((n, x) => n + x.p, 0) || 1; return use.map((x) => ({ p: (r.p * x.p) / t, item: x.item })); });
@@ -133,11 +133,11 @@ function splitOf(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageItem
 function splitRaw(data: PatchData, doc: TreeDoc, b: TreeBox, f: { item: StageItem; aimed: ReadonlySet<string> }, aims: readonly Aim[]): Split | "tooMany" {
   // 確定フラクチャー (S-43a): ✦ の MOD が固定された 1 枝 (配置の代表は一番起こりやすい ✦) (印の MOD が固定されえない品はいつもどおり)
   // 印の無い木 (S-41b) は子の当たりの箱ごとの枝 (固定されてよい結果だけ、エンジンの起こりやすさのまま)
-  const fi = isWhittleHand(b.hand!) ? f.item : frameBoundItem(data, doc, b.id, f.item, f.aimed); // 枠の箱に削減でない手 (高貴・フラクチャーなど) を置いた時は、組の外れの MOD レベルの幅を持たせた品から (S-65c ②b)
+  const fi = isWhittleHand(b.hand!) ? f.item : frameBoundItem(data, doc, b.id, f.item, f.aimed), rb = b.hand?.marks ? { ...b, hand: reforgeHandOn(aimsOf(data, doc), data, fi, b.hand) } : b; // rb = リフォージ先をこの品の MOD に直した手 (hand I3) // 枠の箱に削減でない手 (高貴・フラクチャーなど) を置いた時は、組の外れの MOD レベルの幅を持たせた品から (S-65c ②b)
   const kidOuts = noMarkFrac(doc, b.hand) ? sureFracOuts(data, doc, fi, b.hand!, fracKidAims(doc, b.id)) : null, sure = kidOuts ? null : sureFracOn(doc, b.hand) ? sureFracture(data, doc, fi, b.hand!) : null;
   // 削減の差し替えで見る欲しい MOD と組の比べの相手は同じ札 (tree-whittle-scene の whittleCompare、枠を作る・回す時と同じ)
   const w = isWhittleHand(b.hand!) ? whittleCompare(data, doc, b.hand, f.aimed, f.item) : null, bw = w ? bandCompare(data, doc, b.id, f.aimed, f.item) : null; // 帯の枠は帯の比べる手で絞る (box G3)
-  const co = kidOuts?.length || sure ? null : cardsFor(data, doc, b, fi, aims), rs0 = co ? outsOf(data, fi, b, [], undefined, undefined, undefined, co) : (kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, fi, b, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined)), rs = co || rs0 === "tooMany" || kidOuts?.length || sure ? rs0 : kindMerged(data, doc, b.id, b.hand!, fi, rs0, aims); // (hand A9d) 同じ札の行き先は割合を足して 1 本で仕分ける。(A9e) 札でまとめられる手は数える時から札ごと (tree-card-outs)
+  const co = kidOuts?.length || sure ? null : cardsFor(data, doc, b, fi, aims), rs0 = co ? outsOf(data, fi, rb, [], undefined, undefined, undefined, co) : (kidOuts?.length ? kidOuts : sure ? [{ p: 1, item: sure.item }] : outsOfMemo(data, fi, rb, w ? w.wanted : [], bw ? bw.miss : w?.miss, bw?.side, w ? goalCut(data, doc) : undefined)), rs = co || rs0 === "tooMany" || kidOuts?.length || sure ? rs0 : kindMerged(data, doc, b.id, b.hand!, fi, rs0, aims); // (hand A9d) 同じ札の行き先は割合を足して 1 本で仕分ける。(A9e) 札でまとめられる手は数える時から札ごと (tree-card-outs)
   if (rs === "tooMany") return rs; else for (const r of rs) { carryEleNos(data, doc, f.item, r.item); if ((kidOuts?.length || sure) && r.item !== fi) carryFloors(data, fi, r.item, null, b.hand!.currency); } // 確定フラクチャーの枝も下限・上限を持ち回る (S-65b・S-65c ②b) // 「いずれか」の番号は打つ前の品から (① が消えても残りは ②、S-10h2 ⑥・決め 4)
   let ocs = holdBefore(() => rs.map((r) => ({ r, oc: boxOutcomeOf(data, doc, b, f.item, r.item, aims, f.aimed) }))); // 分ける間は木を書き換えないので打つ前の数え・側は 1 回 (run F11 ③)
   let noHit = false;

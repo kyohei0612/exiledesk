@@ -15,7 +15,7 @@ import HeldOmens from "../../../components/for-share/shelf/HeldOmens.vue";
 import HeldCursor from "../../../components/for-share/shelf/HeldCursor.vue";
 import { ESSENCE_KEYS, omensAllowedFor, useReason, type StageItem, type StageMod, sameModId, modIdSet } from "../../../services/craft-stage/engine";
 import { omensFor, unrevealedOf } from "../../../services/craft-stage/engine";
-import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands";
+import { effectOf, rerollsValues } from "../../../services/simulator/tree/tree-hands"; import { isForgeHand } from "../../../services/simulator/tree/tree-reforge"; import { aimsOf } from "../../../services/simulator/tree/tree-sample";
 import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
 import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape"; import { withEleHeld } from "../../../services/simulator/tree/tree-ele-start"; import { eleItemOf, eleShelfBlock } from "./tree-ele-held"; import { holdLazy } from "./tree-hand-lazy";
 import { addsRandomMod, ECHO, isBone, isCatalyst, TREE_CATALYSTS } from "../../../services/simulator/tree/tree-hands";
@@ -96,7 +96,7 @@ const isFracture = computed(() => !!held.value && effectOf(held.value) === "frac
  */
 const echo = computed(() => omens.value.includes(ECHO));
 /** 付く MOD を選べない手 (足す・カオス。当たりの箱にする MOD のチェックと狙い無しを出す) */
-const canFree = computed(() => !!held.value && (FREE_EFFECTS.includes(effectOf(held.value)) || (effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length))); const fracAll = (): boolean => !!held.value && effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length; // (hand H2) 印の無い木のフラクチャーは ☑ を既定で狙いに
+const canFree = computed(() => !!held.value && (FREE_EFFECTS.includes(effectOf(held.value)) || (effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length))); const fracAll = (): boolean => !!held.value && ((effectOf(held.value) === "fracture" && !fractureMarks(t.doc.value).length) || isForgeHand(held.value)); // (hand I5) フォージマーク・血の小瓶も ☑ を既定で全部 // (hand H2) 印の無い木のフラクチャーは ☑ を既定で狙いに
 /**
  * Esc: 持っている時は持った物を離すだけ (窓は閉じない。手のある箱も右クリックと同じ = 窓の文「Esc で手放す」どおり、10-31 ブラック 22)。2 回目の Esc で窓 (ModalShell) が閉じる = 何も替えない
  * (オーナー 10-22「枠の外・Esc で取り消し」)。前は window の捕まえる段で聞いていたが、窓の Esc が先に受けて持ったまま窓ごと閉じていた (10-27 モンキー 7 の残り)。
@@ -217,7 +217,7 @@ const divNeed = computed(() => (item.value ? [...item.value.prefixes, ...item.va
 const noModTitle = (): string => tr("この手は MOD を付けない・消さない・入れ替えない (狙い無しだけ)", "This craft adds, removes and swaps no mods (no target only)");
 /** チェックの一覧を出す (MOD が付く・入れ替わる手) */
 /** 「狙い無し」の ☑ を出すか (PC・スマホ共通) */
-const freeShown = computed(() => !spam.value && !boneVeil.value);
+const freeShown = computed(() => !spam.value && !boneVeil.value && !isForgeHand(held.value)); // リフォージの手は狙い無しにできない (hand I5)
 const showAims = computed(() => !divOn.value && (canFree.value || (isInfinite.value && aimChoices.value.length > 0)));
 /** 狙い無し = MOD を 1 つもチェックしていない。当たるまで繰り返す時は狙い無しも「どれでも」も無い (MOD を 1 つ以上チェックするまで確定しない、10-25 オーナー) */
 const freeOn = computed(() => showAims.value && !spam.value && !pickedAims.value.length && !(boneVeil.value && boneMode.value === "reveal")); // 骨の発現は狙い無しにしない (10-28 オーナー)。骨の狙い無し・未発現は狙い無しの手
@@ -257,8 +257,8 @@ const addLabels = computed((): string[] => (keepShow.value && !!held.value && ef
 /** ルーンのソケットの選び (hand E4、use-hand-rune) */
 const { runeAt, socketWhy, runeHold, runePick, RUNE_PICK, runeNote, onSocket } = useHandRune(held, item, shelfItem, () => problem.value, () => ok());
 const handRaw = computed((): Hand | null => (held.value ? handOf({ held: held.value, omens: omens.value, spam: spam.value, spamMax: spamMax.value, free: freeOn.value && !spam.value, echo: echo.value, veil: veil.value, ...(keepAsk.value ? { keep: k.aims.value } : loneGone.value ? { keep: loneKeep.value } : {}), ...(divOn.value && divTargets.value.length ? { targets: divTargets.value.map((x) => ({ ...x })), ...(divReset.value && item.value?.foreseen ? { foreReset: true as const } : {}) } : {}) }) : null));
-const rf = useHandReforge(() => s.data.value, () => t.doc.value.memoAims ?? [], held, item, () => props.current); // リフォージ先の ☑ (hand I2・I2b)
-const hand = computed((): Hand | null => { const h0 = handRaw.value, h = h0 && rf.on.value ? { ...h0, marks: [...rf.picked.value] } : h0; return h && runeAt.value && runeHold.value ? { ...h, currency: `${RUNE_PREFIX}${runeNameOf(h.currency)}@${runeAt.value}` } : h; });
+const rf = useHandReforge(() => s.data.value, () => t.doc.value.memoAims ?? [], () => (s.data.value ? aimsOf(s.data.value, t.doc.value) : []), held, item, () => props.current); // リフォージ先の ☑ (hand I2・I2b)
+const hand = computed((): Hand | null => { const h0 = handRaw.value, h = h0 && rf.on.value ? { ...h0, marks: [...rf.marks.value] } : h0; return h && runeAt.value && runeHold.value ? { ...h, currency: `${RUNE_PREFIX}${runeNameOf(h.currency)}@${runeAt.value}` } : h; });
 const kind = computed((): HandKind | null => (hand.value ? kindOf(hand.value) : null)); /** 削減を含む手の分かれ方の一行 (S-65c ⑨) */ const lvHint = computed(() => (s.data.value && !problem.value ? whittleHint(s.data.value, t.doc.value, props.boxId, hand.value) : null));
 /** 結果の箱の文 (写しに手を付けて「狙いが消えた」が出来るかを見る) */
 const resultText = computed((): [string, string] | null => {

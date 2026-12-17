@@ -9,6 +9,7 @@ import { judgeMemo, type Judge } from "./tree-judge";
 import { holdDocSig } from "./tree-sample";
 import { cantHandOf } from "./tree-frame-check";
 import { BOX_OUTS, OUT_END } from "./tree-box-table";
+import { autoFailReforge } from "./tree-reforge";
 
 /** デイリーの挑戦の木の物差し (シミュは null) */
 export type DoneOk = (doc: TreeDoc, boxId: string) => boolean;
@@ -39,13 +40,13 @@ export function filledTips(data: PatchData, doc: TreeDoc, ok: DoneOk | null): Se
 }
 /** 自動の完成 (C1〜C3): 人の完成がある木で、印の無い末端のうち見本が完成形を満たす箱。変えたら true */
 export function autoDoneBy(data: PatchData, d: TreeDoc, ok: DoneOk | null): boolean {
-  const bs = Object.values(d.boxes);
-  if (!bs.some((b) => b.done === "main" && !b.autoDone)) { for (const b of bs) if (b.autoDone && !b.done) delete b.autoDone; return false; }
+  const bs = Object.values(d.boxes), rf = autoFailReforge(d); // リフォージの外れの箱の自動の失敗 (hand I6)
+  if (!bs.some((b) => b.done === "main" && !b.autoDone)) { for (const b of bs) if (b.autoDone && !b.done) delete b.autoDone; return rf; }
   const tips = bs.filter((b) => doneTip(b) && !b.done && !b.noAutoDone), hit: string[] = [];
   holdDocSig(d, () => { const j = judgeMemo(data, d); for (const b of tips) { try { if (doneFills(j, ok, d, b.id)) hit.push(b.id); } catch { /* 見本が作れない箱は付けない */ } } });
   for (const b of bs) if (b.autoDone && !b.done) delete b.autoDone; // 前の自動の印で今回は満たさない・手や戻りが付いた箱
   for (const id of hit) { const b = d.boxes[id]!; b.done = "main"; b.autoDone = true; }
-  return hit.length > 0;
+  return hit.length > 0 || rf;
 }
 /** 人の完成がある木で、この箱に自動の完成が付くか (手・戻りの有無は呼ぶ側で見る) */
 export function autoDoneDueBy(data: PatchData, d: TreeDoc, id: string, ok: DoneOk | null): boolean {

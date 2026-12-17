@@ -15,13 +15,14 @@ import { backTargets } from "./tree-strip-fold";
 /** 並び: ▼ 低い / ＝ 同じ / ▲ 高い → 持つ → 狙い無し → ルーン → ↩ n 段目へ */
 export type UnderKind = "lane" | "hold" | "free" | "rune" | "note" | "back";
 /** (view C14) 箱の一番下の「→ 次の手」の行は出さない (オーナー 11-29「枠には何も表示しなくて良さそうだね」)。その行にしか出ていなかった手の付け足し (tree-names の handTail・handLines と同じ見分け): 触媒のお告げの前のカタリスト・残す MOD・品質を最大まで・骨の発現・打たない */
-export type NotePart = "cat" | "keep" | "max" | "reveal" | "skip";
+export type NotePart = "cat" | "keep" | "max" | "reveal" | "skip" | "reforge";
 export const noteParts = (h: Hand | null): NotePart[] => {
   if (!h) return [];
   const out: NotePart[] = [];
   if (h.noUse) out.push("skip");
   if (h.catalyst && h.omens.includes(CATALYSING)) out.push("cat");
   if (h.keep) out.push("keep");
+  if (h.marks) out.push("reforge"); // 城塞の素材のリフォージの手 (hand I1)
   if (isCatalyst(h.currency)) out.push("max");
   if (veilPick(h) && !isRevealHand(h.currency) && !h.free && !veilKeep(h)) out.push("reveal");
   return out;

@@ -37,6 +37,7 @@ const noteWords = (h: Hand): string[] => noteParts(h).map((p) =>
   p === "skip" ? tr("打たない", "Skip")
   : p === "cat" ? (h.catalystCount ? tr(`先に ${handName(h.catalyst!)} ${h.quality}% (${h.catalystCount} 個)`, `First ${handName(h.catalyst!)} ${h.quality}% (×${h.catalystCount})`) : tr(`先に ${handName(h.catalyst!)} 最大まで`, `First ${handName(h.catalyst!)} to max`))
   : p === "keep" ? (h.keep!.length ? tr(`${h.keep!.length} MOD 残す`, `Keep ${h.keep!.length}`) : tr("どれが消えてもよい", "Any mod may go"))
+  : p === "reforge" ? tr(`→ リフォージ (${h.marks!.length} MOD)`, `→ Reforge (${h.marks!.length} mod${h.marks!.length === 1 ? "" : "s"})`)
   : p === "max" ? tr("品質を最大まで", "To max quality")
   : tr("発現", "Reveal"));
 /** 手の札の下の枠に並べる札 (種類は underKinds、文をここで付ける) */

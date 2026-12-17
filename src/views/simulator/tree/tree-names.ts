@@ -16,7 +16,7 @@ import { bothOf, boxAims, fractureMarks, startRarity, startsFractured, type Hand
 import { useTree } from "./use-tree";
 import { bothPartOf } from "../../../services/simulator/tree/tree-ideal-first";
 import { isRevealHand, veilKeep, veilPick } from "../../../services/simulator/tree/tree-veil";
-import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simulator/tree/tree-junk-side";
+import { isStripKey, namedGoneOf, stripKeyLabel } from "../../../services/simulator/tree/tree-junk-side"; import { reforgeMissOf } from "../../../services/simulator/tree/tree-reforge";
 import { lvLabel, lvPart, rankLabel } from "../../../services/simulator/tree/tree-whittle";
 import { swapGoneOf } from "../../../services/simulator/tree/tree-keep"; import { oddOf } from "../../../services/simulator/tree/tree-odd"; import { lowTierAimOf, lowTierMates, lowTierModOf, lowTierGoneOf } from "../../../services/simulator/tree/tree-low-tier";
 import { wayLabelOf } from "../../../services/simulator/tree/tree-way-key";
@@ -221,7 +221,8 @@ function hitHead(kind: BoxKind, b: HeadBox, aimShort: (a: NonNullable<TreeBox["a
 }
 /** 結果の名前に鍵の付け足し (表の outName: 外れ・外れが消えた・狙いが消えた・打った後・分かれ目の先・スタート・狙いの無い古い当たり) */
 function tailHead(b: HeadBox, ph: Hand | null | undefined, aimShort: (a: NonNullable<TreeBox["aim"]>) => string): string {
-  const k = b.junkKey, doc0 = useTree().doc.value;
+  const k = b.junkKey, doc0 = useTree().doc.value, rfn = reforgeMissOf(k);
+  if (rfn && b.out === "junk") return tr(`外れ MOD が付いた (${rfn} 個)`, `Miss mod added (${rfn})`); // リフォージの外れの数の箱 (hand I6)
   // 狙いが消えた人に付ける狙いが付いた箱 (S-27d、鍵 g:) も題は「狙いが消えた」だけ (付けた瞬間の事なので。10-31 オーナー「狙いが消えただけでいいんじゃない？日本語的に」)。付いた狙いはカードの狙いの行で分かる
   // 完成形に無いエッセンスの MOD は外れなので、消えても MOD 名の題は作らない (hand G2、11-07。前の「<MOD> が消えた」は撤回)
   // (S-33g ⑨) 低ティアの道で低ティア MOD が消えた箱 (鍵 lk:0) は「低ティア MOD が消えた」(外れの箱へまとめない)

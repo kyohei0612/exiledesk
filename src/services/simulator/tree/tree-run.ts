@@ -7,7 +7,7 @@
  */
 import { mulberry32, type PatchData, type StageApply, type StageItem } from "../../craft-stage/engine";
 import { isAimMod } from "./tree-aim";
-import { aimOpts, aimsOf, handAims, holdDocSig, outcomeOf, playHandSteps, sampleOf, SPAM_CAP, startItemOf as startOf, targetsOf } from "./tree-sample";
+import { reforgeHandOn } from "./tree-reforge"; import { aimOpts, aimsOf, handAims, holdDocSig, outcomeOf, playHandSteps, sampleOf, SPAM_CAP, startItemOf as startOf, targetsOf } from "./tree-sample";
 import { boxOutcomeOf } from "./tree-outcome"; import { essenceHold } from "./tree-hit";
 import { fluxBlock } from "./tree-flux"; import { runeSkip } from "./tree-rune-held"; // もう刺さったルーンの手は素通り (使わない)
 import { MATCH, outBoxOf, RESTART, splitTo, type SplitBox } from "./tree-shape";
@@ -276,7 +276,7 @@ function* runOne(data: PatchData, doc: TreeDoc, aims: readonly Aim[], j: Judge, 
     // 前の手でエッセンス / 合金と同じ系統が付いて打てない人は「打てない」の枝 (S-33e2、未設定の箱) へ、枝の無い時だけ止まり (S-33e ⑧)。耐性のフラックスで変えられる狙いの耐性が無い人 (2 周目でもう変えた後など) は打たずに飛ばす: 品のまま・使わない (S-31h、オーナー 11-13「スキップ処理は必要止まるよ」。スイッチ fluxBtn の間は飛ばさず、ほかの手と同じくエンジンで打てなければ止まり = S-31h ⑥)
     const es = sure ? null : essStopOf(data, b.hand.currency, item, marks), net = es ? clashNetOf(doc, b) : undefined; if (net) { at = net; continue; } // 「打てない」の箱があればそこへ (S-33e2)
     if (es) return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, ...(es.box ? { essAt: es.box, oddWhat: { hand: b.hand.currency, box: at, ...(es.mod ? { mod: es.mod } : {}) } } : {}), why: { reason: es.why, short: es.why, item } });
-    const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, b.hand, pick ? rngOf(at, item, b.hand) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));
+    const r: StageApply = sure ?? (essenceHold(data, item, b.hand.currency) || fluxBlock(data, doc, item, b.hand.currency) || runeSkip(data, item, b.hand.currency) ? { applied: true, item, added: [], removed: [] } : yield* playHandSteps(data, item, reforgeHandOn(aimsOf(data, doc), data, item, b.hand), pick ? rngOf(at, item, b.hand) : rng, own, (k, n = 1) => { spent.push([k, n]); }, o.slice));
     if (!r.applied) {
       return fin({ end: "stuck", cost, at, visits, uses, restarts, odd, why: { reason: r.reason ?? "", short: STOP.cantUse(r.reason ?? ""), item } });
     }

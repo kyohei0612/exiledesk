@@ -2,7 +2,7 @@
  * tree-hand-core.ts — 木の打ち方の組み合わせ (1 回分の手・打てるか・始めの形・打つ前後の比べ)。中身はエンジンの核の関数を呼ぶだけ
  * (2026-10-23 エンジンの for-sim から戻した。11-07 tree-sample.ts から分けた、1 ファイル 500 行まで)
  */
-import { applyCurrency, baseSocketsOf, forceKey, freshItem, isCraftedSource, mulberry32, omenBlock, revealKey, revealOffers, sameAimTarget, unrevealedOf, useReason, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { modIdSet, applyCurrency, baseSocketsOf, forceKey, freshItem, isCraftedSource, mulberry32, omenBlock, revealKey, revealOffers, sameAimTarget, unrevealedOf, useReason, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { heldOn, junkOf, type AimDiffOpts, type TierAim } from "./tree-aim";
 import { missAims } from "./tree-miss";
 import { ECHO as ABYSSAL_ECHO_OMEN, isFortressHand, splitOmens } from "./tree-hands";
@@ -139,12 +139,20 @@ export function applyHand(data: PatchData, item: StageItem, key: string, rng: ()
  * 打てるか・結果はエンジンだけ (E-43・hand I0、打てない訳はジン部長の markReforgeBlock)。どこかで打てなければ品は打つ前のまま
  */
 export function applyReforgeHand(data: PatchData, item: StageItem, key: string, rng: () => number, marks: readonly string[]): StageApply {
+  marks = junkFirst(item, marks); // 木を持たない口 (打てるかの見張り) は外れの印を側の先頭の MOD に (木を持つ入口は tree-reforge の reforgeHandOn で先に直す)
   const why = markReforgeBlock(data, item, key, marks);
   if (why) return { applied: false, item, added: [], removed: [], reason: why };
   let cur = item;
   for (const mk of marks) { const x = applyCurrency(data, cur, key, rng, [], { remove: mk }); if (!x.applied) return { ...x, item }; cur = x.item; }
   const r = applyCurrency(data, cur, REFORGE, rng);
   return r.applied ? r : { ...r, item };
+}
+
+/** 外れの印 `junk:<側>` (hand I3) をその側の固定でない MOD の並びの先頭に (ネームドの印の MOD は飛ばす) */
+function junkFirst(item: StageItem, marks: readonly string[]): readonly string[] {
+  if (!marks.some((k) => k.startsWith("junk:"))) return marks;
+  const named = modIdSet(marks.filter((k) => !k.startsWith("junk:"))), used = new Set<StageMod>();
+  return marks.map((k) => { if (!k.startsWith("junk:")) return k; const m = modsOf(item).find((x) => !used.has(x) && !x.fractured && x.side === k.slice(5) && !named.holds(x.modId)); if (!m) return k; used.add(m); return m.modId; });
 }
 
 interface StartMod { modId: string; tier: number; fractured?: boolean }
