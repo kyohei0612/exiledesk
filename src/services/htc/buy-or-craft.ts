@@ -127,7 +127,7 @@ export function jewelAwareStat(id: string, modId: string): string {
   return inGroup(modId.split("/")[0] ?? "", "jewel") ? p.toJewel.get(id) ?? id : p.toNormal.get(id) ?? id;
 }
 /** 取引所の文の言い方が違う物 (MOD の文 → 取引所の文。2026-10-12 フルチェック) */
-const STAT_ALIAS: Record<string, string> = {
+export const STAT_ALIAS: Record<string, string> = {
   "#% chance for attack hits to apply incision": "attack hits apply incision",
   // 1.0 で取引所の文と番号が変わった物 (2026-12-17 取り直し。前の番号は 1.0 の取引所に無い)
   "gain additional ailment threshold equal to #% of maximum energy shield": "add #% of maximum energy shield to your ailment threshold",
