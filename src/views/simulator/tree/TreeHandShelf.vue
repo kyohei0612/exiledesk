@@ -23,7 +23,7 @@ import { handIcon as iconOf, handLabel, handName, outNameOf, boxesEn, sureFracNo
 import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./TreeCatPick.vue"; import { shelfCardOff, shelfCardOn } from "./use-shelf-card";
 import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./TreeAimRows.vue"; import TreeAimOrNote from "./TreeAimOrNote.vue";
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
-import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
+import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import { useHandReforge } from "./use-hand-reforge"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
 import { RESULT, RESULT_NO_LOST } from "./tree-hand-result"; import { noSampleText } from "../../../services/simulator/tree/tree-no-sample";
 import { heldTags } from "./tree-gone-tags"; import { isLightAnnul } from "../../../services/simulator/tree/tree-keep"; import { cardFor } from "./box-card"; import { lvRowTags } from "./tree-whittle-marks"; import type { RowTag } from "../../../components/for-share/item/stage-item-row-tag";
 import { aimKey, fractureMarks, sameHand, setHand, type Aim, type DivineTarget, type Hand, type HandKind } from "../../../services/simulator/tree/tree-model"; import { useTierSkips } from "./tree-tier-skip"; import { fracNoneWhy, noMarkFrac, sureFracDoc } from "../../../services/simulator/tree/tree-sure-frac";
@@ -257,7 +257,8 @@ const addLabels = computed((): string[] => (keepShow.value && !!held.value && ef
 /** ルーンのソケットの選び (hand E4、use-hand-rune) */
 const { runeAt, socketWhy, runeHold, runePick, RUNE_PICK, runeNote, onSocket } = useHandRune(held, item, shelfItem, () => problem.value, () => ok());
 const handRaw = computed((): Hand | null => (held.value ? handOf({ held: held.value, omens: omens.value, spam: spam.value, spamMax: spamMax.value, free: freeOn.value && !spam.value, echo: echo.value, veil: veil.value, ...(keepAsk.value ? { keep: k.aims.value } : loneGone.value ? { keep: loneKeep.value } : {}), ...(divOn.value && divTargets.value.length ? { targets: divTargets.value.map((x) => ({ ...x })), ...(divReset.value && item.value?.foreseen ? { foreReset: true as const } : {}) } : {}) }) : null));
-const hand = computed((): Hand | null => { const h = handRaw.value; return h && runeAt.value && runeHold.value ? { ...h, currency: `${RUNE_PREFIX}${runeNameOf(h.currency)}@${runeAt.value}` } : h; });
+const rf = useHandReforge(() => s.data.value, () => t.doc.value.memoAims ?? [], held, item, () => props.current); // リフォージ先の ☑ (hand I2・I2b)
+const hand = computed((): Hand | null => { const h0 = handRaw.value, h = h0 && rf.on.value ? { ...h0, marks: [...rf.picked.value] } : h0; return h && runeAt.value && runeHold.value ? { ...h, currency: `${RUNE_PREFIX}${runeNameOf(h.currency)}@${runeAt.value}` } : h; });
 const kind = computed((): HandKind | null => (hand.value ? kindOf(hand.value) : null)); /** 削減を含む手の分かれ方の一行 (S-65c ⑨) */ const lvHint = computed(() => (s.data.value && !problem.value ? whittleHint(s.data.value, t.doc.value, props.boxId, hand.value) : null));
 /** 結果の箱の文 (写しに手を付けて「狙いが消えた」が出来るかを見る) */
 const resultText = computed((): [string, string] | null => {
@@ -295,7 +296,7 @@ const shownOnly = computed(() => {
   const b = t.doc.value.boxes[props.boxId], h = hand.value;
   if (holdLazy(h)) return b?.hand && JSON.stringify(toRaw(b.hand)) === JSON.stringify(h) ? b.outs.map((o) => t.doc.value.boxes[o]).filter((c): c is NonNullable<typeof c> => !!c).map((c) => ({ out: c.out, aim: c.aim ?? null })) : null; // (hand A9) 持っただけの時は今ある箱か既定の文
   // 骨の 3 択 (発現 / 狙い無し / 未発現) を替えるのは別の手 (今ある箱を出さない、S-32)
-  if (!only.value || !b?.hand || !h || b.hand.currency !== h.currency || b.hand.omens.join() !== h.omens.join() || b.hand.veil !== h.veil || !!b.hand.free !== !!h.free || JSON.stringify(b.hand.keep ?? []) !== JSON.stringify(h.keep ?? [])) return only.value; // ☑ を替えた時も新しい数え (S-57。前は ☑ を外しても「狙いが消えた」が残った、11-21)
+  if (!only.value || !b?.hand || !h || b.hand.currency !== h.currency || b.hand.omens.join() !== h.omens.join() || b.hand.veil !== h.veil || !!b.hand.free !== !!h.free || JSON.stringify(b.hand.keep ?? []) !== JSON.stringify(h.keep ?? []) || JSON.stringify(b.hand.marks ?? []) !== JSON.stringify(h.marks ?? [])) return only.value; // ☑ を替えた時も新しい数え (S-57。前は ☑ を外しても「狙いが消えた」が残った、11-21)
   const l = b.outs.map((o) => t.doc.value.boxes[o]).filter((c): c is NonNullable<typeof c> => !!c);
   return l.length > only.value.length ? l.map((c) => ({ out: c.out, aim: c.aim ?? null })) : only.value;
 });
@@ -314,7 +315,7 @@ const goneNow = computed((): number => {
 });
 /** この箱の見本に打てない手は確定させない (tree-hand-plan の problemOf) */
 // 入れ替えるソケットを選ぶ番は、ソケットを押した時にそのソケットで断る (左のソケットの訳を出さない)
-const problem = computed((): string | null => (runePick.value ? null : noMarkFrac(t.doc.value, hand.value) && !fracNoAimNow.value && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
+const problem = computed((): string | null => (runePick.value ? null : rf.why.value ? rf.why.value : noMarkFrac(t.doc.value, hand.value) && !fracNoAimNow.value && fracNoneWhy(t.doc.value, hand.value, onlyNow.value) ? fracNoneWhy(t.doc.value, hand.value, onlyNow.value) : divOn.value && divTargets.value.length < divNeed.value ? tr("狙いの MOD を全部「完了」にして", "Press Done on every target mod first") : hand.value && item.value && s.data.value ? problemOf(s.data.value, item.value, veil.value === "keep" && echo.value && !hand.value.omens.includes(ECHO) ? { ...hand.value, omens: [...hand.value.omens, ECHO] } : hand.value, hitAims.value) : null)); // 未発現の骨に掛けた反響は手に乗らない (エンジンの omensFor が落とす) ので、棚で掛けた形で「今は意味なし」を見る (S-32)
 const gone = later(handKey, goneNow); const quitC = computed(() => quitChoiceOf(toRaw(t.doc.value), props.boxId, hand.value)); // 確かめの窓の「削減を全部やめる」(box G14)
 /**
  * スマホは手を 2 段の質問で選ぶ (10-26 夜オーナー OK): 1 段目 = 棚でカレンシー・お告げを持つ (狙いのチェックの欄は出さない)、
@@ -355,7 +356,7 @@ function ok(): void {
     <!-- この箱の時点のアイテム (見本)。持ってカードを押す = この手にする (エミュと同じ操作) -->
     <!-- カードの下はエミュと同じく空ける (持っている間はカードのすぐ下に「押すと使う · 右クリック / Esc で手放す」が重ねて出る) -->
     <div class="flex min-w-0 flex-col gap-8 pcv:w-[min(480px,100%)] pcv:shrink-0">
-      <div data-tree-hand-card :class="held && problem ? 'cursor-not-allowed opacity-60' : ''" :title="problem ?? undefined"><StageItemCard :row-group="null" v-if="shelfItem" :item="cardOf(shelfItem)" :note="runeNote" @socket="onSocket" :row-tags="rowTags(shelfItem)" :added="[]" :removed="[]" :holding="!!held && !problem" :flash-key="0" :doomed="preview?.change ?? []" :open="preview?.open ?? null" @use="ok" /></div>
+      <div data-tree-hand-card :class="held && problem ? 'cursor-not-allowed opacity-60' : ''" :title="problem ?? undefined"><StageItemCard :row-group="null" v-if="shelfItem" :item="cardOf(shelfItem)" :note="runeNote" @socket="onSocket" :row-tags="rowTags(shelfItem)" :row-toggles="rf.toggles.value" @toggle="rf.toggle" :added="[]" :removed="[]" :holding="!!held && !problem" :flash-key="0" :doomed="preview?.change ?? []" :open="preview?.open ?? null" @use="ok" /></div>
       <div class="flex min-w-0 flex-col gap-1.5">
         <div class="flex flex-wrap items-center gap-2 self-start"><TreeBoxModBtn :box-id="boxId" /><TreeHandDoneBtn v-if="!current" :box-id="boxId" @done="emit('done')" /></div><!-- 完成は MOD 一覧の右 (end B4) --><p class="text-[12px] opacity-70">{{ tr("棚から持って、カードを押すとこの箱の次の手になる", "Hold a currency from the shelf and click the item to make it this box's next craft") }}</p>
         <slot v-if="!held" name="below-mod" /><!-- MOD 一覧の下 (カオススパムまでスキップ、hand A7)。カレンシーを持ったら消す -->

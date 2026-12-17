@@ -6,8 +6,8 @@
 | 行 | コード | 直の印 | 古い印の候補 |
 |---|---|---|---|
 | A0 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
-| A1 | ○ | src/views/simulator/use-sim-shelf.ts:putrefyHidden・src/views/simulator/use-sim-shelf.ts:markHidden | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) ほか 1 |
-| A1b | 後 | — | — |
+| A1 | ○ | src/views/simulator/use-sim-shelf.ts:putrefyHidden | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) ほか 1 |
+| A1b | 後 | src/services/simulator/tree/tree-hands.ts:isFortressHand・src/views/simulator/use-sim-shelf.ts:markHidden | — |
 | A2 | ○ | — | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:alchemyHidden (S-20d ほか 1 行) |
 | A3 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
 | A4 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
@@ -77,7 +77,7 @@
 | E1 | ○ | src/services/simulator/tree/tree-model.ts:TreeDoc | src/components/for-share/item/StageQualityBar.vue:props (S-31 ほか 1 行)・src/services/simulator/tree/tree-migrate.ts:oldGoalMarks (S-31 ほか 1 行)・src/services/simulator/tree/tree-model.ts:skipOf (S-31 ほか 1 行)・src/views/simulator/tree/TreeGoalPage.vue:<template> (S-31 ほか 1 行) ほか 3 |
 | E2 | ○ | — | src/components/for-share/item/StageQualityBar.vue:props (S-31 ほか 1 行)・src/services/simulator/tree/tree-migrate.ts:oldGoalMarks (S-31 ほか 1 行)・src/services/simulator/tree/tree-model.ts:skipOf (S-31 ほか 1 行)・src/views/simulator/tree/TreeGoalPage.vue:<template> (S-31 ほか 1 行) ほか 3 |
 | E3 | ○ | src/services/simulator/tree/tree-model.ts:outsOf・src/services/simulator/tree/tree-row-tops.ts:passTallOn・src/views/simulator/tree/TreeCatPick.vue:<template>・src/views/simulator/tree/tree-hand-plan.ts:used・src/views/simulator/tree/tree-hand-result.ts:RESULT・src/views/simulator/tree/use-tree-edges.ts:flat ほか 1 | src/services/simulator/sim-engine/hand-effect.ts:fillCatalyst (S-31b ほか 5 行)・src/services/simulator/tree/tree-check.ts:afterCat (S-31b ほか 5 行)・src/services/simulator/tree/tree-judge.ts:afterQuality (S-31b ほか 5 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31b ほか 5 行) ほか 4 |
-| E4 | ○ | src/views/simulator/tree/TreeHandShelf.vue:addLabels・src/views/simulator/tree/use-hand-rune.ts:(頭)・src/views/simulator/use-sim-shelf.ts:foreseeShown | src/services/simulator/tree/tree-hands.ts:isRuneHand (S-31e ほか 2 行)・src/services/simulator/tree/tree-hands.ts:isFixedHand (S-31e ほか 2 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31e ほか 2 行)・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn (S-31e ほか 2 行) ほか 4 |
+| E4 | ○ | src/services/simulator/tree/tree-hands.ts:isOneAfterHand・src/views/simulator/tree/TreeHandShelf.vue:addLabels・src/views/simulator/tree/use-hand-rune.ts:(頭)・src/views/simulator/use-sim-shelf.ts:foreseeShown | src/services/simulator/tree/tree-hands.ts:isRuneHand (S-31e ほか 2 行)・src/services/simulator/tree/tree-hands.ts:isFixedHand (S-31e ほか 2 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31e ほか 2 行)・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn (S-31e ほか 2 行) ほか 4 |
 | E5 | ○ | — | src/services/simulator/tree/tree-hands.ts:isRuneHand (S-31e ほか 2 行)・src/services/simulator/tree/tree-hands.ts:isFixedHand (S-31e ほか 2 行)・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw (S-31e ほか 2 行)・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn (S-31e ほか 2 行) ほか 4 |
 | E6 | ○ | — | src/services/simulator/tree/tree-flux.ts:(頭) (S-31h ほか 4 行)・src/services/simulator/tree/tree-flux.ts:fluxBlock (S-31h ほか 4 行)・src/services/simulator/tree/tree-goal-flux.ts:(頭) (S-31h ほか 4 行)・src/services/simulator/tree/tree-goal-flux.ts:goalFluxAims (S-31h ほか 4 行) ほか 11 |
 | E6a | ○ | scripts/_flux-100-probe.test.ts:(頭)・src/services/simulator/tree/tree-flux.ts:FLUX_RNG・src/services/simulator/tree/tree-outcome.ts:oc・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn | src/services/simulator/tree/tree-flux.ts:(頭) (S-31h ほか 4 行)・src/services/simulator/tree/tree-flux.ts:fluxBlock (S-31h ほか 4 行)・src/services/simulator/tree/tree-goal-flux.ts:(頭) (S-31h ほか 4 行)・src/services/simulator/tree/tree-goal-flux.ts:goalFluxAims (S-31h ほか 4 行) ほか 11 |
@@ -152,13 +152,13 @@
 | H11 | ○ | src/services/simulator/tree/tree-base-cost.ts:(頭)・src/services/simulator/tree/tree-base-cost.ts:costed | — |
 | H12 | ○ | src/services/simulator/tree/tree-check.ts:checkRest | — |
 | H13 | ○ | src/services/simulator/tree/tree-sure-frac.ts:fracNoneWhy | src/services/simulator/tree/tree-frac-pick.ts:(頭) (S-41b ほか 3 行)・src/services/simulator/tree/tree-frame.ts:fi (S-41b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn (S-41b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:bare (S-41b ほか 3 行) ほか 2 |
-| I0 | 後 | — | — |
-| I1 | 後 | — | — |
-| I2 | 後 | — | — |
-| I2a | 後 | — | — |
-| I2b | 後 | — | — |
-| I3 | 後 | — | — |
-| I4 | 後 | — | — |
+| I0 | 後 | src/services/simulator/tree/tree-hand-core.ts:applyReforgeHand | — |
+| I1 | 後 | src/services/simulator/tree/tree-hand-core.ts:HandSpec・src/services/simulator/tree/tree-hand-core.ts:applyReforgeHand・src/services/simulator/tree/tree-model.ts:Hand・src/views/simulator/tree/tree-names.ts:reforge | — |
+| I2 | 後 | src/views/simulator/tree/TreeHandShelf.vue:rf・src/views/simulator/tree/use-hand-reforge.ts:(頭) | — |
+| I2a | 後 | src/views/simulator/tree/use-hand-reforge.ts:(頭) | — |
+| I2b | 後 | src/services/simulator/tree/tree-hands.ts:isUpgradeHand・src/views/simulator/tree/use-hand-reforge.ts:(頭) | — |
+| I3 | 後 | src/services/simulator/tree/tree-frame.ts:rs | — |
+| I4 | 後 | src/services/simulator/tree/tree-hands.ts:isOneAfterHand・src/services/simulator/tree/tree-hands.ts:isFixedHand・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw | — |
 | I5 | 後 | — | — |
 | I6 | 後 | — | — |
 | I7 | 後 | — | — |

@@ -197,7 +197,7 @@ export function* playHandSteps(data: PatchData, item: StageItem, h: Hand, rng: (
   const keepVeil = veilKeep(h) || (!isBone(h.currency) && !isRevealHand(h.currency));
   // 発現で選ぶ手は ☑ (aims = handAims の当たりの箱の札) が候補に出たらそれを選ぶ (S-35)
   const want = veilPick(h) && aims.length ? (m: StageMod) => !!revealHitOf(data, m, aims) : undefined;
-  const r = applyHand(data, item, h.currency, rng, { omens: h.omens, reveal: !keepVeil, want });
+  const r = applyHand(data, item, h.currency, rng, { omens: h.omens, reveal: !keepVeil, want, marks: h.marks });
   if (use && r.applied) {
     use(h.currency);
     for (const o of r.handOmensUsed) use(o);

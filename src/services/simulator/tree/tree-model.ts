@@ -88,6 +88,8 @@ export interface Hand {
   targets?: DivineTarget[];
   /** ヒネコラの後の神の「予見リセット」☑ (S-202 ⑤): 神 1 回で予見を消す。目標は道の手前の神で決めた値 (tree-divine の divineStart)、枝はふつうの神と同じ 2 つ */
   foreReset?: true;
+  /** リフォージの手 (城塞の素材) のリフォージ先 (hand I1〜I3)。ネームドは modId、外れ MOD は "junk:prefix" / "junk:suffix" (1 つで外れ 1 つ) */
+  marks?: string[];
 }
 /** 神の目標 1 つ = MOD の vi 番目の値を value 以上に */
 export interface DivineTarget { modId: string; vi: number; value: number }
@@ -341,7 +343,7 @@ const keepKey = (h: Hand): string => (h.keep ? `k:${h.keep.map((a) => a.modId).s
  * 同じ手か (辞書 sim-dict「同じ手」の 1 つの見方: カレンシー・お告げ (並びは見ない)・残したい MOD・神の目標・骨の発現のさせ方)。
  * 違えば結果が同じでも下を消す (S-57)。自動の ↩・同じ手の戻り (tree-judge-link) もこれを呼ぶ。veil = false で発現のさせ方だけ見ない (tree-judge-link の handOk)
  */
-export const sameHand = (a: Hand, b: Hand, veil = true): boolean => a.currency === b.currency && [...a.omens].sort().join() === [...b.omens].sort().join() && keepKey(a) === keepKey(b) && targetsKey(a) === targetsKey(b) && (!veil || (a.veil ?? "") === (b.veil ?? ""));
+export const sameHand = (a: Hand, b: Hand, veil = true): boolean => a.currency === b.currency && [...a.omens].sort().join() === [...b.omens].sort().join() && keepKey(a) === keepKey(b) && [...(a.marks ?? [])].sort().join() === [...(b.marks ?? [])].sort().join() && targetsKey(a) === targetsKey(b) && (!veil || (a.veil ?? "") === (b.veil ?? ""));
 export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims: readonly Aim[] = [], only: ReadonlyArray<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null = null, groupOf?: (a: Aim) => string, holds?: boolean): void {
   // holds = この箱の見本に消せる ☑ の狙いがあるか (判定 holdsAim、tree-hand-plan の holdsAimOf)。決め方はこれ 1 つ (sim-rules-hand B17・SG-05、12-03 朝。前の道の形の数え mayHoldAim は消した)。
   // 判定の無い時 (データを読む前) は持って着きうるとして作る (誰も来ない箱は精査で見える。無い箱は回すと止まる)
@@ -367,7 +369,7 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   if (noLost || (only && !want.includes("lost") && outsOf.includes("lost") && !hold())) b.noLost = true; else delete b.noLost;
   // 外れの枝の鍵 (狙い無しの乱数のフラクチャー = 固定された外れの側と種類、スイッチ fracPick。外れ・打った後・外れが消えたの側 = S-65)
   const keysOf = (k: OutKind): string[] => (only ?? []).flatMap((o) => (o.out === k && o.junkKey ? [o.junkKey] : []));
-  b.hand = { ...hand, omens: [...hand.omens], repeat: hand.repeat ? { ...hand.repeat } : null, ...(hand.keep ? { keep: hand.keep.map((a) => ({ ...a })) } : {}) };
+  b.hand = { ...hand, omens: [...hand.omens], repeat: hand.repeat ? { ...hand.repeat } : null, ...(hand.keep ? { keep: hand.keep.map((a) => ({ ...a })) } : {}), ...(hand.marks ? { marks: [...hand.marks] } : {}) };
   b.back = null;
   delete b.split;
   delete b.autoBack; delete b.merged; delete b.handBack; delete b.fresh; delete b.autoAnnul; delete b.autoRune;

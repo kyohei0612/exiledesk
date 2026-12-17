@@ -314,7 +314,9 @@ function handTail(h: Hand): string {
   // 骨は 2 択の名前だけ (S-37、12-02): (発現) / (未発現のまま)。狙い無し (free) の骨は未発現で読む (tree-veil の veilOf) ので「発現・狙い無し」は無い
   const boneVeil = veilKeep(h) ? "keep" : veilPick(h) && !isRevealHand(h.currency) ? "reveal" : null;
   const veilTag = boneVeil === "keep" ? tr(" (未発現のまま)", " (left unrevealed)") : boneVeil === "reveal" ? tr(" (発現)", " (reveal)") : "";
-  return keep + (h.free && !boneVeil ? tr(" (狙い無し)", " (no target)") : "") + veilTag + (isCatalyst(h.currency) ? tr(" (品質を最大まで)", " (to max quality)") : "");
+  // リフォージの手 (hand I1): 素材の後に「→ リフォージ (n MOD)」
+  const reforge = h.marks ? tr(` → リフォージ (${h.marks.length} MOD)`, ` → Reforge (${h.marks.length} mod${h.marks.length === 1 ? "" : "s"})`) : "";
+  return keep + reforge + (h.free && !boneVeil && !h.marks ? tr(" (狙い無し)", " (no target)") : "") + veilTag + (isCatalyst(h.currency) ? tr(" (品質を最大まで)", " (to max quality)") : "");
 }
 /** レアリティの名前 (0 の箱・スタートの箱・レアリティの札) */
 export const rarityName = (r: TreeRarity): string => (r === "normal" ? tr("ノーマル", "Normal") : r === "magic" ? tr("マジック", "Magic") : tr("レア", "Rare"));

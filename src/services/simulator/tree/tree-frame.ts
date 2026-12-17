@@ -84,7 +84,7 @@ function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly A
     const s = (cards ? stepOutsByCardShared(data, item, key, engineOmens(h), cards) : undefined) ?? stepOutsShared(data, item, key, engineOmens(h)); // 洗い出しと同じ数え上げ (run F11 ⑦)。(A9e) 札 cards があれば数える時から札ごと (未発現が付く・表せない手は 1 本ずつ)
     if (s === "tooMany") return s;
     if (s) rs = s.filter((r) => !r.void);
-    else { const r = applyHand(data, item, key, mulberry32(1), { omens: h.omens }); rs = r.applied ? [{ p: 1, item: r.item }] : []; }
+    else { const r = applyHand(data, item, key, mulberry32(1), { omens: h.omens, marks: h.marks }); rs = r.applied ? [{ p: 1, item: r.item }] : []; } // リフォージの手は marks (hand I3)
   }
   // 骨がこの手で消した MOD (数え上げの removed) は発現で取り戻さない (回す時の tree-hand-core の revealFirst と同じ、S-60e2。残りで割合を割り直す)
   if (veilPick(h)) rs = rs.flatMap((r) => { if (!unrevealedOf(r.item)) return [r]; const gone = (r as { removed?: ReadonlyArray<{ modId: string }> }).removed ?? [], all = revealOutcomes(data, r.item), kept = all.filter((x) => !x.added.some((m) => regains(data, gone, m))), use = kept.length ? kept : all, t = use.reduce((n, x) => n + x.p, 0) || 1; return use.map((x) => ({ p: (r.p * x.p) / t, item: x.item })); });

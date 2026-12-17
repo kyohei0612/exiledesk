@@ -3,7 +3,7 @@
  * ルーン・フラックス・ヒネコラの髪束・骨の ☑ なし (未発現のまま) = 打った後 1 つ、神 (目標の数値を決めた物) = 目標以上 (当たりの箱) / 目標未満 (外れの箱) の 2 枝。
  * ほかの手 (発現など) は null = 呼ぶ側の今の形のまま。起こりうる結果の数え (tree-outcome の possibleOutsIn) の出口と、手の窓の「結果の箱」の文 (TreeHandShelf の resultText) が呼ぶ
  */
-import { isRuneHand } from "./tree-hands";
+import { isOneAfterHand } from "./tree-hands";
 import { fluxOn } from "./tree-flux";
 import { veilKeep } from "./tree-veil";
 import { DIVINE_GE, DIVINE_LT, isDivineAim } from "./tree-divine";
@@ -14,7 +14,7 @@ type Shape = "after" | "divine";
 export function noSampleShape(h: Hand | null | undefined): Shape | null {
   if (!h) return null;
   if (isDivineAim(h)) return "divine";
-  return isRuneHand(h.currency) || fluxOn(h.currency) || h.currency === "hinekora" || veilKeep(h) ? "after" : null;
+  return isOneAfterHand(h.currency) || fluxOn(h.currency) || h.currency === "hinekora" || veilKeep(h) ? "after" : null;
 }
 /** 見本が無い時の結果の箱 (決まりの無い手は null) */
 export function noSampleOuts(h: Hand | null | undefined): Array<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null {

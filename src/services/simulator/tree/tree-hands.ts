@@ -3,6 +3,7 @@
  * 名前は画面の側 (views/simulator/tree/tree-names.ts、クラフト台の棚と同じ nameOfKey)。手の効果はエンジン (applyCurrency)、ここは種類と並びだけ
  */
 import { actionClassOfKey, CATALYSTS, OMEN_FOR, OMEN_KEY, parseKey, parseRuneKey } from "../../craft-stage/engine";
+import { isMark, markRow } from "../../craft-stage/apply-mark";
 
 /** カタリスト = 品質だけ上げる手 (エンジンの parseKey の kind。catalyst_<タグ>・jcatalyst_<タグ>) */
 export const isCatalyst = (key: string): boolean => parseKey(key).kind === "catalyst";
@@ -12,8 +13,14 @@ export const canSpam = (key: string): boolean => parseKey(key).kind === "chaos";
 export const isRuneHand = (key: string): boolean => !!parseRuneKey(key); // 鍵の読みはエンジンの parseRuneKey
 /** 耐性のフラックス = 元素を変えるだけの乱数の無い手 (S-31h、スイッチ treeFlux。説明文の部品 convertElements で見る。ルーンは上の isRuneHand) */
 export const isFluxHand = (key: string): boolean => !isRuneHand(key) && actionClassOfKey(key).parts.includes("convertElements");
-/** 手の窓に ☑ を出さず、当たりの箱を選ばない確定の手 (ルーン S-31e・フラックス S-31h。フラックスはスイッチ treeFlux の間だけ) */
-export const isFixedHand = (key: string): boolean => isRuneHand(key) || isFluxHand(key);
+/** 城塞の素材 (hand A1b・I 節、エンジンの isMark = 鍵 mark:<英語名>) */
+export const isFortressHand = (key: string | null | undefined): boolean => !!key && isMark(key);
+/** アップグレードの 3 品 (クリムゾンカッパー・深紅の皮・深紅の銀) = 段を 1 つ上げて固定、結果は 1 つ (hand I2b・I4。種類はエンジンの markRow) */
+export const isUpgradeHand = (key: string | null | undefined): boolean => isFortressHand(key) && markRow(key!)?.mark === "upgrade";
+/** 結果が「打った後」の箱 1 つの手 (ルーン hand E4 と、ルーンと同じに扱うアップグレードのリフォージ hand I4) */
+export const isOneAfterHand = (key: string | null | undefined): boolean => !!key && (isRuneHand(key) || isUpgradeHand(key));
+/** 手の窓に ☑ を出さず、当たりの箱を選ばない確定の手 (ルーン S-31e・フラックス S-31h・アップグレードのリフォージ hand I4。フラックスはスイッチ treeFlux の間だけ) */
+export const isFixedHand = (key: string): boolean => isRuneHand(key) || isFluxHand(key) || isUpgradeHand(key);
 
 /** 乱数で MOD が 1 つ付く普通の手 (変成・増強・王者・高貴・カオス、上級・完全も)。手の窓の「狙いの MOD を足す」を出す手 (hand C14、スイッチ handAddAim) */
 const RANDOM_ADD: ReadonlySet<string> = new Set(["transmute", "augment", "regal", "exalt", "chaos"]);

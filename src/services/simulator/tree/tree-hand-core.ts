@@ -5,7 +5,9 @@
 import { applyCurrency, baseSocketsOf, forceKey, freshItem, isCraftedSource, mulberry32, omenBlock, revealKey, revealOffers, sameAimTarget, unrevealedOf, useReason, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { heldOn, junkOf, type AimDiffOpts, type TierAim } from "./tree-aim";
 import { missAims } from "./tree-miss";
-import { ECHO as ABYSSAL_ECHO_OMEN, splitOmens } from "./tree-hands";
+import { ECHO as ABYSSAL_ECHO_OMEN, isFortressHand, splitOmens } from "./tree-hands";
+import { REFORGE } from "../../craft-stage/apply-mark";
+import { markReforgeBlock } from "../sim-engine";
 import { tr } from "../../../i18n/lang";
 import { isRevealHand } from "./tree-veil";
 import { aimTargetOf } from "./tree-ele-any";
@@ -79,6 +81,8 @@ interface HandSpec {
   reveal?: boolean;
   /** 発現で選ぶ手 (S-35) の ☑ に当たる MOD か。候補にあればそれを選ぶ (無ければ 1 つ目) */
   want?: (m: StageMod) => boolean;
+  /** リフォージの手のリフォージ先 (Hand.marks、hand I1〜I3) */
+  marks?: readonly string[];
 }
 interface HandResult extends StageApply {
   /** 手そのもので使ったお告げ (発現の前。発現の物は omensUsed) */
@@ -122,11 +126,25 @@ export function applyHand(data: PatchData, item: StageItem, key: string, rng: ()
     if (why) return { applied: false, item, added: [], removed: [], reason: why, handOmensUsed: [], echoUsed: false };
     return { ...revealFirst(data, { applied: true, item, added: [], removed: [] }, rng, echo, spec.want), handOmensUsed: [], echoUsed: echo };
   }
+  if (isFortressHand(key)) return { ...applyReforgeHand(data, item, key, rng, spec.marks ?? []), handOmensUsed: [], echoUsed: false };
   const r = applyCurrency(data, item, key, rng, now);
   const base = { handOmensUsed: r.omensUsed ?? [] };
   if (!r.applied || !unrevealedOf(r.item) || !spec.reveal) return { ...r, ...base, echoUsed: false };
   const echo = reveal.includes(ABYSSAL_ECHO_OMEN);
   return { ...revealFirst(data, r, rng, echo, spec.want), ...base, echoUsed: echo };
+}
+
+/**
+ * リフォージの手 (hand I1): 城塞の素材をリフォージ先ごとに打ち (エンジンの applyCurrency + hint.remove、MOD の id か系統はエンジンが引く)、最後にリフォージ (鍵 reforge) を 1 回。
+ * 打てるか・結果はエンジンだけ (E-43・hand I0、打てない訳はジン部長の markReforgeBlock)。どこかで打てなければ品は打つ前のまま
+ */
+export function applyReforgeHand(data: PatchData, item: StageItem, key: string, rng: () => number, marks: readonly string[]): StageApply {
+  const why = markReforgeBlock(data, item, key, marks);
+  if (why) return { applied: false, item, added: [], removed: [], reason: why };
+  let cur = item;
+  for (const mk of marks) { const x = applyCurrency(data, cur, key, rng, [], { remove: mk }); if (!x.applied) return { ...x, item }; cur = x.item; }
+  const r = applyCurrency(data, cur, REFORGE, rng);
+  return r.applied ? r : { ...r, item };
 }
 
 interface StartMod { modId: string; tier: number; fractured?: boolean }

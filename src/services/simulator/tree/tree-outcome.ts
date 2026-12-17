@@ -6,7 +6,7 @@
 import { aimHits, ANY_ELE_FAMILIES, applyCurrency, sameModId, mulberry32, unrevealedOf, type PatchData, type StageItem } from "../../craft-stage/engine";
 import { revealOutcomes, stepOutcomes } from "../../simulator/sim-engine";
 import { aimHeldOn } from "./tree-aim";
-import { effectOf, engineOmens, isCatalyst, isRuneHand, PICK_EFFECTS } from "./tree-hands";
+import { effectOf, engineOmens, isCatalyst, isOneAfterHand, PICK_EFFECTS } from "./tree-hands";
 import { fluxJunk, fluxOn, fluxOuts } from "./tree-flux";
 import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
@@ -286,7 +286,7 @@ const infiniteHit = (data: PatchData, oc: Outcome, own: readonly Aim[], before: 
 function boxOutcomeRaw(data: PatchData, doc: TreeDoc, h: Hand | null | undefined, own: readonly Aim[], before: StageItem, after: StageItem, aims: readonly Aim[]): Outcome {
   const key = h?.currency;
   // ルーンの手は確定の手: はめた人は全員「打った後」の 1 箱へ (当たり / 外れに分けない、S-31e、hand-table A19)
-  if (key && isRuneHand(key)) return { out: "any", hits: [] };
+  if (isOneAfterHand(key)) return { out: "any", hits: [] }; // ルーン・アップグレードのリフォージ (hand I4)
   // 耐性のフラックス: 打った後の 1 箱 (S-31h・S-31b)。1.0 は外れの耐性が変わりネームドが残った人だけ外れ (hand E6a、オーナー 12-16 本決まり)
   if (fluxOn(key)) return fluxJunk(data, doc, aims, before, after, key!) ? { out: "junk", hits: [] } : { out: "any", hits: [] };
   if (key && infiniteAim(key)) return infiniteHit(data, outcomeOf(data, before, after, aims, key), own, before, after, key);
@@ -357,7 +357,7 @@ function possibleOutsIn(data: PatchData, doc: TreeDoc, boxId: string, h: Hand, p
   const freeSide = !!h.free && !veilKeep(h);
   if (h.repeat || isCatalyst(h.currency)) return null;
   // ルーンの手は確定の手: はめた後のアイテムの「打った後」1 箱 (カタリストと同じ、S-31e。前は当たり (付く MOD 無し) と外れに分かれて輪になった)
-  if (isRuneHand(h.currency)) return [{ out: "any", aim: null }];
+  if (isOneAfterHand(h.currency)) return [{ out: "any", aim: null }];
   // 耐性のフラックス: 打った後の 1 箱 (S-31h・S-31b)。1.0 は見本でネームドと外れの両方が変わりうる時だけ外れの箱も (hand E6a)
   if (fluxOn(h.currency)) return fluxOuts(data, doc, aimsOf(data, doc), Array.from({ length: SINGLE_SEEDS }, (_, i) => sampleOf(data, doc, boxId, i + 1)).filter((x) => x.note !== "none" && !x.note?.startsWith("cant:")).map((x) => x.item), h.currency);
   // ヒネコラの髪束は MOD を変えない手: 直下に予見した「打った後」の 1 箱だけ (S-39 ①、11-11 オーナー「1枠ヒネコラ打ったらその直下に枠出来るだけじゃないのそもそも」。

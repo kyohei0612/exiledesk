@@ -310,7 +310,7 @@
   },
   "bad": {},
   "paperOnly": [],
-  "noWatch": 721,
+  "noWatch": 720,
   "noWatchRows": [
     "box A0",
     "box A1",
@@ -505,6 +505,7 @@
     "hand A6",
     "hand A7",
     "hand A8",
+    "hand A9",
     "hand A9b",
     "hand A9d",
     "hand A9e",
@@ -627,6 +628,7 @@
     "hand G14",
     "hand H1",
     "hand H2",
+    "hand H3",
     "hand H4",
     "hand H5",
     "hand H6",
@@ -783,7 +785,6 @@
     "recipe E16",
     "recipe E17",
     "recipe E18",
-    "recipe E20",
     "recipe F1",
     "recipe F2",
     "recipe F3",
@@ -1030,8 +1031,6 @@
     "view H5",
     "view H6",
     "view H7",
-    "view H8",
-    "hand A9",
-    "hand H3"
+    "view H8"
   ]
 }
