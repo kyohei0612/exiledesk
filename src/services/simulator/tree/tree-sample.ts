@@ -15,7 +15,7 @@ export { aimDiff } from "./tree-hand-core";
 import { pathKeyOf } from "./tree-recipe-v1";
 import { docPartOf, itemKeyOf, pathKeyOfBox, premiseOf, type PathLink } from "./tree-sample-key";
 import { aimHeldOn } from "./tree-aim";
-import { ECHO, effectOf, isBone, isCatalyst } from "./tree-hands";
+import { ECHO, effectOf, isBone, isCatalyst, mixKeysOf } from "./tree-hands";
 import { bothOf, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc, boxAims } from "./tree-model";
 import { withTreeTune } from "./tree-tune";
 import { splitTo } from "./tree-shape";
@@ -200,6 +200,7 @@ export function* playHandSteps(data: PatchData, item: StageItem, h: Hand, rng: (
   const r = applyHand(data, item, h.currency, rng, { omens: h.omens, reveal: !keepVeil, want, marks: h.marks });
   if (use && r.applied) {
     use(h.currency);
+    for (const k of mixKeysOf(h)) use(k); // 素材を混ぜたリフォージの手 (fortressMix): ほかの素材も 1 個ずつ
     for (const o of r.handOmensUsed) use(o);
     if (r.echoUsed) use(ECHO);
   }

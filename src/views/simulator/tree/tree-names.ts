@@ -11,7 +11,7 @@ import { freshItem, type PatchData, type StageItem, type StageMod, sameModId } f
 import { startRarityOf } from "../../../services/craft-stage/spec/judge"; import { isAlloyKey } from "../../../services/craft-stage/spec/essence-specs";
 import { goneAlloyAt, goneNamedPlainAt } from "../../../services/simulator/tree/tree-box-shape";
 import { sameAimMod } from "../../../services/simulator/tree/tree-hand-core";
-import { CATALYSING, effectOf, isCatalyst } from "../../../services/simulator/tree/tree-hands";
+import { CATALYSING, effectOf, isCatalyst, mixKeysOf } from "../../../services/simulator/tree/tree-hands";
 import { bothOf, boxAims, fractureMarks, startRarity, startsFractured, type Hand, type SplitWhen, type StartFrom, type TreeBox, type TreeDoc, type TreeRarity } from "../../../services/simulator/tree/tree-model";
 import { useTree } from "./use-tree";
 import { bothPartOf } from "../../../services/simulator/tree/tree-ideal-first";
@@ -277,6 +277,8 @@ export const noWhiteBase = computed(() => !!baseItem.value && startRarityOf(base
 export const startBaseWords = (): [string, string] => (noWhiteBase.value ? ["MOD なしのレア", "a rare with no mods"] : ["白 (ノーマル) のベース", "a white (normal) base"]);
 /** 値段のキー (カレンシー・お告げ・骨・エッセンス・カタリスト) → 画面の言語の名前 (クラフト台の棚と同じ) */
 export const handName = (key: string): string => nameOfKey(key, baseItem.value);
+/** 素材を混ぜたリフォージの手 (fortressMix) の「 + <ほかの素材>」(手の札の素材の後) */
+export const mixWord = (h: Hand): string => mixKeysOf(h).map((k) => ` + ${handName(k)}`).join("");
 /** 値段のキー → 絵 (骨の絵も部位で変わるので木のベースで引く。前はクラフト台のアイテムで引いていた、10-28) */
 export const handIcon = (key: string): string => {
   // 木のベースと相場の表が同じ間は鍵ごとに 1 回だけ引く (相場の行を毎回探すと、縮めるたびに札を描き直す大きな木で重い、run F11 ㉓)。
@@ -316,7 +318,7 @@ function handTail(h: Hand): string {
   const boneVeil = veilKeep(h) ? "keep" : veilPick(h) && !isRevealHand(h.currency) ? "reveal" : null;
   const veilTag = boneVeil === "keep" ? tr(" (未発現のまま)", " (left unrevealed)") : boneVeil === "reveal" ? tr(" (発現)", " (reveal)") : "";
   // リフォージの手 (hand I1): 素材の後に「→ リフォージ (n MOD)」
-  const reforge = h.marks ? tr(` → リフォージ (${h.marks.length} MOD)`, ` → Reforge (${h.marks.length} mod${h.marks.length === 1 ? "" : "s"})`) : "";
+  const reforge = h.marks ? mixWord(h) + tr(` → リフォージ (${h.marks.length} MOD)`, ` → Reforge (${h.marks.length} mod${h.marks.length === 1 ? "" : "s"})`) : "";
   return keep + reforge + (h.free && !boneVeil && !h.marks ? tr(" (狙い無し)", " (no target)") : "") + veilTag + (isCatalyst(h.currency) ? tr(" (品質を最大まで)", " (to max quality)") : "");
 }
 /** レアリティの名前 (0 の箱・スタートの箱・レアリティの札) */

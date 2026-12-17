@@ -166,11 +166,12 @@ const tiers = useTierSkips({ doc: () => t.doc.value, boxId: props.boxId, current
 function dropPicked(a: Aim): void { const d = s.data.value, g = d ? (checkedAims.value.find((x) => x.stone && sameAimMod(d, x, a)) ?? checkedAims.value.find((x) => sameAimMod(d, x, a))) : null; if (g) toggleAim(g); }
 const revealable = computed(() => !!item.value && !!unrevealedOf(item.value)); // 未発現の冒涜が付いた箱は棚に「発現」の札 (TreeRevealCard)
 const outOf = (o: Parameters<typeof outNameOf>[1], a?: Aim | null): string => outNameOf(hand.value, o, a, props.boxId);
+const rf = useHandReforge(() => s.data.value, () => t.doc.value.memoAims ?? [], () => (s.data.value ? aimsOf(s.data.value, t.doc.value) : []), held, item, () => props.current); // リフォージ先の ☑ (hand I2・I2b。狙いの候補が混ぜた素材を見るので aimChoices より前)
 const aimChoices = computed((): Aim[] => {
   const d = s.data.value, it = item.value;
   if (d && it && held.value && isInfinite.value) return hitAimsOf(d, t.doc.value, props.boxId, it, handOf({ held: held.value, omens: omens.value, spam: false, spamMax: null, free: false, echo: echo.value }), t.goals.value);
   if (!d || !it || !held.value) return [];
-  const base = hitChoicesOf(d, t.doc.value, props.boxId, it, { held: held.value, omens: omens.value, echo: echo.value, veil: boneVeil.value ? "pick" : veil.value }, t.goals.value).map(tiers.withSkip); // 段を外した完成の狙い (hand C15)
+  const base = hitChoicesOf(d, t.doc.value, props.boxId, it, { held: held.value, omens: omens.value, echo: echo.value, veil: boneVeil.value ? "pick" : veil.value, mix: rf.mix.value }, t.goals.value).map(tiers.withSkip); // 段を外した完成の狙い (hand C15)
   // 骨・発現: 完成の狙いの候補 + 窓で選んだ MOD (選んだ段のまま。この箱の候補に同じ MOD が無ければ、完成形にある MOD でも捨てずに足す = hand F10)
   return base.concat(boneVeil.value || held.value === "reveal" || addsRandomMod(held.value) ? extraAims.value.filter((x) => x.stone || !base.some((g) => sameAimMod(d, g, x))) : []);
 });
@@ -257,7 +258,6 @@ const addLabels = computed((): string[] => (keepShow.value && !!held.value && ef
 /** ルーンのソケットの選び (hand E4、use-hand-rune) */
 const { runeAt, socketWhy, runeHold, runePick, RUNE_PICK, runeNote, onSocket } = useHandRune(held, item, shelfItem, () => problem.value, () => ok());
 const handRaw = computed((): Hand | null => (held.value ? handOf({ held: held.value, omens: omens.value, spam: spam.value, spamMax: spamMax.value, free: freeOn.value && !spam.value, echo: echo.value, veil: veil.value, ...(keepAsk.value ? { keep: k.aims.value } : loneGone.value ? { keep: loneKeep.value } : {}), ...(divOn.value && divTargets.value.length ? { targets: divTargets.value.map((x) => ({ ...x })), ...(divReset.value && item.value?.foreseen ? { foreReset: true as const } : {}) } : {}) }) : null));
-const rf = useHandReforge(() => s.data.value, () => t.doc.value.memoAims ?? [], () => (s.data.value ? aimsOf(s.data.value, t.doc.value) : []), held, item, () => props.current); // リフォージ先の ☑ (hand I2・I2b)
 const hand = computed((): Hand | null => { const h0 = handRaw.value, h = h0 && rf.on.value ? { ...h0, marks: [...rf.marks.value] } : h0; return h && runeAt.value && runeHold.value ? { ...h, currency: `${RUNE_PREFIX}${runeNameOf(h.currency)}@${runeAt.value}` } : h; });
 const kind = computed((): HandKind | null => (hand.value ? kindOf(hand.value) : null)); /** 削減を含む手の分かれ方の一行 (S-65c ⑨) */ const lvHint = computed(() => (s.data.value && !problem.value ? whittleHint(s.data.value, t.doc.value, props.boxId, hand.value) : null));
 /** 結果の箱の文 (写しに手を付けて「狙いが消えた」が出来るかを見る) */

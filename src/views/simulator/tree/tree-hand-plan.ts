@@ -196,10 +196,10 @@ export function hitAimsOf(data: PatchData, doc: TreeDoc, boxId: string, item: St
  * 次に打つ手の窓の「当たりの箱にする MOD」の候補 = 付く MOD を選べない手 (FREE_EFFECTS) で付きうる完成の狙い (狙い無しでも繰り返しでもない形で hitAimsOf に聞く)。
  * 画面 (TreeHandShelf) と、なぜ付かないかの一言 (tree-aim-why) が同じ物を呼ぶ (hand C10)
  */
-export function hitChoicesOf(data: PatchData, doc: TreeDoc, boxId: string, item: StageItem, p: Pick<HandPick, "held" | "omens" | "echo" | "veil">, goals: readonly Aim[]): Aim[] {
+export function hitChoicesOf(data: PatchData, doc: TreeDoc, boxId: string, item: StageItem, p: Pick<HandPick, "held" | "omens" | "echo" | "veil"> & { mix?: readonly string[] }, goals: readonly Aim[]): Aim[] {
   // 印の無い木の乱数のフラクチャーも ☑ で狙いを選べる (候補 = 見本に付いている完成の狙い。スイッチ fracPick)
   if (effectOf(p.held) === "fracture" && !fractureMarks(doc).length) return hitAimsOf(data, doc, boxId, item, { ...handOf({ held: p.held, omens: p.omens }), pick: "random" }, goals);
-  if (isForgeHand(p.held)) return reforgeAims(data, goals, item, p.held); // フォージマーク・血の小瓶: その素材で付きうる完成形の狙い (hand I5)
+  if (isForgeHand(p.held)) return reforgeAims(data, goals, item, p.held, p.mix); // フォージマーク・血の小瓶: その素材で付きうる完成形の狙い (hand I5。混ぜた手はほかの乱数の素材の分も、fortressMix)
   if (!FREE_EFFECTS.includes(effectOf(p.held)) || isFixedHand(p.held)) return [];
   return hitAimsOf(data, doc, boxId, item, handOf({ held: p.held, omens: p.omens, echo: p.echo, veil: p.veil }), goals, true);
 }

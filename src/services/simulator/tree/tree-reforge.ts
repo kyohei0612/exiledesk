@@ -9,12 +9,12 @@ import { markRow, markTargets } from "../../craft-stage/apply-mark";
 import { markReforgeOutcomes } from "../sim-engine";
 import { heldOn, junkOf } from "./tree-aim";
 import { missAims } from "./tree-miss";
-import { isFortressHand, isUpgradeHand } from "./tree-hands";
+import { isFortressHand, isUpgradeHand, mixKeysOf, splitMark } from "./tree-hands";
 import { bothKeyOf, type Aim, type OutKind, type TreeDoc } from "./tree-model";
-import { applyReforgeHand } from "./tree-hand-core";
+import { applyReforgeHand, reforgeOutcomesOf } from "./tree-hand-core";
 
 /** 血の小瓶のリフォージの手がある木 (run D16c: 割合・費用の説明に「ブラッド MOD の重みは仮」を 1 行) */
-export const hasBloodHand = (d: TreeDoc): boolean => Object.values(d.boxes).some((b) => !!b.hand && markRow(b.hand.currency)?.mark === "bloodmark");
+export const hasBloodHand = (d: TreeDoc): boolean => Object.values(d.boxes).some((b) => !!b.hand && [b.hand.currency, ...mixKeysOf(b.hand)].some((k) => markRow(k)?.mark === "bloodmark"));
 /** フォージマーク・血の小瓶 (付いた MOD で当たり / 外れに分かれるリフォージの手、hand I5・I6)。アップグレードは打った後 1 つ (hand I4) */
 export const isForgeHand = (key: string | null | undefined): boolean => isFortressHand(key) && !isUpgradeHand(key);
 /** 外れ MOD のリフォージ先の印 (側ごと、hand I3) */
@@ -32,10 +32,10 @@ const junkSet = (data: PatchData, aims: readonly Aim[], item: StageItem): Set<St
 export function reforgeMarkOf(data: PatchData, aims: readonly Aim[], item: StageItem, m: StageMod): string {
   return junkSet(data, aims, item).has(m) ? `${JUNK}${m.side}` : m.modId;
 }
-/** 品の MOD の id の並び (手の窓で ☑ した行) → 手のリフォージ先 */
-export function reforgeMarksOf(data: PatchData, aims: readonly Aim[], item: StageItem, rowIds: readonly string[]): string[] {
+/** 品の MOD の id の並び (手の窓で ☑ した行) → 手のリフォージ先。byOf = 行の素材が手の素材と違う時のその素材 (混ぜた手、スイッチ fortressMix) */
+export function reforgeMarksOf(data: PatchData, aims: readonly Aim[], item: StageItem, rowIds: readonly string[], byOf: (id: string) => string | null = () => null): string[] {
   const on = modIdSet(rowIds);
-  return allMods(item).filter((m) => on.holds(m.modId)).map((m) => reforgeMarkOf(data, aims, item, m));
+  return allMods(item).filter((m) => on.holds(m.modId)).map((m) => { const k = reforgeMarkOf(data, aims, item, m), by = byOf(m.modId); return by ? `${k}@${by}` : k; });
 }
 /**
  * 手のリフォージ先 → この品で印を付ける MOD の id (エンジンの hint.remove に渡す)。外れはその側の外れ MOD の並びの先頭から、ネームドは品の同じ MOD。
@@ -43,11 +43,11 @@ export function reforgeMarksOf(data: PatchData, aims: readonly Aim[], item: Stag
  */
 export function reforgeTargets(data: PatchData, aims: readonly Aim[], item: StageItem, marks: readonly string[]): string[] | null {
   const junk = junkSet(data, aims, item), used = new Set<StageMod>(), out: string[] = [];
-  for (const k of marks) {
-    const side = k.startsWith(JUNK) ? k.slice(JUNK.length) : null, id = modIdSet([k]);
+  for (const mk of marks) {
+    const [k, by] = splitMark(mk), side = k.startsWith(JUNK) ? k.slice(JUNK.length) : null, id = modIdSet([k]);
     const m = allMods(item).find((x) => !used.has(x) && !x.fractured && (side ? junk.has(x) && x.side === side : id.holds(x.modId)));
     if (!m) return null;
-    used.add(m); out.push(m.modId);
+    used.add(m); out.push(by ? `${m.modId}@${by}` : m.modId); // 混ぜた手の素材は後ろにそのまま (tree-hand-core の applyReforgeHand が読む)
   }
   return out;
 }
@@ -59,14 +59,14 @@ export function reforgeRows(data: PatchData, goals: readonly Aim[], item: StageI
   const miss = junkSet(data, goals, item);
   return markTargets(item, key).filter((m) => (isUpgradeHand(key) ? !miss.has(m) : miss.has(m)));
 }
-/** フォージマーク・血の小瓶で付きうる完成形の狙い (hand I5。リフォージ先 1 つずつのエンジンの行き先で付く物) */
-export function reforgeAims(data: PatchData, goals: readonly Aim[], item: StageItem, key: string): Aim[] {
-  const added = reforgeRows(data, goals, item, key).flatMap((m) => { const r = markReforgeOutcomes(data, item, key, [m.modId]); return Array.isArray(r) ? r.filter((o) => !o.void).flatMap((o) => o.added) : []; });
+/** フォージマーク・血の小瓶で付きうる完成形の狙い (hand I5。リフォージ先 1 つずつのエンジンの行き先で付く物)。mix = 混ぜた手のほかの素材 (fortressMix、乱数の素材だけ足す) */
+export function reforgeAims(data: PatchData, goals: readonly Aim[], item: StageItem, key: string, mix: readonly string[] = []): Aim[] {
+  const added = [key, ...mix.filter((k) => k !== key && isForgeHand(k))].flatMap((key) => reforgeRows(data, goals, item, key).flatMap((m) => { const r = markReforgeOutcomes(data, item, key, [m.modId]); return Array.isArray(r) ? r.filter((o) => !o.void).flatMap((o) => o.added) : []; }));
   return goals.filter((a) => !a.fractured && added.some((m) => heldOn(data, [m], a, sameText)));
 }
 
 /** この手で新しく固定になった MOD (リフォージで付いた物) */
-const fixedNow = (before: StageItem, after: StageItem): StageMod[] => { const was = new Set(allMods(before).filter((m) => m.fractured)); return allMods(after).filter((m) => m.fractured && !was.has(m)); }; // 固定のある品には打てない (hand I0) ので、打った後の固定は全部この手の物
+const fixedNow = (before: StageItem, after: StageItem): StageMod[] => { const was = new Set(allMods(before).filter((m) => m.fractured)); return allMods(after).filter((m) => m.fractured && !was.has(m) && !!m.mark); }; // 固定のある品には打てない (hand I0) ので、打った後の固定は全部この手の物。印の種類 (mark) の無い固定 = 混ぜた手のアップグレードで上げた狙い (確定、I4) は数えない
 /**
  * 1 人の結果の分け (hand I6): 付いた MOD が全部 ☑ の狙い = 当たり (2 つ以上なら組の鍵 a:、hand C8 の形)。1 つでも外れ (☑ に無い完成形の狙いも) = 外れの数の鍵 rf:<n>
  */
@@ -87,7 +87,7 @@ export function reforgeOuts(data: PatchData, aims: readonly Aim[], items: readon
   for (const it of items) {
     const ts = reforgeTargets(data, aims, it, marks);
     if (!ts?.length) continue;
-    const r = markReforgeOutcomes(data, it, key, ts);
+    const r = reforgeOutcomesOf(data, it, key, ts);
     const afters = r === "tooMany" ? Array.from({ length: DRAWS }, (_, i) => applyReforgeHand(data, it, key, mulberry32(i + 1), ts)).filter((x) => x.applied).map((x) => x.item) : (r ?? []).filter((o) => !o.void).map((o) => o.item);
     for (const a of afters) {
       const oc = reforgeOutcome(data, own, it, a), e = { out: oc.out, aim: oc.hits[0] ?? null, ...(oc.junkKey ? { junkKey: oc.junkKey } : {}) };

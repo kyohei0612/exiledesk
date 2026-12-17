@@ -17,6 +17,10 @@ export const isFluxHand = (key: string): boolean => !isRuneHand(key) && actionCl
 export const isFortressHand = (key: string | null | undefined): boolean => !!key && isMark(key);
 /** アップグレードの 3 品 (クリムゾンカッパー・深紅の皮・深紅の銀) = 段を 1 つ上げて固定、結果は 1 つ (hand I2b・I4。種類はエンジンの markRow) */
 export const isUpgradeHand = (key: string | null | undefined): boolean => isFortressHand(key) && markRow(key!)?.mark === "upgrade";
+/** 素材を混ぜたリフォージの手 (スイッチ fortressMix、progress/sim-fortress-next.md の Q9): 手の素材と違う素材の印は `<リフォージ先>@mark:<英語名>`。[リフォージ先, 素材 (無ければ手の素材)] */
+export const splitMark = (k: string): [string, string | null] => { const i = k.indexOf("@mark:"); return i < 0 ? [k, null] : [k.slice(0, i), k.slice(i + 1)]; };
+/** 混ぜた手の、手の素材のほかの素材 (費用は素材ごと 1 個 = エンジンの数えと同じ) */
+export const mixKeysOf = (h: { currency: string; marks?: readonly string[] }): string[] => [...new Set((h.marks ?? []).map((k) => splitMark(k)[1]).filter((x): x is string => !!x && x !== h.currency))];
 /** 結果が「打った後」の箱 1 つの手 (ルーン hand E4 と、ルーンと同じに扱うアップグレードのリフォージ hand I4) */
 export const isOneAfterHand = (key: string | null | undefined): boolean => !!key && (isRuneHand(key) || isUpgradeHand(key));
 /** 手の窓に ☑ を出さず、当たりの箱を選ばない確定の手 (ルーン S-31e・フラックス S-31h・アップグレードのリフォージ hand I4。フラックスはスイッチ treeFlux の間だけ) */

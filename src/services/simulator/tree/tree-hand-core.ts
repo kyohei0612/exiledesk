@@ -5,9 +5,9 @@
 import { modIdSet, applyCurrency, baseSocketsOf, forceKey, freshItem, isCraftedSource, mulberry32, omenBlock, revealKey, revealOffers, sameAimTarget, unrevealedOf, useReason, type AimTarget, type PatchData, type StageApply, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { heldOn, junkOf, type AimDiffOpts, type TierAim } from "./tree-aim";
 import { missAims } from "./tree-miss";
-import { ECHO as ABYSSAL_ECHO_OMEN, isFortressHand, splitOmens } from "./tree-hands";
+import { ECHO as ABYSSAL_ECHO_OMEN, isFortressHand, splitMark, splitOmens } from "./tree-hands";
 import { REFORGE } from "../../craft-stage/apply-mark";
-import { markReforgeBlock } from "../sim-engine";
+import { markReforgeBlock, markReforgeOutcomes, type StepOutcome } from "../sim-engine";
 import { tr } from "../../../i18n/lang";
 import { isRevealHand } from "./tree-veil";
 import { aimTargetOf } from "./tree-ele-any";
@@ -140,19 +140,35 @@ export function applyHand(data: PatchData, item: StageItem, key: string, rng: ()
  */
 export function applyReforgeHand(data: PatchData, item: StageItem, key: string, rng: () => number, marks: readonly string[]): StageApply {
   marks = junkFirst(item, marks); // 木を持たない口 (打てるかの見張り) は外れの印を側の先頭の MOD に (木を持つ入口は tree-reforge の reforgeHandOn で先に直す)
-  const why = markReforgeBlock(data, item, key, marks);
+  const why = marks.some(isMixMark) ? null : markReforgeBlock(data, item, key, marks); // 混ぜた手 (fortressMix) は印ごとのエンジンの断りで止まる
   if (why) return { applied: false, item, added: [], removed: [], reason: why };
   let cur = item;
-  for (const mk of marks) { const x = applyCurrency(data, cur, key, rng, [], { remove: mk }); if (!x.applied) return { ...x, item }; cur = x.item; }
+  for (const mk of marks) { const [t, by] = splitMark(mk), x = applyCurrency(data, cur, by ?? key, rng, [], { remove: t }); if (!x.applied) return { ...x, item }; cur = x.item; }
   const r = applyCurrency(data, cur, REFORGE, rng);
   return r.applied ? r : { ...r, item };
 }
 
-/** 外れの印 `junk:<側>` (hand I3) をその側の固定でない MOD の並びの先頭に (ネームドの印の MOD は飛ばす) */
+/** 混ぜた手の印 (手の素材と違う素材、tree-hands の splitMark) */
+const isMixMark = (k: string): boolean => splitMark(k)[1] != null;
+/**
+ * リフォージの手の行き先の一覧 (ジン部長の markReforgeOutcomes)。混ぜた手 (fortressMix) はエンジンの口が素材 1 つなので "tooMany" (呼ぶ側が打って集める = applyReforgeHand)。
+ * ジン部長の口が素材を印ごとに受けるようになったらここ 1 か所を差し替える
+ */
+export function reforgeOutcomesOf(data: PatchData, item: StageItem, key: string, targets: readonly string[]): StepOutcome[] | null | "tooMany" {
+  return targets.some(isMixMark) ? "tooMany" : markReforgeOutcomes(data, item, key, targets);
+}
+/** リフォージの手が打てない理由 (null = 打てる)。混ぜた手は 1 回打った時のエンジンの断り */
+export function reforgeBlockOf(data: PatchData, item: StageItem, key: string, targets: readonly string[]): string | null {
+  if (!targets.some(isMixMark)) return markReforgeBlock(data, item, key, targets);
+  const r = applyReforgeHand(data, item, key, mulberry32(1), targets);
+  return r.applied ? null : (r.reason ?? tr("リフォージできない", "Can't reforge"));
+}
+
+/** 外れの印 `junk:<側>` (hand I3) をその側の固定でない MOD の並びの先頭に (ネームドの印の MOD は飛ばす。混ぜた手の素材の印 @mark: はそのまま後ろに) */
 function junkFirst(item: StageItem, marks: readonly string[]): readonly string[] {
   if (!marks.some((k) => k.startsWith("junk:"))) return marks;
-  const named = modIdSet(marks.filter((k) => !k.startsWith("junk:"))), used = new Set<StageMod>();
-  return marks.map((k) => { if (!k.startsWith("junk:")) return k; const m = modsOf(item).find((x) => !used.has(x) && !x.fractured && x.side === k.slice(5) && !named.holds(x.modId)); if (!m) return k; used.add(m); return m.modId; });
+  const named = modIdSet(marks.map((k) => splitMark(k)[0]).filter((k) => !k.startsWith("junk:"))), used = new Set<StageMod>();
+  return marks.map((k) => { const [t, by] = splitMark(k); if (!t.startsWith("junk:")) return k; const m = modsOf(item).find((x) => !used.has(x) && !x.fractured && x.side === t.slice(5) && !named.holds(x.modId)); if (!m) return k; used.add(m); return by ? `${m.modId}@${by}` : m.modId; });
 }
 
 interface StartMod { modId: string; tier: number; fractured?: boolean }

@@ -8,13 +8,13 @@
  */
 import { aimHits, mulberry32, sameAimTarget, stageTuning, unrevealedOf, type PatchData, type StageItem, type StageSide } from "../../craft-stage/engine";
 import { stepOutcomesOrTooMany } from "../sim-engine/outcomes";
-import { revealOutcomes } from "../sim-engine/reveal-outcomes"; import { markReforgeOutcomes } from "../sim-engine"; import { reforgeHandOn } from "./tree-reforge";
+import { revealOutcomes } from "../sim-engine/reveal-outcomes"; import { reforgeHandOn } from "./tree-reforge";
 import { boxOutcomeOf, holdBefore } from "./tree-outcome"; import { essenceHold } from "./tree-hit"; import { runeSkip } from "./tree-rune-held";
 import { aimFloorItem } from "./tree-aim-floor"; import { stepOutsByCardShared, stepOutsShared } from "./tree-step-memo"; import { altReach, kindMerged } from "./tree-outs-kind"; import { cardsFor } from "./tree-card-outs";
 import { famOf, goalFamilies, itemTaking, junkClean, junkTaking, swapJunk } from "./tree-junk-frame";
 import { outBoxOf } from "./tree-shape";
 import { engineOmens, isCatalyst, isFortressHand } from "./tree-hands";
-import { applyHand, regains } from "./tree-hand-core";
+import { applyHand, reforgeOutcomesOf, regains } from "./tree-hand-core";
 import { aimsOf, docHeld, holdDocSig, playHand, putCapped, startItemOf } from "./tree-sample";
 import { aimHeldOn } from "./tree-aim";
 import { aimTargetOf } from "./tree-ele-any";
@@ -84,7 +84,7 @@ function outsOf(data: PatchData, item: StageItem, b: TreeBox, wanted: readonly A
     const s = (cards ? stepOutsByCardShared(data, item, key, engineOmens(h), cards) : undefined) ?? stepOutsShared(data, item, key, engineOmens(h)); // 洗い出しと同じ数え上げ (run F11 ⑦)。(A9e) 札 cards があれば数える時から札ごと (未発現が付く・表せない手は 1 本ずつ)
     if (s === "tooMany") return s;
     if (s) rs = s.filter((r) => !r.void);
-    else { const mo = h.marks && isFortressHand(key) ? markReforgeOutcomes(data, item, key, h.marks) : null, r = Array.isArray(mo) ? null : applyHand(data, item, key, mulberry32(1), { omens: h.omens, marks: h.marks }); rs = Array.isArray(mo) ? mo.filter((x) => !x.void).map((x) => ({ p: x.p, item: x.item })) : r?.applied ? [{ p: 1, item: r.item }] : []; } // リフォージの手はエンジンの行き先 (hand I3・I7、多すぎれば 1 回打つ)
+    else { const mo = h.marks && isFortressHand(key) ? reforgeOutcomesOf(data, item, key, h.marks) : null, r = Array.isArray(mo) ? null : applyHand(data, item, key, mulberry32(1), { omens: h.omens, marks: h.marks }); rs = Array.isArray(mo) ? mo.filter((x) => !x.void).map((x) => ({ p: x.p, item: x.item })) : r?.applied ? [{ p: 1, item: r.item }] : []; } // リフォージの手はエンジンの行き先 (hand I3・I7、多すぎれば 1 回打つ)
   }
   // 骨がこの手で消した MOD (数え上げの removed) は発現で取り戻さない (回す時の tree-hand-core の revealFirst と同じ、S-60e2。残りで割合を割り直す)
   if (veilPick(h)) rs = rs.flatMap((r) => { if (!unrevealedOf(r.item)) return [r]; const gone = (r as { removed?: ReadonlyArray<{ modId: string }> }).removed ?? [], all = revealOutcomes(data, r.item), kept = all.filter((x) => !x.added.some((m) => regains(data, gone, m))), use = kept.length ? kept : all, t = use.reduce((n, x) => n + x.p, 0) || 1; return use.map((x) => ({ p: (r.p * x.p) / t, item: x.item })); });
