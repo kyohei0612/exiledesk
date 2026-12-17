@@ -75,7 +75,7 @@ export const VG_SCENES = {
   S: { owner: "simulator", ja: "ティア調整の窓 (A の木で完成形の札の「ティア調整」)", url: "/web.html#recipe={tree}", prep: "simTier", watch: ["src/views/simulator/"], at: { file: "src/views/simulator/tree/TreeTierBulk.vue", has: "data-tree-tier-bulk" } },
   // 人が書く記事のページ (post.md P-02・P-91、12-05 デザイン部長): 操作の画面なので広告の枠を置かない。名前が無い端末では名前の窓、ある端末では自分の記事の一覧
   T: { owner: "design", ja: "人が書く記事のページ ?page=post (名前の窓か自分の記事の一覧)", url: "/web.html?page=post", prep: "plain", wait: "[data-post-nick], [data-post-list]", at: { file: "src/views/post/PostList.vue", has: "data-post-list" } },
-  // シミュの 4 段 (12-11 デザイン部長、ブラック 269)。本番 0.1.903 で木の板を広く (treeRoom) の縦の flex がベース選び (?page=sim-base) にも掛かり、タブと一覧が窓の右の外へ出たのを
+  // シミュの 4 段 (12-11 デザイン部長、ブラック 269)。本番 0.1.903 で入った木の板を広くする縦の flex がベース選び (?page=sim-base) にも掛かり、タブと一覧が窓の右の外へ出たのを
   // 場面が無く × 0 で通した。watch は付けない (崩れの元 src/styles/tree-forge-b.css はシミュの画面のファイルの外 = 付けると飛んでいた)
   U: { owner: "simulator", ja: "シミュのベース選び ?page=sim-base (白紙の完成形の設定 1)", url: "/web.html?page=sim-base", prep: "plain", wait: "[data-rec=tree-goal] [data-tree-base-pick]", widths: [...SIM_STEP_W, [844, 390, true]], at: { file: "src/views/simulator/tree/TreeBasePick.vue", has: "data-tree-base-pick" } },
   V: { owner: "simulator", ja: "シミュの完成の MOD (見本の木で流れの帯の「2」)", url: "/web.html#recipe={tree}", prep: "simGoalMods", widths: SIM_STEP_W, at: { file: "src/views/simulator/tree/TreeGoalPage.vue", has: "data-tree-goal-steps" } },

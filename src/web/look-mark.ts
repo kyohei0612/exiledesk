@@ -1,6 +1,6 @@
 /**
  * look-mark.ts — 一新 B「夜の鍛冶場」を 1 画面ずつ広げる印 (U-49、12-10 デザイン部長)。
- * 印の付け外しはここ 1 か所: スイッチ forgeLook が開いていて、今のページが FORGE_PAGES の時だけ <html data-look="forge">。
+ * 印の付け外しはここ 1 か所: 今のページが FORGE_PAGES の時だけ <html data-look="forge">。
  * 土台 (style.css のトークン・styles/forge-*.css・motion.css) はこの印の時だけ効く。全部の画面が済んだら印ごと消す (U-49)。
  * 皮 (U-49b) は印の画面では差し色の色相だけ: data-skin-hue と --skin-hue (= 12 か月の表の見出しの色相 a) を書く。
  */
@@ -55,9 +55,8 @@ function apply(on: boolean, choice: string): void {
   root.style.setProperty("--skin-hue", String(k.a));
 }
 
-/** 入口 (main.ts) で 1 回。スイッチの閉じた本番では何もしない */
+/** 入口 (main.ts) で 1 回 */
 export function startLookMark(): void {
-  if (!flag("forgeLook")) return;
   watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
   if (flag("emuFrame")) markEmuFrame();
   startCardMotion();

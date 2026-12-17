@@ -52,11 +52,11 @@
   z-index: 2;
   padding: 2px;
 }
-/* (U-54 ①、スイッチ sideGrid) 右の列は完成形の札・保存の帯・ミニマップ・倍率の道具をみな 1 つの送りで送る (列 [data-tree-side] の縦の送り、goal-card-full.css)。
+/* (U-54 ①) 右の列は完成形の札・保存の帯・ミニマップ・倍率の道具をみな 1 つの送りで送る (列 [data-tree-side] の縦の送り、goal-card-full.css)。
    前は道具の段 (TreeCanvasTools の外の箱、保存の帯も入る) を列の下に貼り付け (sticky) ていたが、札の下が帯に隠れて札だけ別に送られて見えた。
    12-11 オーナー「別に固定しなくていいそこの未保存のレシピ名以下は全体スクロールでいいよこの中では」で、どの高さでも貼り付けない。
    position: relative と z-index は、この箱の中の保存の帯から上へ開くレシピの窓を、完成形の札の右上のティア調整 (goal-tier-top.css の z-index 11) より上にするため (12-11) */
-html[data-flag-sidegrid] [data-tree-side-col] [data-tree-side]:not([data-side-narrow]) > div:has(> [data-tree-tools]) {
+html:root [data-tree-side-col] [data-tree-side]:not([data-side-narrow]) > div:has(> [data-tree-tools]) {
   position: relative;
   z-index: 12;
   padding-top: 6px;
