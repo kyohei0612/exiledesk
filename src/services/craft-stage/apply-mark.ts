@@ -10,9 +10,9 @@
 import marksRaw from "./marks-100.json";
 import marksDbRaw from "./marks-db-100.json";
 import { client100On } from "../htc/client-100-on";
-import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, withValues, without } from "./stage-core";
+import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, withMod, withValues, without } from "./stage-core";
 import { bloodModIdsFor, withBloodMods } from "./blood-mods";
-import { addOne } from "./stage-draw";
+import { addOne, type PoolOpts } from "./stage-draw";
 import { modTierWeights } from "../../vendor/poe2htc/engine/pool";
 import { inAny, type ItemGroup } from "../mods/item-classes";
 import { tr } from "../../i18n/lang";
@@ -122,16 +122,26 @@ export function markBlock(item: StageItem, key: string): string | null {
  * 引けなければ null
  */
 function fixMark(data: PatchData, item: StageItem, old: StageMod, r: MarkRow, rng: () => number): { item: StageItem; added: StageMod } | null {
+  const d = markDrawOf(data, item, old, r);
+  const got = addOne(d.data, d.base, d.floor, rng, d.opts);
+  return got ? markFixed(d.base, got.mod, old) : null;
+}
+/**
+ * fixMark の引き方 (印の MOD を外した品 base から、data・下限 floor・opts で addOne / addChoices)。
+ * 打つ処理 (fixMark) と全部の枝に分ける数え上げ (sim-engine/reforge-outcomes.ts の markReforgeOutcomes) の 1 か所 (12-17、シミュの頼み J1)
+ */
+export function markDrawOf(data: PatchData, item: StageItem, old: StageMod, r: MarkRow): { data: PatchData; base: StageItem; floor: number; opts: PoolOpts & { sides: readonly StageSide[] } } {
   // S4: MOD レベル 65 以上が付く MOD を指すなら段の下限に (選んだ MOD を指すなら選ぶ時に見終わっている)
   const floor = levelOnChosen(r) ? 0 : r.minModLevel ?? 0;
   const blood = r.mark === "bloodmark";
-  const dat = blood ? withBloodMods(data) : data;
   const normal = effectiveCls(item).pools.normal;
   const pools = (side: StageSide): readonly string[] => (side === "prefix" ? normal.prefixes : blood ? [...normal.suffixes, ...bloodModIdsFor(item.cls)] : normal.suffixes);
-  const got = addOne(dat, without(item, old), floor, rng, { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item, pools });
-  if (!got) return null;
-  const added: StageMod = { ...got.mod, fractured: true, mark: old.mark, markBy: old.markBy };
-  return { item: replaced(got.item, got.mod, added), added };
+  return { data: blood ? withBloodMods(data) : data, base: without(item, old), floor, opts: { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item, pools } };
+}
+/** 引いた MOD sm を固定 (フラクチャー) にして印の種類を写し、base に付けた品 */
+export function markFixed(base: StageItem, sm: StageMod, old: StageMod): { item: StageItem; added: StageMod } {
+  const added: StageMod = { ...sm, fractured: true, mark: old.mark, markBy: old.markBy };
+  return { item: withMod(base, added), added };
 }
 
 /**
@@ -169,7 +179,7 @@ export function applyMark(data: PatchData, item: StageItem, key: string, rng: ()
  * アップグレードフォージマーク (client100 の間): 印の MOD の段を 1 つ上げる (同じ MOD の、今より MOD レベルの高い段のうち一番低い物。品のアイテムレベルまで)。
  * 上げた MOD は固定 (フラクチャー) になる (フォージマークの 1 つ = Forgemarks の頁「リフォージで固定の MOD になる」、オーナー 12-11「固定だねフォージマークするって書いてあるからな」)。上の段が無ければ null
  */
-function upgradeMark(data: PatchData, item: StageItem, old: StageMod, rng: () => number): { item: StageItem; added: StageMod } | null {
+export function upgradeMark(data: PatchData, item: StageItem, old: StageMod, rng: () => number): { item: StageItem; added: StageMod } | null {
   const mod = data.mods.get(old.modId);
   if (!mod) return null;
   const cur = mod.tiers[old.tierIndex]?.ilvl ?? old.modLevel;

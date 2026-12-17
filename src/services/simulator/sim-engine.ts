@@ -21,6 +21,8 @@ export { spamCounts, spamCountsSteps } from "./sim-engine/spam-counts";
 // 1 手の行き先の一覧 (消える・付く・未発現・フラクチャーの枝ごとの割合と打った後のアイテム)。枝が STEP_OUTCOMES_MAX を超える手 (錬金など 3 つ以上足す) は数え上げない
 export type { StepOutcome } from "./sim-engine/outcomes";
 export { stepOutcomes, stepOutcomesOrTooMany, STEP_OUTCOMES_MAX } from "./sim-engine/outcomes";
+// 城塞の素材のリフォージの手 (素材 + 印 + リフォージを 1 手) の行き先 (E-43・E-99、12-17 シミュの頼み J1)。札まとめは card を渡す
+export { markReforgeOutcomes, markReforgeBlock } from "./sim-engine/reforge-outcomes";
 // 発現の行き先 = 出うる MOD ごとに 1 つ (人が選ぶ手、乱数で候補を引かない。E-99・S-200)
 export { revealOutcomes } from "./sim-engine/reveal-outcomes";
 // エッセンスの見出しの文 (チュートリアルの動画)

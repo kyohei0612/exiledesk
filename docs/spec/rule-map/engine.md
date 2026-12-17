@@ -21,7 +21,7 @@
 | E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 14 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |
-| E-11a | 印 | scripts/build-essence-families-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:held・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/mod-list.ts:ListRow ほか 17 |
+| E-11a | 印 | scripts/build-essence-families-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:held・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/mod-list.ts:ListRow ほか 18 |
 | E-11b | 印 | src/services/craft-stage/apply-currency.ts:implicitSetKey・src/services/craft-stage/apply-currency.ts:over・src/services/craft-stage/apply-force.ts:anyLevel・src/services/craft-stage/run-plan.ts:r・src/services/craft-stage/spec/essence-specs.ts:ESSENCE_SOURCE ほか 13 |
 | E-11c | 印 | scripts/fix-runeforged-100.mjs:(頭)・src/services/craft-stage/stage-bases.ts:REQ_LEVEL_100・src/services/craft-stage/stage-bases.ts:REQ_LEVEL_RATIO・src/services/craft-stage/stage-bases.ts:reqOfItem・tests/engine-rules.test.ts:(頭) ほか 1 |
 | E-11d | 印 | scripts/_mark-floor-probe.test.ts:(頭)・src/services/craft-stage/spec/desecrate-specs.ts:MARK_FLOOR_RATIO・src/services/craft-stage/spec/desecrate-specs.ts:GRADES・src/services/craft-stage/spec/orb-specs.ts:CHAOS_FLOOR・src/services/craft-stage/spec/orb-specs.ts:floorLimits ほか 10 |
@@ -74,7 +74,7 @@
 | E-40 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/apply-force.ts:(頭)・src/services/craft-stage/spec/essence-specs.ts:BREACH_ESSENCE_SPEC・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS ほか 5 |
 | E-41 | 印 | scripts/check-spec-guards.mjs:(頭)・src/services/craft-stage/spec/types.ts:Limit・src/services/craft-stage/stage-core.ts:unfracturable・src/services/craft-stage/stage-core.ts:fractureCandidates・src/services/craft-stage/tier-rank.ts:isDesecratedSource ほか 4 |
 | E-42 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS・src/services/craft-stage/spec/types.ts:Limit・src/services/simulator/sim-odds.ts:PATH_CAP ほか 2 |
-| E-43 | 印 | scripts/build-base-art-from-client.mjs:rmSync・scripts/build-blood-mods-100.mjs:(頭)・scripts/build-marks-db-100.mjs:(頭)・src/components/for-share/mod-list/stage-mod-list-look.ts:bloodWeightNote・src/services/craft-stage/apply-currency.ts:applyInner ほか 19 |
+| E-43 | 印 | scripts/build-base-art-from-client.mjs:rmSync・scripts/build-blood-mods-100.mjs:(頭)・scripts/build-marks-db-100.mjs:(頭)・src/components/for-share/mod-list/stage-mod-list-look.ts:bloodWeightNote・src/services/craft-stage/apply-currency.ts:applyInner ほか 21 |
 | E-43a | 印 | src/services/craft-stage/apply-mark.ts:(頭)・src/services/craft-stage/apply-mark.ts:MarkRow・src/services/craft-stage/apply-mark.ts:MarkRules・src/services/craft-stage/apply-mark.ts:markRules・src/services/craft-stage/mark-help.ts:(頭) ほか 4 |
 | E-50 | 印 | src/services/craft-stage/apply-essence.ts:infiniteChoices・src/services/craft-stage/apply-essence.ts:essenceTierVerdict・src/services/craft-stage/spec/judge.ts:free・src/state/for-share/craft-stage-help-mods.ts:sp |
 | E-51 | 印 | scripts/analysis/runic-fork-ev.mjs:(頭)・scripts/analysis/sacred-focus-ev.mjs:(頭)・src/services/craft-stage/apply-essence.ts:essenceMods・src/services/craft-stage/spec/basis.ts:Removal・src/services/craft-stage/spec/basis.ts:removalOf ほか 8 |
@@ -115,7 +115,7 @@
 | E-82 | 印 | scripts/ai-tree/lib/runner.mjs:personSeeds・src/services/htc/rng.ts:mulberry32 |
 | E-83 | 印 | src/services/craft-stage/aim-odds.ts:aimChain |
 | E-84 | 印 | src/services/craft-stage/stage-tuning.ts:(頭) |
-| E-99 | 印 | src/services/simulator/sim-engine.ts:(頭)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭)・src/services/simulator/tree/tree-frame.ts:(頭) |
+| E-99 | 印 | src/services/simulator/sim-engine.ts:(頭)・src/services/simulator/sim-engine/reforge-outcomes.ts:(頭)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭)・src/services/simulator/tree/tree-frame.ts:(頭) |
 | E-85 | 印 | src/services/mods/mod-rules.ts:fillShares |
 | E-86 | 印 | src/services/craft-stage/held-odds.ts:heldOdds |
 | E-87 | 印 | src/services/craft-stage/held-odds.ts:heldAnyOf |

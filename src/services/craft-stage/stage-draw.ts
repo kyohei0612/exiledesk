@@ -55,9 +55,12 @@ export function pickWeighted<T extends { w: number }>(xs: readonly T[], rng: () 
 }
 
 /** MOD を 1 つ引いて付ける (sides は足してよい側。既定は枠のある側全部。付けられなければ null) */
+/** addOne が引く候補 (足してよい側のうち空きのある側の candidates)。全部の枝に分けて数える道 (リフォージの数え上げ) も同じ候補を読む */
+export function addChoices(data: PatchData, item: StageItem, floor: number, o: PoolOpts & { sides?: readonly StageSide[] } = {}): Candidate[] {
+  return candidates(data, item, (o.sides ?? SIDES).filter((s) => room(item, s, o.limitFrom)), floor, o);
+}
 export function addOne(data: PatchData, item: StageItem, floor: number, rng: () => number, o: PoolOpts & { sides?: readonly StageSide[] } = {}): { item: StageItem; mod: StageMod; chance: number } | null { // E-11f 空きのある側の候補をまとめて重みで 1 つ
-  const sides = (o.sides ?? SIDES).filter((s) => room(item, s, o.limitFrom));
-  const cs = candidates(data, item, sides, floor, o);
+  const cs = addChoices(data, item, floor, o);
   const c = pickWeighted(cs, rng);
   if (!c) return null;
   const t = pickWeighted(c.tiers, rng)!;
