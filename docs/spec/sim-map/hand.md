@@ -7,6 +7,7 @@
 |---|---|---|---|
 | A0 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
 | A1 | ○ | src/views/simulator/use-sim-shelf.ts:putrefyHidden・src/views/simulator/use-sim-shelf.ts:markHidden | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) ほか 1 |
+| A1b | 後 | — | — |
 | A2 | ○ | — | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:alchemyHidden (S-20d ほか 1 行) |
 | A3 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
 | A4 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
@@ -151,3 +152,13 @@
 | H11 | ○ | src/services/simulator/tree/tree-base-cost.ts:(頭)・src/services/simulator/tree/tree-base-cost.ts:costed | — |
 | H12 | ○ | src/services/simulator/tree/tree-check.ts:checkRest | — |
 | H13 | ○ | src/services/simulator/tree/tree-sure-frac.ts:fracNoneWhy | src/services/simulator/tree/tree-frac-pick.ts:(頭) (S-41b ほか 3 行)・src/services/simulator/tree/tree-frame.ts:fi (S-41b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn (S-41b ほか 3 行)・src/services/simulator/tree/tree-outcome.ts:bare (S-41b ほか 3 行) ほか 2 |
+| I0 | 後 | — | — |
+| I1 | 後 | — | — |
+| I2 | 後 | — | — |
+| I2a | 後 | — | — |
+| I2b | 後 | — | — |
+| I3 | 後 | — | — |
+| I4 | 後 | — | — |
+| I5 | 後 | — | — |
+| I6 | 後 | — | — |
+| I7 | 後 | — | — |

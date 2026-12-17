@@ -58,6 +58,7 @@
 | D14 | ○ | — | src/services/simulator/tree/tree-run.ts:TreeRunResult (S-72f ほか 1 行)・src/views/simulator/tree/TreeBugReport.vue:reportTreeBug (S-72f ほか 1 行)・src/views/simulator/tree/TreeRunLayer.vue:noWay (S-72f ほか 1 行)・src/views/simulator/tree/TreeRunLayer.vue:w (S-72f ほか 1 行) ほか 1 |
 | D15 | ○ | — | src/services/simulator/tree/tree-run.ts:TreeRunResult (S-72f ほか 1 行)・src/views/simulator/tree/TreeBugReport.vue:reportTreeBug (S-72f ほか 1 行)・src/views/simulator/tree/TreeRunLayer.vue:noWay (S-72f ほか 1 行)・src/views/simulator/tree/TreeRunLayer.vue:w (S-72f ほか 1 行) ほか 1 |
 | D16 | ○ | src/services/craft-stage/trade-search.ts:ModGroupsSearchOpts・src/views/simulator/tree/SimTreePage.vue:<template>・src/views/simulator/tree/TreePasteNote.vue:guessNote・src/views/simulator/tree/TreeRunReport.vue:searchKind・src/views/simulator/tree/use-tree-run.ts:ODDS_NOTE・src/views/simulator/tree/use-tree-search.ts:TreeSearchKind ほか 1 | — |
+| D16c | 後 | — | — |
 | D16b | ○ | src/services/simulator/tree/tree-luck-band.ts:(頭)・src/views/simulator/recipe-card.ts:lastRunBand・src/views/simulator/tree/TreeRunReport.vue:band・src/views/simulator/tree/TreeRunReport.vue:<template> | src/services/simulator/tree/tree-run-retry.ts:RetryPart (S-70d ほか 2 行)・src/services/simulator/tree/tree-run.ts:BoxStat (S-70d ほか 2 行)・src/services/simulator/tree/tree-run.ts:Person (S-70d ほか 2 行)・src/services/simulator/tree/tree-sure-frac.ts:useSureFrac (S-70d ほか 2 行) ほか 2 |
 | D17 | ○ | src/views/simulator/tree/TreeRunReport.vue:ts | — |
 | D18 | ○ | src/web/release-flags.ts:RELEASED | — |
