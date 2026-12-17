@@ -3,6 +3,9 @@ import modTextJa from "../../i18n/mod-text-ja.json";
 import modTextJaHtc from "../../i18n/mod-text-ja-htc.json";
 import itemsJaClient from "../../i18n/items-ja-client.json";
 import itemsJa from "../../i18n/items-ja.json";
+import modTextJa100 from "../../i18n/mod-text-ja-100.json";
+import db100 from "./db-100.json";
+import { client100On } from "./client-100-on";
 import { catalystTagFromLabel } from "./quality";
 
 /**
@@ -60,10 +63,12 @@ const escapeRe = (s: string): string =>
   [...s].map((c) => (RE_SPECIAL.includes(c) ? String.fromCharCode(92) + c : c)).join("");
 
 /** 数値 1 つ。符号も取り込む (「レベル +5」の `+5` で 1 つ) */
+const NL = String.fromCharCode(10);
+const HAS_JA = /[぀-ヿ一-鿿]/;
 const NUMBER = "([+-]?[0-9]+(?:" + String.fromCharCode(92) + ".[0-9]+)?)";
 
 /**
- * MOD 文面の型。1 度だけ組みます。
+ * MOD 文面の型。client100 の入り切りごとに 1 度だけ組みます (patternsNow)。
  *
  * **日本語と英語の両方**を入れます。`mod-text-ja.json` は「英語テンプレート → 日本語テンプレート」
  * なので、値から日本語の型を、鍵から英語の型を作れます。
@@ -71,25 +76,49 @@ const NUMBER = "([+-]?[0-9]+(?:" + String.fromCharCode(92) + ".[0-9]+)?)";
  * 英語側は `+` の扱いが辞書ごとに揺れます (`# to maximum Mana` と `+# to maximum Mana`)。
  * 数値の型が符号を取り込むので、**先頭の `+` を外した形でも**登録して両方拾います。
  */
-const patterns: ReadonlyArray<{ re: RegExp; template: string }> = (() => {
-  const out: { re: RegExp; template: string }[] = [];
+type Pattern = { re: RegExp; template: string };
+/** 範囲の書き方「(12-18)」「(12—18)」。1.0 の重ねの文 (冒涜・ルーンの行) にあり、貼り付けでは 1 つの数になる */
+const RANGE_RE = /\(-?[0-9.]+\s*[—–-]+\s*-?[0-9.]+\)/g;
+const build = (on100: boolean): Pattern[] => {
+  const out: Pattern[] = [];
   const add = (text: string, template: string): void => {
-    const t = stripMarkers(text);
+    const t = stripMarkers(text).replace(RANGE_RE, "#");
     if (!t.includes("#")) return;
     out.push({ re: new RegExp("^" + t.split("#").map(escapeRe).join(NUMBER) + "$"), template });
   };
+  const addPair = (en: string, jaRaw: string | null): void => {
+    if (jaRaw) add(jaRaw, en);
+    add(en, en);
+    if (en.startsWith("#")) add("+" + en, en);
+    else if (en.startsWith("+#")) add(en.slice(1), en);
+  };
+  // 1.0 の行 (監査 #8、12-17 デイリー部長): db-100 の MOD の英語と日本語 (poe2db 1.0 の us・jp、行ごと) と mod-text-ja-100 (poe2db jp・クライアント 1.0)。
+  // 前の辞書 (0.4〜0.5) は 1.0 の新しい MOD の文を持たず、言い回しが変わった物 (「Surpassing chance to Pierce」ほか) は古い英語の型に当たってエンジンの 1.0 の MOD に結べなかった。
+  // client100 の時は**先に**入れて 1.0 の英語の型を勝たせる。切れている時は後ろに足す (古い型が先、1.0 にだけある行も読める)
+  const add100 = (): void => {
+    for (const m of (db100 as { mods: { text?: string; textJa?: string }[] }).mods) {
+      if (!m.text) continue;
+      const en = m.text.split(NL);
+      const ja = (m.textJa ?? "").split(NL);
+      en.forEach((e, i) => addPair(e, ja.length === en.length && HAS_JA.test(ja[i] ?? "") ? ja[i]! : null));
+    }
+    for (const [en, jaRaw] of Object.entries(modTextJa100 as Record<string, string>)) addPair(en, jaRaw);
+  };
+  if (on100) add100();
   // 表に無い言い回し (reduced 側など) はクライアント原本から訳した mod-text-ja-htc.json (MOD 一覧の日本語と同じ。2026-10-24 タリスマンの「要求能力値が30%減少する」が読めなかった)
   const ja = modTextJa as Record<string, string>;
   const table = { ...ja, ...Object.fromEntries(Object.entries(modTextJaHtc as Record<string, string>).filter(([en]) => !(en in ja))) };
-  for (const [en, jaRaw] of Object.entries(table)) {
-    add(jaRaw, en);
-    add(en, en);
-    // 「# to maximum Mana」は貼り付けでは「+247 to maximum Mana」。符号を数値側に含めて拾う
-    if (en.startsWith("#")) add("+" + en, en);
-    else if (en.startsWith("+#")) add(en.slice(1), en);
-  }
+  // 「# to maximum Mana」は貼り付けでは「+247 to maximum Mana」。符号を数値側に含めて拾う (addPair の中)
+  for (const [en, jaRaw] of Object.entries(table)) addPair(en, jaRaw);
+  if (!on100) add100();
   return out;
-})();
+};
+/** 型の表。client100 の入り切りで並びが変わるので、その時の物を 1 度だけ組む */
+const built: Partial<Record<"on" | "off", Pattern[]>> = {};
+const patternsNow = (): Pattern[] => {
+  const k = client100On() ? "on" : "off";
+  return (built[k] ??= build(k === "on"));
+};
 
 /** 日本語のベース名 → 英語。英語で来たらそのまま返す */
 const baseEnByJa: ReadonlyMap<string, string> = (() => {
@@ -177,7 +206,7 @@ export function parseJaItem(text: string): PastedItem {
         continue;
       }
     }
-    const hit = patterns.find((p) => p.re.test(line));
+    const hit = patternsNow().find((p) => p.re.test(line));
     if (hit) {
       const g = hit.re.exec(line)!;
       matched.push({ kind: note ?? "explicit", text: line, template: hit.template, values: g.slice(1).map(Number) });
@@ -190,9 +219,20 @@ export function parseJaItem(text: string): PastedItem {
 
 /** 1 行を MOD の文の型に当てる (parseJaItem と同じ型の表)。当たらなければ null (2026-10-20 エンジンの入口 parseItemText) */
 export function matchModLine(line: string): { template: string; values: number[] } | null {
-  const hit = patterns.find((p) => p.re.test(line));
+  const hit = patternsNow().find((p) => p.re.test(line));
   if (!hit) return null;
   return { template: hit.template, values: hit.re.exec(line)!.slice(1).map(Number) };
+}
+
+/**
+ * 1 行に当たる**他の**型 (matchModLine の答えの次から、重なりを除いて)。日本語が同じで英語が 1.0 と前で違う物
+ * (「#%の確率で敵を貫通する」= 1.0 の矢筒・ジュエルの「Surpassing chance to Pierce a target」と手袋のルーンの「chance to Pierce an Enemy」) を、
+ * 結べなかった時に引き直す用 (paste-targets.ts、12-17 監査 #8)
+ */
+export function altTemplatesOf(line: string): string[] {
+  const out: string[] = [];
+  for (const p of patternsNow()) if (p.re.test(line) && !out.includes(p.template)) out.push(p.template);
+  return out.slice(1);
 }
 
 /** 1 行がベース名なら英語名と日本語名 (parseJaItem と同じ引き方) */

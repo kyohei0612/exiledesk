@@ -10,7 +10,7 @@ import { tierDisplayRanges } from "../mods/stat-scale";
 import { fillHashes, jaOfMod } from "./mod-text";
 import type { TierTarget } from "../../vendor/poe2htc/optimizer/optimize";
 import type { ItemBase, Mod, PatchData } from "../../vendor/poe2htc/engine/types";
-import { stripMarkers, type PastedItem, type PastedLine } from "./paste-parse";
+import { altTemplatesOf, stripMarkers, type PastedItem, type PastedLine } from "./paste-parse";
 
 /**
  * 創生の樹のタグ → 画面に出す名前。**DB の見出しに合わせています**
@@ -239,6 +239,16 @@ export function targetsFor(
       if (got?.mod) bridged.mods[i] = got;
     });
   }
+  // まだ繋がらない物は、同じ行に当たる別の型で引き直す (日本語が同じで英語が 1.0 と前で違う物、12-17 監査 #8)。当たった型を行の型にする (下の枠・樹の引きも同じ型で)
+  const baseType = item.baseType;
+  bridged.mods.forEach((b, i) => {
+    if (b.mod) return;
+    for (const alt of altTemplatesOf(rollable[i]!.text)) {
+      const got = bridgeMods(data, baseType, [alt], "include").mods[0];
+      const kept = got ? keepRune(got, bridged.cls?.category) : undefined;
+      if (kept?.mod) { bridged.mods[i] = kept; rollable[i] = { ...rollable[i]!, template: alt }; return; }
+    }
+  });
   const hybridParts = hybridLineParts(bridged.mods);
   // 繋がらない行 (樹 MOD など、買うしかない物) が使う枠も数えてから振り分ける
   const sideTable = htcModSides();
