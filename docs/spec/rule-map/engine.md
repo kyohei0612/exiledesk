@@ -115,7 +115,7 @@
 | E-82 | 印 | scripts/ai-tree/lib/runner.mjs:personSeeds・src/services/htc/rng.ts:mulberry32 |
 | E-83 | 印 | src/services/craft-stage/aim-odds.ts:aimChain |
 | E-84 | 印 | src/services/craft-stage/stage-tuning.ts:(頭) |
-| E-99 | 印 | src/services/simulator/sim-engine.ts:(頭)・src/services/simulator/sim-engine/reforge-outcomes.ts:(頭)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭)・src/services/simulator/tree/tree-frame.ts:(頭) |
+| E-99 | 印 | src/services/simulator/sim-engine.ts:(頭)・src/services/simulator/sim-engine/reforge-outcomes.ts:MarkKey・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭)・src/services/simulator/tree/tree-frame.ts:(頭) |
 | E-85 | 印 | src/services/mods/mod-rules.ts:fillShares |
 | E-86 | 印 | src/services/craft-stage/held-odds.ts:heldOdds |
 | E-87 | 印 | src/services/craft-stage/held-odds.ts:heldAnyOf |
