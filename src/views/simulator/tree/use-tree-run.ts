@@ -10,7 +10,7 @@ import { computed, ref, shallowRef, watch, type Ref } from "vue";
 import { CAP_STEPS, runTreeSteps, withStartCost, type Person, type TreeRunOpts, type TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { SplitFall, splitDoneOk, splitFirstOk, splitOk, splitStart, splitSum, type SplitSrc } from "./use-tree-run-split";
 import { withTreeTune } from "../../../services/simulator/tree/tree-tune";
-import type { TreeDoc } from "../../../services/simulator/tree/tree-model";
+import type { TreeDoc } from "../../../services/simulator/tree/tree-model"; import { hasBloodHand } from "../../../services/simulator/tree/tree-reforge";
 import { craftStage as s } from "../../../state/craft-stage";
 import { routeKeyOf } from "./use-tree-check";
 import { noteCardRun } from "../recipe-card";
@@ -35,8 +35,9 @@ function freshSeed(): number {
  */
 export const TEST_N = 30;
 /** 割合・費用の青の札の説明 (run D16・U-18)。木の上の帯と結果のまとめの見出しで同じ。「・」の縦の箇条書きで出る (11-09 オーナー「区切った方が良いね　・　で縦にホバー時の説明」) */
-export const ODDS_NOTE = (n = runN.value): string[] => [
+export const ODDS_NOTE = (n = runN.value, doc?: TreeDoc): string[] => [
   tr("ゲームは MOD の付きやすさ (重み) を公表していない", "The game does not publish how likely each mod is (its weight)"),
+  ...(doc && hasBloodHand(doc) ? [tr("ブラッド MOD の重みはゲーム非公表 (全部同じ重みの仮)", "Blood mod weights are not published (all equal, provisional)")] : []), // (run D16c) 血の小瓶の手がある木だけ
   tr(`割合・費用は、サイトの重みの目安 (MOD 表の札のとおり) で ${n} 人を回して数えた物`, `Odds and costs come from ${n} runs using the site's estimated weights (see the notes on the mod table)`),
   tr("費用はベースの値段 (結果のまとめで入れる) と今の相場から", "Costs use the base price (entered in the summary) and current market prices"),
   tr("割合・費用は目安として見る", "Treat the odds and costs as estimates"),

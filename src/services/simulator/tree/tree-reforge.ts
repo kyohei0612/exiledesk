@@ -5,7 +5,7 @@
  * ③ 結果の分け (当たりの組 / 外れの数、hand I6)、④ 外れの箱の自動の失敗 (辞書の「自動の失敗」) だけ
  */
 import { allMods, modIdSet, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
-import { markTargets } from "../../craft-stage/apply-mark";
+import { markRow, markTargets } from "../../craft-stage/apply-mark";
 import { markReforgeOutcomes } from "../sim-engine";
 import { heldOn, junkOf } from "./tree-aim";
 import { missAims } from "./tree-miss";
@@ -13,6 +13,8 @@ import { isFortressHand, isUpgradeHand } from "./tree-hands";
 import { bothKeyOf, type Aim, type OutKind, type TreeDoc } from "./tree-model";
 import { applyReforgeHand } from "./tree-hand-core";
 
+/** 血の小瓶のリフォージの手がある木 (run D16c: 割合・費用の説明に「ブラッド MOD の重みは仮」を 1 行) */
+export const hasBloodHand = (d: TreeDoc): boolean => Object.values(d.boxes).some((b) => !!b.hand && markRow(b.hand.currency)?.mark === "bloodmark");
 /** フォージマーク・血の小瓶 (付いた MOD で当たり / 外れに分かれるリフォージの手、hand I5・I6)。アップグレードは打った後 1 つ (hand I4) */
 export const isForgeHand = (key: string | null | undefined): boolean => isFortressHand(key) && !isUpgradeHand(key);
 /** 外れ MOD のリフォージ先の印 (側ごと、hand I3) */

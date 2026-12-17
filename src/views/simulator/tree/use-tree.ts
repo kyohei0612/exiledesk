@@ -351,6 +351,7 @@ function toggleGoal(modId: string, tier: number): void {
 function toggleFracture(modId: string, tier: number): void {
   edit((d) => {
     const list = d.memoAims ?? [], g = list.find((a) => sameModId(a.modId, modId) && !a.anyEle);
+    if (isBloodRow(modId) && !g?.fractured) return; // (hand I8) ブラッド MOD は ✦ にしない (付いている印を外すのはよい)
     // 印は 1 つだけ: 付けるとほかの印は外れる (10-26 夜オーナー「PC もスマホも 1 つだけ」。始め方はツリーへ行く時の窓 TreeStartAsk)
     // 複数付けられるので外さない (10-28 オーナー「✦ を複数設定してよい」)
     if (!g) list.push({ modId, tier, fractured: true });
@@ -460,9 +461,11 @@ const lostOnBase = computed(() => Object.values(doc.value.boxes).filter((b) => b
 const rows = computed((): ModRow[] => {
   const data = s.data.value;
   if (!data) return [];
-  return modListFor(data, freshItem(data, doc.value.base, doc.value.itemLevel, "rare"));
+  return modListFor(data, freshItem(data, doc.value.base, doc.value.itemLevel, "rare"), { blood: true }); // ブラッド MOD も (血の小瓶のリフォージで付く完成形の狙い、hand I8)
 });
 const rowOfMod = (modId: string): ModRow | undefined => rowOfModId(rows.value, modId);
+/** ブラッド MOD (血の小瓶のリフォージだけで付く、hand I8) の行か */
+const isBloodRow = (modId: string): boolean => rowOfMod(modId)?.group === "blood";
 
 // 当たりの札・始まりの MOD の文は use-tree-labels.ts (1 ファイル 500 行まで、11-16 整理 ③)
 const tiersOf = (r: ModRow, modId: string): ModRow["tiers"] => tiersOfMod(r, modId); // 行のうちその MOD の段 (まとめ行は段ごとに modId)
@@ -491,5 +494,5 @@ export const allowCost = allow;
  */
 if (import.meta.hot) import.meta.hot.dispose(() => location.reload());
 export function useTree() {
-  return { loading, renewOld, putTree, bigStepNow, tabDocs, active, switchTab, focusRecipeTab, addTab, closeTab, resetAll, tabLabel, renameTab, copyTab, leaveNewTab, ilvlNote, startPrice, setStartPrice, startChoice, setStartFrom, goalPage, needBase, goalInline, startPage, runReady, reportOpen, goals, hasGoal, toggleGoal, toggleFracture, goalItem, goalRarity, setRarity, fitIlvl, setFit, doc, edit, chooseBase, undo, canUndo, redo, canRedo, reset, setBase, lostOnBase, open, opened, setTreeNote, rows, aimLabel, aimShort, boxAimLabel, startModLabel, baseCost, baseCostBusy, treePrice, takeAskBase, startTreeWith };
+  return { loading, renewOld, putTree, bigStepNow, tabDocs, active, switchTab, focusRecipeTab, addTab, closeTab, resetAll, tabLabel, renameTab, copyTab, leaveNewTab, ilvlNote, startPrice, setStartPrice, startChoice, setStartFrom, goalPage, needBase, goalInline, startPage, runReady, reportOpen, goals, hasGoal, toggleGoal, toggleFracture, goalItem, goalRarity, setRarity, fitIlvl, setFit, doc, edit, chooseBase, undo, canUndo, redo, canRedo, reset, setBase, lostOnBase, open, opened, setTreeNote, rows, aimLabel, aimShort, boxAimLabel, startModLabel, baseCost, baseCostBusy, treePrice, takeAskBase, startTreeWith, isBloodRow };
 }

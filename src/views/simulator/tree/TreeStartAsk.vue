@@ -19,6 +19,8 @@ const emit = defineEmits<{ done: []; close: [] }>();
 const t = useTree();
 simOp("start-ask");
 const goals = computed(() => t.goals.value);
+/** ✦ の候補 (ブラッド MOD はフラクチャーにしない、hand I8) */
+const fracGoals = computed(() => goals.value.filter((a) => a.fractured || !t.isBloodRow(a.modId)));
 /** 選んだ狙い (aimKey、null = 白ベースから) と始め方 (a) / (b) */
 /**
  * フラクチャーから始められるのは ✦ が 1 つの時だけ (S-13・S-14、10-28 オーナー「単発のみフラクチャースタートできるようにさせるか」):
@@ -90,12 +92,12 @@ function decide(): void {
 <template>
   <ModalShell :open="true" layer="confirm" rec="tree-start-ask" :title="tr('どこから始める?', 'Where to start?')" width="w-full max-w-xl" full-on-phone body-class="px-4 py-3" @close="cancelAll">
     <div data-tree-start-ask :data-pattern="multiWhite ? 'multi-white' : 1" class="flex flex-col gap-3 text-[13px]">
-      <!-- ✦ にする MOD を ☑ で。☑ が 2 つ以上なら白ベースからだけ、「(おすすめ)」は ✦ を付けていない時だけ -->
-      <section data-tree-start-ask-one class="g-item flex flex-col gap-2 bg-black/50 px-3 py-2.5">
+      <!-- ✦ にする MOD を ☑ で。☑ が 2 つ以上なら白ベースからだけ、「(おすすめ)」は ✦ を付けていない時だけ。候補 (ブラッド MOD を除く) が無ければ節ごと出さない -->
+      <section v-if="fracGoals.length" data-tree-start-ask-one class="g-item flex flex-col gap-2 bg-black/50 px-3 py-2.5">
         <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ hasMarks ? tr("フラクチャー設定", "Fracture settings") : tr("フラクチャー設定 (おすすめ)", "Fracture settings (recommended)") }}</b>
         <p data-tree-start-ask-note role="note" :class="NOTE_CLS">{{ noteText }}</p>
         <p class="text-[12px] opacity-70">{{ tr("フラクチャー (✦) にする MOD を選ぶ", "Pick the mods to fracture (✦)") }}</p>
-        <label v-for="a in goals" :key="aimKey(a)" data-tree-start-ask-mod class="tap-row flex min-w-0 cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="onePicks.includes(aimKey(a)) ? 'bg-[rgba(163,52,42,0.35)]' : ''">
+        <label v-for="a in fracGoals" :key="aimKey(a)" data-tree-start-ask-mod class="tap-row flex min-w-0 cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="onePicks.includes(aimKey(a)) ? 'bg-[rgba(163,52,42,0.35)]' : ''">
           <input v-model="onePicks" type="checkbox" :value="aimKey(a)" class="mt-1 shrink-0" />
           <span class="min-w-0 break-words" :class="onePicks.includes(aimKey(a)) ? 'text-mod-fractured' : 'text-[#c8c8ff]'">{{ onePicks.includes(aimKey(a)) ? "✦ " : "" }}{{ t.aimLabel(a) }}</span>
         </label>

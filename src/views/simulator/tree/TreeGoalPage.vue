@@ -319,7 +319,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
     <!-- スマホの形 (1280 未満、U-53) は縦に積む (完成形のカードが上、表は全部の幅。横に並べると表が 1 文字幅に潰れた、10-23 デザイン部長の気づき・メモ web-phone-layout) -->
     <!-- 表とカード (480) を横に並べると表の名前の列が細く縦に折れる幅はスマホと同じくカードを上・表を下に積む。1700 未満 (1280 で横に並べると列が 385px で名前とタグが 2 行に折れた、11-16 オーナー「アとアで」S-10d ②) -->
     <div v-else data-tree-goal-mods class="flex min-h-0 min-w-0 items-start gap-4 max-[106.25rem]:flex-col max-[106.25rem]:items-stretch">
-      <div class="min-w-0 flex-1"><ModTable overlay :stick-top="12" :data="s.data.value" :item="ef.listItem.value" :keep-open="['[data-mod-attach-ways]', '[data-ele-any-ways]', '[data-helptip-pop]']" :tier-on="(r, tt) => t.hasGoal(tt.modId ?? r.id, tt.tier)" :folds="ef.folds.value" :fold-on="ef.foldOn" :max-level="ilvlCap">
+      <div class="min-w-0 flex-1"><ModTable overlay blood :stick-top="12" :data="s.data.value" :item="ef.listItem.value" :keep-open="['[data-mod-attach-ways]', '[data-ele-any-ways]', '[data-helptip-pop]']" :tier-on="(r, tt) => t.hasGoal(tt.modId ?? r.id, tt.tier)" :folds="ef.folds.value" :fold-on="ef.foldOn" :max-level="ilvlCap">
         <!-- いずれかの元素耐性 (S-10h ①): 段の選び 1 つと「付ける ▾」(1 つ / 2 つ / 3 つ / 外す) だけ (11-16 オーナー「付けるボタンとティアボタンのみでおk」) -->
         <!-- 目次のエッセンスの右に「MOD 一覧」(start E17、スイッチ goalModList。オーナー 12-04) -->
         <template #toc-extra><TreeGoalModList /></template>

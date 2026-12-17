@@ -37,6 +37,8 @@ export function wayBlock(group: string | undefined, w: AttachWay, g?: { genesis:
   // 創生の樹など (ベースの special の置き場) はカレンシーでは付かない。フラクチャーの印だけは前の「フラクチャー」ボタンと同じく付けられる
   if (group === "special" && w === "desecrated") return tr("創生の樹などの MOD は冒涜では付かない", "Genesis Tree mods don't come from Desecration");
   if (group === "special" && w !== "fracture") return tr("カレンシーでは付かない MOD (創生の樹など)", "Not from currency (Genesis Tree etc.)");
+  // ブラッド MOD は血の小瓶のリフォージだけで付く (hand I8)。付けるのは「ふつう」= 木の血の小瓶の手で狙う
+  if (group === "blood" && w !== "normal") return tr("ブラッド MOD は血の小瓶のリフォージでしか付かない", "Blood mods only come from a Bloodvial reforge");
   if (w === "normal") {
     if (isDesecratedGroup(group)) return tr("冒涜専用 MOD は骨でしか付かない", "Desecrated-only mods only roll from a Bone");
     return null;
