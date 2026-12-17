@@ -8,14 +8,19 @@
  *   - ゲームのデータ: data-cache/client-export-constants (GameConstants)、client-export-keywords (KeywordPopups の説明文)、
  *     client-export-defences (ArmourTypes / BaseItemTypes、EN と JA は行で対応)
  *   - PoB (vendor): クライアントに値が無い物だけ (アーマーの係数 10、受け流しの上限 95、敵の命中力・一撃の表)
+ * 1.0 (12-18、監査 pre100 #4): ゲームのデータの既定を 12-18 に Steam の 1.0 から取り直した書き出し (CE_ROOT = datamine-2026-12-18) に、
+ *   「今のゲームにあるベース」を計算機のベースの表 + 1.0 のベースの差 (src/services/htc/client-100-bases.json の bases、1.0 で無くなった gone を除く) に替えた。
+ *   (12-11 のトレードの品の写しは 1.0 の全部ではない: Colosseum Plate ほか 1.0 のクライアント・poe2db 1.0 にあるベースが無い)。9 月の物で作る時は CE_ROOT=data-cache
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const read = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
-const gc = Object.fromEntries(read("data-cache/client-export-constants/tables/English/GameConstants.json").map((r) => [r.Id.trim(), r.Value / (r.Divisor || 1)]));
+const read = (p) => JSON.parse(readFileSync(resolve(root, p), "utf8"));
+const CE = process.env.CE_ROOT ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-18";
+const OLD = CE === "data-cache";
+const gc = Object.fromEntries(read(`${CE}/client-export-constants/tables/English/GameConstants.json`).map((r) => [r.Id.trim(), r.Value / (r.Divisor || 1)]));
 const misc = readFileSync(join(root, "vendor/PathOfBuilding-PoE2/src/Data/Misc.lua"), "utf8");
 const table = (name) => (new RegExp(`data\\.${name} = \\{([^}]*)\\}`).exec(misc)?.[1] ?? "").split(",").map((x) => Number(x.trim())).filter((x) => Number.isFinite(x));
 const charConst = (key) => Number(new RegExp(`\\["${key.replace(/[%]/g, "\\$&")}"\\] = (\\d+)`).exec(misc)?.[1]);
@@ -60,11 +65,17 @@ const sources = {
 };
 
 // 防具のベース (胴・兜・手袋・靴・盾・フォーカス)。名前は EN / JA の行対応、レベルは DropLevel
-const at = read("data-cache/client-export-defences/tables/English/ArmourTypes.json");
-const bt = read("data-cache/client-export-defences/tables/English/BaseItemTypes.json");
-const btJa = read("data-cache/client-export-defences/tables/Japanese/BaseItemTypes.json");
+const at = read(`${CE}/client-export-defences/tables/English/ArmourTypes.json`);
+const bt = read(`${CE}/client-export-defences/tables/English/BaseItemTypes.json`);
+const btJa = read(`${CE}/client-export-defences/tables/Japanese/BaseItemTypes.json`);
 // 今のゲームにあるベースだけ (計算機のベースの表。クライアントには廃止品も残る)
-const live = new Set(read("src/vendor/poe2htc/data/base_items.json").items.flatMap((i) => i.bases));
+const live = OLD
+  ? new Set(read("src/vendor/poe2htc/data/base_items.json").items.flatMap((i) => i.bases))
+  : (() => {
+      const c100 = read("src/services/htc/client-100-bases.json");
+      const gone = new Set(c100.gone);
+      return new Set([...read("src/vendor/poe2htc/data/base_items.json").items.flatMap((i) => i.bases), ...Object.keys(c100.bases)].filter((n) => !gone.has(n)));
+    })();
 const SLOT = [["BodyArmours", "body"], ["Helmets", "helmet"], ["Gloves", "gloves"], ["Boots", "boots"], ["Shields", "shield"], ["Focus", "focus"]];
 const bases = [];
 for (const r of at) {
