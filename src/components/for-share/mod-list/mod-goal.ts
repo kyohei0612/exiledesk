@@ -31,8 +31,8 @@ export function goalHits(goal: readonly ModGoal[], rows: readonly ListRow[], fol
   });
 }
 
-/** 行に付ける札の文 (同じ行に狙いが 2 つ以上 = 同じ MOD を 2 つ、は段の札を並べる) */
-export function rowGoalText(hits: readonly GoalHit[], rowId: string): string | null {
-  const own = hits.filter((h) => h.row?.id === rowId);
+/** 行に付ける札の文 (行の段の MOD で当てる。まとめた行の 1 つの MOD だけの行 = mod-row-of にも当たる。12-17 前は行の id で当てて束の最後の行に付いて見えた。同じ行に狙いが 2 つ以上 = 同じ MOD を 2 つ、は段の札を並べる) */
+export function rowGoalTextOf(hits: readonly GoalHit[], r: ListRow): string | null {
+  const own = hits.filter((h) => h.row && rowHasMod(r, h.goal));
   return own.length ? own.map((h) => goalTierText(h.goal)).join(" / ") : null;
 }

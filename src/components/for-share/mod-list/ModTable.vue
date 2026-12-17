@@ -21,7 +21,7 @@ import { blockedTitle, canRollNow, tierFreeShare } from "./use-held-shares";
 import { TIER } from "../../../state/for-share/tier-word";
 import { rowsAtLevel } from "./level-rows";
 import { isPhoneShape } from "../../../utils/phone-shape"; import { PICK_CLOSE } from "./pick-close";
-import { rowFamilyNames, sameFamilyRows, type SameRow } from "./family-names";
+import { rowFamilyNames, sameFamilyRows, type SameRow } from "./family-names"; import { modRowOf } from "./mod-row-of";
 import { useNameTip } from "./use-name-tip"; import ModNameTip from "./ModNameTip.vue"; import { useSearchHit } from "./use-search-hit";
 /** ティアの列の幅: 「ティア」が 1 行で入る分 (段・英語の T は前のまま) */
 const tierW = tr(TIER.length > 1 ? "w-9" : "w-6", "w-6");
@@ -147,7 +147,7 @@ const counts = computed(() => Object.fromEntries(GROUPS.map((g) => [g, rows.valu
 const query = ref(""); useSearchHit(() => listEl.value, query); // 当たった字に色 (U-12r5、要望 72ff8a12)
 // 検索欄は U-12r4 で戻した (オーナー 12-06 夜)。下の金の案内は文字の幅の目立つ札 (U-12r2、12-02、styles/mod-source.css)
 /** U-12r3 (オーナー 12-02。0.1.857 で本番入りしたスイッチ essFamilyRows は 12-05 に片付けた G-56): 見出しの「出やすさ」を「確率」に。同じ系統をまとめたエッセンスの行は MOD ごとにエッセンスの札 (ModText)、行の後ろの 1 つの札は出さない */
-const multi = (r: ListRow): boolean => rowModIds(r).length > 1, essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
+const multi = (r: ListRow): boolean => rowModIds(r).length > 1, subOf = (r: ListRow, id: string): ListRow => modRowOf(r, id, props.item), onMod = (r: ListRow, id: string): boolean => (props.onOf ? props.onOf(subOf(r, id)) : subOf(r, id).on), rowOnTag = (r: ListRow): boolean => (props.onOf ? props.onOf(r) : r.on) && !(multi(r) && rowModIds(r).some((id) => onMod(r, id))), essEach = (r: ListRow): boolean => multi(r) && isEssenceGroup(r.group), modTags = (id: string): string[] => { const m = props.data?.mods.get(id); return m ? shownTags(m.displayTags ?? m.tags) : []; }, essMore = (r: ListRow): string => (new Set(tiersOf(r).flatMap((t) => (t.essence ? [t.essence.en] : []))).size > 1 ? tr("他", " +") : ""); // まとめた行は MOD ごとにタグ (オーナー 12-02「タグとかちがうからね擦傷」)。段の表のエッセンスが 2 種類以上なら札に「他」(12-02「精神のエッセンス他みたいな名前に」)
 /** 開いている段の表 (種類:系統) */
 const expanded = ref<string | null>(null);
 const listEl = ref<HTMLElement | null>(null);
@@ -433,13 +433,13 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
                 <!-- タグはアイテムの札と同じ色の札。入らなければ次の行へ折り返して全部見せる (2026-10-19 オーナー) -->
                 <span class="flex min-w-0 flex-1 items-center gap-x-1 gap-y-0.5 leading-tight" :class="mixedRow(r) ? 'flex-wrap' : wrapCls">
                   <!-- 勢力 (アマナム・クルガル・ウラマン) は文の頭に札で (2026-10-16 オーナー)。factionChips の時は文の後ろ・タグの先頭 (U-12k、オーナー 11-19「MODのケツでいい」) -->
-                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="mixedRow(r) ? 'pcv:basis-full' : ''" title="" @pointerdown="nameTip.leave()"><ModText :row="r" :text="r.text" :ess-each="essEach(r)" :tags-of="multi(r) ? modTags : undefined" /></span>
+                  <span class="mr-0.5 min-w-0 text-[13px] text-stage-mod" :class="mixedRow(r) ? 'pcv:basis-full' : ''" title="" @pointerdown="nameTip.leave()"><ModText :row="r" :text="r.text" :ess-each="essEach(r)" :tags-of="multi(r) ? modTags : undefined"><template #mod-end="{ modId }"><template v-if="multi(r)"><span v-if="onMod(r, modId)" data-on-each class="ml-1 inline-block whitespace-nowrap rounded-sm bg-emerald-500/25 px-1 py-px align-[1px] text-[10px] leading-none text-emerald-200">{{ tr("付いている", "On item") }}</span><slot name="row-tag" :row="subOf(r, modId)" /></template></template></ModText></span>
                   <span v-for="f in rowFactions(r)" :key="f" data-faction class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[f]?.cls">{{ tagLabel(f) }}</span>
                   <span v-for="g in multi(r) ? [] : shownTags(r.tags)" :key="g" class="shrink-0 whitespace-nowrap rounded-sm px-1 py-px text-[10px] leading-none" :class="TAG_STYLE[g]?.cls">{{ tagLabel(g) }}</span>
                   <span v-if="mixed(r) && r.runeJa" data-rune-chip class="shrink-0 whitespace-nowrap rounded-sm border border-violet-400/50 bg-violet-500/15 px-1 py-px text-[10px] leading-none text-violet-100">{{ tr(r.runeJa, runeEnOf(r.runeJa)) }}</span>
                   <span v-if="essName(r, props.item) && !essEach(r)" data-ess-tag :data-ess-perfect="r.group === 'perfect_essence' && isGoldEss(rowTopTier(r)?.essence?.en) || undefined" class="shrink-0 whitespace-nowrap rounded-sm border border-sky-400/40 px-1 py-px text-[10px] leading-none text-sky-200">⚗ {{ essName(r, props.item) }}{{ essMore(r) }}</span>
-                  <span v-if="props.onOf ? props.onOf(r) : r.on" class="shrink-0 whitespace-nowrap rounded-sm bg-emerald-500/25 px-1 py-px text-[10px] leading-none text-emerald-200">{{ tr("付いている", "On item") }}</span>
-                  <slot name="row-tag" :row="r" />
+                  <span v-if="rowOnTag(r)" class="shrink-0 whitespace-nowrap rounded-sm bg-emerald-500/25 px-1 py-px text-[10px] leading-none text-emerald-200">{{ tr("付いている", "On item") }}</span>
+                  <slot v-if="!multi(r)" name="row-tag" :row="r" /><!-- まとめた行は MOD ごとに ModText の後ろ (mod-end、12-17) -->
                 </span>
                 <span class="flex shrink-0 items-center gap-1 tabular-nums">
                   <slot name="row-badge" :row="r" />

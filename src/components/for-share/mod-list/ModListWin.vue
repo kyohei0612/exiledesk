@@ -22,7 +22,7 @@ import { omenBlock, toggleOmen as toggleHeld, useReason, type ListRow, type Stag
 import { baseNameOf, tr } from "../../../i18n/lang";
 import { runeChipsOf, runeRoomOf, runeStackOf } from "./rune-on";
 import ModGoalBox from "./ModGoalBox.vue";
-import { goalHits, rowGoalText, type GoalHit, type ModGoal } from "./mod-goal";
+import { goalHits, rowGoalTextOf, type GoalHit, type ModGoal } from "./mod-goal";
 import { modListFor } from "../../../services/craft-stage/engine";
 
 /**
@@ -121,7 +121,7 @@ const sh = useHeldShares(() => {
 const table = ref<InstanceType<typeof ModTable> | null>(null);
 const goalRows = computed(() => (props.open && props.goal?.length && s.data.value && item.value ? modListFor(s.data.value, item.value) : []));
 const hits = computed((): GoalHit[] => (goalRows.value.length ? goalHits(props.goal ?? [], goalRows.value, props.folds) : []));
-const goalOfRow = (id: string): string | null => rowGoalText(hits.value, id);
+const goalTagOf = (r: ListRow): string | null => rowGoalTextOf(hits.value, r); // 帯も札も行の段の MOD で (まとめた行の札は MOD ごと、12-17)
 const goalFold = (key: string): boolean => hits.value.some((h) => h.fold?.key === key);
 /**
  * 枠の行を押す = 表のその行へ飛んで光らせる (オーナー 12-09「そのMODクリックでその場所を表示してあげたら親切かもね」)。
@@ -184,8 +184,8 @@ async function jumpGoal(h: GoalHit): Promise<void> {
           :rune-switch="runeSwitch" :rune-toggle="toggleRune"
         >
           <!-- 完成形の MOD の行の印 (U-12s): 頭の色の帯と、名前の後ろの段の札 -->
-          <template v-if="hits.length" #row-lead="{ row }"><span v-if="goalOfRow(row.id)" class="mod-goal-bar" data-mod-goal-row aria-hidden="true" /></template>
-          <template v-if="hits.length" #row-tag="{ row }"><span v-if="goalOfRow(row.id)" class="mod-goal-chip" :title="tr('完成形の MOD', 'Target mod')">{{ tr("完成形", "Target") }} {{ goalOfRow(row.id) }}</span></template>
+          <template v-if="hits.length" #row-lead="{ row }"><span v-if="goalTagOf(row)" class="mod-goal-bar" data-mod-goal-row aria-hidden="true" /></template>
+          <template v-if="hits.length" #row-tag="{ row }"><span v-if="goalTagOf(row)" class="mod-goal-chip" :title="tr('完成形の MOD', 'Target mod')">{{ tr("完成形", "Target") }} {{ goalTagOf(row) }}</span></template>
           <template v-if="hits.length" #fold-lead="{ fold }"><span v-if="goalFold(fold.key)" class="mod-goal-bar" data-mod-goal-row aria-hidden="true" /></template>
         </ModTable>
       </div>
