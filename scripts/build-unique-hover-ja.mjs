@@ -11,13 +11,17 @@
 //   classes: ベースの英語名 → 種類の日本語 (「セプター」「アミュレット」)
 // 作り直し: `node scripts/build-unique-hover-ja.mjs` (クライアント更新後は先に pnpm build:dicts:client と
 //           data-cache/client-export-uniques で npx pathofexile-dat)
+// 1.0 (12-18、監査 pre100 #5): 読む所の既定を 1.0 の書き出しに替えた。CE_ROOT = 12-18 に取り直した書き出し (client-export-uniques・mapdesc の csd 5 本)、
+//   DM = datamine-2026-12-11 (mods100 の mods.en/ja・dicts100 の PassiveSkills・ActiveSkills)。9 月の書き出しで作る時は CE_ROOT=data-cache DM=old
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeCsd, parseStatDescriptions } from "./parse-stat-descriptions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const J = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
+const J = (p) => JSON.parse(readFileSync(resolve(root, p), "utf8"));
+const CE = process.env.CE_ROOT ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-18";
+const DM = process.env.DM === "old" ? null : (process.env.DM ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11");
 const NL = String.fromCharCode(10);
 
 /** [Tag|表示] の印の外だけに fn を当てる (印の中の Tag 名の数字を置き換えないため) */
@@ -30,8 +34,8 @@ const TOKEN = /-?\(-?[0-9]+(?:\.[0-9]+)?[-—–]-?[0-9]+(?:\.[0-9]+)?\)|-?[0-9]
 const key = (t) => t.replace(TOKEN, "#").replace(/[+]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 // ---- MOD 文 ----
-const en = J("data-cache/mods.en.json");
-const ja = J("data-cache/mods.ja.json");
+const en = J(DM ? `${DM}/mods100/mods.en.json` : "data-cache/mods.en.json");
+const ja = J(DM ? `${DM}/mods100/mods.ja.json` : "data-cache/mods.ja.json");
 const mods = {};
 let skipped = 0;
 function add(eLine, jLine) {
@@ -70,8 +74,8 @@ for (const id of ids) {
   el.forEach((x, i) => add(x, jl[i]));
 }
 // メイジの遺産: 原本は「Legacy of (1-14)」(番号 → 名前は UniqueMagesLegacy)
-const mlE = J("data-cache/client-export-uniques/tables/English/UniqueMagesLegacy.json");
-const mlJ = J("data-cache/client-export-uniques/tables/Japanese/UniqueMagesLegacy.json");
+const mlE = J(`${CE}/client-export-uniques/tables/English/UniqueMagesLegacy.json`);
+const mlJ = J(`${CE}/client-export-uniques/tables/Japanese/UniqueMagesLegacy.json`);
 mlE.forEach((r, i) => {
   const name = stripMarkup(r.DisplayText ?? r.Name ?? "");
   const nameJa = mlJ[i]?.DisplayText ?? "";
@@ -85,10 +89,10 @@ let csdAdded = 0;
 {
   // 本体 + マップ / アトラス / タブレット / 上級 MOD の定義 (「Map also counts as …」などはマップ側にしか無い)
   const files = [
-    "data-cache/client-export/files/Data@StatDescriptions@stat_descriptions.csd",
-    ...["map", "atlas", "tablet", "advanced_mod"].map((n) => `data-cache/client-export-mapdesc/files/Data@StatDescriptions@${n}_stat_descriptions.csd`),
+    CE === "data-cache" ? "data-cache/client-export/files/Data@StatDescriptions@stat_descriptions.csd" : `${CE}/client-export-mapdesc/files/Data@StatDescriptions@stat_descriptions.csd`,
+    ...["map", "atlas", "tablet", "advanced_mod"].map((n) => `${CE}/client-export-mapdesc/files/Data@StatDescriptions@${n}_stat_descriptions.csd`),
   ];
-  const descriptors = files.flatMap((f) => parseStatDescriptions(decodeCsd(readFileSync(join(root, f)))).descriptors);
+  const descriptors = files.flatMap((f) => parseStatDescriptions(decodeCsd(readFileSync(resolve(root, f)))).descriptors);
   const PH = /\{(\d*)(?::([^}]*))?\}/g;
   /** 行の中のプレースホルダの stat 番号を出てくる順に ({} は出てきた順に 0, 1, …) */
   const order = (text) => { let bare = 0; return [...text.matchAll(PH)].map((m) => (m[1] === "" ? bare++ : Number(m[1]))); };
@@ -120,8 +124,8 @@ let csdAdded = 0;
 }
 
 // ---- ベース名 → 種類 ----
-const bE = J("data-cache/client-export-uniques/tables/English/BaseItemTypes.json");
-const cJ = J("data-cache/client-export-uniques/tables/Japanese/ItemClasses.json");
+const bE = J(`${CE}/client-export-uniques/tables/English/BaseItemTypes.json`);
+const cJ = J(`${CE}/client-export-uniques/tables/Japanese/ItemClasses.json`);
 const classes = {};
 for (const b of bE) {
   const cls = typeof b.ItemClass === "number" ? cJ[b.ItemClass]?.Name : null;
@@ -129,8 +133,9 @@ for (const b of bE) {
 }
 
 // ---- パッシブの名前 (「Passives in Radius of Avatar of Fire …」の名前の所) ----
-const pE = J("data-cache/client-export/tables/English/PassiveSkills.json");
-const pJ = J("data-cache/client-export/tables/Japanese/PassiveSkills.json");
+const DT = DM ? `${DM}/dicts100` : "data-cache/client-export";
+const pE = J(`${DT}/tables/English/PassiveSkills.json`);
+const pJ = J(`${DT}/tables/Japanese/PassiveSkills.json`);
 const passives = {};
 pE.forEach((r, i) => {
   const n = r.Name, nj = pJ[i]?.Name;
@@ -138,8 +143,8 @@ pE.forEach((r, i) => {
 });
 
 // ---- スキル名 (「+1 to Level of all Skeletal Brute Skills」の名前。表は「Skeletal Brute Minion」の形なので Minion を外した名前も) ----
-const sE = J("data-cache/client-export/tables/English/ActiveSkills.json");
-const sJ = J("data-cache/client-export/tables/Japanese/ActiveSkills.json");
+const sE = J(`${DT}/tables/English/ActiveSkills.json`);
+const sJ = J(`${DT}/tables/Japanese/ActiveSkills.json`);
 const skills = {};
 sE.forEach((r, i) => {
   const n = r.DisplayedName, nj = sJ[i]?.DisplayedName;
@@ -149,5 +154,15 @@ sE.forEach((r, i) => {
   if (bare !== n && !skills[bare]) skills[bare] = nj.replace(/ミニオン$/, "");
 });
 
-writeFileSync(join(root, "src/i18n/unique-hover-ja.json"), JSON.stringify({ mods, classes, passives, skills }) + NL);
+// 1.0 の書き出しに無い鍵 (1.0 で言い回しの替わった 0.4 の文・名前、12-18 は MOD 580 ほか) は前の表の物を残す (1.0 の物が先)。
+// 9 月の poe2db のユニークのページ・トレードの古い文がまだ 0.4 の言い回しで来るため
+const OUT = join(root, "src/i18n/unique-hover-ja.json");
+const prevAll = (() => { try { return JSON.parse(readFileSync(OUT, "utf8")); } catch { return {}; } })();
+const kept = {};
+for (const [name, cur] of Object.entries({ mods, classes, passives, skills })) {
+  kept[name] = 0;
+  for (const [k, v] of Object.entries(prevAll[name] ?? {})) if (!(k in cur)) { cur[k] = v; kept[name]++; }
+}
+writeFileSync(OUT, JSON.stringify({ mods, classes, passives, skills }) + NL);
+console.log(`前の表から残した: ${JSON.stringify(kept)}`);
 console.log(`MOD ${Object.keys(mods).length} (うち定義ファイルから ${csdAdded}) / 種類 ${Object.keys(classes).length} / パッシブ ${Object.keys(passives).length} / スキル ${Object.keys(skills).length} / 飛ばした ${skipped}`);

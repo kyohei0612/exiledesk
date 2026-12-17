@@ -34,8 +34,10 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
-const IN_EN = resolve(ROOT, "data-cache/mods.en.json");
-const IN_JA = resolve(ROOT, "data-cache/mods.ja.json");
+// 1.0 (12-18、監査 pre100 #5): 既定は 1.0 のクライアントの MOD (datamine-2026-12-11/mods100)。9 月の data-cache で作る時は MODS_DIR=data-cache
+const MODS_DIR = resolve(ROOT, process.env.MODS_DIR ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11/mods100");
+const IN_EN = resolve(MODS_DIR, "mods.en.json");
+const IN_JA = resolve(MODS_DIR, "mods.ja.json");
 const OUT = resolve(ROOT, "src/i18n/unique-mods-ja.json");
 
 function log(...args) {
