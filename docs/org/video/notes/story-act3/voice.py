@@ -24,11 +24,21 @@ SPEAKER = {"z": "zundamon", "m": "metan"}
 SPEED = 1.32  # 基準の速さ (共有の決まりの 1.2 の 1.1 倍)
 PAUSE = 0.5  # 句読点の間 (pauseLengthScale)
 EDGE = 0.05  # 声の前後の無音 (秒、prePhonemeLength・postPhonemeLength)
+STOP = 0.25  # 行の中の「。」の後に足す無音 (秒)。前後の息と合わせて約 0.35 秒 = 行の終わり (GAP 0.25 + 息) と同じ
+# (オーナー 12-17「。では空白１つおいてもいいな　それでおｋとする」)
 
 
 def flow(text: str) -> str:
-    """声に渡す文から「」を外す (そこで止まらないように、オーナー 12-17「「」も空白あったでしょ」)。字幕の字は台本のまま。"""
-    return text.replace("「", "").replace("」", "")
+    """声に渡す文から「」と「・」を外す (そこで止まらないように、オーナー 12-17「「」も空白あったでしょ」「・で空白いれなくておｋ」)。字幕の字は台本のまま。"""
+    return text.replace("「", "").replace("」", "").replace("・", "")
+
+
+def sentences(spoken: str) -> list[str]:
+    """「。」までで区切る (句点の後だけ間を 1 つ置くため)。読む字の無い切れ端は捨てる。"""
+    import re  # noqa: PLC0415
+
+    parts = [p.strip() for p in re.findall(r"[^。]+。?", spoken)]
+    return [p for p in parts if re.search(r"[^\s。、？！…・]", p)] or [spoken]
 
 
 def log(msg: str) -> None:
@@ -59,20 +69,36 @@ def main() -> None:
         """流して読む声 (句読点の間と前後の無音を短く)。数値はキャッシュの鍵に入れる。"""
 
         def cache_path(self, line: Line) -> Path:
-            key = json.dumps([line.spoken, self.style_of(line), self.speed, "flow", PAUSE, EDGE], ensure_ascii=False)
+            key = json.dumps([line.spoken, self.style_of(line), self.speed, "flow", PAUSE, EDGE, STOP], ensure_ascii=False)
             return CACHE_DIR / f"{line.speaker}_{hashlib.sha256(key.encode()).hexdigest()[:20]}.wav"
 
         def synthesize(self, line: Line) -> Path:
+            """文 (「。」まで) ごとに作り、文と文の間に STOP 秒の無音を挟んで 1 つの wav にする。
+            速さは行全体で 1 回決める (文ごとに速さが揺れないように)。"""
+            import io  # noqa: PLC0415
+
             path = self.cache_path(line)
             if path.exists():
                 return path
             CACHE_DIR.mkdir(parents=True, exist_ok=True)
             style = self.style_of(line)
-            query = self._post("/audio_query", params={"text": line.spoken, "speaker": style}).json()
-            query["pauseLengthScale"] = PAUSE
-            query["prePhonemeLength"] = query["postPhonemeLength"] = EDGE
-            query["speedScale"] = self.speed_for(query, line.spoken)
-            path.write_bytes(self._post("/synthesis", params={"speaker": style}, json_body=query).content)
+            whole = self._post("/audio_query", params={"text": line.spoken, "speaker": style}).json()
+            speed = self.speed_for(whole, line.spoken)
+            frames, params = [], None
+            for i, part in enumerate(sentences(line.spoken)):
+                q = self._post("/audio_query", params={"text": part, "speaker": style}).json()
+                q["pauseLengthScale"] = PAUSE
+                q["prePhonemeLength"] = q["postPhonemeLength"] = EDGE
+                q["speedScale"] = speed
+                with wave.open(io.BytesIO(self._post("/synthesis", params={"speaker": style}, json_body=q).content)) as w:
+                    params = w.getparams()
+                    if i:
+                        frames.append(b"\0" * (int(w.getframerate() * STOP) * w.getsampwidth() * w.getnchannels()))
+                    frames.append(w.readframes(w.getnframes()))
+            assert params is not None
+            with wave.open(str(path), "wb") as o:
+                o.setparams(params)
+                o.writeframes(b"".join(frames))
             return path
 
     vv = FlowClient(speed=SPEED)

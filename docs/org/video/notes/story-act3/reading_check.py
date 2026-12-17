@@ -143,7 +143,7 @@ def main() -> None:
     from build_all import load  # noqa: PLC0415
     from poe2tube.audio.voicevox import VoicevoxClient  # noqa: PLC0415
     from poe2tube.script.reading import normalize_speech  # noqa: PLC0415
-    from voice import flow  # noqa: PLC0415
+    from voice import flow, sentences  # noqa: PLC0415
 
     vv = VoicevoxClient()
     vv.ensure_engine()
@@ -151,8 +151,8 @@ def main() -> None:
     for s in load():
         for i, (who, text, _) in enumerate(s.lines):
             sp = normalize_speech(flow(text))  # 声と同じく「」を外して読ませる
-            q = vv._post("/audio_query", params={"text": sp, "speaker": 3 if who == "z" else 2}).json()  # noqa: SLF001
-            rows.append({"id": s.id, "n": i + 1, "text": text, "spoken": sp, "kana": kana(q)})
+            ks = [kana(vv._post("/audio_query", params={"text": p, "speaker": 3 if who == "z" else 2}).json()) for p in sentences(sp)]  # noqa: SLF001  声と同じく文ごと
+            rows.append({"id": s.id, "n": i + 1, "text": text, "spoken": sp, "kana": "".join(ks)})
     (HERE / f"reading-kana{tail}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     bad, ok = [], []
     for w, want in WORDS.items():
