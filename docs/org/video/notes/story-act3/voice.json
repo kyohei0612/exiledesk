@@ -1,0 +1,1160 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_f981d41bb54e9e3d8379.wav",
+   "sec": 3.861,
+   "spoken": "アクト2の続きなのだ！今日はアクト3を教えてほしいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_1f9e1717b70ac341f4b6.wav",
+   "sec": 3.979,
+   "spoken": "ええ。今日も、中学生でも分かる言葉で、順番に話していくわ。"
+  }
+ ],
+ "0-02-recap": [
+  {
+   "wav": "cache/voice/metan_aa4617c88b046a38321b.wav",
+   "sec": 1.835,
+   "spoken": "まずは、アクト2のおさらいから。"
+  },
+  {
+   "wav": "cache/voice/metan_4bcb83c33225bd68d5ae.wav",
+   "sec": 3.979,
+   "spoken": "砂漠で主人公は、魔獣を育てていた王、ジャマンラを倒したわ。"
+  },
+  {
+   "wav": "cache/voice/metan_e7b3fa4c3ddbdf178235.wav",
+   "sec": 4.0,
+   "spoken": "でも魔獣は、伯爵夫人のオリアナに、また持ち去られてしまったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_468918c7f2136771b83a.wav",
+   "sec": 2.891,
+   "spoken": "それから、フードの人の正体が分かったのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_45fce777f128b140bf74.wav",
+   "sec": 5.845,
+   "spoken": "そう。フードをかぶった者の正体は、「シン」という神。魔獣の種子を作った、本人だったの。"
+  }
+ ],
+ "0-03-plot": [
+  {
+   "wav": "cache/voice/metan_76b9883b546aa2fc1c02.wav",
+   "sec": 6.219,
+   "spoken": "アクト3を一言で言うと、沈んだ昔のみやこで、時をこえて、魔獣にくわしい人を連れてくるお話。"
+  },
+  {
+   "wav": "cache/voice/zundamon_9ced69fbe5e8e1986c0e.wav",
+   "sec": 1.387,
+   "spoken": "ときをこえるのだ！？"
+  }
+ ],
+ "0-04-myst": [
+  {
+   "wav": "cache/voice/metan_f1697dad3ab2496becea.wav",
+   "sec": 3.243,
+   "spoken": "そう。二せんねん前の世界へ、行くことになるのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_0129ea2b0acdf051dde0.wav",
+   "sec": 3.808,
+   "spoken": "昔の国を滅ぼした、「大災害」の正体にも、近づいていくわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_473d3395bd290451c1ca.wav",
+   "sec": 1.237,
+   "spoken": "わくわくするのだ！"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_d4e224853d55c96fc6a1.wav",
+   "sec": 2.197,
+   "spoken": "どうして、ジャングルへ行くのだ？"
+  }
+ ],
+ "1-01-why": [
+  {
+   "wav": "cache/voice/metan_6d42059383b0f263d321.wav",
+   "sec": 3.253,
+   "spoken": "砂漠で、魔獣の足あとを、見失ってしまったからよ。"
+  },
+  {
+   "wav": "cache/voice/metan_1067a8ea39bfb3ebd0da.wav",
+   "sec": 5.728,
+   "spoken": "シンは言うの。残る希望は、何百年も魔獣を研究してきた、ヴァール人の知識だけだ、って。"
+  }
+ ],
+ "1-02-vaal": [
+  {
+   "wav": "cache/voice/zundamon_b358feb4e2be18a7d1e9.wav",
+   "sec": 2.016,
+   "spoken": "ヴァール人って、だれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_72ca6aef7be7fe158d77.wav",
+   "sec": 5.472,
+   "spoken": "「ヴァール」は、大昔、この大陸でいちばん大きかった国よ。なんぜんねんも続いたの。"
+  },
+  {
+   "wav": "cache/voice/metan_7327afcb37c85425ef5d.wav",
+   "sec": 4.544,
+   "spoken": "学問や技術はすごかったけど、人を生贄にして、力を手に入れていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_354403747142fda17956.wav",
+   "sec": 5.504,
+   "spoken": "最後の女王は、「アッツィリ」。永遠の命を求めて、どんな犠牲もいとわなかったそうよ。"
+  },
+  {
+   "wav": "cache/voice/metan_19ed2fc77b680d4198f2.wav",
+   "sec": 3.733,
+   "spoken": "その下で、二番目にえらかったのが、魔術師の「ドリヤニ」。"
+  }
+ ],
+ "1-03-cata": [
+  {
+   "wav": "cache/voice/zundamon_a2195c2c58ba9dcd7381.wav",
+   "sec": 2.592,
+   "spoken": "そのヴァールは、今どうなってるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b00306f9c0e5d3174ccc.wav",
+   "sec": 3.957,
+   "spoken": "二せんねんほど前、「大災害」で、ひと晩で滅んでしまったの。"
+  },
+  {
+   "wav": "cache/voice/metan_6761c028c8b9cd93c433.wav",
+   "sec": 4.448,
+   "spoken": "しかもシンによると、その大災害を起こしたのは、昔の魔獣だったのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e462aecb682e129a08be.wav",
+   "sec": 2.176,
+   "spoken": "今の魔獣と、同じものなのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_2fa4cda6ce60d475ef02.wav",
+   "sec": 3.691,
+   "spoken": "そう。だからヴァールの知識が、魔獣を止める手がかりになるの。"
+  }
+ ],
+ "1-04-utzaal": [
+  {
+   "wav": "cache/voice/metan_8171845a287b19e07e46.wav",
+   "sec": 3.349,
+   "spoken": "舞台は、湖に沈んだヴァールのみやこ、「ウトザール」。"
+  },
+  {
+   "wav": "cache/voice/metan_7797016ef74da2345581.wav",
+   "sec": 4.501,
+   "spoken": "水の底にあるから、宝がほとんど盗まれずに残っている、最後の街なの。"
+  }
+ ],
+ "1-05-camp": [
+  {
+   "wav": "cache/voice/metan_2688c9afc290be203ff2.wav",
+   "sec": 5.867,
+   "spoken": "湖の真ん中の、階段みたいな神殿、「ジッグラト」の上に、宝探しの人たちの野営地があるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_3b936a542a30db9f3b2b.wav",
+   "sec": 3.936,
+   "spoken": "まず、陽気な宝探しの「アルヴァ」。ヴァールの文字が読めるの。"
+  },
+  {
+   "wav": "cache/voice/metan_09725f29f7eb84654ded.wav",
+   "sec": 6.869,
+   "spoken": "次に、補給係の「オズワルド」。自分のことを、世界でいちばん不運な男と言っていて、遺跡には入らないの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_44fbf99e734e976dbbd2.wav",
+   "sec": 1.653,
+   "spoken": "ちょっと面白い人なのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_41841a37643da916f35d.wav",
+   "sec": 6.88,
+   "spoken": "それから、土地のあんないにんのおばあさん、「セルヴィ」。毒と薬にくわしくて、孫の「エイプス」を守っているの。"
+  }
+ ],
+ "1-06-device": [
+  {
+   "wav": "cache/voice/metan_e4dc251353ba1c013d78.wav",
+   "sec": 5.632,
+   "spoken": "アルヴァは、うわさを教えてくれるわ。「このジッグラトには、ヴァールの人たちを救うための装置がある」。"
+  },
+  {
+   "wav": "cache/voice/metan_2bef14cd21d5e6636eaa.wav",
+   "sec": 5.483,
+   "spoken": "その装置は、魔術師ドリヤニが作らせた、女王にもひみつの、「最後の手段」だったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_52c67589fdcd272a4de7.wav",
+   "sec": 1.781,
+   "spoken": "その装置を探せばいいのだ！"
+  }
+ ],
+ "1-07-drain": [
+  {
+   "wav": "cache/voice/metan_7466a6e64138cecd4ad8.wav",
+   "sec": 5.056,
+   "spoken": "でもジッグラトの中は、水の底。だから、湖の水を抜く方法を探すことになるの。"
+  }
+ ],
+ "1-08-sum": [
+  {
+   "wav": "cache/voice/metan_45075667abff1726ef0a.wav",
+   "sec": 7.136,
+   "spoken": "ここまでのまとめ。魔獣を止めるヒントは、沈んだ昔のみやこにある、ヴァールの装置。まずは、湖の水を抜くわ。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_e183288c78b6faaf8823.wav",
+   "sec": 2.293,
+   "spoken": "水を抜く方法は、どこにあるのだ？"
+  }
+ ],
+ "2-01-gwen": [
+  {
+   "wav": "cache/voice/metan_05576ab3e4f0d6fa48a3.wav",
+   "sec": 4.587,
+   "spoken": "ジャングルの奥よ。シンは、この辺りに水路があったはずだ、と覚えていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_ae65d02b6108f950c9ba.wav",
+   "sec": 5.877,
+   "spoken": "ジャングルの遺跡には、小さな野営地があって、宝探しの「グウェンドリン」が仕切っていたわ。"
+  },
+  {
+   "wav": "cache/voice/metan_bdf6297eef753ac2df85.wav",
+   "sec": 5.483,
+   "spoken": "彼女は言うの。「最近、化け物どもが荒れてる。まるで、あたしらを狩っているみたいだ」。"
+  }
+ ],
+ "2-02-silverfist": [
+  {
+   "wav": "cache/voice/metan_49a46a6ca97a930b0b05.wav",
+   "sec": 2.485,
+   "spoken": "ここのボスが、「マイティ・シルバーフィスト」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_66795719dc55d09f8103.wav",
+   "sec": 2.453,
+   "spoken": "シルバーフィストって、何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_2c30d0a9ed6f571b40d5.wav",
+   "sec": 3.275,
+   "spoken": "腕が四本ある獣たちの、群れのボスの、大きな猿よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d22f84bb5fcd0cddb942.wav",
+   "sec": 1.355,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_585625c6c04e88a9542f.wav",
+   "sec": 4.715,
+   "spoken": "化け物が荒れていて、野営地の人たちは、もう何日も外に出られなかったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_5c074d2f69870d62dba6.wav",
+   "sec": 1.76,
+   "spoken": "倒したら、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_37ceb7f70fd16f24fd52.wav",
+   "sec": 5.419,
+   "spoken": "化け物を追いはらえて、グウェンドリンにお礼を言われるわ。そして、ジャングルの奥へ進めるの。"
+  }
+ ],
+ "2-03-sebastian": [
+  {
+   "wav": "cache/voice/metan_b09e404cfc6c858736fd.wav",
+   "sec": 5.099,
+   "spoken": "その先の「害虫の荒れ地」には、ベテランの「セバスチャン」の野営地があるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_7f38304ba89ce8807272.wav",
+   "sec": 5.941,
+   "spoken": "彼は、湿地をまかされた新入りの「ヨリック」から、一か月も連絡がないと、心配していたの。"
+  }
+ ],
+ "2-04-altar": [
+  {
+   "wav": "cache/voice/metan_040c32b79f7ad732dbe3.wav",
+   "sec": 3.563,
+   "spoken": "そして荒れ地で、水路を動かす、石の祭壇が見つかるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_02b55b9efdecc22b53cd.wav",
+   "sec": 2.315,
+   "spoken": "やったのだ！これで水が抜けるのだ！"
+  }
+ ],
+ "2-05-core": [
+  {
+   "wav": "cache/voice/metan_dd7b8594eb3fc55dccca.wav",
+   "sec": 3.168,
+   "spoken": "それが、動かすには、「ソウル・コア」が要るの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_94eeac846b265053b4d5.wav",
+   "sec": 2.037,
+   "spoken": "ソウル・コアって、何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8e7651cfe781d40b3216.wav",
+   "sec": 4.16,
+   "spoken": "生きた人を生贄にして、その命の力を、赤い結晶に閉じこめた物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_7f79cc25c1b38680cdc1.wav",
+   "sec": 5.344,
+   "spoken": "中には、犠牲になった人たちが、今も苦しみながら残っている、と考える人もいるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d10b4a4f7d70affe2efe.wav",
+   "sec": 1.387,
+   "spoken": "こ、こわいのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_26fdcf92889e64fb8832.wav",
+   "sec": 4.331,
+   "spoken": "ヴァールは、このソウル・コアで、機械や石の人形を動かしていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_f3116be81ae70dc0ba67.wav",
+   "sec": 5.963,
+   "spoken": "でも、こんなに大きな祭壇を動かせるコアは、だれも見たことがない。そこで、セルヴィに聞いてみるの。"
+  }
+ ],
+ "2-06-sum": [
+  {
+   "wav": "cache/voice/metan_26adc81b6dd9054d8b1f.wav",
+   "sec": 5.739,
+   "spoken": "ここまでのまとめ。水路の祭壇は見つかったけど、動かすには、大きなソウル・コアが要るの。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_41b12b3f0a9c646922e0.wav",
+   "sec": 2.72,
+   "spoken": "大きなソウル・コアは、どこにあるのだ？"
+  }
+ ],
+ "3-01-place": [
+  {
+   "wav": "cache/voice/metan_8b1e75d8e2ce3b92168a.wav",
+   "sec": 5.248,
+   "spoken": "セルヴィの部族には、言い伝えがあったの。湿地の向こうに、「見捨てられし場所」がある。"
+  },
+  {
+   "wav": "cache/voice/metan_78843c8f07d8bcd3a2c6.wav",
+   "sec": 2.848,
+   "spoken": "行ってはいけないと、ずっと言われてきた場所よ。"
+  }
+ ],
+ "3-02-chimera": [
+  {
+   "wav": "cache/voice/metan_bb25dcc577d98917d704.wav",
+   "sec": 5.099,
+   "spoken": "そこへ行く途中の「キメラの湿地」は、ジャングルでいちばん凶暴な獣たちの巣。"
+  },
+  {
+   "wav": "cache/voice/metan_048cb131b71c26032193.wav",
+   "sec": 4.736,
+   "spoken": "「キメラ」は、ヴァールが、穢れの力で生き物をかけ合わせて作った獣なの。"
+  }
+ ],
+ "3-03-xyclucian": [
+  {
+   "wav": "cache/voice/metan_182e502b1a0720c6bfee.wav",
+   "sec": 3.413,
+   "spoken": "工房の入り口を守るボスが、「キメラ、ザイクルシアン」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4231899f04a21a15bebe.wav",
+   "sec": 2.293,
+   "spoken": "ザイクルシアンって、何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_214a681983641bfc2c24.wav",
+   "sec": 2.315,
+   "spoken": "ヴァールが作り出した、キメラの一体よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d22f84bb5fcd0cddb942.wav",
+   "sec": 1.355,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_da3ab3eb3d14aa687530.wav",
+   "sec": 4.661,
+   "spoken": "工房の入り口を、守っていたからよ。ここを通らないと、中に入れないの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d254c8cacbb418e8002b.wav",
+   "sec": 1.589,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_815137a321453ee35f88.wav",
+   "sec": 3.211,
+   "spoken": "ヴァールの工房、「ジクアニのマシナリウム」に入れるわ。"
+  }
+ ],
+ "3-04-jiquani": [
+  {
+   "wav": "cache/voice/metan_9b8bd3b9fc398b815927.wav",
+   "sec": 5.707,
+   "spoken": "ジクアニは、ヴァールの「工業のアーキテクト」。つまり、ものづくりの、いちばんえらい人よ。"
+  },
+  {
+   "wav": "cache/voice/metan_28401b6a2293a9baf0ad.wav",
+   "sec": 4.117,
+   "spoken": "彼は、人の魂で動く石の人形、「コンストラクト」を設計したの。"
+  },
+  {
+   "wav": "cache/voice/metan_003f1b542c986b947351.wav",
+   "sec": 6.261,
+   "spoken": "工房に残っていた日誌には、こう書いてあったわ。「ソウル・コアの出荷が七十四回。それでも足りない」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_de8f73ffe9b79b95e775.wav",
+   "sec": 2.304,
+   "spoken": "何に、そんなにたくさん使うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d12aaa237e73e0fc0d93.wav",
+   "sec": 3.093,
+   "spoken": "ドリヤニの命令で、何かに備えていたみたいなの。"
+  }
+ ],
+ "3-05-blackjaw": [
+  {
+   "wav": "cache/voice/metan_7fb93c216414911c0b8e.wav",
+   "sec": 5.355,
+   "spoken": "工房には、日誌に出てくる罪人と同じ名前のボス、「亡霊、くろきあぎと」もいるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_7d947d23cefca703e42c.wav",
+   "sec": 5.387,
+   "spoken": "罰として、ソウル・コアに閉じこめられて、石の姿になっても、心が残っていた人よ。"
+  }
+ ],
+ "3-06-diary": [
+  {
+   "wav": "cache/voice/metan_c7e976d7e77629cfed73.wav",
+   "sec": 7.061,
+   "spoken": "日誌の最後には、こう書いてあったの。「死よりも恐ろしい罰に、自分の命を流しこむ勇気が、私にあるだろうか」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_17d65fb06b8c7bec1af1.wav",
+   "sec": 2.763,
+   "spoken": "自分を、コアに入れるつもりだったのだ……？"
+  },
+  {
+   "wav": "cache/voice/metan_354715db54b16e27d1c4.wav",
+   "sec": 3.413,
+   "spoken": "本当にそうしたかは、ゲームの中では、はっきりしないの。"
+  }
+ ],
+ "3-07-sanctum": [
+  {
+   "wav": "cache/voice/metan_03ce4eb5ee44c819c393.wav",
+   "sec": 4.661,
+   "spoken": "工房のいちばん奥、「せいじょ」の壁に、大きなソウル・コアがあったわ。"
+  }
+ ],
+ "3-08-zicoatl": [
+  {
+   "wav": "cache/voice/metan_42b10521ae1fb8cbf35e.wav",
+   "sec": 3.605,
+   "spoken": "外そうとすると動き出すボスが、「コアの番人、ジコアトル」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3e2a5259dd3b8998fc23.wav",
+   "sec": 2.059,
+   "spoken": "ジコアトルって、何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_48f7a0496c86119c07d1.wav",
+   "sec": 5.429,
+   "spoken": "コアを守る、石の巨人よ。中に、ジクアニ自身の魂が入っている、という見方もあるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d22f84bb5fcd0cddb942.wav",
+   "sec": 1.355,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ef57ccd27b65aa262e43.wav",
+   "sec": 5.44,
+   "spoken": "大きなソウル・コアを、外して持っていこうとしたからよ。番人は、それを許さないの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d254c8cacbb418e8002b.wav",
+   "sec": 1.589,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c32f91825c137dd3ab7a.wav",
+   "sec": 4.491,
+   "spoken": "大きなソウル・コアが、手に入るわ。これで、水路の祭壇を動かせるの。"
+  }
+ ],
+ "3-09-sum": [
+  {
+   "wav": "cache/voice/metan_8e3ed13142be3f12b47f.wav",
+   "sec": 5.568,
+   "spoken": "ここまでのまとめ。ヴァールの工房で、番人を倒して、大きなソウル・コアを手に入れたわ。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_c95ccaac5408fb78605c.wav",
+   "sec": 1.632,
+   "spoken": "いよいよ、水を抜くのだ！"
+  }
+ ],
+ "4-01-water": [
+  {
+   "wav": "cache/voice/metan_8226669de8aa28f7630f.wav",
+   "sec": 4.725,
+   "spoken": "大きなソウル・コアで祭壇を動かすと、「マトラン水路」への道がひらくわ。"
+  },
+  {
+   "wav": "cache/voice/metan_fb53f4dbf91de1ce1da2.wav",
+   "sec": 5.045,
+   "spoken": "この水路は、街を丸ごと沈めることもできる、ヴァールの「安全装置」だったの。"
+  }
+ ],
+ "4-02-son": [
+  {
+   "wav": "cache/voice/metan_65b2cb5c325ba81ba851.wav",
+   "sec": 5.056,
+   "spoken": "でも、水路の途中で、悲しいものが見つかるの。セルヴィの息子の、亡きがらよ。"
+  },
+  {
+   "wav": "cache/voice/metan_58a9e0bc0c6fd07be585.wav",
+   "sec": 7.947,
+   "spoken": "セルヴィは、主人公にたのむの。「エイプスに、父が死んだことを言わないでくれ。あの子を、もう一日、子供でいさせてやってくれ」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f64e5e8920ac060cef2a.wav",
+   "sec": 1.237,
+   "spoken": "悲しすぎるのだ……。"
+  }
+ ],
+ "4-03-drain": [
+  {
+   "wav": "cache/voice/metan_a4ad4deb2cfd78690dd9.wav",
+   "sec": 4.512,
+   "spoken": "仕掛けを動かすと、湖の水が引いて、「沈んだ都市」が姿をあらわすわ。"
+  },
+  {
+   "wav": "cache/voice/metan_d88909b04127ec3eac9a.wav",
+   "sec": 5.621,
+   "spoken": "でもセルヴィは怒るの。湖の水は、ほかの部族から身を守る、部族の守りでもあったから。"
+  },
+  {
+   "wav": "cache/voice/metan_39cae2a56f815e3adf3c.wav",
+   "sec": 4.928,
+   "spoken": "「埋まったままにしておけばよかった物を、浮かび上がらせちまった。後悔することになるよ」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bf70a8beb9daa2af68a4.wav",
+   "sec": 0.992,
+   "spoken": "不吉なのだ……。"
+  }
+ ],
+ "4-04-kopec": [
+  {
+   "wav": "cache/voice/metan_bc57e9a3d08d554e580c.wav",
+   "sec": 4.757,
+   "spoken": "水が引いたジッグラトの下は、ヴァールの太陽の神、「コペク」の神殿だったわ。"
+  },
+  {
+   "wav": "cache/voice/metan_f3e2b96637dfef5bd0fe.wav",
+   "sec": 3.435,
+   "spoken": "でも、扉の鍵になる、小さな像のかけらが足りないの。"
+  },
+  {
+   "wav": "cache/voice/metan_84d80b834a4010398a32.wav",
+   "sec": 5.355,
+   "spoken": "アルヴァの読みでは、金でできた像。豪華な本堂、「アゴラット」のてっぺんにあるはずよ。"
+  }
+ ],
+ "4-05-apex": [
+  {
+   "wav": "cache/voice/metan_6c4801026f2f4b8e8bfe.wav",
+   "sec": 3.84,
+   "spoken": "そのてっぺんは今、「汚物の頂」と呼ばれる場所になっていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ea4f36f656c714690029.wav",
+   "sec": 2.176,
+   "spoken": "名前からして、いやな予感なのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_cd55aa2b376349a2d4ad.wav",
+   "sec": 7.723,
+   "spoken": "ここには、大災害を生きのびた人たちが住んでいたの。幻を見せる物を食べ続けて、「母」と呼ぶ女王を、あがめていたのよ。"
+  }
+ ],
+ "4-06-queen": [
+  {
+   "wav": "cache/voice/metan_a3411dac66b383530c48.wav",
+   "sec": 2.432,
+   "spoken": "てっぺんで待っていたボスが、「汚物の女王」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_493acd370c3e9d2625af.wav",
+   "sec": 1.888,
+   "spoken": "汚物の女王は、何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b9168b70ea8a4eed9d8e.wav",
+   "sec": 7.243,
+   "spoken": "汚物の頂に住む人たちが、「母」とあがめる女王よ。彫刻には、「母こそ、ただ一人の真の女王」と書かれているの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d22f84bb5fcd0cddb942.wav",
+   "sec": 1.355,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b0dc26492681d5da9a92.wav",
+   "sec": 2.848,
+   "spoken": "神殿の扉を開ける像が、この頂にあるからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d254c8cacbb418e8002b.wav",
+   "sec": 1.589,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_faa1f5eb6b4f4f1b8a84.wav",
+   "sec": 3.829,
+   "spoken": "「寺院の扉の偶像」が手に入って、コペク神殿の扉が開くわ。"
+  }
+ ],
+ "4-07-sum": [
+  {
+   "wav": "cache/voice/metan_4909a1b13a011ddee2bd.wav",
+   "sec": 6.613,
+   "spoken": "ここまでのまとめ。湖の水を抜いて、沈んだ昔のみやこを出し、女王を倒して、神殿の鍵を手に入れたわ。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_3a3673824c7bd09240bd.wav",
+   "sec": 1.995,
+   "spoken": "神殿の中には、何があるのだ？"
+  }
+ ],
+ "5-01-sun": [
+  {
+   "wav": "cache/voice/metan_b2283bb06effb086f24e.wav",
+   "sec": 4.533,
+   "spoken": "中は、焼けるように熱いの。神殿の中で、大きな太陽が燃えていたのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_48030ac377a3ff1309de.wav",
+   "sec": 5.003,
+   "spoken": "そこには、大災害の時から、ずっと閉じこめられていた、ヴァールの人たちがいたの。"
+  }
+ ],
+ "5-02-ketzuli": [
+  {
+   "wav": "cache/voice/metan_1562b745a0c4af250078.wav",
+   "sec": 3.435,
+   "spoken": "頂上で待っていたボスが、「太陽の大祭司、ケツーリ」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_19daad8563a0bc1b6959.wav",
+   "sec": 1.877,
+   "spoken": "ケツーリって、何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8faba3b67c2dba3668e6.wav",
+   "sec": 6.955,
+   "spoken": "太陽の神コペクに仕える、いちばんえらい神官よ。大災害の時から、ずっと神殿にこもって、生きのびていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d22f84bb5fcd0cddb942.wav",
+   "sec": 1.355,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4e493e3ad7f6ec6e69be.wav",
+   "sec": 5.333,
+   "spoken": "神殿の人たちは、神の復活を待っていて、入ってきた主人公に、襲いかかってくるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d254c8cacbb418e8002b.wav",
+   "sec": 1.589,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_71eaa4259c4b0759b3f8.wav",
+   "sec": 5.227,
+   "spoken": "神殿の奥へ進めるわ。ケツーリは最後に、「コペク様は、復活する」と言い残すの。"
+  }
+ ],
+ "5-03-blood": [
+  {
+   "wav": "cache/voice/metan_d356f71cf948ac080d47.wav",
+   "sec": 5.376,
+   "spoken": "奥の部屋で、アルヴァが床の文字を読むわ。「これは、ヴァールの血を引くもの、という意味だわ」。"
+  },
+  {
+   "wav": "cache/voice/metan_36a9ee47726ff57ad8cd.wav",
+   "sec": 5.515,
+   "spoken": "そして、さらっと打ち明けるの。「ヴァールの遠い祖先がいるって話すのに、いいタイミングかしら？」"
+  },
+  {
+   "wav": "cache/voice/zundamon_2ca79b328888f0135a36.wav",
+   "sec": 2.549,
+   "spoken": "アルヴァは、ヴァールの子孫だったのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_5c9369bf01a9da8a9b64.wav",
+   "sec": 2.752,
+   "spoken": "そう。アルヴァの血で、仕掛けが動き出すの。"
+  }
+ ],
+ "5-04-gate": [
+  {
+   "wav": "cache/voice/metan_7f5d7320027da33c165f.wav",
+   "sec": 5.472,
+   "spoken": "足場がせり上がって、着いた先は、なんと野営地。真ん中にあった門が、目を覚ますの。"
+  },
+  {
+   "wav": "cache/voice/metan_c25d17bcef3f0b2af06d.wav",
+   "sec": 5.696,
+   "spoken": "これが、ヴァールの装置の正体、「ときのもん」。門の向こうには、生きているヴァール人が見えたのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ad67b3966cb702628546.wav",
+   "sec": 2.304,
+   "spoken": "二せんねん前と、つながってるのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_852d24b20b946c65e295.wav",
+   "sec": 4.811,
+   "spoken": "そう。動かすには、今の時代の側に、ヴァールの血を引く人が必要だったの。"
+  }
+ ],
+ "5-05-react": [
+  {
+   "wav": "cache/voice/metan_54c0f6fd5c0855d0c0ec.wav",
+   "sec": 4.096,
+   "spoken": "シンは大喜び。「ヴァールで最高の頭脳から、直接話を聞ける」。"
+  },
+  {
+   "wav": "cache/voice/metan_1456799d3b8bbd9c0a6c.wav",
+   "sec": 3.829,
+   "spoken": "でもセルヴィは止めるの。「死んだものは、死んだままにしておくべきさ」。"
+  }
+ ],
+ "5-06-sin": [
+  {
+   "wav": "cache/voice/metan_1c80fcbc843bd757461f.wav",
+   "sec": 3.243,
+   "spoken": "それから、ひとりになった時、シンは、こうもらすの。"
+  },
+  {
+   "wav": "cache/voice/metan_eb6b16254b4103f04a3c.wav",
+   "sec": 5.077,
+   "spoken": "「神として若いころを過ごしたこの場所が、忘れ去られてしまったのを見るのは、奇妙な気分だ」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b14aa01033abc38ea0bc.wav",
+   "sec": 2.699,
+   "spoken": "シンは昔、ここで神様をやってたのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_fdc137da12b2e9820e8b.wav",
+   "sec": 5.067,
+   "spoken": "そうみたい。そして、ヴァールが滅んだのは、自分のせいではないかと、気にしているの。"
+  }
+ ],
+ "5-07-sum": [
+  {
+   "wav": "cache/voice/metan_278e307e49ab2ac7e991.wav",
+   "sec": 6.421,
+   "spoken": "ここまでのまとめ。ヴァールの装置は、二せんねん前とつながるときのもん。アルヴァの血で、ついに動き出したわ。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_ea7d4f1d2ddfe96669ba.wav",
+   "sec": 2.048,
+   "spoken": "門をくぐると、どうなるのだ？"
+  }
+ ],
+ "6-01-past": [
+  {
+   "wav": "cache/voice/metan_db2838e4bc8440f6b777.wav",
+   "sec": 2.315,
+   "spoken": "栄えていたころの、ウトザールに出るわ。"
+  },
+  {
+   "wav": "cache/voice/metan_3b4a57dcc21e98b24a9a.wav",
+   "sec": 6.347,
+   "spoken": "アルヴァは大はしゃぎで、ヴァール人に話しかけるの。でも、街の人はみんな、敵として襲ってくるのよ。"
+  }
+ ],
+ "6-02-napuatzi": [
+  {
+   "wav": "cache/voice/metan_2637b6d3c0942275bc94.wav",
+   "sec": 2.443,
+   "spoken": "待ちかまえていたボスが、「ヴァイパー・ナプアツィ」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b77196cf4ded04c09da6.wav",
+   "sec": 2.037,
+   "spoken": "ナプアツィって、何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_5401da1e9c7c096935af.wav",
+   "sec": 3.755,
+   "spoken": "ヴァールの兵を率いる隊長よ。「ヴァールの牙」と呼ばれているの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d22f84bb5fcd0cddb942.wav",
+   "sec": 1.355,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_03a199fdbf90425cb889.wav",
+   "sec": 6.272,
+   "spoken": "ナプアツィは、門から人が来るのを、知っていたの。アルヴァを捕まえて、ドリヤニのところへ連れていかせたのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_0251b786cd26722d2b3e.wav",
+   "sec": 5.6,
+   "spoken": "そして主人公には、流させたヴァールの血を、一滴残らずつぐなわせてやる、と向かってくるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d254c8cacbb418e8002b.wav",
+   "sec": 1.589,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c69e6642f4877d132057.wav",
+   "sec": 2.325,
+   "spoken": "連れていかれたアルヴァを、追いかけられるわ。"
+  }
+ ],
+ "6-03-aggorat": [
+  {
+   "wav": "cache/voice/metan_d2df54791d5c9c233680.wav",
+   "sec": 4.875,
+   "spoken": "アルヴァが連れていかれたのは、二せんねん前の「アゴラット」。女王アッツィリのみやこよ。"
+  },
+  {
+   "wav": "cache/voice/metan_278effa3d33009073e66.wav",
+   "sec": 4.533,
+   "spoken": "女王の像には、彼女だけが永遠の命を与えてくれる、と刻まれていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_e2b094bf873d9a7482eb.wav",
+   "sec": 3.819,
+   "spoken": "奥へ進むほど、生贄にされた人たちが、つみあがっていくの。"
+  }
+ ],
+ "6-04-voice": [
+  {
+   "wav": "cache/voice/metan_e24a8e7837c5aee0f25c.wav",
+   "sec": 4.213,
+   "spoken": "その奥の「くろのま」で、姿の見えない、ドリヤニの声がひびくわ。"
+  },
+  {
+   "wav": "cache/voice/metan_bb9af76d6fb646ccebe6.wav",
+   "sec": 3.52,
+   "spoken": "「アッツィリが、もうすぐ魔獣と交信する！攻撃をやめろ！」"
+  },
+  {
+   "wav": "cache/voice/zundamon_a98675f3dcc7ee35b1a2.wav",
+   "sec": 2.176,
+   "spoken": "交信って、どういうことなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_6b5fd55e2c56754e1761.wav",
+   "sec": 4.747,
+   "spoken": "女王アッツィリが、魔獣とつながろうとしているの。それが、大災害を呼ぶのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_394bab89b58931352525.wav",
+   "sec": 3.328,
+   "spoken": "悪いのは、ドリヤニじゃなくて、女王だったのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_c3650c0c9b82f25c9c20.wav",
+   "sec": 2.197,
+   "spoken": "ドリヤニ本人は、そう言っているわ。"
+  }
+ ],
+ "6-05-doryani": [
+  {
+   "wav": "cache/voice/metan_432affbcbb77e34c16c2.wav",
+   "sec": 3.531,
+   "spoken": "いちばん奥で待っていたボスが、「宮廷魔術師、ドリヤニ」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_394225d6d51c453b3c4e.wav",
+   "sec": 1.707,
+   "spoken": "ドリヤニは、何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f1092957e0a81dc9746e.wav",
+   "sec": 4.427,
+   "spoken": "女王アッツィリに仕える魔術師で、魔獣のことに、いちばんくわしい人よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d22f84bb5fcd0cddb942.wav",
+   "sec": 1.355,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_3693ab6c2aa65a4d8bb5.wav",
+   "sec": 5.077,
+   "spoken": "ドリヤニは、主人公のことを、自分を殺しに来た悪魔だと思って、身がまえるの。"
+  }
+ ],
+ "6-06-mech": [
+  {
+   "wav": "cache/voice/metan_dbf15f823ad69f633bdb.wav",
+   "sec": 5.12,
+   "spoken": "そして、機械の体に乗りこんで、もう一度向かってくるわ。これが、「ドリヤニの偉業」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d254c8cacbb418e8002b.wav",
+   "sec": 1.589,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_18e628439805fbc845bc.wav",
+   "sec": 4.917,
+   "spoken": "機械がこわれると、ドリヤニは叫ぶの。「待て！私なら、魔獣を封じられる！」"
+  }
+ ],
+ "6-07-alva": [
+  {
+   "wav": "cache/voice/metan_5e19cdf6646e98d2667b.wav",
+   "sec": 4.725,
+   "spoken": "そこへアルヴァが割って入るわ。「やめて！あなたたち二人の望みは、同じでしょ！」"
+  },
+  {
+   "wav": "cache/voice/metan_b0eafff14be488785acd.wav",
+   "sec": 2.347,
+   "spoken": "ドリヤニは、二つのことを打ち明けるの。"
+  },
+  {
+   "wav": "cache/voice/metan_5c371dff228cfb51cf84.wav",
+   "sec": 7.829,
+   "spoken": "一つ目。魔獣に対抗する、「古の武器」がある。部品の一つはここにあって、残りの三つは、カルイの島々に散らばっている。"
+  },
+  {
+   "wav": "cache/voice/metan_d416c432144fd9ae1509.wav",
+   "sec": 5.056,
+   "spoken": "二つ目。この時代は、もう手おくれ。女王は、自分の言葉に、耳を貸さなかった。"
+  }
+ ],
+ "6-08-decide": [
+  {
+   "wav": "cache/voice/metan_cdd757240f1d62e54dea.wav",
+   "sec": 5.301,
+   "spoken": "そしてドリヤニは決めるの。「私は、貴様の時代に行こう。まだ、間に合うかもしれん」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_71ff5aa7953d9cd5ed29.wav",
+   "sec": 1.227,
+   "spoken": "味方になったのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_0248098a6302275700ac.wav",
+   "sec": 7.029,
+   "spoken": "歴史では、ドリヤニは大災害の直前に消えたことになっていたの。その理由は、主人公たちが連れていったからだったのよ。"
+  }
+ ],
+ "6-09-sum": [
+  {
+   "wav": "cache/voice/metan_268b7666b3a8955dcb6a.wav",
+   "sec": 6.923,
+   "spoken": "ここまでのまとめ。二せんねん前のウトザールで、魔獣にいちばんくわしいドリヤニを、今の時代へ連れていくことになったわ。"
+  }
+ ],
+ "7-00-door": [
+  {
+   "wav": "cache/voice/zundamon_bcd35665c14ea4f33d3e.wav",
+   "sec": 1.867,
+   "spoken": "大災害は、どうなったのだ？"
+  }
+ ],
+ "7-01-cata": [
+  {
+   "wav": "cache/voice/metan_073bd89ad412c038d651.wav",
+   "sec": 3.691,
+   "spoken": "もう一度、門で過去へ渡った時、ついに大災害が始まるの。"
+  },
+  {
+   "wav": "cache/voice/metan_a48e4427bec6dc5b1dde.wav",
+   "sec": 3.339,
+   "spoken": "いっこうは、門をくぐって、今の時代へにげ帰るわ。"
+  },
+  {
+   "wav": "cache/voice/metan_58869a13a8bbc3e09190.wav",
+   "sec": 5.291,
+   "spoken": "あとでアルヴァは、こう話すの。「ヴァールの遺跡が、どうしてあんな風になったのか、わかった」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_2f1f57c73d4daa76b820.wav",
+   "sec": 2.133,
+   "spoken": "何を見たのか、気になるのだ……。"
+  }
+ ],
+ "7-02-tomb": [
+  {
+   "wav": "cache/voice/metan_87e3a01a6aed0e919083.wav",
+   "sec": 4.523,
+   "spoken": "今のウトザールを見たドリヤニは、言うの。「この街は、ただの墓にすぎない」。"
+  },
+  {
+   "wav": "cache/voice/metan_f7aa6dba2f8ae98fc3a0.wav",
+   "sec": 5.429,
+   "spoken": "でも、アルヴァがヴァールの血を引いていることが、ヴァールがまだ終わっていない証だと、考えるの。"
+  },
+  {
+   "wav": "cache/voice/metan_f960bfbefaa970346efc.wav",
+   "sec": 5.493,
+   "spoken": "そして、武器の部品を探すために、カルイの島々、「ナーマカヌイ」へ行くと決めるのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_4692dfa021d13eee7cbb.wav",
+   "sec": 4.779,
+   "spoken": "アルヴァは、みなとまちの「キングスマーチ」まで、みんなを連れていってくれるわ。"
+  }
+ ],
+ "7-03-trust": [
+  {
+   "wav": "cache/voice/zundamon_15400ae14e829d957f82.wav",
+   "sec": 3.168,
+   "spoken": "ドリヤニを連れていって、みんなは平気なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_008137b69692479bd4ce.wav",
+   "sec": 2.357,
+   "spoken": "みんな、それぞれ思っていることがあるの。"
+  },
+  {
+   "wav": "cache/voice/metan_5ca7dc7f67193ab5208e.wav",
+   "sec": 5.109,
+   "spoken": "シンは、信用はしていないけど、魔獣を封じたいという目的は同じだ、と言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_e843a7bc476680c715b2.wav",
+   "sec": 5.067,
+   "spoken": "アルヴァは、「目的が同じうちは、手伝ってくれる。でも、背中を見せないことね」。"
+  },
+  {
+   "wav": "cache/voice/metan_5a0e4143bc6515af31f4.wav",
+   "sec": 6.699,
+   "spoken": "セルヴィは、「あんたが連れてきたのは、あたしたちの最も暗い物語の中の者さ」と、とても警戒しているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_0145cac4d4945b2f7b48.wav",
+   "sec": 3.445,
+   "spoken": "オズワルドは、「こいつのせいで俺が死んだら、化けて出てやる」。"
+  },
+  {
+   "wav": "cache/voice/zundamon_eedb2e5b186f5bba3cca.wav",
+   "sec": 1.419,
+   "spoken": "オズワルドらしいのだ！"
+  }
+ ],
+ "7-04-side": [
+  {
+   "wav": "cache/voice/metan_60400fc0f3501472cca3.wav",
+   "sec": 6.24,
+   "spoken": "寄り道のクエストにも、ボスがいるわ。部族の魔女、「イグナグドゥク」と、ほうもつこの「メクトゥル」。"
+  },
+  {
+   "wav": "cache/voice/metan_c7693af1b28e6a072797.wav",
+   "sec": 5.728,
+   "spoken": "イグナグドゥクは、子供をさらう魔女。倒すと、さらわれた子供たちの魂を、解き放てるの。"
+  },
+  {
+   "wav": "cache/voice/metan_c8a62c00b8d89777b4d2.wav",
+   "sec": 5.312,
+   "spoken": "メクトゥルは、ほうもつこのたんぞうじょうしゅ。倒すと、富の神のハンマーを、持ち帰れるわ。"
+  }
+ ],
+ "7-05-sum1": [
+  {
+   "wav": "cache/voice/metan_fdf382e929b014b72688.wav",
+   "sec": 6.891,
+   "spoken": "ここまでのまとめ。大災害からにげ帰って、ドリヤニと一緒に、古の武器を探しに、カルイの島々へ向かうわ。"
+  }
+ ],
+ "7-06-sum": [
+  {
+   "wav": "cache/voice/metan_ab03ef4195585c9a0ac8.wav",
+   "sec": 2.176,
+   "spoken": "じゃあ、アクト3の全体のまとめ。"
+  },
+  {
+   "wav": "cache/voice/metan_13fb5df66f843df771a1.wav",
+   "sec": 4.981,
+   "spoken": "魔獣を止めるヒントを求めて、沈んだヴァールのみやこの水を抜き、ときのもんを見つけた。"
+  },
+  {
+   "wav": "cache/voice/metan_d892f054991eec1d4224.wav",
+   "sec": 6.475,
+   "spoken": "アルヴァの血で門を開いて、二せんねん前へ渡り、魔獣にいちばんくわしいドリヤニを、今の時代へ連れてきた。"
+  },
+  {
+   "wav": "cache/voice/metan_72b9d84e635eddfaa54d.wav",
+   "sec": 4.619,
+   "spoken": "大災害の原因は、女王アッツィリが、魔獣と交信しようとしたことだったの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f276e0cf90a462de5051.wav",
+   "sec": 2.624,
+   "spoken": "昔の国と、今のお話が、つながったのだ！"
+  }
+ ],
+ "7-07-ad": [
+  {
+   "wav": "cache/voice/metan_c25f935d52b62f4deb0d.wav",
+   "sec": 6.261,
+   "spoken": "それと、宣伝を少しだけ。私たちは、「エグザイルデスク」というクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_567314f505adea432adb.wav",
+   "sec": 5.205,
+   "spoken": "装備づくりのクラフトを無料で試せるから、気になったら、概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ab24da3a761a3ed16cac.wav",
+   "sec": 2.891,
+   "spoken": "初心者さん向けの記事も、いま準備中なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_2419b2c2650217de9d24.wav",
+   "sec": 1.301,
+   "spoken": "それじゃあ、またね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_02e84327bec776f86b9c.wav",
+   "sec": 0.832,
+   "spoken": "またなのだ！"
+  }
+ ]
+}
