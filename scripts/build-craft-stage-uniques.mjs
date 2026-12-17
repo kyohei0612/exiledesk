@@ -7,6 +7,8 @@
  *   in : data-cache/poe2db-unique-pages/*_jp.html (2026-05-22 保存) と src/i18n/vaal-enchants.json の uniques (ステージでなり得るユニーク)
  *   out: src/services/craft-stage/stage-uniques.json ({ 英語名: [日本語の行 (値の幅は "(10—20)" のまま)] })
  * ページが無いユニーク (保存後に増えた物) は入らない → アイテム枠は名前だけ。
+ * 1.0 (12-18、監査 pre100 #5): 既定の頁を 12-18 に poe2db 1.0 から取った jp の頁 (data-cache/poe2db-unique-pages-2026-12-18、ユニーク 429 の分) に。
+ *   5 月の写しで作る時は PAGES=data-cache/poe2db-unique-pages
  *   node scripts/build-craft-stage-uniques.mjs
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,7 +16,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DIR = resolve(ROOT, "data-cache/poe2db-unique-pages");
+const DIR = resolve(ROOT, process.env.PAGES ?? "data-cache/poe2db-unique-pages-2026-12-18");
 const want = new Set(Object.keys(JSON.parse(readFileSync(resolve(ROOT, "src/i18n/vaal-enchants.json"), "utf8")).uniques));
 const text = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 const out = {};
