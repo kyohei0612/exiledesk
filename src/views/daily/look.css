@@ -79,9 +79,9 @@
 .daily-root[data-daily-page] [data-tree-page] > .g-panel [data-tree-head] + div { gap: 0; }
 /* sideGrid (U-54 ①) の下だけ: 狭い窓 (1024×700) では道具の帯が 1 行に収まらず折れ、背の決まった 50px の段から木の枠の下へはみ出して試走・MOD 一覧・戻すが押せなかった。
    帯の段を 50px より縮めず、足りない時だけ伸ばす (1280・1920 は前と同じ背)。前からの崩れだが、2 区画で左が狭まる新しい作りで先に直す (11-29) */
-html:root:root[data-flag-sidegrid] body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel [data-tree-head] { height: auto; grid-template-rows: 44px minmax(50px, auto); }
-html:root:root[data-flag-sidegrid] body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel [data-tree-head] > div:nth-child(1),
-html:root:root[data-flag-sidegrid] body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel [data-tree-head] > div:nth-child(2) { height: auto; min-height: 50px; }
+html:root:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel [data-tree-head] { height: auto; grid-template-rows: 44px minmax(50px, auto); }
+html:root:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel [data-tree-head] > div:nth-child(1),
+html:root:root:root body .daily-root[data-daily-page] [data-daily-play][data-daily-top-b] [data-tree-page] > .g-panel [data-tree-head] > div:nth-child(2) { height: auto; min-height: 50px; }
 .daily-root[data-daily-page] [data-tree-page] > .g-panel [data-tree-side]::before { content: ""; }
 .daily-root[data-daily-page] [data-tree-frame]::after {
   content: "";
