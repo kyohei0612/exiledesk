@@ -1,4 +1,11 @@
 {
+  "1.0.21": [
+    "On wands and staves, having an elemental/physical damage or spell level mod now correctly blocks the matching other-element ailment mods (ignite, freeze, shock, etc.) using the version 1.0 table (odds change)",
+    "Daily paste now also reads version 1.0 mods pasted in Japanese",
+    "Mod ordering, Essence of Delirium notable candidates, gems (including 12 missing Japanese names) and Currency Exchange items now use version 1.0 data",
+    "In the mod list, the \"on item\" and \"finished form\" tags of grouped rows now appear after the mod text",
+    "Fixed 5 lines of Otherworldly gloves special mods that were still in English in Japanese"
+  ],
   "1.0.20": [
     "The Simulator and Daily trees can now use 17 version 1.0 Citadel materials (3 upgrades, 10 Forgemarks, 4 Bloodvials). Forgemarks work as reforge hands where you pick the unwanted mods, and Bloodvials let you aim at Blood mods in the finished item",
     "Fixed \"Search current mods on the trade site\" not finding Blood mods and others (the trade stat table was refreshed for 1.0)",
