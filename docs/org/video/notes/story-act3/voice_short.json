@@ -1,0 +1,81 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_5f7d0d29d6f31f580026.wav",
+   "sec": 3.093,
+   "spoken": "ソウルコアは生きた人間を生贄にして作られるのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_d776ea4439ea80dc1e27.wav",
+   "sec": 2.581,
+   "spoken": "アクト3のソウルコアのお話を1分でまとめるわね。"
+  }
+ ],
+ "s-02-what": [
+  {
+   "wav": "cache/voice/metan_0120217693ba685c866c.wav",
+   "sec": 4.911,
+   "spoken": "舞台は湖に沈んだヴァールのみやこウトザール。水を抜く祭壇を動かすにはソウルコアが要るの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b94d1fbefabe8e754bd2.wav",
+   "sec": 1.515,
+   "spoken": "ソウルコアって何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f05d03ea4ca49120aa3d.wav",
+   "sec": 3.531,
+   "spoken": "生きた人を生贄にしてその命の力を赤い結晶に閉じこめた物よ。"
+  }
+ ],
+ "s-03-pain": [
+  {
+   "wav": "cache/voice/metan_6c2fa8a0795c5d88e6b7.wav",
+   "sec": 4.213,
+   "spoken": "中には犠牲になった人たちが今も苦しみながら残っている、と考える人もいるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bda6c1bda1b491c85b86.wav",
+   "sec": 0.736,
+   "spoken": "こわいのだ……。"
+  }
+ ],
+ "s-04-diary": [
+  {
+   "wav": "cache/voice/metan_6278a745b1343c294a55.wav",
+   "sec": 6.623,
+   "spoken": "ヴァールはこのコアで機械や石の人形を動かしていたの。工房の日誌にはソウルコアの出荷が七十四回。それでも足りない。"
+  }
+ ],
+ "s-05-punish": [
+  {
+   "wav": "cache/voice/metan_6f663f7c5b5fdce7ed72.wav",
+   "sec": 3.584,
+   "spoken": "罰としてコアに閉じこめられて石の姿になった罪人くろきあぎともいるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_30e19c30b090a633cdd5.wav",
+   "sec": 5.882,
+   "spoken": "日誌の最後にはこう書いてあったの。死よりも恐ろしい罰に、自分の命を流しこむ勇気が、私にあるだろうか。"
+  },
+  {
+   "wav": "cache/voice/zundamon_cf45b885fa11401e2362.wav",
+   "sec": 2.08,
+   "spoken": "自分をコアに入れるつもりだったのだ……？"
+  }
+ ],
+ "s-06-guard": [
+  {
+   "wav": "cache/voice/metan_b65557f7bf507298dd84.wav",
+   "sec": 5.263,
+   "spoken": "大きなコアを守る番人がジコアトル。中にジクアニ自身の魂が入っている、という見方もあるの。"
+  }
+ ],
+ "s-07-end": [
+  {
+   "wav": "cache/voice/zundamon_49c6c090e6c20cb30478.wav",
+   "sec": 3.573,
+   "spoken": "ときのもんと二せんねん前の続きは本編で解説しているのだ！"
+  }
+ ]
+}

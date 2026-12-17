@@ -46,12 +46,12 @@ SS_HOOK = ZS("s-01-hook", "<em>ソウル・コア</em>は生贄…!?", 1, 2, lam
 
 # 3〜5 水を抜くのに要る → 生きた人の命の結晶
 SS_WHAT = ZS("s-02-what", "<em>ソウル・コア</em>って何？", 3, 5, lambda w: [
-    pic("act3forestexpedition", 20, 10, 680, 300, color=GREEN, L=0, o=0.3, fx="fade", out_L=2, out_o=-0.1),
-    chip("湖に沈んだ都ウトザール", 90, 350, GOLD, size=46, L=0, o=w(0, "湖", -0.3), out_L=2, out_o=-0.1),
-    box("ソウル・コア", 20, 480, 680, color=RED, size=64, sub="水を抜く祭壇を動かすのに要る", L=0, o=w(0, "祭壇", -0.3), se="plaque",
+    pic("act3forestexpedition", 20, 50, 680, 280, color=GREEN, L=0, o=0.3, fx="fade", out_L=2, out_o=-0.1),
+    chip("湖に沈んだ都ウトザール", 90, 365, GOLD, size=46, L=0, o=w(0, "湖", -0.3), out_L=2, out_o=-0.1),
+    box("ソウル・コア", 20, 490, 680, color=RED, size=64, sub="水を抜く祭壇を動かすのに要る", L=0, o=w(0, "祭壇", -0.3), se="plaque",
         out_L=2, out_o=-0.1),
-    pic("act3sacrifice", 20, 10, 680, 300, color=RED, L=2, o=0.1, fx="fade"),
-    box("生きた人の命を<br>赤い結晶に閉じこめた物", 20, 370, 680, color=PINK, size=50, L=2, o=w(2, "赤い結晶", -0.3))])
+    pic("act3sacrifice", 20, 50, 680, 280, color=RED, L=2, o=0.1, fx="fade"),
+    box("生きた人の命を<br>赤い結晶に閉じこめた物", 20, 380, 680, color=PINK, size=50, L=2, o=w(2, "赤い結晶", -0.3))])
 
 # 6・7 中で今も苦しんでいる?
 SS_PAIN = ZS("s-03-pain", "今も<em>苦しんでいる</em>？", 6, 7, lambda w: [
@@ -60,21 +60,21 @@ SS_PAIN = ZS("s-03-pain", "今も<em>苦しんでいる</em>？", 6, 7, lambda w
 
 # 8 工房の日誌: 出荷が七十四回
 SS_DIARY = ZS("s-04-diary", "<em>ジクアニ</em>の日誌", 8, 8, lambda w: [
-    box("ヴァールの動力", 20, 30, 680, color=GOLD, size=60, sub="機械や石の人形を動かす", L=0, o=0.2, se="plaque"),
-    quote("ソウル・コアの出荷が七十四回。<br>それでも足りない", "ジクアニの日誌", 20, 330, 680, size=46, L=0, o=w(0, "工房", -0.3))])
+    box("ヴァールの動力", 20, 55, 680, color=GOLD, size=60, sub="機械や石の人形を動かす", L=0, o=0.2, se="plaque"),
+    quote("ソウル・コアの出荷が七十四回。<br>それでも足りない", "ジクアニの日誌", 20, 345, 680, size=46, L=0, o=w(0, "工房", -0.3))])
 
 # 9〜11 罰としてコアに → 日誌の最後の一言
 SS_PUNISH = ZS("s-05-punish", "<em>罰</em>としてコアに", 9, 11, lambda w: [
-    face("", "亡霊、黒き顎", "ボス", 180, 10, w=360, h=320, color=RED, file="video-act3/bosses/act3_Blackjaw.jpg", L=0, o=0.3, fx="up",
+    face("", "亡霊、黒き顎", "ボス", 180, 50, w=360, h=290, color=RED, file="video-act3/bosses/act3_Blackjaw.jpg", L=0, o=0.3, fx="up",
          se="plaque", out_L=1, out_o=-0.1),
     chip("罰でコアに閉じこめられた罪人", 50, 520, RED, size=40, fg="#fff", L=0, o=w(0, "罰", -0.3), out_L=1, out_o=-0.1),
-    quote("死よりも恐ろしい罰に、<br>自分の命を流しこむ勇気が、<br>私にあるだろうか", "ジクアニの日誌", 20, 40, 680, size=44, L=1,
+    quote("死よりも恐ろしい罰に、<br>自分の命を流しこむ勇気が、<br>私にあるだろうか", "ジクアニの日誌", 20, 55, 680, size=44, L=1,
           o=w(1, "死よりも", -0.3)),
     stamp("自分を…？", 220, 560, 72, L=2, o=0.1)])
 
 # 12 番人ジコアトルの中にジクアニの魂?
 SS_GUARD = ZS("s-06-guard", "コアの番人<em>ジコアトル</em>", 12, 12, lambda w: [
-    face("", "コアの番人、<br>ジコアトル", "ボス", 180, 10, w=360, h=320, color=RED, file="video-act3/bosses/act3_Zicoatl.jpg", L=0, o=0.3, fx="up",
+    face("", "コアの番人、<br>ジコアトル", "ボス", 180, 50, w=360, h=290, color=RED, file="video-act3/bosses/act3_Zicoatl.jpg", L=0, o=0.3, fx="up",
          se="plaque"),
     chip("中にジクアニの魂？", 150, 570, PINK, size=50, L=0, o=w(0, "ジクアニ", -0.3))])
 
