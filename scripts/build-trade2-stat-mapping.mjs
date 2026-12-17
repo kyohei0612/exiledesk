@@ -341,6 +341,21 @@ async function main() {
   }
   log(`inverted (reduced<->increased) extra matches: ${invertedMatched}`);
 
+  // 前の対応の持ち越し (2026-12-17 1.0 の取り直し): 取引所の文が 1.0 で言い換わった (「cause」→「inflict」など) が番号は同じ物は、
+  // bundle の文 (1.0 前) と照らせなくなる。前の出力で、番号が今の取引所にまだある物は残す (番号が消えた物は捨てる)
+  const aliveIds = new Set(trade2.result.flatMap((g) => (g.entries ?? []).map((e) => e.id)));
+  let carried = 0;
+  if (await exists(OUT_FILE)) {
+    const prev = JSON.parse(await readFile(OUT_FILE, "utf8"));
+    for (const [k, v] of Object.entries(prev)) {
+      if (!aliveIds.has(v)) continue;
+      // 新しく当たった物が前と違う時は、前の物が生きていれば前の物 (前は手で確かめた先勝ち)。ただし rune. より explicit. を取る
+      if (mapping[k] && mapping[k] !== v && !(v.startsWith("rune.") && mapping[k].startsWith("explicit."))) { mapping[k] = v; carried++; continue; }
+      if (!mapping[k]) { mapping[k] = v; carried++; }
+    }
+  }
+  log(`前の対応から持ち越し: ${carried}`);
+
   const resolvedIdCount = Object.keys(mapping).length;
   const resolveRate =
     allInternalIds.size > 0

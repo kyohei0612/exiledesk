@@ -69,10 +69,20 @@ function statsByText(text: string, modId = ""): Array<{ id: string; line: string
     const id = pick(key);
     if (id) { out.push({ id, line, negative: false }); continue; }
     const id2 = flip !== key ? pick(flip) : undefined;
-    if (!id2) return null;
+    if (!id2) return joinedByText(text);
     out.push({ id: id2, line, negative: true });
   }
   return out.length ? out : null;
+}
+/**
+ * 行ごとに引けない時、行をつないで 1 つの stat で引く。取引所は 1 つの文を改行で折って持つ物がある
+ * (ブラッドの「Skills which can be boosted by Elemental Ground Surfaces can\nalso be Boosted by Blood Ground」、2026-12-17 1.0 の取り直し)
+ */
+function joinedByText(text: string): Array<{ id: string; line: string; negative: boolean }> | null {
+  const lines = text.split(/\n/).map((x) => x.trim()).filter(Boolean);
+  if (lines.length < 2) return null;
+  const id = STAT_TEXT[normStatLine(lines.join(" "))]?.find((x) => x.startsWith("explicit."));
+  return id ? [{ id, line: lines.join(" "), negative: false }] : null;
 }
 /** 取引所の stat の英語の文 (小文字、数は #) → id */
 const STAT_TEXT = statText as unknown as Record<string, string[]>;
@@ -119,6 +129,13 @@ export function jewelAwareStat(id: string, modId: string): string {
 /** 取引所の文の言い方が違う物 (MOD の文 → 取引所の文。2026-10-12 フルチェック) */
 const STAT_ALIAS: Record<string, string> = {
   "#% chance for attack hits to apply incision": "attack hits apply incision",
+  // 1.0 で取引所の文と番号が変わった物 (2026-12-17 取り直し。前の番号は 1.0 の取引所に無い)
+  "gain additional ailment threshold equal to #% of maximum energy shield": "add #% of maximum energy shield to your ailment threshold",
+  "gain additional stun threshold equal to #% of maximum energy shield": "add #% of maximum energy shield to your stun threshold",
+  "small passive skills in radius also grant gain additional ailment threshold equal to #% of maximum energy shield": "small passive skills in radius also grant add #% of maximum energy shield to your ailment threshold",
+  "small passive skills in radius also grant gain additional stun threshold equal to #% of maximum energy shield": "small passive skills in radius also grant add #% of maximum energy shield to your stun threshold",
+  "melee attack skills have # to maximum number of summoned totems": "# to maximum number of summoned totems which use melee attacks",
+  "spell skills have # to maximum number of summoned totems": "# to maximum number of summoned totems which cast spells",
 };
 import type { ItemBase, Mod, PatchData } from "../../vendor/poe2htc/engine/types";
 import type { TierTarget } from "../../vendor/poe2htc/optimizer/optimize";
