@@ -141,6 +141,10 @@ export function unfracturable(_data: PatchData | null | undefined, _item: StageI
 }
 /** 固定 (フラクチャー) した MOD がある (E-40: 固定は 1 つの品に 1 つまで。オーナー 11-16「フラクチャーは今と同じ1つまで」) */
 export const hasFractured = (item: StageItem): boolean => allMods(item).some((m) => m.fractured);
+/** 固定 (フラクチャー) した MOD の数 */
+export const fracturedCount = (item: StageItem): number => allMods(item).filter((m) => m.fractured).length;
+/** 道具 (指名の手 force:…:f = エミュの MOD を付けるのフラクチャー・右クリック、シミュの木の始まり・完成形) で付けられる固定の数 (E-40 の道具の行、オーナー 12-18「最高6個まで」。オーブは hasFractured で 1 つまで) */
+export const TOOL_FRACTURE_MAX = 6;
 /** フラクチャーで次に固定されうる MOD (E-41: 未発現・冒涜・固定済みを除く) */
 export const fractureCandidates = (data: PatchData | null | undefined, item: StageItem): StageMod[] => allMods(item).filter((m) => !m.fractured && !unfracturable(data, item, m));
 

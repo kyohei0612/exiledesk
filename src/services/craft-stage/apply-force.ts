@@ -13,7 +13,7 @@
  * 守る決まり (ゲームと同じ):
  *   - ノーマルに付けたらマジック。マジックはプレ 1・サフィ 1 (3 つ目は王者でレアにしてから)。レアは側ごとの枠 (ベースの limits)
  *   - 同じ系統の MOD が付いていれば付かない
- *   - 冒涜の MOD はアイテムに 1 つまで、フラクチャーは 1 つまで (E-40)。どちらもレアにだけ。冒涜で付けられるのは冒涜の MOD と普通の MOD (2026-10-18)
+ *   - 冒涜の MOD はアイテムに 1 つまで、フラクチャーは道具なので 6 つまで (E-40 の道具の行、オーナー 12-18。オーブは 1 つまで)。どちらもレアにだけ。冒涜で付けられるのは冒涜の MOD と普通の MOD (2026-10-18)
  *   - エッセンス (クラフト MOD) は 1 つまで (アストリッドの創造性で 2 つ)、同じ系統との重なりはエッセンスの決まり
  *   - ルーンの MOD (特殊 MOD のルーン) はそのルーンを差していないと付かない
  *   - 段のアイテムレベルがアイテムレベルを超える物は付かない (エッセンスは制限なし)
@@ -22,7 +22,7 @@ import { applyRune, runeKeyForId } from "./stage-runes";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { familyBlocked, occupiedKeysOf } from "../mods/mod-rules";
 import { craftedLimitOf, normalTierOf } from "./apply-essence";
-import { allMods, hasFractured, makeStageMod, room, skip, stageRuneIds, takenFamilies, unfracturable, withMod } from "./stage-core";
+import { allMods, fracturedCount, makeStageMod, TOOL_FRACTURE_MAX, room, skip, stageRuneIds, takenFamilies, unfracturable, withMod } from "./stage-core";
 import type { StageApply, StageItem, StageMod, StageSide } from "./types";
 import type { Force } from "./stage-draw";
 import { tr } from "../../i18n/lang";
@@ -89,7 +89,7 @@ export function applyForce(data: PatchData, item: StageItem, key: string, rng: (
   if (p.flag === "d" && !isDesecratedSource(mod.source) && mod.source !== "normal" && ![...(it.cls.pools.otherworldly?.prefixes ?? []), ...(it.cls.pools.otherworldly?.suffixes ?? [])].includes(p.modId)) return skipWay(item, tr("冒涜で付くのは冒涜の MOD だけ", "Only Desecrated mods can be added by Desecration"));
   // フラクチャー: 同じ MOD が付いていればそれを固定する (付け直さない)
   if (p.flag === "f") {
-    if (hasFractured(it)) return skip(item, tr("フラクチャーは 1 つまで", "Only 1 Fractured mod"));
+    if (fracturedCount(it) >= TOOL_FRACTURE_MAX) return skip(item, tr(`フラクチャーは ${TOOL_FRACTURE_MAX} つまで`, `Up to ${TOOL_FRACTURE_MAX} Fractured mods`));
     const have = allMods(it).find((m) => m.modId === p.modId);
     if (have) {
       // エッセンスの MOD は固定できる。冒涜の MOD は発現済みでも未発現でも固定されない (オーブと同じ unfracturable。2026-10-10 ゲームで実測)
@@ -107,7 +107,7 @@ export function applyForce(data: PatchData, item: StageItem, key: string, rng: (
     if (blockers.some((m) => m.fractured)) return skip(item, tr("同じ系統の MOD が固定されている", "A fractured mod of the same group is on the item"));
     for (const m of blockers) drop(m);
   }
-  if (p.flag === "f" && hasFractured(it)) return skip(item, tr("フラクチャーは 1 つまで", "Only 1 Fractured mod"));
+  if (p.flag === "f" && fracturedCount(it) >= TOOL_FRACTURE_MAX) return skip(item, tr(`フラクチャーは ${TOOL_FRACTURE_MAX} つまで`, `Up to ${TOOL_FRACTURE_MAX} Fractured mods`));
   // 固定で付けるエッセンスの MOD は、その印も付ける (上限まで。2026-10-10 要望「創生の樹もフラクチャーできるように」。冒涜は固定できない)
   const otherworldly = [...(it.cls.pools.otherworldly?.prefixes ?? []), ...(it.cls.pools.otherworldly?.suffixes ?? [])].includes(p.modId);
   // 冒涜でしか付かない MOD (冒涜専用・異界) をフラクチャーで付ける事はできない (冒涜専用の MOD は固定されない。2026-10-10)

@@ -71,7 +71,7 @@
 | E-37 | 印 | src/services/craft-stage/spec/orb-specs.ts:ORBS |
 | E-38 | 印 | src/services/craft-stage/spec/orb-specs.ts:ORBS |
 | E-39 | 印 | src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS・src/services/craft-stage/spec/parts.ts:reroll・src/services/craft-stage/stage-core.ts:rerollableMods |
-| E-40 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/apply-force.ts:(頭)・src/services/craft-stage/spec/essence-specs.ts:BREACH_ESSENCE_SPEC・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS ほか 5 |
+| E-40 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/apply-force.ts:(頭)・src/services/craft-stage/spec/essence-specs.ts:BREACH_ESSENCE_SPEC・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS ほか 6 |
 | E-41 | 印 | scripts/check-spec-guards.mjs:(頭)・src/services/craft-stage/spec/types.ts:Limit・src/services/craft-stage/stage-core.ts:unfracturable・src/services/craft-stage/stage-core.ts:fractureCandidates・src/services/craft-stage/tier-rank.ts:isDesecratedSource ほか 4 |
 | E-42 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS・src/services/craft-stage/spec/types.ts:Limit・src/services/simulator/sim-odds.ts:PATH_CAP ほか 2 |
 | E-43 | 印 | scripts/build-base-art-from-client.mjs:rmSync・scripts/build-blood-mods-100.mjs:(頭)・scripts/build-marks-db-100.mjs:(頭)・src/components/for-share/mod-list/stage-mod-list-look.ts:bloodWeightNote・src/services/craft-stage/apply-currency.ts:applyInner ほか 24 |
