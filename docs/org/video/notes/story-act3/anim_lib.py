@@ -22,7 +22,7 @@ VW, VH = (1080, 1920) if SHORT else (1920, 1080)
 OUT = HERE / (("img_short" if SHORT else "img") + ("_low" if LOW else ""))
 VOICE = HERE / ("voice_short.json" if SHORT else "voice.json")
 FPS = 30
-GAP = 0.5  # 台詞と台詞の間 (秒)。v2 で 0.25 → 0.5 (オーナー 12-16「字が滑る」)
+GAP = 0.25  # 台詞と台詞の間 (秒)。アクト 2 v2 で 0.5 (オーナー 12-16「字が滑る」)、アクト 3 で 0.25 に戻す (オーナー 12-17「空白と点が多い」)
 HEAD = 0.1  # 絵の頭から最初の台詞まで (秒)。継ぎ目の無音は HEAD + tail + 声の前後の息 (0.4 秒まで、オーナー 12-08)
 
 
