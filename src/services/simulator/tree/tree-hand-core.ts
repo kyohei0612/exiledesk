@@ -140,7 +140,7 @@ export function applyHand(data: PatchData, item: StageItem, key: string, rng: ()
  */
 export function applyReforgeHand(data: PatchData, item: StageItem, key: string, rng: () => number, marks: readonly string[]): StageApply {
   marks = junkFirst(item, marks); // 木を持たない口 (打てるかの見張り) は外れの印を側の先頭の MOD に (木を持つ入口は tree-reforge の reforgeHandOn で先に直す)
-  const why = marks.some(isMixMark) ? null : markReforgeBlock(data, item, key, marks); // 混ぜた手 (fortressMix) は印ごとのエンジンの断りで止まる
+  const why = reforgeBlockOf(data, item, key, marks); // 混ぜた手 (fortressMix) は素材を印ごとに渡す
   if (why) return { applied: false, item, added: [], removed: [], reason: why };
   let cur = item;
   for (const mk of marks) { const [t, by] = splitMark(mk), x = applyCurrency(data, cur, by ?? key, rng, [], { remove: t }); if (!x.applied) return { ...x, item }; cur = x.item; }
@@ -150,18 +150,19 @@ export function applyReforgeHand(data: PatchData, item: StageItem, key: string, 
 
 /** 混ぜた手の印 (手の素材と違う素材、tree-hands の splitMark) */
 const isMixMark = (k: string): boolean => splitMark(k)[1] != null;
-/**
- * リフォージの手の行き先の一覧 (ジン部長の markReforgeOutcomes)。混ぜた手 (fortressMix) はエンジンの口が素材 1 つなので "tooMany" (呼ぶ側が打って集める = applyReforgeHand)。
- * ジン部長の口が素材を印ごとに受けるようになったらここ 1 か所を差し替える
- */
+/** リフォージ先 → [印を付ける MOD の id, 印ごとの素材] (混ぜた手の @mark: を外し、無い印は手の素材) */
+const splitTargets = (key: string, targets: readonly string[]): [string[], string[]] => [targets.map((t) => splitMark(t)[0]), targets.map((t) => splitMark(t)[1] ?? key)];
+/** リフォージの手の行き先の一覧 (ジン部長の markReforgeOutcomes。混ぜた手 fortressMix は素材を印ごとに渡す = b4da2092f の口) */
 export function reforgeOutcomesOf(data: PatchData, item: StageItem, key: string, targets: readonly string[]): StepOutcome[] | null | "tooMany" {
-  return targets.some(isMixMark) ? "tooMany" : markReforgeOutcomes(data, item, key, targets);
+  if (!targets.some(isMixMark)) return markReforgeOutcomes(data, item, key, targets);
+  const [ts, keys] = splitTargets(key, targets);
+  return markReforgeOutcomes(data, item, keys, ts);
 }
-/** リフォージの手が打てない理由 (null = 打てる)。混ぜた手は 1 回打った時のエンジンの断り */
+/** リフォージの手が打てない理由 (null = 打てる)。エンジンの札そのまま (H10c) */
 export function reforgeBlockOf(data: PatchData, item: StageItem, key: string, targets: readonly string[]): string | null {
   if (!targets.some(isMixMark)) return markReforgeBlock(data, item, key, targets);
-  const r = applyReforgeHand(data, item, key, mulberry32(1), targets);
-  return r.applied ? null : (r.reason ?? tr("リフォージできない", "Can't reforge"));
+  const [ts, keys] = splitTargets(key, targets);
+  return markReforgeBlock(data, item, keys, ts);
 }
 
 /** 外れの印 `junk:<側>` (hand I3) をその側の固定でない MOD の並びの先頭に (ネームドの印の MOD は飛ばす。混ぜた手の素材の印 @mark: はそのまま後ろに) */
