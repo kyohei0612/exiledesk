@@ -13,7 +13,6 @@ import { pickedBoxItem } from "../simulator/tree/tree-picked";
 import { goDaily } from "./daily-open";
 import { eleListFolds } from "./daily-ele";
 import type { DailyAim } from "./daily-api";
-import { flag, type Flag } from "../../web/release-flags";
 import DailyGiveUpAsk from "./DailyGiveUpAsk.vue";
 import DailySaveRecipe from "./DailySaveRecipe.vue";
 import DailyKeepHere from "./DailyKeepHere.vue";
@@ -38,13 +37,13 @@ const eleFolds = computed(() => { const d = s.data.value, b = blank.value; retur
       <!-- スイッチ dailySaveSplit: 帯は「保存」= デイリーの中だけ (D-36e ①)。レシピに保存は完成形のカードの下 (DailyPlay) -->
       <DailyKeepHere v-if="tree" :id="id" :dev="dev" />
       <DailySaveRecipe v-else-if="tree && topic" :topic="topic" />
-      <!-- (D-40b、スイッチ dailyBarTools) 木を開いた後は木の帯の MOD 一覧だけ (2 つ並んでいた、オーナー 11-28「なら上の保存の横のMOD一覧消して」)。フラクチャーを選ぶ画面は木の帯が無いのでここに残す -->
-      <button v-if="!tree || !flag('dailyBarTools' as Flag)" type="button" class="g-btn sm" data-daily-modlist @click="listOpen = true">{{ tr("MOD 一覧", "Mod list") }}</button>
+      <!-- (D-40b) 木を開いた後は木の帯の MOD 一覧だけ (2 つ並んでいた、オーナー 11-28「なら上の保存の横のMOD一覧消して」)。フラクチャーを選ぶ画面は木の帯が無いのでここに残す -->
+      <button v-if="!tree" type="button" class="g-btn sm" data-daily-modlist @click="listOpen = true">{{ tr("MOD 一覧", "Mod list") }}</button>
       <!-- 木を開いた後の「諦める」は完成形のカードの下 (DailyPlay、D-37m 11-10)。帯に残すのはフラクチャーを選ぶ画面だけ (右の欄が無い) -->
       <button v-if="!ended && !tree" type="button" class="g-btn sm" data-daily-giveup @click="asking = true">{{ tr("諦める", "Give up") }}</button>
       <!-- (D-40c ④) スタートに戻す: 木を開いた後・挑戦中だけ。動きは木のスタートの下の「スタートからやり直す」と同じ (オーナー 11-28「1手目のスタートに戻るボタンと一緒の挙動」) -->
       <button v-if="tree && !ended" type="button" class="g-btn sm" data-daily-restart-top :title="tr('今のツリーを消し、始め方とフラクチャーする MOD を選び直す (時間は止まらない)', 'Clear this tree and pick the start again (the clock keeps running)')" @click="emit('restart')">{{ tr("スタートに戻す", "Back to start") }}</button>
-      <button type="button" class="g-btn sm" data-daily-leave :title="tr('時間は止まらない', 'The clock keeps running')" @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
+      <button type="button" class="g-btn sm" data-daily-leave :title="tr('時間は止まらない', 'The clock keeps running')" @click="goDaily({ view: 'list' })">{{ tr("ホームへ戻る", "Back to home") }}</button>
     </div>
 
     <!-- スイッチ simModList: シミュの帯と同じ窓 (棚 + 表)。品は今までどおり何も付いていない品 (D-37d)、棚は木の棚と同じ物 -->

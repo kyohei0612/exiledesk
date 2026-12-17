@@ -211,7 +211,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
       </div>
       <div v-else-if="topic" class="g-panel daily-board one">
         <button v-if="fromPast" type="button" class="g-btn sm daily-back" data-daily-back @click="goDaily({ view: 'detail', q: 'past' })">{{ tr("過去のお題へ戻る", "Back to past challenges") }}</button>
-        <button v-else type="button" class="g-btn sm daily-back" data-daily-back @click="goDaily({ view: 'list' })">{{ flag('dailyBarTools' as Flag) ? tr("ホームへ戻る", "Back to home") : tr("一覧へ戻る", "Back to the list") }}</button>
+        <button v-else type="button" class="g-btn sm daily-back" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("ホームへ戻る", "Back to home") }}</button>
         <DailyHero :topic="topic" :today="topic.id === todayId()" :now="now" />
       </div>
       <p v-else-if="isDayId(q) && (past.day[q] === 'busy' || (!past.day[q] && !topic))" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
