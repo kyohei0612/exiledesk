@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| ルーン・ソウルコア・アイドルを 1.0 の値に (スイッチ client100 と一緒、データとエンジン、ジン部長 12-17、オーナー「ルーンと聖別から」) | (この行の commit) | ルーン・ソウルコア・アイドルの効き目をバージョン 1.0 の値にしました (例: 砂漠・氷河・嵐のルーンのワンド・スタッフ 14%、ヴィゾマのソウルコア 20%、アルダーの遺産はソケットバウンド、クイポラトルのソウルコアは 1 つまで) | Runes, Soul Cores and Idols now use their version 1.0 values (e.g. Desert/Glacial/Storm Rune 14% on wands and staves, Soul Core of Vizoma 20%, Aldur's Legacy runes are Socket-Bound, Soul Core of Quipolatl is limited to 1) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

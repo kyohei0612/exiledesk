@@ -2,16 +2,22 @@
  * stage-runes-data.ts — ルーン・ソウルコア・アイドルの表 (stage-runes.json) と絆 (rune-bonded.json) に 1.0 の差分を重ねる 1 か所
  * (ジン部長 12-09、E-75・E-77 の 1.0 の行。紙 docs/org/emulator/notes/2026-12-09-patch100-plan.md の #23〜#35)。
  * 1.0 の差分は stage-runes-100.json (パッチノート 1.0.0 の数と文)。元の表は書き換えない。
- * ルーン系の 1.0 はまだ入れない (オーナー 12-09「ルーン関係ソウルコアは実装まだでいいや」、金曜 12-11 の poe2db のデータで入れる)。
- * 重ねと入口は残し、runes100On() が偽の間は 0.4 の表で答える (ただし 1.0 で手に入らない物の available:false だけは今から当てる = BASE_NOW)。テストだけ環境変数 RUNES100=1 で 1.0 の重ねを見る (tests/helpers/runes100.ts)。
+ * ルーン系の 1.0 は 12-17 から本番で読む (オーナー 12-17「ルーンと聖別から」。12-09「実装まだでいいや」で切っていた)。スイッチ client100 と同じ答え
+ * (本番は RELEASED)。runes100On() が偽の時は 0.4 の表で答える (ただし 1.0 で手に入らない物の available:false だけはいつも当てる = BASE_NOW)。
+ * vitest の中は client100 と同じく環境変数 RUNES100=1 の時だけ 1.0 (golden を 0.4 のままにする、tests/helpers/runes100.ts)。
  * RUNES・BONDED は元の表と同じ鍵の入れ物で、読む時ごとに runes100On() を見る
  */
 import runesRaw from "./stage-runes.json";
 import bondedRaw from "./rune-bonded.json";
 import patchRaw from "./stage-runes-100.json";
+import { client100On } from "../htc/client-100-on";
 
-/** 1.0 のルーン系の表を読むか (金曜のデータで入れるまで偽。テストだけ RUNES100=1) */
-export const runes100On = (): boolean => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.RUNES100 === "1";
+/** 1.0 のルーン系の表を読むか (client100 と同じ。vitest の中は RUNES100=1 の時だけ) */
+export const runes100On = (): boolean => {
+  const e = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  if (e?.VITEST) return e.RUNES100 === "1";
+  return e?.RUNES100 === "1" || (e?.RUNES100 !== "0" && client100On());
+};
 
 type Stat = { id: string; value: number };
 type Effect = { cat: string; catJa: string; stats: Stat[]; ja: string; en: string };
@@ -55,9 +61,9 @@ const BASE_NOW: Record<string, Row> = {
  * 偽の間と名前の変わらない物は en のまま。呼ぶ所: run-plan.ts の手の英語の文・棚 (craft-stage-shelf.ts の enOf・priceOfKey)・シミュ (TreeGoalRunes.vue)
  */
 export const runeEnNow = (en: string): string => (runes100On() ? P.rows[en]?.enNow ?? en : en);
-/** 1.0 で増えた物の行 (ルーン系の 1.0 を入れるまで無い) */
+/** 1.0 で増えた物の行 (runes100On() が偽の時は無い) */
 export const addedIn100 = (en: string): AddedRune | null => (runes100On() ? ADDED[en] ?? null : null);
-/** 1.0 で値の変わった魂の MOD (ルーン系の 1.0 を入れるまで空) */
+/** 1.0 で値の変わった魂の MOD (runes100On() が偽の時は空) */
 export const soulMods100 = (): SoulMod100[] => (runes100On() ? P.soulMods ?? [] : []);
 
 const RUNES_100: Record<string, Row> = {
