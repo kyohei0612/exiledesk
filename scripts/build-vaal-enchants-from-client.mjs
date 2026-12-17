@@ -22,6 +22,10 @@
  * ベース固有タグは最新の BaseItemTypes.Tags から取る (0.5 の Runemastered ベースは base_items.json に無い)。
  * ジュエル用の付加 (domain "misc") はジュエルにだけ付く。
  *
+ * 1.0 (12-18、監査 pre100 #12): 読む所の既定を 1.0 に替えた。MOD = DM/mods100 (1.0 のクライアント)、文 = 同じ所の mods.en/ja (1.0 で替わった言い回し。
+ *   無い時だけ mods-bundle)、ベース・タグ・種類 = DM/dicts100、ユニーク名 → ベース = DM/others/trade2-www-items.json (12-11 の 1.0 のトレード)。
+ *   9 月の物で作る時は DM=old (data-cache を読む)。base_items.json (継承タグ) と trade2-stat-mapping・unique-names-ja は前と同じ。
+ *
  * Usage: node scripts/build-vaal-enchants-from-client.mjs
  * --------------------------------------------------------------
  */
@@ -34,13 +38,16 @@ const ROOT = resolve(HERE, "..");
 const rd = async (p) => JSON.parse(await readFile(resolve(ROOT, p), "utf8"));
 const rows = (j) => (Array.isArray(j) ? j : j.rows || Object.values(j));
 
-const modsEn = await rd("data-cache/mods.en.json");
+const DM = process.env.DM === "old" ? null : (process.env.DM ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11");
+const modsEn = await rd(DM ? `${DM}/mods100/mods.en.json` : "data-cache/mods.en.json");
+const modsJa = DM ? await rd(`${DM}/mods100/mods.ja.json`) : {};
 const bundle = await rd("src/i18n/mods-bundle.json");
 const baseItems = await rd("data-cache/base_items.json");
-const bit = rows(await rd("data-cache/client-export/tables/English/BaseItemTypes.json"));
-const tagRows = rows(await rd("data-cache/client-export/tables/English/Tags.json"));
-const clsRows = rows(await rd("data-cache/client-export/tables/English/ItemClasses.json"));
-const t2items = await rd("data-cache/trade2-items.json");
+const TB = DM ? `${DM}/dicts100/tables/English` : "data-cache/client-export/tables/English";
+const bit = rows(await rd(`${TB}/BaseItemTypes.json`));
+const tagRows = rows(await rd(`${TB}/Tags.json`));
+const clsRows = rows(await rd(`${TB}/ItemClasses.json`));
+const t2items = await rd(DM ? `${DM}/others/trade2-www-items.json` : "data-cache/trade2-items.json");
 const statMap = await rd("src/i18n/trade2-stat-mapping.json");
 const uniqueJa = await rd("src/i18n/unique-names-ja.json");
 
@@ -57,8 +64,9 @@ for (const [id, m] of Object.entries(modsEn)) {
   mods[id] = {
     domain: m.domain === "misc" ? "jewel" : "item",
     group: m.groups?.[0] ?? id,
-    en: strip(b.text_en ?? id),
-    ja: strip(b.text_ja ?? b.text_en ?? id),
+    en: strip(m.text && DM ? m.text.replace(/\n/g, " ") : (b.text_en ?? id)),
+    // 1.0 の日本語が英語のまま (CorruptionChanceToPierce1 の「Surpassing chance」、12-18) の時は mods-bundle の日本語 (クライアントの 1.0 の訳 mod-text-ja-100 と同じ文)
+    ja: strip(/[぀-ヿ一-鿿]/.test(modsJa[id]?.text ?? "") ? modsJa[id].text.replace(/\n/g, " ") : (b.text_ja ?? b.text_en ?? id)),
     stats: m.stats.map((s) => ({ id: s.id, min: s.min, max: s.max })),
     /** trade2 の stat フィルタ id (ヴァール付加は enchant.* に載る、2026-09-13 JP 実測) */
     trade,
@@ -81,9 +89,12 @@ const classTags = Object.fromEntries([...byCls].map(([c, s]) => [c, [...s].filte
 const tagId = tagRows.map((t) => t.Id);
 const clsId = clsRows.map((c) => c.Id);
 const bases = new Map();
+// 1.0 で盾の種類が CrestShield・Targe・TowerShield に割れた (12-18)。継承タグ (base_items.json は 0.4) と 4 つ目の結果・画面の種類は 0.4 の Shield のまま
+const CLS_04 = { CrestShield: "Shield", Targe: "Shield", TowerShield: "Shield" };
 for (const x of bit) {
   if (!x.Name || bases.has(x.Name)) continue;
-  bases.set(x.Name, { cls: clsId[x.ItemClass], tags: (x.Tags ?? []).map((i) => tagId[i]) });
+  const cls = clsId[x.ItemClass];
+  bases.set(x.Name, { cls: CLS_04[cls] ?? cls, tags: (x.Tags ?? []).map((i) => tagId[i]) });
 }
 
 // ---- 4. 4 つ目の結果 (ソケット / 品質 / 何もなし) をクラスで決める (Maxroll 0.4 資料) ----

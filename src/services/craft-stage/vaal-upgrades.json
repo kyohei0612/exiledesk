@@ -133,7 +133,7 @@
  },
  "CorruptionChanceToPierce1": {
   "id": "CorruptionUpgradeChanceToPierce1",
-  "en": "(50-75)% chance to Pierce an Enemy",
+  "en": "+(50-75)% Surpassing chance to Pierce a target",
   "ja": "(50-75)%の確率で敵を貫通する",
   "stats": [
    {
@@ -242,7 +242,7 @@
  "CorruptionEnergyShieldDelay1": {
   "id": "CorruptionUpgradeEnergyShieldDelay1",
   "en": "(35-50)% faster start of Energy Shield Recharge",
-  "ja": "エナジーシールドのリチャージが(35-50)%速く始まる",
+  "ja": "エナジーシールドのリチャージ開始が(35-50)%速くなる",
   "stats": [
    {
     "id": "energy_shield_delay_-%",
@@ -779,7 +779,7 @@
  },
  "CorruptionLocalChanceToBleed1": {
   "id": "CorruptionUpgradeLocalChanceToBleed1",
-  "en": "(25-50)% chance to cause Bleeding on Hit",
+  "en": "(25-50)% chance to inflict Bleeding on Hit",
   "ja": "ヒット時に(25-50)%の確率で出血を付与する",
   "stats": [
    {
