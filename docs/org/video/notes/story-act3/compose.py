@@ -120,8 +120,8 @@ def telop_parts(text: str) -> list[str]:
     句読点のすぐ後が閉じかっこ (」』) の所では切らない (次の字幕が「」」で始まらないように)。"""
     if len(text) <= LONG:
         return [text]
-    for marks in ("。！？", "、"):
-        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in marks and text[i + 1] not in "」』"]
+    for marks in ("。！？", "、", "て", "にをが"):  # 句読点が無い長い台詞 (読点を減らした流して読む声、決まり 7) は「て」→「に・を・が」の後で
+        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in marks and text[i + 1] not in "」』、。！？" and 4 <= i + 1 <= len(text) - 4]
         if cuts:
             k = min(cuts, key=lambda i: abs(i - len(text) / 2))
             return telop_parts(text[:k].strip()) + telop_parts(text[k:].strip())
