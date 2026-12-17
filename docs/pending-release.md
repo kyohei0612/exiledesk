@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 城塞の素材を混ぜたリフォージの手 (RELEASED に fortressMix、シミュ部長、オーナー 12-18「おｋ」見た目。リフォージの外れの数の箱の直しはスイッチ無しで一緒に出る) | 173f16bae・b4da2092f・bd2e70ed1・ba4dcaf68 (スイッチ e79cf0c5f) | シミュレーターのツリーで、アップグレードの素材 (深紅の銀など) とフォージマーク・血の小瓶を 1 回のリフォージに混ぜて打てるようにしました。始め方の比べに「4 MOD を買ってアップグレードで固定」も入ります。リフォージの手で、誰も着かない「外れ 1 個」の箱が出ていたのを直しました | In the simulator tree, you can now mix an upgrade material (e.g. Crimson Silver) with a forgemark or blood vial in one reforge. The start comparison also includes "buy a 4-mod item and fix it with an upgrade". Fixed reforge crafts showing a "1 junk mod" box that no one could reach |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
