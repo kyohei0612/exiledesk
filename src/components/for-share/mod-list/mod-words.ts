@@ -8,7 +8,6 @@
 import terms from "./mod-terms.json";
 import grants from "../../../i18n/skill-grants.json";
 import { lang, type Lang } from "../../../i18n/lang";
-import { flag } from "../../../web/release-flags";
 
 const TERMS = terms as { ja: Record<string, string>; en: Record<string, string> };
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -21,7 +20,7 @@ function reOf(l: Lang): RegExp {
 }
 
 /**
- * 文の中のスキル名 (スイッチ skillWords、skillwordsui1216。オーナー 12-16「○○をトリガーするやらスキル名の表記なの洗って」)。
+ * 文の中のスキル名 (skillwordsui1216、12-18 にスイッチ skillWords を片付けた。オーナー 12-16「○○をトリガーするやらスキル名の表記なの洗って」)。
  * 表はジン部長の skill-grants.json の words (文に出た形 → 札の鍵)。印は [gem:鍵|名前] = RichText がスキルの札を開く。
  * 英語は語の境目、日本語はカタカナの続きの中では当てない (「スキル」の前は切れ目)。
  */
@@ -35,14 +34,12 @@ function skillReOf(l: Lang): RegExp | null {
     : new RegExp(`(?<![\\u30A0-\\u30FF])(?:${names.join("|")})(?!(?!スキル)[\\u30A0-\\u30FF])`, "g");
   return sres[l]!;
 }
-const SKILL_ON = flag("skillWords");
-
-/** 文 (印なし) の言葉に印を付ける。スキル名が先 ([gem:鍵|名前]、スイッチ skillWords)、残りにキーワード。印の [ ] | を含む文はそのまま (二重に付けない) */
+/** 文 (印なし) の言葉に印を付ける。スキル名が先 ([gem:鍵|名前])、残りにキーワード。印の [ ] | を含む文はそのまま (二重に付けない) */
 export function markTerms(text: string, l: Lang = lang.value): string {
   if (!text || /[[\]|]/.test(text)) return text;
   const dict = TERMS[l];
   const words = (s: string): string => s.replace(reOf(l), (w) => `[${dict[w]}|${w}]`);
-  const sre = SKILL_ON ? skillReOf(l) : null;
+  const sre = skillReOf(l);
   if (!sre) return words(text);
   let out = "", last = 0;
   for (const m of text.matchAll(sre)) {

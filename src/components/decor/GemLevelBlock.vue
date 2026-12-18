@@ -8,7 +8,7 @@ import RichText from "./RichText.vue";
 import type { ShownStats } from "./gem-card-game";
 import { tr } from "../../i18n/lang";
 
-// part: ゲームの形の札 (スイッチ gemCardGame) は数の行 (top) と効果の行 (stats) の間に説明を挟むので分けて出す。値は幅の字「(110—343)」もある
+// part: ゲームの形の札 (GemCardGame.vue) は数の行 (top) と効果の行 (stats) の間に説明を挟むので分けて出す。値は幅の字「(110—343)」もある
 withDefaults(defineProps<{ lv: ShownStats; part?: "all" | "top" | "stats" }>(), { part: "all" });
 /** 秒 (ClientStrings の ItemDisplaySkillGemCastTimeValue「{0}秒」/「{0}s」) */
 const sec = (v: number | string): string => tr(`${v}秒`, `${v}s`);

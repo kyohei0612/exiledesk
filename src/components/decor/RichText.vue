@@ -12,7 +12,6 @@ import { hoverStack } from "../../state/hover-stack";
 import { keywordOf, loadKeywords } from "../../services/keywords";
 import { toCss } from "../../utils/zoom";
 import { isPhoneShape } from "../../utils/phone-shape";
-import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ text: string; table?: boolean }>();
 const layerKey = inject<number | null>("hoverLayerKey", null);
@@ -47,10 +46,10 @@ function open(seg: Seg, el: HTMLElement): void {
 }
 
 /**
- * 表の中 (table) の待ち。カードの中の下線と同じ 0.7 秒 (hover-stack.ts の CHILD_OPEN_DELAY)。
- * スイッチ modWordFast (U-12u、オーナー 12-15「1」) は 0.25 秒 = MOD の表の系統の吹き出し (use-name-tip) と同じ速さ。破線の上ではその吹き出しを出さない
+ * 表の中 (table) の待ち。カードの中の下線 (0.7 秒、hover-stack.ts の CHILD_OPEN_DELAY) より速い
+ * 0.25 秒 = MOD の表の系統の吹き出し (use-name-tip) と同じ速さ (U-12u、オーナー 12-15「1」、12-18 にスイッチ modWordFast を片付けた)。破線の上ではその吹き出しを出さない
  */
-const TABLE_DELAY = flag("modWordFast") ? 250 : 700;
+const TABLE_DELAY = 250;
 let timer: ReturnType<typeof setTimeout> | null = null;
 const stop = (): void => { if (timer) clearTimeout(timer); timer = null; };
 function enter(seg: Seg, ev: Event): void {

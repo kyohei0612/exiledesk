@@ -36,7 +36,7 @@ const props = withDefaults(
     z?: number;
     /** 窓の中に置く (指の端末の棚の説明、U-13a): 浮かせず・幅いっぱい・ピン留めなし */
     still?: boolean;
-    /** 見出しの左右に置く絵 (ゲームのスキルの札の頭、スイッチ gemCardGame)。ある時はピン留めを見出しの下へ下げる (右の絵と重ねない) */
+    /** 見出しの左右に置く絵 (ゲームのスキルの札の頭、GemCardGame.vue)。ある時はピン留めを見出しの下へ下げる (右の絵と重ねない) */
     icon?: string | null;
   }>(),
   { sub: null, tone: "unique", width: 380, pinned: false, z: 1400, still: false, icon: null },
@@ -221,7 +221,7 @@ const iconOk = computed(() => !!props.icon && !iconBroken.value);
 .g-rare .g-ihead.one { border-image-source: url("/ui-art/ihead-rare-1.webp"); }
 .g-unique .g-ihead.one { border-image-source: url("/ui-art/ihead-unique-1.webp"); }
 .g-rare .g-ihead.two, .g-unique .g-ihead.two { border-image-slice: 0 80 fill; border-image-width: 0 49px; min-height: 54px; }
-/* ジェムの 2 行 (名前 + 種類、ゲームの形のスキルの札 gemCardGame): 1 行の絵を縦に伸ばす。種類は小さく */
+/* ジェムの 2 行 (名前 + 種類、ゲームの形のスキルの札 GemCardGame.vue): 1 行の絵を縦に伸ばす。種類は小さく */
 .g-gem .g-ihead.two { min-height: 62px; padding-top: 6px; padding-bottom: 12px; }
 .g-gem .g-ihead.two .g-sub { font-size: 13px; font-weight: 500; opacity: 0.85; }
 .g-rare .g-ihead.two { border-image-source: url("/ui-art/ihead-rare.webp"); }
