@@ -13,7 +13,6 @@ import { errText, whyText } from "./post-words";
 import PostThumb from "./PostThumb.vue";
 import PostThumbPick from "./PostThumbPick.vue";
 import { sendOg } from "./post-og";
-import { flag } from "../../web/release-flags";
 
 const props = defineProps<{ draft: PostDraft }>();
 const emit = defineEmits<{ close: [] }>();
@@ -96,7 +95,7 @@ async function copy(): Promise<void> {
         </div>
         <div class="flex justify-end gap-2">
           <!-- P-77b: 公開した時だけ (確認待ちは出さない) -->
-          <a v-if="flag('postShareX') && done.status === 'published'" :href="xUrl()" target="_blank" rel="noopener" class="g-btn sm" data-post-share-x>{{ tr("X にポスト", "Post on X") }}</a>
+          <a v-if="done.status === 'published'" :href="xUrl()" target="_blank" rel="noopener" class="g-btn sm" data-post-share-x>{{ tr("X にポスト", "Post on X") }}</a>
           <a :href="url()" target="_blank" rel="noopener" class="g-btn sm">{{ tr("読む", "Read") }}</a>
           <button type="button" class="g-btn sm" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
         </div>

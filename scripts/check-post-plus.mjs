@@ -3,7 +3,7 @@
  *   P-28: 記事へのリンク `[題](https://exiledesk.com/blog/u/<id>/)` は同じタブの .ugc-post-link (nofollow・target 無し)、
  *         1 本だけの段落は .ugc-post-card、それ以外の先・形の崩れた先はふつうの外へのリンク。外へのリンクの数 (gates.ts の postMaxLinks) に数えない
  *   P-29: 端末の時刻 (exiledesk.blog.seen) より後の記事だけ新しい・初めての端末は光らせない・同じページで 2 回呼んでも同じ・時刻は戻らない
- *   P-77b: 投稿の窓の「X にポスト」はスイッチ postShareX の下・公開した時だけ・x.com/intent/post に text = 題・url = 読むページ (P-77 の帯の X と同じ形)
+ *   P-77b: 投稿の窓の「X にポスト」はいつも出す (スイッチ postShareX は 12-18 に片付けた、G-56)・公開した時だけ・x.com/intent/post に text = 題・url = 読むページ (P-77 の帯の X と同じ形)
  *   node scripts/check-post-plus.mjs
  */
 import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
@@ -75,7 +75,7 @@ const posts = [{ id: "c", publishedAt: 300 }, { id: "b", publishedAt: 200 }, { i
 {
   const src = readFileSync("src/views/post/PostSubmitDialog.vue", "utf8");
   const btn = src.match(/<a [^>]*data-post-share-x[^>]*>/)?.[0] ?? "";
-  check("P-77b ボタンはスイッチ postShareX の下で、公開した時だけ", btn.includes("flag('postShareX')") && btn.includes("done.status === 'published'"), btn);
+  check("P-77b ボタンは公開した時だけ (スイッチ無し)", btn.includes("done.status === 'published'") && !btn.includes("flag("), btn);
   check("P-77b 新しいタブで開く", btn.includes('target="_blank"') && btn.includes('rel="noopener"'), btn);
   const x = src.match(/const xUrl = [^\n]*/)?.[0] ?? "";
   check("P-77b X の形は P-77 の帯と同じ (x.com/intent/post・text = 題・url = 読むページ)", x.includes("https://x.com/intent/post?text=${encodeURIComponent(d.title.value.trim())}&url=${encodeURIComponent(url())}"), x);
