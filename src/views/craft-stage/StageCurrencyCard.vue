@@ -58,7 +58,7 @@ const parts = (line: string): Array<{ t: string; b: boolean }> => line.split("**
       <p v-if="floor" data-floor class="mt-2 rounded-lg border border-amber-300/50 bg-amber-400/10 px-2.5 py-1.5 text-center text-[15px] font-bold text-amber-100">
         {{ tr(`MOD レベル ${floor} 以上だけ付く`, `Only mod level ${floor}+ tiers`) }}
       </p>
-      <p v-else-if="level" data-floor :class="level.kind === 'floor' ? 'border-amber-300/50 bg-amber-400/10 text-[15px] font-bold text-amber-100' : 'border-white/15 bg-white/5 text-[13px] font-semibold text-[#e8e0c8]'" class="mt-2 rounded-lg border px-2.5 py-1.5 text-center">
+      <p v-else-if="level" data-floor :class="level.kind === 'floor' ? 'border-amber-300/50 bg-amber-400/10 text-[15px] font-bold text-amber-100' : 'border-white/15 bg-white/5 text-[13px] font-semibold text-[var(--exile-color-text-primary)]'" class="mt-2 rounded-lg border px-2.5 py-1.5 text-center">
         {{ level.text }}
       </p>
       <div v-if="adds" class="mt-2 rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-1.5">
