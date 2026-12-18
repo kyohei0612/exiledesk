@@ -1,6 +1,6 @@
 {
  "tags": {
-  "saved": "2026-12-15",
+  "saved": "2026-12-18",
   "cache": "data-cache/poe2db-pages-us-2026-12-13",
   "diffs": [],
   "ambiguous": [
@@ -89,6 +89,14 @@
    "Jewels_str/JewelPlantDamage",
    "OneHand_Maces/Desecrated_ManaCostEfficiency_2",
    "Talismans/DB100_AdditionalChargeChance_suffix_2",
+   "Traps/Essence_CriticalStrikeChanceIncrease",
+   "Traps/Essence_IncreasedAccuracy",
+   "Traps/PerfectEssence_AilmentEffect",
+   "Traps/PerfectEssence_BaseRunicWard",
+   "Traps/PerfectEssence_IncreasedAccuracy",
+   "Traps/PerfectEssence_Onslaught",
+   "Traps/PerfectEssence_SoulCore",
+   "Traps/PerfectEssence_Strength",
    "TwoHand_Maces/Desecrated_ManaCostEfficiency_2",
    "Wands_chaos/Desecrated_MinionDamage",
    "Wands_cold/Desecrated_MinionDamage",
