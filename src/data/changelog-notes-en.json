@@ -1,4 +1,7 @@
 {
+  "1.0.23": [
+    "A Bloodmark now turns the modifier into a Fractured one picked only from that item class's Blood modifiers (before, ordinary suffixes were mixed in). On item classes with no Blood modifier table (quiver, buckler, focus, sceptre, etc.), a Bloodmark can't be used. The wording on the mod list tag was updated to match"
+  ],
   "1.0.22": [
     "In the simulator tree, placing a Citadel material (reforge) hand no longer freezes the page (first placement about 1.8 s down to 0.1-0.3 s). The result boxes and percentages are unchanged",
     "In the simulator tree, you can now mix an upgrade material (e.g. Crimson Silver) with a forgemark or blood vial in one reforge. The start comparison also includes \"buy a 4-mod item and fix it with an upgrade\". Fixed reforge crafts showing \"1 junk mod\" and \"low-tier mod\" boxes that no one could reach",

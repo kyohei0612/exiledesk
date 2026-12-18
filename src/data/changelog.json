@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.23",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ブラッドマークで付け替わる固定 (フラクチャー) の MOD を、その部位のブラッド MOD だけから選ぶようにしました (今まで一般のサフィックスも混ざっていました)。ブラッド MOD の表が無い部位 (矢筒・バックラー・フォーカス・セプターなど) では、ブラッドマークは使えません。MOD 一覧の札の説明も合わせました",
+    "en": "A Bloodmark now turns the modifier into a Fractured one picked only from that item class's Blood modifiers (before, ordinary suffixes were mixed in). On item classes with no Blood modifier table (quiver, buckler, focus, sceptre, etc.), a Bloodmark can't be used. The wording on the mod list tag was updated to match"
+   }
+  ]
+ },
+ {
   "v": "1.0.22",
   "date": "2026-12-18",
   "items": [
@@ -878,18 +890,6 @@
     "area": "",
     "text": "シミュレーターのツリーで、側違いの同じ狙いの当たりが 2 箱に分かれて、兄弟の箱が 1 つにたたまれなかったのを直しました",
     "en": "In the Simulator tree, hits on the same target from different sides were counted as two boxes, so sibling boxes did not fold into one; fixed"
-   }
-  ]
- },
- {
-  "v": "0.1.889",
-  "date": "2026-12-08",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、残したい MOD の ☑ を外しても、品に残った名前の MOD は外れ MOD にならず名前のままになるようにしました。同じ中身の箱がきちんと合流します",
-    "en": "In the Simulator tree, unchecking a mod to keep no longer turns a named mod into a miss mod while it stays on the item, so boxes with the same contents now merge properly"
    }
   ]
  }
