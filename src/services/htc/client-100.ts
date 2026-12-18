@@ -7,10 +7,9 @@
  * (重みは poe2db 待ち、杖・スタッフ・フォーカスの作り替えは表の rebuilt に数えるだけ。紙 docs/org/emulator/notes/2026-12-11-client-100-diff.md)。
  * 言い回しの変わった MOD (表の texts、弓の追加の投射物など) は文も 1.0 の物に (オーナー 12-11「説明すべて同じにして」)。
  * 合わない段 (前の 1.0 の直し pools-100.ts と重なる段など) は飛ばす。patch.ts の applyExtras の最後で当てる。
- * スイッチ client100 (release-flags) が入っている時だけ。テストは環境変数 CLIENT100=1 の時だけ (golden を 0.4 の値のままにする)
+ * いつも当てる (スイッチ client100 と 0.4 の道は 12-18 に片付けた、オーナー 12-18「全部おｋ」)
  */
 import type { ItemBase, Mod, PatchData } from "../../vendor/poe2htc/engine/types";
-import { client100On } from "./client-100-on";
 import { basesOfRow100 } from "./client-100-bases";
 import table from "./client-100.json";
 import dbJson from "./db-100.json";
@@ -19,8 +18,6 @@ import { applySpellTags100 } from "./spell-tags";
 
 type Row = [name: string, ilvl: number, from: number[][], to: number[][], toIlvl: number, text: 0 | 1];
 const MODS = (table as unknown as { mods: Record<string, Row[]> }).mods;
-
-export { client100On };
 
 const same = (a: readonly (readonly number[])[], b: readonly (readonly number[])[]) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -42,9 +39,8 @@ function withWeights100(m: Mod): Mod {
   return hit ? { ...m, tiers } : m;
 }
 
-/** MOD の表に 1.0 を重ねる (スイッチが切れていれば data のまま) */
+/** MOD の表に 1.0 を重ねる */
 export function applyClient100(data: PatchData): PatchData {
-  if (!client100On()) return data;
   client100Stats.hit = 0;
   client100Stats.miss = 0;
   const mods = new Map(data.mods);

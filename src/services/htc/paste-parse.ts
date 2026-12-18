@@ -5,7 +5,6 @@ import itemsJaClient from "../../i18n/items-ja-client.json";
 import itemsJa from "../../i18n/items-ja.json";
 import modTextJa100 from "../../i18n/mod-text-ja-100.json";
 import db100 from "./db-100.json";
-import { client100On } from "./client-100-on";
 import { catalystTagFromLabel } from "./quality";
 
 /**
@@ -68,7 +67,7 @@ const HAS_JA = /[぀-ヿ一-鿿]/;
 const NUMBER = "([+-]?[0-9]+(?:" + String.fromCharCode(92) + ".[0-9]+)?)";
 
 /**
- * MOD 文面の型。client100 の入り切りごとに 1 度だけ組みます (patternsNow)。
+ * MOD 文面の型。初めに 1 度だけ組みます (patternsNow)。
  *
  * **日本語と英語の両方**を入れます。`mod-text-ja.json` は「英語テンプレート → 日本語テンプレート」
  * なので、値から日本語の型を、鍵から英語の型を作れます。
@@ -79,7 +78,7 @@ const NUMBER = "([+-]?[0-9]+(?:" + String.fromCharCode(92) + ".[0-9]+)?)";
 type Pattern = { re: RegExp; template: string };
 /** 範囲の書き方「(12-18)」「(12—18)」。1.0 の重ねの文 (冒涜・ルーンの行) にあり、貼り付けでは 1 つの数になる */
 const RANGE_RE = /\(-?[0-9.]+\s*[—–-]+\s*-?[0-9.]+\)/g;
-const build = (on100: boolean): Pattern[] => {
+const build = (): Pattern[] => {
   const out: Pattern[] = [];
   const add = (text: string, template: string): void => {
     const t = stripMarkers(text).replace(RANGE_RE, "#");
@@ -94,7 +93,7 @@ const build = (on100: boolean): Pattern[] => {
   };
   // 1.0 の行 (監査 #8、12-17 デイリー部長): db-100 の MOD の英語と日本語 (poe2db 1.0 の us・jp、行ごと) と mod-text-ja-100 (poe2db jp・クライアント 1.0)。
   // 前の辞書 (0.4〜0.5) は 1.0 の新しい MOD の文を持たず、言い回しが変わった物 (「Surpassing chance to Pierce」ほか) は古い英語の型に当たってエンジンの 1.0 の MOD に結べなかった。
-  // client100 の時は**先に**入れて 1.0 の英語の型を勝たせる。切れている時は後ろに足す (古い型が先、1.0 にだけある行も読める)
+  // **先に**入れて 1.0 の英語の型を勝たせる (古い型は後ろ)
   const add100 = (): void => {
     for (const m of (db100 as { mods: { text?: string; textJa?: string }[] }).mods) {
       if (!m.text) continue;
@@ -104,21 +103,17 @@ const build = (on100: boolean): Pattern[] => {
     }
     for (const [en, jaRaw] of Object.entries(modTextJa100 as Record<string, string>)) addPair(en, jaRaw);
   };
-  if (on100) add100();
+  add100();
   // 表に無い言い回し (reduced 側など) はクライアント原本から訳した mod-text-ja-htc.json (MOD 一覧の日本語と同じ。2026-10-24 タリスマンの「要求能力値が30%減少する」が読めなかった)
   const ja = modTextJa as Record<string, string>;
   const table = { ...ja, ...Object.fromEntries(Object.entries(modTextJaHtc as Record<string, string>).filter(([en]) => !(en in ja))) };
   // 「# to maximum Mana」は貼り付けでは「+247 to maximum Mana」。符号を数値側に含めて拾う (addPair の中)
   for (const [en, jaRaw] of Object.entries(table)) addPair(en, jaRaw);
-  if (!on100) add100();
   return out;
 };
-/** 型の表。client100 の入り切りで並びが変わるので、その時の物を 1 度だけ組む */
-const built: Partial<Record<"on" | "off", Pattern[]>> = {};
-const patternsNow = (): Pattern[] => {
-  const k = client100On() ? "on" : "off";
-  return (built[k] ??= build(k === "on"));
-};
+/** 型の表 (初めて使う時に 1 度だけ組む) */
+let built: Pattern[] | null = null;
+const patternsNow = (): Pattern[] => (built ??= build());
 
 /** 日本語のベース名 → 英語。英語で来たらそのまま返す */
 const baseEnByJa: ReadonlyMap<string, string> = (() => {

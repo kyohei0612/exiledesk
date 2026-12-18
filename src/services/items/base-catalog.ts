@@ -13,7 +13,6 @@ import { baseStatsOf, FLASK_BASES, GEM_BASES } from "../craft-stage/stage-bases"
 import { jaTypeName } from "../../i18n/item-names-ja";
 import removedBases from "./removed-bases.json";
 import { isFresh100 } from "../htc/client-100-bases";
-import { client100On } from "../htc/client-100-on";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { tr } from "../../i18n/lang";
 
@@ -24,12 +23,9 @@ const A = (k: string, ja: string): Array<[string, string]> => ["str", "dex", "in
 const EL = (k: string, ja: string): Array<[string, string]> => [[k, ja], ...([["fire", "火"], ["cold", "冷気"], ["lightning", "雷"], ["chaos", "混沌"], ["physical", "物理"]] as const).map(([x, j]): [string, string] => [`${k}_${x}`, `${ja} (${j})`])];
 /**
  * 盾の部位: 1.0 は盾がタワーシールド・タージ・クレストシールドの 3 部位に分かれた (クライアントの ItemClasses TowerShield・Targe・CrestShield、
- * 日本語もクライアント。poe2db 1.0 も Tower_Shields・Targes・Crest_Shields の頁)。スイッチ client100 の時だけ 3 つの部位の名前にする (置き場の行は前から同じ分け)
+ * 日本語もクライアント。poe2db 1.0 も Tower_Shields・Targes・Crest_Shields の頁)。3 つの部位の名前にする (置き場の行は前から同じ分け)
  */
-const C100 = client100On();
-const SHIELDS: Array<[string, string]> = C100
-  ? [["Shields_str", "タワーシールド"], ["Shields_str_dex", "タージ"], ["Shields_str_int", "クレストシールド"]]
-  : [["Shields_str", "盾 (筋力)"], ["Shields_str_dex", "盾 (筋力・器用)"], ["Shields_str_int", "盾 (筋力・知性)"]];
+const SHIELDS: Array<[string, string]> = [["Shields_str", "タワーシールド"], ["Shields_str_dex", "タージ"], ["Shields_str_int", "クレストシールド"]];
 const SHIELDS_EN_100: Record<string, string> = { Shields_str: "Tower Shields", Shields_str_dex: "Targes", Shields_str_int: "Crest Shields" };
 /** 種類の段 */
 export const CATALOG_ROWS: Array<{ ja: string; cls: Array<[string, string]> }> = [
@@ -75,7 +71,7 @@ export const VARIANT_EN: Record<string, string> = {
 };
 /** 種類の英語 (Gloves_str_dex → Gloves (Strength/Dexterity))。属性を外すなら withAttr = false */
 export function classEn(cls: string, withAttr = true): string {
-  if (C100 && SHIELDS_EN_100[cls]) return SHIELDS_EN_100[cls]!;
+  if (SHIELDS_EN_100[cls]) return SHIELDS_EN_100[cls]!;
   const key = Object.keys(CLS_EN).filter((k) => cls === k || cls.startsWith(`${k}_`)).sort((a, b) => b.length - a.length)[0];
   if (!key) return cls.replace(/_/g, " ");
   // ring_ = グラスピングメイルの行 (指輪の MOD も付く鎧、Body_Armours_ring_str_dex_int)。部位の名前は鎧のまま
@@ -89,7 +85,7 @@ export const classLabel = (cls: string, withAttr = true): string => tr(classJa(c
  * 行 (Gloves_str) は属性付きで、属性の無いキー (Gloves・Shields) は属性を外した名前。アプリの種類名はここから取る
  */
 export function classJa(cls: string, withAttr = true): string {
-  if (C100 && cls === "Shields") return "盾"; // 属性の無いキー (3 部位をまとめた名前)
+  if (cls === "Shields") return "盾"; // 属性の無いキー (3 部位をまとめた名前)
   const hit = CATALOG_CLS_JA.get(cls) ?? [...CATALOG_CLS_JA].find(([k]) => k.startsWith(`${cls}_`))?.[1];
   if (!hit) {
     // 一覧に無い行 (3 属性の Body_Armours_str_dex_int、グラスピングメイルの Body_Armours_ring_str_dex_int): 部位の名前 + 属性

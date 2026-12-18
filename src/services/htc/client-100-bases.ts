@@ -1,15 +1,14 @@
 /**
- * client-100-bases.ts — クライアント 1.0.0.1 の装備のベース (スイッチ client100、E-10 の client100 の行。オーナー 12-11「まずｄｂと合わせて」)
+ * client-100-bases.ts — クライアント 1.0.0.1 の装備のベース (E-10 の 1.0 の行。オーナー 12-11「まずｄｂと合わせて」。スイッチ client100 は 12-18 に片付けた = いつも当てる)
  *
  * 表は client-100-bases.json (scripts/build-client-100-bases.mjs)。今のエミュのベースとの差だけを持つ。
  *   bases[英語名] = 変わった所 (row = 新しいベースの置き場の行・cls・ja・lvl・implicits・implicitStats・grants・limits・stats・req・art・was = 前の英語名)
  *   gone = 1.0 に無い名前 (置き場の行と baseInfo から外す)。noRow = 置き場の行の無いベース (斧・爪・フレイル = poe2db が部位を disabled)。
  *   片手剣・両手剣・ダガー・トラップの行は db-100.json の rows (client-100.ts が足す)
  * 1.0 は英語名が入れ替わる (Falchion → Slaughter Blade など) ので、同じベースはクライアントの Id で見て名前を付け替えてある。
- * 元のデータ (extra-bases.json・stage-bases.json・stage-bases-pob.json・base-art.json) は書き換えない。スイッチが切れていれば何もしない
+ * 元のデータ (extra-bases.json・stage-bases.json・stage-bases-pob.json・base-art.json) は書き換えない
  */
 import table from "./client-100-bases.json";
-import { client100On } from "./client-100-on";
 import artJson from "./client-100-art.json";
 import type { BaseInfo } from "./patch-types";
 import type { ItemBase } from "../../vendor/poe2htc/engine/types";
@@ -36,11 +35,10 @@ interface Entry {
   limits?: { prefixes: number; suffixes: number } | null; stats?: Stats; req?: Req; art?: string;
 }
 const T = table as unknown as { bases: Record<string, Entry>; gone: string[] };
-const on = (en: string): Entry | undefined => (client100On() ? T.bases[en] : undefined);
+const on = (en: string): Entry | undefined => T.bases[en];
 
 /** 置き場の行のベースの並びと baseInfo に 1.0 を当てる (patch.ts の applyExtras の baseInfo の後)。行の Map はその場で書き換える */
 export function applyBases100(bases: Map<string, ItemBase>, info: Record<string, BaseInfo>): Record<string, BaseInfo> {
-  if (!client100On()) return info;
   const out = { ...info };
   const gone = new Set(T.gone);
   const moved = new Map<string, string>(); // 名前 → 1.0 の行 (新しい・行の替わるベース)
@@ -75,7 +73,7 @@ export const baseStats100 = (en: string): Stats | null => on(en)?.stats ?? null;
 export const baseReq100 = (en: string): Req | null => on(en)?.req ?? null;
 /** 1.0 の絵の鍵 (public/base-art/<鍵>.webp)。無ければ null */
 const CUR_ART = (artJson as unknown as { currency: Record<string, string> }).currency;
-export const baseArt100 = (en: string): string | null => on(en)?.art ?? (client100On() ? CUR_ART[en] ?? null : null); // カレンシーは 1.0 で増えた品 (client-100-art.json)
+export const baseArt100 = (en: string): string | null => on(en)?.art ?? CUR_ART[en] ?? null; // カレンシーは 1.0 で増えた品 (client-100-art.json)
 /** 1.0 の日本語名。無ければ null */
 export const baseJa100 = (en: string): string | null => on(en)?.ja ?? null;
 /** 1.0 で新しく置き場に入る名前 (新しいベース・名前の替わったベース)。取引所の一覧から外したベース (removed-bases.json) の札を当てない */

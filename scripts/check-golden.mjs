@@ -5,6 +5,8 @@
  * フック exiledesk-guard.js がエンジン (src/services/craft-stage/**・docs/spec/engine.md・控え) を含む commit の時だけ呼ぶ (1 回 約 25 秒)。
  * 12-18 (監査 pre100 #18、G-48 の印、オーナー 12-18「答え待ち進めて」): 0.4 の道 (控え golden/currency-golden.json) の後に、本番 1.0 の道
  * (env CLIENT100=1、控え golden/currency-golden-100.json) でもう 1 回回す (約 25 秒 × 2)。1.0 の道の群は落ちの札と drift の名前を「100:<群>」にする。
+ * 12-18 夕 (オーナー 12-18「全部おｋ たてて」、ブラック経由・G-48 の印): スイッチ client100 を片付け、エンジンはいつも 1.0。0.4 の道は捨て、1.0 の道だけ回す
+ * (env CLIENT100=1 はテストが控えのファイルを golden/currency-golden-100.json に選ぶためだけに渡す。0.4 の控え golden/currency-golden.json はもう読まない)。
  *
  * 既知の落ち check-golden.drift.json (無ければ無し): 群 → 「控えとは違うが、今は止めない値」の並び。直せない落ちが残る間だけ置き、
  * その値と同じなら通し、違う値 (= 新しく増えた落ち) だけ止める。11-03 の 6 群の落ちはジン部長 4 が取り直し済み (a6610de02) で置き無し。
@@ -56,5 +58,5 @@ function runOnce(label, pre, extraEnv, goldenFile) {
   }
   return out;
 }
-const bad = [...runOnce("0.4", "", {}, "tests/golden/currency-golden.json"), ...runOnce("1.0", "100:", { CLIENT100: "1" }, "tests/golden/currency-golden-100.json")];
+const bad = runOnce("1.0", "100:", { CLIENT100: "1" }, "tests/golden/currency-golden-100.json");
 if (bad.length) { bad.forEach((l) => console.log(l)); process.exit(1); }

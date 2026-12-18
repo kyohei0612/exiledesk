@@ -2,14 +2,12 @@
  * apply-mark.ts — 1.0 のフォージマーク・ブラッドマーク (E-43・E-43a、ジン部長 12-09)。
  * 2 手 (オーナー 12-09): 素材の手 `mark:<英語名>` で選んだ MOD に印だけ付ける (結果は変わらない、StageMod.mark・markBy)、
  * リフォージの手 `reforge` (鍵 REFORGE) で印の付いた MOD を固定 (フラクチャー) に置き換える。冒涜の発現 (`reveal`) と同じく鍵で打つ手。
- * 素材 6 種は marks-100.json (poe2db の札の文)、client100 の間は marks-db-100.json の 17 品。本番で常に有効 (前のスイッチ mark100 は 12-16 に片付けた、G-56)。
+ * 素材は marks-db-100.json の 17 品 (poe2db 1.0)。本番で常に有効 (前のスイッチ mark100 は 12-16、client100 は 12-18 に片付けた、G-56)。
  * 付く MOD の中身は未公開 (poe2db に無い) ので、リフォージで印の MOD を外してカオスオーブと同じ選び方でランダムな MOD を付け固定にする仮 (オーナー 12-09)。
- * 分からない決まりは marks-100.json の rules (E-43a のスイッチ)。
+ * 分からない決まりは marks-db-100.json の rules (E-43a のスイッチ)。
  * 選ぶ MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で受ける (選ぶ操作はエミュの画面)。
  */
-import marksRaw from "./marks-100.json";
 import marksDbRaw from "./marks-db-100.json";
-import { client100On } from "../htc/client-100-on";
 import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, withMod, withValues, without } from "./stage-core";
 import { bloodModIdsFor, withBloodMods } from "./blood-mods";
 import { addOne, type PoolOpts } from "./stage-draw";
@@ -55,10 +53,9 @@ export interface MarkRules {
   /** S5 印が固定になる時 = リフォージの手 (bench) / 素材を使ってすぐ (use、12-09 の初めの作り) */
   markApplyAt: "use" | "bench";
 }
-const RAW = marksRaw as unknown as { rules: MarkRules; marks: Record<string, MarkRow> };
-/** client100 の間は poe2db の 1.0 で作り直した表 (素材 16 品・印の数の上限無し。scripts/build-marks-db-100.mjs、E-43 の client100 の行) */
+/** poe2db の 1.0 で作り直した表 (素材 17 品・印の数の上限無し。scripts/build-marks-db-100.mjs、E-43)。12-09 の仮の表 marks-100.json はテスト (tests/marks-100.test.ts) だけが読む */
 const DB = marksDbRaw as unknown as { rules: MarkRules; marks: Record<string, MarkRow> };
-const src = (): typeof RAW => (client100On() ? DB : RAW);
+const src = (): typeof DB => DB;
 const MARKS_OF = (): Record<string, MarkRow> => src().marks;
 let override: Partial<MarkRules> | null = null;
 /** 今のスイッチ (E-43a) */
@@ -73,7 +70,7 @@ export const markKey = (en: string): string => `${MARK_PREFIX}${en}`;
 const markOf = (key: string): MarkRow | null => (key.startsWith(MARK_PREFIX) ? MARKS_OF()[key.slice(MARK_PREFIX.length)] ?? null : null);
 /** 印の手か */
 export const isMark = (key: string): boolean => !!markOf(key);
-/** 棚に並べる印の手 (client100 の間は 17 品、無い時は 6 品) */
+/** 棚に並べる印の手 (17 品) */
 export const markKeys = (): string[] => Object.keys(MARKS_OF()).map(markKey);
 /** 素材の表 (名前・札の文を見せる時に) */
 export const markRow = (key: string): MarkRow | null => markOf(key);

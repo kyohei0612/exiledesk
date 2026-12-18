@@ -493,3 +493,9 @@ docs/spec/engine.md から整理で外した文を、そのまま写した物。
 
 ## 1.0 の日本語の抜け (12-17、ジン部長)
 - オーナー「日本語 db はなってるけどアプリはなってない」。`db-100.json` の新しい MOD 280 個のうち 37 個に `textJa` が無いが、画面は訳の表 (12-15 の `mod-text-ja-100.json`) から引くので、置き場で英語が残る文は 3 つだけだった (フォーカスの「近接武器を装備中の more」、「Invocated Spells deal … more Damage」、杖・ワンドの「that cost Life の more」)。3 つは 12-17 に取り直した poe2db の jp の頁もクライアント 1.0.0.1 も英語なので英語のまま。本当の抜けは錯乱のエッセンスの説明の 1 行 (poe2db jp にはあった) で、入れた。台本の noJa の数は画面の英語の数ではないので、見張りは画面の引き方で数える物を `data-all.mjs` にもつないだ。カレンシーの側の見張り (`check-currency-db-100.mjs`) の直しは印 (G-48) 待ちで commit していない。
+
+## スイッチ client100 の片付け (12-18 夕、ジン部長 jin-rest-1218)
+- オーナー 12-18「全部おｋ たてて」(ブラック経由、デザイン部長の check-flag-age の頼みから)。client100 は v1.0.0 (12-12) から RELEASED で、本番・開発・台本ではいつも真だった。違ったのは vitest の中だけ (`CLIENT100=1` の時だけ 1.0、ふだんは 0.4 の道)。
+- 外した物: `htc/client-100-on.ts` (`client100On`)、apply-mark の 0.4 の表 (`marks-100.json`) の読み、`mark-help.ts` の 0.4 の札の説明、`currency-hover-marks.ts` (12-09 の公式の札から組む素材 6 品のホバー。client100 の間は空だった)、paste-parse の 0.4 の並び、base-catalog の盾の 0.4 の名前、item-classes の ENGINE_100 の入り切り、golden の 0.4 の道 (check-golden.mjs、控え `tests/golden/currency-golden.json` はもう読まない)。
+- 残した物: ルーン系の `runes100On()` (vitest の中は RUNES100=1 の時だけ。外では RUNES100=0 で切れる)。テストのファイル (エミュの持ち物) は触っていない。0.4 の道を見ていたテスト (`tests/marks-100.test.ts` ほか) はテストを回す時に直す。
+- 同じ commit で、ブラッドマークの札の説明 (`mark-help.ts`) を E-43 の 12-18 の決め (その部位のブラッド MOD の中だけから) に合わせた。

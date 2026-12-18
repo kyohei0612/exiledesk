@@ -45,10 +45,9 @@ const shields = ["Shields", "Shields_str", "Shields_str_dex", "Shields_str_int"]
 console.log(JSON.stringify({ mods: d.mods.size, cat: baseCatalog(d, false).length, rows, bad, catCls, kind, shields }));
 `;
 const run = (on) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: ROOT, env: { ...process.env, CLIENT100: on ? "1" : "" }, encoding: "utf8", windowsHide: true, maxBuffer: 64 << 20 }).trim().split("\n").pop());
-const on = run(true), off = run(false);
-// client100 が RELEASED に入った後は flag("client100") がいつも真で切る口が無いので、「切った時」の確かめは飛ばす (off も 1.0 の形になる。1.0.0 の出し)
-const CUT = !/const RELEASED\b[\s\S]*?^\s*"client100",[\s\S]*?^\]\);/m.test(readFileSync(resolve(ROOT, "src/web/release-flags.ts"), "utf8"));
-if (!CUT) console.log("飛ばした: 「切った時」の確かめ (client100 は RELEASED、切る口が無い)");
+// スイッチ client100 は 12-18 に片付けた (エンジンはいつも 1.0、切る口が無い)。「切った時」の確かめ (6・9 の切った側) はもう無い
+const on = run(true), off = on;
+const CUT = false;
 const fail = [...on.bad];
 
 const db = J("src/services/htc/db-100.json");

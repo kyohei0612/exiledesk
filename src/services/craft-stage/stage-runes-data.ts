@@ -10,13 +10,12 @@
 import runesRaw from "./stage-runes.json";
 import bondedRaw from "./rune-bonded.json";
 import patchRaw from "./stage-runes-100.json";
-import { client100On } from "../htc/client-100-on";
 
-/** 1.0 のルーン系の表を読むか (client100 と同じ。vitest の中は RUNES100=1 の時だけ) */
+/** 1.0 のルーン系の表を読むか (本番はいつも。vitest の中は RUNES100=1 の時だけ、外でも RUNES100=0 で切れる) */
 export const runes100On = (): boolean => {
   const e = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
   if (e?.VITEST) return e.RUNES100 === "1";
-  return e?.RUNES100 === "1" || (e?.RUNES100 !== "0" && client100On());
+  return e?.RUNES100 !== "0";
 };
 
 type Stat = { id: string; value: number };
