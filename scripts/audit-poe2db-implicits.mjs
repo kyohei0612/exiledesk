@@ -9,8 +9,12 @@
  * poe2db の隠れた stat の行 (英小文字の内部名) と付与スキルの行 (スキルを付与:) は暗黙に数えない。poe2db は値 0 の行を出さないので、
  * poe2db の MOD の行がこちらの MOD の行に含まれていれば同じとみなす (不在のアミュレットの「サフィックスモッド 0個」)。
  *
- *   node scripts/audit-poe2db-implicits.mjs           直し (poe2db-implicit-fixes.json) を当てた後で照らす → data-cache/poe2db-implicit-audit.json
- *   node scripts/audit-poe2db-implicits.mjs --write   当てる前で照らして直しを作る → src/services/htc/poe2db-implicit-fixes.json (patch.ts が読み込み時に当てる)
+ *   node scripts/audit-poe2db-implicits.mjs [--cache <jp の写し> --cache-us <us の写し>]
+ *       エンジンが読む今のベース (htcBaseInfo = 直しと 1.0 の重ね implicits-100・client-100-bases を当てた後) を照らす → data-cache/poe2db-implicit-audit.json。
+ *       写しの既定は一番新しい日付の data-cache/poe2db-pages-<日付> (jp) と同じ日付の -us-<日付> (毎朝の取り poe2db-crawl-all.mjs が作る、1.0)
+ *   node scripts/audit-poe2db-implicits.mjs --write   0.4 の層の直しを作る: 当てる前の extra-bases.json を 0.4 の写し (data-cache/poe2db-pages) で照らす
+ *       → src/services/htc/poe2db-implicit-fixes.json (patch.ts が読み込み時に当て、その上に 1.0 の重ねが乗る)
+ * 12-18 (#17、解析君): 照らしの既定が 0.4 の表 (extra-bases.json + 直し) と 0.4 の写しのままで、1.0 の暗黙を見ていなかったのを 1.0 に。--write は 0.4 の層のまま
  *
  * 直しの中身 (ベースごと): implicits = poe2db の暗黙 (英語は元の文の数字を差し替える / 型の表で作る)、variants = 同じ名前の別物 (poe2db に同じ名前のカードが
  * 2 つ以上ある時、それぞれの暗黙)、stats = 新しい並び → implicit-stats.json の元の並び (引き継げない物は null)
@@ -22,13 +26,20 @@ import { bundleEntry } from "./_bundle-ts.mjs";
 import { argOf } from "./_poe2db-common.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CACHE = resolve(ROOT, argOf("cache", "data-cache/poe2db-pages"));
-const CACHE_US = resolve(ROOT, argOf("cache-us", "data-cache/poe2db-pages-us"));
+const WRITE = process.argv.includes("--write");
+/** 一番新しい日付の jp の写しで、同じ日付の us もある物 (1.0) */
+const NEWEST = readdirSync(resolve(ROOT, "data-cache")).filter((d) => /^poe2db-pages-\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse()
+  .find((d) => existsSync(resolve(ROOT, "data-cache", d.replace("poe2db-pages-", "poe2db-pages-us-"))));
+const CACHE = resolve(ROOT, argOf("cache", WRITE || !NEWEST ? "data-cache/poe2db-pages" : `data-cache/${NEWEST}`));
+const CACHE_US = resolve(ROOT, argOf("cache-us", WRITE || !NEWEST ? "data-cache/poe2db-pages-us" : `data-cache/${NEWEST.replace("poe2db-pages-", "poe2db-pages-us-")}`));
 const OUT = resolve(ROOT, argOf("out", "data-cache/poe2db-implicit-audit.json"));
 const FIXES = resolve(ROOT, "src/services/htc/poe2db-implicit-fixes.json");
-const WRITE = process.argv.includes("--write");
+if (!existsSync(CACHE)) { console.log(`回らなかった: poe2db の写しが無い (${CACHE})`); process.exit(1); }
 const extra = JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/extra-bases.json"), "utf8"));
 const { matchModLine } = await bundleEntry("scripts/_corruption-entry.ts");
+/** 照らすベース: --write は当てる前の 0.4 の表、照らしはエンジンの今の表 (直しと 1.0 の重ねの後) */
+let INFO = extra.baseInfo;
+if (!WRITE) { const M = await bundleEntry("scripts/_audit-poe2db-entry.ts"); M.loadPatchSync(); INFO = M.htcBaseInfo(); }
 
 const plain = (s) => String(s).replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "").replace(/&#039;/g, "'").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
 /** 数字・幅・記号を除いた文 (文の形の比べ) */
@@ -55,8 +66,8 @@ function basesOf(html) {
   return out;
 }
 
-const byJa = new Map(Object.entries(extra.baseInfo).map(([en, x]) => [x.ja, en]));
-const keyOf = (b) => (extra.baseInfo[nameOfHref(b.href)] ? nameOfHref(b.href) : byJa.get(b.ja));
+const byJa = new Map(Object.entries(INFO).map(([en, x]) => [x.ja, en]));
+const keyOf = (b) => (INFO[nameOfHref(b.href)] ? nameOfHref(b.href) : byJa.get(b.ja));
 
 // poe2db のカードをベースごとに集める (同じ名前の別物は 2 枚以上)
 const cards = new Map();
@@ -129,12 +140,11 @@ function fromCard(mods, old, usMods) {
   return { implicits, stats };
 }
 
-const fixes = WRITE ? {} : JSON.parse(readFileSync(FIXES, "utf8")).bases;
 const result = { onlyDb, count: [], text: [], values: [], variants: [], same: 0 };
 const newFixes = {};
 for (const [key, list] of cards) {
-  const info = extra.baseInfo[key];
-  const old = (WRITE ? null : fixes[key]?.implicits) ?? info.implicits ?? [];
+  const info = INFO[key];
+  const old = info.implicits ?? [];
   const okCard = (mods) => mods.length === old.length && mods.every((db, i) => sameShape(linesOf(old[i]), db) && sameNums(linesOf(old[i]), db));
   if (list.length > 1) {
     // 同じ名前の別物: どれか 1 枚と同じなら暗黙はそのまま、別物として全部を持つ
@@ -142,7 +152,7 @@ for (const [key, list] of cards) {
     const pick = list.findIndex(okCard);
     const cur = pick >= 0 ? null : vs[0];
     newFixes[key] = { ...(cur ? { implicits: cur.implicits, stats: cur.stats } : {}), variants: vs.map((v) => v.implicits) };
-    if (!WRITE && !fixes[key]?.variants) result.variants.push(`${key} | db ${list.length} 枚: ${list.map((m) => m.map((x) => x.join(" / ")).join(" + ") || "—").join(" ‖ ")}`);
+    if (!WRITE && !info.implicitVariants) result.variants.push(`${key} | db ${list.length} 枚: ${list.map((m) => m.map((x) => x.join(" / ")).join(" + ") || "—").join(" ‖ ")}`);
     if (pick >= 0 || !WRITE) { result.same++; continue; }
     continue;
   }
@@ -155,8 +165,8 @@ for (const [key, list] of cards) {
   newFixes[key] = fromCard(mods, info.implicits ?? [], usOf.get(key + JSON.stringify(mods)));
 }
 const seen = new Set(cards.keys());
-const clsWithPage = new Set([...cards.keys()].map((k) => extra.baseInfo[k].cls));
-const onlyEngine = Object.entries(extra.baseInfo).filter(([en, x]) => !seen.has(en) && clsWithPage.has(x.cls)).map(([en, x]) => `${en} (${x.ja}, ${x.cls})`);
+const clsWithPage = new Set([...cards.keys()].map((k) => INFO[k].cls));
+const onlyEngine = Object.entries(INFO).filter(([en, x]) => !seen.has(en) && clsWithPage.has(x.cls)).map(([en, x]) => `${en} (${x.ja}, ${x.cls})`);
 const total = { poe2dbBases: cards.size, same: result.same, onlyDb: Object.values(onlyDb).flat().length, count: result.count.length, text: result.text.length, values: result.values.length, variants: result.variants.length, onlyEngine: onlyEngine.length, hidden: hiddenCount.n };
 if (WRITE) {
   writeFileSync(FIXES, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), source: "poe2db の部位・ベースのページのベースのカード (scripts/audit-poe2db-implicits.mjs --write)", bases: newFixes }, null, 1) + "\n");

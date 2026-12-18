@@ -3,7 +3,7 @@
  * check-poe2db-100.mjs — スイッチ client100 (1.0) の MOD を poe2db 1.0 の写しと段ごとに照らす見張り (G-01 ゲームどおりの MOD の付き方・E-01・E-10 の client100 の行、ジン部長 12-11)
  *
  * オーナー 12-11「dbに全て形合わせてくれ」「その次見張りの適応かな」(ブラック経由)。
- * 0.4 の見張り audit-poe2db-mods.mjs --check は 0.4 の写し (data-cache/poe2db-pages) と本番の形を比べる。1.0 の形 (CLIENT100=1) を
+ * (0.4 の見張り audit-poe2db-mods.mjs --check と 0.4 の控えは 12-18 #17 に外し、毎朝の流れ poe2db-crawl-all.mjs の 3 もこれを回す。解析君) 1.0 の形 (CLIENT100=1) を
  * 1.0 の写し (控え の cache が指す物。12-13 の時点で data-cache/poe2db-pages-us-2026-12-13。db-100.json を作ったのは 12-11 の写しで、12-13 に poe2db が消した段は
  * scripts/_db-100-drop-gone.mjs で表から外した。12-13 の写しは盾の頁 Shields_str ほかが 404 で無いので盾は見ない) と比べるのがここ。台本は同じ audit-poe2db-mods.mjs を
  * 別の写し・別の出口 (--out) で回し、数は自分の控え (scripts/check-poe2db-100.baseline.json) と比べる (0.4 の控えは触らない)。
