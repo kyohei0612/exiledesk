@@ -1,6 +1,6 @@
 {
  "note": "手で足した直し (台本 build-poe2db-fixes.mjs の出力 poe2db-pool-fixes.json とは別。台本は出力を毎回 0 から書くので、手の足しはここに置く。読み込みは出力 → ここ、の順に重ねる。E-06・E-13)",
- "history": "2026-11-06 グラスピングメイル (Body_Armours_ring_str_dex_int) のエッセンスと指輪の置き場・3 属性の鎧 (Body_Armours_str_dex_int) の深淵のエッセンス。2026-11-12 に poe2db-pool-fixes.json から分けた",
+ "history": "2026-11-06 グラスピングメイル (Body_Armours_ring_str_dex_int) のエッセンスと指輪の置き場・3 属性の鎧 (Body_Armours_str_dex_int) の深淵のエッセンス。2026-11-12 に poe2db-pool-fixes.json から分けた。2026-12-18 タリスマンの深淵のエッセンス (poe2db 1.0 の Talismans の頁にプレ・サフィとも有り、解析君の照らし #17)",
  "weights": {},
  "mods": [
   {
@@ -1468,6 +1468,26 @@
     "mana",
     "evasion"
    ]
+  },
+  {
+   "id": "Talismans/PerfectEssence_EssenceAbyss",
+   "group": "PerfectEssence_EssenceAbyss",
+   "field": "PerfectEssence_EssenceAbyss",
+   "source": "perfect_essence",
+   "type": "prefix",
+   "categories": [],
+   "family": "EssenceAbyss",
+   "tags": [],
+   "text": "Mark of the Abyssal Lord",
+   "tiers": [
+    {
+     "name": "Perfect Essence of the Abyss",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ]
   }
  ],
  "pools": {
@@ -1544,6 +1564,17 @@
      "Body_Armours_ring_str_dex_int/Rune_soul_BaseLocalDefencesAndLife__local_energy_shield_base_spirit_from_equipment",
      "Body_Armours_ring_str_dex_int/Rune_soul_BaseLocalDefencesAndLife__local_evasion_and_energy_shield_base_spirit_from_equipment"
     ]
+   }
+  },
+  "Talismans": {
+   "essence": {
+    "add": {
+     "prefixes": [
+      "Talismans/PerfectEssence_EssenceAbyss"
+     ],
+     "suffixes": []
+    },
+    "remove": []
    }
   }
  },
@@ -1693,6 +1724,10 @@
    "ja": "アビスのエッセンス"
   },
   "essence:perfect:Body_Armours_ring_str_dex_int/PerfectEssence_EssenceAbyss": {
+   "en": "Essence of the Abyss",
+   "ja": "アビスのエッセンス"
+  },
+  "essence:perfect:Talismans/PerfectEssence_EssenceAbyss": {
    "en": "Essence of the Abyss",
    "ja": "アビスのエッセンス"
   }

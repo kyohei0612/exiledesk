@@ -2545,6 +2545,36 @@
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
    "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ系統 2 MOD の中央値"
   },
+  "Traps/IncreasedWeaponElementalDamagePercent|16|Infusing": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/IncreasedWeaponElementalDamagePercent|33|Empowering": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/IncreasedWeaponElementalDamagePercent|4|Catalysing": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/IncreasedWeaponElementalDamagePercent|46|Unleashed": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/IncreasedWeaponElementalDamagePercent|60|Overpowering": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/IncreasedWeaponElementalDamagePercent|81|Devastating": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
   "Traps/Intelligence|1|of the Pupil": {
    "w": 500,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
@@ -2576,6 +2606,191 @@
   "Traps/Intelligence|74|of the Virtuoso": {
    "w": 500,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LifeGainedFromEnemyDeath|1|of Success": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainedFromEnemyDeath|11|of Victory": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainedFromEnemyDeath|22|of Triumph": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainedFromEnemyDeath|33|of Conquest": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainedFromEnemyDeath|44|of Vanquishing": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainedFromEnemyDeath|55|of Valour": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainedFromEnemyDeath|66|of Glory": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainedFromEnemyDeath|77|of Legend": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainPerTargetLocal|20|of Restoration": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainPerTargetLocal|30|of Regrowth": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainPerTargetLocal|40|of Nourishment": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeGainPerTargetLocal|8|of Rejuvenation": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeLeechLocalPermyriad|21|of the Locust": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeLeechLocalPermyriad|38|of the Remora": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeLeechLocalPermyriad|54|of the Lamprey": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LifeLeechLocalPermyriad|65|of the Vampire": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|13|Reliable": {
+   "w": 800,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|18|Focused": {
+   "w": 800,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|26|Deliberate": {
+   "w": 800,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|36|Consistent": {
+   "w": 800,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|48|Steady": {
+   "w": 600,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|58|Hunter's": {
+   "w": 600,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|67|Ranger's": {
+   "w": 300,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|76|Amazon's": {
+   "w": 200,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|8|Precise": {
+   "w": 800,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAccuracyRating|82|Valkyrie's": {
+   "w": 100,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAttributeRequirements|24|of the Worthy": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAttributeRequirements|32|of the Apt": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAttributeRequirements|40|of the Talented": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAttributeRequirements|52|of the Skilled": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalAttributeRequirements|60|of the Proficient": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalBaseCriticalStrikeChance|1|of Menace": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalBaseCriticalStrikeChance|20|of Havoc": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalBaseCriticalStrikeChance|30|of Disaster": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalBaseCriticalStrikeChance|44|of Calamity": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalBaseCriticalStrikeChance|59|of Ruin": {
+   "w": 250,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalBaseCriticalStrikeChance|73|of Unmaking": {
+   "w": 125,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
   },
   "Traps/LocalColdDamage|1|Frosted": {
    "w": 800,
@@ -2627,6 +2842,36 @@
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
    "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
   },
+  "Traps/LocalCriticalStrikeMultiplier|21|of Anger": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalCriticalStrikeMultiplier|30|of Rage": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalCriticalStrikeMultiplier|44|of Fury": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalCriticalStrikeMultiplier|59|of Ferocity": {
+   "w": 250,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalCriticalStrikeMultiplier|73|of Destruction": {
+   "w": 125,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalCriticalStrikeMultiplier|8|of Ire": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
   "Traps/LocalFireDamage|1|Heated": {
    "w": 1000,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
@@ -2666,6 +2911,71 @@
   "Traps/LocalFireDamage|81|Carbonising": {
    "w": 100,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)"
+  },
+  "Traps/LocalIncreasedAttackSpeed|1|of Skill": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedAttackSpeed|11|of Ease": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedAttackSpeed|22|of Mastery": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedAttackSpeed|30|of Renown": {
+   "w": 500,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedAttackSpeed|37|of Acclaim": {
+   "w": 400,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|14|Journeyman's": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|23|Reaver's": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|38|Mercenary's": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|54|Champion's": {
+   "w": 600,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|65|Conqueror's": {
+   "w": 400,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|70|Emperor's": {
+   "w": 200,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|8|Squire's": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalIncreasedPhysicalDamagePercentAndAccuracyRating|81|Dictator's": {
+   "w": 100,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
   },
   "Traps/LocalLightningDamage|1|Humming": {
    "w": 1000,
@@ -2715,6 +3025,166 @@
   "Traps/LocalLightningDamage|81|Vapourising": {
    "w": 100,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11 の剣・短剣・トラップ。理由は差の紙の仮の重みの節)",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightRadiusAndAccuracy|15|of Light": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightRadiusAndAccuracy|30|of Radiance": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalLightRadiusAndAccuracy|8|of Shining": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|1|Glinting": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|16|Polished": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|33|Honed": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|46|Gleaming": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|54|Annealed": {
+   "w": 600,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|60|Razor-sharp": {
+   "w": 400,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|65|Tempered": {
+   "w": 200,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|75|Flaring": {
+   "w": 100,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamage|8|Burnished": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|1|Heavy": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|16|Wicked": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|33|Vicious": {
+   "w": 400,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|46|Bloodthirsty": {
+   "w": 200,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|60|Cruel": {
+   "w": 100,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|75|Tyrannical": {
+   "w": 50,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|8|Serrated": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/LocalPhysicalDamagePercent|82|Merciless": {
+   "w": 25,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|1|of Absorption": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|12|of Osmosis": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|23|of Infusion": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|34|of Enveloping": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|45|of Consumption": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|56|of Siphoning": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|67|of Devouring": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaGainedFromEnemyDeath|78|of Assimilation": {
+   "w": 750,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaLeechLocalPermyriad|21|of the Parched": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaLeechLocalPermyriad|38|of the Arid": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaLeechLocalPermyriad|54|of the Drought": {
+   "w": 1000,
+   "src": "仮:S",
+   "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
+  },
+  "Traps/ManaLeechLocalPermyriad|65|of the Desperate": {
+   "w": 1000,
+   "src": "仮:S",
    "from": "似た部位 (Bows・Crossbows) の 0.4 の同じ文 2 MOD の中央値"
   },
   "TwoHand_Maces/DB100_AdditionalChargeChance_suffix|50|of Endurance": {
