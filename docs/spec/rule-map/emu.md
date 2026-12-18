@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 69 (印 63・口 6・表 0)。印のある行 63・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 70 (印 64・口 6・表 0)。印のある行 64・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -39,6 +39,7 @@
 | M-20 | 印 | src/views/craft-stage/StageModList.vue:aimSel |
 | M-21 | 印 | src/state/for-share/stage-tuning.ts:(頭)・src/views/craft-stage/StageWeightEdit.vue:<template> |
 | M-21a | 印 | src/views/craft-stage/StageAimPanel.vue:oddsNote・src/views/craft-stage/StageWeightEdit.vue:<template> |
+| M-21c | 印 | src/views/craft-stage/stage-level-line.ts:(頭)・tests/stage-level-line.test.ts:(頭) |
 | M-22 | 印 | src/views/craft-stage/CraftStage.vue:openRecipeUrl |
 | M-30 | 印 | src/state/emulator/aim-state.ts:AIM_MAX・src/state/emulator/emu-rule-table.ts:AIM_ODDS・src/views/craft-stage/StageAimPicker.vue:<template>・src/views/craft-stage/use-tab-fresh.ts:(頭) |
 | M-31 | 印 | scripts/emu-rule-table.mjs:(頭)・src/state/emulator/emu-rule-table.ts:AIM_ODDS・src/state/emulator/emu-rule-table.ts:AIM_ORDER・src/state/emulator/emu-rule-table.ts:AIM_HIDE・src/state/emulator/emu-rule-table.ts:AIM_HOW ほか 3 |

@@ -19,6 +19,8 @@ import { specialEssence, stageAdds, stageFloor, stageHelp } from "../../state/fo
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { displayCurrency } from "../../state/display-currency";
 import { tr } from "../../i18n/lang";
+import { flag } from "../../web/release-flags";
+import { levelLineOf } from "./stage-level-line";
 
 const props = defineProps<{ k: string; reason: string | null; omen?: boolean; item?: StageItem | null; x: number; y: number; layerKey: number; pinned: boolean; z: number }>();
 /** ゲームの書式記号 ([Corrupted|コラプト] → コラプト、[Hit] → Hit) を外す */
@@ -37,6 +39,8 @@ const official = computed(() => hover.value?.e ?? []);
 const others = computed(() => specialEssence(props.k, cur.value)?.groups ?? (hover.value?.g ?? []).map((g) => ({ h: plain(g.h).replace(/に付く$/, ""), l: g.l.map(plain) })));
 /** 上級・完全: 付く MOD の MOD レベルの下限 (カードの頭に大きく。要望 9c8a5f99) */
 const floor = computed(() => (props.omen ? null : stageFloor(props.k)));
+/** 骨・城塞の素材の MOD レベルの帯 (同じ所・同じ形、要望 c13faa5d、スイッチ levelLine。stage-level-line.ts) */
+const level = computed(() => (props.omen || floor.value || !flag("levelLine") ? null : levelLineOf(props.k)));
 const help = computed(() => stageHelp(props.k, craftStage.data.value, cur.value));
 /** 付く MOD (エッセンス・ルーン等)。アイコンの下に色を変えて箇条書き (2026-10-05 オーナー「説明欄が見づらいから、特定の MOD が付く奴はそこだけ分かりやすい色に」) */
 const adds = computed(() => (props.omen ? null : stageAdds(props.k, craftStage.data.value, cur.value)));
@@ -53,6 +57,9 @@ const parts = (line: string): Array<{ t: string; b: boolean }> => line.split("**
       </div>
       <p v-if="floor" data-floor class="mt-2 rounded-lg border border-amber-300/50 bg-amber-400/10 px-2.5 py-1.5 text-center text-[15px] font-bold text-amber-100">
         {{ tr(`MOD レベル ${floor} 以上だけ付く`, `Only mod level ${floor}+ tiers`) }}
+      </p>
+      <p v-else-if="level" data-floor :class="level.kind === 'floor' ? 'border-amber-300/50 bg-amber-400/10 text-[15px] font-bold text-amber-100' : 'border-white/15 bg-white/5 text-[13px] font-semibold text-[#e8e0c8]'" class="mt-2 rounded-lg border px-2.5 py-1.5 text-center">
+        {{ level.text }}
       </p>
       <div v-if="adds" class="mt-2 rounded-lg border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-1.5">
         <p class="text-[10px] text-emerald-200/70">{{ adds.head }}</p>
