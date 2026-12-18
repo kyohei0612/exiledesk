@@ -25,7 +25,8 @@ import { STEP_OUTCOMES_MAX, type CardOf, type CardOutcome, type StepOutcome } fr
 /** 付く MOD の数値 = 段の下限 (outcomes.ts の LOW と同じ) */
 const LOW = (): number => 0;
 const TOO_MANY = Symbol("tooMany");
-type Branch = { p: number; top: number; item: StageItem; added: StageMod[]; removed: StageMod[] };
+// n = 束ねた道の数 (card 無しの全部の数えなら 1 本ずつ別の行き先になる数)。多すぎ ("tooMany") は card の有無によらずこの和で決める = 全部の数えと同じ時に tooMany (12-18 シミュの頼み)
+type Branch = { p: number; top: number; n: number; item: StageItem; added: StageMod[]; removed: StageMod[] };
 
 /** リフォージ先に順に印を付けた品と、印の付く前の MOD の対 (marked → 渡した品の MOD)。打てなければ理由 (エンジンの札そのまま) */
 function markAll(data: PatchData, item: StageItem, key: MarkKey, targets: readonly string[]): { item: StageItem; orig: Map<StageMod, StageMod> } | { reason: string } {
@@ -71,21 +72,22 @@ export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkK
   if ("reason" in m) return [];
   const pend = pendingMarks(m.item);
   const memo = new Map<string, { sm: StageMod; c: string }>();
-  let states: Branch[] = [{ p: 1, top: 1, item: m.item, added: [], removed: [] }];
+  let states: Branch[] = [{ p: 1, top: 1, n: 1, item: m.item, added: [], removed: [] }];
   let vp = 0;
   try {
   pend.forEach((old, i) => {
     const r = markRow(`${MARK_PREFIX}${old.markBy ?? ""}`);
     const final = i === pend.length - 1;
     const next: Branch[] = [];
+    let paths = 0;
     for (const s of states) {
       const now = allMods(s.item).find((x) => x === old);
-      if (!r || !now) { next.push(s); continue; }
+      if (!r || !now) { next.push(s); paths += s.n; continue; }
       const gone = m.orig.get(old) ?? old;
       if (r.mark === "upgrade") {
         const f = upgradeMark(data, s.item, now, LOW);
         if (!f) vp += s.p;
-        else next.push({ ...s, item: f.item, added: [...s.added, f.added], removed: [...s.removed, gone] });
+        else { next.push({ ...s, item: f.item, added: [...s.added, f.added], removed: [...s.removed, gone] }); paths += s.n; }
         continue;
       }
       const d = markDrawOf(data, s.item, now, r);
@@ -93,21 +95,23 @@ export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkK
       const total = cs.reduce((x, c) => x + c.w, 0);
       // この枝では付く MOD が無い = 打つ処理の applyReforge が不成立 (品は打つ前のまま)
       if (!(total > 0)) { vp += s.p; continue; }
-      const g = new Map<string, { w: number; top: number; sm: StageMod }>();
+      const g = new Map<string, { w: number; top: number; sm: StageMod; n: number }>(), mks = new Set<string>();
       for (const c of cs) for (const t of c.tiers) {
         const mk = `${c.mod.id}|${c.side}|${t.index}`;
         let x = memo.get(mk);
         if (!x) { const sm = makeStageMod(c.mod, c.side, t.index, LOW); memo.set(mk, (x = { sm, c: o.card ? o.card(markFixed(d.base, sm, now).added, false) : "" })); }
         const k = !o.card ? mk : final ? x.c : `${c.mod.id}|${c.side}|${x.c}`;
         const y = g.get(k);
-        if (!y) g.set(k, { w: t.w, top: t.w, sm: x.sm });
-        else { y.w += t.w; if (t.w > y.top) { y.top = t.w; y.sm = x.sm; } }
+        const fresh = !mks.has(mk) && mks.add(mk) !== undefined; // 全部の数えは段ごと (mk) に 1 本
+        if (!y) g.set(k, { w: t.w, top: t.w, sm: x.sm, n: fresh ? 1 : 0 });
+        else { y.w += t.w; if (fresh) y.n++; if (t.w > y.top) { y.top = t.w; y.sm = x.sm; } }
       }
       for (const y of g.values()) {
         const f = markFixed(d.base, y.sm, now);
-        next.push({ p: (s.p * y.w) / total, top: (s.top * y.top) / total, item: f.item, added: [...s.added, f.added], removed: [...s.removed, gone] });
+        next.push({ p: (s.p * y.w) / total, top: (s.top * y.top) / total, n: s.n * y.n, item: f.item, added: [...s.added, f.added], removed: [...s.removed, gone] });
+        paths += s.n * y.n;
       }
-      if (next.length > STEP_OUTCOMES_MAX) throw TOO_MANY;
+      if (paths > STEP_OUTCOMES_MAX) throw TOO_MANY;
     }
     states = next;
   });
