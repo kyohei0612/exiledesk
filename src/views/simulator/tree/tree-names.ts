@@ -323,10 +323,10 @@ function handTail(h: Hand): string {
 }
 /** レアリティの名前 (0 の箱・スタートの箱・レアリティの札) */
 export const rarityName = (r: TreeRarity): string => (r === "normal" ? tr("ノーマル", "Normal") : r === "magic" ? tr("マジック", "Magic") : tr("レア", "Rare"));
-/** 木のタブ・結果のまとめの始め方の名前: 印が 1 つなら「✦ <MOD> スタート」、2 つ以上なら「✦ 候補 n スタート」、無ければ「<レアリティ> スタート」(10-22 オーナー、印は 10-23) */
+/** 木のタブ・結果のまとめの始め方の名前: 印が 1 つなら「✦ <MOD> スタート」、2 つ以上なら「✦ n つスタート」(全部固定、オーナー 12-18)、無ければ「<レアリティ> スタート」(10-22 オーナー、印は 10-23) */
 export function startName(d: TreeDoc): string {
   const t = useTree(), fs = startsFractured(d) ? fractureMarks(d) : [], f = fs[0];
-  if (fs.length > 1) return tr(`✦ 候補 ${fs.length} スタート`, `✦ ${fs.length} candidates start`);
+  if (fs.length > 1) return tr(`✦ ${fs.length} つスタート`, `✦ ×${fs.length} start`);
   return f ? tr(`✦ ${t.startModLabel(f, true)} スタート`, `✦ ${t.startModLabel(f, true)} start`) : tr(`${rarityName(startRarity(d, s.data.value))} スタート`, `${rarityName(startRarity(d, s.data.value))} start`);
 }
 /** 画面の字「同じ箱」(辞書 sim-dict の「同じ箱」、スイッチ sameBoxWord。オーナー 12-04「枠を箱にするか辞書ごと」)。切った時は前の字「同じ枠」 */

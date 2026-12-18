@@ -13,7 +13,7 @@ import { boxCardOf } from "./box-card";
 import { previewUse } from "../../../services/craft-stage/engine";
 import { CHIP_HALF } from "./tree-lines";
 import { splitAny, splitOuts } from "../../../services/simulator/tree/tree-model-ops";
-import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, multiFracWhite, type TreeBox } from "../../../services/simulator/tree/tree-model";
+import { boxAims, BOX_H, BOX_W, fractureMarks, START_JUNK, startOf, startRarity, startsFractured, type TreeBox } from "../../../services/simulator/tree/tree-model";
 import { tr } from "../../../i18n/lang";  import { shapeTagOf } from "./tree-shape-tag";
 import { useTree } from "./use-tree"; import { useSurfaceDoc } from "./tree-surface";
 import { lvLook, whittleTieN } from "./tree-whittle-marks";
@@ -197,14 +197,14 @@ const costLine = computed(() => {
   // フラクチャーの始め方を決めていれば必ず出す (済みから / 前から ×3、10-24 夜オーナー「選んだ方はスタートの箱に見える形で」)
   const f = fractureMarks(sd.doc.value).length ? startOf(sd.doc.value).from : undefined;
   const b = t.baseCost.value?.best, c = t.startChoice.value;
-  const name = f === "four" && multiFracWhite(sd.doc.value) ? tr("白ベースから", "white base") : f === "four" ? tr(`フラクチャー前から ${sureFracText().split(" ")[0]}`, `pre-fracture ${sureFracText().split(" ")[0]}`) : f === "fractured" ? tr("フラクチャー済みから", "fractured") : b?.short ?? "";
+  const name = f === "four" ? tr(`フラクチャー前から ${sureFracText().split(" ")[0]}`, `pre-fracture ${sureFracText().split(" ")[0]}`) : f === "fractured" ? tr("フラクチャー済みから", "fractured") : b?.short ?? "";
   const cost = f ? c?.cost ?? null : b?.cost ?? null;
   if (cost == null) return name;
   const n = cost >= 100 ? cost.toFixed(0) : cost >= 10 ? cost.toFixed(1) : cost.toFixed(2);
   return tr(`ベース ${n} 神 · ${name}`, `Base ${n} div · ${name}`);
 });
 const startTitle = computed(() => [
-  ...(marks.value.length > 1 ? [tr("この中のどれか 1 つが固定される", "One of these gets fractured")] : []),
+  ...(marks.value.length > 1 ? [tr(`この ${marks.value.length} つが全部固定される`, `All ${marks.value.length} get fractured`)] : []),
   ...marks.value.map((m) => `✦ ${t.startModLabel(m, true)}`), ...plusMods.value.map((m) => `＋ ${t.startModLabel(m)}`),
 ].join("\n") || tr("白 (ノーマル) から。押すと始まりの形", "From white (normal). Click for the start"));
 /** 横に字が並ぶボタンは zoom で戻す (scale は場所を取らず、スタートの「ベース」が右の「フラクチャー済みから」に被った。11-07 オーナー「UI崩れてなかったっけスタートフラクチャー枠のとこ」) */

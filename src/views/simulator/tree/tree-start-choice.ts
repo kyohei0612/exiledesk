@@ -3,7 +3,7 @@
  * フラクチャーから = 1 つの MOD に ✦ (ほかの印は外す) + (a) フラクチャー済みから (fractured) / (b) 白から確定フラクチャーのコース + 費用 (four、木の始まりと費用は前の作り)。
  * 白ベースから = 印を全部外す (フラクチャー無し)。1 回の編集 (1 つ戻すで戻せる)
  */
-import { aimKey, migrateStart, multiFracWhite, startRarity, type Aim, type StartFrom, type TreeDoc } from "../../../services/simulator/tree/tree-model";
+import { aimKey, migrateStart, multiFracFixed, startRarity, type Aim, type StartFrom, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { sameModId } from "../../../services/craft-stage/engine";
 
 
@@ -13,8 +13,8 @@ export function applyStartChoice(d: TreeDoc, key: string | readonly string[] | n
   for (const a of list) { if (keys.includes(aimKey(a))) a.fractured = true; else delete a.fractured; }
   d.memoAims = list;
   migrateStart(d);
-  // ✦ が 2 つ以上の窓は選んでいない (白ベースからだけ) ので、自動の印は残す (✦ が 1 つに戻ったらフラクチャー済みからへ)
-  if (keys.length && !multiFracWhite(d)) { d.start!.from = from; delete d.start!.autoWhite; }
+  // ✦ が 2 つ以上はフラクチャー済みからだけ (start F6、オーナー 12-18。migrateStart がそろえる)
+  if (keys.length) { d.start!.from = multiFracFixed(d) ? "fractured" : from; delete d.start!.autoWhite; }
   d.start!.mods = d.start!.mods.filter((m) => !list.some((a) => a.fractured && sameModId(a.modId, m.modId)));
   d.start!.rarity = startRarity(d);
 }

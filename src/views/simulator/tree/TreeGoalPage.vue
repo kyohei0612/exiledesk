@@ -200,7 +200,7 @@ function goalAt(modId: string, tier: number): "pick" | "in" | null {
   const g = t.goals.value.find((a) => sameModId(a.modId, modId) && !a.anyEle);
   return !g ? null : g.tier === tier ? "pick" : tier < g.tier ? "in" : null;
 }
-const marks = computed(() => t.goals.value.filter((a) => a.fractured).map((a) => a.modId));
+// ✦ が 2 つ以上でもカードは ✦ の行を 1 つずつ (全部固定 = start F4、オーナー 12-18「どれかじゃなくて」。前は fractureGroup で「どれか 1 つ」の 1 行)
 /** スマホの形で「フラクチャーから」の時は、カードの MOD を押すとフラクチャー (✦、1 つだけ。右クリックが無いので。10-26 夜オーナー) */
 const tapFrac = useTapFracture();
 /** 印を付け外す (始め方はツリーへ行く時の窓 TreeStartAsk でまとめて決める、10-26 夜オーナー「そこで決める形に統一」。前は印を付けた時に 2 択を聞いた) */
@@ -246,7 +246,7 @@ const aimOfRow = (id: string): Aim | undefined => t.goals.value.find((a) => same
 const HELP: Array<[string, string, boolean?]> = [
   [`狙いにする: その${TIER}以上が付けば当たり (狙いは MOD 1 つ、上の${TIER}は「含む」)`, "Target: a hit if that tier or better rolls (one target per mod; higher tiers are included)"],
   ["後の箱の当たりは、この狙いから選ぶ", "Later hit boxes pick from these targets"],
-  ["フラクチャー (✦) = 固定してよい MOD の印。いくつでも付けられ、フラクチャーでどれか 1 つが固定されれば当たり。始め方 (フラクチャー済みから / 白から確定フラクチャー) は「決めた」の後の窓で選ぶ", "Fracture (✦) = marks mods that may be fixed. Mark any number; a fracture is a hit if any one of them is fixed. How to start (already fractured / sure fracture from white) is chosen after Done"],
+  ["フラクチャー (✦) = 固定する MOD の印。6 つまで付けられ、印の MOD は全部固定されたレアから始まる。✦ が 1 つの時だけ、始め方 (フラクチャー済みから / 白から確定フラクチャー) を「決めた」の後の窓で選ぶ", "Fracture (✦) = marks mods to be fixed. Mark up to 6; the start is a rare with all marked mods fractured. With just one ✦, choose how to start (already fractured / sure fracture from white) after Done"],
   // カードの MOD を押してもフラクチャー (エミュと同じ、10-28 オーナー「スマホと共有でクリックでもフラクチャーできるようにPCも変えてくれ」)
   ["カードの行を押しても印を付け外し (右クリックでも)", "Click a row on the card to toggle the mark too (right-click works too)"],
   ["印が無ければ「決めた」の後の窓で、フラクチャーにする MOD を選ぶか白ベース (フラクチャー無し) から", "No mark: after Done, pick the mod to fracture or start from a white base (no fracture)"],
@@ -354,7 +354,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
       <div data-tree-goal-card class="flex shrink-0 flex-col gap-2 max-[106.25rem]:order-first pcv:w-[480px] pcv:max-w-full pcv:max-[106.25rem]:w-full pcv:max-[106.25rem]:flex-row pcv:max-[106.25rem]:items-start pcv:max-[106.25rem]:gap-6">
        <div data-tree-goal-card-main class="flex min-w-0 flex-col gap-2 pcv:max-[106.25rem]:w-[480px] pcv:max-[106.25rem]:shrink-0">
         <p v-if="tapFrac.on.value" data-tree-goal-tap-frac class="break-words rounded border border-[#a3342a]/60 bg-[rgba(163,52,42,0.25)] px-2 py-1.5 text-[13px] text-mod-fractured">{{ tapFrac.note.value }}</p>
-        <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :fracture-group="marks" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => sameModId(x.modId, id)))" />
+        <StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" fracturable click-fracture row-remove tier-at-least :mods-head="tr('完成形の MOD', 'Target mods')" @fracture="onCardFracture" @remove="onCardRemove" @jump="(id) => tapFrac.on.value && tapFrac.tap(id, [...(t.goalItem.value?.item.prefixes ?? []), ...(t.goalItem.value?.item.suffixes ?? [])].find((x) => sameModId(x.modId, id)))" />
        </div>
        <div data-tree-goal-card-side class="flex min-w-0 flex-col gap-2 pcv:max-[106.25rem]:max-w-[560px] pcv:max-[106.25rem]:flex-1">
         <!-- 耐性フラックス適用 (S-31k 案 A): カードは変えた形、札の下に「◇ 使用: … (最後に打つ)」 -->

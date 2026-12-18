@@ -6,11 +6,11 @@ import { startOf, TREE_SCHEMA_N, type Aim, type TreeDoc, type TreeRarity } from 
 import { sideOfMod, type PatchData } from "../../craft-stage/engine";
 import { genesisOn, isGenesisMod } from "./tree-genesis";
 
-/** フラクチャーの印 (完成の狙いのうち ✦ の候補。どれか 1 つが固定されればよい、10-23 オーナー) */
+/** フラクチャーの印 (完成の狙いのうち ✦ = 固定する MOD。2 つ以上は全部固定、6 つまで = E-40 の道具の固定。オーナー 12-18「どれかじゃなくて」。前は 10-23「どれか 1 つが固定されればよい」) */
 export const fractureMarks = (d: TreeDoc): Aim[] => (d.memoAims ?? []).filter((a) => a.fractured);
 /** 印があってもフラクチャー前から (start.from four) は白 (ノーマル) から始める (10-24 夜オーナー「後者選んだ場合必ず白からはじまる」)。true = ✦ の付いたレアから */
-/** ✦ が 2 つ以上で、フラクチャーから始められない (白ベースからだけ。10-28 オーナー「単発のみフラクチャースタートできるようにさせるか」) */
-export const multiFracWhite = (d: TreeDoc): boolean => fractureMarks(d).length > 1;
+/** ✦ が 2 つ以上 = ✦ を全部固定したレア (フラクチャー済みから) だけ。フラクチャーのオーブは 1 つしか固定しないので白から確定フラクチャー (four) は出さない (start F6、オーナー 12-18「自分でフラクチャーカードクリックでも6つまでに対応しないといけないかもどれかじゃなくて」。前は 10-28 の白ベースからだけ) */
+export const multiFracFixed = (d: TreeDoc): boolean => fractureMarks(d).length > 1;
 export const startsFractured = (d: TreeDoc): boolean => fractureMarks(d).length > 0 && d.start?.from !== "four";
 /**
  * 印ありのスタートの外れの数 (10-25 オーナー「フラクチャーから開始ってのはそのフラクチャーしかない状態で始めて欲しい、外れは自分で付ける」で 3 → 0。

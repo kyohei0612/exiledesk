@@ -8,7 +8,7 @@
  * 計算 (100 人回す) はまだ繋がない。ここは形と組み替えだけ (関数は渡した doc を書き換える。1 つ戻すは use-tree.ts が写しで持つ)
  */
 
-import { multiFracWhite, startRarity } from "./tree-model-start";
+import { multiFracFixed, startRarity } from "./tree-model-start";
 import type { TreeTune } from "./tree-tune";
 import type { RecipeExample, RecipeOrphan, RecipePick } from "./tree-recipe-v1";
 import type { DailyPast, TreeBuilt } from "./tree-built";
@@ -270,9 +270,8 @@ export function migrateStart(d: TreeDoc): void {
     d.memoAims = list;
   }
   d.start = { ...st, mods: st.mods.filter((m) => !m.fractured) };
-  // ✦ が 2 つ以上なら始まりは白ベースから (フラクチャーは木の中で、S-13)
-  if (multiFracWhite(d)) { if (d.start.from !== "four") { d.start.from = "four"; d.start.autoWhite = true; } }
-  else if (d.start.autoWhite) { d.start.from = "fractured"; delete d.start.autoWhite; }
+  // ✦ が 2 つ以上なら始まりは ✦ を全部固定したレア (start F6、オーナー 12-18)。前の版で白ベースからへ読み替えた木 (autoWhite) も戻す
+  if (multiFracFixed(d) || d.start.autoWhite) { d.start.from = "fractured"; delete d.start.autoWhite; }
   delete d.fracture;
   delete d.startRandom;
   d.start.rarity = startRarity(d);
@@ -494,4 +493,4 @@ export function setBack(d: TreeDoc, id: string, to: string | null, auto = false)
 // 箱の配置の小物 (並べ直す・空ける・押す・ずらす・外枠) は tree-model-layout.ts に分けた (1 ファイル 500 行まで、10-28)。呼ぶ所はここから
 export { boundsOf, moveBox, shift } from "./tree-model-layout";
 // ✦ の印・スタートのレアリティ・新しい木は tree-model-start.ts に分けた (11-16 整理 ③)。呼ぶ所はここから
-export { fractureMarks, multiFracWhite, newTree, START_JUNK, startRarity, startsFractured } from "./tree-model-start";
+export { fractureMarks, multiFracFixed, newTree, START_JUNK, startRarity, startsFractured } from "./tree-model-start";

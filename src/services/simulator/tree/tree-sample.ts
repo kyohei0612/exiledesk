@@ -208,7 +208,8 @@ export function* playHandSteps(data: PatchData, item: StageItem, h: Hand, rng: (
 }
 
 /**
- * 始めのアイテム (10-23 オーナー「スタートは印で決まる」): 完成の狙いにフラクチャーの印があれば、印のどれか 1 つが ✦ のレア + ＋ の MOD + 外れ (合わせて 4 つ、エンジンの入口 fractureStart)。
+ * 始めのアイテム (10-23 オーナー「スタートは印で決まる」): 完成の狙いにフラクチャーの印があれば、印の MOD が全部 ✦ のレア + ＋ の MOD + 外れ (エンジンの入口 fractureStart を印ごとに。
+ * 印 2 つ以上は全部固定 = start F4、オーナー 12-18「どれかじゃなくて」。固定の上限 6 つはエンジン E-40 の道具の固定)。
  * 印が無ければ白 (ノーマル) に＋の MOD を付けた物 (＋が無ければ白のまま)。ルーンは先に差す。見本・ルート精査・100 人回し (tree-run) で同じ物。
  * note = 打てなかった理由 (無ければ null)
  */
@@ -223,11 +224,18 @@ export function startItemOf(data: PatchData, doc: TreeDoc, rng: () => number): S
   if (pre.note) return pre;
   const from = pre.item;
   // 印の狙いは「その段以上」(10-24 オーナー「T2 を選んだら T2 以上」): 印の段から上の段 (T1 まで) を全部候補に渡す (アイテムレベルで付かない段はエンジンが外す)
-  const cands = marks.flatMap((a) => Array.from({ length: a.tier }, (_, i) => ({ modId: a.modId, tier: i + 1 })));
+  const candsOf = (a: Aim): Array<{ modId: string; tier: number }> => Array.from({ length: a.tier }, (_, i) => ({ modId: a.modId, tier: i + 1 })), cands = marks.flatMap(candsOf);
   // 外れには完成の狙いを付けない (段は問わず。ライフを持ってスタートした人が外れの箱のカオススパムで当たらず止まった、10-24 モンキー初めての人の回)
   const avoid = (doc.memoAims ?? []).filter((a) => !a.fractured).map((a) => ({ modId: a.modId, tier: a.tier }));
-  const r = fractureStart(data, doc.base, doc.itemLevel, cands, rng, { junk: START_JUNK, extra: st.mods, from, avoid });
-  return { item: r.item, note: r.note };
+  // 印ごとに 1 回 (段はその印の段以上のどれか、前の印で固定した品から)。＋ の MOD と外れは最後の印の時に
+  let item = from;
+  for (const [i, a] of marks.entries()) {
+    const last = i === marks.length - 1;
+    const r = fractureStart(data, doc.base, doc.itemLevel, candsOf(a), rng, { junk: last ? START_JUNK : 0, extra: last ? st.mods : [], from: item, avoid: [...cands, ...avoid] });
+    if (r.note) return { item: r.item, note: r.note };
+    item = r.item;
+  }
+  return { item, note: null };
 }
 /**
  * (S-12e、スイッチ startShape) フラクチャー済みから始めない木の始まりの外れ MOD: 側ごとの数だけエンジンの addJunk で付ける

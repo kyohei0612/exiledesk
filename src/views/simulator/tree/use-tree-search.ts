@@ -3,7 +3,7 @@
  * 検索の組み立ては ③ と同じ (use-sim-search.ts の searchWhite / searchFour / searchBought): 白 = ノーマル、4 MOD = ✦ の MOD が付いた 4 MOD 以下のレア、
  * フラクチャー済み = ✦ の MOD がフラクチャー。アイテムレベルの下限は ✦ の段を付けられる Lv (木の Lv まで)
  * ✦ が 2 つ以上 (11-10 直し、前は 1 つ目だけ): Lv の下限は ✦ 全部を付けられる Lv、4 MOD は ✦ の MOD を全部持つ物 (start-cost の 4 MOD 買いと同じ)、
- * フラクチャー済みは ✦ のどれか 1 つが固定された物 (hand H6「どの ✦ が固定されても当たり」)
+ * フラクチャー済みは ✦ が全部固定された物 (start F4、オーナー 12-18「どれかじゃなくて」。前は hand H6 の「どれか 1 つ」)
  */
 import { computed, ref } from "vue";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -57,9 +57,8 @@ export function useTreeSearch() {
     if (!per) return;
     // 4 MOD: ✦ の MOD を全部持つ (どれかを固定する)
     if (k === "four") return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: "nonunique", ilvlMin: ilvlMin.value, stats: [...per.flat(), { id: AFFIX_COUNT, max: 4 }], anyOf: [], fracturedItem: false, noSanctified: true }));
-    // フラクチャー済み: ✦ 1 つならその MOD (値が 2 つの MOD は両方) が固定、2 つ以上なら固定されるのは 1 つなので、どれか 1 つ
-    const one = per.length === 1;
-    return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: "nonunique", ilvlMin: ilvlMin.value, stats: one ? per[0]! : [], anyOf: one ? [] : [{ filters: per.flat(), count: 1 }], fracturedItem: true, noSanctified: true }));
+    // フラクチャー済み: ✦ の MOD が全部固定 (値が 2 つの MOD は両方。start F4、オーナー 12-18「どれかじゃなくて」。前は 2 つ以上ならどれか 1 つ)
+    return openTradeQuery(buildSpecQuery({ ...gs, baseType: base, rarity: "nonunique", ilvlMin: ilvlMin.value, stats: per.flat(), anyOf: [], fracturedItem: true, noSanctified: true }));
   }
   return { can, search, skill: grantedSkill };
 }

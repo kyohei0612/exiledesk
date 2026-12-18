@@ -42,7 +42,7 @@ const n = computed(() => t.goals.value.length);
 const emuGoals = () => (eleDailyOn(t.doc.value) ? t.goals.value.filter((g) => !g.anyEle) : t.goals.value);
 /** 「エミュで試す」を出すか = エミュへ渡す MOD が 1 つ以上 (「いずれかの元素耐性」は渡さない = view G6 なので、それだけの完成形では出さない、S-211 12-02) */
 const emuOk = computed(() => emuGoals().some((g) => !g.anyEle));
-const marks = computed(() => t.goals.value.filter((a) => a.fractured).map((a) => a.modId));
+// ✦ が 2 つ以上でもカードは ✦ の行を 1 つずつ (全部固定 = start F4、オーナー 12-18「どれかじゃなくて」。前は fractureGroup で「どれか 1 つ」の 1 行)
 /** 段の「以上」は 2 段目より下の狙いがある時だけ (左の P / S の列が太くなる) */
 const atLeast = computed(() => t.goals.value.some((a) => a.tier > 1));
 const folded = ref(((): boolean => { try { return localStorage.getItem(FOLD_KEY) === "1"; } catch { return false; } })());
@@ -111,7 +111,7 @@ onBeforeUnmount(() => ro?.disconnect());
       <span class="shrink-0 text-[10px] opacity-70">{{ folded ? "▸" : "▾" }}</span>
     </button>
     <div v-if="!folded" ref="wrap" class="relative mt-1 max-h-[calc(100vh-14rem)] overflow-y-auto overflow-x-hidden">
-      <div :style="{ zoom: ZOOM }"><StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="CARD_W" compact tight-tier :fracture-group="marks" :tier-at-least="atLeast" /></div>
+      <div :style="{ zoom: ZOOM }"><StageItemCard :row-group="shown.groups.value" v-if="t.goalItem.value" :item="shown.item.value ?? t.goalItem.value.item" :row-tags="shown.tags.value" :added="[]" :removed="[]" :holding="false" :flash-key="0" :width="CARD_W" compact tight-tier :tier-at-least="atLeast" /></div>
       <TreeGoalAnyNote /><!-- 「いずれか」は 2 つ目・3 つ目も狙える (hand C13 ①) -->
       <!-- ベースは名前の帯のすぐ下の種類の行の右、MOD は MOD の上の区切り線の右 (上下を札の高さだけ空ける、11-05) (10-25 オーナー「ベースのとこにベースボタン、その下に MOD ボタン」)。文字に重ならない小さな札 -->
       <button v-if="baseTop != null" type="button" data-tree-goal-open="base" class="absolute right-2 z-10 -translate-y-1/2" :class="PILL" :style="{ top: `${baseTop ?? 0}px` }" :title="tr('ベース・レアリティ・アイテムレベルを選ぶ', 'Choose the base, rarity and item level') + ` (${rarity})`" @click="t.goalPage.value = 1">{{ tr("ベース", "Base") }}</button>

@@ -181,8 +181,8 @@ interface StartWith {
   runes?: readonly string[];
 }
 
-/** フラクチャー (✦) は 1 つのアイテムに 1 つまで (ゲームのフラクチャーのオーブは 1 つだけ固定する) */
-const START_FRACTURE_MAX = 1;
+/** 始まりの品のフラクチャー (✦) は 6 つまで (道具で付ける固定の上限 = エンジン E-40 の TOOL_FRACTURE_MAX。オーナー 12-18「フラクチャーは最高6個まで」。オーブの手は 1 つのまま) */
+const START_FRACTURE_MAX = 6;
 
 /** 始めのアイテム。note = 打てなかった理由 (無ければ null、その時の item は打てた所まで) */
 export function startWith(data: PatchData, base: string, itemLevel: number, s: StartWith, rng: () => number): { item: StageItem; note: string | null } {
@@ -192,7 +192,7 @@ export function startWith(data: PatchData, base: string, itemLevel: number, s: S
   // 前は 0 で、ツリーの棚に特別なルーン・その他のルーンが出なかった (10-23 オーナー「打つ中身はエミュと同じ」)
   const full = baseSocketsOf(item.base, item.cls.category);
   if (full > (item.sockets ?? 0)) item = { ...item, sockets: full };
-  if (s.mods.filter((m) => m.fractured).length > START_FRACTURE_MAX) return { item, note: tr("フラクチャーは 1 つまで", "Only one mod can be fractured") };
+  if (s.mods.filter((m) => m.fractured).length > START_FRACTURE_MAX) return { item, note: tr(`フラクチャーは ${START_FRACTURE_MAX} つまで`, `Up to ${START_FRACTURE_MAX} Fractured mods`) };
   // 選んだルーンを先に差す。ルーンの MOD はそのルーンを差して付く (force が差す、手袋の投射物 +2 = コルの狩り、10-22)。
   // ソケットは規格外の数より開けない: 埋まっていればエンジンの applyRune どおり左から置き換えられる物と入れ替わる
   // (11-07 オーナー「ソケットバウンドないルーンとかは入れ替え可能」。前は要るルーンの数だけソケットを開けていた)

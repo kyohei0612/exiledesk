@@ -1,13 +1,13 @@
 <!--
   TreeStartPick.vue — スタートの箱の重ね窓 (TreeStartPage.vue) の中身: 始まりの形。
-  10-23 オーナー「スタートは切り替えのボタンを置かず印で決まる」: 0 完成形の設定でフラクチャーの印がある = 印のどれか 1 つが ✦ のレア + 外れ (✦ 1 + 外れ 3、店売り・フラクチャー直後の再現)、
+  10-23 オーナー「スタートは切り替えのボタンを置かず印で決まる」: 0 完成形の設定でフラクチャーの印がある = 印の MOD が全部 ✦ のレア (2 つ以上も全部固定、6 つまで。オーナー 12-18「どれかじゃなくて」)、
   印が無い = 白 (ノーマル) から。どちらも「＋」で狙いの MOD を足す (印ありは外れを差し替える = 外れが 1 つ減る)。ルーンは先に差す。
   作るのはエンジンの入口 (tree-sample の startItemOf → fractureStart / startWith)。作れない時は見本の理由を出す。前の始め方 4 つ・乱数の MOD の数はやめた
 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import { applyCurrency, baseSocketsOf, freshItem, limitOf, mulberry32, runeIdByName, RUNES, runeEffectFor, sideOfMod, socketCapOf, sameModId, withSockets } from "../../../services/craft-stage/engine";
-import { fractureMarks, migrateStart, multiFracWhite, START_JUNK, startOf, startRarity, type Aim, type TreeStart } from "../../../services/simulator/tree/tree-model";
+import { fractureMarks, migrateStart, multiFracFixed, START_JUNK, startOf, startRarity, type Aim, type TreeStart } from "../../../services/simulator/tree/tree-model";
 import { startFitsMagic } from "../../../services/simulator/tree/tree-model-start";
 import { startItemOf } from "../../../services/simulator/tree/tree-sample";
 import { craftStage as s } from "../../../state/craft-stage";
@@ -79,8 +79,8 @@ const addRune = (en: string): void => { if (en) change((x) => { x.runes = [...(x
 const removeRune = (i: number): void => change((x) => { x.runes = (x.runes ?? []).filter((_, j) => j !== i); if (!x.runes.length) delete x.runes; });
 
 /** 作れない時の理由 (エンジンの force・ルーンの理由。枠が足りない・同じ系統・ソケットが足りないなど) */
-/** ✦ が 2 つ以上 = 白ベースからだけ (始め方の切り替えを出さない、S-13) */
-const multiWhite = computed(() => multiFracWhite(t.doc.value));
+/** ✦ が 2 つ以上 = ✦ を全部固定したレアからだけ (始め方の切り替えを出さない。オーブは 1 つしか固定しない、start F6・オーナー 12-18) */
+const multiWhite = computed(() => multiFracFixed(t.doc.value));
 const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.value, mulberry32(1)).note : null));
 </script>
 
@@ -88,12 +88,12 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
   <div data-tree-start-pick class="flex min-h-0 flex-1 flex-col gap-3">
     <!-- 形は印で決まる (10-23 オーナー)。印を変えるのは 0 完成形の設定 -->
     <div v-if="marks.length" data-tree-start-shape="fractured" class="flex flex-col gap-1 rounded-md border border-amber-400/40 bg-amber-500/10 px-2 py-1.5 text-[13px]">
-      <!-- ✦ が 2 つ以上は白ベースからだけ (S-13) -->
-      <p v-if="multiWhite" data-tree-start-multi-white>{{ tr(`✦ が ${marks.length} つなので白 (ノーマル) のベースから。ツリーの中でフラクチャー (✦ のどれか 1 つが必ず固定、素材 ${sureFracText()})。フラクチャー済みから始めるなら ✦ を 1 つに`, `${marks.length} ✦ marks, so start from a white (normal) base. Fracture in the tree (one ✦ is always fixed, materials ${sureFracText()}). To start from a fractured item, keep just one ✦`) }}</p>
+      <!-- ✦ が 2 つ以上は全部固定したレアからだけ (start F6) -->
+      <p v-if="multiWhite" data-tree-start-multi-fixed>{{ junkLeft ? tr(`✦ ${marks.length} つが全部固定されたレア + 外れ ${junkLeft} (フラクチャー済みから。白から確定フラクチャーは ✦ が 1 つの時だけ)`, `A rare with all ${marks.length} ✦ mods fractured + ${junkLeft} miss mod(s) (from fractured; sure fracture from white needs just one ✦)`) : tr(`✦ ${marks.length} つが全部固定されたレア (フラクチャー済みから。外れはツリーの中で付ける。白から確定フラクチャーは ✦ が 1 つの時だけ)`, `A rare with all ${marks.length} ✦ mods fractured (from fractured; add other mods in the tree; sure fracture from white needs just one ✦)`) }}</p>
       <p v-else-if="st.from === 'four'">{{ tr(`白 (ノーマル) のベースから。ツリーの中でフラクチャー (必ず成功、素材 ${sureFracText()})`, `From a white (normal) base. Fracture in the tree (sure success, materials ${sureFracText()})`) }}</p>
-      <p v-else>{{ junkLeft ? tr(`✦ フラクチャーの候補 ${marks.length} つのどれか 1 つが固定されたレア + 外れ ${junkLeft}`, `A rare with one of ${marks.length} ✦ candidates fractured + ${junkLeft} miss mod(s)`) : tr(`✦ フラクチャーの候補 ${marks.length} つのどれか 1 つだけが付いたレア (外れはツリーの中で付ける)`, `A rare with only one of ${marks.length} ✦ candidates (fractured); add other mods in the tree`) }}</p>
+      <p v-else>{{ junkLeft ? tr(`✦ が固定されたレア + 外れ ${junkLeft}`, `A rare with the ✦ mod fractured + ${junkLeft} miss mod(s)`) : tr(`✦ だけが付いたレア (外れはツリーの中で付ける)`, `A rare with only the ✦ mod (fractured); add other mods in the tree`) }}</p>
       <ul class="flex flex-col gap-0.5">
-        <li v-for="a in marks" :key="a.modId" data-tree-start-mark class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words text-mod-fractured" :title="t.startModLabel(a, true)">✦ {{ t.startModLabel(a, true) }} <span v-if="marks.length > 1" class="text-[11px] opacity-60">{{ tr(`(1/${marks.length})`, `(1/${marks.length})`) }}</span></li>
+        <li v-for="a in marks" :key="a.modId" data-tree-start-mark class="min-w-0 truncate vo:overflow-visible vo:whitespace-normal vo:break-words text-mod-fractured" :title="t.startModLabel(a, true)">✦ {{ t.startModLabel(a, true) }}</li>
       </ul>
       <!-- フラクチャーの始め方 (前は印を付けた時の 2 択 TreeFractureAsk と同じ、10-26 夜にツリーへ行く時の窓 TreeStartAsk へまとめた。10-24 夜オーナー) -->
       <div v-if="!multiWhite" data-tree-start-from class="flex flex-wrap items-center gap-1">

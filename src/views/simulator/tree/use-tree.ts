@@ -367,7 +367,7 @@ function toggleFracture(modId: string, tier: number): void {
 const goalRoll = (): (() => number) => () => 0;
 /**
  * 完成形のアイテム (木のベースに狙いを付けられる所まで付けた物、エンジンの入口 placeMods)。狙いは MOD の枠を超えてよい (10-23 オーナー、止めない): 乗らない物は left。
- * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上はカードの fractureGroup で「どれか 1 つ」の 1 行にまとめる = start F4)。ノーマル・マジックの完成形は前と同じ startItemOf
+ * 印の MOD を先に、数によらず ✦ で付ける (2 つ以上も全部 ✦ = start F4、オーナー 12-18)。ノーマル・マジックの完成形は前と同じ startItemOf
  */
 const goalItem = computed((): { item: StageItem; note: string | null; left: Array<Aim & { reason: string }> } | null => {
   const data = s.data.value, d = doc.value;
