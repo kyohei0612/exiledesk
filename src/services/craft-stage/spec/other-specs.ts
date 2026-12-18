@@ -111,7 +111,7 @@ export const RUNE_SPEC: CurrencySpec = { // E-77
   kind: "rune",
   text: {
     en: ["Augments are items which can be placed into Augment sockets, usually on [Equipment] items. Once socketed, they can be replaced by other Augments, but cannot be removed by normal means."],
-    ja: ["オーグメントはオーグメントソケットにはめることができるアイテムである。オーグメントソケットは通常[Equipment|装備品]が持つ。一度ソケットしてしまうと、他のオーグメントで置き換えることはできるが、通常の方法で取り外すことはできない。"],
+    ja: ["オーグメントは通常は[Equipment|装備品]のオーグメントソケットにはめることができるアイテムである。一度ソケットしてしまうと、他のオーグメントで置き換えることはできるが、通常の方法で取り外すことはできない。"],
   },
   target: {},
   actions: [{ socketAugment: true }],
