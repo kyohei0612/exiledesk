@@ -1,14 +1,15 @@
 """章 6 教団の島アラスタスと、カヌの裏切り (script-ch6.md、32 行)。島 → マリウス → ロランディス → 待ちぶせ → ボス トーヴィアン → 発掘現場のカヌ → オリアナ → 第三の母 → ボス ベネディクタス → オリアス → まとめ。"""
 
-from kit import CAST_TAIL, BLUE, GOLD, GREEN, PINK, RED, box, boss, chdoor, chip, face, quote, recap, scene, slides_of, stamp, who_box
+from kit import cast_strip, BLUE, GOLD, GREEN, PINK, RED, box, boss, chdoor, chip, face, quote, recap, scene, slides_of, stamp, who_box
 
 S = slides_of("6")
 PURP = "#9a6ad0"
 B = "video-act4/bosses/"
 
-S6_DOOR = S("6-00-door", "", 1, 1, lambda w: chdoor("6", "教団の島アラスタスと、カヌの裏切り", "黄昏の教団の本当の顔", PURP, cast=[('act_4_preacher', 'ロランディス', '黄昏の教団の<br>宣教師', '#9a6ad0'), ('act_4_kanufirstmate', 'カヌ', '一等航海士<br>マコルの船員', '#5fd068'), ('', 'オリアナ', '伯爵夫人<br>アクト 1 から追う女', '#9a6ad0'), ('video-act4/bosses/act4_Torvian.jpg', 'トーヴィアン', 'ボス<br>救世主の片腕', '#e0503a')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
+CAST6 = [('act_4_preacher', 'ロランディス', '黄昏の教団の<br>宣教師', '#9a6ad0'), ('act_4_kanufirstmate', 'カヌ', '一等航海士<br>マコルの船員', '#5fd068'), ('', 'オリアナ', '伯爵夫人<br>アクト 1 から追う女', '#9a6ad0'), ('video-act4/bosses/act4_Torvian.jpg', 'トーヴィアン', 'ボス<br>救世主の片腕', '#e0503a')]  # この章の人物 (12-18 案 A、扉の次の画面の頭に重ねる = オーナー「B」)
+S6_DOOR = S("6-00-door", "", 1, 1, lambda w: chdoor("6", "教団の島アラスタスと、カヌの裏切り", "黄昏の教団の本当の顔", PURP))
 
-S6_ISLE = S("6-01-arastas", "教団の島アラスタス", 2, 4, lambda w: [
+S6_ISLE = S("6-01-arastas", "教団の島アラスタス", 2, 4, lambda w: [*cast_strip(CAST6), 
     scene("act4sailing"),
     box("アラスタス", 160, 220, 760, color=PURP, size=60, sub="黄昏の教団が住みついた島", L=0, o=1.0, se="plaque"),
     quote("軍事組織のような臭いがする", "族長タヴァカイ", 1000, 240, 760, size=44, L=0, o=w(0, "軍事", -0.4)),

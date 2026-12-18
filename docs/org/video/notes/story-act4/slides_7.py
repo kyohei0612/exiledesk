@@ -1,14 +1,15 @@
 """章 7 先人の鍛冶場と、熱に呑まれた族長・まとめ (script-ch7.md、38 行)。鍛冶場 → 槍 → 第三の勅令の装具 → タヴァカイが奪う → ナカヌの血熱 → ボス タヴァカイ → 癒やしと約束 → オリアスへ → 寄り道のボス → まとめ → 宣伝。"""
 
-from kit import CAST_TAIL, BLUE, GOLD, GREEN, PINK, RED, big, box, boss, chdoor, chip, face, quote, recap, scene, slides_of
+from kit import cast_strip, BLUE, GOLD, GREEN, PINK, RED, big, box, boss, chdoor, chip, face, quote, recap, scene, slides_of
 
 S = slides_of("7")
 PURP = "#9a6ad0"
 B = "video-act4/bosses/"
 
-S7_DOOR = S("7-00-door", "", 1, 1, lambda w: chdoor("7", "先人の鍛冶場と、熱に呑まれた族長", "武器の本当の名前", RED, cast=[('act_4_tavaki', 'タヴァカイ', '族長<br>マコルの父', '#e0503a'), ('act_4_makoru', 'マコル', '船長<br>族長の娘', '#ffd36b'), ('act_1_hoodedone', 'シン', '部品を<br>武器に鍛える', '#7fb2ff'), ('act_2_asala', 'アサラ', 'アクト 2 の<br>マラケスの長', '#ff8fc8')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
+CAST7 = [('act_4_tavaki', 'タヴァカイ', '族長<br>マコルの父', '#e0503a'), ('act_4_makoru', 'マコル', '船長<br>族長の娘', '#ffd36b'), ('act_1_hoodedone', 'シン', '部品を<br>武器に鍛える', '#7fb2ff'), ('act_2_asala', 'アサラ', 'アクト 2 の<br>マラケスの長', '#ff8fc8')]  # この章の人物 (12-18 案 A、扉の次の画面の頭に重ねる = オーナー「B」)
+S7_DOOR = S("7-00-door", "", 1, 1, lambda w: chdoor("7", "先人の鍛冶場と、熱に呑まれた族長", "武器の本当の名前", RED))
 
-S7_FORGE = S("7-01-forge", "先人の鍛冶場", 2, 3, lambda w: [
+S7_FORGE = S("7-01-forge", "先人の鍛冶場", 2, 3, lambda w: [*cast_strip(CAST7), 
     box("先人の鍛冶場", 160, 220, 760, color=GOLD, size=60, sub="壁画には武器と魔獣", L=0, o=1.0, se="plaque"),
     face("act_1_hoodedone", "シン", "残る力をほとんど使って", 1000, 220, w=360, h=300, color=BLUE, L=1, o=0.2),
     chip("部品 → 一本の槍", 1420, 300, RED, fg="#fff", size=46, L=1, o=w(1, "槍", -0.4))])

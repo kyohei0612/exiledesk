@@ -98,7 +98,7 @@ def band(color: str) -> str:
 
 def chdoor(n: str, title: str, sub: str, color: str, cast: list[tuple[str, str, str, str]] | None = None) -> list[str]:
     """章の扉。cast = この章の人物 [(絵 = png/poe2_<key>.png か npc-portraits の下の道、"" なら ？, 名前, 役 (<br> で 2 行), 色)]。
-    オーナー 12-18「登場人物がわかりづらい」→ 案 A (扉に「この章の人物」、扉は黙って延ばす = S(..., tail=CAST_TAIL))。"""
+    cast は使わない (12-18 オーナー「B」で、この章の人物は扉の次の画面の頭に cast_strip で重ねる)。"""
     parts = [band(color), *door(n, title, sub, [])]
     x0 = 960 - (len(cast or []) * 430 - 30) // 2  # 真ん中にそろえる (4 人で x 115〜1805)
     for i, (img, name, role, c) in enumerate(cast or []):
@@ -106,7 +106,12 @@ def chdoor(n: str, title: str, sub: str, color: str, cast: list[tuple[str, str, 
     return parts
 
 
-CAST_TAIL = 3.0  # 人物の並ぶ扉を黙って見せる秒
+def cast_strip(cast: list[tuple[str, str, str, str]], y: int = 694, until: float = 3.2) -> list[str]:
+    """この章の人物を、扉の後の最初の画面の頭に少しの間だけ重ねる (オーナー 12-18「B」: 扉を延ばすと声の無い間ができる
+    「なんか、無音期間ない？」ので、扉は 1.5 秒のまま、並びは次の画面の 0.2〜3.2 秒)。"""
+    x0 = 960 - (len(cast) * 430 - 30) // 2
+    return [cast_card(img, name, role, x0 + i * 430, y, c, t=0.2 + i * 0.1, to=until, d=0.4, style="z-index:5")  # 場所の絵 (scene) より手前
+            for i, (img, name, role, c) in enumerate(cast)]
 
 
 def cast_card(img: str, name: str, role: str, x: int, y: int, color: str, **kw) -> str:

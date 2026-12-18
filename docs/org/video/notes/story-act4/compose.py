@@ -44,6 +44,36 @@ SPEAKER = {"z": "zundamon", "m": "metan"}
 NOWIN = 0x08000000
 SE_DB = -28.0  # 効果音。大きさをそろえた上で -28 dB (BGM -34 より少し聞こえる位。オーナー 12-08)
 SE_MAX = 2.5  # 長い SE (オーラ 9 秒など) はここで切る
+
+
+def seamless_loop(samples, length: int, fade: int):  # noqa: ANN001, ANN201
+    """BGM を length まで繰り返す。曲の頭と終わりの無音 (bgm_bright_1 は 0.5 秒 + 0.7 秒) を切り、つなぎ目は 1 秒重ねて混ぜる。
+    共有の loop_to はそのまま並べるので、つなぎ目 (165 秒ごと) で音が途切れていた (オーナー 12-18「なんか、無音期間ない？」、2:48)。"""
+    a = np.abs(samples)
+    loud = np.nonzero(a > 10 ** (-40 / 20))[0]
+    if len(loud) == 0:
+        return np.zeros(length, dtype=np.float32)
+    s = samples[loud[0]: loud[-1] + 1].astype(np.float32)
+    x = min(SR_BGM_XFADE, len(s) // 4)
+    out = np.zeros(length + len(s), dtype=np.float32)
+    up, down = np.linspace(0.0, 1.0, x, dtype=np.float32), np.linspace(1.0, 0.0, x, dtype=np.float32)
+    pos = 0
+    while pos < length:
+        seg = s.copy()
+        if pos > 0:
+            seg[:x] *= up
+        seg[-x:] *= down
+        out[pos: pos + len(seg)] += seg[: len(out) - pos]
+        pos += len(s) - x
+    out = out[:length]
+    fade = min(fade, length)
+    if fade > 0:
+        out[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+        out[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
+    return out
+
+
+SR_BGM_XFADE = 24000  # つなぎ目を重ねる長さ (サンプル、mix の sr 24000 で 1 秒)
 SE_REF_DB = -18.0  # そろえる大きさ = 鳴っている所の RMS (元の差 約 10 dB を消す)
 
 
@@ -226,7 +256,10 @@ def join(ids: list[str], stem: str = STEM) -> Path:
 
     lst = WORK / "list.txt"
     lst.write_text("".join(f"file '{(WORK / f'{i}.mp4').as_posix()}'\n" for i in ids), encoding="utf-8")
+    import poe2tube.audio.mix as mixmod  # noqa: PLC0415
     from poe2tube.audio.mix import SoundEvent, mix  # noqa: PLC0415
+
+    mixmod.loop_to = seamless_loop  # この作品だけ: BGM のつなぎ目の無音を消す (共有の mix.py は変えない)
     from poe2tube.config.settings import get_settings  # noqa: PLC0415
 
     voices, evs, t = [], [], 0.0

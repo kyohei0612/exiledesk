@@ -1,13 +1,14 @@
 """章 4 霧の島の封印と、族長タヴァカイ (script-ch4.md、28 行)。ケッジ湾 → 旅の終わりのトーテム → フレイヤ → ルーンの釘 → 正体 → タヴァカイ → テカル → 血熱 → マコルは娘 → まとめ。"""
 
-from kit import CAST_TAIL, BLUE, GOLD, GREEN, PINK, RED, arrow, box, chdoor, chip, face, quote, recap, scene, slides_of, stamp, who_box
+from kit import cast_strip, BLUE, GOLD, GREEN, PINK, RED, arrow, box, chdoor, chip, face, quote, recap, scene, slides_of, stamp, who_box
 
 S = slides_of("4")
 PURP = "#9a6ad0"
 
-S4_DOOR = S("4-00-door", "", 1, 1, lambda w: chdoor("4", "霧の島の封印と、族長タヴァカイ", "破ってはいけなかった封印", PURP, cast=[('act_4_tavaki', 'タヴァカイ', '族長<br>マコルの父', '#e0503a'), ('act_4_makoru', 'マコル', '船長<br>族長の娘', '#ffd36b'), ('act_4_lily_rose_mum', 'フレイヤ', 'トーテムに<br>閉じこめられていた', '#ff8fc8'), ('act_4_act4tujen', 'トゥージェン', '港長<br>霧の頼み', '#7fb2ff')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
+CAST4 = [('act_4_tavaki', 'タヴァカイ', '族長<br>マコルの父', '#e0503a'), ('act_4_makoru', 'マコル', '船長<br>族長の娘', '#ffd36b'), ('act_4_lily_rose_mum', 'フレイヤ', 'トーテムに<br>閉じこめられていた', '#ff8fc8'), ('act_4_act4tujen', 'トゥージェン', '港長<br>霧の頼み', '#7fb2ff')]  # この章の人物 (12-18 案 A、扉の次の画面の頭に重ねる = オーナー「B」)
+S4_DOOR = S("4-00-door", "", 1, 1, lambda w: chdoor("4", "霧の島の封印と、族長タヴァカイ", "破ってはいけなかった封印", PURP))
 
-S4_FOG = S("4-01-fog", "霧のケッジ湾", 2, 3, lambda w: [
+S4_FOG = S("4-01-fog", "霧のケッジ湾", 2, 3, lambda w: [*cast_strip(CAST4), 
     scene("act4deadshipsisland"),
     box("ケッジ湾", 160, 220, 760, color=BLUE, size=60, sub="霧が出て、船が戻らない", L=0, o=1.0, se="plaque"),
     quote("彼女が私に呼び掛けてきた！<br>彼女の声を聞いたんだ！", "船長の航海日誌", 1000, 240, 760, size=44, L=1, o=w(1, "彼女が", -0.4))])

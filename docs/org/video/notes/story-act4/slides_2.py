@@ -1,14 +1,15 @@
 """章 2 島めぐり (1) (script-ch2.md、23 行)。島の順は自由 → シンが部品を受け取る → キンの島 → ボス クルトォグ → モズの島 → ボス 空のスカージ → まとめ。"""
 
-from kit import CAST_TAIL, BLUE, GOLD, GREEN, RED, box, boss, chdoor, chip, face, quote, recap, scene, slides_of
+from kit import cast_strip, BLUE, GOLD, GREEN, RED, box, boss, chdoor, chip, face, quote, recap, scene, slides_of
 
 S = slides_of("2")
 PURP = "#9a6ad0"
 B = "video-act4/bosses/"
 
-S2_DOOR = S("2-00-door", "", 1, 1, lambda w: chdoor("2", "島めぐり (1)", "キンの島とモズの島", GREEN, cast=[('act_4_makoru', 'マコル', '船長<br>島へ船を出す', '#ffd36b'), ('act_1_hoodedone', 'シン', '部品を<br>預かる', '#7fb2ff'), ('video-act4/bosses/act4_Krutog.jpg', 'クルトォグ', 'ボス<br>キンの暴君', '#e0503a'), ('video-act4/bosses/act4_Scourge.jpg', '空のスカージ', 'ボス<br>モズの島の化け物', '#e0503a')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
+CAST2 = [('act_4_makoru', 'マコル', '船長<br>島へ船を出す', '#ffd36b'), ('act_1_hoodedone', 'シン', '部品を<br>預かる', '#7fb2ff'), ('video-act4/bosses/act4_Krutog.jpg', 'クルトォグ', 'ボス<br>キンの暴君', '#e0503a'), ('video-act4/bosses/act4_Scourge.jpg', '空のスカージ', 'ボス<br>モズの島の化け物', '#e0503a')]  # この章の人物 (12-18 案 A、扉の次の画面の頭に重ねる = オーナー「B」)
+S2_DOOR = S("2-00-door", "", 1, 1, lambda w: chdoor("2", "島めぐり (1)", "キンの島とモズの島", GREEN))
 
-S2_SAIL = S("2-01-sail", "島から島へ", 2, 4, lambda w: [
+S2_SAIL = S("2-01-sail", "島から島へ", 2, 4, lambda w: [*cast_strip(CAST2), 
     scene("act4deadshipsisland"),
     chip("島の順番は自由。マコルに船を出してもらう", 160, 230, BLUE, size=44, L=0, o=0.4),
     face("act_1_hoodedone", "シン", "部品を預かる", 160, 360, w=340, h=260, color=BLUE, L=1, o=0.3),

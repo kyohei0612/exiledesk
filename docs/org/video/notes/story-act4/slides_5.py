@@ -1,14 +1,15 @@
 """章 5 ヒネコラの目と、部品に刻まれた文字 (script-ch5.md、26 行)。マティキ → ヒネコラの目 → ボス ヤマ → ナカヌ → ナクラマコイ → 先人の文字 → シンの記憶 → 鍛冶場はアラスタス → まとめ。"""
 
-from kit import CAST_TAIL, BLUE, GOLD, GREEN, PINK, RED, box, boss, chdoor, chip, face, quote, recap, scene, slides_of, stamp
+from kit import cast_strip, BLUE, GOLD, GREEN, PINK, RED, box, boss, chdoor, chip, face, quote, recap, scene, slides_of, stamp
 
 S = slides_of("5")
 PURP = "#9a6ad0"
 
-S5_DOOR = S("5-00-door", "", 1, 1, lambda w: chdoor("5", "ヒネコラの目と、部品の文字", "カルイの聖地とシンの記憶", GREEN, cast=[('act_4_karui_elder_portrait', 'マティキ', 'トゥコハマ族の<br>長老', '#5fd068'), ('act_4_navali', 'ナヴァリ', 'ヒネコラの目の<br>番人', '#9a6ad0'), ('act_1_hoodedone', 'シン', '先人の文字が<br>読める', '#7fb2ff'), ('act_4_kanufirstmate', 'カヌ', '一等航海士<br>言い伝えを知る', '#ffd36b')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
+CAST5 = [('act_4_karui_elder_portrait', 'マティキ', 'トゥコハマ族の<br>長老', '#5fd068'), ('act_4_navali', 'ナヴァリ', 'ヒネコラの目の<br>番人', '#9a6ad0'), ('act_1_hoodedone', 'シン', '先人の文字が<br>読める', '#7fb2ff'), ('act_4_kanufirstmate', 'カヌ', '一等航海士<br>言い伝えを知る', '#ffd36b')]  # この章の人物 (12-18 案 A、扉の次の画面の頭に重ねる = オーナー「B」)
+S5_DOOR = S("5-00-door", "", 1, 1, lambda w: chdoor("5", "ヒネコラの目と、部品の文字", "カルイの聖地とシンの記憶", GREEN))
 
-S5_MATIKI = S("5-01-matiki", "長老マティキ", 2, 6, lambda w: [
-    face("act_4_karui_elder_portrait", "マティキ", "トゥコハマ族の長老", 160, 220, w=380, h=340, color=GREEN, L=0, o=1.0),
+S5_MATIKI = S("5-01-matiki", "長老マティキ", 2, 6, lambda w: [*cast_strip(CAST5), 
+    face("act_4_karui_elder_portrait", "マティキ", "トゥコハマ族の長老", 160, 220, w=380, h=260, color=GREEN, L=0, o=1.0),
     quote("見えているものが現実ではないと<br>気づくべきだった！", "マティキ", 600, 230, 1180, size=46, L=1, o=0.2),
     box("ヒネコラの目", 600, 520, 560, color=GOLD, size=52, sub="カルイのいちばん神聖な場所", L=2, o=w(2, "ヒネコラ", -0.3), se="plaque"),
     face("act_4_navali", "ナヴァリ", "ヒネコラの目の番人", 1260, 520, w=420, h=200, color=BLUE, L=3, o=w(3, "ナヴァリ", -0.3))])

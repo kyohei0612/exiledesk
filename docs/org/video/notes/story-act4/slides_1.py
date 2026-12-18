@@ -1,14 +1,15 @@
 """章 1 港町キングスマーチと、船を雇う (script-ch1.md、26 行)。町 → ルーン鍛冶 → カルイ → 仲の悪さ → 部品の性質 → 港の人 → マコルの船 → 教団 → まとめ。"""
 
-from kit import CAST_TAIL, BLUE, GOLD, GREEN, PINK, RED, box, chdoor, chip, face, quote, recap, scene, slides_of
+from kit import cast_strip, BLUE, GOLD, GREEN, PINK, RED, box, chdoor, chip, face, quote, recap, scene, slides_of
 
 S = slides_of("1")
 PURP = "#9a6ad0"
 ALVA = "png/alvaportrait.png"
 
-S1_DOOR = S("1-00-door", "", 1, 1, lambda w: chdoor("1", "港町キングスマーチと、船を雇う", "武器の部品を探しに島々へ", BLUE, cast=[('act_1_hoodedone', 'シン', '部品を預かる<br>フードの神', '#7fb2ff'), ('act_4_doryanihelmet', 'ドリヤニ', 'ヴァールの<br>魔術師', '#9a6ad0'), ('act_4_makoru', 'マコル', '船長<br>カルイの女', '#ffd36b'), ('act_4_kanufirstmate', 'カヌ', '一等航海士<br>マコルをしたう', '#5fd068')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
+CAST1 = [('act_1_hoodedone', 'シン', '部品を預かる<br>フードの神', '#7fb2ff'), ('act_4_doryanihelmet', 'ドリヤニ', 'ヴァールの<br>魔術師', '#9a6ad0'), ('act_4_makoru', 'マコル', '船長<br>カルイの女', '#ffd36b'), ('act_4_kanufirstmate', 'カヌ', '一等航海士<br>マコルをしたう', '#5fd068')]  # この章の人物 (12-18 案 A、扉の次の画面の頭に重ねる = オーナー「B」)
+S1_DOOR = S("1-00-door", "", 1, 1, lambda w: chdoor("1", "港町キングスマーチと、船を雇う", "武器の部品を探しに島々へ", BLUE))
 
-S1_TOWN = S("1-01-town", "港町キングスマーチ", 2, 5, lambda w: [
+S1_TOWN = S("1-01-town", "港町キングスマーチ", 2, 5, lambda w: [*cast_strip(CAST1), 
     scene("kingsmarch"),
     box("キングスマーチ", 160, 220, 760, color=BLUE, size=60, sub="東の遠い大陸から来た「カルグール人」の<br>交易の町 (二十年ほどで作った)", L=0, o=1.0, se="plaque"),
     box("ルーン鍛冶", 1000, 220, 760, color=GOLD, size=60, sub="星から生まれた金属「ヴェリシウム」に<br>ルーンを刻む技", L=1, o=w(1, "ルーン鍛冶", -0.3)),
