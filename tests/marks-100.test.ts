@@ -1,7 +1,8 @@
 /**
  * 1.0 のフォージマーク・ブラッドマーク (E-43、apply-mark.ts、ジン部長 12-09)。
  * 2 手: 素材の手で選んだ MOD に印 → リフォージの手 (`reforge`) で印の MOD が外れ、カオスと同じ選び方のランダムな MOD が付いて固定になる (オーナー 12-09)
- * これは client100 無し (12-09 の仮の表 marks-100.json = 6 品・印は 3 つまで・アイテムレベル 64 まで) の決まり。本番 (client100) の決まりは tests/marks-db-100.test.ts。
+ * 12-18 夕: スイッチ client100 を片付けて印はいつも marks-db-100.json (17 品・印の数の上限無し・アイテムレベル 64 の上限無し)。12-09 の仮の表 (6 品・3 つまで・64 まで) を前提にした 3 件は消した。
+ * ここには 1.0 でも同じ形の決まりだけ残す。1.0 の表の決まりは tests/marks-db-100.test.ts。
  */
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
@@ -27,9 +28,6 @@ const A = (item: StageItem, key: string, remove?: string, seed = 3) => applyCurr
 const mods = (i: StageItem) => [...i.prefixes, ...i.suffixes];
 
 describe("1.0 のフォージマーク・ブラッドマーク", () => {
-  it("棚に 6 品", () => {
-    expect(markKeys()).toHaveLength(6);
-  });
   it("素材の手は印を付けるだけ・リフォージで印の MOD が外れ、別の MOD が固定で付く", () => {
     const m = A(spear(60), "mark:Crimson Iron", "LocalColdDamage");
     expect(m.applied).toBe(true);
@@ -47,9 +45,8 @@ describe("1.0 のフォージマーク・ブラッドマーク", () => {
       expect(mods(r.item).filter((x) => x.fractured)).toHaveLength(1);
     }
   });
-  it("選ばないと打てない・アイテムレベル 65 の品には打てない・レアでないと打てない", () => {
+  it("選ばないと打てない・レアでないと打てない", () => {
     expect(A(spear(60), "mark:Crimson Iron").applied).toBe(false);
-    expect(markBlock(spear(65), "mark:Crimson Iron")).toMatch(/64/);
     expect(markBlock({ ...spear(60), rarity: "magic" }, "mark:Crimson Iron")).not.toBeNull();
   });
   it("ブラッドマーク: サフィックスだけ選べる (選ぶ MOD のレベルは問わない)・リフォージで付くのは MOD レベル 65 以上のサフィックス", () => {
@@ -87,29 +84,6 @@ describe("1.0 のフォージマーク・ブラッドマーク", () => {
     expect(off.applied).toBe(true);
     expect(off.count).toBe(0);
     expect(mods(off.item).find((x) => x.modId === "Spears/LocalColdDamage")?.mark).toBeUndefined();
-  });
-  it("印は 1 回のリフォージの前に 3 つまで (S6)・印ごとに固定が 1 つ付き、リフォージ後の品には付かない (S2)", () => {
-    const four: StageItem = { ...placeStartMods(data, freshItem(data, "Hunting Spear", 60), [
-      { mod: "Spears/LocalPhysicalDamagePercent", tierIndex: 0 },
-      { mod: "Spears/LocalColdDamage", tierIndex: 0 },
-      { mod: "Spears/LocalIncreasedAttackSpeed", tierIndex: 0 },
-      { mod: "Spears/LocalAccuracyRating", tierIndex: 0 },
-    ], mulberry32(1)), rarity: "rare" };
-    let it3 = four;
-    for (const f of ["LocalPhysicalDamagePercent", "LocalColdDamage", "LocalIncreasedAttackSpeed"]) {
-      const r = A(it3, "mark:Crimson Iron", f);
-      expect(r.applied).toBe(true);
-      it3 = r.item;
-    }
-    const fourth = A(it3, "mark:Crimson Iron", "LocalAccuracyRating");
-    expect(fourth.applied).toBe(false);
-    expect(fourth.reason ?? "").toMatch(/3/);
-    const r = A(it3, REFORGE, undefined, 5);
-    expect(r.applied).toBe(true);
-    expect(r.removed).toHaveLength(3);
-    expect(r.added).toHaveLength(3);
-    expect(mods(r.item).filter((x) => x.fractured)).toHaveLength(3);
-    expect(markBlock(r.item, "mark:Crimson Iron")).not.toBeNull();
   });
   it("フォージマーク: 一般の MOD だけ (ブラッド MOD は付かない)", () => {
     const m = A(spear(60), "mark:Crimson Iron", "LocalColdDamage");

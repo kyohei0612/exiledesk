@@ -5,8 +5,8 @@
  * 控えと違ったら、打った結果が変わったということ。わざと変えた時 (ゲームでの確認・説明文の変更) は控えを取り直す:
  *   GOLDEN_WRITE=1 pnpm vitest run tests/currency-spec-golden
  * 正解の出どころは外 (説明文・クライアント・オーナーのゲームでの確認) で、これは「変わっていないか」の見張りだけ
- * 本番 (1.0 = スイッチ client100) の道は環境変数 CLIENT100=1 で回し、控えは別のファイル golden/currency-golden-100.json (12-18、監査 pre100 #18。
- * vitest の中は client100On が CLIENT100=1 の時だけ真なので、ふだんの回しは 0.4 の道)。取り直しは CLIENT100=1 GOLDEN_WRITE=1 pnpm vitest run tests/currency-spec-golden
+ * 控えは golden/currency-golden-100.json (1.0)。12-18 夕にスイッチ client100 を片付け、エンジンはテストの中もいつも 1.0 = 0.4 の道と控え golden/currency-golden.json は捨てた
+ * (G-42、オーナー 12-18「全部おｋ たてて」)。CLIENT100 はもう見ない (check-golden.mjs が渡しても同じ)
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ import { essenceShelf } from "../src/state/for-share/craft-stage-shelf";
 import { runeKeys } from "../src/services/craft-stage/stage-runes";
 import type { StageItem } from "../src/services/craft-stage/types";
 
-const FILE = new URL(process.env.CLIENT100 === "1" ? "./golden/currency-golden-100.json" : "./golden/currency-golden.json", import.meta.url);
+const FILE = new URL("./golden/currency-golden-100.json", import.meta.url);
 const WRITE = process.env.GOLDEN_WRITE === "1";
 
 /** 手の種類 → その手に掛かるお告げ (1 つずつ) と、何も掛けない時 */
