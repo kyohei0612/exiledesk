@@ -4,7 +4,7 @@
  * 表は implicits-100.json (パッチノート 1.0.0 の数と文)。元のデータ (extra-bases.json・poe2db-implicit-fixes.json・implicit-stats.json) は書き換えない。
  *   bases = そのベースの暗黙の全部 (文と stat)。前の暗黙は同じ名前の別物 (implicitVariants) に残す
  *           (1.0 の前に落ちた品は暗黙が変わらない "Existing items are not affected" ので、貼り付けの読みが前の暗黙にも当たるように)
- *   swaps = 部位の全部のベースで同じ英語の文の暗黙を差し替える (ベルトのチャームスロット +1〜2)。並びは変えないので stat の並びもそのまま
+ *   ベルトのチャームスロットは 1〜3 のまま (オーナー 12-18「1〜3」= poe2db 1.0。パッチノート [1477] の 1〜2 へ差し替える swaps は 12-18 夜に外した)
  * patch.ts の applyExtras が poe2db-implicit-fixes の後に applyImplicits100 を当て、implicitStatsOf が implicitStats100 を先に見る。
  */
 import tableJson from "./implicits-100.json";
@@ -12,31 +12,18 @@ import type { BaseInfo } from "./patch-types";
 
 type Implicit = { en: string; ja: string };
 type Line = Implicit & { stats?: Array<[string, number, number]>; tags?: string[] };
-type Swap = { cls: string; from: string } & Implicit;
-const TABLE = tableJson as unknown as { bases: Record<string, Line[]>; swaps: Swap[] };
-
-const swapLine = (cls: string, l: Implicit): Implicit => {
-  const s = TABLE.swaps.find((x) => x.cls === cls && x.from === l.en);
-  return s ? { en: s.en, ja: s.ja } : l;
-};
+const TABLE = tableJson as unknown as { bases: Record<string, Line[]> };
 
 /** baseInfo に 1.0 の暗黙を当てた物 (元は変えない) */
 export function applyImplicits100(info: Record<string, BaseInfo>): Record<string, BaseInfo> {
   const out = { ...info };
   for (const [base, cur] of Object.entries(out)) {
     const lines = TABLE.bases[base];
-    const swap = (set: Implicit[]): Implicit[] => set.map((l) => swapLine(cur.cls, l));
     if (lines) {
       const old = cur.implicits ?? [];
       const now = lines.map(({ en, ja }) => ({ en, ja }));
       const changed = old.some((l, i) => l.en !== now[i]?.en);
       out[base] = { ...cur, implicits: now, ...(changed ? { implicitVariants: [old] } : {}) };
-    } else if (TABLE.swaps.some((s) => s.cls === cur.cls) && (cur.implicits || cur.implicitVariants)) {
-      out[base] = {
-        ...cur,
-        ...(cur.implicits ? { implicits: swap(cur.implicits) } : {}),
-        ...(cur.implicitVariants ? { implicitVariants: cur.implicitVariants.map(swap) } : {}),
-      };
     }
   }
   return out;

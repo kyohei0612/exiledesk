@@ -18,7 +18,7 @@
 | E-04 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-05 | 口 | — |
 | E-06 | 印 | scripts/_data-fixes-entry.ts:(頭)・scripts/build-spell-tags-100.mjs:(頭)・scripts/check-data-fixes.mjs:(頭)・scripts/data-all.mjs:(頭)・scripts/data-backup.mjs:(頭) ほか 10 |
-| E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 17 |
+| E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 16 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |
 | E-11a | 印 | scripts/build-essence-families-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:held・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/mod-list.ts:ListRow ほか 18 |
@@ -33,7 +33,7 @@
 | E-12 | 印 | src/services/craft-stage/spec/use-words.ts:GROUP・src/services/mods/item-classes.ts:inGroup |
 | E-13 | 印 | src/services/htc/genesis-pools.ts:genesisBaseOk・src/services/htc/patch.ts:htcDropOnly・tests/grasping-mail.test.ts:it0・tests/mod-weights.test.ts:b |
 | E-14 | 印 | src/services/craft-stage/stage-core.ts:rollValue |
-| E-15 | 印 | src/services/craft-stage/stage-bases.ts:STATS_100・src/services/craft-stage/stage-props.ts:implicitRows・src/services/htc/implicits-100.ts:(頭)・src/services/htc/patch.ts:s100・src/services/htc/patch.ts:applyExtras ほか 1 |
+| E-15 | 印 | src/services/craft-stage/stage-bases.ts:STATS_100・src/services/craft-stage/stage-props.ts:implicitRows・src/services/htc/client-100-bases.ts:CHARM・src/services/htc/implicits-100.ts:(頭)・src/services/htc/patch.ts:s100 ほか 2 |
 | E-15a | 印 | src/services/craft-stage/stage-core.ts:magnitudeTagOfMod・src/services/simulator/paste/item-text.ts:tag |
 | E-16 | 印 | scripts/audit-poe2db-tags.mjs:now・src/services/htc/patch.ts:loadHtcPatch |
 | E-17 | 印 | src/vendor/poe2htc/engine/pool.ts:occupiedFamiliesOf |

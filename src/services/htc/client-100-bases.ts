@@ -38,9 +38,9 @@ const RAW = table as unknown as { bases: Record<string, Entry>; gone: string[] }
 /**
  * ベルトのチャームスロット: クライアント 1.0 の BaseItemTypes は、新しい 4 種 (「Has 1 Charm Slot」) のほかのベルトに
  * チャームスロットの暗黙を持たない (書き出しの形。poe2db 1.0 の頁はどのベルトにも出す)。そのまま重ねると暗黙の行が消えるので、
- * E-10 の 1.0 の暗黙 (パッチノート [1477]、implicits-100.json と同じ「Has (1-2) Charm Slots」、文だけ) を 1 行目に戻す (12-18 夕)
+ * E-15 の値「Has (1-3) Charm Slots」(オーナー 12-18「1〜3」= poe2db 1.0。パッチノート [1477] の 1〜2 とは違う決め、文だけ) を 1 行目に戻す
  */
-const CHARM: Implicit = { en: "Has (1-2) Charm Slots", ja: "(1-2)個のチャームスロットを持つ" };
+const CHARM: Implicit = { en: "Has (1-3) Charm Slots", ja: "(1-3)個のチャームスロットを持つ" };
 const isBelt = (en: string, e: Entry): boolean => e.cls === "Belts" || e.stats?.cls === "Belt" || /\bBelt$/.test(en);
 const T = {
   ...RAW,
