@@ -210,7 +210,7 @@ function noShareProblems(root) {
   return out;
 }
 
-/** U-12u: MOD の表の文 (ModText の字の所・開いた段の表の文) はみな ModWords を通り、ModWords はスイッチ modWords で今の字だけに戻り、言葉の表が空でない */
+/** U-12u: MOD の表の文 (ModText の字の所・開いた段の表の文) はみな ModWords を通り、ModWords は言葉の印を RichText の表の形で出し、言葉の表が空でない */
 function modWordsProblems(root) {
   const out = [];
   const text = read(root, "src/components/for-share/mod-list/ModText.vue") ?? "";
@@ -218,7 +218,7 @@ function modWordsProblems(root) {
   const table = read(root, MOD_TABLE) ?? "";
   if (!table.includes('<ModWords :text="t.text" />')) out.push("U-12u: ModTable の開いた段の表の文が ModWords を通らない");
   const words = read(root, "src/components/for-share/mod-list/ModWords.vue") ?? "";
-  if (!words.includes('flag("modWords")') || !words.includes("<template v-else>{{ text }}</template>")) out.push("U-12u: ModWords がスイッチ modWords で今の字に戻らない");
+  if (!words.includes('<RichText v-else :text="marked" table />')) out.push("U-12u: ModWords が言葉の印を RichText の表の形で出さない");
   try {
     const t = JSON.parse(read(root, "src/components/for-share/mod-list/mod-terms.json") ?? "{}");
     if (!(Object.keys(t.ja ?? {}).length > 50 && Object.keys(t.en ?? {}).length > 50)) out.push("U-12u: 言葉の表 mod-terms.json の ja / en が 50 語に満たない");

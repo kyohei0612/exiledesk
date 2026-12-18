@@ -10,10 +10,9 @@ import { isGoldEss, numParts } from "./stage-mod-list-look";
 import { tr } from "../../../i18n/lang";
 import { tagLabel } from "../../../services/craft-stage/engine";
 import { TAG_STYLE } from "../../../services/craft-stage/mod-list";
-import ModWords from "./ModWords.vue"; // 言葉の破線とスキルの札 (U-12u、スイッチ modWords)
+import ModWords from "./ModWords.vue"; // 言葉の破線とスキルの札 (U-12u)
 import { grantedSkillLine } from "./mod-words";
-import { flag } from "../../../web/release-flags";
-const skillLine = (line: string): boolean => flag("modWords") && !!grantedSkillLine(line);
+const skillLine = (line: string): boolean => !!grantedSkillLine(line);
 
 const props = defineProps<{ row?: ListRow; text: string; /** まとめたエッセンスの行: MOD ごとに付けるエッセンスの札 (U-12r3 ①) */ essEach?: boolean; /** まとめた行: MOD ごとのタグ (データの MOD の displayTags / tags。U-12r3 ①) */ tagsOf?: (modId: string) => string[] }>();
 
