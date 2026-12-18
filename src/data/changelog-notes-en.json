@@ -1,4 +1,9 @@
 {
+  "1.0.26": [
+    "Added Trap modifier tiers to match 1.0",
+    "Updated Talisman Abyssal Essences to match 1.0",
+    "Renamed Rune Forge versions to the 1.0 names and added two-handed sword versions and more Runewords (items with the same name but different stats can be read from a pasted item)"
+  ],
   "1.0.25": [
     "Belt Charm Slots implicit is now 1-3",
     "Added 3 new Ancient Runes and 10 Legacy Runes, and updated rune effects and text to 1.0",

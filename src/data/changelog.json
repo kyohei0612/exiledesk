@@ -1,5 +1,29 @@
 [
  {
+  "v": "1.0.26",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "トラップの MOD の段を 1.0 に合わせて足しました",
+    "en": "Added Trap modifier tiers to match 1.0"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "タリスマンの深淵のエッセンスを 1.0 に合わせました",
+    "en": "Updated Talisman Abyssal Essences to match 1.0"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ルーンフォージ版の名前を 1.0 に付け替え、両手剣の版とルーンワードを足しました (同じ名前の別物は貼り付けで読めます)",
+    "en": "Renamed Rune Forge versions to the 1.0 names and added two-handed sword versions and more Runewords (items with the same name but different stats can be read from a pasted item)"
+   }
+  ]
+ },
+ {
   "v": "1.0.25",
   "date": "2026-12-18",
   "items": [
@@ -872,30 +896,6 @@
     "area": "",
     "text": "記事: 自分の記事にほかの人のコメントが付いた時、サイトの中で「お知らせ」の窓で知らせるようにしました。記事ごとに付いたコメントの数が出ます",
     "en": "Posts: when someone else comments on your post, you now get a \"Notice\" popup on the site showing how many new comments each post got"
-   }
-  ]
- },
- {
-  "v": "0.1.892",
-  "date": "2026-12-09",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリー: 締めた日のお題を後から見られる「過去のお題」を追加しました。今週のお題の見出しの「過去のお題 →」から、新しい順に 60 日ずつ、部位で絞って開けます",
-    "en": "Daily: added \"Past topics\" so you can look back at the topics of closed days. Open it from \"Past topics →\" next to this week's topic; it lists 60 days at a time, newest first, and can be filtered by slot"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの順位・締めた日・過去のお題から開いたシミュレーターの木で「戻る」を押した時、保存の窓で「保存せず進む」を選んでも元のデイリーの画面に戻るようにしました",
-    "en": "Daily: after opening a Simulator tree from the rankings, a closed day or Past topics, pressing Back now returns to the Daily screen you came from, even if you chose \"Continue without saving\" in the save prompt"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーのホームの「スコアの順位」の欄に「諦めて順位を見る」を追加しました。挑戦を始めていなくても、諦めた扱いにして今日の順位を見られます",
-    "en": "Daily: added \"Give up and view ranking\" to the score ranking section on the Daily home. You can give up today's challenge and see the ranking without starting it first"
    }
   ]
  }
