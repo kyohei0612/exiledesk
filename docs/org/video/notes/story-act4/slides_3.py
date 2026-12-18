@@ -1,12 +1,12 @@
 """章 3 島めぐり (2) (script-ch3.md、26 行)。ワーカパヌ島 → 彫刻 → ボス ディアモラ → 帝国の監獄 → 看守の日記・皇帝の警告 → ボス 囚人 → まとめ。"""
 
-from kit import BLUE, GOLD, GREEN, PINK, RED, box, boss, chdoor, chip, quote, recap, scene, slides_of
+from kit import CAST_TAIL, BLUE, GOLD, GREEN, PINK, RED, box, boss, chdoor, chip, quote, recap, scene, slides_of
 
 S = slides_of("3")
 PURP = "#9a6ad0"
 B = "video-act4/bosses/"
 
-S3_DOOR = S("3-00-door", "", 1, 1, lambda w: chdoor("3", "島めぐり (2)", "歌う大洞窟と帝国の監獄", PINK))
+S3_DOOR = S("3-00-door", "", 1, 1, lambda w: chdoor("3", "島めぐり (2)", "歌う大洞窟と帝国の監獄", PINK, cast=[('act_4_makoru', 'マコル', '船長<br>島へ船を出す', '#ffd36b'), ('', 'ディアモラ', 'ボス<br>歌うセイレーン', '#e0503a'), ('video-act4/bosses/act4_Prisoner.jpg', '囚人', 'ボス<br>死ねない兵士', '#e0503a')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
 
 S3_ISLE = S("3-01-whakapanu", "ワーカパヌ島", 2, 3, lambda w: [
     scene("act4whakapanu"),

@@ -1,12 +1,12 @@
 """章 7 先人の鍛冶場と、熱に呑まれた族長・まとめ (script-ch7.md、38 行)。鍛冶場 → 槍 → 第三の勅令の装具 → タヴァカイが奪う → ナカヌの血熱 → ボス タヴァカイ → 癒やしと約束 → オリアスへ → 寄り道のボス → まとめ → 宣伝。"""
 
-from kit import BLUE, GOLD, GREEN, PINK, RED, big, box, boss, chdoor, chip, face, quote, recap, scene, slides_of
+from kit import CAST_TAIL, BLUE, GOLD, GREEN, PINK, RED, big, box, boss, chdoor, chip, face, quote, recap, scene, slides_of
 
 S = slides_of("7")
 PURP = "#9a6ad0"
 B = "video-act4/bosses/"
 
-S7_DOOR = S("7-00-door", "", 1, 1, lambda w: chdoor("7", "先人の鍛冶場と、熱に呑まれた族長", "武器の本当の名前", RED))
+S7_DOOR = S("7-00-door", "", 1, 1, lambda w: chdoor("7", "先人の鍛冶場と、熱に呑まれた族長", "武器の本当の名前", RED, cast=[('act_4_tavaki', 'タヴァカイ', '族長<br>マコルの父', '#e0503a'), ('act_4_makoru', 'マコル', '船長<br>族長の娘', '#ffd36b'), ('act_1_hoodedone', 'シン', '部品を<br>武器に鍛える', '#7fb2ff'), ('act_2_asala', 'アサラ', 'アクト 2 の<br>マラケスの長', '#ff8fc8')]), tail=CAST_TAIL)  # 案 A: この章の人物 (12-18)
 
 S7_FORGE = S("7-01-forge", "先人の鍛冶場", 2, 3, lambda w: [
     box("先人の鍛冶場", 160, 220, 760, color=GOLD, size=60, sub="壁画には武器と魔獣", L=0, o=1.0, se="plaque"),
@@ -19,8 +19,8 @@ S7_NAME = S("7-02-name", "武器の本当の名前", 4, 6, lambda w: [
     quote("穢れを浄化し……魔獣を破壊するという<br>唯一の目的のために設計されたようだ", "シン", 260, 500, 1400, size=46, L=1, o=0.2)])
 
 S7_GRAB = S("7-03-grab", "槍をつかんだのは", 7, 9, lambda w: [
-    face("act_4_tavaki", "タヴァカイ", "", 160, 220, w=340, h=320, color=RED, L=0, o=w(0, "タヴァカイ", -0.3)),
-    quote("見よ！カルイの力を！", "タヴァカイ", 560, 230, 760, size=52, L=0, o=w(0, "見よ", -0.4)),
+    face("act_4_tavaki", "タヴァカイ", "族長<br>マコルの父", 160, 220, w=340, h=320, color=RED, L=0, o=w(0, "タヴァカイ", -0.3)),
+    quote("見よ！カルイの力を！", "族長タヴァカイ", 560, 230, 760, size=52, L=0, o=w(0, "見よ", -0.4)),
     chip("マコルが傷つき、タヴァカイは娘をかかえてナカヌへ", 560, 430, BLUE, size=38, L=1, o=0.3),
     box("武器の穢れ", 560, 560, 760, color=PURP, size=52, sub="近づく者を弱らせ、狂わせる", L=2, o=w(2, "穢れ", -0.3), se="plaque")])
 
@@ -37,9 +37,9 @@ S7_B1 = S("7-05-tavakai", "ボス 族長、タヴァカイ", 13, 19, lambda w: b
 S7_HEAL = S("7-06-heal", "癒やしと約束", 20, 23, lambda w: [
     face("act_1_hoodedone", "シン", "武器で熱を吸い取る", 160, 220, w=360, h=230, color=BLUE, L=0, o=1.0),
     chip("その代わり：オリアナと戦う時に力を貸す", 580, 250, GOLD, size=40, L=1, o=0.3),
-    quote("約束しよう", "タヴァカイ", 580, 380, 560, size=52, L=1, o=w(1, "約束", -0.3)),
-    face("act_4_makoru", "マコル", "", 1460, 220, w=300, h=260, color=GOLD, L=3, o=0.2),
-    quote("これがあたしと父さんの関係を癒やすきっかけとなるかもしれない", "マコル", 160, 640, 1600, size=40, L=3, o=w(3, "これが", -0.4))])
+    quote("約束しよう", "族長タヴァカイ", 580, 380, 560, size=52, L=1, o=w(1, "約束", -0.3)),
+    face("act_4_makoru", "マコル", "船長<br>族長の娘", 1460, 220, w=300, h=170, color=GOLD, L=3, o=0.2),
+    quote("これがあたしと父さんの関係を癒やすきっかけとなるかもしれない", "船長マコル", 160, 640, 1600, size=40, L=3, o=w(3, "これが", -0.4))])
 
 S7_SAIL = S("7-07-sail", "オリアスへ", 24, 25, lambda w: [
     scene("act4sailing"),

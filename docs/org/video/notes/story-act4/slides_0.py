@@ -14,18 +14,18 @@ S0_TITLE = S("0-01-title", "", 1, 2, lambda w: [
     scene("act4sailing", dim=0.7),
     P(TITLE, 0, 220, 1920, L=0, o=0.1, fx="down", d=0.8, se="title")])
 
-S0_RECAP = S("0-02-recap", "アクト 3 のおさらい", 3, 7, lambda w: [
+S0_RECAP = S("0-02-recap", "アクト 3 のおさらい", 3, 9, lambda w: [
     face("act_4_doryanihelmet", "ドリヤニ", "二千年前の魔術師<br>今の時代へ", 160, 220, h=320, color=PURP, L=0, o=1.0),
     arrow(575, 360, L=2, o=w(2, "部品", -0.4)),
     box("武器の部品", 700, 250, 420, color=GOLD, size=52, sub="魔獣をこわせる<br>かもしれない<br>古の武器", L=2, o=w(2, "部品", -0.3), se="plaque"),
     arrow(1145, 360, color=BLUE, L=4, o=w(4, "カルイ", -0.4)),
     box("カルイの島々", 1270, 250, 500, color=BLUE, size=52, sub="南の海<br>入り口は港町<br>キングスマーチ", L=4, o=w(4, "カルイ", -0.3))])
 
-S0_PLOT = S("0-03-plot", "一言で言うと", 8, 9, lambda w: [
+S0_PLOT = S("0-03-plot", "一言で言うと", 10, 11, lambda w: [
     scene("act4shrikeisland", dim=0.72),
     box("船で島をめぐって武器の部品を集め<br>鍛え直すお話", 260, 280, 1400, color=GOLD, size=64, L=0, o=1.0, fx="up", se="plaque")])
 
-S0_MYST = S("0-04-myst", "", 10, 12, lambda w: [
+S0_MYST = S("0-04-myst", "", 12, 14, lambda w: [
     face("act_4_tavaki", "族長タヴァカイ", "島の部族の族長", 360, 220, h=340, color=RED, L=0, o=1.0, se="plaque"),
     who_box("伯爵夫人オリアナ", "アクト 1 から<br>追ってきた女", 1180, 220, h=340, color=PURP, L=1, o=w(1, "女の人", -0.3)),
     chip("その正体が分かる……！", 1150, 740, PINK, size=44, L=1, o=w(1, "正体", -0.2))])

@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 LOG = Path("C:/Users/kyohei/AppData/Roaming/Claude/side-session-notes/local_9865418d-e8cb-4994-9a7a-d3d368e4355a/progress/video-story-act4-run.log")
 SPEAKER = {"z": "zundamon", "m": "metan"}
-SPEED = 1.32  # 基準の速さ (共有の決まりの 1.2 の 1.1 倍)
+SPEED = 1.25  # 基準の速さ。アクト 3 は 1.32 (共有の決まりの 1.2 の 1.1 倍)。アクト 4 は オーナー 12-18「あと気持ちゆっくりでいい読むの」で 1.25 (約 5% ゆっくり、ショートも)
 PAUSE = 0.5  # 句読点の間 (pauseLengthScale)
 EDGE = 0.05  # 声の前後の無音 (秒、prePhonemeLength・postPhonemeLength)
 STOP = 0.25  # 行の中の「。」の後に足す無音 (秒)。前後の息と合わせて約 0.35 秒 = 行の終わり (GAP 0.25 + 息) と同じ

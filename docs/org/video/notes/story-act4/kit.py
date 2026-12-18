@@ -35,9 +35,9 @@ def slides_of(ch: str):  # noqa: ANN201
     """章 ch の台本から S(id, 見出し, 始めの行, 終わりの行, 部品を作る関数) を返す。"""
     sc = script(f"script-ch{ch}.md")
 
-    def S(sid: str, head: str, a: int, b: int, build) -> Slide:  # noqa: ANN001, N802
+    def S(sid: str, head: str, a: int, b: int, build, tail: float = 0.1) -> Slide:  # noqa: ANN001, N802
         ls = [sc[i] for i in range(a, b + 1)]
-        return Slide(sid, "", head, ls, build(lambda L, word, lead=0.0: at_word(sid, L, ls[L][1], word, lead)))
+        return Slide(sid, "", head, ls, build(lambda L, word, lead=0.0: at_word(sid, L, ls[L][1], word, lead)), tail=tail)
 
     return S
 
@@ -96,8 +96,33 @@ def band(color: str) -> str:
              f'box-shadow:0 0 80px {color}"></div>', 0, 330, t=0.0, fx="sweep", d=0.8, ok="章の帯 (横切って抜ける)")
 
 
-def chdoor(n: str, title: str, sub: str, color: str) -> list[str]:
-    return [band(color), *door(n, title, sub, [])]
+def chdoor(n: str, title: str, sub: str, color: str, cast: list[tuple[str, str, str, str]] | None = None) -> list[str]:
+    """章の扉。cast = この章の人物 [(絵 = png/poe2_<key>.png か npc-portraits の下の道、"" なら ？, 名前, 役 (<br> で 2 行), 色)]。
+    オーナー 12-18「登場人物がわかりづらい」→ 案 A (扉に「この章の人物」、扉は黙って延ばす = S(..., tail=CAST_TAIL))。"""
+    parts = [band(color), *door(n, title, sub, [])]
+    x0 = 960 - (len(cast or []) * 430 - 30) // 2  # 真ん中にそろえる (4 人で x 115〜1805)
+    for i, (img, name, role, c) in enumerate(cast or []):
+        parts.append(cast_card(img, name, role, x0 + i * 430, 694, c, t=1.0 + i * 0.15))
+    return parts
+
+
+CAST_TAIL = 3.0  # 人物の並ぶ扉を黙って見せる秒
+
+
+def cast_card(img: str, name: str, role: str, x: int, y: int, color: str, **kw) -> str:
+    """扉の下の人物の札 (顔・名前・役 2 行)。img が "" なら ？ の影絵。"""
+    if img:
+        src = img_uri(img if "/" in img else f"png/poe2_{img}.png")
+        pic = f'<div style="width:108px;height:108px;border-radius:12px;flex:none;background:url({src}) center 20%/cover no-repeat"></div>'
+    else:
+        pic = (f'<div style="width:108px;height:108px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;'
+               f'font-size:72px;font-weight:900;color:{color};background:radial-gradient(circle at 50% 40%,#2a1c34,#0e0a08);font-family:serif">？</div>')
+    kw.setdefault("fx", "up")
+    kw.setdefault("d", 0.5)
+    return P(f'<div style="width:400px;height:136px;box-sizing:border-box;display:flex;gap:14px;align-items:center;border:4px solid {color};'
+             f'border-radius:16px;background:rgba(14,11,8,.94);box-shadow:0 0 22px {color}55;padding:10px">{pic}'
+             f'<div style="text-align:left"><div class=serif style="font-size:36px;font-weight:900;color:#ffe27a;line-height:1.15">{name}</div>'
+             f'<div style="font-size:26px;color:#d8c8a4;font-weight:700;line-height:1.3;margin-top:4px">{role}</div></div></div>', x, y, **kw)
 
 
 NPC = HERE.parents[4] / "data-cache" / "npc-portraits"
