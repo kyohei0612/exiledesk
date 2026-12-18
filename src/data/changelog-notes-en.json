@@ -1,4 +1,9 @@
 {
+  "1.0.25": [
+    "Belt Charm Slots implicit is now 1-3",
+    "Added 3 new Ancient Runes and 10 Legacy Runes, and updated rune effects and text to 1.0",
+    "Updated the Rune Forge version's base implicits to 1.0"
+  ],
   "1.0.24": [
     "Added the unique Seven-League Step. After posting an article, the Post on X button is now always shown",
     "On 1.0 item classes, an Essence's added damage now scales with the rune bonus",
