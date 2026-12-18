@@ -32,6 +32,8 @@ type Req = { level?: number; str?: number; dex?: number; int?: number };
 interface Entry {
   row?: string; cls?: string; was?: string; ja?: string; lvl?: number;
   implicits?: Implicit[]; implicitStats?: ImplicitStat[]; grants?: Array<{ en: string; level?: number }>;
+  /** 同じ名前で暗黙だけ違う別物 (クライアントの Id が a / b / c の版 = poe2db の同じ名前のカード。トーナメントメイル・ツーストーンリングなど)。貼り付けの読みに使う */
+  implicitVariants?: Implicit[][];
   limits?: { prefixes: number; suffixes: number } | null; stats?: Stats; req?: Req; art?: string;
 }
 const RAW = table as unknown as { bases: Record<string, Entry>; gone: string[] };
@@ -70,7 +72,11 @@ export function applyBases100(bases: Map<string, ItemBase>, info: Record<string,
     if (e.cls) next.cls = e.cls;
     if (e.ja != null) next.ja = e.ja;
     if (e.lvl != null) next.lvl = e.lvl;
-    if (e.implicits) { next.implicits = e.implicits.map(jaImplicit(en)); delete (next as { implicitVariants?: unknown }).implicitVariants; }
+    if (e.implicits) {
+      next.implicits = e.implicits.map(jaImplicit(en));
+      if (e.implicitVariants) next.implicitVariants = e.implicitVariants.map((v) => v.map(jaImplicit(en)));
+      else delete next.implicitVariants;
+    }
     if (e.grants) (next as { grants?: unknown }).grants = e.grants;
     if (e.limits === null) delete next.limits;
     else if (e.limits) next.limits = e.limits;

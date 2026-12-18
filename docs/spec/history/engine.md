@@ -526,3 +526,10 @@ docs/spec/engine.md から整理で外した文を、そのまま写した物。
 - タリスマン: 深淵のエッセンス (アビサルロードの紋章) が置き場に無かった。手の足し `poe2db-pool-fixes-hand.json` に 3 属性の鎧と同じ形で足した (サフィックスは `poe2db-abyss-fix.ts` が作る)。
 - 砲のクロスボウ (Crossbows_cannon、トラーサスキャノン): poe2db に頁が無い (db-100 の noPage)。グレネードの MOD 8 段 (重みは Craft of Exile) と砲のルーンの MOD 8 段 (値は poe2db のクロスボウの頁と同じ。マナの段は持たない) は表に出ないだけなので、照らしで noPage に分け、見張りは数えない。照らしの台本と見張りの控えは解析の持ち物 (G-41) なので、直し (noPage に分ける・控えを 12-18 の写しで取り直す = 差 4 か所が 0 に、2168 で控えどおり) はパッチ jin-mod-nopage.patch にしてブラックへ渡した。
 - 12-13 の写しで出ていた Traps のエッセンスの extra 12 は、12-18 の写しでは poe2db の頁に載っていて差が無い。
+
+## ルーンフォージ版と同じ名前の別物を poe2db 1.0 に (12-18 夜、ジン部長)
+- 解析君の暗黙の照らしの onlyDb 24・variants 6 (ブラック経由、オーナー 12-18「進めて」「db 通りでええ」)。
+- poe2db にだけあったルーンフォージ版 (Belted Coat・Adorned Coat・Scholar's Raiment・Plumed Cap・Destroyer Mitts) は新しい版ではなく、1.0 で名前の変わった版 (Mail Coat・Armoured Vest・Plated Raiment・Armoured Cap・Grand Mitts) だった。`build-client-100-bases.mjs` がルーンフォージ版を丸ごと外していたのを、ふつうのベースと同じ道 (名前の付け替え・新しいベース) に通した。ルーンマスター版は前からある物の付け替えだけ (新しい版は足さない、E-78 の決め)。付け替え 15 (ルーンマスター版 5 を含む。アーケインの装束 ↔ 悟りのローブは入れ替わり)、新しい版 2 (両手剣のバスタードソード・アークドブレード)、前の名前は gone (1.0 で Studded Boots に揃った Runeforged Steeltoe Boots も)。ルーンマスターのレースのフードは前の Id がルーンフォージのレースのフードを指す (1.0 に両方ある) ので付け替えない。
+- ワードの表 `stage-runeforged.json`: `build-runeforged.mjs` は 1.0 の poe2db の部位の頁 (Body_Armours) に版が載らなくなり 0 件になった。元と版をクライアントの Id (<元>Verisium)、値をクライアントの ArmourTypes、レシピの有無を poe2db 1.0 の Runeforging の頁で読む形に書き直した (古い道 = 0.4 の部位の頁を読む道は消した)。版 389 → 474 (1.0 で名前の変わったベースの版・前はレシピが無かった版 83 が増え、値の変わった版 3 = 塔の盾 Ancestor・Ornate Buckler・Studded Boots)。Id で結べない前の行 (グラスピングメイル・生贄の正装の 4 つずつ、Steeltoe Boots) は残す。
+- 同じ名前で暗黙だけ違う別物 (variants 6): クライアントの Id が a / b / c の別のベース。1 つ目を暗黙に、ほかを `implicitVariants` に (`client-100-bases.ts` が implicitVariants を消していたのを、表にあれば当てるように)。
+- 残す物 (照らしの onlyDb 12): 新しいルーンマスター版 (吸血のロングソード 4 など、E-78 で入れない)・Energy Blade と DNT (入れない決め)・起爆の古代ルーンとアトモフアの退却のソウルコア (ルーンの表にはある。poe2db が部位の頁に載せるだけ)。onlyEngine 25 は poe2db が載せない黄金の品・レシピの無い版など。

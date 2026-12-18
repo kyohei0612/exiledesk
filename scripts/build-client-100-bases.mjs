@@ -12,7 +12,8 @@
  *        { bases: { 英語名: 変わった所だけ (新しいベースは全部) }, gone: [1.0 に無いエミュのベース], noRow: [置き場の行の無いベース] }
  *        変わった所 = row (新しいベースの置き場の行)・cls・ja・lvl・implicits・implicitStats・grants・limits・stats (stage-bases の形)・req・art・was (前の英語名)
  *   DM=C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11 node scripts/build-client-100-bases.mjs
- * ルーンフォージ版 (Runeforged / Runemastered / Runefather's) は別の表 (stage-runeforged.json) なので入れない。ジュエル・フラスコも入れない
+ * ルーンフォージ版 (Runeforged) もふつうのベースと同じに名前の付け替え (1.0 の Runeforged Mail Coat → Runeforged Belted Coat など)・新しいベース (両手剣の版) を出す
+ * (ワードの値は別の表 stage-runeforged.json、E-78。12-18 解析君の照らし #17)。ルーンマスター版は前からある物の名前の付け替えだけ、Runefather's は入れない (E-78 の決め)。ジュエル・フラスコも入れない
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -43,6 +44,9 @@ const EQUIP = /^(Ring|Amulet|Belt|Helmet|Gloves|Boots|Body Armour|Shield|TowerSh
 /** stage-bases の cls (前のクライアントの ItemClasses の Id)。1.0 で盾が 3 つに分かれた (エミュの置き場の行は前から能力値で分かれている = 塔 str・タージ str_dex・紋章 str_int) */
 const STAGE_CLS = { TowerShield: "Shield", Targe: "Shield", CrestShield: "Shield" };
 const RUNE = /^(Runeforged|Runemastered|Runefather's) /;
+const RUNE_SKIP = /^Runefather's /;
+/** ルーンマスター版は前からエミュにある物の名前の付け替えだけ (新しい版は足さない、E-78 の決め) */
+const runemasteredNew = (b) => /^Runemastered /.test(b.Name) && !info[oById.get(b.Id)] && !info[b.Name];
 /** 文の [鍵|表示] を表示に。「減少」の幅はクライアントの文が (15-10) と逆に並ぶ (stat が負) ので小さい方を先に (poe2db 1.0・ゲームの表示と同じ) */
 const strip = (t) => (t ?? "").replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]]*)\]/g, "$1")
   .replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g, (m, a, b) => (Number(a) > Number(b) ? `(${b}-${a})` : m));
@@ -107,7 +111,7 @@ function limitsOf(lines) {
 const pick = new Map(), skipped = [];
 const clsWithRow = new Set(nb.filter((b) => rowOf.has(oById.get(b.Id))).map(clsOf)); // 置き場の行のある部位 (剣・短剣などは無い = noRow へ)
 nb.forEach((b, i) => {
-  if (!b.Name || !EQUIP.test(clsOf(b) ?? "") || /\[DNT|\[UNUSED/i.test(b.Name) || RUNE.test(b.Name)) return;
+  if (!b.Name || !EQUIP.test(clsOf(b) ?? "") || /\[DNT|\[UNUSED/i.test(b.Name) || RUNE_SKIP.test(b.Name) || runemasteredNew(b)) return;
   // 開発用の剣 (Keyblade = TwoHandSwordDev) とスキルで呼び出す剣 (Energy Blade = StormBlade、ドロップしない・クラフトしない) は入れない
   if (/\/(TwoHandSwordDev|StormBlade(One|Two)Hand)$/.test(b.Id)) return;
   const was = oById.get(b.Id);
@@ -184,7 +188,8 @@ for (const { b, i } of rows) {
 const runeRows = new Map();
 // 1.0 で名前の変わった版 (Runeforged Torment Jacket → Runeforged Reckoner Jacket) はクライアントの Id で今の名前に当てる (名前の付け替えはしない)
 nb.forEach((b) => {
-  const n = !b.Name || !RUNE.test(b.Name) ? null : info[b.Name] ? b.Name : info[oById.get(b.Id)] ? oById.get(b.Id) : null;
+  // 名前の付け替えと新しい版は上の道 (out に入る) が出すので、ここは今の名前のまま暗黙だけ変わる版
+  const n = !b.Name || !RUNE.test(b.Name) || out[b.Name] ? null : info[b.Name] ? b.Name : null;
   if (n) (runeRows.get(n) ?? runeRows.set(n, []).get(n)).push(b);
 });
 for (const [name, bs] of runeRows) {
