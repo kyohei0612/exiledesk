@@ -1,4 +1,9 @@
 {
+  "1.0.24": [
+    "Added the unique Seven-League Step. After posting an article, the Post on X button is now always shown",
+    "On 1.0 item classes, an Essence's added damage now scales with the rune bonus",
+    "Fixed trade search: 29 modifiers were searching for the wrong modifier"
+  ],
   "1.0.23": [
     "A Bloodmark now turns the modifier into a Fractured one picked only from that item class's Blood modifiers (before, ordinary suffixes were mixed in). On item classes with no Blood modifier table (quiver, buckler, focus, sceptre, etc.), a Bloodmark can't be used. The wording on the mod list tag was updated to match"
   ],

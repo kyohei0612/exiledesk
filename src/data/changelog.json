@@ -1,5 +1,29 @@
 [
  {
+  "v": "1.0.24",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ユニーク「Seven-League Step」を追加しました。記事の投稿の後に「X にポスト」を出すようにしました",
+    "en": "Added the unique Seven-League Step. After posting an article, the Post on X button is now always shown"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "1.0 の部位で、エッセンスの追加ダメージがルーンの上の数値に乗るようにしました",
+    "en": "On 1.0 item classes, an Essence's added damage now scales with the rune bonus"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "取引所の検索で、29 個の MOD が違う MOD を探していたのを直しました",
+    "en": "Fixed trade search: 29 modifiers were searching for the wrong modifier"
+   }
+  ]
+ },
+ {
   "v": "1.0.23",
   "date": "2026-12-18",
   "items": [
@@ -866,30 +890,6 @@
     "area": "",
     "text": "スマホで保存の場所が一杯の時、デイリーの挑戦の控えが消えることがあったのを直しました。相場の写しを外して書き直し、木と名前を残します",
     "en": "On phones, when browser storage was full, your Daily challenge draft could be lost; it is now saved again without the cached price data, keeping your tree and name"
-   }
-  ]
- },
- {
-  "v": "0.1.890",
-  "date": "2026-12-08",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、手のある箱の手を替えた時、手のある同じ箱 (兄弟) があれば「ほかの同じ箱も変更しますか」と聞くようにしました。「はい」なら兄弟も全部替え直し、「いいえ」ならその箱だけ替わります",
-    "en": "In the Simulator tree, changing the craft of a box now asks \"Change the other identical boxes too?\" when it has sibling boxes with a craft. Yes re-applies the change to all of them; No changes only that box"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、消えた手の下に残って「狙いが消えた」と出る古い結果の箱が残らないようにしました",
-    "en": "In the Simulator tree, stale result boxes marked \"target gone\" no longer linger below a craft that was removed"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのツリーで、側違いの同じ狙いの当たりが 2 箱に分かれて、兄弟の箱が 1 つにたたまれなかったのを直しました",
-    "en": "In the Simulator tree, hits on the same target from different sides were counted as two boxes, so sibling boxes did not fold into one; fixed"
    }
   ]
  }
