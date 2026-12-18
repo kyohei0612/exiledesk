@@ -17,7 +17,8 @@ import { holdsLowTier, lowTierKey, lowTierPicked } from "./tree-low-tier";
 import { toward, type FrameOf } from "./tree-ess-clash-carry";
 
 /** 低い段で止める手か (エッセンス / 合金は「打てない」の枝 S-33e2、消して付け直す手は低い段を付け直せる = S-33g ①) */
-const stopsLow = (b: TreeBox | undefined): boolean => !!b?.hand && effectOf(b.hand.currency) !== "essence" && effectOf(b.hand.currency) !== "swap";
+// リフォージの手 (城塞の素材など、印 marks) は結果が当たりと外れ (自動の失敗) だけ (hand I6a) なので低ティアの箱を出さない (猫ごたつさん c9f34060 の残り)
+const stopsLow = (b: TreeBox | undefined): boolean => !!b?.hand && !b.hand.marks && effectOf(b.hand.currency) !== "essence" && effectOf(b.hand.currency) !== "swap";
 
 /** path[j] の箱から道を下り path[0] まで、A の低い段を残したまま運んだ品 (着けなければ null) */
 function carry(data: PatchData, doc: TreeDoc, path: readonly string[], j: number, item: StageItem, a: Aim, frameOf: FrameOf): StageItem | null {

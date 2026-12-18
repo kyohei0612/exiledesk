@@ -162,7 +162,7 @@
 | I4 | 後 | src/services/simulator/tree/tree-base-cost.ts:up・src/services/simulator/tree/tree-hands.ts:isOneAfterHand・src/services/simulator/tree/tree-hands.ts:isFixedHand・src/services/simulator/tree/tree-outcome.ts:boxOutcomeRaw・src/services/simulator/tree/tree-reforge.ts:isForgeHand | — |
 | I5 | 後 | src/services/simulator/tree/tree-reforge.ts:(頭)・src/services/simulator/tree/tree-reforge.ts:isForgeHand・src/services/simulator/tree/tree-reforge.ts:reforgeAims・src/views/simulator/tree/TreeHandShelf.vue:canFree・src/views/simulator/tree/TreeHandShelf.vue:freeShown・src/views/simulator/tree/tree-hand-plan.ts:hitChoicesOf ほか 2 | — |
 | I6 | 後 | src/services/simulator/tree/tree-done-rule.ts:bs・src/services/simulator/tree/tree-model.ts:setHand・src/services/simulator/tree/tree-outcome.ts:handOutcome・src/services/simulator/tree/tree-outcome.ts:possibleOutsIn・src/services/simulator/tree/tree-reforge.ts:(頭)・src/services/simulator/tree/tree-reforge.ts:MISS ほか 5 | — |
-| I6a | 後 | src/services/simulator/tree/tree-model.ts:setHand | — |
+| I6a | 後 | src/services/simulator/tree/tree-low-tier-net.ts:stopsLow・src/services/simulator/tree/tree-low-tier.ts:lowTierStopOf・src/services/simulator/tree/tree-model.ts:setHand | — |
 | I7 | 後 | — | — |
 | I8 | 後 | src/views/simulator/tree/TreeStartAsk.vue:fracGoals・src/views/simulator/tree/tree-attach.ts:wayBlock・src/views/simulator/tree/use-tree.ts:toggleFracture・src/views/simulator/tree/use-tree.ts:rows・src/views/simulator/tree/use-tree.ts:isBloodRow | — |
 | I9 | 後 | — | — |
