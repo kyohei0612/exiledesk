@@ -16,7 +16,14 @@ import { applyReforgeHand, reforgeOutcomesOf } from "./tree-hand-core";
 /** 血の小瓶のリフォージの手がある木 (run D16c: 割合・費用の説明に「ブラッド MOD の重みは仮」を 1 行) */
 export const hasBloodHand = (d: TreeDoc): boolean => Object.values(d.boxes).some((b) => !!b.hand && [b.hand.currency, ...mixKeysOf(b.hand)].some((k) => markRow(k)?.mark === "bloodmark"));
 /** フォージマーク・血の小瓶 (付いた MOD で当たり / 外れに分かれるリフォージの手、hand I5・I6)。アップグレードは打った後 1 つ (hand I4) */
-export const isForgeHand = (key: string | null | undefined): boolean => isFortressHand(key) && !isUpgradeHand(key);
+// 手の札ごとに覚える (結果 1 つごとに呼ばれ、素材の表を毎回引いていた。要望 538c296b 12-18 の固まり)
+const FORGE_MEMO = new Map<string, boolean>();
+export const isForgeHand = (key: string | null | undefined): boolean => {
+  if (!key) return false;
+  let v = FORGE_MEMO.get(key);
+  if (v === undefined) FORGE_MEMO.set(key, (v = isFortressHand(key) && !isUpgradeHand(key)));
+  return v;
+};
 /** 外れ MOD のリフォージ先の印 (側ごと、hand I3) */
 const JUNK = "junk:";
 /** 外れの箱の鍵 `rf:<外れの数>` (hand I6: 外れの数ごと、どの狙いが当たったかでは分けない) */
@@ -66,7 +73,8 @@ export function reforgeAims(data: PatchData, goals: readonly Aim[], item: StageI
 }
 
 /** この手で新しく固定になった MOD (リフォージで付いた物) */
-const fixedNow = (before: StageItem, after: StageItem): StageMod[] => { const was = new Set(allMods(before).filter((m) => m.fractured)); return allMods(after).filter((m) => m.fractured && !was.has(m) && !!m.mark); }; // 固定のある品には打てない (hand I0) ので、打った後の固定は全部この手の物。印の種類 (mark) の無い固定 = 混ぜた手のアップグレードで上げた狙い (確定、I4) は数えない
+const WAS_FIXED = new WeakMap<StageItem, Set<StageMod>>(); // 打つ前の品の固定 (同じ品の組を何百と分けるので品ごとに 1 回、要望 538c296b 12-18)
+const fixedNow = (before: StageItem, after: StageItem): StageMod[] => { let was = WAS_FIXED.get(before); if (!was) WAS_FIXED.set(before, (was = new Set(allMods(before).filter((m) => m.fractured)))); return allMods(after).filter((m) => m.fractured && !was.has(m) && !!m.mark); }; // 固定のある品には打てない (hand I0) ので、打った後の固定は全部この手の物。印の種類 (mark) の無い固定 = 混ぜた手のアップグレードで上げた狙い (確定、I4) は数えない
 /**
  * 1 人の結果の分け (hand I6): 付いた MOD が全部 ☑ の狙い = 当たり (2 つ以上なら組の鍵 a:、hand C8 の形)。1 つでも外れ (☑ に無い完成形の狙いも) = 外れの数の鍵 rf:<n>
  */
@@ -93,9 +101,12 @@ export function reforgeOuts(data: PatchData, aims: readonly Aim[], items: readon
   }
   // (hand I6) 回す・見本の分け (tree-outcome の ownOf) は当たりの箱の札だけを ☑ と数える。当たりの箱にならない ☑ の狙い (付いても外れと一緒にしか付かない) は外れに数え直す
   // (前は手を置く時だけ ☑ を当たりに数え、「外れ 1 個」の箱に誰も着かず見本がリフォージ前の品のままだった、12-18)
-  const hitAims = own.filter((a) => pairs.some(([it, x]) => { const oc = reforgeOutcome(data, own, it, x); return oc.out === "hit" && oc.hits.includes(a); }));
-  for (const [it, a] of pairs) {
-    const oc = reforgeOutcome(data, hitAims, it, a), e = { out: oc.out, aim: oc.hits[0] ?? null, ...(oc.junkKey ? { junkKey: oc.junkKey } : {}) };
+  // 組ごとの分けは 1 回だけ (前は ☑ の狙いの数だけ組を全部分け直していた。置いた瞬間の固まり、要望 538c296b 12-18)
+  const hitSet = new Set<Aim>(), first = pairs.map(([it, x]) => reforgeOutcome(data, own, it, x));
+  for (const oc of first) if (oc.out === "hit") for (const a of oc.hits) hitSet.add(a);
+  const hitAims = own.filter((a) => hitSet.has(a)), same = hitAims.length === own.length; // ☑ が全部当たりになる = 分け直しても同じ
+  for (const [i, [it, a]] of pairs.entries()) {
+    const oc = same ? first[i]! : reforgeOutcome(data, hitAims, it, a), e = { out: oc.out, aim: oc.hits[0] ?? null, ...(oc.junkKey ? { junkKey: oc.junkKey } : {}) };
     found.set(`${e.out}:${e.aim?.modId ?? ""}:${e.junkKey ?? ""}`, e);
   }
   return found.size ? [...found.values()].sort((x, y) => (x.out === y.out ? (x.junkKey ?? "").localeCompare(y.junkKey ?? "") : x.out === "hit" ? -1 : 1)) : null;

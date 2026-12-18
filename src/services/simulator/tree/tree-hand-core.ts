@@ -153,10 +153,20 @@ const isMixMark = (k: string): boolean => splitMark(k)[1] != null;
 /** リフォージ先 → [印を付ける MOD の id, 印ごとの素材] (混ぜた手の @mark: を外し、無い印は手の素材) */
 const splitTargets = (key: string, targets: readonly string[]): [string[], string[]] => [targets.map((t) => splitMark(t)[0]), targets.map((t) => splitMark(t)[1] ?? key)];
 /** リフォージの手の行き先の一覧 (ジン部長の markReforgeOutcomes。混ぜた手 fortressMix は素材を印ごとに渡す = b4da2092f の口) */
+// 同じ品・手・リフォージ先の一覧は覚えて使う (手を置く時の結果の一覧 reforgeOuts と枠の outsOf が同じ数え上げを 2 回していた。
+// 置いた瞬間に 1.8 秒固まった、オーナーの要望 538c296b 12-18)。呼ぶ側は一覧を書き換えない (filter・map だけ)
+const REFORGE_MEMO = new WeakMap<PatchData, WeakMap<StageItem, Map<string, StepOutcome[] | null | "tooMany">>>();
 export function reforgeOutcomesOf(data: PatchData, item: StageItem, key: string, targets: readonly string[]): StepOutcome[] | null | "tooMany" {
-  if (!targets.some(isMixMark)) return markReforgeOutcomes(data, item, key, targets);
-  const [ts, keys] = splitTargets(key, targets);
-  return markReforgeOutcomes(data, item, keys, ts);
+  let byItem = REFORGE_MEMO.get(data);
+  if (!byItem) REFORGE_MEMO.set(data, (byItem = new WeakMap()));
+  let m = byItem.get(item);
+  if (!m) byItem.set(item, (m = new Map()));
+  const k = `${key}|${targets.join(",")}`, got = m.get(k);
+  if (got !== undefined) return got;
+  const [ts, keys] = targets.some(isMixMark) ? splitTargets(key, targets) : [null, null];
+  const r = ts ? markReforgeOutcomes(data, item, keys!, ts) : markReforgeOutcomes(data, item, key, targets);
+  m.set(k, r);
+  return r;
 }
 /** リフォージの手が打てない理由 (null = 打てる)。エンジンの札そのまま (H10c) */
 export function reforgeBlockOf(data: PatchData, item: StageItem, key: string, targets: readonly string[]): string | null {

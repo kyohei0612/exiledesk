@@ -41,11 +41,18 @@ type BoxOut = { out: OutKind; aim: Aim | null; junkKey?: string };
 /** 箱の当たりの札 = この手の当たりの箱の ☑ */
 // 「2 つとも付いた」の箱 (鍵 a:、hand C8) の組の狙いも札に入れる: 同じ段の「いずれか」2 本は 2 本目だけの当たりの箱が無いので、
 // 箱の狙い (1 本目) だけだと 2 本目が札に無く、2 つ付いた人も 1 本目の当たりになって「2 つとも付いた」の箱の見本が作れなかった (S-10h、11-15 夜)
+// 分岐 1 つごとに呼ばれる: 同じ箱・下の箱 (札・鍵)・完成形の狙いなら前の答え (比べは参照と modId だけ、変われば作り直す)。重なり外しは 1 回の通し (前は札の数の 2 乗で、
+// 結果の箱 18 個のリフォージの手を置いた瞬間に 2〜3 秒固まった、オーナーの要望 538c296b 12-18。中身と並びは前と同じ = 最初に出た物を残す)
+const OWN_MEMO = new WeakMap<object, { snap: unknown[]; v: Aim[] }>();
 const ownOf = (doc: TreeDoc, b: Pick<TreeBox, "outs">): Aim[] => {
-  const goal = new Map((doc.memoAims ?? []).map((g) => [g.modId, g] as const));
+  const snap: unknown[] = [doc, b.outs.length, doc.memoAims, ...(doc.memoAims ?? []).map((g) => g.modId)], was = OWN_MEMO.get(b);
+  for (const id of b.outs) { const c = doc.boxes[id]; snap.push(id, c, c?.out, c?.aim, c?.aim?.modId, c?.aim?.tier, c?.anyOf, c?.junkKey); }
+  if (was && was.snap.length === snap.length && was.snap.every((x, i) => x === snap[i])) return was.v;
+  const goal = new Map((doc.memoAims ?? []).map((g) => [g.modId, g] as const)), seen = new Set<string>();
   const xs = b.outs.flatMap((id) => { const c = doc.boxes[id]; return c?.out === "hit" && c.aim ? [...boxAims(c), ...bothOf(c.junkKey).flatMap((m) => { const g = goal.get(m); return g ? [g] : []; })] : []; });
-  const k = (a: Aim): string => `${aimKey(a)}#${a.anyEle ?? 0}`;
-  return xs.filter((a, i) => xs.findIndex((x) => k(x) === k(a)) === i);
+  const v = xs.filter((a) => { const k = `${aimKey(a)}#${a.anyEle ?? 0}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  OWN_MEMO.set(b, { snap, v });
+  return v;
 };
 /** 外れ・打った後・外れが消えた・狙いが消えたに側の鍵を付ける (S-65・run E5・box E1。狙いが消えたは消去もほかの手と同じく側で分ける、11-04。鍵があればそのまま) */
 function sided(oc: Outcome, before: StageItem, after: StageItem): Outcome {
