@@ -1,5 +1,5 @@
 <!--
-  TreePre10Ask.vue — 1.0 より前のレシピの木を触ろうとした時の案内の窓 (recipe C13、スイッチ pre10View)。
+  TreePre10Ask.vue — 1.0 より前のレシピの木を触ろうとした時の案内の窓 (recipe C13)。
   出す印は tree-pre10.ts の pre10Ask (use-tree の renewOld の頭で立つ)。「新しい版で組み直す」= 同じ品と狙いのまま木を初めから (1 つ戻すで見ていた木へ)。
   Esc・×・後ろを押すは「やめる」(何も変えない)。TreeOverlays.vue に 1 つ置く
 -->

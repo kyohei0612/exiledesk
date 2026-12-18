@@ -151,7 +151,7 @@ export const isOldSame = (d: TreeDoc): boolean => !!d.oldBuilt && sameOld.value.
 /** 古いレシピ (S-104e) の印のある木か (印の間は 100 人回す・最終チェックを止め、触る前に今の決まりで組み直す) */
 export const isOldRecipe = (d: TreeDoc): boolean => (!!d.oldBuilt && !isOldSame(d)) || !!d.pre10;
 /**
- * (recipe C15、スイッチ pre10View) ゲーム 1.0 より前の決まりで組んだ写しか。写しにゲームの版の番号は無いので、1.0 の出し (v1.0.0 = 12-12) から
+ * (recipe C15) ゲーム 1.0 より前の決まりで組んだ写しか。写しにゲームの版の番号は無いので、1.0 の出し (v1.0.0 = 12-12) から
  * 1.0.5 までの本番の組み方の版 (各出しの commit を scripts/tree-build-hash.mjs で数えた指紋) と、それ以後の写しに付く印 g (builtOf) で見分ける。
  * どちらにも当たらない写し = 1.0 より前。写しの無い保存は、保存の時刻が 1.0 の出しより前なら開く時に印 pre10 を付ける (tree-pre10 の pre10Mark)
  */

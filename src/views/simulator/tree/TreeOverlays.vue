@@ -38,6 +38,6 @@ usePasteAnywhere();
   <TreeFracStop />
   <!-- レシピが 15 個ある時に新しく保存しようとした時の一覧の窓 (S-101b ①) -->
   <TreeRoomModal />
-  <!-- 1.0 より前のレシピを触ろうとした時の案内 (recipe C12、スイッチ pre10View) -->
+  <!-- 1.0 より前のレシピを触ろうとした時の案内 (recipe C12) -->
   <TreePre10Ask />
 </template>

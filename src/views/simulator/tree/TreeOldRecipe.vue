@@ -14,7 +14,7 @@ const t = useTree();
 const on = computed(() => isOldRecipe(t.doc.value) && !oldChecking.value); // 比べている間は出さない (S-104g ⑥)
 /** (スイッチ recipeFrozen、S-104g ①) 保存したまま開いている・組み直しは人が選ぶ (100 人回す・最終チェックは組み直してから回す) */
 const frozen = computed(() => true);
-/** (recipe C12、スイッチ pre10View) 1.0 より前のレシピ: 見るだけ。ボタンは同じ品と狙いのまま木を初めから */
+/** (recipe C12) 1.0 より前のレシピ: 見るだけ。ボタンは同じ品と狙いのまま木を初めから */
 const pre10 = computed(() => pre10On(t.doc.value));
 const restart = (): void => t.putTree(freshOf(t.doc.value));
 </script>
