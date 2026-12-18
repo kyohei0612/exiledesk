@@ -1,0 +1,1244 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_8150a0d444ef10c8c931.wav",
+   "sec": 3.552,
+   "spoken": "アクト4の続きなのだ！今日はアクト5を教えてほしいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_31af66e6026951923c6d.wav",
+   "sec": 3.546,
+   "spoken": "ええ。今日も中学生でも分かる言葉で順番に話していくわ。"
+  }
+ ],
+ "0-02-recap": [
+  {
+   "wav": "cache/voice/metan_63c418ffd9220562b808.wav",
+   "sec": 1.536,
+   "spoken": "まずはアクト4のおさらいから。"
+  },
+  {
+   "wav": "cache/voice/metan_014d28a4d367dcc46522.wav",
+   "sec": 5.589,
+   "spoken": "主人公は船でカルイの島々をめぐって魔獣をこわす武器の部品を集め、一本の槍に鍛え直したわ。"
+  },
+  {
+   "wav": "cache/voice/metan_818e6e61f50e17ba5392.wav",
+   "sec": 3.797,
+   "spoken": "そして黄昏の教団の頭の一人が伯爵夫人オリアナだと分かったの。"
+  },
+  {
+   "wav": "cache/voice/metan_3d00141372ee18fe0130.wav",
+   "sec": 3.467,
+   "spoken": "黄昏の教団はアクト1から名前だけ出ていたひみつの集まりよ。"
+  }
+ ],
+ "0-03-oriath": [
+  {
+   "wav": "cache/voice/zundamon_fa4b3e5200c43494042b.wav",
+   "sec": 1.547,
+   "spoken": "魔獣はどこにいるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_cf8af2f2bab44874d4e9.wav",
+   "sec": 4.826,
+   "spoken": "海の向こうの島のみやこオリアスよ。カルイと砂漠のたみマラケスを味方にして船を出したの。"
+  },
+  {
+   "wav": "cache/voice/metan_1f98066619097287696d.wav",
+   "sec": 6.031,
+   "spoken": "オリアスはシンのお兄さん、神様イノセンスがおさめていたみやこ。二十年前にほろびて人々は島を捨てたわ。"
+  }
+ ],
+ "0-04-plot": [
+  {
+   "wav": "cache/voice/metan_ea60da2522d4d634c03e.wav",
+   "sec": 5.611,
+   "spoken": "アクト5を一言で言うと、ほろびたみやこにしのびこんで教団の計画をあばき、救世主と戦うお話。"
+  },
+  {
+   "wav": "cache/voice/zundamon_368a3983bc567a1f56b4.wav",
+   "sec": 1.568,
+   "spoken": "救世主ってなんなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8c4fa6e34652cc8853a4.wav",
+   "sec": 4.826,
+   "spoken": "教団が育てている完璧な指導者のことよ。魔獣の力で世界を作り変える役なの。"
+  }
+ ],
+ "0-05-myst": [
+  {
+   "wav": "cache/voice/metan_883a319989a643eea5a8.wav",
+   "sec": 4.107,
+   "spoken": "それにシンとお兄さんの昔の話や、教団がシンを憎む理由も分かるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0ce6dc127ed1a18ab909.wav",
+   "sec": 1.077,
+   "spoken": "わくわくするのだ！"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_6169daee439064862769.wav",
+   "sec": 1.333,
+   "spoken": "いよいよオリアスなのだ！"
+  }
+ ],
+ "1-01-port": [
+  {
+   "wav": "cache/voice/metan_97e5e66d0e848a11be17.wav",
+   "sec": 6.271,
+   "spoken": "マコルとロードリの船で主人公とシンはオリアスの港に着くわ。マコルはあたしたちも行くよ。どうなったとしてもね。"
+  },
+  {
+   "wav": "cache/voice/metan_b9836fb8d209a55198e0.wav",
+   "sec": 4.826,
+   "spoken": "味方の艦隊はみやこの向こうの海で待っているの。みやこの海の門を開ければ攻めこめるわ。"
+  }
+ ],
+ "1-02-weak": [
+  {
+   "wav": "cache/voice/metan_cef1a9654878f43f3591.wav",
+   "sec": 6.708,
+   "spoken": "でも港に降りたシンは苦しみだすの。近づくほど……私の力が弱まっていく。魔獣はかなり……成長してしまった。"
+  },
+  {
+   "wav": "cache/voice/zundamon_93b8ef018c68a655de7f.wav",
+   "sec": 1.28,
+   "spoken": "どうして弱るのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_3447cf79d56f239f5c38.wav",
+   "sec": 4.549,
+   "spoken": "魔獣は神性そのものを喰らう。神性は神様を神様にしている力のことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_cbf0e0900a1619a2e249.wav",
+   "sec": 4.655,
+   "spoken": "だから神様は魔獣のそばでは弱ってしまうの。これがアクト5の終わりまで効いてくるわ。"
+  }
+ ],
+ "1-03-cedrus": [
+  {
+   "wav": "cache/voice/metan_46cf3cce21f0c010e65b.wav",
+   "sec": 6.202,
+   "spoken": "城壁へ向かう途中、教団に磔にされた男が呼ぶの。おーい！旅人さん……ここから降ろしてくれないか？。"
+  },
+  {
+   "wav": "cache/voice/metan_276a6570ddf5d90a1ded.wav",
+   "sec": 5.449,
+   "spoken": "彼がセドラス。教団の目を引きつけようと飛び出して捕まったの。安全な隠れ場所を知っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_06ef6b03232146fd180b.wav",
+   "sec": 3.925,
+   "spoken": "ところが隠れ場所へ行く道で、教団の見張りがその場所を見つけかけていたの。"
+  }
+ ],
+ "1-04-odyg": [
+  {
+   "wav": "cache/voice/metan_24def2163f28ffd42f50.wav",
+   "sec": 1.739,
+   "spoken": "そのボスが見張り軍曹、オディグ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bd93b8e136269dece141.wav",
+   "sec": 1.6,
+   "spoken": "オディグって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fe2d46e16df01ef770d4.wav",
+   "sec": 3.371,
+   "spoken": "黄昏の教団の見張りの兵士で、セドラスのかつての仲間よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_db0f0bb9b22740e93c24.wav",
+   "sec": 2.635,
+   "spoken": "隠れ場所のことを仲間に知らせる前に止めるためよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_46a4b7ce7de26efbaa2e.wav",
+   "sec": 5.85,
+   "spoken": "隠れ場所は守られるわ。セドラスは別の結末だって有り得たんだ……だがお前がこれを選んだんだとつぶやくの。"
+  }
+ ],
+ "1-05-ex": [
+  {
+   "wav": "cache/voice/metan_231c3725cd9905eddaf6.wav",
+   "sec": 4.047,
+   "spoken": "実はセドラスは教団をぬけた元の幹部。オリアナの右腕だった男なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d9f92c18601fdc405e71.wav",
+   "sec": 1.365,
+   "spoken": "敵だった人なのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_31e1eda9eaf99166d457.wav",
+   "sec": 5.876,
+   "spoken": "シンを見たセドラスもおどろくわ。待て……見間違いか？堕ちたる者だと？。教団はシンを憎んできたの。"
+  },
+  {
+   "wav": "cache/voice/metan_5ea2874172d3cb735f1d.wav",
+   "sec": 5.05,
+   "spoken": "シンの方もこの裏切り者を信用することはリスクを伴う。でも我らに選択の余地はない。"
+  }
+ ],
+ "1-06-sum": [
+  {
+   "wav": "cache/voice/metan_cd83c9bfd37f154970a3.wav",
+   "sec": 5.039,
+   "spoken": "ここまでのまとめ。オリアスに上陸して、教団をぬけたセドラスの手引きで隠れ場所へ向かったわ。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_e0a8b5bd86a65e180a2f.wav",
+   "sec": 1.856,
+   "spoken": "隠れ場所にはだれがいたのだ？"
+  }
+ ],
+ "2-01-elw": [
+  {
+   "wav": "cache/voice/metan_087112da2a5ede8a524c.wav",
+   "sec": 4.788,
+   "spoken": "中から娘が飛び出してくるの。セドラス？生きていたのね！。彼女がエルウィニアン。"
+  },
+  {
+   "wav": "cache/voice/metan_c5f609779223ad5f8375.wav",
+   "sec": 3.861,
+   "spoken": "オリアスの貴族の家の娘で、みやこがほろびた時はまだ赤ちゃんだったわ。"
+  },
+  {
+   "wav": "cache/voice/metan_381f0cfcf307392543b6.wav",
+   "sec": 4.165,
+   "spoken": "それから何年も、こわれたみやこで一人で生きてきたの。本が大好きな子よ。"
+  }
+ ],
+ "2-02-gem": [
+  {
+   "wav": "cache/voice/zundamon_e0b6b9b95fbf706852a8.wav",
+   "sec": 1.952,
+   "spoken": "一人でどうやって生きてきたのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8630fa4479c2396be0e4.wav",
+   "sec": 5.85,
+   "spoken": "ジェムリングが守ってくれたの。体にジェムを埋められて、命令に従うだけになった元は人間の召使いよ。"
+  },
+  {
+   "wav": "cache/voice/metan_46f4b6e62553848beef1.wav",
+   "sec": 2.912,
+   "spoken": "最後の命令が貴族の血族を守ることだったからなの。"
+  },
+  {
+   "wav": "cache/voice/metan_07de2b71d9135d135924.wav",
+   "sec": 6.373,
+   "spoken": "やがて教団に捕まり、オリアナはセドラスに彼女を殺させようとしたわ。でもセドラスは逃げる夜に牢を開けて連れ出したの。"
+  },
+  {
+   "wav": "cache/voice/metan_bb42785e28235781b700.wav",
+   "sec": 3.52,
+   "spoken": "エルウィニアンから見た教団は圧政に対して圧政で戦ってるだけ。"
+  }
+ ],
+ "2-03-order": [
+  {
+   "wav": "cache/voice/zundamon_b42c16aee25d1886e0ed.wav",
+   "sec": 2.101,
+   "spoken": "黄昏の教団って結局なんなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b504f3e193c5bdc5ac1d.wav",
+   "sec": 4.815,
+   "spoken": "セドラスが話してくれるわ。イノセンスのテンプラーたちの中で生まれた、静かな反乱だった。"
+  },
+  {
+   "wav": "cache/voice/metan_9f98fc800b31c3f58cd4.wav",
+   "sec": 5.914,
+   "spoken": "テンプラーはオリアスの神様イノセンスに仕える騎士団のこと。その中に神様を疑う人たちがかくれていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_ff21a876fecaa86c38d0.wav",
+   "sec": 5.141,
+   "spoken": "教えの芯は、神様は人の上に立つ暴君だから神様のいない世界を作ろう、というものよ。"
+  }
+ ],
+ "2-04-hate": [
+  {
+   "wav": "cache/voice/metan_9b86a2aa1324ded9667b.wav",
+   "sec": 7.567,
+   "spoken": "昔、神様たちが姿を消した理由を調べて、教団は魔獣にたどり着いたわ。そしてシンこそが神々を裏切った者だと知ったと言うの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_637dc76338f03b35aa17.wav",
+   "sec": 1.675,
+   "spoken": "だからシンを憎んでいるのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_4e4f60f9d33df11562ea.wav",
+   "sec": 2.682,
+   "spoken": "そう。教団はシンをおとしめられしものと呼ぶの。"
+  }
+ ],
+ "2-05-plan": [
+  {
+   "wav": "cache/voice/metan_c84c03106aca067b5069.wav",
+   "sec": 6.063,
+   "spoken": "計画はこうよ。完璧な指導者救世主を育てて、魔獣の力で世界をより良い場所へ作り変えてもらうの。"
+  },
+  {
+   "wav": "cache/voice/metan_d53154b7485c79621ded.wav",
+   "sec": 6.426,
+   "spoken": "二十年前に魔獣が殺されて計画はくずれたわ。そこへオリアナが旅から戻ってシンが黒い種子を持っていると知らせたの。"
+  },
+  {
+   "wav": "cache/voice/metan_c73e99fa1c6a690efdff.wav",
+   "sec": 4.079,
+   "spoken": "オリアナは長老たちを説きふせたわ。種子をうばって魔獣を育て直そうと。"
+  }
+ ],
+ "2-06-seed": [
+  {
+   "wav": "cache/voice/zundamon_a34857aec93836681e09.wav",
+   "sec": 1.888,
+   "spoken": "種子はどうやって育てるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_2eb95517cb53ad1b8b51.wav",
+   "sec": 4.442,
+   "spoken": "セドラスは言うわ。肉を、死体を、無数の新鮮な死体を種子に喰わせること。"
+  },
+  {
+   "wav": "cache/voice/metan_17619d090582523cf05f.wav",
+   "sec": 6.618,
+   "spoken": "しかも魔獣を作り直すには、もう一度大災害を起こさなければならないの。大災害は国がほろぶほどの災いのことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_3ecf767f77a9e0301380.wav",
+   "sec": 2.411,
+   "spoken": "それがこわくなってセドラスは教団から逃げたの。"
+  },
+  {
+   "wav": "cache/voice/metan_81a007dd4c8b1fda780c.wav",
+   "sec": 4.459,
+   "spoken": "アクト1から4でオリアナが各地で人をいけにえにしてきたのは、このためだったと分かるわ。"
+  }
+ ],
+ "2-07-sum": [
+  {
+   "wav": "cache/voice/metan_d4988a7c5442f17106f9.wav",
+   "sec": 8.175,
+   "spoken": "ここまでのまとめ。教団は神様のいない世界を作るため、種子に死体を喰わせて魔獣を育て直し、救世主に世界を作り変えさせようとしているの。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_1ee04f85609ef2ae139e.wav",
+   "sec": 1.419,
+   "spoken": "次はどこへ行くのだ？"
+  }
+ ],
+ "3-01-way": [
+  {
+   "wav": "cache/voice/metan_dcc081fe38ac6c63f993.wav",
+   "sec": 3.2,
+   "spoken": "シンのお兄さんイノセンスがいる神殿永遠なるばんしんでんよ。"
+  },
+  {
+   "wav": "cache/voice/metan_77cff402a4eb3dfb6bdc.wav",
+   "sec": 7.365,
+   "spoken": "正門は警備がきびしいからみやこの下の方から回りこむの。セドラスはスラムを通れば、貯水槽へ辿り着ける……そこからプラザへ行ける。"
+  },
+  {
+   "wav": "cache/voice/metan_ceb39dfe020b7bcb66f6.wav",
+   "sec": 5.167,
+   "spoken": "まずセオポリスのスラムを通って地下の貯水槽へ降りるわ。セオポリスはオリアスのみやこの名前よ。"
+  }
+ ],
+ "3-02-vermin": [
+  {
+   "wav": "cache/voice/metan_cb7b2c87c30700b16461.wav",
+   "sec": 1.835,
+   "spoken": "貯水槽にいるボスが害獣の王。"
+  },
+  {
+   "wav": "cache/voice/zundamon_9b882caabbe6019450f5.wav",
+   "sec": 1.675,
+   "spoken": "害獣の王って何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_5a4c19e502d9ee1921e7.wav",
+   "sec": 3.04,
+   "spoken": "名前のとおり、貯水槽にすみつく害獣の群れの頭よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ba613abdff50385f79c9.wav",
+   "sec": 4.357,
+   "spoken": "神殿へ向かう道の途中にいるからよ。ゲームでも害獣の王を倒せと出るわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_84b3e487efe81ee7b6e3.wav",
+   "sec": 2.037,
+   "spoken": "先へ進めてパトロンプラザに出られるわ。"
+  }
+ ],
+ "3-03-plaza": [
+  {
+   "wav": "cache/voice/metan_73b2775f14efbe61e3b3.wav",
+   "sec": 4.651,
+   "spoken": "プラザには闘技場の名高い闘士の像が並んでいて、碑文がその栄光をたたえているの。"
+  },
+  {
+   "wav": "cache/voice/metan_de291480723a5edb0e3b.wav",
+   "sec": 3.456,
+   "spoken": "でも横にはスラム生まれの人たちが書いた呪いのふだも残っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_ad3d52e8be16b881f215.wav",
+   "sec": 4.576,
+   "spoken": "セドラスによると、闘士たちはやがて八百長で負けなくなって、スラムで乱暴をはたらいたの。"
+  },
+  {
+   "wav": "cache/voice/metan_5fe128edcc7590f2da12.wav",
+   "sec": 4.363,
+   "spoken": "オリアスが陥落した時……スラム生まれたちが闘技場になだれ込み、復讐したんだ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_23ea0d7fba6c05ba8a9e.wav",
+   "sec": 1.973,
+   "spoken": "神様のみやこなのにひどいのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_969eb777cbf02539107a.wav",
+   "sec": 4.783,
+   "spoken": "そう。オリアスは神様のみやこでありながら、下の人たちをふみつけるみやこでもあったの。"
+  }
+ ],
+ "3-04-side": [
+  {
+   "wav": "cache/voice/metan_655ffa35dcdb443d0a11.wav",
+   "sec": 4.122,
+   "spoken": "寄り道のボスもいるわ。大闘技場のトラーサスのサイクロプス、スラックス。"
+  },
+  {
+   "wav": "cache/voice/metan_bb99164a0481141bd1d3.wav",
+   "sec": 4.079,
+   "spoken": "倒すとセドラスの剣ヴェロニカが戻るの。こいつは死んだ俺の妻の名を付けた。"
+  },
+  {
+   "wav": "cache/voice/metan_c2b320daf69b8d0187d6.wav",
+   "sec": 4.805,
+   "spoken": "快楽の巣窟の芸人、アルマンドも寄り道のボスよ。倒すと巣窟が浄化されるわ。"
+  }
+ ],
+ "3-05-sum": [
+  {
+   "wav": "cache/voice/metan_565535a09b284abfd9ed.wav",
+   "sec": 4.474,
+   "spoken": "ここまでのまとめ。みやこの下の方を抜けて、お兄さんのいる神殿へ近づいたわ。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_2ec317c1cc3f48033b45.wav",
+   "sec": 1.877,
+   "spoken": "シンのお兄さんはどこなのだ？"
+  }
+ ],
+ "4-01-temple": [
+  {
+   "wav": "cache/voice/metan_d79dea7d0f115dc954a9.wav",
+   "sec": 5.3,
+   "spoken": "永遠なるばんしんでんに入るとシンが言うわ。兄の存在を感じる。兄は……縛られている。"
+  },
+  {
+   "wav": "cache/voice/metan_7a6c3e86232ade49dd9e.wav",
+   "sec": 2.485,
+   "spoken": "奥にいたのは祭壇に縛られたイノセンスだったの。"
+  },
+  {
+   "wav": "cache/voice/metan_a3de00200c49acc188f3.wav",
+   "sec": 4.634,
+   "spoken": "来てくれたのか……私の声が聞こえたのか？否。だが……それでもここへやって来た。"
+  }
+ ],
+ "4-02-loss": [
+  {
+   "wav": "cache/voice/metan_b91ce91f230ea0901d98.wav",
+   "sec": 3.029,
+   "spoken": "シンが縛りをほどくと、イノセンスは何があったかを話すわ。"
+  },
+  {
+   "wav": "cache/voice/metan_91331bf6a11fbb241cd6.wav",
+   "sec": 4.512,
+   "spoken": "大事な古の石棺を見つけてオリアスに戻ったら、オリアナが魔獣を連れて待っていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_2fee1e5765c8d5bcd956.wav",
+   "sec": 2.874,
+   "spoken": "奴の側では私の力は弱まった。私は敗北した。"
+  },
+  {
+   "wav": "cache/voice/metan_5f56ff934ba4724cb8c1.wav",
+   "sec": 4.096,
+   "spoken": "そして……奴とここにいる奴の獅子が、私を自分の祭壇へと打ち付けたのだ。"
+  }
+ ],
+ "4-03-lion": [
+  {
+   "wav": "cache/voice/zundamon_17dce26d60e1aeff7ce3.wav",
+   "sec": 1.301,
+   "spoken": "獅子ってだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_19b7a3dbcd9631b87d7f.wav",
+   "sec": 3.535,
+   "spoken": "セドラスのことよ。オリアナの右腕だった彼は獅子と呼ばれていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4e25942e8adad3cc8654.wav",
+   "sec": 1.419,
+   "spoken": "セドラスがやったのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_99601e74bc718315137f.wav",
+   "sec": 4.463,
+   "spoken": "セドラスは警告はしたぞ。イノセンスはセドラスは罪を贖っただろうと受け流すわ。"
+  }
+ ],
+ "4-04-mother": [
+  {
+   "wav": "cache/voice/metan_d044d9964ace85bb47e1.wav",
+   "sec": 2.816,
+   "spoken": "そして石棺の中身は兄弟の母の亡骸だったの。"
+  },
+  {
+   "wav": "cache/voice/metan_1681a4805f5d359dc94b.wav",
+   "sec": 6.409,
+   "spoken": "魔獣の種子は母の体から生まれたもの。だから母は穢れに強いのよ。穢れは魔獣が持つ闇の力のこと。"
+  },
+  {
+   "wav": "cache/voice/metan_c52bb078a80124a13d33.wav",
+   "sec": 3.989,
+   "spoken": "イノセンスは母の力でテンプラーを穢れから守り、魔獣を討つつもりだったの。"
+  },
+  {
+   "wav": "cache/voice/metan_c1791e994eb2657a1933.wav",
+   "sec": 4.719,
+   "spoken": "でも今その母は教団の手にあるわ。救世主を穢れから守るのに使うつもりなの。"
+  }
+ ],
+ "4-05-past": [
+  {
+   "wav": "cache/voice/zundamon_30173eefdec3a74a88ce.wav",
+   "sec": 1.824,
+   "spoken": "兄弟の昔の話も聞きたいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_a7277804921ad959e2ac.wav",
+   "sec": 4.239,
+   "spoken": "隠れ場所で兄弟は自分たちの昔を話し合うわ。ここがアクト5の芯よ。"
+  },
+  {
+   "wav": "cache/voice/metan_79de1182aae096fd3891.wav",
+   "sec": 5.669,
+   "spoken": "母は大昔、強い敵に囲まれた民のリーダーだったの。兄の役目は神様になって人を守ること。"
+  },
+  {
+   "wav": "cache/voice/metan_b5f822495e0594fcc891.wav",
+   "sec": 4.889,
+   "spoken": "シンも思い出すわ。私は……対抗手段だ。均衡を保つための。私は……影なのだ。"
+  }
+ ],
+ "4-06-god": [
+  {
+   "wav": "cache/voice/metan_b3cf16fba8a299b347e9.wav",
+   "sec": 5.413,
+   "spoken": "そしてイノセンスは神様になった方法を打ち明けるの。神性は人に信じられることで形になるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_cf9599107b5cc79f7213.wav",
+   "sec": 4.725,
+   "spoken": "信仰は博愛により勝ち取ることもできるが……憎しみを通して集めることの方が簡単だ。"
+  },
+  {
+   "wav": "cache/voice/metan_739e40e90ee0766a3736.wav",
+   "sec": 5.977,
+   "spoken": "弟を糾弾したのだ。信じぬ者を焼いた。きぞんの恐怖を利用した。私はそうして神となった。"
+  }
+ ],
+ "4-07-why": [
+  {
+   "wav": "cache/voice/zundamon_fd404f03632cea8a0e43.wav",
+   "sec": 1.568,
+   "spoken": "弟に罪を着せたのだ……！"
+  },
+  {
+   "wav": "cache/voice/metan_0ee0ef62642f2f995b31.wav",
+   "sec": 5.477,
+   "spoken": "そう。シンがおとしめられしものと呼ばれてきたのは、お兄さんが神様になるために罪を着せたからだったの。"
+  },
+  {
+   "wav": "cache/voice/metan_4f2386dfaef9652384e2.wav",
+   "sec": 4.719,
+   "spoken": "イノセンスは言うわ。私はオリアナを止めるために全力を尽くす……せめてもの償いだ。"
+  },
+  {
+   "wav": "cache/voice/metan_ecca3ae7194133808903.wav",
+   "sec": 4.043,
+   "spoken": "本で読んだ神様に会ったエルウィニアンは今は、ただくたびれているように見えるわ。"
+  }
+ ],
+ "4-08-sum": [
+  {
+   "wav": "cache/voice/metan_ac2b77618f848179b3d1.wav",
+   "sec": 6.586,
+   "spoken": "ここまでのまとめ。お兄さんを助け出し、兄弟の母のことと、兄が弟に罪を着せて神様になったことが分かったわ。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_ae0f54d29f07d91d9214.wav",
+   "sec": 2.24,
+   "spoken": "次は教団の本拠地に乗りこむのだ？"
+  }
+ ],
+ "5-01-way": [
+  {
+   "wav": "cache/voice/metan_fcc1da323503b2c39ea9.wav",
+   "sec": 5.711,
+   "spoken": "正面の門はセドラスの戦いが派手すぎて入れなくなったの。これじゃああの門から入るのは諦めたほうがいい。"
+  },
+  {
+   "wav": "cache/voice/metan_98ba0752f8119b0edc3d.wav",
+   "sec": 4.538,
+   "spoken": "そこでエルウィニアンが裏道を教えてくれるわ。寺院の向こう側に古い墓地があるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_b93bd582a5913cd5470c.wav",
+   "sec": 3.392,
+   "spoken": "いっこうは聖なる墓地セシリアの庭園堕ちたる屋敷を抜けていくの。"
+  }
+ ],
+ "5-02-estate": [
+  {
+   "wav": "cache/voice/metan_8e783e74c7b56aafa8f5.wav",
+   "sec": 5.199,
+   "spoken": "着いたのはエルウィニアンが育ったハイテンプラーの屋敷。ハイテンプラーはテンプラーの一番上の人よ。"
+  },
+  {
+   "wav": "cache/voice/metan_8fe6c125fa96fb489247.wav",
+   "sec": 3.616,
+   "spoken": "食堂の暖炉の裏に、教団の壁の中へ通じる隠し通路があるの。"
+  },
+  {
+   "wav": "cache/voice/metan_a4eb34d92c2f39f9d998.wav",
+   "sec": 3.168,
+   "spoken": "開けるには屋敷中に散らばった四つの胸像を台座に置くわ。"
+  },
+  {
+   "wav": "cache/voice/metan_78147d0051149847b7f9.wav",
+   "sec": 5.722,
+   "spoken": "屋敷のジェムリングはエルウィニアンには手を出さないけど、主人公にはおそってくるの。あなたには手を出すけどね。"
+  }
+ ],
+ "5-03-siro": [
+  {
+   "wav": "cache/voice/metan_aedc217821a6a2b4a5db.wav",
+   "sec": 2.965,
+   "spoken": "胸像を置き終えると目を覚ますボスが苦悶の獣、シロ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_2f1a0c2ba05d9c9d7a5a.wav",
+   "sec": 1.376,
+   "spoken": "シロって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8d1cebad9577691b3bac.wav",
+   "sec": 3.055,
+   "spoken": "屋敷にいる獣よ。ずっとエルウィニアンを守っていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_75da3b0ee4a26f21c1f1.wav",
+   "sec": 5.146,
+   "spoken": "目を覚まして主人公の前に立ちふさがるからよ。エルウィニアンは酷いことをしないでね！と言うわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_85b3ba9eadbaa507442d.wav",
+   "sec": 5.076,
+   "spoken": "隠し通路の先へ進めるわ。エルウィニアンは一応言っておくわ。前は良い子だったのよ。"
+  }
+ ],
+ "5-04-dominus": [
+  {
+   "wav": "cache/voice/metan_9bec882ab48acbe30eff.wav",
+   "sec": 2.848,
+   "spoken": "この屋敷の最後の主は昔のハイテンプラードミナス。"
+  },
+  {
+   "wav": "cache/voice/metan_ce65826e630bc0f3e2b5.wav",
+   "sec": 4.837,
+   "spoken": "シンは言うわ。ドミナスが穢れが生み出すものに心を囚われていたのは公然の秘密だった。"
+  },
+  {
+   "wav": "cache/voice/metan_2507917667940703577c.wav",
+   "sec": 6.581,
+   "spoken": "書斎の日誌には、ドミナスが教団を皆殺しにしない代わりに、レイクラストでの自分の仕事を手伝う者たちを得たと書いてあるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b362f0e553bc9c0f5fda.wav",
+   "sec": 2.923,
+   "spoken": "テンプラーの頭が教団と取引していたのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_d9f16b72674c1c812157.wav",
+   "sec": 2.863,
+   "spoken": "そう。ハイテンプラーは教団のことを知っていたのよ。"
+  }
+ ],
+ "5-05-sum": [
+  {
+   "wav": "cache/voice/metan_dd7957ba75217b81ff65.wav",
+   "sec": 5.157,
+   "spoken": "ここまでのまとめ。エルウィニアンの裏道と屋敷の隠し通路で、教団の壁の中へ入ったわ。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_60e0df8c360bb60a3e35.wav",
+   "sec": 1.963,
+   "spoken": "教団の中には何があったのだ？"
+  }
+ ],
+ "6-01-cradle": [
+  {
+   "wav": "cache/voice/metan_ee3030e3683c2f57d678.wav",
+   "sec": 5.605,
+   "spoken": "隠し通路から地下聖堂を抜けてくにんの揺りかごに着くわ。セドラスは揺りかごはオリアナの野望の中心だ。"
+  },
+  {
+   "wav": "cache/voice/metan_eb6d73a5a98dc6729921.wav",
+   "sec": 3.893,
+   "spoken": "教団は赤ちゃんのころから子どもを集めて、何年も試練をあたえてきたの。"
+  },
+  {
+   "wav": "cache/voice/metan_92ab9f631a52c6350efe.wav",
+   "sec": 4.293,
+   "spoken": "残った九人が救世主の候補。その一人ルメリウスはオリアナの息子なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_72e1bd751706e68430e8.wav",
+   "sec": 1.739,
+   "spoken": "オリアナに子どもがいたのだ！？"
+  }
+ ],
+ "6-02-note": [
+  {
+   "wav": "cache/voice/metan_4512fbee231c0810d24b.wav",
+   "sec": 3.243,
+   "spoken": "学長の記録にはルメリウスは模範的な生徒と書かれていたわ。"
+  },
+  {
+   "wav": "cache/voice/metan_902886120f6ab6371eb8.wav",
+   "sec": 5.312,
+   "spoken": "でも唯一の懸念があるとすれば、彼が支配的な母の囁きに耳を傾け続けているということだ。"
+  },
+  {
+   "wav": "cache/voice/metan_a230b448d4a991bc4946.wav",
+   "sec": 6.953,
+   "spoken": "教団のネロがオリアナに送った手紙にはこうあるの。選択の儀式は博打ではない。正しき子が選ばれる、それは間違いない。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d1375a4d8e5c3768cc34.wav",
+   "sec": 2.037,
+   "spoken": "最初から決まっているみたいなのだ……。"
+  }
+ ],
+ "6-03-rite": [
+  {
+   "wav": "cache/voice/metan_3f0a03a9648bf02ab3fd.wav",
+   "sec": 6.255,
+   "spoken": "そして主人公たちは救世主を選ぶ剪定の儀式を見届けるの。剪定は木の枝を切って形を整えることよ。"
+  },
+  {
+   "wav": "cache/voice/metan_6775aeb89e8f96bf4d29.wav",
+   "sec": 2.475,
+   "spoken": "飲むのだ、楽園の子らよ！恐れることはない……。"
+  },
+  {
+   "wav": "cache/voice/metan_22e18634b34d41fc8de0.wav",
+   "sec": 4.032,
+   "spoken": "息子の血と母の肉によって……見よ！救世主は選ばれた……ルメリウス！。"
+  },
+  {
+   "wav": "cache/voice/metan_c96c5968c5174a9450af.wav",
+   "sec": 3.226,
+   "spoken": "選ばれたのはルメリウス。ほかの子どもたちは死んでしまうの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4db0eea13b2393c8a7df.wav",
+   "sec": 0.981,
+   "spoken": "ひどすぎるのだ……！"
+  },
+  {
+   "wav": "cache/voice/metan_419358e57eaddb42e8df.wav",
+   "sec": 4.192,
+   "spoken": "母の肉という言葉から、兄弟の母の亡骸が使われたという見方もあるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_663207a0237dd3fc8507.wav",
+   "sec": 2.767,
+   "spoken": "セドラスも叫ぶわ。なんてことを！許されんぞ！。"
+  }
+ ],
+ "6-04-essie": [
+  {
+   "wav": "cache/voice/metan_87498ca6a96858fd0cd5.wav",
+   "sec": 4.203,
+   "spoken": "生き残った七人目の子エッシーは級友たちの亡骸を見て主人公を疑うの。"
+  },
+  {
+   "wav": "cache/voice/metan_fd02fe684bab417868e2.wav",
+   "sec": 3.499,
+   "spoken": "お前が……お前がやったのね！ポーリアス！この異端者を殺さないと！。"
+  }
+ ],
+ "6-05-paulius": [
+  {
+   "wav": "cache/voice/metan_9ec75ea1c6afdfe4ee97.wav",
+   "sec": 4.666,
+   "spoken": "ボスはエッシーの守護者くにんの守護者、パウリウス。台詞ではポーリアスとも呼ばれるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b344522df83517339d61.wav",
+   "sec": 1.792,
+   "spoken": "パウリウスって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_e6e0b6a4d92b04a38e8d.wav",
+   "sec": 2.667,
+   "spoken": "口のきけない守護者で、いつもエッシーに付いていたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_95623a5092e39da0eff6.wav",
+   "sec": 2.795,
+   "spoken": "エッシーに異端者だと思われて、おそいかかってくるからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b9e8f1b5b980be3da0ce.wav",
+   "sec": 4.224,
+   "spoken": "エッシーは死んじゃ駄目よ！私の守護者でしょう！起きなさい、この馬鹿！と叫ぶの。"
+  }
+ ],
+ "6-06-sum": [
+  {
+   "wav": "cache/voice/metan_55c9c8278ae16dd8010a.wav",
+   "sec": 6.127,
+   "spoken": "ここまでのまとめ。教団は儀式でオリアナの息子ルメリウスを救世主に選び、ほかの子どもたちは死んでしまったわ。"
+  }
+ ],
+ "7-00-door": [
+  {
+   "wav": "cache/voice/zundamon_0b5f11c82213e00f6b2b.wav",
+   "sec": 1.835,
+   "spoken": "母の石棺はどうなったのだ？"
+  }
+ ],
+ "7-01-empty": [
+  {
+   "wav": "cache/voice/metan_dd53334ea788e7dde94e.wav",
+   "sec": 3.759,
+   "spoken": "古代の石棺の前でイノセンスはくずれ落ちるの。何も残っていない……。"
+  },
+  {
+   "wav": "cache/voice/metan_8396c7e2666e79721ed0.wav",
+   "sec": 2.965,
+   "spoken": "母上がいなければ、我々は魔獣の力に対抗できぬ。"
+  },
+  {
+   "wav": "cache/voice/metan_536b0eb80cedb2f2de4a.wav",
+   "sec": 4.799,
+   "spoken": "シンは違う！諦めてはならない。これは我らの背負うべき重荷。我らの責務だ。"
+  }
+ ],
+ "7-02-give": [
+  {
+   "wav": "cache/voice/metan_c212791da0e70d74ce2f.wav",
+   "sec": 5.193,
+   "spoken": "そしてイノセンスは決めるの。我が神性を私から切り離せ。私の意思でお前に与える。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6a41dd81205279f1c431.wav",
+   "sec": 1.397,
+   "spoken": "神様をやめるのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_1d70ec5cb4fab5ac7609.wav",
+   "sec": 5.209,
+   "spoken": "シンはそんなのは……狂っている。でもイノセンスはこれしか方法はない。やれ。今すぐに！。"
+  },
+  {
+   "wav": "cache/voice/metan_5b5a8a57ab2607d405f2.wav",
+   "sec": 3.381,
+   "spoken": "シンはお兄さんの神性を受け取って、イノセンスは人間になるの。"
+  },
+  {
+   "wav": "cache/voice/metan_0d3c3e0024a0a614467c.wav",
+   "sec": 1.643,
+   "spoken": "弟よ、お前は……我が誇りだ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_1f7ff01625be02ab8c2b.wav",
+   "sec": 0.768,
+   "spoken": "泣けるのだ……。"
+  }
+ ],
+ "7-03-circle": [
+  {
+   "wav": "cache/voice/metan_018539b4c80cb79bdfdd.wav",
+   "sec": 6.543,
+   "spoken": "弟に罪を着せて神様になった兄が、最後は弟に神性をわたす。兄弟の話がここで一回りしたとも読めるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_78f1041f7c0ab7081d51.wav",
+   "sec": 3.2,
+   "spoken": "シンは兄上の犠牲が我らを救ってくれるかもしれぬなと言うの。"
+  }
+ ],
+ "7-04-nero": [
+  {
+   "wav": "cache/voice/metan_fbd24cf4077e07764fb2.wav",
+   "sec": 4.261,
+   "spoken": "次は海の門をめざすわ。行列の広間のボスがユートピアの教皇、ネロ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e79d513f67aa89bfcb29.wav",
+   "sec": 1.376,
+   "spoken": "ネロって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_dce8610d6b3ffca51a03.wav",
+   "sec": 4.719,
+   "spoken": "黄昏の教団のえらい人よ。儀式は博打ではないとオリアナに約束していた人なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_09ff9127f17ed5d65800.wav",
+   "sec": 2.859,
+   "spoken": "海の門へ向かう行列の広間で待ちかまえているからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fd2e2e7b8ac5bd7fe1d5.wav",
+   "sec": 4.57,
+   "spoken": "貴族のテラスへ進めるわ。そこから救世主になったルメリウスの演説が聞こえるの。"
+  }
+ ],
+ "7-05-speech": [
+  {
+   "wav": "cache/voice/metan_939a7ebfae615edbeadc.wav",
+   "sec": 5.375,
+   "spoken": "私は失敗しないこれが私の約束だ。これが……我々の宿命だ。群衆は救世主様、万歳！。"
+  }
+ ],
+ "7-06-magnus": [
+  {
+   "wav": "cache/voice/metan_2748337e81174f7c5811.wav",
+   "sec": 2.517,
+   "spoken": "海の門の前のボスが救世主の槌、マグヌス。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3f4fccea0801f6069f77.wav",
+   "sec": 1.685,
+   "spoken": "マグヌスって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_96926f707c00897f410f.wav",
+   "sec": 1.952,
+   "spoken": "救世主ルメリウスを守る護衛よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b87bd55ef59ea00c75b9.wav",
+   "sec": 4.517,
+   "spoken": "海の門を開けるためよ。ゲームでもマグヌスを倒したあとにレバーで海の門を開けるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8ef2b03d3b082c69302b.wav",
+   "sec": 3.615,
+   "spoken": "海の門が開くわ。セドラスは皆と合流しよう。戦争だ！。"
+  }
+ ],
+ "7-07-fleet": [
+  {
+   "wav": "cache/voice/metan_ab8d2118a0ad6c51d953.wav",
+   "sec": 4.448,
+   "spoken": "港ではマコルとロードリ、アサラ、タヴァカイ、ドリヤニたち味方の艦隊が待っていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_d941bf698a3dceae43ce.wav",
+   "sec": 3.109,
+   "spoken": "ドリヤニは言うわ。オリアナを止めるのだ……何としてでも。"
+  }
+ ],
+ "7-08-sum": [
+  {
+   "wav": "cache/voice/metan_be3d9f60fe7343c58fee.wav",
+   "sec": 6.117,
+   "spoken": "ここまでのまとめ。イノセンスは神性をシンにわたして人間になり、海の門を開けて味方の艦隊を呼びこんだわ。"
+  }
+ ],
+ "8-00-door": [
+  {
+   "wav": "cache/voice/zundamon_54f7e422bc898c6d3a58.wav",
+   "sec": 1.301,
+   "spoken": "いよいよ決戦なのだ！"
+  }
+ ],
+ "8-01-square": [
+  {
+   "wav": "cache/voice/metan_469e6ffb57f55bdf23a5.wav",
+   "sec": 5.189,
+   "spoken": "救世主の広場はセドラスいわくこのみやこ市の脈打つ心臓。教団の砲撃がふりそそぐの。"
+  },
+  {
+   "wav": "cache/voice/metan_2188834caae99fd7d191.wav",
+   "sec": 5.637,
+   "spoken": "タヴァカイは進め！オリアスは再びカルイを恐れるだろう！。アサラはここまで来たのだ！こんな所でひかぬぞ！。"
+  }
+ ],
+ "8-02-elw": [
+  {
+   "wav": "cache/voice/metan_ab0d5c42944ce8c70ec0.wav",
+   "sec": 2.848,
+   "spoken": "エルウィニアンも来るけど、セドラスは帰らせようとするの。"
+  },
+  {
+   "wav": "cache/voice/metan_2c92f3e00492336a8d1b.wav",
+   "sec": 4.666,
+   "spoken": "じゃあ……何があっても……私の所に戻ってきて。でないと……絶対許さないから。"
+  },
+  {
+   "wav": "cache/voice/metan_1656850ed8e3d0592201.wav",
+   "sec": 2.667,
+   "spoken": "今までお前を失望させたことがあったか、エル？。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7b53ebd209e9895bbbd0.wav",
+   "sec": 0.992,
+   "spoken": "かっこいいのだ……！"
+  }
+ ],
+ "8-03-face": [
+  {
+   "wav": "cache/voice/metan_f0e9623395165882ad99.wav",
+   "sec": 4.399,
+   "spoken": "魔獣の前でシンとオリアナが向き合うわ。シンは直ちにこの馬鹿な真似をやめるのだ！。"
+  },
+  {
+   "wav": "cache/voice/metan_d3f679a62dc36745dc3e.wav",
+   "sec": 2.464,
+   "spoken": "オリアナはもう良い！神々は死なねばならない。"
+  },
+  {
+   "wav": "cache/voice/metan_fa9c4d8732ff8bf68bb9.wav",
+   "sec": 4.213,
+   "spoken": "セドラスもあと何人殺すつもりだ？と叫ぶけど、オリアナは黙れ、異端者よ。"
+  },
+  {
+   "wav": "cache/voice/metan_ed3fe0e93ba142095d10.wav",
+   "sec": 3.328,
+   "spoken": "このあとセドラスがどうなったかは、ゲームの文だけではっきりしないの。"
+  }
+ ],
+ "8-04-lumerius": [
+  {
+   "wav": "cache/voice/metan_0b1f7e66dc59aea1d750.wav",
+   "sec": 1.931,
+   "spoken": "最後のボスが救世主、ルメリウス。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b48223a76d194eb99043.wav",
+   "sec": 1.803,
+   "spoken": "ルメリウスって何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1ccfc750a57b08dd105b.wav",
+   "sec": 2.613,
+   "spoken": "儀式で選ばれた救世主で、オリアナの息子よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_6465c8ec72082ae20461.wav",
+   "sec": 3.765,
+   "spoken": "オリアナがこの邪魔者を排除せよと命じて、ルメリウスが向かってくるからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_78f3afc03cb9f6e3e975.wav",
+   "sec": 3.221,
+   "spoken": "ルメリウスは母上……失望させてしまいました……と倒れるの。"
+  }
+ ],
+ "8-05-end": [
+  {
+   "wav": "cache/voice/metan_a9ba813ad9d8cc5c1a54.wav",
+   "sec": 7.849,
+   "spoken": "戦いの途中には力が……抜けていく。何故です、母上？という声もあるわ。オリアナが息子の力を吸い上げたと考える人もいるの。"
+  },
+  {
+   "wav": "cache/voice/metan_b07f28e0d9ec27111032.wav",
+   "sec": 4.373,
+   "spoken": "オリアナは息子よ！何てことを！否！まだ時間はある！理想郷は我らのものだ！。"
+  },
+  {
+   "wav": "cache/voice/metan_b3bda53df6d1f14b15ee.wav",
+   "sec": 3.813,
+   "spoken": "そして魔獣を解放せよ！今すぐにだ！。シンはやめろ！と叫ぶわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_88516fccec8f12cba745.wav",
+   "sec": 1.525,
+   "spoken": "魔獣が出てきちゃうのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_73bbe13cf4d1a2ef261d.wav",
+   "sec": 4.815,
+   "spoken": "クエストはルメリウスは倒したが、まだ魔獣が残っているで終わるわ。続きはアクト6よ。"
+  }
+ ],
+ "8-06-sum1": [
+  {
+   "wav": "cache/voice/metan_6a69e7f851f5f78c7e25.wav",
+   "sec": 5.018,
+   "spoken": "ここまでのまとめ。救世主ルメリウスを倒したけど、オリアナは魔獣を解き放ってしまったわ。"
+  }
+ ],
+ "8-07-sum": [
+  {
+   "wav": "cache/voice/metan_4d2bca2debfc25cbd857.wav",
+   "sec": 1.579,
+   "spoken": "じゃあアクト5の全体のまとめ。"
+  },
+  {
+   "wav": "cache/voice/metan_07599e8b78c86083a7e9.wav",
+   "sec": 4.288,
+   "spoken": "教団をぬけたセドラスとエルウィニアンの手引きで、ほろびたみやこオリアスにしのびこんだ。"
+  },
+  {
+   "wav": "cache/voice/metan_197a6b55efc6935d2327.wav",
+   "sec": 6.091,
+   "spoken": "お兄さんのイノセンスを助けて、兄が弟に罪を着せて神様になった昔と、種子が生まれた母のことが分かった。"
+  },
+  {
+   "wav": "cache/voice/metan_f3e8aa3cdbb57f4791ab.wav",
+   "sec": 4.683,
+   "spoken": "教団は救世主ルメリウスを選び、イノセンスは神性をシンにわたして人間になったの。"
+  },
+  {
+   "wav": "cache/voice/metan_e02823b0e9388314ef3e.wav",
+   "sec": 3.808,
+   "spoken": "海の門を開けて救世主を倒したけど、魔獣は解き放たれてしまったわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ef6e0fb4ffe2eb53f6aa.wav",
+   "sec": 1.472,
+   "spoken": "アクト6が気になるのだ！"
+  }
+ ],
+ "8-08-ad": [
+  {
+   "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
+   "sec": 5.018,
+   "spoken": "それと宣伝を少しだけ。私たちはエグザイルデスクというクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_52ea176fa24a2c98554c.wav",
+   "sec": 4.427,
+   "spoken": "装備づくりのクラフトを無料で試せるから気になったら概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e4997434b85e66cec6fe.wav",
+   "sec": 2.667,
+   "spoken": "初心者さん向けの記事もいま準備中なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_bd66d46dae88182c2760.wav",
+   "sec": 0.821,
+   "spoken": "それじゃあまたね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_609eb3a5d6b321243d20.wav",
+   "sec": 0.768,
+   "spoken": "またなのだ！"
+  }
+ ]
+}

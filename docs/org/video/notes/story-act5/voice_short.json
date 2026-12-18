@@ -1,0 +1,79 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_463bec42f014944bcfa6.wav",
+   "sec": 2.24,
+   "spoken": "神様が弟に罪を着せていたのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_4b4a483a9594c9c51606.wav",
+   "sec": 2.955,
+   "spoken": "アクト5のシンとお兄さんのお話を1分でまとめるわね。"
+  }
+ ],
+ "s-02-sin": [
+  {
+   "wav": "cache/voice/metan_06ab3cb7254b251929da.wav",
+   "sec": 5.722,
+   "spoken": "シンはアクト1で助けたフードの神様。黄昏の教団からはおとしめられしものと呼ばれて憎まれてきたの。"
+  },
+  {
+   "wav": "cache/voice/metan_4449554f4c30fa80a41d.wav",
+   "sec": 4.651,
+   "spoken": "ほろびたみやこオリアスの神殿で、祭壇に縛られていたお兄さんイノセンスを助け出すわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c39e8c8e978ab3af212a.wav",
+   "sec": 1.525,
+   "spoken": "お兄さんも神様なのだ？"
+  }
+ ],
+ "s-03-god": [
+  {
+   "wav": "cache/voice/metan_988d7f6d90e2b551eb8c.wav",
+   "sec": 3.237,
+   "spoken": "そう。でもイノセンスは神様になった方法を打ち明けるの。"
+  },
+  {
+   "wav": "cache/voice/metan_739e40e90ee0766a3736.wav",
+   "sec": 5.977,
+   "spoken": "弟を糾弾したのだ。信じぬ者を焼いた。きぞんの恐怖を利用した。私はそうして神となった。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d5db09b93f0562da8d1b.wav",
+   "sec": 2.411,
+   "spoken": "弟に罪を着せて神様になったのだ……！"
+  }
+ ],
+ "s-04-give": [
+  {
+   "wav": "cache/voice/metan_d48f174c104e488fb166.wav",
+   "sec": 8.244,
+   "spoken": "そして母の力が残っていないと分かった時、兄は神性を弟にわたすと決めるの。我が神性を私から切り離せ。私の意思でお前に与える。"
+  },
+  {
+   "wav": "cache/voice/metan_c604c392768fc8790853.wav",
+   "sec": 4.154,
+   "spoken": "イノセンスは人間になって、こう言うわ。弟よ、お前は……我が誇りだ。"
+  }
+ ],
+ "s-05-more": [
+  {
+   "wav": "cache/voice/zundamon_1f7ff01625be02ab8c2b.wav",
+   "sec": 0.768,
+   "spoken": "泣けるのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_dbc6aec29375c91117d4.wav",
+   "sec": 3.52,
+   "spoken": "兄弟の母のことや、教団が育てた救世主のことも分かるわ。"
+  }
+ ],
+ "s-06-end": [
+  {
+   "wav": "cache/voice/zundamon_b79dda15d32076cbc79d.wav",
+   "sec": 2.656,
+   "spoken": "救世主との決戦は本編で解説しているのだ！"
+  }
+ ]
+}
