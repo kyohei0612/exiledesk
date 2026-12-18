@@ -34,7 +34,21 @@ interface Entry {
   implicits?: Implicit[]; implicitStats?: ImplicitStat[]; grants?: Array<{ en: string; level?: number }>;
   limits?: { prefixes: number; suffixes: number } | null; stats?: Stats; req?: Req; art?: string;
 }
-const T = table as unknown as { bases: Record<string, Entry>; gone: string[] };
+const RAW = table as unknown as { bases: Record<string, Entry>; gone: string[] };
+/**
+ * ベルトのチャームスロット: クライアント 1.0 の BaseItemTypes は、新しい 4 種 (「Has 1 Charm Slot」) のほかのベルトに
+ * チャームスロットの暗黙を持たない (書き出しの形。poe2db 1.0 の頁はどのベルトにも出す)。そのまま重ねると暗黙の行が消えるので、
+ * E-10 の 1.0 の暗黙 (パッチノート [1477]、implicits-100.json と同じ「Has (1-2) Charm Slots」、文だけ) を 1 行目に戻す (12-18 夕)
+ */
+const CHARM: Implicit = { en: "Has (1-2) Charm Slots", ja: "(1-2)個のチャームスロットを持つ" };
+const isBelt = (en: string, e: Entry): boolean => e.cls === "Belts" || e.stats?.cls === "Belt" || /\bBelt$/.test(en);
+const T = {
+  ...RAW,
+  bases: Object.fromEntries(Object.entries(RAW.bases).map(([en, e]) =>
+    e.implicits && isBelt(en, e) && !e.implicits.some((l) => /Charm Slot/.test(l.en))
+      ? [en, { ...e, implicits: [CHARM, ...e.implicits], implicitStats: [{ stats: [], tags: [] }, ...(e.implicitStats ?? [])] }]
+      : [en, e])),
+};
 const on = (en: string): Entry | undefined => T.bases[en];
 
 /** 置き場の行のベースの並びと baseInfo に 1.0 を当てる (patch.ts の applyExtras の baseInfo の後)。行の Map はその場で書き換える */

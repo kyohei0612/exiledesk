@@ -3,7 +3,8 @@
  * 出どころはパッチノート 1.0.0 の英語の原文 (docs/org/research/notes/poe2-683-craft/list-2.md)。
  * 12-18 夕: スイッチ client100 を片付けてテストの中もいつも 1.0 (E-10)。暗黙はクライアント 1.0 を poe2db に合わせた client-100-bases が
  * パッチノートの表 implicits-100.json より勝つので、値は poe2db 1.0 (data-cache/poe2db-pages-us-2026-12-18 の Crossbows・Belts) に合わせた。
- * ベルトのチャームスロットの行は poe2db 1.0 が全部のベルトに (1—3) を出し、エンジンは一部にしか無い (前からの差、ジン部長の宿題)。ここでは見ない
+ * ベルトのチャームスロット: クライアント 1.0 の書き出しはふつうのベルトに暗黙を持たないので、client-100-bases.ts が E-10 の 1〜2 (パッチノート [1477]) を戻す (12-18 夕)。
+ * poe2db 1.0 の頁は (1—3) を出す (パッチノートの「前は 1〜3」の値。オーナーの決め待ち)
  */
 import { describe, expect, it } from "vitest";
 import { applyExtras, htcBaseInfo, implicitStatsOf } from "../src/services/htc/patch";
@@ -50,7 +51,17 @@ describe("1.0 のベースの暗黙 (implicits-100.json)", () => {
     expect(ens("Serrated Quiver")).toEqual(["Attacks have (15-20)% chance to Maim on Hit"]);
     expect(implicitStatsOf("Toxic Quiver")[0]!.stats).toEqual([["base_poison_effect_+%", 15, 25]]);
   });
-  it("[1476]・[1495] ベルトの値 (チャームスロットの行は見ない)", () => {
+  it("[1477] チャームスロット 1〜2 は新しい 4 種 (1 つ) のほかのベルト全部の 1 行目 (文だけ)", () => {
+    const fresh = new Set(["Stalking Belt", "Invoking Belt", "Sinew Belt", "Forking Belt"]);
+    for (const [b, info] of Object.entries(htcBaseInfo())) {
+      if (info.cls !== "Belts") continue;
+      expect(ens(b)[0], b).toBe(fresh.has(b) ? "Has 1 Charm Slot" : "Has (1-2) Charm Slots");
+      expect(implicitStatsOf(b).length, b).toBe(ens(b).length);
+    }
+    expect(htcBaseInfo()["Heavy Belt"]!.implicits![0]!.ja).toBe("(1-2)個のチャームスロットを持つ");
+    expect(implicitStatsOf("Heavy Belt")[0]!.stats).toEqual([]);
+  });
+  it("[1476]・[1495] ベルトの値", () => {
     expect(ens("Fine Belt")).toContain("Flasks gain (0.25-0.33) charges per Second");
     expect(implicitStatsOf("Fine Belt").map((x) => x.stats)).toContainEqual([["generate_x_charges_for_any_flask_per_minute", 15, 20]]);
     expect(implicitStatsOf("Rawhide Belt").map((x) => x.stats)).toContainEqual([["flask_life_to_recover_+%", 30, 40]]);
