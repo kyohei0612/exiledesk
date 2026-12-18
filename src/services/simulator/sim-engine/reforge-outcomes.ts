@@ -58,11 +58,13 @@ export function markReforgeBlock(data: PatchData, item: StageItem, key: MarkKey,
 /**
  * 品 item に素材 key (`mark:<英語名>`) でリフォージ先 targets (MOD の id か系統、hint.remove と同じ。並びの順に印を付ける) に印を付けてリフォージした行き先の一覧 (p の和は 1)。
  * card を渡すと stepOutcomesByCard と同じ札まとめ (同じ札の行き先は p を足して 1 つ、代表は一番重い 1 本の道。途中の印は MOD・側・札ごと = 次の候補は系統と側で決まり段に左右されない)。
+ * ordered を付けると、束ねる札を印の順のまま並べる (並べ替えない = 同じ札の組でも、どの印にどの札が付いたかが違えば別の行き先。
+ * シミュの木の当たりの組の札 a: は付いた順で分かれるので、それを保つ。12-18 シミュの頼み、置いた瞬間の固まり)。
  * 渡さなければ段ごとに 1 本ずつ (リフォージ先が 2 つ以上だと STEP_OUTCOMES_MAX を超えやすい = "tooMany")
  */
 export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkKey, targets: readonly string[]): StepOutcome[] | null | "tooMany";
-export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkKey, targets: readonly string[], o: { card: CardOf }): CardOutcome[] | null | "tooMany";
-export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkKey, targets: readonly string[], o: { card?: CardOf } = {}): StepOutcome[] | CardOutcome[] | null | "tooMany" {
+export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkKey, targets: readonly string[], o: { card: CardOf; ordered?: boolean }): CardOutcome[] | null | "tooMany";
+export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkKey, targets: readonly string[], o: { card?: CardOf; ordered?: boolean } = {}): StepOutcome[] | CardOutcome[] | null | "tooMany" {
   if (!(typeof key === "string" ? [key] : key).every((k) => k.startsWith(MARK_PREFIX))) return null;
   if (markRules().markApplyAt !== "bench") return null;
   const m = markAll(data, item, key, targets);
@@ -120,8 +122,9 @@ export function markReforgeOutcomes(data: PatchData, item: StageItem, key: MarkK
   const c1 = new Map<StageMod, string>();
   const cardOf = (x: StageMod, gone: boolean): string => { let c = c1.get(x); if (c === undefined) c1.set(x, (c = card(x, gone))); return c; };
   const by = new Map<string, { s: Branch; p: number; top: number }>();
+  const line = (xs: string[]): string => (o.ordered ? xs : xs.sort()).join("+");
   for (const s of states) {
-    const k = `${s.added.map((x) => cardOf(x, false)).sort().join("+")}#${s.removed.map((x) => cardOf(x, true)).sort().join("+")}`;
+    const k = `${line(s.added.map((x) => cardOf(x, false)))}#${line(s.removed.map((x) => cardOf(x, true)))}`;
     const g = by.get(k);
     if (!g) by.set(k, { s, p: s.p, top: s.top });
     else { g.p += s.p; if (s.top > g.top) { g.s = s; g.top = s.top; } }
