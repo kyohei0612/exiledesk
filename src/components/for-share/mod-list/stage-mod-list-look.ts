@@ -65,11 +65,12 @@ const normalWeightNote = (): string[] => [
   tr("poe2db に無い物 (キャストスピードなど) は Craft of Exile の値や同じ系統から借りた値で、行に「重みは推定」の札", "Mods poe2db lacks (e.g. Cast Speed) use Craft of Exile's value or one borrowed from a matching group, marked \"Est. weight\" on the row"),
   tr("% は目安として見る", "Treat the % as estimates"),
 ];
-/** ブラッド MOD の重みの出どころ (poe2db もクライアントも全部 1 = 未公開なので、表の中は全部 1000 の仮 = blood-mods.ts の BLOOD_WEIGHT、E-43。オーナー 12-15「重みは全部1000で統一して」) */
+/** ブラッド MOD の重みの出どころ (poe2db もクライアントも全部 1 = 未公開なので、表の中は全部 1000 の仮 = blood-mods.ts の BLOOD_WEIGHT、E-43。オーナー 12-15「重みは全部1000で統一して」。
+ *  リフォージはその部位のブラッド MOD の中だけから引く = E-43、オーナー 12-18「ブラッドモッドのなかで確定」) */
 const bloodWeightNote = (): string[] => [
   tr("ゲームはブラッド MOD の重みを公表していない (poe2db・クライアントも全部同じ値)", "The game does not publish Blood mod weights (poe2db and the client list them all the same)"),
-  tr("ここでは全部 1000 の同じ重み (均一) で引いている (一般の MOD と並ぶ値)", "Here they all roll with the same weight of 1000 (uniform), on par with regular mods"),
-  tr("血の小瓶のリフォージで一般のサフィックスと一緒に引く", "Bloodvial reforges roll them together with regular suffixes"),
+  tr("ここでは全部 1000 の同じ重み (均一) で引いている", "Here they all roll with the same weight of 1000 (uniform)"),
+  tr("血の小瓶のリフォージはこの表の中だけから引く (どれも同じ出やすさ)", "Bloodvial reforges roll only from this list (all equally likely)"),
   tr("% は目安として見る", "Treat the % as estimates"),
 ];
 /** 節の見出しの青の札 (U-18): 短い文と出どころの行。札の無い節は null (エッセンス・創生の樹など重みで引かない節) */
