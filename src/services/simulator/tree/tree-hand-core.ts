@@ -168,6 +168,22 @@ export function reforgeOutcomesOf(data: PatchData, item: StageItem, key: string,
   m.set(k, r);
   return r;
 }
+/**
+ * (hand A9e) 札まとめのリフォージの行き先: 同じ札の並び (印の順のまま = ordered、ジン 48550ff9a) の行き先は割合を足して 1 本、代表は一番重い道。
+ * sig = 札を決める物 (呼ぶ側の覚えの鍵)。前は見本 1 つで 2 万 3 千通りの品を全部作り、置いた 1 回目が 1〜2 秒固まった (要望 538c296b 12-18)
+ */
+export function reforgeCardOutcomesOf(data: PatchData, item: StageItem, key: string, targets: readonly string[], card: (m: StageMod, gone: boolean) => string, sig: string): StepOutcome[] | null | "tooMany" {
+  let byItem = REFORGE_MEMO.get(data);
+  if (!byItem) REFORGE_MEMO.set(data, (byItem = new WeakMap()));
+  let m = byItem.get(item);
+  if (!m) byItem.set(item, (m = new Map()));
+  const k = `${key}|${targets.join(",")}|card:${sig}`, got = m.get(k);
+  if (got !== undefined) return got;
+  const [ts, keys] = targets.some(isMixMark) ? splitTargets(key, targets) : [null, null];
+  const r = markReforgeOutcomes(data, item, ts ? keys! : key, ts ?? targets, { card, ordered: true });
+  m.set(k, r);
+  return r;
+}
 /** リフォージの手が打てない理由 (null = 打てる)。エンジンの札そのまま (H10c) */
 export function reforgeBlockOf(data: PatchData, item: StageItem, key: string, targets: readonly string[]): string | null {
   if (!targets.some(isMixMark)) return markReforgeBlock(data, item, key, targets);

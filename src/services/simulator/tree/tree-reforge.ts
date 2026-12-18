@@ -11,7 +11,7 @@ import { heldOn, junkOf } from "./tree-aim";
 import { missAims } from "./tree-miss";
 import { isFortressHand, isUpgradeHand, mixKeysOf, splitMark } from "./tree-hands";
 import { bothKeyOf, type Aim, type OutKind, type TreeDoc } from "./tree-model";
-import { applyReforgeHand, reforgeOutcomesOf } from "./tree-hand-core";
+import { applyReforgeHand, reforgeCardOutcomesOf, reforgeOutcomesOf } from "./tree-hand-core";
 
 /** 血の小瓶のリフォージの手がある木 (run D16c: 割合・費用の説明に「ブラッド MOD の重みは仮」を 1 行) */
 export const hasBloodHand = (d: TreeDoc): boolean => Object.values(d.boxes).some((b) => !!b.hand && [b.hand.currency, ...mixKeysOf(b.hand)].some((k) => markRow(k)?.mark === "bloodmark"));
@@ -137,13 +137,19 @@ const DRAWS = 400;
 // 見本 1 つの打った後の品のうち、新しく固定になった MOD の中身が違う物だけ (最初に出た順)。分けの答え (reforgeOutcome) はその中身だけで決まり、
 // reforgeOuts は出た種類だけを見る (数は見ない) ので結果は同じ。見本 × 行き先で 1 回 18 万組を分けていた (置いた瞬間の固まり、要望 538c296b 12-18)
 const AFTERS_MEMO = new WeakMap<PatchData, WeakMap<StageItem, Map<string, StageItem[]>>>();
-function distinctAfters(data: PatchData, it: StageItem, key: string, ts: readonly string[]): StageItem[] {
+function distinctAfters(data: PatchData, it: StageItem, key: string, ts: readonly string[], own: readonly Aim[]): StageItem[] {
   let byItem = AFTERS_MEMO.get(data);
   if (!byItem) AFTERS_MEMO.set(data, (byItem = new WeakMap()));
   let m = byItem.get(it);
   if (!m) byItem.set(it, (m = new Map()));
-  const k = `${key}|${ts.join(",")}`, got = m.get(k);
+  const k = `${key}|${ts.join(",")}|${ownSigOf(own)}`, got = m.get(k);
   if (got) return got;
+  // 1 回目から軽く (覚えに頼らない): エンジンの札まとめで、付いた MOD ごとの「☑ の狙いのどれに当たるか (heldOn の 0/1 の並び)」を印の順のまま束ねる (ordered、ジン 48550ff9a)。
+  // 分けの答え (reforgeOutcome) はこの並びだけで決まるので、束ねた代表 1 本で同じ。前は見本ごとに 2 万 3 千通りの品を全部作っていた (置いた瞬間の固まり、要望 538c296b 12-18)。
+  // 混ぜた手は今までどおり全部の数え
+  const cardOf = (x: StageMod, gone: boolean): string => (gone ? x.modId : own.map((a) => (heldOn(data, [x], a, sameText) ? 1 : 0)).join(""));
+  const c = reforgeCardOutcomesOf(data, it, key, ts, cardOf, `own:${ownSigOf(own)}`);
+  if (Array.isArray(c)) { const out = c.filter((o) => !o.void).map((o) => o.item); m.set(k, out); return out; }
   const r = reforgeOutcomesOf(data, it, key, [...ts]);
   const afters = r === "tooMany" ? Array.from({ length: DRAWS }, (_, i) => applyReforgeHand(data, it, key, mulberry32(i + 1), [...ts])).filter((x) => x.applied).map((x) => x.item) : (r ?? []).filter((o) => !o.void).map((o) => o.item);
   const seen = new Set<string>(), out: StageItem[] = [];
@@ -157,7 +163,7 @@ export function reforgeOuts(data: PatchData, aims: readonly Aim[], items: readon
   for (const it of new Set(items)) { // 同じ見本 (同じ参照) は 1 回 (出た種類だけを見るので数は要らない)
     const ts = reforgeTargets(data, aims, it, marks);
     if (!ts?.length) continue;
-    for (const a of distinctAfters(data, it, key, ts)) pairs.push([it, a]);
+    for (const a of distinctAfters(data, it, key, ts, own)) pairs.push([it, a]);
   }
   // (hand I6) 回す・見本の分け (tree-outcome の ownOf) は当たりの箱の札だけを ☑ と数える。当たりの箱にならない ☑ の狙い (付いても外れと一緒にしか付かない) は外れに数え直す
   // (前は手を置く時だけ ☑ を当たりに数え、「外れ 1 個」の箱に誰も着かず見本がリフォージ前の品のままだった、12-18)
