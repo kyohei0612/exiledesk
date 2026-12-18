@@ -36,7 +36,8 @@ const guessed = (k, line) => k === "weight" && /db 1 \//.test(line) && (() => { 
 const counts = {};
 let skipped = 0;
 for (const [pg, groups] of Object.entries(audit.pages)) for (const [g, kinds] of Object.entries(groups ?? {})) for (const [k, list] of Object.entries(kinds ?? {})) {
-  if (!Array.isArray(list)) continue;
+  // 頁の無い部位にだけある段 (audit-poe2db-mods.mjs の noPage) は poe2db の表に出ないだけなので数えない (12-18 #17)
+  if (!Array.isArray(list) || k === "noPage") continue;
   const kept = list.filter((l) => !guessed(k, l));
   skipped += list.length - kept.length;
   if (kept.length) counts[`${pg} ${g} ${k}`] = kept.length;

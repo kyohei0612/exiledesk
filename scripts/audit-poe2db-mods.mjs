@@ -36,6 +36,11 @@ const { loadPatchSync, jaOfMod, tierDisplayRanges } = await bundleEntry("scripts
 const data = loadPatchSync();
 
 const RUNE_GROUP = Object.fromEntries(RUNE_POOLS.map((r) => [r.id, r.tag]));
+/**
+ * poe2db に頁の無い部位 (db-100.json の noPage。トラーサスキャノンの Crossbows_cannon など) は親の頁に並ぶが、その部位にだけある段
+ * (砲のグレネードの MOD・砲のルーンの MOD) は poe2db の表に出ないだけなので extra に数えず noPage に分けて並べる (12-18 解析君の照らし #17、ブラック)
+ */
+const NO_PAGE = new Set(JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/db-100.json"), "utf8")).noPage ?? []);
 
 
 const sideOf = (id) => (id === "1" ? "prefix" : id === "2" ? "suffix" : null);
@@ -89,7 +94,7 @@ for (const [pg, classes] of pages) {
     const ours = classes.flatMap((c) => ourTiers(data.bases.get(c), group).map((x) => ({ ...x, cls: c })));
     if (!db.length && !ours.length) continue;
     const used = new Set();
-    const issues = { missing: [], extra: [], weight: [], values: [] };
+    const issues = { missing: [], extra: [], weight: [], values: [], noPage: [] };
     for (const e of db) {
       const side = sideOf(e.ModGenerationTypeID);
       const k = famKey(e.ModFamilyList);
@@ -105,7 +110,7 @@ for (const [pg, classes] of pages) {
       const dw = Number(e.DropChance);
       if (group !== "desecrated" && Number.isFinite(dw) && dw !== hit.t.weight) issues.weight.push(`${label} | db ${dw} / こちら ${hit.t.weight} (${hit.m.id})`);
     }
-    for (const o of ours) if (!used.has(o)) issues.extra.push(`${o.side === "prefix" ? "P" : "S"} ${o.fams.join("+")} Lv${o.t.ilvl} ${o.m.id} (${o.cls}) | ${jaOfMod(o.m)} ${JSON.stringify(o.t.ranges)} w${o.t.weight}`);
+    for (const o of ours) if (!used.has(o)) issues[NO_PAGE.has(o.cls) ? "noPage" : "extra"].push(`${o.side === "prefix" ? "P" : "S"} ${o.fams.join("+")} Lv${o.t.ilvl} ${o.m.id} (${o.cls}) | ${jaOfMod(o.m)} ${JSON.stringify(o.t.ranges)} w${o.t.weight}`);
     for (const [k, v] of Object.entries(issues)) { bump(`${group}.${k}`, v.length); if (!v.length) delete issues[k]; }
     bump(`${group}.db段`, db.length);
     if (Object.keys(issues).length) out[group] = issues;
