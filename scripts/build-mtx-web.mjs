@@ -159,7 +159,7 @@ for (const it of mtx.items) if (it.t) seriesFirst.set(it.t, Math.min(seriesFirst
 
 /** 名前か絵が同じ行の分け方 (12-17 オーナー「調べてくれ」): 二重の行は出さない (drop)、別物は名前に添える (add)。行番号の名前が変わったら止める */
 const same = JSON.parse(readFileSync(resolve(ROOT, "scripts/mtx-same-1217.json"), "utf8"));
-for (const x of [...same.drop, ...same.add, ...same.noArt]) {
+for (const x of [...same.drop, ...same.add, ...same.noArt, ...(same.artFix ?? [])]) {
   const it = mtx.items.find((m) => m.i === x.i);
   if (it?.en !== x.en) throw new Error(`mtx-same-1217.json の行 ${x.i} が ${x.en} でない (${it?.en})`);
 }
@@ -167,6 +167,8 @@ const dropSame = new Set(same.drop.map((x) => x.i));
 const addName = new Map(same.add.map((x) => [x.i, x]));
 /** ゲームの表の絵が別の品の物で、正しい絵が無い行は絵を出さない */
 const noArt = new Set(same.noArt.map((x) => x.i));
+/** ゲームの表の絵が別の品の物で、外 (poedb・公式ショップ) で正しい絵を見つけた行は、その絵 (<a>.webp) に替える */
+const artFix = new Map((same.artFix ?? []).map((x) => [x.i, x.a]));
 const items = [];
 /** items と同じ並びのクライアントのシリーズの札 (ShopTag、一式の見分けに使う。出力には入れない) */
 const series = [];
@@ -186,6 +188,7 @@ for (const it of mtx.items) {
   // 表の行は後から足された物が後ろに付くので、行そのままより札の初めの行の方が発売の順に合う (poedb の 7 つのパックの発売日の順と合うのを見た)。札の無い物は日付が分からないので無し (最後)
   if (it.t) row.o = seriesFirst.get(it.t) + it.i / 100000;
   Object.assign(row, originOf(it.en, it.a));
+  if (artFix.has(it.i)) row.a = artFix.get(it.i); // 札は元の絵の番号で引いた後に替える
   const add = addName.get(it.i); // 出どころは元の名前で引いた後に添える
   if (add) { row.ja += ` (${add.ja})`; row.en += ` (${add.enAdd})`; }
   items.push(row);

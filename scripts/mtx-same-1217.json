@@ -8,6 +8,9 @@
  "noArt": [
   { "i": 5699, "en": "Firefly Swarm", "why": "ゲームの表の絵の指し先が緑のバジリスク (別の品の絵)。この行の正しい絵は外に見つからないので絵なし。公式ショップの Firefly Swarm Pet は別の行 (5701)" }
  ],
+ "artFix": [
+  { "i": 5248, "en": "Originator's Weapon Effect", "a": 105248, "why": "アプリの絵 5248.webp は覚醒者の武器エフェクト (5259) の絵 (公式ショップのデイリーディールの絵 AwakenersWeaponEffect_DailyDeals.png と同じ)。poedb の OriginatorsWeaponEffect.webp を 128px にして 105248.webp に (OriginatorsWeaponEffect_DailyDeals.png と合う、12-18 スキン部長)" }
+ ],
  "add": [
   { "i": 6023, "en": "Mel", "ja": "プレミアム", "enAdd": "Premium" },
   { "i": 7530, "en": "Warp Rune", "ja": "青", "enAdd": "Blue" },
