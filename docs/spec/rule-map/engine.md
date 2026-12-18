@@ -18,7 +18,7 @@
 | E-04 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-05 | 口 | — |
 | E-06 | 印 | scripts/_data-fixes-entry.ts:(頭)・scripts/build-spell-tags-100.mjs:(頭)・scripts/check-data-fixes.mjs:(頭)・scripts/data-all.mjs:(頭)・scripts/data-backup.mjs:(頭) ほか 10 |
-| E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 15 |
+| E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭)・scripts/build-weights-100.mjs:(頭) ほか 16 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |
 | E-11a | 印 | scripts/build-essence-families-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:held・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/mod-list.ts:ListRow ほか 18 |
@@ -100,13 +100,13 @@
 | E-71 | 印 | src/services/craft-stage/apply-essence.ts:isQualityCapMod・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/other-specs.ts:CATALYST_SPECS・src/services/craft-stage/stage-core.ts:catalystQualityApplies・src/services/tutorial/quiz-tutorials.ts:rule ほか 2 |
 | E-71a | 印 | src/services/craft-stage/spec/parts.ts:CATALYST_ROLLS |
 | E-72 | 印 | src/services/htc/quality.ts:displayedValue・src/services/tutorial/topic-courses-adv.ts:SPELL_RAW・src/services/tutorial/topic-courses-guide.ts:RAW・tests/engine-rules.test.ts:(頭) |
-| E-73 | 印 | src/services/craft-stage/element-convert.ts:hasResOf・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/other-specs.ts:EMOTION_SPEC ほか 19 |
+| E-73 | 印 | src/services/craft-stage/element-convert.ts:hasResOf・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/other-specs.ts:EMOTION_SPEC ほか 21 |
 | E-73a | 印 | src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/spec/other-specs.ts:FLUX_SPECS・src/services/simulator/paste/item-text-solve.ts:(頭)・src/services/simulator/paste/item-text-solve.ts:STACK_RES・src/services/simulator/paste/item-text-solve.ts:keys ほか 6 |
 | E-74 | 印 | src/services/craft-stage/apply-extra.ts:INFUSER_CORRUPT_P |
 | E-75 | 印 | scripts/analysis/socket-as-gear-probe.mjs:(頭)・scripts/analysis/socket-as-gear-probe.mjs:byName・scripts/analysis/socket-as-gear-probe.mjs:ok・src/components/for-share/mod-list/rune-on.ts:(頭)・src/services/craft-stage/stage-runes-data.ts:(頭) ほか 3 |
 | E-76 | 印 | src/services/craft-stage/spec/other-specs.ts:ARTIFICER_SPEC・src/services/craft-stage/stage-runes.ts:socketCapOf |
 | E-76a | 印 | src/services/simulator/sim-engine/goal-runes.ts:(頭)・src/services/simulator/sim-engine/start-fracture.ts:free・src/views/daily/daily-show-item.ts:(頭) |
-| E-77 | 印 | src/services/craft-stage/augment-rules.ts:IN100・src/services/craft-stage/spec/other-specs.ts:RUNE_SPEC・src/services/craft-stage/stage-runes-data.ts:(頭)・src/services/craft-stage/stage-runes-data.ts:BASE_NOW・src/services/htc/soul-mods-100.ts:(頭) ほか 4 |
+| E-77 | 印 | src/services/craft-stage/augment-rules.ts:IN100・src/services/craft-stage/spec/other-specs.ts:RUNE_SPEC・src/services/craft-stage/stage-runes-data.ts:(頭)・src/services/htc/soul-mods-100.ts:(頭)・tests/bases-100.test.ts:(頭) ほか 3 |
 | E-77a | 印 | src/services/craft-stage/augment-bound-100.ts:BOUND_IN_100_EN・src/services/craft-stage/augment-rules.ts:boundIn100・src/services/currency/currency-hover.ts:boundIn100Text・src/services/simulator/tree/tree-rune-held.ts:runeSkip・tests/augment-rules.test.ts:A ほか 1 |
 | E-78 | 印 | scripts/build-runeforged.mjs:(頭)・src/components/for-share/item/RuneforgedRows.vue:<template>・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/stage-props.ts:runicWardOf・src/services/craft-stage/stage-props.ts:runeforgedStatsOf ほか 3 |
 | E-79 | 印 | src/services/craft-stage/apply-extra.ts:dropForesight |

@@ -169,10 +169,30 @@ export const jewelEmotionsOf = (cls: string): JewelBases["emotions"][string] => 
  */
 type ModStatFill = { stats: string[][]; fixed?: Array<Array<[string, number]>>; text?: string; tags?: string[] };
 const MOD_STATS = modStats as unknown as Record<string, ModStatFill>;
+/**
+ * 1.0 で出た部位 (db-100.json の rows) は表 mod-stats.json に行が無い。行は似た部位を写して作った (scripts/_db-100-new-rows.mjs の seed・like) ので、
+ * 同じ MOD の名前の後ろ半分で写し元の部位の行を引く (12-18 夕、片手剣などでエッセンスの追加ダメージが上の数値に乗っていなかった)。
+ * 段の数が違う時は写し元の一番上の段の stat (同じ MOD の段どうしは stat が同じ)
+ */
+const NEW_ROW_LIKE: Record<string, string[]> = {
+  OneHand_Swords: ["Spears", "OneHand_Maces"], TwoHand_Swords: ["Spears", "TwoHand_Maces", "Quarterstaves"],
+  Daggers: ["Quarterstaves", "Spears"], Traps: ["Quarterstaves", "Bows", "Crossbows"],
+};
+const modStatFill = (modId: string): { f: ModStatFill; via: boolean } | null => {
+  if (MOD_STATS[modId]) return { f: MOD_STATS[modId]!, via: false };
+  const [cls, rest] = [modId.slice(0, modId.indexOf("/")), modId.slice(modId.indexOf("/") + 1)];
+  for (const like of NEW_ROW_LIKE[cls] ?? []) {
+    const f = MOD_STATS[`${like}/${rest}`] ?? MOD_STATS[`${like}/${rest.replace(/_\d+$/, "")}`];
+    if (f) return { f, via: true };
+  }
+  return null;
+};
 export function filledStatsOf(modId: string, tierIndex: number): { stats: string[]; fixed: Array<[string, number]> } | null {
-  const f = MOD_STATS[modId];
-  const stats = f?.stats[tierIndex];
-  return stats?.length ? { stats: swapStatsPools100(modId, swapStats100(modId, stats)), fixed: f!.fixed?.[tierIndex] ?? [] } : null; // 1.0 で替わった行 (changed-in-100.ts)
+  const hit = modStatFill(modId);
+  if (!hit) return null;
+  const i = hit.via ? Math.min(tierIndex, hit.f.stats.length - 1) : tierIndex;
+  const stats = hit.f.stats[i];
+  return stats?.length ? { stats: swapStatsPools100(modId, swapStats100(modId, stats)), fixed: hit.f.fixed?.[i] ?? [] } : null; // 1.0 で替わった行 (changed-in-100.ts)
 }
 
 /**

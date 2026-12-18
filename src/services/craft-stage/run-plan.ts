@@ -196,7 +196,7 @@ export function stepEn(currency: string): string | null {
     return k === "max" ? "Set Sanctified values to max" : k === "min" ? "Set Sanctified values to min" : `Set Sanctified multiplier to ×${Number(k) / 100}`;
   }
   const rk = isRune(currency) ? parseRuneKey(currency) : null;
-  if (rk) return rk.socket ? `${runeEnNow(rk.en)} (socket ${rk.socket})` : runeEnNow(rk.en); // ルーン系の 1.0 の名前 (runes100On の間だけ)
+  if (rk) return rk.socket ? `${runeEnNow(rk.en)} (socket ${rk.socket})` : runeEnNow(rk.en); // ルーン系の 1.0 の名前
   return null;
 }
 

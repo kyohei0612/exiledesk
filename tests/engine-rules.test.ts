@@ -37,7 +37,9 @@ const SIDES: StageSide[] = ["prefix", "suffix"];
 describe("エンジンの決まり (設計図の番号)", () => {
   it("E-11b: 段のレベルがアイテムレベルを超える一般 MOD は付かない (ジュエル以外の全部の行 × アイテムレベル 3 つ、錬金で付く MOD)", () => {
     const firstBase = new Map<string, string>();
-    for (const [name, row] of Object.entries(baseRows as Record<string, string>)) if (!firstBase.has(row)) firstBase.set(row, name);
+    // 1.0 に無いベース (Armoured Cap ほか、client-100-bases の gone) は飛ばす (12-18 夕、テストの中も 1.0)
+    const live = new Set([...data.bases.values()].flatMap((c) => c.bases ?? []));
+    for (const [name, row] of Object.entries(baseRows as Record<string, string>)) if (!firstBase.has(row) && live.has(name)) firstBase.set(row, name);
     let checked = 0;
     const rows = new Set<string>();
     for (const [row, base] of firstBase) {

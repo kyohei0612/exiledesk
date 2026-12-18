@@ -8,7 +8,7 @@ import { loadPatch } from "./helpers/patch";
 import { parseJaItem, targetsFor } from "../src/services/htc/paste";
 
 const data = loadPatch();
-const staff = (line: string) => parseJaItem(["Rarity: Rare", "Doom Song", "Chiming Staff", "--------", "Item Level: 82", "--------", line, "50% increased Spell Damage"].join("\n"));
+const staff = (line: string) => parseJaItem(["Rarity: Rare", "Doom Song", "Chiming Staff", "--------", "Item Level: 82", "--------", line, "50% more Spell Damage"].join("\n")); // 1.0 は杖のスペルダメージが more (poe2db 1.0)
 
 describe("アルダーで重ねた獲得", () => {
   it("100% の火は 火 + もう 1 つの元素 (冷気か雷) の 2 つ、最後にアルダーの情熱 (杖の 1 つの上限は 60%)", () => {

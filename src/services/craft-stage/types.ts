@@ -34,7 +34,7 @@ export interface StageMod {
   fractured?: boolean;
   /** 1.0 の印 (フォージマーク・ブラッドマーク、E-43)。fractured が無い間はリフォージ待ちの印、立てば印で固定になった MOD (数は E-43a) */
   mark?: "forgemark" | "bloodmark" | "upgrade";
-  /** 印を付けた素材の英語名 (marks-100.json の鍵。リフォージで付く MOD の pool を引く) */
+  /** 印を付けた素材の英語名 (marks-db-100.json の鍵。リフォージで付く MOD の pool を引く) */
   markBy?: string;
   desecrated?: boolean;
   /** 特殊 MOD のルーン (コルの狩りなど) の MOD = そのルーンの id。重みは公開データに無く仮定 (要望 ㉙) */

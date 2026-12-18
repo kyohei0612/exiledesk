@@ -64,10 +64,12 @@ describe("液化した感情", () => {
     const d = A(it, "desecrate", 40);
     expect(d.suffixes.length).toBe(3);
     it = A(d, "reveal:1", 41);
-    // 左の消去のお告げで侮蔑 (プレ) を消す: サフィ 3 つは残る (上限を超えた状態)
+    // 1.0 (E-73 の 1.0 の行、エミュ): 古代でない強力な液化した軽蔑の物も固定。左の消去のお告げでも侮蔑 (プレ) は外れない
     const contempt = it.prefixes.find((m) => m.modId.endsWith("AdditionalSuffixAllowed"))!;
-    let after = it;
-    for (let s = 1; s <= 30 && after.prefixes.some((m) => m === contempt); s++) { const r = applyCurrency(data, it, "annul", mulberry32(s), ["OmenofSinistralAnnulment"]); if (r.removed?.[0]?.modId === contempt.modId) after = r.item; }
+    expect(contempt.fractured).toBe(true);
+    for (let s = 1; s <= 30; s++) { const r = applyCurrency(data, it, "annul", mulberry32(s), ["OmenofSinistralAnnulment"]); if (r.applied) expect(r.removed?.[0]?.modId).not.toBe(contempt.modId); }
+    // 動画 (0.4) はここで侮蔑を外してサフィ 3 つ (上限を超えた状態) にした。1.0 では打って作れないので、その状態を直に作って続きの決まりを見る (12-18 夕)
+    const after: StageItem = { ...it, prefixes: it.prefixes.filter((m) => m !== contempt) };
     expect(after.suffixes.length).toBe(3);
     expect(after.prefixes.length).toBe(1);
     it = A(after, "exalt", 50);

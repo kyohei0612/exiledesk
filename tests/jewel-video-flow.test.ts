@@ -33,10 +33,11 @@ describe("1.0 (E-73): 古代の軽蔑の MOD だけフラクチャー扱い", ()
     expect(mod.fractured).toBe(true);
     expect(annulKeeps(item).every(Boolean)).toBe(true);
   });
-  it("古代でない強力な液化した軽蔑 (基本ジュエル) の物は固定でなく、左の消去で外れうる", () => {
+  // 1.0 の行の下 (オーナー 12-11、クライアント 1.0.0.1 の説明文): エミュで打つ時は古代でない強力な液化した軽蔑の物も固定。シミュの数え上げは古代だけのまま (オーナーの確かめ待ち)
+  it("古代でない強力な液化した軽蔑 (基本ジュエル) の物も、エミュで打つと固定で、左の消去で外せない", () => {
     const { item, mod } = contemptOnPrefix("Sapphire", "emotion:Potent Liquid Contempt");
-    expect(mod.fractured).toBeFalsy();
+    expect(mod.fractured).toBe(true);
     expect(mod.crafted).toBe(true);
-    expect(annulKeeps(item).some((k) => !k)).toBe(true);
+    expect(annulKeeps(item).every(Boolean)).toBe(true);
   });
 });

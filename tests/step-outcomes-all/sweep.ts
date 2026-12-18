@@ -32,8 +32,13 @@ export function statesOf(base: string): Array<[string, StageItem]> {
   return [...baseStates(base, 82), ...moreStatesOf(base, 82).filter(([l]) => MORE.has(l))];
 }
 
+/**
+ * 液化した軽蔑の「プレ / サフィ +1 個」の固定の印は比べない: E-73 の 1.0 の行の下で、エミュで打つ時だけ古代でない物も固定にし、
+ * シミュの数え上げは古代だけのまま (オーナーの確かめの後に移す)。決めた差なので、ここで食い違いとして落とさない (12-18 夕)
+ */
+const CONTEMPT = /\/Emotion_CraftedJewelAdditional(Prefix|Suffix)Allowed$/;
 /** 品の形 (値は見ない)。不成立は "void" */
-const sig = (it: StageItem): string => JSON.stringify([it.rarity, !!it.corrupted, it.quality, it.catalystQuality ?? 0, ...[...it.prefixes, ...it.suffixes].map((m) => `${m.side}:${m.modId}#${m.tierIndex}${m.fractured ? "f" : ""}${m.unrevealed ? "u" : ""}${m.crafted ? "c" : ""}${m.abyssMark ? "a" : ""}`).sort()]);
+const sig = (it: StageItem): string => JSON.stringify([it.rarity, !!it.corrupted, it.quality, it.catalystQuality ?? 0, ...[...it.prefixes, ...it.suffixes].map((m) => `${m.side}:${m.modId}#${m.tierIndex}${m.fractured && !CONTEMPT.test(m.modId) ? "f" : ""}${m.unrevealed ? "u" : ""}${m.crafted ? "c" : ""}${m.abyssMark ? "a" : ""}`).sort()]);
 
 /** お告げの組: 無し・1 枚・一緒に効く 2 枚 (同じ排他の組は除く = 画面で一緒に掛けられない) */
 export function omenSets(key: string): string[][] {

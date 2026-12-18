@@ -2,21 +2,12 @@
  * stage-runes-data.ts — ルーン・ソウルコア・アイドルの表 (stage-runes.json) と絆 (rune-bonded.json) に 1.0 の差分を重ねる 1 か所
  * (ジン部長 12-09、E-75・E-77 の 1.0 の行。紙 docs/org/emulator/notes/2026-12-09-patch100-plan.md の #23〜#35)。
  * 1.0 の差分は stage-runes-100.json (パッチノート 1.0.0 の数と文)。元の表は書き換えない。
- * ルーン系の 1.0 は 12-17 から本番で読む (オーナー 12-17「ルーンと聖別から」。12-09「実装まだでいいや」で切っていた)。スイッチ client100 と同じ答え
- * (本番は RELEASED)。runes100On() が偽の時は 0.4 の表で答える (ただし 1.0 で手に入らない物の available:false だけはいつも当てる = BASE_NOW)。
- * vitest の中は client100 と同じく環境変数 RUNES100=1 の時だけ 1.0 (golden を 0.4 のままにする、tests/helpers/runes100.ts)。
- * RUNES・BONDED は元の表と同じ鍵の入れ物で、読む時ごとに runes100On() を見る
+ * ルーン系の 1.0 は 12-17 から本番で読み、12-18 夕からテストの中もいつも 1.0 (前のスイッチ runes100On と vitest の中の RUNES100 の 0.4 の道は外した。
+ * client100 の片付けの続き、オーナー 12-18「db 通りでええ」、ブラック経由)。
  */
 import runesRaw from "./stage-runes.json";
 import bondedRaw from "./rune-bonded.json";
 import patchRaw from "./stage-runes-100.json";
-
-/** 1.0 のルーン系の表を読むか (本番はいつも。vitest の中は RUNES100=1 の時だけ、外でも RUNES100=0 で切れる) */
-export const runes100On = (): boolean => {
-  const e = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  if (e?.VITEST) return e.RUNES100 === "1";
-  return e?.RUNES100 !== "0";
-};
 
 type Stat = { id: string; value: number };
 type Effect = { cat: string; catJa: string; stats: Stat[]; ja: string; en: string };
@@ -45,25 +36,15 @@ const BASE_BONDED = (bondedRaw as unknown as { bonded: Bonded }).bonded;
 const P = patchRaw as unknown as Patch;
 const ADDED = P.added ?? {};
 /**
- * 1.0 で手に入らなくなった物 (重ね表の rows で available:false の行 = 先見のルーン 4 段 [1335]・キングスガードの遺産 (disabled))。
- * ルーン系の 1.0 のスイッチ runes100On() に関わらず、今から棚に出さない・はめられない (オーナー 12-12「差分で不要のやつは整理して出ないやつは削除して」、E-77 の 1.0 の行)。
- * 行は消さない (貼り付けの名前引きは読む)
- */
-const BASE_NOW: Record<string, Row> = {
-  ...BASE,
-  ...Object.fromEntries(Object.entries(P.rows).filter(([en, r]) => r.available === false && BASE[en]).map(([en]) => [en, { ...BASE[en]!, available: false }])),
-};
-
-/**
  * 画面・手順の文・値段の鍵に出す今の英語名。鍵 (en) は 0.4 の英語名のまま (手順・URL の鍵を変えない)。
- * runes100On() の間だけ 1.0 の名前 (解放のルーン = Rune of Liberation・ルーンファーザーの目の遺産 = Legacy of Eyes of the Runefather、パッチノート 1.0.0)、
- * 偽の間と名前の変わらない物は en のまま。呼ぶ所: run-plan.ts の手の英語の文・棚 (craft-stage-shelf.ts の enOf・priceOfKey)・シミュ (TreeGoalRunes.vue)
+ * 1.0 の名前 (解放のルーン = Rune of Liberation・ルーンファーザーの目の遺産 = Legacy of Eyes of the Runefather、パッチノート 1.0.0)、
+ * 名前の変わらない物は en のまま。呼ぶ所: run-plan.ts の手の英語の文・棚 (craft-stage-shelf.ts の enOf・priceOfKey)・シミュ (TreeGoalRunes.vue)
  */
-export const runeEnNow = (en: string): string => (runes100On() ? P.rows[en]?.enNow ?? en : en);
-/** 1.0 で増えた物の行 (runes100On() が偽の時は無い) */
-export const addedIn100 = (en: string): AddedRune | null => (runes100On() ? ADDED[en] ?? null : null);
-/** 1.0 で値の変わった魂の MOD (runes100On() が偽の時は空) */
-export const soulMods100 = (): SoulMod100[] => (runes100On() ? P.soulMods ?? [] : []);
+export const runeEnNow = (en: string): string => P.rows[en]?.enNow ?? en;
+/** 1.0 で増えた物の行 */
+export const addedIn100 = (en: string): AddedRune | null => ADDED[en] ?? null;
+/** 1.0 で値の変わった魂の MOD */
+export const soulMods100 = (): SoulMod100[] => P.soulMods ?? [];
 
 const RUNES_100: Record<string, Row> = {
   ...Object.fromEntries(Object.entries(BASE).map(([en, r]) => {
@@ -80,20 +61,8 @@ const BONDED_100: Bonded = {
 };
 
 /**
- * 元の表と同じ鍵のまま、読む時に runes100On() で 0.4 / 1.0 の行を返す。
- * 鍵の列挙 (Object.keys / entries・in) も 1.0 の表で答える (1.0 で増えた行が棚・貼り付けの名前引きに出るように)
+ * 1.0 を重ねた表 (元の表と同じ鍵。1.0 で増えた行も鍵に出る = 棚・貼り付けの名前引き)。
+ * 1.0 で手に入らなくなった物 (先見のルーン 4 段 [1335]・キングスガードの遺産) は重ね表の rows の available:false で、行は消さない (貼り付けの名前引きは読む)
  */
-function switched<T extends object>(base: T, next: T): T {
-  const cur = (t: T): T => (runes100On() ? next : t);
-  return new Proxy(base, {
-    get: (t, k) => Reflect.get(cur(t), k),
-    has: (t, k) => Reflect.has(cur(t), k),
-    ownKeys: (t) => Reflect.ownKeys(cur(t)),
-    getOwnPropertyDescriptor: (t, k) => {
-      const d = Reflect.getOwnPropertyDescriptor(cur(t), k);
-      return d ? { ...d, configurable: true } : undefined;
-    },
-  });
-}
-export const RUNES_RAW = switched(BASE_NOW, RUNES_100);
-export const BONDED_RAW = switched(BASE_BONDED, BONDED_100);
+export const RUNES_RAW: Record<string, Row> = RUNES_100;
+export const BONDED_RAW: Bonded = BONDED_100;

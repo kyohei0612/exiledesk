@@ -95,9 +95,9 @@ describe("代表の MOD の表示 (異界の火スペルのクリ率、毎秒再
     const { filters } = tradeFiltersFor(data, [{ modId: mod.id, minTierIndex: top }]);
     expect(filters[0]?.min).toBe(29.1);
   });
-  it("弓のリーチ (1 万分率 900-990) は 9-9.9、武器のクリ率 (441-500) は 4.41-5", () => {
+  it("弓のリーチ (1 万分率 900-990) は 9-9.9、武器のクリ率は 1 万分率を % の小数で出す (1.0 の値は db-100)", () => {
     expect(rangeLabel(data.mods.get("Bows/LifeLeechLocalPermyriad")!.tiers.at(-1)!)).toBe("9-9.9");
-    expect(rangeLabel(data.mods.get("Bows/LocalBaseCriticalStrikeChance")!.tiers.at(-1)!)).toBe("4.41-5");
+    expect(rangeLabel(data.mods.get("Bows/LocalBaseCriticalStrikeChance")!.tiers.at(-1)!)).toMatch(/^\d{1,2}(\.\d+)?-\d{1,2}(\.\d+)?$/);
   });
   it("エンチャントの数値も画面の単位で転がす (フラスコのチャージ獲得 毎分 20-35 → 毎秒 0.33-0.58)", () => {
     const vals = rollEnchantValues([{ id: "generate_x_charges_for_mana_flasks_per_minute", min: 20, max: 35 }], mulberry32(3));

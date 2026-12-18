@@ -38,7 +38,7 @@ export interface MarkRow {
   /** 英語の画面に出す名前 (鍵の英語名と違う時だけ。クライアント 12-18 で英語の名前だけ替わった Crimson Copper → Sanguar Resin など、鍵は替えない) */
   en?: string;
 }
-/** E-43a のスイッチ (分からない決まり。既定は marks-100.json の rules、オーナーが 12-11 にゲームで確かめて決め直す) */
+/** E-43a のスイッチ (分からない決まり。既定は marks-db-100.json の rules、オーナーが 12-11 にゲームで確かめて決め直す) */
 export interface MarkRules {
   /** S1 印で固定になった MOD の 1 品の上限 (null = 制限なし。S2 が付かないなら 1 回リフォージした品には元々付かない) */
   markMaxPerItem: number | null;
@@ -53,7 +53,7 @@ export interface MarkRules {
   /** S5 印が固定になる時 = リフォージの手 (bench) / 素材を使ってすぐ (use、12-09 の初めの作り) */
   markApplyAt: "use" | "bench";
 }
-/** poe2db の 1.0 で作り直した表 (素材 17 品・印の数の上限無し。scripts/build-marks-db-100.mjs、E-43)。12-09 の仮の表 marks-100.json はテスト (tests/marks-100.test.ts) だけが読む */
+/** poe2db の 1.0 で作り直した表 (素材 17 品・印の数の上限無し。scripts/build-marks-db-100.mjs、E-43)。12-09 の仮の表 marks-100.json は 12-18 夕に消した */
 const DB = marksDbRaw as unknown as { rules: MarkRules; marks: Record<string, MarkRow> };
 const src = (): typeof DB => DB;
 const MARKS_OF = (): Record<string, MarkRow> => src().marks;
@@ -74,7 +74,7 @@ export const isMark = (key: string): boolean => !!markOf(key);
 export const markKeys = (): string[] => Object.keys(MARKS_OF()).map(markKey);
 /** 素材の表 (名前・札の文を見せる時に) */
 export const markRow = (key: string): MarkRow | null => markOf(key);
-/** 素材の名前 (ja は marks-100.json = 公式の日本語名。Crimson Iron だけ公式も英語なのでカナ) */
+/** 素材の名前 (ja は marks-db-100.json = クライアント 1.0 の日本語名) */
 export const markNameOf = (key: string): string => { const r = markOf(key); return r ? ((r.ja && tr(r.ja, "")) || r.en || key.slice(MARK_PREFIX.length)) : key; };
 /** 印が付いてまだ固定になっていない MOD (リフォージを待つ物) */
 export const pendingMarks = (item: StageItem): StageMod[] => allMods(item).filter((m) => m.mark && !m.fractured);

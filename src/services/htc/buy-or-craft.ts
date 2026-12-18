@@ -56,7 +56,13 @@ export function normStatLine(line: string): string {
     .replace(/\(-?\d+(?:\.\d+)?\s*[-—–]\s*-?\d+(?:\.\d+)?\)/g, "#")
     .toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, "#").replace(/\+#/g, "#").replace(/\s+/g, " ").trim();
 }
-function statsByText(text: string, modId = ""): Array<{ id: string; line: string; negative: boolean }> | null {
+/** strict: 1 つの文が取引所の 2 つ以上の stat に当たる時は引かない (どれが MOD の物か決められない。武器のクリ・杖の more Spell Damage、12-18) */
+function statsByText(text: string, modId = "", strict = false): Array<{ id: string; line: string; negative: boolean }> | null {
+  if (strict) {
+    const many = text.split(/\n/).map(normStatLine).map((l) => STAT_ALIAS[l] ?? l)
+      .some((k) => (STAT_TEXT[k] ?? []).filter((x) => x.startsWith("explicit.")).length > 1);
+    if (many) return null;
+  }
   const out: Array<{ id: string; line: string; negative: boolean }> = [];
   for (const line of text.split(/\n/).map((x) => x.trim()).filter(Boolean)) {
     let key = normStatLine(line);
@@ -88,18 +94,33 @@ function joinedByText(text: string): Array<{ id: string; line: string; negative:
 const STAT_TEXT = statText as unknown as Record<string, string[]>;
 /** id → 文 (借りた stat が MOD の文と合うかを見る) */
 let TEXT_OF: Map<string, string[]> | null = null;
-function borrowedMatchesText(statIds: readonly string[], text: string): boolean {
+/** 1.0 で番号はそのまま取引所の文だけ言い換わった物 (出血率の「on Hit」が取れた。trade-text-parity の REWORDED_100 と同じ) */
+const REWORDED_100_IDS = new Set(["explicit.stat_2174054121"]);
+/** 言い方だけ違う物を揃える (trade-text-parity の same と同じ: 増加 / 減少、遅い / 速い、単数 / 複数、「付く確率」の書き方、印) */
+const sameWords = (k: string): string =>
+  k.replace(/ \(local\)$/, "").replace(/ \(jewel\)$/, "")
+    .replace(/\breduced\b/g, "increased").replace(/\bless\b/g, "more").replace(/\bslower\b/g, "faster")
+    .replace(/\bseconds\b/g, "second")
+    .replace(/^#% chance to daze on hit$/, "dazes on hit")
+    .replace(/^#% chance for attack hits to apply incision$/, "attack hits apply incision");
+/** loose: 言い方の違いと 1.0 の言い換えを許す (段の持つ stat が古いかを見る時。借り物の確かめは前のまま厳しく) */
+function borrowedMatchesText(statIds: readonly string[], text: string, modId = "", loose = false): boolean {
   if (!TEXT_OF) {
     TEXT_OF = new Map();
     for (const [k, ids] of Object.entries(STAT_TEXT)) for (const id of ids) (TEXT_OF.get(id) ?? TEXT_OF.set(id, []).get(id)!).push(k.replace(/ \(local\)$/, ""));
   }
-  const lines = text.split(/\n/).map(normStatLine).map((l) => STAT_ALIAS[l] ?? l);
+  const attr = loose ? /Strength|Dexterity|Intelligence/.exec(modId)?.[0]?.toLowerCase() : undefined;
+  const lines = text.split(/\n/).map(normStatLine).map((l) => STAT_ALIAS[l] ?? l)
+    .map((l) => (loose ? sameWords(attr ? l.replace("strength, dexterity or intelligence", attr) : l) : l));
   const flip = (k: string) => k.replace(/\breduced\b/g, "increased").replace(/\bless\b/g, "more");
   return statIds.every((sid) => {
     const id = STAT_MAP[sid];
     if (!id) return true;
-    const texts = TEXT_OF!.get(id) ?? [];
-    return texts.some((t) => lines.some((l) => l === t || flip(l) === t));
+    if (!loose) return (TEXT_OF!.get(id) ?? []).some((t) => lines.some((l) => l === t || flip(l) === t));
+    const key = id.replace(/^[a-z]+\./, "explicit.");
+    if (REWORDED_100_IDS.has(key)) return true;
+    const texts = [...(TEXT_OF!.get(id) ?? []), ...(TEXT_OF!.get(key) ?? [])].map(sameWords);
+    return texts.some((t) => lines.includes(t));
   });
 }
 /**
@@ -301,7 +322,14 @@ export function tradeFiltersFor(
     // 「increased / more」のマイナスで持つので引き直す (その時は下限を付けない)。全部の行が引けた時だけ使う
     // (2026-10-07 オーナー「エッセンス系、トレードと相違あったら面倒だからフルチェック」: 引けずに family の別の MOD から借りて違う MOD で探していた)
     // 段の stat が取引所の表に無い時 (ジュエルの「切開」など) も文で引く
-    const byText = (!ownStats.length || ownStats.some((x) => !STAT_MAP[x])) && mod.text ? statsByText(mod.text, mod.id) : null;
+    // 段の stat が取引所で別の文の stat に結ぶ時 (1.0 で文が変わったのに stat の名前が前のまま: 武器のクリが increased に、
+    // 杖・ワンド・フォーカスのスペルダメージが more に、db-100 の新しい MOD) も文で引く。文でも 1 つに決まらなければ探さない (12-18 trade-text-parity)
+    const ownStale = ownStats.length > 0 && ownStats.every((x) => STAT_MAP[x]) && !!mod.text && !borrowedMatchesText(ownStats, mod.text, mod.id, true);
+    const byText = (!ownStats.length || ownStats.some((x) => !STAT_MAP[x])) && mod.text ? statsByText(mod.text, mod.id) : ownStale ? statsByText(mod.text!, mod.id, true) : null;
+    if (ownStale && !byText) {
+      unmatched.push(`${t.modId} (段の stat が文と合わず、文でも 1 つの stat に決まらない)`);
+      continue;
+    }
     if (byText) {
       const shown0 = tierDisplayRanges(tier);
       byText.forEach((x, i) => {

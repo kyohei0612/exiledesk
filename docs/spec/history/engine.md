@@ -499,3 +499,8 @@ docs/spec/engine.md から整理で外した文を、そのまま写した物。
 - 外した物: `htc/client-100-on.ts` (`client100On`)、apply-mark の 0.4 の表 (`marks-100.json`) の読み、`mark-help.ts` の 0.4 の札の説明、`currency-hover-marks.ts` (12-09 の公式の札から組む素材 6 品のホバー。client100 の間は空だった)、paste-parse の 0.4 の並び、base-catalog の盾の 0.4 の名前、item-classes の ENGINE_100 の入り切り、golden の 0.4 の道 (check-golden.mjs、控え `tests/golden/currency-golden.json` はもう読まない)。
 - 残した物: ルーン系の `runes100On()` (vitest の中は RUNES100=1 の時だけ。外では RUNES100=0 で切れる)。テストのファイル (エミュの持ち物) は触っていない。0.4 の道を見ていたテスト (`tests/marks-100.test.ts` ほか) はテストを回す時に直す。
 - 同じ commit で、ブラッドマークの札の説明 (`mark-help.ts`) を E-43 の 12-18 の決め (その部位のブラッド MOD の中だけから) に合わせた。
+
+## ルーン系の runes100On とテストの 0.4 の道を外す (12-18 夕、ジン部長 jin-rest-1218)
+- ブラックの頼み #18 (オーナー「db 通りでええ」): `stage-runes-data.ts` の `runes100On`・`BASE_NOW`・切り替えの Proxy を外し、ルーン・ソウルコア・アイドルの表・絆・メドヴェッド・アルダーのソケットバウンドはいつも 1.0。テストの RUNES100 の env と `pinRunes100(false)` の 2 本 (`tests/helpers/runes100.ts`) を消し、golden のルーンの群 (other) を取り直した。読まれていなかった `marks-100.json` も消した (表は `marks-db-100.json`)。
+- E-43 の名前を GLOSSARY に合わせた: 緋色の皮 (Scarlet Hide)・朱色の皮 (Vermilion Gold)。
+- v1.0.24 の出しを止めていたテストの赤 (48 件) を 1.0 に合わせた。エンジンの直しは 2 つ: ① `htc/patch.ts` の `filledStatsOf` に 1.0 で増えた部位 (片手剣・両手剣・短剣・トラップ) の写し元を足した (エッセンスの追加ダメージが上の数値に乗っていなかった) ② `htc/buy-or-craft.ts` の取引所の条件: 段の持つ stat の名前が 0.4 のままで、1.0 の文と違う stat で探していた 29 MOD (武器のクリが increased に、杖・ワンド・フォーカスのスペルダメージが more に、db-100 の新しい MOD) は文で引き直し、文が 2 つ以上の stat に当たる時は探さない (違う MOD で探すより探さない方がいい、10-12 の決めのまま)。テストの側は 1.0 の値 (poe2db 1.0) に、1.0 に無いベースは飛ばし、E-10 のジュエル 78 は重み 1 のまま、E-73 の軽蔑はエミュは固定・シミュは古代だけ (突き合わせは固定の印だけ比べない)。

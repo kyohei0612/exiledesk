@@ -1,7 +1,7 @@
 /**
  * soul-mods-100.ts — 1.0.0 で値の変わった魂の MOD の段 (E-10a の rune の置き場、E-77 の 1.0 の行、ジン部長の手伝い 12-10)。
  *
- * 表は stage-runes-100.json の soulMods (ルーン系の 1.0 = runes100On() の間だけ。偽の間は空で何もしない)。
+ * 表は stage-runes-100.json の soulMods (いつも当てる。12-18 夕にテストの中の 0.4 の道を外した)。
  * 「ルーン (置き場の鍵 rune) が同じ・段が 1 つ・段の stat が表の物・幅が from」の MOD だけ、幅と文の (from) を to にする。
  * patch.ts の applyPoe2dbFixes の中で、poe2db の直しの MOD (手の足しの胴の物も) を重ねた直後に当てる。当たらなければ fix-misses に残す
  */

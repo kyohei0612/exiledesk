@@ -1,8 +1,7 @@
 // 1.0.0 のフラックス・迅速の合金・ベースの要求レベル (E-73・E-73a・E-51・E-11c の 1.0 の行、ジン 12-09)。
-// ルーンの表 (E-77 の 1.0 の行) は金曜のデータで入れるまで 0.4。1.0 の重ねは pinRunes100(true) で見る
+// ルーンの表 (E-77 の 1.0 の行) は 12-17 から 1.0、12-18 夕からテストの中もいつも 1.0 (0.4 の件は消した)
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
-import { pinRunes100 } from "./helpers/runes100";
 import { startFrom } from "../src/services/craft-stage/run-plan";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { allMods } from "../src/services/craft-stage/stage-core";
@@ -51,19 +50,10 @@ describe("1.0 の決まり", () => {
   });
 });
 
-describe("ルーン系 (金曜のデータで入れるまで 0.4、オーナー 12-09「ルーン関係ソウルコアは実装まだでいいや」)", () => {
-  describe("今 (0.4 の表)", () => {
-    pinRunes100(false);
-    it("ルーンの表は前の値", () => {
-      expect(eff("Body Rune", "Armour").stats[0]!.value).toBe(45);
-      expect(eff("Legacy of Runeseeker's Call", "Wand").stats[0]!.value).toBe(75);
-      expect(RUNES["Vision Rune"]!.available).toBe(false); // 1.0 で手に入らない物はスイッチに関わらず棚に出さない (E-77 の 1.0 の行、オーナー 12-12)
-      expect(RUNES["Rune of Acrobatics"]!.ja).toBe("軽業のルーン");
-      expect(augmentRule("Soul Core of Quipolatl")!.limit).toBeNull();
-    });
-  });
-  describe("1.0 の重ね (runes100On、E-77 の 1.0 の行)", () => {
-    pinRunes100(true);
+describe("ルーン系 (1.0)", () => {
+  describe("1.0 の重ね (E-77 の 1.0 の行)", () => {
+      // 1.0 で手に入らない物は棚に出さない (E-77 の 1.0 の行、オーナー 12-12)
+    it("先見のルーンは手に入らない", () => { expect(RUNES["Vision Rune"]!.available).toBe(false); });
     it("ルーンの表は 1.0 の値 (E-77 の 1.0 の行)", () => {
       expect(["Lesser ", "", "Greater ", "Perfect "].map((t) => eff(`${t}Body Rune`, "Armour").stats[0]!.value)).toEqual([30, 60, 75, 90]);
       expect(eff("Perfect Iron Rune", "Wand or Staff").ja).toBe("スペルダメージが60%増加する");

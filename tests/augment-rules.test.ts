@@ -4,7 +4,6 @@
  */
 import { describe, expect, it } from "vitest";
 import { loadPatch } from "./helpers/patch";
-import { pinRunes100 } from "./helpers/runes100";
 import { AUGMENT_RULES, AUGMENT_RULES_UNEXPECTED, augmentRule, limitBlock, SLOT_FITS, slotOk } from "../src/services/craft-stage/augment-rules";
 import { inAny } from "../src/services/mods/item-classes";
 /** 武器・防具の部位 (クライアントの表から。手で並べない) */
@@ -151,13 +150,8 @@ describe("1.0 (E-77a): アストリッドはソケットバウンド", () => {
   });
 });
 
-describe("アルダーの遺産のソケットバウンドはルーン系の 1.0 (金曜のデータで入れる、runes100On) の時だけ", () => {
-  it("今は置き換えられる", () => {
-    const legacy = Object.keys(AUGMENT_RULES).filter((en) => AUGMENT_RULES[en]!.limit?.id === "AldursLegacyLimit1");
-    for (const en of legacy) expect(augmentRule(en)?.bound).toBe(false);
-  });
+describe("アルダーの遺産のソケットバウンド (1.0、12-18 夕から 0.4 の道は無い)", () => {
   describe("1.0 の重ね", () => {
-    pinRunes100(true);
     it("63 種とも bound・置き換え不可", () => {
       const legacy = Object.keys(AUGMENT_RULES).filter((en) => AUGMENT_RULES[en]!.limit?.id === "AldursLegacyLimit1");
       expect(legacy.length).toBeGreaterThan(60);

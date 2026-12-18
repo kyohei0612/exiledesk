@@ -5,7 +5,7 @@
  * パッチノートの表 implicits-100.json より勝つので、値は poe2db 1.0 (data-cache/poe2db-pages-us-2026-12-18 の Crossbows・Belts) に合わせた。
  * ベルトのチャームスロットの行は poe2db 1.0 が全部のベルトに (1—3) を出し、エンジンは一部にしか無い (前からの差、ジン部長の宿題)。ここでは見ない
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { applyExtras, htcBaseInfo, implicitStatsOf } from "../src/services/htc/patch";
 import { indexPatch } from "../src/vendor/poe2htc/engine/indexPatch";
 import type { PatchData } from "../src/vendor/poe2htc/engine/types";
@@ -79,11 +79,8 @@ describe("1.0 のマーシャル武器の基礎値 (stage-bases-100.json)", () =
 describe("1.0 のメドヴェッドの世話の魂の MOD", () => {
   const ids = ["MaximumLifeIncreasePercent", "MaximumManaIncreasePercent", "MaximumSpiritIncreasePercent"]
     .flatMap((k) => ["Body_Armours_str_dex_int", "Body_Armours_ring_str_dex_int"].map((c) => `${c}/Rune_soul_${k}`));
-  const prev = process.env.RUNES100;
-  afterEach(() => { if (prev === undefined) delete process.env.RUNES100; else process.env.RUNES100 = prev; });
   // 0.4 の 1〜20% の道は 12-18 に client100 と一緒に捨てた (db-100 = poe2db 1.0 が 1〜15%)
   it("1.0 は 1〜15%", () => {
-    process.env.RUNES100 = "1";
     const p = freshPatch();
     for (const id of ids) expect(p.mods.get(id)?.tiers.map((t) => t.ranges), id).toEqual([[[1, 15]]]);
   });
