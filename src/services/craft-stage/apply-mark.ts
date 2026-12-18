@@ -105,7 +105,7 @@ export function markBlock(item: StageItem, key: string): string | null {
   if (r.maxItemLevel != null && item.itemLevel > r.maxItemLevel) return tr(`アイテムレベル ${r.maxItemLevel} までの品にだけ使える`, `Maximum Item Level ${r.maxItemLevel}`);
   // 小瓶は付く MOD が MOD レベル 65 以上の保証 = アイテムレベル 65 未満の品には付く MOD が無い (オーナー 12-09、公開日にゲームで確かめる)
   if (r.mark === "bloodmark" && r.minModLevel != null && item.itemLevel < r.minModLevel) return tr(`アイテムレベル ${r.minModLevel} 以上の品にだけ使える`, `Requires Item Level ${r.minModLevel}+`);
-  // 付くのはブラッド MOD だけなので、poe2db の部位の頁に表の無い部位 (矢筒・バックラー・フォーカス・セプターなど) には付く物が無い (E-43、12-18)
+  // 付くのはブラッド MOD だけなので、poe2db の部位の頁に表の無い部位 (矢筒・バックラー・フォーカス・セプターなど) には付く物が無いので使えない (E-43、オーナー 12-18「使えなくする」)
   if (r.mark === "bloodmark" && !bloodModIdsFor(item.cls).length) return tr("この部位に付くブラッド MOD が無い", "No Blood modifier can roll on this item class");
   const rules = markRules();
   const mods = allMods(item);
