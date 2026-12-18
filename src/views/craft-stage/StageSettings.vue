@@ -90,20 +90,18 @@ async function searchStageMods(): Promise<void> {
   const rarity = (it.rarity === "normal" || it.rarity === "magic" || it.rarity === "rare") ? it.rarity : undefined;
   // ベースの種類と取引所のカテゴリーはいつも入れる (スイッチ tradeBaseType、M-05。チェックはアイテムレベル・ソケットの分)
   const kind = BASE_TYPE ? { kind: { baseType: it.base, cls: it.cls } } : {};
-  const r = await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, skipEmpty: DROP_NOTE, ...kind, ...(rarity ? { rarity } : {}), ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
-  if (!DROP_NOTE) return;
+  const r = await searchModGroups(d, { groups: stageModGroups.value, minValues: true, grantedSkill: tradeSkill.value, skipEmpty: true, ...kind, ...(rarity ? { rarity } : {}), ...(tradeWithBase.value ? { exact: { baseType: it.base, ...(jewelBase.value ? {} : { ilvlMin: it.itemLevel }), socketsMin: it.sockets ?? 0 } } : {}) });
   const live = liveMods(it);
   const lost = r.dropped.map((i) => live[i]).filter((m) => !!m).map((m) => stageModText(m, it));
   tradeDropped.value = lost.length ? { texts: lost, none: !r.opened } : null;
 }
 /**
  * 取引所の条件に当たらず検索に入らなかった MOD (ブラッドの MOD など) をボタンの横に出す。全部が入らない時は空の検索を開かない
- * (M-05、スイッチ tradeDropNote。オーナー 12-16「今のMOD取引所検索が機能してない」: ブラッドの MOD 1 つだけの短剣で空の検索が開いた)。品が変わったら消す
+ * (M-05。オーナー 12-16「今のMOD取引所検索が機能してない」: ブラッドの MOD 1 つだけの短剣で空の検索が開いた。v1.0.12 で本番、スイッチ tradeDropNote は 12-18 に道を片付けた、G-56)。品が変わったら消す
  */
-const DROP_NOTE = flag("tradeDropNote");
+const tradeDropped = ref<{ texts: string[]; none: boolean } | null>(null);
 /** 取引所の検索にベースの種類とアイテムカテゴリーをいつも入れる (M-05、スイッチ tradeBaseType。オーナー 12-17「ベースまで足す」) */
 const BASE_TYPE = flag("tradeBaseType");
-const tradeDropped = ref<{ texts: string[]; none: boolean } | null>(null);
 watch(() => s.item.value, () => { tradeDropped.value = null; });
 /** M-16 白に戻す (2 回押し。ジュエルは MOD なしのマジックへ = M-16b、中身は state の reset。2026-10-10 動きの揃え 7: utils/use-armed.ts) */
 const resetArm = useArmed();
