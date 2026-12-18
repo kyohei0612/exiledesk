@@ -67,7 +67,8 @@
    "suffixOnly": false,
    "text": "Apply an Upgrading Forgemark to a modifier of your choice on a Weapon or Quiver, allowing you to upgrade the tier of the modifier at the Reforging Bench\nRight click this item then left click a weapon or quiver to apply it.",
    "textJa": "武器または矢筒の選択したモッドにアップグレードフォージマークを適用し、リフォージベンチでそのモッドのティアをアップグレードできるようにする。",
-   "type": "Metadata/Items/Currency/ConquerorsReforgeWeaponModTier"
+   "type": "Metadata/Items/Currency/ConquerorsReforgeWeaponModTier",
+   "en": "Sanguar Resin"
   },
   "Crimson Leather": {
    "ja": "深紅の皮",
@@ -82,7 +83,8 @@
    "suffixOnly": false,
    "text": "Apply an Upgrading Forgemark to a modifier of your choice on an Armour or Belt, allowing you to upgrade the tier of the modifier at the Reforging Bench\nRight click this item then left click an armour or belt to apply it.",
    "textJa": "防具またはベルトの選択したモッドにアップグレードフォージマークを適用し、リフォージベンチでそのモッドのティアをアップグレードできるようにする。",
-   "type": "Metadata/Items/Currency/ConquerorsReforgeArmourModTier"
+   "type": "Metadata/Items/Currency/ConquerorsReforgeArmourModTier",
+   "en": "Sanguar Thread"
   },
   "Scarlet Hide": {
    "ja": "緋色の皮",
@@ -183,7 +185,8 @@
    "suffixOnly": false,
    "text": "Apply an Upgrading Forgemark to a modifier of your choice on an Amulet or Ring, allowing you to upgrade the tier of the modifier at the Reforging Bench\nRight click this item then left click an amulet or ring to apply it.",
    "textJa": "アミュレットまたは指輪の選択したモッドにアップグレードフォージマークを適用し、リフォージベンチでそのモッドのティアをアップグレードできるようにする。",
-   "type": "Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier"
+   "type": "Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier",
+   "en": "Sanguar Oil"
   },
   "Raw Bloodstone": {
    "ja": "血石の原石",

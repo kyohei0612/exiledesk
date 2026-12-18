@@ -45,13 +45,16 @@ const h100 = J(resolve(ROOT, "src/i18n/currency-hover-100-en.json")), h = J(reso
 const known = new Set(Object.values(h).map((v) => v.n).filter(Boolean));
 const art = J(resolve(ROOT, "src/components/art/base-art.json"));
 const cur = {}, noArt = [];
+// 英語の見せる名前だけ替えた品 (クライアント 12-18、build-marks-db-100.mjs の EN_SHOWN) は前の名前 = 鍵で絵を引く
+const EN_KEY = { "Sanguar Resin": "Crimson Copper", "Sanguar Thread": "Crimson Leather", "Sanguar Oil": "Crimson Silver" };
 for (const v of Object.values(h100)) {
-  if (!v.n || known.has(v.n)) continue;
-  const f = ddsByName.get(v.n);
-  if (!f) { noArt.push(v.n); continue; }
+  const n = EN_KEY[v.n] ?? v.n;
+  if (!n || known.has(n)) continue;
+  const f = ddsByName.get(n);
+  if (!f) { noArt.push(n); continue; }
   // 前から絵のある品 (base-art.json に鍵がある = 1.0 の素材 6 品の Currency_Forge_* など) は今の絵のまま (表に入れない = 無い鍵を指さない)
-  if (art[v.n]) continue;
-  cur[v.n] = keyOf(f);
+  if (art[n]) continue;
+  cur[n] = keyOf(f);
   want.set(keyOf(f), f);
 }
 writeFileSync(LOG, "");

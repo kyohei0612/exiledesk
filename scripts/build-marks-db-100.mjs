@@ -21,6 +21,8 @@ const FM = resolve(ROOT, argOf("forgemarks", "data-cache/poe2db-marks-2026-12-11
 const OUT = resolve(ROOT, "src/services/craft-stage/marks-db-100.json");
 const J = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
 const NAMES = ["Crimson Iron", "Sanguine Iron", "Sovereign Iron", "Crimson Copper", "Crimson Leather", "Scarlet Hide", "Incurable Hide", "Undying Hide", "Vermilion Gold", "Auric Gold", "Eternal Gold", "Crimson Silver", "Raw Bloodstone", "Bloodvial of Komaki", "Bloodvial of Eldra", "Bloodvial of Rithva", "Bloodvial of Sevira"];
+/** クライアント 12-18 で英語の名前だけ替わった品 (ID は同じ、日本語名は替わらない)。鍵は前の名前のまま、英語の画面は en (オーナー 12-18「どちらもおｋ」の A) */
+const EN_SHOWN = { "Crimson Copper": "Sanguar Resin", "Crimson Leather": "Sanguar Thread", "Crimson Silver": "Sanguar Oil" };
 const text = (h) => h.replace(/<br[^>]*>/g, "\n").replace(/<\/div>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;?/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ");
 
 // Forgemarks の頁の MOD レベルの下限
@@ -54,7 +56,7 @@ for (const en of NAMES) {
   const target = /\bon (?:an? )?(.+?)(?:,|$)/.exec(desc)?.[1]?.replace(/\s+/g, " ").trim();
   const useTarget = /left click (?:an? )?(.+?) to apply/.exec(use)?.[1];
   if (target && useTarget && target.toLowerCase().replace(/^rare /, "").replace(/ item$/, "") !== useTarget.toLowerCase().replace(/^rare /, "")) notes.push(`${en}: 説明「on ${target}」と右クリックの文「${useTarget}」が食い違う → 右クリックの文の部位 (${groups.join("・")})`);
-  const k = keyOf.get(en);
+  const k = keyOf.get(en) ?? keyOf.get(EN_SHOWN[en]);
   const ja = k ? hja[k]?.n ?? null : null;
   marks[en] = {
     ja, mark: kind, tier, groups, maxItemLevel: null,
@@ -63,6 +65,7 @@ for (const en of NAMES) {
     text: `${desc}\n${use}`.trim(),
     textJa: k && hja[k]?.e ? strip(hja[k].e.join("\n")) : "",
     type,
+    ...(EN_SHOWN[en] ? { en: EN_SHOWN[en] } : {}),
   };
   if (!ja) notes.push(`${en}: クライアントに日本語名が無い`);
   const was = OLD.marks[en]?.ja;

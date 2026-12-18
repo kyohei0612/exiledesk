@@ -1,5 +1,5 @@
 {
- "saved": "2026-12-15",
+ "saved": "2026-12-18",
  "cache": "data-cache/poe2db-pages-us-2026-12-13",
  "note": "CLIENT100=1 の MOD と poe2db 1.0 の写しの差の数 (部位 置き場 種類)。増えたら check-poe2db-100.mjs が落ちる。減ったら --save で取り直す",
  "counts": {
@@ -77,6 +77,7 @@
   "One_Hand_Swords destruction weight": 9,
   "Two_Hand_Swords destruction weight": 9,
   "Daggers destruction weight": 9,
+  "Traps essence extra": 12,
   "Traps destruction weight": 9
  }
 }
