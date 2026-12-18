@@ -34,7 +34,7 @@ PoE2 のストーリー、アクト 4 で「カルイ？テカル？黄昏の教
 ▼ 参考
 ・ゲーム内のクエスト・会話・碑文・日誌 (Path of Exile 2 1.0、日本語)
 ・エリアとボスの並び: PoE2DB (https://poe2db.tw/us/Act_4)
-・ボスの絵: Path of Exile 2 Wiki (https://www.poe2wiki.net/)
+・ボスの絵: Path of Exile 2 Wiki (https://www.poe2wiki.net/)、Path of Exile 2 Wiki (Fextralife) (https://pathofexile2.wiki.fextralife.com/)
 
 ※ どの島で武器の部品が見つかるかはゲームの文では書かれていないので、動画では攻略サイトの流れとして紹介しています。
 ※ 霧の島の女の正体 (恐怖の顕現、オムニフォビア) は攻略サイト (PoE2DB) の記載によります。
@@ -44,3 +44,5 @@ PoE2 のストーリー、アクト 4 で「カルイ？テカル？黄昏の教
 VOICEVOX:ずんだもん
 VOICEVOX:四国めたん
 立ち絵: 坂本アヒル 様
+
+- 12-18 オーナー「おｋ」(ボスの絵を足した d0feed968 の見た目 OK)。サムネは J (裏切り、output/story_act4-thumb/j_uragiri.jpg) を仮。privacy は private のまま、上げる・公開はオーナーの言葉待ち (G-64 ③ の印はブラック)。
