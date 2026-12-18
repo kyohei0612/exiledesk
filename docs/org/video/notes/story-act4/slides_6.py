@@ -39,7 +39,7 @@ S6_MOTHER = S("6-05-mother", "第三の母、オリアナ", 20, 22, lambda w: [
     chip("教団もずっと武器を探していた (魔獣をこわせる＝じゃま)", 260, 660, GOLD, size=40, L=2, o=w(2, "武器", -0.4))])
 
 S6_B2 = S("6-06-benedictus", "ボス ユートピアの第一の使者、ベネディクタス", 23, 29, lambda w: boss(
-    B + "act4_Benedictus.jpg", "第一の使者、<br>ベネディクタス",
+    B + "act4_Benedictus_fx.png", "第一の使者、<br>ベネディクタス",  # 絵は 12-18 fextralife の PoE2 wiki (poe2wiki は Anubis で読めない。boss-images.md)
     "教団の幹部<br>オリアナを「お嬢様」と守る", "オリアナが<br>「始末しろ」と命じた", "倒れるすきに<br>オリアナはにげる",
     ((2, 0.3), (4, 0.3), (6, 0.3))))
 
