@@ -5,7 +5,6 @@
  * 皮 (U-49b) は印の画面では差し色の色相だけ: data-skin-hue と --skin-hue (= 12 か月の表の見出しの色相 a) を書く。
  */
 import { watch } from "vue";
-import { flag } from "./release-flags";
 import { page } from "./page";
 import { siteSkin, skinOfChoice } from "../state/site-skin";
 import { enterPage, startCardMotion } from "./card-motion";
@@ -13,7 +12,7 @@ import { justArrivedByTab } from "../utils/tab-arrive";
 import "../styles/motion.css";
 import "../styles/emu-frame.css";
 
-/** エミュの面の枠の型 (U-49f、スイッチ emuFrame)。替える時は styles/emu-frame.css に変数の組を足して、ここをその名前にするだけ (オーナー 12-12「枠だけ即反映できるようにねまた変える時」)。g2 = 青銅の隅飾り */
+/** エミュの面の枠の型 (U-49f。v1.0.1 で本番、スイッチ emuFrame は 12-18 に道を片付けて名前を消した、G-56)。替える時は styles/emu-frame.css に変数の組を足して、ここをその名前にするだけ (オーナー 12-12「枠だけ即反映できるようにねまた変える時」)。g2 = 青銅の隅飾り */
 const EMU_FRAME = "g2";
 /** 印 <html data-emu-frame="<型>"> はどの画面にも付ける (オーナー 12-12「全前縁があって使われてる所に採用ね」、シミュも「ｂ」)。
  *  どの面に枠が付くかは emu-frame.css の選び方で決める (エミュ・共通の面・デイリーの板・シミュのベース選びと完成の MOD) */
@@ -58,7 +57,7 @@ function apply(on: boolean, choice: string): void {
 /** 入口 (main.ts) で 1 回 */
 export function startLookMark(): void {
   watch(() => [isForge(page.value), siteSkin.value] as const, ([on, c]) => apply(on, c), { immediate: true });
-  if (flag("emuFrame")) markEmuFrame();
+  markEmuFrame();
   startCardMotion();
   // ① 画面の移り (U-49e): 移った画面を描いた直後・絵になる前 (同じコマ) に出し直す (印の無い画面では enterPage が何もしない)。
   // 前は requestAnimationFrame で次のコマに付けたので、新しい画面が 1 コマ出てから動きの頭に戻ってチラついた (12-11 オーナー「一回チラつく」)。
