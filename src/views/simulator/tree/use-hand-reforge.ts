@@ -65,9 +65,12 @@ export function useHandReforge(data: () => PatchData | null, goals: () => readon
   /** カードの押せる札 (MOD → 札)。前の素材の印は札の説明に素材の名前 */
   const toggles = computed((): Map<string, RowToggle> | null => {
     if (!on.value) return null;
-    const key = held.value, title = isUpgradeHand(key) ? tr("リフォージで段を 1 つ上げて固定にする MOD", "Modifier to upgrade one tier and fracture at the Reforging Bench") : tr("リフォージで振り直して固定にする MOD (外れ MOD)", "Modifier to reroll and fracture at the Reforging Bench (miss mod)");
-    const out = new Map<string, RowToggle>(choices.value.map((m) => { const by = picks.value.get(m.modId); return [m.modId, { text: tr("リフォージ", "Reforge"), on: by === key, title: by && by !== key ? tr(`${markNameOf(by)} で印 (押すと ${markNameOf(key!)} に替える)`, `Marked with ${markNameOf(by)} (click to switch to ${markNameOf(key!)})`) : title }]; }));
-    for (const [id, by] of picks.value) if (!out.has(id)) out.set(id, { text: markNameOf(by), on: true, title: tr(`${markNameOf(by)} で印 (一緒にリフォージ。押すと外す)`, `Marked with ${markNameOf(by)} (reforged together; click to remove)`) });
+    // 札は押すと ☑ / ☐ が替わる選び (hand I2c。押してもその場では打たない = カードを押すと手になる、hand I2a)。前は「リフォージ」の字だけで、押すと打つボタンに見えた (猫ごたつさん 12-17 e5b548ab)
+    const how = tr("押すと選ぶ / 外す。選んだらカードを押すとリフォージの手になる", "Click to select / deselect. Then click the card to make the reforge craft");
+    const key = held.value, title = (isUpgradeHand(key) ? tr("リフォージで段を 1 つ上げて固定にする MOD", "Modifier to upgrade one tier and fracture at the Reforging Bench") : tr("リフォージで振り直して固定にする MOD (外れ MOD)", "Modifier to reroll and fracture at the Reforging Bench (miss mod)")) + tr(`。${how}`, `. ${how}`);
+    const box = (on: boolean): string => (on ? "☑ " : "☐ ");
+    const out = new Map<string, RowToggle>(choices.value.map((m) => { const by = picks.value.get(m.modId); return [m.modId, { text: box(by === key) + tr("リフォージ", "Reforge"), on: by === key, title: by && by !== key ? tr(`${markNameOf(by)} で印 (押すと ${markNameOf(key!)} に替える)`, `Marked with ${markNameOf(by)} (click to switch to ${markNameOf(key!)})`) : title }]; }));
+    for (const [id, by] of picks.value) if (!out.has(id)) out.set(id, { text: box(true) + markNameOf(by), on: true, title: tr(`${markNameOf(by)} で印 (一緒にリフォージ。押すと外す)`, `Marked with ${markNameOf(by)} (reforged together; click to remove)`) });
     return out;
   });
   /** 打てない訳 (☑ が 0 = I2、エンジンの断り = I0、上げられる段・付く MOD が無い = エンジンの行き先が無い) */

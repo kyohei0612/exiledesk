@@ -360,7 +360,9 @@ export function setHand(d: TreeDoc, id: string, hand: Hand, kind: HandKind, aims
   const want = only ? OUT_ORDER.filter((k) => only.some((o) => o.out === k)) : hand.pick === "random" ? (["hit"] as OutKind[]) : noLost ? outsOf.filter((k) => k !== "lost") : outsOf;
   // 「2 つとも付いた」の当たり (鍵 a:、hand C8) は狙いの一覧に入れず、下で鍵ごとの箱にする (入れると同じ狙いの鍵の無い箱が 2 つできた)
   // 同じ狙いが当たりの側の鍵 (S-65e) ごとに 2 回以上並ぶ時は狙い 1 つに (側の箱は下の hitBoxesOf が鍵ごとに作る。前は狙いの数だけ同じ箱が重なり、誰も来ない箱が出た = view G1 の枝の突き合わせ、11-22)。狙いの無い鍵付きの当たり (神の目標以上 dv:ge、hand-table A27) は狙いの箱を作らず下の鍵の箱 1 つ
-  if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length || only.some((o) => o.out === "hit" && !o.aim && !!o.junkKey)) aims = hs; }
+  // 一覧に「2 つとも付いた」の当たりしか無い (リフォージの印 2 つ = 全部 ☑ の狙いの時だけ当たり、hand I6) 時も一覧の狙いだけ (hand I6a)。前は ☑ の狙いごとに誰も着かない当たりの箱ができ、
+  // その見本がリフォージ前の品のままなので固定の無い品として素材をまた持てた (猫ごたつさん 12-17 c9f34060・0466ecdf)
+  if (only) { const hs = only.flatMap((o) => (o.out === "hit" && o.aim && !bothOf(o.junkKey).length ? [o.aim] : [])).filter((a, i, l) => l.findIndex((x) => aimKey(x) === aimKey(a)) === i); if (hs.length || only.some((o) => o.out === "hit" && !!o.junkKey && (!o.aim || bothOf(o.junkKey).length > 0))) aims = hs; }
   // 当たりの箱は完成の狙いの順に並べる (手ごとに順が違った、10-26 モンキー 7 の 17)。完成の狙いに無い物は後ろ
   const order = (a: Aim): number => { const i = (d.memoAims ?? []).findIndex((g) => sameModId(g.modId, a.modId)); return i < 0 ? 999 : i; };
   aims = [...aims].sort((x, y) => order(x) - order(y));
