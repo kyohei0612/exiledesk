@@ -67,6 +67,8 @@ const walk = (d) => {
 };
 for (const d of DIRS) walk(join(ROOT, d));
 const rel = (f) => f.slice(ROOT.length + 1).split(String.fromCharCode(92)).join("/");
+/** 1.0 の名前 (クライアント 1.0.0.1)。0.4 の表に上から重ねて読む (12-18 リサーチ長、監査の紙 audit-pre100-now の 17) */
+const HOVER100_JA = JSON.parse(readFileSync(join(ROOT, "src/i18n/currency-hover-100-ja.json"), "utf8"));
 
 // ---- 1. 禁止語 ----
 console.log(`禁止語 (走査 ${files.length} ファイル):`);
@@ -86,7 +88,8 @@ for (const b of BANNED) {
 // ---- 1b. 画面の文の言い方 (文字列の中だけ。コメントは見ない、12-11 ジン) ----
 // 上の禁止語はコメントも見るが、ここの語はコメント (経緯・オーナーの言葉) に多く残るので、コメントを抜いた文字列の中だけを見る。
 // アプリだけの画面 (src/views/htc-craft/) は見ない (アプリは廃止予定で直さない)。1.0 のデータの入れ替えで名前がずれないよう、名前はデータの表から引く (E-90・E-91)
-const OMEN_NAMES = Object.values(JSON.parse(readFileSync(join(ROOT, "src/i18n/currency-hover-ja.json"), "utf8")))
+// 名前はアプリと同じ 1.0 の重ね (下の HOVER100_JA。currency-hover.ts と同じ上書き、12-18)
+const OMEN_NAMES = Object.values({ ...JSON.parse(readFileSync(join(ROOT, "src/i18n/currency-hover-ja.json"), "utf8")), ...HOVER100_JA })
   .map((v) => v.n).filter((n) => typeof n === "string" && n.endsWith("お告げ"));
 const TEXT_RULES = [
   { row: "E-95", re: /普通の ?MOD/g, good: "一般 MOD" },
@@ -143,7 +146,8 @@ for (const t of new Set(TEXT_RULES.map((x) => x.row))) {
 // ---- 2. 生成物がクライアント辞書と合っているか ----
 const cl = JSON.parse(readFileSync(join(ROOT, "src/i18n/items-ja-client.json"), "utf8"));
 const ja2 = JSON.parse(readFileSync(join(ROOT, "src/i18n/items-ja.json"), "utf8"));
-const look = (en) => cl[en] ?? ja2[en] ?? null;
+// 1.0 の名前 (クライアント 1.0.0.1) が先、無ければ 0.4 のクライアント辞書 (アプリの currency-hover.ts と同じ順)
+const look = (en) => HOVER100_JA[String(en).toLowerCase().replace(/[^a-z0-9]/g, "")]?.n ?? cl[en] ?? ja2[en] ?? null;
 console.log("\n生成物とクライアント辞書:");
 // 名前の正 price-keys.json がクライアントの辞書と同じか (R-33 名前はデータと同じ、E-90)
 const pk = JSON.parse(readFileSync(join(ROOT, "src/services/htc/price-keys.json"), "utf8"));
@@ -172,6 +176,7 @@ const CORPUS = [
   "items-ja-client.json", "items-ja.json", "items-ja-poe2db.json", "mod-text-ja.json",
   "mod-text-ja-manual.json", "currency-effects-ja.json", "poe2-flavour-ja.json",
   "gems-client.json", "skills-ja-client.json", "base-item-classes.json",
+  "currency-hover-100-ja.json", "mod-text-ja-100.json", // 1.0 の重ね (12-18)
 ].map((f) => { try { return readFileSync(join(ROOT, "src/i18n", f), "utf8"); } catch { return ""; } }).join("|");
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/^\s*\*.*$/gm, "");
 const seen = new Map();

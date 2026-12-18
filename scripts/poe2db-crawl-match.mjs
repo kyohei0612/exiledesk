@@ -12,12 +12,16 @@
  *   D. MOD の置き場・ベース: audit-poe2db.mjs の結果 (poe2db-audit[-us]-<日付>.json) の「poe2db にあるがこちらに無い」を数える
  *   E. 一覧・品の頁から辿ったベースの札 (manifest.bases) がエミュのベース (stage-bases.json・stage-bases-pob.json) に無い
  * 出力: data-cache/poe2db-crawl-<日付>/match.json と match.md
+ * 12-18 から照らしの相手はアプリと同じ 1.0 の重ね (scripts/_poe2db-match-100-entry.ts を束ねて読む。ルーン系 = stage-runes-100.json・
+ * 決まり = augment-rules.ts の augmentRule・説明文 = currency-hover-100-*.json)。前は 0.4 の表を直に読み、1.0 で直した所が毎日偽の赤に出ていた
+ * (監査の紙 progress/audit-pre100-now.md の 17、リサーチ長)。poe2db の名前は 1.0 の名前 (Rune of Liberation) なので、runeEnNow を逆に引いて表の鍵に戻す
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { argOf } from "./_poe2db-common.mjs";
 import { readItemPage, keyOfName, normText } from "./_poe2db-card.mjs";
+import { bundleEntry } from "./_bundle-ts.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DC = resolve(ROOT, "data-cache");
@@ -25,9 +29,18 @@ const DATE = argOf("date", new Date().toLocaleDateString("sv-SE")) // 手元 (�
 const crawlDir = resolve(DC, `poe2db-crawl-${DATE}`);
 const J = (p) => JSON.parse(readFileSync(resolve(ROOT, p), "utf8"));
 const manifest = JSON.parse(readFileSync(resolve(crawlDir, "manifest.json"), "utf8"));
-const hoverEn = J("src/i18n/currency-hover-en.json"), hoverJa = J("src/i18n/currency-hover-ja.json");
-const runes = J("src/services/craft-stage/stage-runes.json").runes, bonded = J("src/services/craft-stage/rune-bonded.json").bonded;
-const rules = J("src/i18n/augment-rules.json").rules;
+const M = await bundleEntry(resolve(ROOT, "scripts/_poe2db-match-100-entry.ts"));
+await M.loadHover();
+// 1.0 の説明文の表は鍵が内部の名前の物がある (Sanguar Resin = crimsoncopper)。英語名 (n) をならした鍵からも引く
+const idOfName = Object.fromEntries(Object.entries(J("src/i18n/currency-hover-100-en.json")).filter(([k, v]) => v?.n && keyOfName(v.n) !== k).map(([k, v]) => [keyOfName(v.n), k]));
+const hoverIn = (l, k) => M.hoverOf(l, k) ?? (idOfName[k] ? M.hoverOf(l, idOfName[k]) : null) ?? undefined;
+const hoverEn = new Proxy({}, { get: (_, k) => hoverIn("en", String(k)) });
+const hoverJa = new Proxy({}, { get: (_, k) => hoverIn("ja", String(k)) });
+/** 表の鍵は 0.4 の英語名のまま。1.0 の名前 (runeEnNow) からも引けるようにする */
+const keyOfNow = Object.fromEntries(Object.keys(M.RUNES_RAW).map((en) => [M.runeEnNow(en), en]));
+const runes = new Proxy(M.RUNES_RAW, { get: (t, k) => t[k] ?? t[keyOfNow[k]] });
+const bonded = new Proxy(M.BONDED_RAW, { get: (t, k) => t[k] ?? t[keyOfNow[k]] });
+const ruleOf = (en) => M.augmentRule(keyOfNow[en] ?? en);
 
 /** 比べ用に文をならす (大小・記号・空白) */
 const cmp = (s) => normText(s).toLowerCase().replace(/[.,;:'’"()、。\s]/g, "");
@@ -105,10 +118,11 @@ for (const [slug, pg] of Object.entries(pages)) {
     if (onlyOurs.length || onlyDb.length) diffs.push({ cat: `${label}効き目`, ours: onlyOurs.join(" / ") || null, db: onlyDb.join(" / ") || null });
   }
   if (diffs.length) out.runeDiff.push({ name: us.name, ja: r.ja, diffs });
-  const rule = rules[us.name];
+  // bound はエンジンが augmentRule だけで決める (表の行の bound は読まない。1.0 のソケットバウンドは augment-rules.ts の boundIn100)
+  const rule = ruleOf(us.name);
   const rd = [];
-  if (rule && !!rule.bound !== db.bound) rd.push(`bound こちら ${!!rule.bound} / db ${db.bound}`);
-  if (!!r.bound !== db.bound) rd.push(`stage-runes bound こちら ${!!r.bound} / db ${db.bound}`);
+  const ourBound = rule ? !!rule.bound : !!r.bound;
+  if (ourBound !== db.bound) rd.push(`bound こちら ${ourBound} / db ${db.bound}`);
   const ourLimit = rule?.limit?.n ?? r.limit ?? null;
   if (db.limit != null && ourLimit !== db.limit) rd.push(`limit こちら ${ourLimit} / db ${db.limit}`);
   if (db.level != null && r.level !== db.level) rd.push(`level こちら ${r.level} / db ${db.level}`);
