@@ -52,7 +52,7 @@
 ## 2 行以上に当たる古い S-xx (どの行か決まらない)
 
 - S-10h2 → box E13・box E14・start H9・start H9b (98 か所)
-- S-10h → box E15・start E8・start E9・start E10・start F2 (98 か所)
+- S-10h → box E15・start E8・start E9・start E10・start F2 (97 か所)
 - S-33g → box A2・box B4・hand G12・hand G12b・hand G12c・hand G13・hand G14・view H7 (70 か所)
 - S-65c → box B23・box G1・box G2・box G3・box G4・box G5・box G8・box G9・box G10・box G11・box G12・box G15・box G16・box G16b・box G17・box G18・box G19・box G20・run E13・run E14・view H8 (69 か所)
 - S-33e2 → box B17・end A10・end D10・end E6・end F2・hand G5・hand G6・hand G7・hand G8・hand G9・view H7 (56 か所)

@@ -4,7 +4,7 @@
  * ① リフォージ先の持ち方 (外れは側ごと、ネームドは MOD = hand I3) と品の MOD への当て方、② フォージマークの狙いの候補 (hand I5)、
  * ③ 結果の分け (当たりの組 / 外れの数、hand I6)、④ 外れの箱の自動の失敗 (辞書の「自動の失敗」) だけ
  */
-import { allMods, modIdSet, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
+import { allMods, isCraftedSource, modIdSet, mulberry32, type PatchData, type StageItem, type StageMod } from "../../craft-stage/engine";
 import { markRow, markTargets } from "../../craft-stage/apply-mark";
 import { markReforgeOutcomes } from "../sim-engine";
 import { heldOn, junkOf } from "./tree-aim";
@@ -78,26 +78,86 @@ const fixedNow = (before: StageItem, after: StageItem): StageMod[] => { let was 
 /**
  * 1 人の結果の分け (hand I6): 付いた MOD が全部 ☑ の狙い = 当たり (2 つ以上なら組の鍵 a:、hand C8 の形)。1 つでも外れ (☑ に無い完成形の狙いも) = 外れの数の鍵 rf:<n>
  */
-export function reforgeOutcome(data: PatchData, own: readonly Aim[], before: StageItem, after: StageItem): { out: OutKind; hits: Aim[]; junkKey?: string } {
-  const got = fixedNow(before, after);
+type ReforgeOc = { out: OutKind; hits: Aim[]; junkKey?: string };
+// 答えは「この手で新しく固定になった MOD」1 つずつがどの ☑ の狙いか (find の最初の物) だけで決まる。置く時の一覧と枠作りが打った後の品 30 万組ほどを
+// 1 組ずつ見分けていた (☑ 6 つで 1 回 1.8 秒、要望 538c296b 12-18) ので、☑ の並びと MOD の中身ごとに「何番の狙いか」を覚える (-1 = どれでもない)
+const HIT_MEMO = new WeakMap<PatchData, Map<string, Map<string, number>>>();
+const aimSig = (a: Aim): string => `${a.modId}|${a.tier}|${a.skip?.join("+") ?? ""}|${a.anyEle ?? ""}|${a.eleSkip?.join("+") ?? ""}|${a.eleTiers?.join("+") ?? ""}|${a.eleOne ? 1 : 0}`;
+// 当たりの見分け (heldOn → エンジンの aimHits・withEssEle) が見る MOD の中身。値はエッセンスの元素耐性の読み替え (tree-hit の essEleAsNormal) だけが見るので、クラフト MOD の時だけ鍵に入れる
+const modSig = (data: PatchData, m: StageMod): string => `${m.modId}|${m.side}|${m.tierIndex}|${m.tierName}|${m.family}|${m.unrevealed ? 1 : 0}|${m.crafted ? 1 : 0}|${isCraftedSource(data.mods.get(m.modId)?.source) ? m.values.join("/") : ""}`;
+// ☑ の並びの鍵は並びごとに覚える (同じ並びで何十万回呼ばれる)。狙いは中で書き換わることがある (tree-ele-any の modId) ので、覚えた時の狙いと中身を比べて違えば作り直す
+const OWN_SIG = new WeakMap<readonly Aim[], { at: unknown[]; sig: string }>();
+const fieldsOf = (a: Aim): unknown[] => [a, a.modId, a.tier, a.skip, a.anyEle, a.eleSkip, a.eleTiers, a.eleOne];
+const ownSigOf = (own: readonly Aim[]): string => {
+  const was = OWN_SIG.get(own);
+  if (was && was.at.length === own.length * 8) {
+    let ok = true;
+    for (let i = 0; i < own.length && ok; i++) {
+      const a = own[i]!, o = i * 8;
+      ok = was.at[o] === a && Object.is(was.at[o + 1], a.modId) && was.at[o + 2] === a.tier && was.at[o + 3] === a.skip && was.at[o + 4] === a.anyEle && was.at[o + 5] === a.eleSkip && was.at[o + 6] === a.eleTiers && was.at[o + 7] === a.eleOne;
+    }
+    if (ok) return was.sig;
+  }
+  const sig = own.map(aimSig).join(";");
+  OWN_SIG.set(own, { at: own.flatMap(fieldsOf), sig });
+  return sig;
+};
+// 打った後の品ごとの「新しく固定になった MOD」とその鍵 (枠作りは箱を 1 つ足すたびに同じ行き先を分け直すので、組ごとに 1 回)
+const GOT_MEMO = new WeakMap<StageItem, { before: StageItem; data: PatchData; got: StageMod[]; sigs: string[] }>();
+const gotOf = (data: PatchData, before: StageItem, after: StageItem): { got: StageMod[]; sigs: string[] } => {
+  const was = GOT_MEMO.get(after);
+  if (was && was.before === before && was.data === data) return was;
+  const got = fixedNow(before, after), v = { before, data, got, sigs: got.map((m) => modSig(data, m)) };
+  GOT_MEMO.set(after, v);
+  return v;
+};
+export function reforgeOutcome(data: PatchData, own: readonly Aim[], before: StageItem, after: StageItem): ReforgeOc {
+  const { got, sigs } = gotOf(data, before, after);
   if (!got.length) return { out: "junk", hits: [], junkKey: `${MISS}0` };
-  const hits = got.map((m) => own.find((a) => heldOn(data, [m], a, sameText)));
-  const miss = hits.filter((a) => !a).length;
+  let byOwn = HIT_MEMO.get(data);
+  if (!byOwn) HIT_MEMO.set(data, (byOwn = new Map()));
+  const os = ownSigOf(own);
+  let per = byOwn.get(os);
+  if (!per) byOwn.set(os, (per = new Map()));
+  const hs: Aim[] = [];
+  let miss = 0;
+  for (const [j, m] of got.entries()) {
+    const s = sigs[j]!;
+    let i = per.get(s);
+    if (i === undefined) per.set(s, (i = own.findIndex((a) => heldOn(data, [m], a, sameText))));
+    if (i < 0) miss++;
+    else hs.push(own[i]!);
+  }
   if (miss) return { out: "junk", hits: [], junkKey: `${MISS}${miss}` };
-  const hs = hits as Aim[], both = bothKeyOf(hs);
+  const both = bothKeyOf(hs);
   return { out: "hit", hits: hs, ...(both ? { junkKey: both } : {}) };
 }
 /** 数え上げが多すぎる時 (リフォージ先 3 つ以上) に打って集める回数 */
 const DRAWS = 400;
+// 見本 1 つの打った後の品のうち、新しく固定になった MOD の中身が違う物だけ (最初に出た順)。分けの答え (reforgeOutcome) はその中身だけで決まり、
+// reforgeOuts は出た種類だけを見る (数は見ない) ので結果は同じ。見本 × 行き先で 1 回 18 万組を分けていた (置いた瞬間の固まり、要望 538c296b 12-18)
+const AFTERS_MEMO = new WeakMap<PatchData, WeakMap<StageItem, Map<string, StageItem[]>>>();
+function distinctAfters(data: PatchData, it: StageItem, key: string, ts: readonly string[]): StageItem[] {
+  let byItem = AFTERS_MEMO.get(data);
+  if (!byItem) AFTERS_MEMO.set(data, (byItem = new WeakMap()));
+  let m = byItem.get(it);
+  if (!m) byItem.set(it, (m = new Map()));
+  const k = `${key}|${ts.join(",")}`, got = m.get(k);
+  if (got) return got;
+  const r = reforgeOutcomesOf(data, it, key, [...ts]);
+  const afters = r === "tooMany" ? Array.from({ length: DRAWS }, (_, i) => applyReforgeHand(data, it, key, mulberry32(i + 1), [...ts])).filter((x) => x.applied).map((x) => x.item) : (r ?? []).filter((o) => !o.void).map((o) => o.item);
+  const seen = new Set<string>(), out: StageItem[] = [];
+  for (const a of afters) { const s = gotOf(data, it, a).sigs.join(";"); if (!seen.has(s)) { seen.add(s); out.push(a); } }
+  m.set(k, out);
+  return out;
+}
 /** 手を置く時の結果の箱 (見本ごとにエンジンの行き先をたどって分ける、hand I6・I7)。打てる見本が無ければ null */
 export function reforgeOuts(data: PatchData, aims: readonly Aim[], items: readonly StageItem[], key: string, marks: readonly string[], own: readonly Aim[]): Array<{ out: OutKind; aim: Aim | null; junkKey?: string }> | null {
   const found = new Map<string, { out: OutKind; aim: Aim | null; junkKey?: string }>(), pairs: Array<[StageItem, StageItem]> = [];
-  for (const it of items) {
+  for (const it of new Set(items)) { // 同じ見本 (同じ参照) は 1 回 (出た種類だけを見るので数は要らない)
     const ts = reforgeTargets(data, aims, it, marks);
     if (!ts?.length) continue;
-    const r = reforgeOutcomesOf(data, it, key, ts);
-    const afters = r === "tooMany" ? Array.from({ length: DRAWS }, (_, i) => applyReforgeHand(data, it, key, mulberry32(i + 1), ts)).filter((x) => x.applied).map((x) => x.item) : (r ?? []).filter((o) => !o.void).map((o) => o.item);
-    for (const a of afters) pairs.push([it, a]);
+    for (const a of distinctAfters(data, it, key, ts)) pairs.push([it, a]);
   }
   // (hand I6) 回す・見本の分け (tree-outcome の ownOf) は当たりの箱の札だけを ☑ と数える。当たりの箱にならない ☑ の狙い (付いても外れと一緒にしか付かない) は外れに数え直す
   // (前は手を置く時だけ ☑ を当たりに数え、「外れ 1 個」の箱に誰も着かず見本がリフォージ前の品のままだった、12-18)

@@ -8,7 +8,7 @@ import { revealOutcomes, stepOutcomes } from "../../simulator/sim-engine";
 import { aimHeldOn } from "./tree-aim";
 import { effectOf, engineOmens, isCatalyst, isOneAfterHand, PICK_EFFECTS } from "./tree-hands";
 import { fluxJunk, fluxOn, fluxOuts } from "./tree-flux";
-import { aimKey, bothKeyOf, bothOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
+import { bothKeyOf, boxAims, type Aim, type Hand, type OutKind, type TreeBox, type TreeDoc } from "./tree-model";
 import { aimDiff, aimsOf, outcomeOf, sampleOf, SINGLE_SEEDS } from "./tree-sample";
 import { sameAim, sameAimMod } from "./tree-hand-core"; import { markOf } from "./tree-ele-mark";
 import { isInfiniteEssence } from "../../craft-stage/apply-essence"; import { essenceHold } from "./tree-hit";
@@ -19,7 +19,7 @@ import { goalCut, isWhittleHand, joinKeys, lvClassOf, lvPart, rankVariants, stri
 import { bandCompare, frameHandOf, whittleCompare } from "./tree-whittle-scene";
 import { aimedOfSample, lightKept, sampleAimed } from "./tree-judge"; import { holdWayBefore, wayKeyOf } from "./tree-way-key"; import { attachHitWay, hitWayOf, hitWayTail, noHitWay, pruneHitWays, sideThenWay, splitHitWay } from "./tree-hit-way"; import { swapOnlyKey, swapSideParts } from "./tree-swap-side";
 import { carryEleNos } from "./tree-miss"; import { kindCards, kindReps } from "./tree-outs-kind";
-import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, gotOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
+import { dupGoneOf, eleClaimedOf, eleKeptIds, eleLostKey, starAimOf, goalTierOf, isKeepHand, isSwapEssence, keptAimedOf, keptAimsOf, pinEleKeep, swapKeyOf, unpinMoved, veilSwapKeyOf, withGot } from "./tree-keep";
 import { mainSideOf } from "./tree-uncountable"; import { swapMidAims } from "./tree-swap-mid";
 import { noMarkFrac, sureFracAim, sureFracOn, sureFracOuts } from "./tree-sure-frac";
 import { divineOutcome, divineOuts, isDivineAim } from "./tree-divine"; import { clashHitOf, clashOutcomeOf, clashStayKey, clashStayOf, clashStayPart, withClashStay, withoutClashStay } from "./tree-ess-clash";
@@ -38,22 +38,7 @@ type Outcome = { out: OutKind; hits: Aim[]; junkKey?: string };
 const RAW_DRAWS = 24;
 /** 手を置く時の結果の箱の形 (当たりは札 1 つ) */
 type BoxOut = { out: OutKind; aim: Aim | null; junkKey?: string };
-/** 箱の当たりの札 = この手の当たりの箱の ☑ */
-// 「2 つとも付いた」の箱 (鍵 a:、hand C8) の組の狙いも札に入れる: 同じ段の「いずれか」2 本は 2 本目だけの当たりの箱が無いので、
-// 箱の狙い (1 本目) だけだと 2 本目が札に無く、2 つ付いた人も 1 本目の当たりになって「2 つとも付いた」の箱の見本が作れなかった (S-10h、11-15 夜)
-// 分岐 1 つごとに呼ばれる: 同じ箱・下の箱 (札・鍵)・完成形の狙いなら前の答え (比べは参照と modId だけ、変われば作り直す)。重なり外しは 1 回の通し (前は札の数の 2 乗で、
-// 結果の箱 18 個のリフォージの手を置いた瞬間に 2〜3 秒固まった、オーナーの要望 538c296b 12-18。中身と並びは前と同じ = 最初に出た物を残す)
-const OWN_MEMO = new WeakMap<object, { snap: unknown[]; v: Aim[] }>();
-const ownOf = (doc: TreeDoc, b: Pick<TreeBox, "outs">): Aim[] => {
-  const snap: unknown[] = [doc, b.outs.length, doc.memoAims, ...(doc.memoAims ?? []).map((g) => g.modId)], was = OWN_MEMO.get(b);
-  for (const id of b.outs) { const c = doc.boxes[id]; snap.push(id, c, c?.out, c?.aim, c?.aim?.modId, c?.aim?.tier, c?.anyOf, c?.junkKey); }
-  if (was && was.snap.length === snap.length && was.snap.every((x, i) => x === snap[i])) return was.v;
-  const goal = new Map((doc.memoAims ?? []).map((g) => [g.modId, g] as const)), seen = new Set<string>();
-  const xs = b.outs.flatMap((id) => { const c = doc.boxes[id]; return c?.out === "hit" && c.aim ? [...boxAims(c), ...bothOf(c.junkKey).flatMap((m) => { const g = goal.get(m); return g ? [g] : []; })] : []; });
-  const v = xs.filter((a) => { const k = `${aimKey(a)}#${a.anyEle ?? 0}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  OWN_MEMO.set(b, { snap, v });
-  return v;
-};
+import { ownMemoOf } from "./tree-outcome-own"; // 箱の当たりの札 (札の重なり外し・g: の狙いの覚えは向こう)
 /** 外れ・打った後・外れが消えた・狙いが消えたに側の鍵を付ける (S-65・run E5・box E1。狙いが消えたは消去もほかの手と同じく側で分ける、11-04。鍵があればそのまま) */
 function sided(oc: Outcome, before: StageItem, after: StageItem): Outcome {
   // 狙いの付かないエッセンスの結果 (当たりで札が空) は洗い出しでは打った後の箱
@@ -77,9 +62,9 @@ export function boxOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: 
 }
 /** 箱 b の手の結果 (「打てない」の枝・削減の枠の振り分けの前の本体) */
 function plainOutcomeOf(data: PatchData, doc: TreeDoc, b: TreeBox, before: StageItem, after: StageItem, aims0: readonly Aim[], aimed?: ReadonlySet<string> | null): Outcome {
-  const own = ownOf(doc, b);
+  const om = ownMemoOf(doc, b), own = om.v;
   // 当たりの箱が無い手 (残したい MOD が全部で当たりが起きない手) も、g: の箱を作った時の ☑ で付いた狙いを見る (S-27d)
-  const got = [...own, ...b.outs.flatMap((id) => gotOf(doc.boxes[id]?.junkKey).map((m) => (doc.memoAims ?? []).find((g) => sameModId(g.modId, m)) ?? { modId: m, tier: 99 }))];
+  const got = [...own, ...om.got];
   const [oc0, hw] = splitHitWay(handOutcome(data, doc, b.hand, own, got, before, after, aims0, aimed)); // 当たりの付き方の鍵 (S-60e2 ②) は最後に、同じ鍵の当たりの箱がある時だけ
   // 当たりの側の鍵 (S-65e) も、同じ鍵の当たりの箱がある時だけ (無ければ今どおり狙いの合う当たりの箱へ = 前の木・1 通りの当たりは変わらない)。
   // 箱の鍵は削減の手前の枠 (l:) を外して比べる (側の箱の下に枠ができると鍵が「s:0|1;l:lo」になり、完全一致では見つからず s: を外していた。レビュワー 2 の H-1)
