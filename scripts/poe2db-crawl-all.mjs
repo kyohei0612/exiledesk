@@ -44,7 +44,7 @@ say(`poe2db:crawl ${DATE} 始め${PREV ? ` (前 = ${PREV})` : ""}`);
 step("1-crawl", "scripts/poe2db-crawl.mjs", ["--date", DATE, "--wait", WAIT, "--log", LOG, ...(REFRESH ? ["--refresh"] : [])]);
 step("2-pool-jp", "scripts/audit-poe2db.mjs", ["--cache", `data-cache/poe2db-pages-${DATE}`, "--out", `data-cache/poe2db-audit-${DATE}.json`, "--wait", WAIT, ...(REFRESH ? ["--refresh"] : [])]);
 step("2-pool-us", "scripts/audit-poe2db.mjs", ["--us", "--cache", `data-cache/poe2db-pages-us-${DATE}`, "--out", `data-cache/poe2db-audit-us-${DATE}.json`, "--wait", WAIT, ...(REFRESH ? ["--refresh"] : [])]);
-step("3-mods-check", "scripts/audit-poe2db-mods.mjs", ["--check", "--cache", `data-cache/poe2db-pages-${DATE}`, "--out", `data-cache/poe2db-crawl-${DATE}/mod-audit.json`]);
+step("3-mods-check", "scripts/check-poe2db-100.mjs", ["--cache", `data-cache/poe2db-pages-us-${DATE}`]);
 step("4-diff", "scripts/poe2db-crawl-diff.mjs", ["--date", DATE, ...(PREV ? ["--prev", PREV] : [])]);
 step("5-match", "scripts/poe2db-crawl-match.mjs", ["--date", DATE]);
 say(`poe2db:crawl ${DATE} 済み → data-cache/poe2db-crawl-${DATE}/ (manifest.json・diff.md・match.md)`);
