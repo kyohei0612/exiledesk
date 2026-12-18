@@ -39,7 +39,7 @@ export const HELD_SHOW: Readonly<Record<"free" | "held", Readonly<Record<HeldSta
 };
 
 /**
- * M-43 その部位のブラッド MOD の節 (12-14、スイッチ bloodModList)。見出し = mod-list の groupLabelOf("blood") の日英、色 = for-share の toneOf の赤。
+ * M-43 その部位のブラッド MOD の節 (12-14、v1.0.6 で本番。スイッチ bloodModList は 12-18 に片付けた)。見出し = mod-list の groupLabelOf("blood") の日英、色 = for-share の toneOf の赤。
  * 行は一般の抽選に無いので、持っていない時 = 0% (灰色にしない)、持っている時 = 灰色の行と同じく出さない (M-43c)。
  * 表の無い部位 (blood-mods の bloodModIdsFor が空) は節ごと出さない。modListFor に blood を頼むのは passOnly の画面だけ (via は素通しの for-share)。
  * 台本の --check が全部の部位を回し、紙の M-43 の文に ja・en・words が入っているかも見る。

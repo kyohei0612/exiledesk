@@ -20,9 +20,6 @@ import ModTable from "../../components/for-share/mod-list/ModTable.vue";
 import { useHeldShares } from "../../components/for-share/mod-list/use-held-shares";
 import StageWeightEdit from "./StageWeightEdit.vue"; // 重みの札 (推定・直した) と直す 1 行
 import ModAddPicker from "./ModAddPicker.vue";
-import { flag } from "../../web/release-flags";
-/** その部位のブラッド MOD の節も出す (M-43、スイッチ bloodModList。オーナー 12-14) */
-const bloodOn = flag("bloodModList");
 
 const props = defineProps<{ embedded?: boolean; overlay?: boolean }>();
 const s = craftStage;
@@ -135,8 +132,9 @@ watch(() => s.modJump.value, (j) => {
     </div>
 
     <div v-if="open" :class="props.overlay ? '' : 'border-t border-white/10 px-3 pb-3 pt-2'">
+      <!-- :blood = その部位のブラッド MOD の節も出す (M-43、オーナー 12-14。v1.0.6 で本番、スイッチ bloodModList は 12-18 に道を片付けた、G-56) -->
       <ModTable
-        ref="table" :data="s.data.value" :item="item" :overlay="props.overlay" :blood="bloodOn"
+        ref="table" :data="s.data.value" :item="item" :overlay="props.overlay" :blood="true"
         :share="shareOf" :tier-share="tierShareOf" :row-dim="rowDim" :tier-dim="tierDim" :hide-dim="!!heldCands" :row-title="rowTitle" :tier-title="tierTitle" :share-title="shareTitle"
         :share-head="shareHead" :tone="heldCands ? 'sky' : 'amber'" :section-late="sectionLate"
         :to-craft="!props.embedded && !props.overlay ? toCraft : undefined" :keep-open="['[data-mod-add-menu]', '[data-helptip-pop]']"
