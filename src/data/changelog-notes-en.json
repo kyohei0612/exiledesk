@@ -1,4 +1,12 @@
 {
+  "1.0.22": [
+    "In the simulator tree, placing a Citadel material (reforge) hand no longer freezes the page (first placement about 1.8 s down to 0.1-0.3 s). The result boxes and percentages are unchanged",
+    "In the simulator tree, you can now mix an upgrade material (e.g. Crimson Silver) with a forgemark or blood vial in one reforge. The start comparison also includes \"buy a 4-mod item and fix it with an upgrade\". Fixed reforge crafts showing \"1 junk mod\" and \"low-tier mod\" boxes that no one could reach",
+    "The emulator's shelf cards now show the mod level for bones and Citadel materials too (Ancient bones, Greater/Perfect materials and Bloodvials show \"Only mod level N+ tiers\"; Preserved bones and Crimson Iron show \"No mod level floor\")",
+    "You can now fix (fracture) up to 6 mods on one item, including starting items with all 2-6 finished-form fractured mods fixed",
+    "Fixed differences found against poe2db on 12-18 (Blood mod absorption, trap Essences, plus rune descriptions, unique effects and Vaal enchants now use version 1.0 data)",
+    "In the English UI, the 3 upgrade materials are now named Sanguar Resin / Thread / Oil"
+  ],
   "1.0.21": [
     "On wands and staves, having an elemental/physical damage or spell level mod now correctly blocks the matching other-element ailment mods (ignite, freeze, shock, etc.) using the version 1.0 table (odds change)",
     "Daily paste now also reads version 1.0 mods pasted in Japanese",
