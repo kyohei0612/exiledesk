@@ -886,17 +886,5 @@
     "en": "Windows shown over a backdrop no longer close when you click outside them (use the X, the buttons inside, or Esc)"
    }
   ]
- },
- {
-  "v": "0.1.893",
-  "date": "2026-12-09",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事: 自分の記事にほかの人のコメントが付いた時、サイトの中で「お知らせ」の窓で知らせるようにしました。記事ごとに付いたコメントの数が出ます",
-    "en": "Posts: when someone else comments on your post, you now get a \"Notice\" popup on the site showing how many new comments each post got"
-   }
-  ]
  }
 ]
