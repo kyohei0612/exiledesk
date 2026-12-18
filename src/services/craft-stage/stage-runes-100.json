@@ -421,6 +421,16 @@
     ],
     "ja": "スタンおよび状態異常閾値 +50",
     "en": "+50 to Stun and Ailment Threshold"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "stun_threshold_+_from_%_maximum_energy_shield",
+      "value": 10
+     }
+    ],
+    "ja": "最大エナジーシールドの10%をスタン閾値に追加する",
+    "en": "Add 10% of maximum Energy Shield to your Stun Threshold"
    }
   },
   "Stone Rune": {
@@ -433,6 +443,16 @@
     ],
     "ja": "スタンおよび状態異常閾値 +80",
     "en": "+80 to Stun and Ailment Threshold"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "stun_threshold_+_from_%_maximum_energy_shield",
+      "value": 12
+     }
+    ],
+    "ja": "最大エナジーシールドの12%をスタン閾値に追加する",
+    "en": "Add 12% of maximum Energy Shield to your Stun Threshold"
    }
   },
   "Greater Stone Rune": {
@@ -445,6 +465,16 @@
     ],
     "ja": "スタンおよび状態異常閾値 +110",
     "en": "+110 to Stun and Ailment Threshold"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "stun_threshold_+_from_%_maximum_energy_shield",
+      "value": 14
+     }
+    ],
+    "ja": "最大エナジーシールドの14%をスタン閾値に追加する",
+    "en": "Add 14% of maximum Energy Shield to your Stun Threshold"
    }
   },
   "Perfect Stone Rune": {
@@ -457,6 +487,16 @@
     ],
     "ja": "スタンおよび状態異常閾値 +140",
     "en": "+140 to Stun and Ailment Threshold"
+   },
+   "Wand or Staff": {
+    "stats": [
+     {
+      "id": "stun_threshold_+_from_%_maximum_energy_shield",
+      "value": 16
+     }
+    ],
+    "ja": "最大エナジーシールドの16%をスタン閾値に追加する",
+    "en": "Add 16% of maximum Energy Shield to your Stun Threshold"
    }
   },
   "Saqawal's Rune of the Sky": {
@@ -571,15 +611,15 @@
       "value": 50
      }
     ],
-    "ja": "クリティカルヒット時に50%の確率で出血を悪化させる",
-    "en": "50% chance to Aggravate Bleeding on Critical Hit"
+    "ja": "プレイヤーがアタックでクリティカルヒットを与えた対象に付与した出血を50%の確率で悪化させる",
+    "en": "50% chance to Aggravate Bleeding on targets you Critically Hit with Attacks"
    }
   },
   "Legacy of Edyrn's Tusks": {
    "Body Armour": {
     "stats": [],
-    "ja": "物理の棘ダメージ +120〜160",
-    "en": "+120-160 Physical Thorns Damage"
+    "ja": "120から160の物理棘ダメージ",
+    "en": "120 to 160 Physical Thorns damage"
    }
   },
   "Legacy of The Blood Thorn": {
@@ -628,6 +668,140 @@
     "ja": "フラスコは毎秒0.3のチャージを獲得する",
     "en": "Flasks gain 0.3 charges per Second"
    }
+  },
+  "Countess Seske's Rune of Archery": {
+   "Bow": {
+    "stats": [
+     {
+      "id": "number_of_additional_arrows",
+      "value": 1
+     }
+    ],
+    "ja": "弓によるアタックは矢を追加で1本放つ",
+    "en": "Bow Attacks fire 1 additional Arrows"
+   }
+  },
+  "Idol of Yeena": {
+   "Boots": {
+    "stats": [
+     {
+      "id": "plant_skill_effect_duration_+%",
+      "value": 30
+     }
+    ],
+    "ja": "プラントスキルのスキル効果持続時間が30%増加する",
+    "en": "30% increased Skill Effect Duration for Plant Skills"
+   }
+  },
+  "Idol of Silk": {
+   "Buckler": {
+    "stats": [],
+    "ja": "companions gain onslaught when you parry",
+    "en": "companions gain onslaught when you parry",
+    "catJa": "バックラー"
+   }
+  },
+  "Fox Idol": {
+   "Body Armour": {
+    "stats": [
+     {
+      "id": "local_idols_gain_additional_socketable_mods",
+      "value": 1
+     },
+     {
+      "id": "display_additional_socketable_mods_for_idols",
+      "value": 1
+     }
+    ],
+    "ja": "このアイテムにソケットされた他のアイドルはその絆モッドの恩恵を獲得する",
+    "en": "Other Idols socketed in this item gain the benefits of their Bonded modifiers"
+   }
+  },
+  "Quipolatl's Thesis": {
+   "Gloves": {
+    "stats": [
+     {
+      "id": "energy_shield_recharge_start_when_minions_reform",
+      "value": 1
+     }
+    ],
+    "ja": "ミニオンがタイマーにより復活した時にエナジーシールドリチャージを開始する",
+    "en": "Your Energy Shield Recharge starts when your Minions are Revived by the timer"
+   }
+  },
+  "Carved Mischief": {
+   "Gloves": {
+    "stats": [
+     {
+      "id": "additional_maximum_block_%_if_blocked_with_active_block_recently",
+      "value": 5
+     }
+    ],
+    "ja": "直近盾を構えてヒットをブロックしてればブロック率の最大値 +5%",
+    "en": "+5% to maximum Block chance if you've Blocked a Hit with a Blocking Skill Recently"
+   }
+  },
+  "Ancient Rune of Splinters": {
+   "Bow": {
+    "stats": [
+     {
+      "id": "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks",
+      "value": 50
+     }
+    ],
+    "ja": "弓アタックは+50%の超過可能確率で投射物を追加で1個放つ",
+    "en": "Bow Attacks have +50% Surpassing chance to fire an additional Projectile"
+   }
+  },
+  "Ancient Rune of the Titan": {
+   "Two Hand Mace": {
+    "stats": [
+     {
+      "id": "your_slam_aftershock_chance_%",
+      "value": 10
+     }
+    ],
+    "ja": "プレイヤーが自身で使用するスラムは10%の超過可能確率で余震を引き起こす",
+    "en": "10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+   }
+  },
+  "Legacy of Dionadair": {
+   "Shield": {
+    "stats": [
+     {
+      "id": "local_shield_double_stun_threshold_while_active_blocking",
+      "value": 1
+     }
+    ],
+    "ja": "ブロック中にスタン閾値が二倍になる",
+    "en": "Stun Threshold is Doubled while Blocking"
+   }
+  },
+  "Legacy of Hrimnor's Hymn": {
+   "Two Hand Mace": {
+    "stats": [
+     {
+      "id": "your_slam_aftershock_chance_%",
+      "value": 40
+     }
+    ],
+    "ja": "プレイヤーが自身で使用するスラムは40%の超過可能確率で余震を引き起こす",
+    "en": "40% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+   }
+  },
+  "Legacy of Lifesprig": {
+   "Wand": {
+    "stats": [],
+    "ja": "マナを200使用した後に次回使用するプラントスキルは生い茂る",
+    "en": "After spending 200 mana your next Plant skill will be Overgrown"
+   }
+  },
+  "Legacy of Keeper of the Arc": {
+   "Helmet": {
+    "stats": [],
+    "ja": "ルーニックインフラックス",
+    "en": "Runic Influx"
+   }
   }
  },
  "bonded": {
@@ -672,9 +846,149 @@
     "ja": "移動不可蓄積が15%増加する",
     "en": "15% increased Immobilisation Buildup"
    }
+  },
+  "Craiceann's Rune of Recovery": {
+   "Body Armour": {
+    "ja": "最大エナジーシールドの50%をスタン閾値に追加する, 最大エナジーシールドの50%を状態異常閾値に追加する",
+    "en": "Add 50% of maximum Energy Shield to your Stun Threshold, Add 50% of maximum Energy Shield to your Ailment Threshold"
+   }
+  },
+  "Idol of Yeena": {
+   "Sceptre": {
+    "ja": "プラントスキルのスキル効果持続時間が30%増加する",
+    "en": "30% increased Skill Effect Duration for Plant Skills"
+   }
+  },
+  "Ancient Rune of Decay": {
+   "Wand": {
+    "ja": "付与される腐敗が15%増加する",
+    "en": "15% increased Decay inflicted"
+   }
+  },
+  "Rune of Confrontation": {
+   "Quarterstaff or Spear": {
+    "ja": "憤怒の効果が10%増加する",
+    "en": "10% increased effects of Rage"
+   }
+  },
+  "Legacy of Hrimnor's Hymn": {
+   "Two Hand Mace": {
+    "ja": "プレイヤーが自身で使用するスラムは15%の超過可能確率で余震を引き起こす",
+    "en": "15% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+   }
+  },
+  "Ancient Rune of Extraction": {
+   "Dagger": {
+    "ja": "アーマー破壊するアーマー量が30%増加する",
+    "en": "Break 30% increased Armour"
+   }
+  },
+  "Ancient Rune of Blades": {
+   "Sword": {
+    "ja": "レディスタンス状態で使用した剣スキルはそのスキル使用時に10%の確率でエコーする",
+    "en": "Sword Skills used from Ready Stance have 10% chance to be Echoed"
+   }
+  },
+  "Ancient Rune of Mechanism": {
+   "Trap": {
+    "ja": "串刺しの強度が20%増加する",
+    "en": "20% increased Impale Magnitude"
+   }
   }
  },
- "added": {},
+ "added": {
+  "Ancient Rune of Extraction": {
+   "row": {
+    "ja": "抽出の古代ルーン",
+    "kind": "rune",
+    "tier": "special",
+    "level": 30,
+    "drop": 30,
+    "limit": null,
+    "bound": false,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/EndgameRune1.dds",
+    "effects": [
+     {
+      "cat": "Dagger",
+      "catJa": "短剣",
+      "stats": [],
+      "ja": "30%の超過可能確率で串刺しを追加で1個取り出す",
+      "en": "30% Surpassing chance to extract an additional Impale"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "GenericLimit1",
+    "slots": [
+     "短剣"
+    ],
+    "text": "短剣の空のオーグメントソケットにはめて、アイテムに効果を適用する。一度ソケットすると取り外すことはできないが、他のオーグメントアイテムで置き換えることができる。"
+   }
+  },
+  "Ancient Rune of Blades": {
+   "row": {
+    "ja": "刃の古代ルーン",
+    "kind": "rune",
+    "tier": "special",
+    "level": 30,
+    "drop": 30,
+    "limit": null,
+    "bound": false,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/EndgameRune2.dds",
+    "effects": [
+     {
+      "cat": "Sword",
+      "catJa": "剣",
+      "stats": [],
+      "ja": "移動中にレディスタンス状態で使用することによる移動スピードペナルティが20%減少する",
+      "en": "20% reduced Movement Speed Penalty while Readied"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "GenericLimit1",
+    "slots": [
+     "剣"
+    ],
+    "text": "剣の空のオーグメントソケットにはめて、アイテムに効果を適用する。一度ソケットすると取り外すことはできないが、他のオーグメントアイテムで置き換えることができる。"
+   }
+  },
+  "Ancient Rune of Mechanism": {
+   "row": {
+    "ja": "機構の古代ルーン",
+    "kind": "rune",
+    "tier": "special",
+    "level": 30,
+    "drop": 30,
+    "limit": null,
+    "bound": false,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/EndgameRune3.dds",
+    "effects": [
+     {
+      "cat": "Trap",
+      "catJa": "トラップ",
+      "stats": [],
+      "ja": "トラップは15%の超過可能確率で再武装する",
+      "en": "Traps have 15% Surpassing Chance to Rearm"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "GenericLimit1",
+    "slots": [
+     "トラップ",
+     "スピア"
+    ],
+    "text": "トラップまたはスピアの空のオーグメントソケットにはめて、アイテムに効果を適用する。一度ソケットすると取り外すことはできないが、他のオーグメントアイテムで置き換えることができる。"
+   }
+  }
+ },
  "soulMods": [
   {
    "ref": "パッチノート 1.0.0 [1497] The Soul Modifiers available on Body Armours with Medved's Tending socketed now grant 1–15% increased Life, Mana or Spirit",

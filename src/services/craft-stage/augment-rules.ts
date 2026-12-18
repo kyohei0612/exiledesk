@@ -105,6 +105,10 @@ export const SLOT_FITS: Record<string, (category: string) => boolean> = {
   両手メイス: isClass("Two Hand Mace"),
   クォータースタッフ: isClass("Warstaff"),
   スピア: isClass("Spear"),
+  // 1.0 で出た部位 (新しい古代ルーン 3 種の説明文、クライアント 1.0.0.1 の currency-hover-100-ja)
+  短剣: isClass("Dagger"),
+  剣: isClass("One Hand Sword", "Two Hand Sword"),
+  トラップ: isClass("TrapTool"),
   弓: isClass("Bow"),
   クロスボウ: isClass("Crossbow"),
   タリスマン: isClass("Talisman"),

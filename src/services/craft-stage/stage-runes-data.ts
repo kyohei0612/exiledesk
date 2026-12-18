@@ -20,7 +20,7 @@ type Bonded = Record<string, Record<string, { ja: string; en: string }>>;
 export type AddedRune = { row: Row; rule: { limitId: string | null; slots: string[] | null; text: string } };
 type Patch = {
   rows: Record<string, { ja?: string; available?: boolean; enNow?: string }>;
-  effects: Record<string, Record<string, { stats: Stat[]; ja: string; en: string }>>;
+  effects: Record<string, Record<string, { stats: Stat[]; ja: string; en: string; catJa?: string }>>;
   bonded: Bonded;
   added?: Record<string, AddedRune>;
   soulMods?: SoulMod100[];
@@ -51,7 +51,10 @@ const RUNES_100: Record<string, Row> = {
     const row = P.rows[en], eff = P.effects[en];
     if (!row && !eff) return [en, r];
     const { enNow: _enNow, ...rest } = row ?? {};
-    return [en, { ...r, ...rest, effects: r.effects.map((e) => (eff?.[e.cat] ? { ...e, ...eff[e.cat]! } : e)) }];
+    // 1.0 で増えた部位の効き目 (シルクのアイドルのバックラー、poe2db 1.0) は catJa を持つ行として後ろに足す
+    const more = Object.entries(eff ?? {}).filter(([cat, v]) => v.catJa && !r.effects.some((e) => e.cat === cat))
+      .map(([cat, v]) => ({ cat, catJa: v.catJa!, stats: v.stats, ja: v.ja, en: v.en }));
+    return [en, { ...r, ...rest, effects: [...r.effects.map((e) => (eff?.[e.cat] ? { ...e, ...eff[e.cat]! } : e)), ...more] }];
   })),
   ...Object.fromEntries(Object.entries(ADDED).filter(([en]) => !BASE[en]).map(([en, a]) => [en, a.row])),
 };

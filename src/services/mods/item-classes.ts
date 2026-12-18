@@ -76,7 +76,16 @@ export const inAny = (category: string, gs: readonly ItemGroup[]): boolean => gs
 export const canFracture = (category: string): boolean => rowOf(category)?.fracture ?? false;
 /** 可能性のオーブが使えるか (Chanceableitemclasses) */
 export const chanceable = (category: string): boolean => rowOf(category)?.chanceable ?? false;
-const soulCoreGroupsOf = (category: string): readonly string[] => rowOf(category)?.soulCore ?? [];
+/**
+ * 1.0 で出た部位のルーンの区分 (クライアント 1.0 の SoulCoreStatCategories に Dagger・Sword・One Hand Sword・Two Hand Sword・Trap がある。
+ * 部位との結び付きは書き出しに無いので名前で結ぶ。新しい古代ルーン 3 種 = poe2db 1.0 の Daggers / Sword / Traps)
+ */
+const SOUL_CORE_100: Record<string, string[]> = { Dagger: ["Dagger"], "One Hand Sword": ["Sword", "One Hand Sword"], "Two Hand Sword": ["Sword", "Two Hand Sword"], TrapTool: ["Trap"] };
+const soulCoreGroupsOf = (category: string): readonly string[] => {
+  const own = rowOf(category)?.soulCore ?? [];
+  const more = SOUL_CORE_100[clientClassOf(category) ?? ""];
+  return more ? [...own, ...more.filter((x) => !own.includes(x))] : own;
+};
 
 /**
  * ルーン・ソウルコアの効き目の部位 (SoulCoreStatCategories の Id: "Martial Weapon"・"Wand or Staff"・"Body Armour" など)。
