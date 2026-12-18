@@ -3,7 +3,7 @@
  * 中身は poe2db us の部位の頁の bloodmark の段 (12-14 に出た 185 段のうちトラップの頁の 2 段を除く 183 段 = 64 種、部位ごと。
  * scripts/build-blood-mods-100.mjs → blood-mods-100.json。オーナー 12-14「表に替える」)。前の仮ブラッド MOD 10 個 (12-09) はやめた。
  * 重みは poe2db もクライアント 1.0.0.1 も全部 1 (未公開) なので、表の中は同じ重み BLOOD_WEIGHT の仮置き。
- * 一般のサフィックスと一緒に引く (apply-mark.ts の fixMark。確定で専用の MOD が付くかは保留 = emulator/todo.md の ③、今の決まりのまま)。
+ * 血の小瓶のリフォージはこの表の中だけから引く (一般の MOD は混ぜない。apply-mark.ts の markDrawOf。オーナー 12-18「ブラッドモッドのなかで確定やでブラッドマークは」)。
  * エンジンの MOD の表 (htc/patch.ts の applyExtras の最後) にも足してある = × で外す・MOD 一覧・確率の表など id で引く所が見つけられる (オーナー 12-09)。
  * 部位の置き場 (pools) には入れないので、カオス・高貴などの一般の抽選には出ない (エッセンス・冒涜専用の MOD が一般の置き場に無いのと同じ形)。
  */
@@ -14,8 +14,8 @@ interface BloodRow { id: string; families: string[]; name: string; level: number
 const ROWS = (tableRaw as unknown as { mods: BloodRow[] }).mods;
 
 /**
- * 表の中の 1 段の重み (仮置き)。poe2db の 1 は「未公開」の印なので使わず、12-09 の仮と同じ「一般の MOD と並ぶ値」にする
- * (一般のサフィックスと混ぜて引くので、1 のままだと専用の MOD がほぼ出なくなる)。本物の重みが出たら差し替える。
+ * 表の中の 1 段の重み (仮置き)。poe2db の 1 は「未公開」の印なので使わず、全部同じ 1000 (オーナー 12-15「重みは全部1000で統一して」)。
+ * 表の中だけから引くので、どの段も同じ出やすさ (1 / その部位の数)。本物の重みが出たら差し替える。
  */
 export const BLOOD_WEIGHT = 1000;
 

@@ -105,6 +105,8 @@ export function markBlock(item: StageItem, key: string): string | null {
   if (r.maxItemLevel != null && item.itemLevel > r.maxItemLevel) return tr(`アイテムレベル ${r.maxItemLevel} までの品にだけ使える`, `Maximum Item Level ${r.maxItemLevel}`);
   // 小瓶は付く MOD が MOD レベル 65 以上の保証 = アイテムレベル 65 未満の品には付く MOD が無い (オーナー 12-09、公開日にゲームで確かめる)
   if (r.mark === "bloodmark" && r.minModLevel != null && item.itemLevel < r.minModLevel) return tr(`アイテムレベル ${r.minModLevel} 以上の品にだけ使える`, `Requires Item Level ${r.minModLevel}+`);
+  // 付くのはブラッド MOD だけなので、poe2db の部位の頁に表の無い部位 (矢筒・バックラー・フォーカス・セプターなど) には付く物が無い (E-43、12-18)
+  if (r.mark === "bloodmark" && !bloodModIdsFor(item.cls).length) return tr("この部位に付くブラッド MOD が無い", "No Blood modifier can roll on this item class");
   const rules = markRules();
   const mods = allMods(item);
   if (!rules.markOnFractured && mods.some((m) => m.fractured)) return tr("固定の MOD がある品には使えない", "Can't be used on an item with a Fractured modifier");
@@ -119,8 +121,8 @@ export function markBlock(item: StageItem, key: string): string | null {
 /**
  * 印の MOD を外してカオスオーブと同じ選び方 (stage-draw.ts の addOne = E-11f の置き場・重み・段の決まり・系統の重なり無し) で
  * ランダムな MOD を 1 つ付け、それを固定 (フラクチャー) にした物 (E-43、オーナー 12-09「ランダムなMODにカオスみたいな感じで変わってフラクチャーになる」)。
- * 付く側: フォージマークは一般の MOD だけ・枠のある側どちらでも (カオスと同じ)。ブラッドマークは一般のサフィックス + その部位の専用のブラッド MOD
- * (blood-mods.ts = poe2db の部位ごとの bloodmark の表、重みは仮置き。オーナー 12-14「表に替える」) を合わせた中から (オーナー 12-09 予想。確定で専用が付くかは保留)。
+ * 付く側: フォージマークは一般の MOD だけ・枠のある側どちらでも (カオスと同じ)。ブラッドマークはその部位の専用のブラッド MOD だけ
+ * (blood-mods.ts = poe2db の部位ごとの bloodmark の表、重みは仮置き。オーナー 12-14「表に替える」・12-18「ブラッドモッドのなかで確定やでブラッドマークは」)。
  * 引けなければ null
  */
 function fixMark(data: PatchData, item: StageItem, old: StageMod, r: MarkRow, rng: () => number): { item: StageItem; added: StageMod } | null {
@@ -137,7 +139,8 @@ export function markDrawOf(data: PatchData, item: StageItem, old: StageMod, r: M
   const floor = levelOnChosen(r) ? 0 : r.minModLevel ?? 0;
   const blood = r.mark === "bloodmark";
   const normal = effectiveCls(item).pools.normal;
-  const pools = (side: StageSide): readonly string[] => (side === "prefix" ? normal.prefixes : blood ? [...normal.suffixes, ...bloodModIdsFor(item.cls)] : normal.suffixes);
+  // ブラッドマークはその部位のブラッド MOD の表の中だけ (一般の MOD は混ぜない。オーナー 12-18「ブラッドモッドのなかで確定やでブラッドマークは」)
+  const pools = (side: StageSide): readonly string[] => (blood ? (side === "suffix" ? bloodModIdsFor(item.cls) : []) : side === "prefix" ? normal.prefixes : normal.suffixes);
   return { data: blood ? withBloodMods(data) : data, base: without(item, old), floor, opts: { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item, pools } };
 }
 /** 引いた MOD sm を固定 (フラクチャー) にして印の種類を写し、base に付けた品 */
