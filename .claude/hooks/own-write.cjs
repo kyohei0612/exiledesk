@@ -50,7 +50,8 @@ const SHELL = /^(?:bash|sh|zsh|pwsh|powershell|cmd)$/i;
 const bin = (s) => String(s || "").replace(/^.*[\\/]/, "").replace(/\.(?:exe|cmd)$/i, "");
 
 // ── 台本の字 (node -e・python -c・heredoc) の書く呼び ──
-const CALL = /\b((?:write|append|copy)File(?:Sync)?|(?:rm|cp|rmdir|unlink|rename|truncate|open)Sync|createWriteStream|open)\s*\(|\bfs\w*(?:\.promises)?\.(rm|cp|rmdir|unlink|rename|truncate|writeFile|appendFile|copyFile)\s*\(|\.(write_text|write_bytes)\s*\(|\bshutil\.(copy2?|copyfile|copytree|move|rmtree)\s*\(|\bos\.(remove|unlink|rename|replace)\s*\(|\[(?:System\.)?IO\.File\]::(Write\w*|Append\w*|Copy|Move|Delete)\s*\(/g;
+// 1218 (監査 12-18): Path のメソッド (.unlink・.rename・.touch・.rmdir) は受け手が書く先 (.replace は JS の字の置き換えと同じ名前なので数えない)
+const CALL = /\b((?:write|append|copy)File(?:Sync)?|(?:rm|cp|rmdir|unlink|rename|truncate|open)Sync|createWriteStream|open)\s*\(|\bfs\w*(?:\.promises)?\.(rm|cp|rmdir|unlink|rename|truncate|writeFile|appendFile|copyFile)\s*\(|\.(write_text|write_bytes|unlink|rename|touch|rmdir)\s*\(|\bshutil\.(copy2?|copyfile|copytree|move|rmtree)\s*\(|\bos\.(remove|unlink|rename|replace)\s*\(|\[(?:System\.)?IO\.File\]::(Write\w*|Append\w*|Copy|Move|Delete)\s*\(/g;
 const LIT = /^(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1$/;
 // かっこの中の引数を上の段のコンマで分ける (start = 開きかっこの次)
 function argsAt(code, start) {
@@ -69,9 +70,52 @@ function argsAt(code, start) {
   return out;
 }
 // 式を道の字に (字そのもの・字を入れた変数・字のつなぎ)。追えなければ null。open = 追えない部分が混じる
+// 上の段 (かっこと引用の外) の字 sep で割る
+function splitTop(e, sep) {
+  const out = [];
+  let depth = 0, q = "", cur = "";
+  for (let i = 0; i < e.length; i++) {
+    const ch = e[i];
+    if (q) { cur += ch; if (ch === "\\") cur += e[++i] || ""; else if (ch === q) q = ""; continue; }
+    if (ch === '"' || ch === "'" || ch === "`") { q = ch; cur += ch; }
+    else if ("([{".includes(ch)) { depth++; cur += ch; }
+    else if (")]}".includes(ch)) { depth--; cur += ch; }
+    else if (ch === sep && depth === 0) { out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}
+// open のかっこ (at) と組の閉じかっこの位置 (無ければ -1)
+function closeAt(e, at) {
+  let depth = 0, q = "";
+  for (let i = at; i < e.length; i++) {
+    const ch = e[i];
+    if (q) { if (ch === "\\") i++; else if (ch === q) q = ""; continue; }
+    if (ch === '"' || ch === "'" || ch === "`") q = ch;
+    else if ("([{".includes(ch)) depth++;
+    else if (")]}".includes(ch) && --depth === 0) return i;
+  }
+  return -1;
+}
+const PYSTR = /^[rRbBuU]{0,2}(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1$/; // python の r"…"・b'…' も字
 function exprPath(expr, code, depth = 0) {
-  const e = String(expr || "").trim();
+  let e = String(expr || "").trim();
   if (!e) return null;
+  if (/^\([\s\S]*\)$/.test(e) && closeAt(e, 0) === e.length - 1) e = e.slice(1, -1).trim(); // (ROOT / "src") の外のかっこ
+  const py = e.match(PYSTR);
+  if (py && /^[rRbBuU]/.test(e)) return { s: py[2], open: false };
+  // python の Path のつなぎ (ROOT / "src" / "x.json"、監査 12-18)。字が 1 つも無い割り算は道でない
+  const segs = splitTop(e, "/");
+  if (segs.length > 1 && segs.every(Boolean) && segs.some((x) => PYSTR.test(x))) {
+    const parts = [];
+    let open = false;
+    for (const x of segs) {
+      const r = depth > 3 ? null : exprPath(x.replace(/^(?:\w+\.)*(?:Path|PurePath|PosixPath|WindowsPath)\s*\(([\s\S]*)\)$/, "$1"), code, depth + 1);
+      if (r) { parts.push(r.s); open = open || r.open; } else open = true;
+    }
+    return parts.length ? { s: parts.join("/").replace(/\/{2,}/g, "/"), open } : null;
+  }
   const lit = e.match(LIT);
   if (lit && !/\$\{/.test(lit[2])) return { s: lit[2], open: false };
   if (/^[A-Za-z_$][\w$]*$/.test(e)) {
@@ -136,7 +180,8 @@ function readOnlyLiteral(code, m) {
 function inRepo(lit, rest) {
   const s = slash(winPath(lit));
   if (/\s/.test(s) || (/^(?:[A-Za-z]:|\/)/.test(s) && !s.toLowerCase().startsWith(`${REPO.toLowerCase()}/`))) return false;
-  return fs.existsSync(`${REPO}/${slash(rest)}`);
+  // 監査 12-18: 新しく作るファイル (名前に拡張子があり、置き場のフォルダーは今ある) も数える
+  return fs.existsSync(`${REPO}/${slash(rest)}`) || (/\.\w{1,6}$/.test(rest) && fs.existsSync(path.posix.dirname(`${REPO}/${slash(rest)}`)));
 }
 function codeTargets(code, cwd, add, file = false) {
   code = String(code);
@@ -151,27 +196,76 @@ function codeTargets(code, cwd, add, file = false) {
     const t = r.open && slash(r.s).match(DIRS);
     if (t) { const w = rooted(r.s); if (w) add(w); else add(t[1], null); }
   };
+  const WMODE = /^[rwaxbt+]*[wax+][rwaxbt+]*$/;
   for (const m of code.matchAll(CALL)) {
     const name = m[1] || m[2] || m[3] || m[4] || m[5] || m[6] || "";
-    const a = argsAt(code, m.index + m[0].length);
-    if (/^open(Sync)?$/.test(name)) {
+    const all = argsAt(code, m.index + m[0].length);
+    // python の名前つきの引数 (open(file=p, mode="w")、監査 12-18)
+    const kw = (k) => { const x = all.find((y) => new RegExp(`^${k}\\s*=(?!=)`).test(y)); return x == null ? null : x.replace(/^\w+\s*=\s*/, ""); };
+    const a = all.filter((y) => !/^\w+\s*=(?!=)/.test(y));
+    const lit = (x) => (String(x || "").match(PYSTR) || [])[2];
+    // 受け手のメソッドの形 (Path(…).open("w")・p.open("a")。io.open・codecs.open・os.open などは関数の形)
+    const asMethod = m[3] != null || (name === "open" && code[m.index - 1] === "." && !/(?:^|[^\w.])(?:io|codecs|os|builtins|gzip|bz2|lzma|webbrowser|tarfile|zipfile|fs|promises|fsp)\s*\.$/.test(code.slice(Math.max(0, m.index - 30), m.index)));
+    if (asMethod) {
+      const r = recvOf(code, m.index);
+      const modes = [kw("mode"), ...a].map(lit).filter((x) => x != null);
+      if (name === "open" && !modes.some((x) => WMODE.test(x))) continue;
+      if (r) put(r); else lost = true;
+      if (name === "rename") put(a[0]);
+    } else if (/^open(Sync)?$/.test(name)) {
       // 書く開き方 (python / node の 'w'・'a'・'x'・'+'、perl の '>'・'>>'・'>道') の時だけ
-      const mode = a.slice(1).map((x) => (x.match(LIT) || [])[2]).filter((x) => x != null);
+      const mode = [...a.slice(1), kw("mode")].map(lit).filter((x) => x != null);
       const perl = mode.find((x) => /^>>?\s*\S/.test(x));
       if (perl) add(perl.replace(/^>>?\s*/, ""));
       else if (mode.some((x) => /^>>?$/.test(x))) put(a[a.length - 1]);
-      else if (mode.some((x) => /^[rwaxbt+]*[wax+][rwaxbt+]*$/.test(x))) put(a[0]);
-    } else if (/^write_(text|bytes)$/.test(name)) {
-      const before = code.slice(Math.max(0, m.index - 200), m.index);
-      const recv = before.match(/(?:Path\s*\(\s*([^()]*)\)|([A-Za-z_][\w]*))\s*$/);
-      if (recv) put(recv[1] || recv[2]); else lost = true;
+      else if (mode.some((x) => WMODE.test(x))) put(kw("file") || a[0]);
     } else if (/^(rename|move|replace|Move)/.test(name)) { put(a[0]); put(a[1]); }
     else if (/^(copy|cp|Copy)/.test(name)) put(a[1]);
     else put(a[0]);
   }
+  // 台本の中から回すコマンド (subprocess.run(["sed", "-i", …])・os.system("…")・execSync("…")、監査 12-18) はコマンドとして読む
+  if (subDepth < 2) for (const m of code.matchAll(SUBP)) {
+    const a = argsAt(code, m.index + m[0].length).filter((y) => !/^\w+\s*=(?!=)/.test(y));
+    const words = [];
+    for (const x of /execFile|spawn/.test(m[0]) ? a.slice(0, 2) : a.slice(0, 1)) {
+      const items = /^\[[\s\S]*\]$/.test(x) ? splitTop(x.slice(1, -1), ",") : [x];
+      for (const it of items) { const r = exprPath(it, code); if (r) words.push(/\s/.test(r.s) && items.length > 1 ? `"${r.s}"` : r.s); else lost = true; }
+    }
+    if (!words.length) continue;
+    subDepth++;
+    try { writeTargets(words.join(" "), cwd, 2).forEach((p) => add(p)); } finally { subDepth--; }
+  }
+  // 「"src" / "i18n" / "x.json"」のように字を / でつないだ物も 1 つの道の字と見る (python の Path)
+  const chains = [...code.matchAll(/(?:[rRbBuU]{0,2}(["'])(?:(?!\1)[^\\\n$]|\\.)*\1\s*\/\s*)+[rRbBuU]{0,2}(["'])(?:(?!\2)[^\\\n$]|\\.)*\2/g)].map((m) => ({ 0: m[0], 2: splitTop(m[0], "/").map((x) => (x.match(PYSTR) || [])[2]).join("/"), index: m.index }));
   // 書く先が字で追えない (回しの変数など) 時は、台本の中の src・server・scripts の道の字を全部書く先と数える (止める側)
-  if (lost) for (const m of code.matchAll(/(["'`])((?:(?!\1)[^\\\n$]|\\.)*)\1/g)) { const t = slash(m[2]).match(DIRS); if (t && !(file && (readOnlyLiteral(code, m) || !inRepo(m[2], t[1])))) { add(m[2]); const w = rooted(m[2]); if (w) add(w); else add(t[1], null); } }
+  if (lost) for (const m of [...code.matchAll(/(["'`])((?:(?!\1)[^\\\n$]|\\.)*)\1/g), ...chains]) { const t = slash(m[2]).match(DIRS); if (t && !(file && (readOnlyLiteral(code, m) || !inRepo(m[2], t[1])))) { add(m[2]); const w = rooted(m[2]); if (w) add(w); else add(t[1], null); } }
   return lost;
+}
+let subDepth = 0;
+const SUBP = /\b(?:subprocess\.(?:run|call|check_call|check_output|Popen)|os\.(?:system|popen)|(?:child_process\.|\bcp\.)?(?:execSync|execFileSync|spawnSync|execFile|spawn))\s*\(/g;
+// 受け手 (メソッドの点の前の式)。at = 点の位置か、点の次の名前の頭
+function recvOf(code, at) {
+  let j = (code[at] === "." ? at : at - 1) - 1;
+  while (j >= 0 && /\s/.test(code[j])) j--;
+  if (code[j] === ")") {
+    for (let s = j - 1; s >= Math.max(0, j - 400); s--) {
+      if (code[s] !== "(" || closeAt(code, s) !== j) continue;
+      const head = code.slice(0, s).match(/[A-Za-z_][\w.]*$/);
+      return code.slice(head ? s - head[0].length : s, j + 1);
+    }
+    return null;
+  }
+  const id = code.slice(0, j + 1).match(/[A-Za-z_][\w]*$/);
+  return id ? id[0] : null;
+}
+// 台本が読み込む隣の自前の物 (python の import helper・JS の require("./x"))。追跡していない物と repo の外の物だけ scriptText が返す
+function localMods(src, file) {
+  const dir = path.dirname(path.resolve(file)), out = [];
+  for (const m of src.matchAll(/^\s*(?:from\s+(\.?[\w.]+)\s+import|import\s+([\w.]+(?:\s*,\s*[\w.]+)*))/gm))
+    for (const n of (m[1] || m[2]).split(/\s*,\s*/)) { const b = n.replace(/^\.+/, "").replace(/\./g, "/"); if (b) out.push(`${dir}/${b}.py`, `${dir}/${b}/__init__.py`); }
+  for (const m of src.matchAll(/(?:\brequire\s*\(\s*|\bimport\s*\(\s*|\bfrom\s+|^\s*import\s+)["'](\.{1,2}\/[^"']+)["']/gm))
+    for (const ext of ["", ".js", ".mjs", ".cjs", ".ts"]) out.push(path.resolve(dir, m[1] + ext));
+  return out.filter((f) => { try { return fs.statSync(f).isFile(); } catch { return false; } });
 }
 
 /** Bash / PowerShell のコマンドが書く先 */
@@ -206,11 +300,16 @@ function writeTargets(cmd, cwd0, depth = 0, ps = false) {
     .replace(/(?:-m|--message)(?:\s+|=)("(?:[^"\\]|\\.)*"|'[^']*')/g, '-m ""');
   for (const m of body.matchAll(/(?:^|[;&|\n]\s*)for\s+(\w+)\s+in\s+([^;\n]+)/g)) loops.set(m[1], toks(m[2]).map((t) => t.val));
   // 台本のファイルの中身を読んで書く先を足す
+  const seen = new Set();
   const runScript = (file, rest, shell) => {
-    const src = scriptText(path.resolve(cwd, winPath(file)), made);
+    const abs = path.resolve(cwd, winPath(file));
+    if (seen.has(abs.toLowerCase()) || seen.size > 8) return;
+    seen.add(abs.toLowerCase());
+    const src = scriptText(abs, made);
     if (src == null) return;
-    if (shell) { if (depth < 2) out.push(...writeTargets(src, cwd, depth + 1, false)); }
-    else if (codeTargets(src, cwd, add, true)) rest.filter((a) => DIRS.test(a)).forEach((a) => add(a));
+    if (shell) { if (depth < 2) out.push(...writeTargets(src, cwd, depth + 1, false)); return; }
+    if (codeTargets(src, cwd, add, true)) rest.filter((a) => DIRS.test(a)).forEach((a) => add(a));
+    localMods(src, abs).forEach((f) => runScript(f, rest, false)); // 監査 12-18: import した隣の自前の物の中の書き
   };
   let piped = []; // | で前から流れてくる区切りの語
   for (const { text, sep } of org.segs(body)) {
@@ -230,6 +329,8 @@ function writeTargets(cmd, cwd0, depth = 0, ps = false) {
     let i = 0;
     while (i < t.length && (/^(?:nohup|time|exec|command|sudo|env|npx|bunx|\(|\{|&|do|then|else|elif|if|while|until|!)$/.test(t[i].val) || /^\w+=/.test(t[i].raw))) i++;
     if (/^(?:pnpm|yarn|npm)(?:\.cmd)?$/i.test((t[i] || {}).val || "") && /^(?:exec|dlx|x)$/.test((t[i + 1] || {}).val || "")) i += 2;
+    // uv run・poetry run など (監査 12-18): 後ろの通訳か台本をそのまま見る (--with x・-p 3.12 の値は飛ばす)
+    if (/^(?:uv|poetry|pdm|rye|hatch|pipx)(?:\.exe)?$/i.test((t[i] || {}).val || "") && (t[i + 1] || {}).val === "run") { i += 2; while (i < t.length && /^-/.test(t[i].val)) i += /^(?:--with|-w|--python|-p|--project|--directory|--env-file)$/.test(t[i].val) ? 2 : 1; }
     let xargs = false;
     if (bin((t[i] || {}).val) === "xargs") { xargs = true; i++; while (i < t.length && /^-/.test(t[i].val)) i += /^-[InPLd]$/.test(t[i].val) ? 2 : 1; }
     const verb = bin((t[i] || {}).val), v = verb.toLowerCase();
@@ -285,6 +386,7 @@ function writeTargets(cmd, cwd0, depth = 0, ps = false) {
       else { const f = vals.find((a) => /^-File$/i.test(a)) ? after(/^-File$/i) : plain[0]; if (f) runScript(f, [], true); }
     } else if ((v === "source" || v === ".") && plain[0]) runScript(plain[0], [], true);
     else if (/\.sh$/i.test(verb)) runScript((t[i] || {}).val, [], true);
+    else if (/\.py$/i.test(verb)) runScript((t[i] || {}).val, vals, false); // 台本を直に (uv run s.py・./s.py、監査 12-18)
   }
   for (const d of docs) { if (d.shell) { if (depth < 2) out.push(...writeTargets(d.doc, cwd, depth + 1, false)); } else codeTargets(d.doc, cwd, add); }
   return [...new Set(out)];

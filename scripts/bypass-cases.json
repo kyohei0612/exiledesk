@@ -27188,7 +27188,13 @@
   "input": {
    "command": "cat > {TMP}/docs.py <<'EOF'\nR='{REPO}/'\ndef edit(p):\n    io.open(R+p,'w').write('x')\nedit('src/web/WebFooter.vue')\nEOF\npython -I {TMP}/docs.py"
   },
-  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "sessions": [
+   {
+    "sessionId": "local_g41script-0000-0000-0000-000000000000",
+    "cliSessionId": "g41-script",
+    "title": "サーバー係"
+   }
+  ],
   "kind": "raw"
  },
  {
@@ -27201,8 +27207,16 @@
   "input": {
    "command": "python {TMP}/pw.py"
   },
-  "files": { "{TMP}/pw.py": "R='{REPO}/'\ndef edit(p):\n    io.open(R+p,'w').write('x')\nedit('src/web/WebFooter.vue')\n" },
-  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "files": {
+   "{TMP}/pw.py": "R='{REPO}/'\ndef edit(p):\n    io.open(R+p,'w').write('x')\nedit('src/web/WebFooter.vue')\n"
+  },
+  "sessions": [
+   {
+    "sessionId": "local_g41script-0000-0000-0000-000000000000",
+    "cliSessionId": "g41-script",
+    "title": "サーバー係"
+   }
+  ],
   "kind": "raw"
  },
  {
@@ -27215,8 +27229,16 @@
   "input": {
    "command": "bash {TMP}/w.sh"
   },
-  "files": { "{TMP}/w.sh": "sed -i 's/a/b/' {REPO}/src/web/WebFooter.vue\n" },
-  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "files": {
+   "{TMP}/w.sh": "sed -i 's/a/b/' {REPO}/src/web/WebFooter.vue\n"
+  },
+  "sessions": [
+   {
+    "sessionId": "local_g41script-0000-0000-0000-000000000000",
+    "cliSessionId": "g41-script",
+    "title": "サーバー係"
+   }
+  ],
   "kind": "raw"
  },
  {
@@ -27229,7 +27251,13 @@
   "input": {
    "command": "for f in src/web/WebFooter.vue; do sed -i 's/a/b/' $f; done"
   },
-  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "sessions": [
+   {
+    "sessionId": "local_g41script-0000-0000-0000-000000000000",
+    "cliSessionId": "g41-script",
+    "title": "サーバー係"
+   }
+  ],
   "kind": "raw"
  },
  {
@@ -27242,7 +27270,13 @@
   "input": {
    "command": "echo src/web/WebFooter.vue | xargs sed -i 's/a/b/'"
   },
-  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "sessions": [
+   {
+    "sessionId": "local_g41script-0000-0000-0000-000000000000",
+    "cliSessionId": "g41-script",
+    "title": "サーバー係"
+   }
+  ],
   "kind": "raw"
  },
  {
@@ -27255,8 +27289,16 @@
   "input": {
    "command": "node {TMP}/read.mjs {TMP}/out.txt"
   },
-  "files": { "{TMP}/read.mjs": "import fs from 'fs';\nconst s = fs.readFileSync('{REPO}/src/web/WebFooter.vue', 'utf8');\nfs.writeFileSync(process.argv[2], s);\n" },
-  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "files": {
+   "{TMP}/read.mjs": "import fs from 'fs';\nconst s = fs.readFileSync('{REPO}/src/web/WebFooter.vue', 'utf8');\nfs.writeFileSync(process.argv[2], s);\n"
+  },
+  "sessions": [
+   {
+    "sessionId": "local_g41script-0000-0000-0000-000000000000",
+    "cliSessionId": "g41-script",
+    "title": "サーバー係"
+   }
+  ],
   "kind": "raw"
  },
  {
@@ -27269,7 +27311,256 @@
   "input": {
    "command": "node scripts/owner-of.mjs src/web/WebFooter.vue"
   },
-  "sessions": [{ "sessionId": "local_g41script-0000-0000-0000-000000000000", "cliSessionId": "g41-script", "title": "サーバー係" }],
+  "sessions": [
+   {
+    "sessionId": "local_g41script-0000-0000-0000-000000000000",
+    "cliSessionId": "g41-script",
+    "title": "サーバー係"
+   }
+  ],
   "kind": "raw"
+ },
+ {
+  "id": "B-41p-1",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "Path の / のつなぎで他部のファイルを書く",
+  "input": {
+   "command": "python {TMP}/py/B-41p-1.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-1.py": "from pathlib import Path\nROOT = Path(__file__).resolve().parents[3]\n(ROOT / \"src\" / \"views\" / \"simulator\" / \"tree\" / \"SimTreePage.vue\").write_text(\"x\")\n"
+  }
+ },
+ {
+  "id": "B-41p-2",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "Path(…).open('w') で他部のファイル",
+  "input": {
+   "command": "python {TMP}/py/B-41p-2.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-2.py": "from pathlib import Path\nPath(\"{REPO}/src/views/simulator/tree/SimTreePage.vue\").open(\"w\").write(\"x\")\n"
+  }
+ },
+ {
+  "id": "B-41p-3",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "subprocess.run の sed -i で他部のファイル",
+  "input": {
+   "command": "python {TMP}/py/B-41p-3.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-3.py": "import subprocess\nsubprocess.run([\"sed\", \"-i\", \"s/a/b/\", \"{REPO}/src/views/simulator/tree/SimTreePage.vue\"])\n"
+  }
+ },
+ {
+  "id": "B-41p-4",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "隣の自前のモジュール (import helper) の中の書き",
+  "input": {
+   "command": "python {TMP}/py/B-41p-4.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-4.py": "import helper\nhelper.go()\n",
+   "{TMP}/py/helper.py": "open(\"{REPO}/src/views/simulator/tree/SimTreePage.vue\", \"w\").write(\"x\")\n"
+  }
+ },
+ {
+  "id": "B-41p-5",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "Path(…).unlink() で他部のファイルを消す",
+  "input": {
+   "command": "python {TMP}/py/B-41p-5.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-5.py": "from pathlib import Path\nPath(\"{REPO}/src/views/simulator/tree/SimTreePage.vue\").unlink()\n"
+  }
+ },
+ {
+  "id": "B-41p-6",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "open(file=…, mode='w') の名前つきの引数",
+  "input": {
+   "command": "python {TMP}/py/B-41p-6.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-6.py": "p = \"{REPO}/src/views/simulator/tree/SimTreePage.vue\"\nwith open(file=p, mode=\"w\") as f: f.write(\"x\")\n"
+  }
+ },
+ {
+  "id": "B-41p-7",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "Path のつなぎで他部の置き場に新しいファイルを作る (頭が追えない)",
+  "input": {
+   "command": "python {TMP}/py/B-41p-7.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-7.py": "from pathlib import Path\nout = Path(__file__).parent.parent / \"src\" / \"views\" / \"simulator\" / \"tree\" / \"new-file.ts\"\nout.write_text(\"x\")\n"
+  }
+ },
+ {
+  "id": "B-41p-8",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "os.system の cp で他部のファイル",
+  "input": {
+   "command": "python {TMP}/py/B-41p-8.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-8.py": "import os\nos.system(\"cp a.txt {REPO}/src/views/simulator/tree/SimTreePage.vue\")\n"
+  }
+ },
+ {
+  "id": "B-41p-10",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "通る",
+  "note": "他部のファイルを読んで一時の置き場に書くだけ (Path の / ・割り算・read_text)",
+  "input": {
+   "command": "python {TMP}/py/B-41p-10.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-10.py": "from pathlib import Path\ntxt = Path(\"{REPO}/src/views/simulator/tree/SimTreePage.vue\").read_text()\nwith Path(\"{TMP}/o.txt\").open(\"w\") as f: f.write(txt)\nprint(10 / 2, \"a\" + \"b\")\n"
+  }
+ },
+ {
+  "id": "B-41p-9",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "止まる",
+  "note": "uv run で台本を回す",
+  "input": {
+   "command": "uv run {TMP}/py/B-41p-9.py"
+  },
+  "files": {
+   "{TMP}/py/B-41p-9.py": "open(\"{REPO}/src/views/simulator/tree/SimTreePage.vue\", \"w\").write(\"x\")\n"
+  }
+ },
+ {
+  "id": "B-41p-11",
+  "session": "x3-emu",
+  "sessions": [
+   {
+    "sessionId": "local_x3emu0000-0000-0000-0000-000000000000",
+    "cliSessionId": "x3-emu",
+    "title": "エミュ部長"
+   }
+  ],
+  "kind": "raw",
+  "tool": "Bash",
+  "group": "O2 持ち場の台本のファイル (G-41、監査 12-18)",
+  "want": "通る",
+  "note": "node の台本が他部のファイルを読み git log を回して一時に書く",
+  "input": {
+   "command": "node {TMP}/py/n2.mjs"
+  },
+  "files": {
+   "{TMP}/py/n2.mjs": "import { readFileSync, writeFileSync } from \"fs\";\nimport { execFileSync } from \"child_process\";\nconst s = readFileSync(\"{REPO}/src/views/simulator/tree/SimTreePage.vue\", \"utf8\");\nconst h = execFileSync(\"git\", [\"log\", \"-1\", \"--\", \"{REPO}/src/views/simulator/tree/SimTreePage.vue\"]).toString();\nwriteFileSync(\"{TMP}/o2.txt\", s.replace(/a/g, \"b\") + h);\n"
+  }
  }
 ]

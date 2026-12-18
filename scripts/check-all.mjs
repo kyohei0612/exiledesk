@@ -155,6 +155,7 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   // 12-10 B11 (呼ばれない見張りをつなぐ): 開き方の一致 (sim-rules-recipe E19、10 秒ほど)・生の色の数 (shared-ui の lint:hex、控えより増えたら赤)
   ["tree-step-same (E19)", [run("scripts/tree-step-same.mjs")], 300],
   ["lint:hex の数 (控え)", [run("scripts/lint-hex-ratchet.mjs"), "--root", tree], 120],
+  ["G-05 画面の名前の直書き (控え)", [run("scripts/check-g05-names.mjs"), "--root", tree], 60],
   // 12-15 総点検 1215-D-7 (呼び手の無かった見張りをつなぐ): 紙が「見張り」と書く 5 本 (どれも 1 秒より短い。読むのは写しの中だけ)
   ["check-og-card (U-49d)", [run("scripts/check-og-card.mjs")], 60],
   ["check-forge-motion (U-49e)", [run("scripts/check-forge-motion.mjs")], 60],

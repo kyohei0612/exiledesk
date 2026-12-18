@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 65 (印 44・口 21・表 0)。印のある行 44・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
+- 紙の行 65 (印 45・口 20・表 0)。印のある行 45・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 15 か所 2 種類**
 
 ## 行
 
@@ -15,7 +15,7 @@
 | G-02 | 口 | — |
 | G-03 | 口 | — |
 | G-04 | 口 | — |
-| G-05 | 口 | — |
+| G-05 | 印 | scripts/check-g05-names.mjs:(頭) |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
 | G-07 | 口 | — |
 | G-07b | 口 | — |
@@ -55,7 +55,7 @@
 | G-45 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:org・.claude/hooks/exiledesk-guard.cjs:mc・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs ほか 8 |
 | G-46 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:cr・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-sim-rules.mjs:(頭)・scripts/check-spec-tidy.mjs:(頭) ほか 6 |
 | G-47 | 口 | — |
-| G-48 | 印 | .claude/hooks/cmd-read.cjs:JS_WRITE・.claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:plan ほか 32 |
+| G-48 | 印 | .claude/hooks/cmd-read.cjs:JS_WRITE・.claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:plan ほか 33 |
 | G-49 | 口 | — |
 | G-50 | 口 | — |
 | G-51 | 印 | .claude/hooks/exiledesk-guard.cjs:ci・.claude/hooks/exiledesk-guard.cjs:notes・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-guard.cjs:relOf・scripts/commit-index.cjs:srcRel |
@@ -81,9 +81,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 22
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 21
 
-G-02・G-03・G-04・G-05・G-06・G-07・G-07b・G-08・G-21・G-22b・G-22c・G-23・G-23b・G-24・G-25・G-26e・G-28・G-39・G-43・G-47・G-49・G-50
+G-02・G-03・G-04・G-06・G-07・G-07b・G-08・G-21・G-22b・G-22c・G-23・G-23b・G-24・G-25・G-26e・G-28・G-39・G-43・G-47・G-49・G-50
 
 ## コードだけ (紙に無い行の名前)
 
