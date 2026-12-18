@@ -143,10 +143,13 @@ if (DM) {
   const groupOf = new Map([...byName.values()].map((u) => [u.cls, u.group]));
   const { existsSync, readFileSync } = await import("node:fs");
   const slugOf = (n) => n.replace(/['’]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  // 12-18 jin-rest-1218: poe2db の頁の綴りがクライアントと違う物は別に取った頁 (scripts/_unique-page-alias.mjs)
+  //   綴りが違うだけで前から入っている物 (SAME_AS) は重ねて足さない
+  const { EXTRA_PAGES, SAME_AS, PAGE_SLUG } = await import("./_unique-page-alias.mjs");
   let added = 0;
   for (const name of Object.keys(await rd("src/services/assets/unique-art.json"))) {
-    if (byName.has(name)) continue;
-    const f = `${PAGES}/${slugOf(name)}_jp.html`;
+    if (byName.has(name) || byName.has(SAME_AS[name])) continue;
+    const f = PAGE_SLUG[name] ? resolve(ROOT, EXTRA_PAGES, `${PAGE_SLUG[name]}_jp.html`) : `${PAGES}/${slugOf(name)}_jp.html`;
     if (!existsSync(f)) { skipped.push(`${name} (poe2db の頁なし)`); continue; }
     const m = readFileSync(f, "utf8").match(/itemName typeLine">\s*<span class="lc">([^<]+)<\/span>/);
     const type = m ? enOfJa.get(m[1].trim()) : undefined;

@@ -19,9 +19,16 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = resolve(ROOT, process.env.PAGES ?? "data-cache/poe2db-unique-pages-2026-12-18");
 const want = new Set(Object.keys(JSON.parse(readFileSync(resolve(ROOT, "src/i18n/vaal-enchants.json"), "utf8")).uniques));
 const text = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+// 12-18 jin-rest-1218: poe2db の頁の名前が違う物は別に取った頁も読む (scripts/_unique-page-alias.mjs の PAGE_SLUG)
+const { EXTRA_PAGES, PAGE_SLUG } = await import("./_unique-page-alias.mjs");
+const files = [
+  ...readdirSync(DIR).filter((f) => f.endsWith("_jp.html")).sort().map((f) => resolve(DIR, f)),
+  ...Object.values(PAGE_SLUG).map((slug) => resolve(ROOT, EXTRA_PAGES, `${slug}_jp.html`)),
+];
 const out = {};
-for (const f of readdirSync(DIR).filter((f) => f.endsWith("_jp.html")).sort()) {
-  const s = readFileSync(resolve(DIR, f), "utf8");
+for (const file of files) {
+  let s;
+  try { s = readFileSync(file, "utf8"); } catch { continue; }
   // 1 個目のアイテムの箱 (英語名は箱の終わりの <div> 名前 </div>)
   const m = s.match(/<div class="Stats">([\s\S]*?)<\/div>\s*<div>\s*([^<]+?)\s*<\/div>\s*<\/div>/);
   if (!m) continue;
