@@ -142,7 +142,7 @@ export const markShelf = (): ShelfGroup[] => { const keys = markKeys(); return k
 export function enOf(key: string, item: StageItem | null): string {
   if (parseKey(key).type === "essence" && ESS[key]) return ESS[key].en;
   if (isEmotion(key)) return emotionNameOf(key);
-  if (isRune(key)) return runeEnNow(runeNameOf(key)); // 1.0 の英語名 (runes100On の間だけ。金曜に名前が替わる 2 つの相場の行と画面の名前をそろえる)
+  if (isRune(key)) return runeEnNow(runeNameOf(key)); // いつも 1.0 の英語名 (1.0 で名前が替わった 2 つの相場の行と画面の名前をそろえる、U-13f)
   if (isMark(key)) return key.slice(MARK_PREFIX.length);
   if (BONES.includes(key) && item) {
     const bone = desecrationBoneFor(item.cls.category);

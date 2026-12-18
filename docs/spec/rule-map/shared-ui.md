@@ -67,7 +67,7 @@
 | U-13c | 印 | src/components/for-share/shelf/HeldOmens.vue:<template> |
 | U-13d | 印 | scripts/_pre-deploy-design.ts:(頭)・scripts/shared-ui-table.mjs:(頭)・src/components/for-share/shelf/ShelfButton.vue:badge・src/components/for-share/shelf/ShelfButton.vue:bars・src/components/for-share/shelf/ShelfButton.vue:<template> ほか 3 |
 | U-13e | 印 | src/state/for-share/craft-stage-help-mods.ts:sp |
-| U-13f | 印 | src/components/for-share/shelf/ShelfButton.vue:<template>・src/views/simulator/tree/TreeRevealCard.vue:emit・src/web/release-flags.ts:RELEASED |
+| U-13f | 印 | src/components/for-share/shelf/ShelfButton.vue:<template>・src/state/for-share/craft-stage-shelf.ts:enOf・src/views/simulator/tree/TreeRevealCard.vue:emit・src/web/release-flags.ts:RELEASED |
 | U-13g | 印 | src/state/for-share/craft-stage-help-mods.ts:essence100Lines・src/state/for-share/craft-stage-help-text.ts:ELEMENT |
 | U-14 | 印 | src/components/for-share/item/StageQualityBar.vue:<template> |
 | U-15 | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/ui/ModalShell.vue:<template>・src/components/ui/z-layer-table.ts:ZLayer・src/styles/motion.css:<style>・src/web/ToTop.vue:<template> |
