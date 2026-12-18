@@ -20,6 +20,12 @@
     "area": "",
     "text": "取引所の検索で、29 個の MOD が違う MOD を探していたのを直しました",
     "en": "Fixed trade search: 29 modifiers were searching for the wrong modifier"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ベルトのチャームスロットの暗黙 (固定の行) を 12 本に戻しました",
+    "en": "Restored the Charm Slots implicit on 12 belt bases"
    }
   ]
  },
