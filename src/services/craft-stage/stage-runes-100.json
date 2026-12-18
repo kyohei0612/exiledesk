@@ -28,6 +28,10 @@
   "Rune of Acrobatics": {
    "ja": "解放のルーン",
    "enNow": "Rune of Liberation"
+  },
+  "Legacy of Horns of Bynden": {
+   "ja": "ブリンデンの角笛の遺産",
+   "enNow": "Legacy of Horns of Brynden"
   }
  },
  "effects": {
@@ -547,8 +551,9 @@
       "value": 5
      }
     ],
-    "ja": "敵によるヒットを受けた時に憤怒を5獲得する、憤怒1につき毎秒ライフ自動回復 1 も与える",
-    "en": "Gain 5 Rage when Hit by an Enemy, Every Rage also grants 1 Life Regeneration per second"
+    "ja": "憤怒のそれぞれのスタックは毎秒1のライフ自動回復を付与する, 敵によるヒットを受けた時に憤怒を5獲得する",
+    "en": "Gain 5 Rage when Hit by an Enemy, Every Rage also grants 1 Life Regeneration per second",
+    "catJa": "鎧"
    }
   },
   "Legacy of The Unleashed": {
@@ -641,8 +646,9 @@
   "Legacy of Elevore": {
    "Helmet": {
     "stats": [],
-    "ja": "ヒットを受け流した時にランダムなチャームを使う",
-    "en": "Use a Random Charm when you Deflect a Hit"
+    "ja": "ヒットを受け流した時にランダムなチャームを1個使用する",
+    "en": "Use a Random Charm when you Deflect a Hit",
+    "catJa": "兜"
    }
   },
   "Idol of Thruldana": {
@@ -653,8 +659,9 @@
       "value": 1
      }
     ],
-    "ja": "一度に対象に付与できる毒のスタック数 +1、プレイヤーが付与した毒は10%遅くダメージを与える",
-    "en": "Targets can be affected by +1 of your Poisons at the same time, Poisons you inflict deal Damage 10% slower"
+    "ja": "付与した毒がダメージを与える速度が10%遅くなる, 一度に対象に付与できる毒のスタック数 +1",
+    "en": "Targets can be affected by +1 of your Poisons at the same time, Poisons you inflict deal Damage 10% slower",
+    "catJa": "マーシャル武器"
    }
   },
   "Idol of Maxarius": {
@@ -802,6 +809,138 @@
     "ja": "ルーニックインフラックス",
     "en": "Runic Influx"
    }
+  },
+  "Idol of Greust": {
+   "Buckler": {
+    "stats": [
+     {
+      "id": "base_deflection_rating_%_of_evasion_rating",
+      "value": 20
+     }
+    ],
+    "ja": "回避力の20%と同量の受け流し力を獲得する",
+    "en": "Gain Deflection Rating equal to 20% of Evasion Rating",
+    "catJa": "パリィ盾"
+   },
+   "Shield": {
+    "stats": [
+     {
+      "id": "armour_%_applies_to_fire_cold_lightning_damage",
+      "value": 25
+     }
+    ],
+    "ja": "アーマーの+25%が元素ダメージにも適用される",
+    "en": "+25% of Armour also applies to Elemental Damage",
+    "catJa": "その他の盾"
+   }
+  },
+  "Soul Core of Ticaba": {
+   "Shield or Buckler": {
+    "stats": [
+     {
+      "id": "base_self_critical_strike_multiplier_-%",
+      "value": 50
+     }
+    ],
+    "ja": "プレイヤーに対するヒットはクリティカルダメージボーナスが50%減少する",
+    "en": "Hits against you have 50% reduced Critical Damage Bonus",
+    "catJa": "盾"
+   }
+  },
+  "Cat Idol": {
+   "Gloves": {
+    "stats": [
+     {
+      "id": "accuracy_rating_+%",
+      "value": 25
+     }
+    ],
+    "ja": "命中力が25%増加する",
+    "en": "25% increased Accuracy Rating",
+    "catJa": "手袋"
+   }
+  },
+  "Ox Idol": {
+   "Shield or Buckler": {
+    "stats": [
+     {
+      "id": "local_block_chance_+%",
+      "value": 15
+     }
+    ],
+    "ja": "ブロック率が15%増加する",
+    "en": "15% increased Block chance",
+    "catJa": "盾"
+   }
+  },
+  "Carved Tenacity": {
+   "Boots": {
+    "stats": [
+     {
+      "id": "slows_have_no_potency_on_you_while_sprinting",
+      "value": 1
+     }
+    ],
+    "ja": "スプリント中にプレイヤーのスピードは減速の影響を受けない",
+    "en": "Your speed is Unaffected by Slows while Sprinting",
+    "catJa": "靴"
+   }
+  },
+  "Warding Rune of Stability": {
+   "Shield or Buckler": {
+    "stats": [
+     {
+      "id": "stun_threshold_+_per_10_maximum_ward",
+      "value": 4
+     }
+    ],
+    "ja": "最大ルーンワード10ごとにスタン閾値 +4",
+    "en": "+4 to Stun Threshold per 10 maximum Runic Ward",
+    "catJa": "盾"
+   }
+  },
+  "Ancient Rune of Dueling": {
+   "Buckler": {
+    "stats": [
+     {
+      "id": "parried_magnitude_+%",
+      "value": 30
+     }
+    ],
+    "ja": "パリィのデバフの強度が30%増加する",
+    "en": "30% increased Parried Debuff Magnitude",
+    "catJa": "パリィ盾"
+   }
+  },
+  "Rune of Vitality": {
+   "Shield or Buckler": {
+    "stats": [
+     {
+      "id": "recover_X_life_on_block",
+      "value": 15
+     }
+    ],
+    "ja": "ブロック時に15のライフを回復する",
+    "en": "Recover 15 Life when you Block",
+    "catJa": "盾"
+   }
+  },
+  "Legacy of Ashrend": {
+   "Body Armour": {
+    "stats": [
+     {
+      "id": "base_cannot_be_ignited",
+      "value": 1
+     },
+     {
+      "id": "physical_attack_damage_taken_+",
+      "value": -10
+     }
+    ],
+    "ja": "発火状態にならない, アタックのヒットにより受ける物理ダメージ -10",
+    "en": "Cannot be Ignited, -10 Physical Damage taken from Attack Hits",
+    "catJa": "鎧"
+   }
   }
  },
  "bonded": {
@@ -893,6 +1032,66 @@
    "Trap": {
     "ja": "串刺しの強度が20%増加する",
     "en": "20% increased Impale Magnitude"
+   }
+  },
+  "Legacy of Winter's Bite": {
+   "Dagger": {
+    "ja": "凍結蓄積が40%増加する",
+    "en": "40% increased Freeze Buildup"
+   }
+  },
+  "Legacy of Shiversting": {
+   "Two Hand Sword": {
+    "ja": "ダメージの20%を追加冷気ダメージとして獲得する",
+    "en": "Gain 20% of Damage as Extra Cold Damage"
+   }
+  },
+  "Legacy of Greentusk": {
+   "One Hand Sword": {
+    "ja": "パリィのヒット効果範囲が20%増加する",
+    "en": "20% increased Parry Hit Area of Effect"
+   }
+  },
+  "Legacy of Bluetongue": {
+   "One Hand Sword": {
+    "ja": "最大マナが5%増加する",
+    "en": "5% increased maximum Mana"
+   }
+  },
+  "Legacy of Redbeak": {
+   "One Hand Sword": {
+    "ja": "最大ライフが5%増加する",
+    "en": "5% increased maximum Life"
+   }
+  },
+  "Legacy of Aegis Aurora": {
+   "Shield": {
+    "ja": "エナジーシールドリチャージレートが20%増加する",
+    "en": "20% increased Energy Shield Recharge Rate"
+   }
+  },
+  "Legacy of The Fallen Formation": {
+   "Body Armour": {
+    "ja": "バナースキルはオーラ強度が12%増加する",
+    "en": "Banner Skills have 12% increased Aura Magnitudes"
+   }
+  },
+  "Legacy of Seske's Spoon": {
+   "Dagger": {
+    "ja": "奇襲スキルのクリティカルヒット率が25%増加する",
+    "en": "25% increased Critical Hit chance with Ambushing Skills"
+   }
+  },
+  "Legacy of Ervig's Cane": {
+   "Staff": {
+    "ja": "チャネリング中はライトスタンを受けなくなる",
+    "en": "Cannot be Light Stunned while Channeling"
+   }
+  },
+  "Legacy of Gatecrasher": {
+   "Crossbow": {
+    "ja": "ボルトを追加で1本装填する",
+    "en": "Loads an additional bolt"
    }
   }
  },
@@ -986,6 +1185,306 @@
      "スピア"
     ],
     "text": "トラップまたはスピアの空のオーグメントソケットにはめて、アイテムに効果を適用する。一度ソケットすると取り外すことはできないが、他のオーグメントアイテムで置き換えることができる。"
+   }
+  },
+  "Legacy of Winter's Bite": {
+   "row": {
+    "ja": "冬の牙の遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "Dagger",
+      "catJa": "短剣",
+      "stats": [],
+      "ja": "串刺しの強度を決定する時に冷気ダメージを物理ダメージと仮定して扱う",
+      "en": "Treat Cold Damage as though it was Physical for determining Impale Magnitude"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "短剣"
+    ],
+    "text": "短剣の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Shiversting": {
+   "row": {
+    "ja": "シヴァースティングの遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "Two Hand Sword",
+      "catJa": "両手剣",
+      "stats": [],
+      "ja": "凍結を付与されることがなくなる",
+      "en": "Cannot be Frozen"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "両手剣"
+    ],
+    "text": "両手剣の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Greentusk": {
+   "row": {
+    "ja": "グリーンタスクの遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "One Hand Sword",
+      "catJa": "片手剣",
+      "stats": [],
+      "ja": "パリィのデバフは追加で+1秒持続する",
+      "en": "Parried Debuff lasts for an additional +1 second"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "片手剣"
+    ],
+    "text": "片手剣の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Bluetongue": {
+   "row": {
+    "ja": "青い舌の遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "One Hand Sword",
+      "catJa": "片手剣",
+      "stats": [],
+      "ja": "低マナ時にダメージが75%増加する",
+      "en": "75% increased Damage while on Low Mana"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "片手剣"
+    ],
+    "text": "片手剣の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Redbeak": {
+   "row": {
+    "ja": "レッドビークの遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "One Hand Sword",
+      "catJa": "片手剣",
+      "stats": [],
+      "ja": "低ライフ時にダメージが75%増加する",
+      "en": "75% increased Damage while on Low Life"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "片手剣"
+    ],
+    "text": "片手剣の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Aegis Aurora": {
+   "row": {
+    "ja": "イージス・オーロラの遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "Shield",
+      "catJa": "盾",
+      "stats": [],
+      "ja": "ブロック率 +5%",
+      "en": "+5% Chance to Block"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "盾"
+    ],
+    "text": "盾の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of The Fallen Formation": {
+   "row": {
+    "ja": "堕ちたる陣形の遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "Body Armour",
+      "catJa": "鎧",
+      "stats": [],
+      "ja": "プレイヤーの存在下の味方はプレイヤーの最大ライフの2%と同量のライフを毎秒自動回復する, プレイヤーの存在下の味方はプレイヤーの最大マナの2%と同量のマナを毎秒自動回復する",
+      "en": "Allies in your Presence Regenerate Life equal to 2% of your maximum Life per second, Allies in your Presence Regenerate Mana equal to 2% of your maximum Mana per second"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "鎧"
+    ],
+    "text": "鎧の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Seske's Spoon": {
+   "row": {
+    "ja": "セスケのスプーンの遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "Dagger",
+      "catJa": "短剣",
+      "stats": [],
+      "ja": "ヒットはフルライフ状態の敵に眩暈を与える",
+      "en": "Hits Daze enemies that are on full life"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "短剣"
+    ],
+    "text": "短剣の空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Ervig's Cane": {
+   "row": {
+    "ja": "エルヴィグの杖の遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "Staff",
+      "catJa": "スタッフ",
+      "stats": [],
+      "ja": "ヘビースタンを付与された敵は永続的にクラッシュ状態になる",
+      "en": "Enemies you Heavy Stun are permanently Crushed"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "スタッフ"
+    ],
+    "text": "スタッフの空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
+   }
+  },
+  "Legacy of Gatecrasher": {
+   "row": {
+    "ja": "ゲートクラッシャーの遺産",
+    "kind": "rune",
+    "tier": "special",
+    "level": 65,
+    "drop": 65,
+    "limit": 1,
+    "bound": true,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/Expedition2/GameWarpRuneUniqueFragment.dds",
+    "effects": [
+     {
+      "cat": "Crossbow",
+      "catJa": "クロスボウ",
+      "stats": [],
+      "ja": "ヒットによる物理ダメージが感電確率にも寄与する",
+      "en": "Physical Damage from Hits also Contributes to Shock Chance"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "AldursLegacyLimit1",
+    "slots": [
+     "クロスボウ"
+    ],
+    "text": "クロスボウの空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
    }
   }
  },

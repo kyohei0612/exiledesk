@@ -43,7 +43,9 @@ const EQUIP = /^(Ring|Amulet|Belt|Helmet|Gloves|Boots|Body Armour|Shield|TowerSh
 /** stage-bases の cls (前のクライアントの ItemClasses の Id)。1.0 で盾が 3 つに分かれた (エミュの置き場の行は前から能力値で分かれている = 塔 str・タージ str_dex・紋章 str_int) */
 const STAGE_CLS = { TowerShield: "Shield", Targe: "Shield", CrestShield: "Shield" };
 const RUNE = /^(Runeforged|Runemastered|Runefather's) /;
-const strip = (t) => (t ?? "").replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]]*)\]/g, "$1");
+/** 文の [鍵|表示] を表示に。「減少」の幅はクライアントの文が (15-10) と逆に並ぶ (stat が負) ので小さい方を先に (poe2db 1.0・ゲームの表示と同じ) */
+const strip = (t) => (t ?? "").replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]]*)\]/g, "$1")
+  .replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g, (m, a, b) => (Number(a) > Number(b) ? `(${b}-${a})` : m));
 const clsOf = (b) => ncls[b.ItemClass]?.Id;
 const byBase = (t) => new Map(N("English", t).map((r) => [r.BaseItemType, r]));
 const armour = byBase("ArmourTypes"), weapon = byBase("WeaponTypes"), shield = byBase("ShieldTypes"), attr = byBase("AttributeRequirements");
@@ -78,6 +80,8 @@ function implicitsOf(b) {
   for (const mi of b.Implicit_Mods ?? []) {
     const id = nMods[mi]?.Id, e = men[id], j = mja[id];
     if (!e?.text) continue;
+    // 値が 0 だけの行はゲームも poe2db 1.0 も出さない (メダリオントラップの「Recover 0% of maximum Life on Kill」)
+    if (e.stats?.length && e.stats.every((x) => !x.min && !x.max)) continue;
     lines.push({ en: strip(e.text), ja: strip(j?.text ?? e.text) });
     st.push({ stats: (e.stats ?? []).map((x) => [x.id, x.min, x.max]), tags: e.implicit_tags ?? [] });
   }
@@ -172,6 +176,25 @@ for (const { b, i } of rows) {
   const a = artId(artById.get(b.Id));
   if (a && artMap[b.Name] !== a) { e.art = a; counts.art++; }
   if (Object.keys(e).length) out[b.Name] = e;
+}
+/**
+ * ルーンフォージ版は置き場の行・ワードを別の表 (stage-runeforged.json、E-78) で持つが、暗黙は 1.0 の BaseItemTypes に合わせる
+ * (12-18 解析君の照らし #17: 0.4 の暗黙のままだった。poe2db 1.0 とクライアント 1.0 は同じ)。同じ名前の版が幾つもあって暗黙が違う物は決めずに外す
+ */
+const runeRows = new Map();
+// 1.0 で名前の変わった版 (Runeforged Torment Jacket → Runeforged Reckoner Jacket) はクライアントの Id で今の名前に当てる (名前の付け替えはしない)
+nb.forEach((b) => {
+  const n = !b.Name || !RUNE.test(b.Name) ? null : info[b.Name] ? b.Name : info[oById.get(b.Id)] ? oById.get(b.Id) : null;
+  if (n) (runeRows.get(n) ?? runeRows.set(n, []).get(n)).push(b);
+});
+for (const [name, bs] of runeRows) {
+  const all = bs.map(implicitsOf);
+  if (all.some((x) => !same(x.lines, all[0].lines))) { counts.runeAmbiguous = (counts.runeAmbiguous ?? 0) + 1; continue; }
+  const { lines, st } = all[0];
+  if (same((info[name].implicits ?? []).map((l) => ({ en: l.en, ja: l.ja })), lines)) continue;
+  const lim = limitsOf(lines);
+  out[name] = clean({ implicits: lines, implicitStats: st, limits: same(lim, info[name].limits) ? undefined : (lim ?? null) });
+  counts.runeImplicits = (counts.runeImplicits ?? 0) + 1;
 }
 // 1.0 に無いエミュのベース (名前で。ルーンフォージ版・ジュエル・ユニーク用の名前は別)
 const names = new Set(rows.map((r) => r.b.Name));

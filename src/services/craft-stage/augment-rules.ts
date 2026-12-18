@@ -105,9 +105,11 @@ export const SLOT_FITS: Record<string, (category: string) => boolean> = {
   両手メイス: isClass("Two Hand Mace"),
   クォータースタッフ: isClass("Warstaff"),
   スピア: isClass("Spear"),
-  // 1.0 で出た部位 (新しい古代ルーン 3 種の説明文、クライアント 1.0.0.1 の currency-hover-100-ja)
+  // 1.0 で出た部位 (新しい古代ルーン 3 種・アルダーの遺産の説明文、クライアント 1.0.0.1 の currency-hover-100-ja)
   短剣: isClass("Dagger"),
   剣: isClass("One Hand Sword", "Two Hand Sword"),
+  片手剣: isClass("One Hand Sword"),
+  両手剣: isClass("Two Hand Sword"),
   トラップ: isClass("TrapTool"),
   弓: isClass("Bow"),
   クロスボウ: isClass("Crossbow"),
@@ -136,7 +138,7 @@ export function slotOk(rule: AugmentRule, category: string): boolean | null {
 const SLOT_EN: Record<string, string> = {
   武器: "Weapon", 防具: "Armour", マーシャル武器: "Martial Weapon", キャスター武器: "Caster Weapon", 両手武器: "Two Handed Weapon",
   遠距離武器: "Ranged Weapon", メイス: "Mace", 片手メイス: "One Handed Mace", 両手メイス: "Two Handed Mace", クォータースタッフ: "Quarterstaff",
-  スピア: "Spear", 弓: "Bow", クロスボウ: "Crossbow", タリスマン: "Talisman", ワンド: "Wand", スタッフ: "Staff", セプター: "Sceptre",
+  スピア: "Spear", 短剣: "Dagger", 剣: "Sword", 片手剣: "One Hand Sword", 両手剣: "Two Hand Sword", トラップ: "Trap", 弓: "Bow", クロスボウ: "Crossbow", タリスマン: "Talisman", ワンド: "Wand", スタッフ: "Staff", セプター: "Sceptre",
   フォーカス: "Focus", 盾: "Shield", バックラー: "Buckler", 鎧: "Body Armour", 兜: "Helmet", 手袋: "Gloves", 靴: "Boots",
 };
 /** 上限の種類の英語 (クライアントの SoulCoreLimits.Text: AncientAugment = Ancient Augment / AldursLegacyLimit1 = Aldur's Legacy) */
