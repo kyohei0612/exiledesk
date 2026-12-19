@@ -11,7 +11,7 @@ CAST7 = [(INN, 'イノセンス', 'シンのお兄さん', GOLD), ('act_1_hooded
          (B + 'act5_Nero.jpg', 'ネロ', 'ボス<br>教団のえらい人', RED)]
 S7_DOOR = S("7-00-door", "", 1, 1, lambda w: chdoor("7", "兄の神性を弟へ・海の門", "神様が人間になる", BLUE))
 
-S7_EMPTY = S("7-01-empty", "古代の石棺", 2, 4, lambda w: [*cast_strip(CAST7),
+S7_EMPTY = S("7-01-empty", "空になった石棺", 2, 4, lambda w: [*cast_strip(CAST7),
     quote("何も残っていない……", "イノセンス", 160, 220, 640, size=50, L=0, o=w(0, "何も", -0.4)),
     quote("母上がいなければ、<br>我々は魔獣の力に対抗できぬ", "イノセンス", 880, 220, 900, size=44, L=1, o=0.1),
     quote("違う！諦めてはならない。<br>これは我らの背負うべき重荷。我らの責務だ", "シン", 160, 500, 1300, size=42, L=2, o=0.2)])
