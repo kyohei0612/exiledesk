@@ -23,8 +23,8 @@ S0_RECAP = S("0-02-recap", "アクト 4 のおさらい", 3, 6, lambda w: [
 S0_ORIATH = S("0-03-oriath", "魔獣のいる都", 7, 9, lambda w: [
     scene("worldpanelmapact5", dim=0.55),
     box("オリアス", 160, 220, 760, color=BLUE, size=72, sub="海の向こうの島の都", L=0, o=1.0, se="plaque"),
-    chip("カルイ ＋ マラケス が味方", 160, 560, GREEN, size=44, L=1, o=w(1, "カルイ", -0.3)),
-    box("神様イノセンスの都", 1000, 220, 760, color=GOLD, size=52, sub="シンのお兄さん<br>二十年前にほろびた", L=2, o=w(2, "イノセンス", -0.3))])
+    chip("アクト 4 の仲間と船で", 160, 560, GREEN, size=44, L=1, o=w(1, "仲間", -0.3)),
+    box("神様イノセンスの都", 1000, 220, 760, color=GOLD, size=52, sub="シン (アクト 1 のフードの神) の兄<br>二十年前にほろびた", L=2, o=w(2, "イノセンス", -0.3))])
 
 S0_PLOT = S("0-04-plot", "一言で言うと", 10, 12, lambda w: [
     scene("act5town", dim=0.72),

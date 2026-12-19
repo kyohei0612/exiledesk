@@ -50,9 +50,9 @@ S7_FLEET = S("7-07-fleet", "味方の艦隊", 28, 29, lambda w: [
     scene("gatesbeast", dim=0.66),
     face("act_4_makoru", "マコル", "船長", 160, 220, w=300, h=200, color=GOLD, L=0, o=1.0),
     face("act_4_boatcaptain", "ロードリ", "料理番", 500, 220, w=300, h=200, color=BLUE, L=0, o=w(0, "ロードリ", -0.3)),
-    face("act_2_asala", "アサラ", "マラケスの長", 840, 220, w=300, h=200, color=GOLD, L=0, o=w(0, "アサラ", -0.3)),
-    face("act_4_tavaki", "タヴァカイ", "カルイの族長", 1180, 220, w=300, h=200, color=RED, L=0, o=w(0, "タヴァカイ", -0.3)),
-    face("act_4_doryanihelmet", "ドリヤニ", "ヴァールの魔術師", 1520, 220, w=300, h=200, color=PURP, L=0, o=w(0, "ドリヤニ", -0.3)),
+    face("act_2_asala", "アサラ", "マラケスの長", 840, 220, w=300, h=200, color=GOLD, L=0, o=w(0, "仲間", -0.3)),
+    face("act_4_tavaki", "タヴァカイ", "カルイの族長", 1180, 220, w=300, h=200, color=RED, L=0, o=w(0, "仲間", 0.1)),
+    face("act_4_doryanihelmet", "ドリヤニ", "ヴァールの魔術師", 1520, 220, w=300, h=200, color=PURP, L=0, o=w(0, "船乗り", -0.1)),
     quote("オリアナを止めるのだ……何としてでも", "魔術師ドリヤニ", 260, 640, 1400, size=46, L=1, o=w(1, "オリアナ", -0.4))])
 
 S7_SUM = S("7-08-sum", "", 30, 30, lambda w: [recap("イノセンスは神性をシンにわたして人間に<br>海の門を開けて味方の艦隊を呼びこんだ", L=0, o=0.6)])
