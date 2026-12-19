@@ -8,7 +8,7 @@ B = "video-act5/bosses/"
 INN, INN2 = "act_5_innocencefrail", "act_5_innocencehealthy"
 
 CAST7 = [(INN, 'イノセンス', 'シンのお兄さん', GOLD), ('act_1_hoodedone', 'シン', '弟', BLUE),
-         (B + 'act5_Nero.jpg', 'ネロ', 'ボス<br>教団のえらい人', RED), (B + 'act5_Magnus.jpg', 'マグヌス', 'ボス<br>救世主の護衛', RED)]
+         (B + 'act5_Nero.jpg', 'ネロ', 'ボス<br>教団のえらい人', RED)]
 S7_DOOR = S("7-00-door", "", 1, 1, lambda w: chdoor("7", "兄の神性を弟へ・海の門", "神様が人間になる", BLUE))
 
 S7_EMPTY = S("7-01-empty", "古代の石棺", 2, 4, lambda w: [*cast_strip(CAST7),
@@ -41,20 +41,16 @@ S7_SPEECH = S("7-05-speech", "救世主の演説", 20, 20, lambda w: [
     quote("これが私の約束だ。<br>これが……我々の宿命だ", "救世主ルメリウス", 620, 450, 900, size=46, L=0, o=w(0, "これが私", -0.4)),
     chip("群衆「救世主様、万歳！」", 620, 720, PURP, fg="#fff", size=40, L=0, o=w(0, "群衆", -0.3))])
 
-S7_B2 = S("7-06-magnus", "ボス 救世主の槌、マグヌス", 21, 27, lambda w: boss(
-    B + "act5_Magnus.jpg", "救世主の槌、<br>マグヌス",
-    "救世主ルメリウスを<br>守る護衛", "海の門を開けるため<br>(倒した後にレバー)", "海の門が開く<br>「戦争だ！」",
-    ((2, 0.3), (4, 0.3), (6, 0.3))))
 
-S7_FLEET = S("7-07-fleet", "味方の艦隊", 28, 29, lambda w: [
+S7_FLEET = S("7-07-fleet", "味方の艦隊", 21, 22, lambda w: [
     scene("gatesbeast", dim=0.66),
     face("act_4_makoru", "マコル", "船長", 160, 220, w=300, h=200, color=GOLD, L=0, o=1.0),
     face("act_4_boatcaptain", "ロードリ", "料理番", 500, 220, w=300, h=200, color=BLUE, L=0, o=w(0, "ロードリ", -0.3)),
     face("act_2_asala", "アサラ", "マラケスの長", 840, 220, w=300, h=200, color=GOLD, L=0, o=w(0, "仲間", -0.3)),
     face("act_4_tavaki", "タヴァカイ", "カルイの族長", 1180, 220, w=300, h=200, color=RED, L=0, o=w(0, "仲間", 0.1)),
-    face("act_4_doryanihelmet", "ドリヤニ", "ヴァールの魔術師", 1520, 220, w=300, h=200, color=PURP, L=0, o=w(0, "船乗り", -0.1)),
+    face("act_4_doryanihelmet", "ドリヤニ", "ヴァールの魔術師", 1520, 220, w=300, h=200, color=PURP, L=0, o=w(0, "艦隊", -0.3)),
     quote("オリアナを止めるのだ……何としてでも", "魔術師ドリヤニ", 260, 640, 1400, size=46, L=1, o=w(1, "オリアナ", -0.4))])
 
-S7_SUM = S("7-08-sum", "", 30, 30, lambda w: [recap("イノセンスは神性をシンにわたして人間に<br>海の門を開けて味方の艦隊を呼びこんだ", L=0, o=0.6)])
+S7_SUM = S("7-08-sum", "", 23, 23, lambda w: [recap("イノセンスは神性をシンにわたして人間に<br>海の門を開けて味方の艦隊を呼びこんだ", L=0, o=0.6)])
 
-SLIDES = [S7_DOOR, S7_EMPTY, S7_GIVE, S7_CIRCLE, S7_B1, S7_SPEECH, S7_B2, S7_FLEET, S7_SUM]
+SLIDES = [S7_DOOR, S7_EMPTY, S7_GIVE, S7_CIRCLE, S7_B1, S7_SPEECH, S7_FLEET, S7_SUM]

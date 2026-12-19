@@ -213,7 +213,8 @@ def draw_emphasis_text(
     parts = [p for p in EMPHASIS.split(text) if p]
     d = ImageDraw.Draw(img)
     if split and d.textlength(text, font=font(40)) > max_w:
-        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in "。、！？"]
+        # 句読点のすぐ後が閉じかっこ (」』) の所では切らない (2 行目が「」」で始まらないように、12-19 アクト 5)
+        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in "。、！？" and text[i + 1] not in "」』、。！？"]
         if cuts:
             k = min(cuts, key=lambda i: abs(i - len(text) / 2))
             s = min(size, 40)
