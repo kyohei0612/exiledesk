@@ -42,15 +42,24 @@ def font(size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(FONT), size)
 
 
-def grad_text(im: Image.Image, s: str, x: int, y: int, size: int, grad: tuple, white_w: int = 10, black_w: int = 22, solid: tuple | None = None) -> int:
-    """縦グラデ (または solid の色) の字に白い縁、その外に黒い太い縁。返り値 = 右の端の x。"""
+def grad_text(im: Image.Image, s: str, x: int, y: int, size: int, grad: tuple | None, white_w: int = 10, black_w: int = 22, solid: tuple | None = None,
+              inner: tuple = WHITE, outer: tuple = BLACK) -> int:
+    """縦グラデ (または solid の色) の字に inner の縁 (白)、その外に outer の太い縁 (黒)。返り値 = 右の端の x。"""
     f = font(size)
     d = ImageDraw.Draw(im)
     tw = int(d.textlength(s, font=f))
-    d.text((x, y), s, font=f, fill=BLACK, stroke_width=black_w, stroke_fill=BLACK)
-    d.text((x, y), s, font=f, fill=WHITE, stroke_width=white_w, stroke_fill=WHITE)
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).text((x, y), s, font=f, fill=255)
+    # 縁は stroke_width で描くと字の中の小さなすき間 (獣・解・貶の中) が抜けて点々に見えるので、
+    # 字の形を太らせた形 (dilate) で塗る (12-19 オーナーの見た点々の直し)
+    bb0 = mask.getbbox() or (x, y, x + 1, y + 1)
+    pad = black_w + 4
+    box = (max(0, bb0[0] - pad), max(0, bb0[1] - pad), min(W, bb0[2] + pad), min(H, bb0[3] + pad))
+    part = mask.crop(box)
+    for width, color in ((black_w, outer), (white_w, inner)):
+        # ぼかしてから低いしきいで切ると、丸い角で width ほど太る (MaxFilter だと角が四角くなる)
+        fat = part.filter(ImageFilter.GaussianBlur(width * 0.55)).point(lambda v: 0 if v < 6 else min(255, (v - 6) * 24))
+        im.paste(Image.new("RGBA", fat.size, (*color, 255)), box[:2], fat)
     if solid:
         fill = Image.new("RGBA", im.size, (*solid, 255))
     else:
@@ -83,8 +92,7 @@ def vtext(im: Image.Image, s: str, x: int, y: int, size: int, color: tuple) -> N
         if ch in "ー":
             ch = "｜"
             cx = x - d.textlength(ch, font=f) / 2
-        d.text((cx, cy), ch, font=f, fill=color, stroke_width=12, stroke_fill=BLACK)
-        d.text((cx, cy), ch, font=f, fill=color, stroke_width=5, stroke_fill=WHITE)
+        grad_text(im, ch, int(cx), cy, size, None, white_w=5, black_w=12, solid=color)
 
 
 def scene(name: str, dark: float) -> Image.Image:
@@ -121,6 +129,8 @@ def build(bg: Image.Image, who: Image.Image, who_x: int, top: tuple[str, str], n
     m = metan()
     m = m.resize((int(m.width * 1050 / m.height), 1050), Image.Resampling.LANCZOS)
     im.alpha_composite(m, (450 - m.width // 2, 175))
+    # 赤い太枠は字より先に描く (字は全部枠の前。オーナー 12-19「文字はちなみに全部前面ね枠の前」)
+    ImageDraw.Draw(im).rectangle((0, 0, W - 1, H - 1), outline=FRAME, width=26)
     # 上 1 行
     blue, red = top
     total = fit_size(blue + red, 190, 1760)
@@ -132,15 +142,10 @@ def build(bg: Image.Image, who: Image.Image, who_x: int, top: tuple[str, str], n
     grad_text(im, hint, 990, 640, s, BLUE_G, white_w=6, black_w=14, solid=(20, 40, 220))
     # 下 2 段
     s = fit_size(mid, 120, 1500)
-    d = ImageDraw.Draw(im)
-    d.text((40, 745), mid, font=font(s), fill=WHITE, stroke_width=16, stroke_fill=RED)
+    grad_text(im, mid, 40, 745, s, None, white_w=16, black_w=16, solid=WHITE, inner=RED, outer=RED)
     s = fit_size(big, 190, 1840)
-    f = font(s)
-    tw = d.textlength(big, font=f)
+    tw = ImageDraw.Draw(im).textlength(big, font=font(s))
     grad_text(im, big, int((W - tw) / 2), 880, s, RED_G, white_w=10, black_w=20)
-    # 赤い太枠
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W - 1, H - 1), outline=FRAME, width=26)
     return im
 
 
