@@ -1,9 +1,9 @@
 {
  "s-01-hook": [
   {
-   "wav": "cache/voice/zundamon_463bec42f014944bcfa6.wav",
-   "sec": 2.24,
-   "spoken": "神様が弟に罪を着せていたのだ！？"
+   "wav": "cache/voice/zundamon_94407bbec71da70c2c4d.wav",
+   "sec": 3.808,
+   "spoken": "シンがおとしめられしものと呼ばれる本当の意味、知ってるのだ！？"
   },
   {
    "wav": "cache/voice/metan_4b4a483a9594c9c51606.wav",
@@ -40,9 +40,9 @@
    "spoken": "弟を糾弾したのだ。信じぬ者を焼いた。きぞんの恐怖を利用した。私はそうして神となった。つまり、弟を悪者にして人々をこわがらせたのよ。"
   },
   {
-   "wav": "cache/voice/zundamon_d5db09b93f0562da8d1b.wav",
-   "sec": 2.411,
-   "spoken": "弟に罪を着せて神様になったのだ……！"
+   "wav": "cache/voice/zundamon_8ce0fa01efdca1280f12.wav",
+   "sec": 3.595,
+   "spoken": "兄に罪を着せられて、シンはおとしめられしものになったのだ……！"
   }
  ],
  "s-04-give": [
@@ -64,16 +64,16 @@
    "spoken": "泣けるのだ……。"
   },
   {
-   "wav": "cache/voice/metan_dbc6aec29375c91117d4.wav",
-   "sec": 3.52,
-   "spoken": "兄弟の母のことや、教団が育てた救世主のことも分かるわ。"
+   "wav": "cache/voice/metan_b68d51e0edacb1d0f344.wav",
+   "sec": 4.235,
+   "spoken": "兄弟のお母さんの亡骸のことや、教団が育てた救世主のことも分かるわ。"
   }
  ],
  "s-06-end": [
   {
-   "wav": "cache/voice/zundamon_b79dda15d32076cbc79d.wav",
-   "sec": 2.656,
-   "spoken": "救世主との決戦は本編で解説しているのだ！"
+   "wav": "cache/voice/zundamon_dc85335c8714d448e258.wav",
+   "sec": 1.963,
+   "spoken": "続きは本編で解説しているのだ！"
   }
  ]
 }

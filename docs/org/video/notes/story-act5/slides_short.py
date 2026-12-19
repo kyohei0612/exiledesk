@@ -43,14 +43,14 @@ def _thumb() -> str:
             'border:4px solid #c9a95a;box-shadow:0 0 0 3px #0b0807,0 0 40px rgba(217,164,65,.6)">')
 
 
-# 1・2 つかみ: 神様が弟に罪を着せていた!?
-SS_HOOK = ZS("s-01-hook", "神様が<em>弟に罪</em>を…!?", 1, 2, lambda w: [
-    face(INN, "イノセンス", "シンのお兄さん", 180, 30, w=360, h=250, color=GOLD, L=0, o=0.3, fx="up"),
-    stamp("罪を着せた…！？", 130, 470, 70, L=0, o=w(0, "罪", -0.1)),
+# 1・2 つかみ: 「貶められし者」の本当の意味…!? (サムネ R にそろえる)
+SS_HOOK = ZS("s-01-hook", "<em>貶められし者</em>の意味…!?", 1, 2, lambda w: [
+    face("act_1_hoodedone", "シン", "フードの神様", 180, 30, w=360, h=250, color=BLUE, L=0, o=0.3, fx="up"),
+    stamp("本当の意味…！？", 130, 470, 70, L=0, o=w(0, "意味", -0.1)),
     chip("シンと兄を 1 分で", 150, 690, GOLD, size=50, L=1, o=w(1, "1 分", -0.3), se="plaque")])
 
 # 3〜5 シンと兄
-SS_SIN = ZS("s-02-sin", "<em>貶められし者</em>", 3, 5, lambda w: [
+SS_SIN = ZS("s-02-sin", "シンと<em>兄</em>", 3, 5, lambda w: [
     face("act_1_hoodedone", "シン", "アクト 1 で<br>助けたフードの神", 20, 30, w=280, h=200, color=BLUE, L=0, o=1.0),
     box("貶められし者", 330, 60, 340, color=RED, size=44, sub="教団が<br>シンを呼ぶ名", L=0, o=w(0, "貶められし者", -0.3), se="plaque"),
     face(INN, "イノセンス", "祭壇に縛られていた", 200, 470, w=320, h=120, color=GOLD, L=1, o=w(1, "イノセンス", -0.3))])
@@ -58,7 +58,7 @@ SS_SIN = ZS("s-02-sin", "<em>貶められし者</em>", 3, 5, lambda w: [
 # 6〜8 神様になった方法
 SS_GOD = ZS("s-03-god", "神様になった<em>方法</em>", 6, 8, lambda w: [
     quote("弟を糾弾したのだ。<br>信じぬ者を焼いた。<br>既存の恐怖を利用した。<br>私はそうして神となった", "イノセンス", 20, 40, 680, size=46, L=0, o=1.0),
-    stamp("罪を着せた", 190, 560, 70, L=2, o=w(2, "罪", -0.1))])
+    stamp("兄が着せた罪", 190, 560, 70, L=2, o=w(2, "罪", -0.1))])
 
 # 9・10 神性を弟へ
 SS_GIVE = ZS("s-04-give", "神性を<em>弟へ</em>", 9, 10, lambda w: [
@@ -69,13 +69,13 @@ SS_GIVE = ZS("s-04-give", "神性を<em>弟へ</em>", 9, 10, lambda w: [
 
 # 11・12 ほかにも
 SS_MORE = ZS("s-05-more", "アクト 5 では<em>ほかにも</em>", 11, 12, lambda w: [
-    box("兄弟の母", 120, 80, 480, color=GREEN, size=60, sub="魔獣の種子が<br>生まれた体", L=1, o=w(1, "母", -0.3), se="plaque"),
+    box("お母さんの亡骸", 120, 80, 480, color=GREEN, size=52, sub="兄弟のお母さん<br>穢れを防ぐ守り", L=1, o=w(1, "亡骸", -0.3), se="plaque"),
     box("救世主", 120, 420, 480, color=RED, size=60, sub="教団が育てた<br>完璧な指導者", L=1, o=w(1, "救世主", -0.3))])
 
 # 13 続きは本編へ
 SS_END = ZS("s-06-end", "<em>続き</em>は本編で", 13, 13, lambda w: [
     P(_thumb(), 44, 60, L=0, o=0.1, fx="fade", d=0.6, se="title"),
-    chip("救世主との決戦", 170, 470, PINK, size=50, L=0, o=w(0, "決戦", -0.3)),
+    chip("救世主との決戦", 170, 470, PINK, size=50, L=0, o=w(0, "続き", -0.3)),
     chip("▶ 本編は関連動画から", 110, 600, RED, size=48, fg="#fff", L=0, o=w(0, "本編", -0.3), pulse=True)])
 
 SLIDES = [SS_HOOK, SS_SIN, SS_GOD, SS_GIVE, SS_MORE, SS_END]
