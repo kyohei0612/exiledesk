@@ -138,11 +138,14 @@ def build(bg: Image.Image, who: Image.Image, who_x: int, top: tuple[str, str], n
     s = fit_size(hint, 62, 800)
     grad_text(im, hint, 990, 640, s, BLUE_G, white_w=6, black_w=14, solid=(20, 40, 220))
     # 下 2 段
-    s = fit_size(mid, 120, 1500)
-    grad_text(im, mid, 40, 745, s, None, white_w=16, black_w=16, solid=WHITE, inner=RED, outer=RED)
-    s = fit_size(big, 190, 1840)
+    # 大きな字は縁 (白 10 + 黒 20) まで含めて 1080 の中へ (12-20 ブラック「下の端で切れている」)
+    s = fit_size(big, 170, 1800)
+    bb = font(s).getbbox(big)
+    y_big = H - 34 - 30 - bb[3]
+    s2 = fit_size(mid, 110, 1500)
+    grad_text(im, mid, 40, y_big + bb[1] - 32 - font(s2).getbbox(mid)[3], s2, None, white_w=16, black_w=16, solid=WHITE, inner=RED, outer=RED)
     tw = ImageDraw.Draw(im).textlength(big, font=font(s))
-    grad_text(im, big, int((W - tw) / 2), 880, s, RED_G, white_w=10, black_w=20)
+    grad_text(im, big, int((W - tw) / 2), y_big, s, RED_G, white_w=10, black_w=20)
     return im
 
 
