@@ -37,7 +37,7 @@ S4_MOTHER = S("4-04-mother", "お母さんの亡骸", 13, 16, lambda w: [
 S4_PAST = S("4-05-past", "兄弟の昔", 17, 20, lambda w: [
     face(INN, "イノセンス", "兄<br>神様になる役目", 160, 220, w=360, h=220, color=GOLD, L=0, o=1.0),
     face("act_1_hoodedone", "シン", "弟<br>影の役目", 560, 220, w=360, h=220, color=BLUE, L=1, o=0.4),
-    box("母", 1000, 220, 760, color=GREEN, size=60, sub="大昔、強い敵に囲まれた民のリーダー", L=2, o=0.2, se="plaque"),
+    box("兄弟のお母さん", 1000, 220, 760, color=GREEN, size=56, sub="大昔、民を守って率いた人<br>教団の頭オリアナとは別の人", L=2, o=0.2, se="plaque"),
     quote("私は……対抗手段だ。均衡を保つための。<br>私は……影なのだ", "シン", 560, 620, 1200, size=38, L=3, o=w(3, "私は", -0.4))])
 
 S4_GOD = S("4-06-god", "神様になった方法", 21, 23, lambda w: [
