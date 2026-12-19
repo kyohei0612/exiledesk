@@ -1,0 +1,81 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_117f1215ba900ce1696f.wav",
+   "sec": 3.104,
+   "spoken": "魔獣が仲間に見せた悪夢の中身、知ってるのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_1e3803961a59f957ba6b.wav",
+   "sec": 2.507,
+   "spoken": "アクト6の三人の悪夢を1分でまとめるわね。"
+  }
+ ],
+ "s-02-wish": [
+  {
+   "wav": "cache/voice/metan_af40633c43c25dccf0e6.wav",
+   "sec": 6.17,
+   "spoken": "オリアナが魔獣を解き放って、大災害が起きたの。シンいわく魔獣はそのぬしの願望を反映しているだけなのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_496332300886ac9be8a1.wav",
+   "sec": 3.189,
+   "spoken": "仲間たちは繭に囚われて、魔獣に夢をゆがめられていたわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_57cf627b27463b0d387e.wav",
+   "sec": 1.141,
+   "spoken": "どんな夢なのだ？"
+  }
+ ],
+ "s-03-asala": [
+  {
+   "wav": "cache/voice/metan_b0d78e72109c4039387d.wav",
+   "sec": 6.309,
+   "spoken": "マラケスの長アサラは、疑う人を消してしまう女神に。私を疑う者はその思考を終えられる前に塵を化すだろう。"
+  }
+ ],
+ "s-04-doryani": [
+  {
+   "wav": "cache/voice/metan_4110e8cec48807a8dcb7.wav",
+   "sec": 5.099,
+   "spoken": "魔術師ドリヤニは、ヴァールのたみを救うために、民から痛みも肉体も取り去ってしまったと読めるわ。"
+  }
+ ],
+ "s-05-tavakai": [
+  {
+   "wav": "cache/voice/metan_2f76bde8641b6fd79f0c.wav",
+   "sec": 4.751,
+   "spoken": "カルイの族長タヴァカイは、世界に戦をしかける王に。われこそが真のナクラマコイだ！。"
+  }
+ ],
+ "s-06-lesson": [
+  {
+   "wav": "cache/voice/zundamon_81c21347c0fd8e022e01.wav",
+   "sec": 2.101,
+   "spoken": "みんな、もとは善い願いだったのだ……！"
+  },
+  {
+   "wav": "cache/voice/metan_a57f8e427fe7d08f527c.wav",
+   "sec": 4.122,
+   "spoken": "そう。目を覚ましたアサラは魔獣の悪夢は予言ではなく、教訓だと言うの。"
+  },
+  {
+   "wav": "cache/voice/metan_9d0b0e5438e2c67f61c6.wav",
+   "sec": 2.272,
+   "spoken": "ドリヤニもあの夢は……厳しい警告だった。"
+  }
+ ],
+ "s-07-end": [
+  {
+   "wav": "cache/voice/metan_d2d5dac08b92d87fea20.wav",
+   "sec": 3.904,
+   "spoken": "黄昏の教団の頭オリアナの悪夢と、シンの最後の選択も分かるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_dc85335c8714d448e258.wav",
+   "sec": 1.963,
+   "spoken": "続きは本編で解説しているのだ！"
+  }
+ ]
+}

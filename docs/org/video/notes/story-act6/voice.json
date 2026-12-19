@@ -1,0 +1,974 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_546ec27522d207e49dbd.wav",
+   "sec": 3.573,
+   "spoken": "アクト5の続きなのだ！今日はアクト6を教えてほしいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_b93c25269799a92a737f.wav",
+   "sec": 5.951,
+   "spoken": "ええ。アクト6はキャンペーンの最後のアクトよ。今日も中学生でも分かる言葉で順番に話していくわ。"
+  }
+ ],
+ "0-02-recap": [
+  {
+   "wav": "cache/voice/metan_b2288b50647a75efc861.wav",
+   "sec": 1.419,
+   "spoken": "まずはアクト5のおさらいから。"
+  },
+  {
+   "wav": "cache/voice/metan_635d858ad2f466193d15.wav",
+   "sec": 7.845,
+   "spoken": "主人公は黄昏の教団の本拠、島のみやこオリアスにしのびこんだの。シンのお兄さんイノセンスは、神性をシンにわたして人間になったわ。"
+  },
+  {
+   "wav": "cache/voice/metan_fba2340ab1b1577d0b61.wav",
+   "sec": 6.682,
+   "spoken": "教団は救世主ルメリウスを選んだけど、主人公はルメリウスを倒したの。ルメリウスは教団の頭オリアナの息子よ。"
+  },
+  {
+   "wav": "cache/voice/metan_fdccc4a4e8535431e49f.wav",
+   "sec": 4.757,
+   "spoken": "でもオリアナは魔獣を解放せよ！今すぐにだ！と叫んで、魔獣を解き放ってしまったわ。"
+  }
+ ],
+ "0-03-cata": [
+  {
+   "wav": "cache/voice/zundamon_481b77e72fcdde61c599.wav",
+   "sec": 1.515,
+   "spoken": "魔獣が出てきちゃったのだ……！"
+  },
+  {
+   "wav": "cache/voice/metan_86ae6ca5b6f26a620eb9.wav",
+   "sec": 5.754,
+   "spoken": "そうして起きたのが三度目の大災害。魔獣の力で、国や文明ごと世界がこわれる災いのことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_157ec46e86903181fe0f.wav",
+   "sec": 7.717,
+   "spoken": "一度目は二せんねん前、アクト3で行ったヴァールの文明をほろぼした物。二度目は前の作品の時代に、永遠なる帝国をほろぼした物よ。"
+  }
+ ],
+ "0-04-plot": [
+  {
+   "wav": "cache/voice/metan_5628c5f2400bde909aa6.wav",
+   "sec": 5.632,
+   "spoken": "アクト6を一言で言うと、魔獣が見せる悪夢の中から仲間を助け出し、オリアナと魔獣を倒すお話。"
+  },
+  {
+   "wav": "cache/voice/zundamon_01171b877b9ec92cf63b.wav",
+   "sec": 1.344,
+   "spoken": "悪夢ってなんなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_cbc6875056d69f2e356d.wav",
+   "sec": 6.031,
+   "spoken": "魔獣は、つかまえた人の夢を悪夢に変えて、その中に閉じこめるの。アクト6はその悪夢の中を進むのよ。"
+  }
+ ],
+ "0-05-myst": [
+  {
+   "wav": "cache/voice/metan_8172da89aa9183bc7d15.wav",
+   "sec": 2.88,
+   "spoken": "それに、シンが最後にどんな道を選ぶのかも分かるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0ce6dc127ed1a18ab909.wav",
+   "sec": 1.077,
+   "spoken": "わくわくするのだ！"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_4cda3ae55c181ec97bd5.wav",
+   "sec": 1.984,
+   "spoken": "大災害のあと、どうなったのだ？"
+  }
+ ],
+ "1-01-wake": [
+  {
+   "wav": "cache/voice/metan_c76c8b274cf8af65fce9.wav",
+   "sec": 4.207,
+   "spoken": "気がつくと、主人公は見知らぬ荒れ地にいるの。そこが拠点の町残骸よ。"
+  },
+  {
+   "wav": "cache/voice/metan_31d0e9215951269e64ea.wav",
+   "sec": 7.247,
+   "spoken": "残っていたのは、主人公とフードの神様シンだけ。シンは大災害が来てしまった……オリアナが我ら皆の破滅を招いてしまったのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_55507367f9f99e399f4a.wav",
+   "sec": 7.06,
+   "spoken": "魔獣の穢れが陸を、空を、海を侵している。だが生きている限りは……希望はある。穢れは、魔獣が持つ闇の力のことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_7bd371ed98ce095e8b73.wav",
+   "sec": 5.477,
+   "spoken": "シンいわく、ここは大災害の震源地。世界そのものが、魔獣の姿のように歪んでしまったの。"
+  }
+ ],
+ "1-02-src": [
+  {
+   "wav": "cache/voice/zundamon_6865c925b1931cb00a85.wav",
+   "sec": 1.835,
+   "spoken": "魔獣って、そもそも何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_a11e7276877276abfa9b.wav",
+   "sec": 5.445,
+   "spoken": "シンは魔獣は全ての魔術の源だ。そなたが使っているその魔石の力の源なのだと言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_1ca52e2d981116f4781d.wav",
+   "sec": 6.511,
+   "spoken": "魔石は、主人公たちが力を使うための石のこと。つまり主人公たちの魔法の力も、もとは魔獣から来ているの。"
+  }
+ ],
+ "1-03-sin": [
+  {
+   "wav": "cache/voice/metan_094ab7e636a12941a20d.wav",
+   "sec": 2.613,
+   "spoken": "そしてシンは、自分のあやまちをはっきり認めるの。"
+  },
+  {
+   "wav": "cache/voice/metan_961d8fefa18208adc2fa.wav",
+   "sec": 5.775,
+   "spoken": "私は魔獣が人類を新たな高みへと届かせてくれると期待した。今思えば、それは傲慢だったのだろう。"
+  },
+  {
+   "wav": "cache/voice/metan_ce96258353e8baabf038.wav",
+   "sec": 6.17,
+   "spoken": "私は自分が魔獣を理解していると思っていた。今ならわかる……魔獣はそのぬしの願望を反映しているだけなのだ。"
+  }
+ ],
+ "1-04-key": [
+  {
+   "wav": "cache/voice/zundamon_d3c3255bc073dea73216.wav",
+   "sec": 2.507,
+   "spoken": "願望を反映するって、どういう事なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_adc19e178d4fa2e465f0.wav",
+   "sec": 5.551,
+   "spoken": "魔獣は、それを使う人の願いを映して、大きくゆがめてしまうという事よ。これがアクト6のカギなの。"
+  },
+  {
+   "wav": "cache/voice/metan_5637da8409005871b650.wav",
+   "sec": 4.021,
+   "spoken": "シンが魔獣の種子を作った神様だという事は、アクト2で明かされていたわね。"
+  }
+ ],
+ "1-05-sum": [
+  {
+   "wav": "cache/voice/metan_12333d21fee3a2a128ac.wav",
+   "sec": 7.7,
+   "spoken": "ここまでのまとめ。大災害のあと、主人公とシンだけが残骸で目を覚ました。魔獣は、使う人の願いを映してゆがめる力だったの。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_1ee04f85609ef2ae139e.wav",
+   "sec": 1.419,
+   "spoken": "次はどこへ行くのだ？"
+  }
+ ],
+ "2-01-land": [
+  {
+   "wav": "cache/voice/metan_9817c0c0b50a5fe5078c.wav",
+   "sec": 3.776,
+   "spoken": "町の先の穢れた大地を進むと、オリアナの気配がする場所に着くわ。"
+  },
+  {
+   "wav": "cache/voice/metan_a78f552ffac8f758de95.wav",
+   "sec": 3.68,
+   "spoken": "シンは中にオリアナの気配がある……魔獣の作りし悪夢に囚われている。"
+  },
+  {
+   "wav": "cache/voice/metan_b5a1931faf941a23ed35.wav",
+   "sec": 5.455,
+   "spoken": "奴を越えて……魔獣そのものの所へ辿り着くことができる。オリアナの悪夢の奥に、魔獣がいるのよ。"
+  }
+ ],
+ "2-02-tumor": [
+  {
+   "wav": "cache/voice/metan_13dc3424e87108cf2e8e.wav",
+   "sec": 2.869,
+   "spoken": "でも入口は、穢れのかたまり腫瘍でふさがれているの。"
+  },
+  {
+   "wav": "cache/voice/metan_e9b0cefd95ae904e4c64.wav",
+   "sec": 5.62,
+   "spoken": "入口を解放するにはこれを弱めねばならない。血の供給を断つことでな。だが助けが必要だ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8d5b77a7fd7546cd99c3.wav",
+   "sec": 2.133,
+   "spoken": "でも、ここには二人しかいないのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_9ee85779507832cb2f88.wav",
+   "sec": 5.605,
+   "spoken": "主人公もここには俺たちしかいねえと言うわ。シンは他にも囚われて……生きている者たちがいる希望はある。"
+  },
+  {
+   "wav": "cache/voice/metan_57efd19b9b69fdf3eafa.wav",
+   "sec": 3.381,
+   "spoken": "悪夢に囚われた仲間を探して、救い出すのが次の目的よ。"
+  }
+ ],
+ "2-03-oriana": [
+  {
+   "wav": "cache/voice/zundamon_4819c165debd0b72caf3.wav",
+   "sec": 1.845,
+   "spoken": "オリアナのことも助けるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d6dda1dd8d618d413e37.wav",
+   "sec": 7.577,
+   "spoken": "シンの答えは冷たいの。彼女を救うつもりはない。彼女を救うことはできない。だが彼女を通し……魔獣へと辿り着くことができる。"
+  }
+ ],
+ "2-04-past": [
+  {
+   "wav": "cache/voice/metan_8217d6161dbcee7046b7.wav",
+   "sec": 6.917,
+   "spoken": "シンは昔の大災害の話もするわ。魔獣が大災害を引き起こした時はいつだって、それを制御しようとする人間がいた。"
+  },
+  {
+   "wav": "cache/voice/metan_6d86b6909a9ebe8068dd.wav",
+   "sec": 5.509,
+   "spoken": "魔獣はその者の願望を溶けていく蝋燭の蝋のように歪めてしまう。彼らの夢が魔獣の悪夢となる。"
+  }
+ ],
+ "2-05-atziri": [
+  {
+   "wav": "cache/voice/metan_7433173b58e34ea3e679.wav",
+   "sec": 6.431,
+   "spoken": "たとえばアッツィリ女王は永遠を求めた。終わらぬ若さと美貌を。アッツィリは、アクト3で出てきたヴァールの女王ね。"
+  },
+  {
+   "wav": "cache/voice/metan_3f0e88a86def484c1d8a.wav",
+   "sec": 6.063,
+   "spoken": "アッツィリはいまときのそとに囚われている。ほかにも、力を求めて体も魂も切り刻まれた人がいたそうよ。"
+  }
+ ],
+ "2-06-crack": [
+  {
+   "wav": "cache/voice/metan_9ef0d8a201edb9a184ae.wav",
+   "sec": 4.634,
+   "spoken": "そしてオリアナは魔獣のぬしではあるが、奴らの交わりは軽率だった。無謀だった。"
+  },
+  {
+   "wav": "cache/voice/metan_00361ec9680e1d1cf288.wav",
+   "sec": 6.057,
+   "spoken": "やつの精神はひび割れている。やつの願望は不確かだ。その結果が我々の目の前にある恐怖の嵐だ。"
+  }
+ ],
+ "2-07-sum": [
+  {
+   "wav": "cache/voice/metan_0ed2d09163a3eb1eb97a.wav",
+   "sec": 7.86,
+   "spoken": "ここまでのまとめ。オリアナは自分の悪夢に囚われていて、その奥に魔獣がいる。入口の腫瘍を弱めるため、囚われた仲間を助けに行くの。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_340f075753e0bf342614.wav",
+   "sec": 1.547,
+   "spoken": "仲間はどこにいるのだ？"
+  }
+ ],
+ "3-01-cocoon": [
+  {
+   "wav": "cache/voice/metan_2c5d5a4b8bb0ad54178f.wav",
+   "sec": 4.911,
+   "spoken": "穢れた大地のあちこちに繭があるの。中では、これまでの旅の仲間が眠らされていたわ。"
+  },
+  {
+   "wav": "cache/voice/metan_293525f38adaaf44c3f8.wav",
+   "sec": 3.595,
+   "spoken": "アクト2のアサラ、アクト3のドリヤニ、アクト4のタヴァカイの三人よ。"
+  },
+  {
+   "wav": "cache/voice/metan_ef9aef9d24b64f813c16.wav",
+   "sec": 6.027,
+   "spoken": "アサラは砂漠のたみマラケスのちょう、ドリヤニは二せんねん前から連れてきたヴァールの魔術師、タヴァカイはカルイの族長ね。"
+  }
+ ],
+ "3-02-husk": [
+  {
+   "wav": "cache/voice/metan_63fd597c1c08db83481b.wav",
+   "sec": 6.703,
+   "spoken": "シンは彼女は夢が叶った光景を見る……歪められてな。魔獣は彼女の潜在力を喰らい、後には抜け殻しか残らない。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8cff205ac8182ba3946d.wav",
+   "sec": 2.923,
+   "spoken": "どうやって助けるのだ？話しかければいいのだ？"
+  }
+ ],
+ "3-03-how": [
+  {
+   "wav": "cache/voice/metan_8dfbffdb9c7417c75a26.wav",
+   "sec": 9.012,
+   "spoken": "主人公も同じことを聞くの。シンはそこにいるのはそなたの知るアサラではないだろう。彼女の似姿を破壊し、魔獣の彼女の精神への支配を打ち砕かねばならぬ。"
+  },
+  {
+   "wav": "cache/voice/metan_57fd91a622e861bed87f.wav",
+   "sec": 3.659,
+   "spoken": "つまり、夢の中のゆがんだ姿を倒せば、本人が目を覚ますのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_56ca358476a3535f7125.wav",
+   "sec": 5.035,
+   "spoken": "シンは悪夢のことを魔獣の悪夢は人の夢を反映する……最も極端な解釈でなと言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_f7f5713d5a9902d602ec.wav",
+   "sec": 5.989,
+   "spoken": "三人の夢は、どの順番で助けてもいいの。この動画では、アサラ、ドリヤニ、タヴァカイの順に話すわね。"
+  }
+ ],
+ "3-04-sum": [
+  {
+   "wav": "cache/voice/metan_7c4a398bf9ff8f77e7f4.wav",
+   "sec": 6.889,
+   "spoken": "ここまでのまとめ。三つの繭に、アサラとドリヤニとタヴァカイが囚われていた。夢の中のゆがんだ姿を倒せば助けられるの。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_e06e2dd8f6d421e491d3.wav",
+   "sec": 1.216,
+   "spoken": "まずはアサラなのだ！"
+  }
+ ],
+ "4-01-god": [
+  {
+   "wav": "cache/voice/metan_6a47838950acd579acb9.wav",
+   "sec": 4.591,
+   "spoken": "アサラの夢の中では、砂漠に水があふれているの。空から女神の声がひびくわ。"
+  },
+  {
+   "wav": "cache/voice/metan_a83d00a77fca0bc20ec5.wav",
+   "sec": 4.713,
+   "spoken": "溢れんばかりの水。統一されたヴァスティリ。ヴァスティリは、アクト2の砂漠のことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_be1def81ea181bcaa0c9.wav",
+   "sec": 5.871,
+   "spoken": "われを崇めれば、楽園が待っている。信仰心が揺らいだならば、その不純な魂を砂漠へと還してやる。"
+  },
+  {
+   "wav": "cache/voice/metan_3f1180a30388ebcf202e.wav",
+   "sec": 6.319,
+   "spoken": "私を疑う者はその思考を終えられる前に塵を化すだろう。たみの心を読んで、疑う人を消してしまう女神なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f213aab8ab562c0f09b1.wav",
+   "sec": 1.173,
+   "spoken": "こわい女神なのだ……。"
+  }
+ ],
+ "4-02-kaladi": [
+  {
+   "wav": "cache/voice/metan_051dea4e5d466aab4e49.wav",
+   "sec": 6.112,
+   "spoken": "夢の中には水の巫女、カラディもいて、私は自由を渇望しています……と話し、主人公に贈り物をくれるの。"
+  }
+ ],
+ "4-03-asala": [
+  {
+   "wav": "cache/voice/metan_c64b9b178e4e2bd43d2f.wav",
+   "sec": 1.632,
+   "spoken": "ボスは神性のセケマ、アサラ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_68bcfff41c3024cb8ae1.wav",
+   "sec": 0.853,
+   "spoken": "何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f082fe89c4908327a05e.wav",
+   "sec": 4.367,
+   "spoken": "悪夢の中で女神になったアサラよ。セケマは、マラケスの氏族の長の呼び名ね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ee50b4fc351da2e854e0.wav",
+   "sec": 4.64,
+   "spoken": "魔獣がアサラの心を支配していて、この姿を倒さないと本人が目を覚まさないからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_30e4c013fdba29358cf6.wav",
+   "sec": 5.941,
+   "spoken": "繭が開いて、本物のアサラがここは……どこだ？何が起こった？我々は……死んだのか？と目を覚ますの。"
+  }
+ ],
+ "4-04-after": [
+  {
+   "wav": "cache/voice/metan_a24ab8c2942f290767b2.wav",
+   "sec": 8.206,
+   "spoken": "町にもどると、アサラは夢をふり返るわ。私はずっとヴァスティリに平和をもたらすことを夢見てきた。水を、食事を、安心を。豊かさを。"
+  },
+  {
+   "wav": "cache/voice/metan_ae235015a065e0d6ff4e.wav",
+   "sec": 3.637,
+   "spoken": "認めよう……私は神性を楽しんでいた、偽りのものだろうがな。"
+  }
+ ],
+ "4-05-lesson": [
+  {
+   "wav": "cache/voice/metan_086bc9066d0f5011e9af.wav",
+   "sec": 5.029,
+   "spoken": "私の力への渇望……それが問題だ。善良な目的でも恐ろしい結果を招くことがある。"
+  },
+  {
+   "wav": "cache/voice/metan_e01aa947f79af27b32bd.wav",
+   "sec": 2.859,
+   "spoken": "そして魔獣の悪夢は予言ではなく、教訓だと言うの。"
+  }
+ ],
+ "4-06-sum": [
+  {
+   "wav": "cache/voice/metan_e5e803cfb316d9b75094.wav",
+   "sec": 7.465,
+   "spoken": "ここまでのまとめ。アサラの夢は、民を一つにしたい願いが、疑う人を消す女神にゆがんだ物だった。アサラはそれを教訓にしたの。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_de56233fa12767ad87f4.wav",
+   "sec": 1.301,
+   "spoken": "次はドリヤニなのだ！"
+  }
+ ],
+ "5-01-dream": [
+  {
+   "wav": "cache/voice/metan_e049d822b97f37778cd8.wav",
+   "sec": 4.352,
+   "spoken": "ドリヤニは、ヴァールのたみを大災害から救いたいと、ずっと願ってきた魔術師よ。"
+  },
+  {
+   "wav": "cache/voice/metan_f43bfb1d8fef1e0257f1.wav",
+   "sec": 5.999,
+   "spoken": "夢の奥では、ドリヤニが準備が整った。彼らは生まれ変わる……刮目せよ！ヴァールの未来を！と叫ぶの。"
+  },
+  {
+   "wav": "cache/voice/metan_d7562be0c8db476890ab.wav",
+   "sec": 5.114,
+   "spoken": "アッツィリは彼らを守らなかった。だが私は違う皆を救うのだ……私こそがヴァールなのだから！。"
+  },
+  {
+   "wav": "cache/voice/zundamon_239cbefec6d149e88a98.wav",
+   "sec": 1.824,
+   "spoken": "民を救うのは、いい事なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7ef84c112056d9da3b8f.wav",
+   "sec": 7.162,
+   "spoken": "それが、やり方がこわいの。夢の中のドリヤニは、民を滅びから救うために、民から痛みも肉体も取り去ってしまったと読めるわ。"
+  }
+ ],
+ "5-02-doryani": [
+  {
+   "wav": "cache/voice/metan_85450e1f4c6287697d6f.wav",
+   "sec": 1.248,
+   "spoken": "ボスは奇才、ドリヤニ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_68bcfff41c3024cb8ae1.wav",
+   "sec": 0.853,
+   "spoken": "何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c3fe5b81b1295e51bb5f.wav",
+   "sec": 5.306,
+   "spoken": "悪夢の中で、民から肉体を取り去ったドリヤニよ。奇才は、ずばぬけた才能のある人のこと。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_428bdfa59ea6b145605e.wav",
+   "sec": 3.605,
+   "spoken": "この姿を倒さないと、本物のドリヤニが悪夢から出られないからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_67d34f3b39311be21740.wav",
+   "sec": 6.005,
+   "spoken": "何をした！？始めたことを……終わらせなければ……！と消えて、本物のドリヤニが死よ……どこへ行った？と目を覚ますの。"
+  }
+ ],
+ "5-03-after": [
+  {
+   "wav": "cache/voice/metan_2c1a7435c56ce7e50f8a.wav",
+   "sec": 7.119,
+   "spoken": "町では、こう打ち明けるわ。時々魔獣が眠りの中で私に語りかけ、私に魔術の研究を進めるよう促している気がした。"
+  },
+  {
+   "wav": "cache/voice/metan_752b79e486cfabdec662.wav",
+   "sec": 4.613,
+   "spoken": "私は自分にはやつの誘惑が効かぬと思っていた。それは……誤りだったかも知れん。"
+  }
+ ],
+ "5-04-warn": [
+  {
+   "wav": "cache/voice/metan_7ede7d326b5d3437a81e.wav",
+   "sec": 4.672,
+   "spoken": "主人公に犠牲を払ってたのはあんたじゃなく連中だったがなと言われて、しぶしぶ認めるの。"
+  },
+  {
+   "wav": "cache/voice/metan_637a7598194dca2691c2.wav",
+   "sec": 6.1,
+   "spoken": "確かに超えてはならぬ一線はある。私はそれを良く知っていると思っていた。あの夢は……厳しい警告だった。"
+  }
+ ],
+ "5-05-sum": [
+  {
+   "wav": "cache/voice/metan_ecb17d9f8400d60b409e.wav",
+   "sec": 5.967,
+   "spoken": "ここまでのまとめ。ドリヤニの夢は、民を救いたい願いが、民の体を作り変える魔術にゆがんだ物だった。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_66eeacf6df97bb8b2b1f.wav",
+   "sec": 1.461,
+   "spoken": "最後はタヴァカイなのだ！"
+  }
+ ],
+ "6-01-dream": [
+  {
+   "wav": "cache/voice/metan_bef3bdd7deee4fa58e5e.wav",
+   "sec": 4.341,
+   "spoken": "タヴァカイは、アクト4で穢れで狂ったところを主人公が助けた、カルイの族長よ。"
+  },
+  {
+   "wav": "cache/voice/metan_9aa9f18da0a5b79106dc.wav",
+   "sec": 7.182,
+   "spoken": "夢の中で、族長の声がひびくわ。余所者は病のようなものだ。我らの『道』に敬意がない。我々が変わることを望むのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_f2105f4fabbcf39e09b8.wav",
+   "sec": 2.496,
+   "spoken": "道は、カルイの戦士のおきてや生き方のことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_05cc51c3745fdd82011b.wav",
+   "sec": 5.163,
+   "spoken": "われこそが真のナクラマコイだ！我々は戦へと向かう！世界に我らの『道』をもたらすのだ！。"
+  },
+  {
+   "wav": "cache/voice/metan_e07778217b5f3e07d467.wav",
+   "sec": 7.354,
+   "spoken": "ナクラマコイは、道を体現する戦士の呼び名。アクト4の言い伝えでは、真のナクラマコイが全世界を戦いに駆り立てるとされているの。"
+  }
+ ],
+ "6-02-tavakai": [
+  {
+   "wav": "cache/voice/metan_f7968d1615340bb1d900.wav",
+   "sec": 1.621,
+   "spoken": "ボスはナクラマコイ、タヴァカイ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_68bcfff41c3024cb8ae1.wav",
+   "sec": 0.853,
+   "spoken": "何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_730a3d0b553bdf3cf694.wav",
+   "sec": 3.147,
+   "spoken": "悪夢の中で、世界に戦をしかける王になったタヴァカイよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_6fdaca04ae54e64b48f4.wav",
+   "sec": 4.885,
+   "spoken": "我らが自由を得られるのならば私は世界をも砕く！と、主人公にもおそいかかるからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ae58454919e3cc92f7a0.wav",
+   "sec": 4.448,
+   "spoken": "そんな……あり得ない！そんな馬鹿なああああ！と倒れて、本物のタヴァカイが目を覚ますわ。"
+  }
+ ],
+ "6-03-after": [
+  {
+   "wav": "cache/voice/metan_846e6d35e3c1f6f77740.wav",
+   "sec": 6.501,
+   "spoken": "町でタヴァカイは私が望むのは部族が先祖たちを讃えることだけだ。カルイの伝統を愛し、守ることだけだと話すの。"
+  },
+  {
+   "wav": "cache/voice/metan_f70ac97b5ef44065b0bb.wav",
+   "sec": 3.851,
+   "spoken": "でも若い人たちは昔を守ることに関心がないと、なやんでいたのね。"
+  },
+  {
+   "wav": "cache/voice/metan_e8c393ee1e5219c14cd5.wav",
+   "sec": 5.839,
+   "spoken": "主人公に、もう少し感じが良ければ皆も従うのでは、と言われて無理強いすることはできぬ。今ならわかる。"
+  },
+  {
+   "wav": "cache/voice/metan_d084b256c521f6dbfb2e.wav",
+   "sec": 4.843,
+   "spoken": "そして、アクト4の女船長マコルのことを私にはなれなかったリーダーとなれるだろうとほめるの。"
+  }
+ ],
+ "6-04-sum": [
+  {
+   "wav": "cache/voice/metan_4fa9f497b506b78cde3f.wav",
+   "sec": 7.753,
+   "spoken": "ここまでのまとめ。三人の夢は、どれも善い願いが一番悪い形にゆがんだ物だった。三人ともそれを教訓や警告として受けとめたの。"
+  }
+ ],
+ "7-00-door": [
+  {
+   "wav": "cache/voice/zundamon_0b9a4a8467e4c033f166.wav",
+   "sec": 1.323,
+   "spoken": "いよいよオリアナなのだ！"
+  }
+ ],
+ "7-01-open": [
+  {
+   "wav": "cache/voice/metan_f6e8238799470d503d45.wav",
+   "sec": 7.118,
+   "spoken": "三人が腫瘍の血の流れを断って、オリアナの悪夢への入口が開くの。シンは終わりだ。行け。やつの悪夢と対峙するのだ。"
+  }
+ ],
+ "7-02-swing": [
+  {
+   "wav": "cache/voice/metan_2e093b3087ff063342d8.wav",
+   "sec": 3.883,
+   "spoken": "オリアナの夢の中で、オリアナは小さな男の子をブランコでゆらしているわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_23bfca600f378dfb97e5.wav",
+   "sec": 1.323,
+   "spoken": "その子はだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d75aa8f9c773aaa0fae6.wav",
+   "sec": 4.943,
+   "spoken": "アクト5で倒したルメリウスの、小さいころの姿よ。本物のルメリウスは、もういないの。"
+  },
+  {
+   "wav": "cache/voice/metan_0943f485dfe2e0db91ee.wav",
+   "sec": 6.895,
+   "spoken": "息子よ、恐れるものは何もありません……私が守ります私のかわいい救世主。男の子は分かったよ、ママと答えるの。"
+  }
+ ],
+ "7-03-him": [
+  {
+   "wav": "cache/voice/metan_e04f81e8216a3d603f51.wav",
+   "sec": 4.677,
+   "spoken": "奥へ進むと、オリアナのひとりごとが聞こえるわ。神々は私から全てを奪った。"
+  },
+  {
+   "wav": "cache/voice/metan_883b1f1fe835c3a77b3d.wav",
+   "sec": 5.792,
+   "spoken": "まだ彼の顔を思い出せる……敬虔なる信仰心を持つ彼、人生を捧げた相手に殺され、捨てられた彼を。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ee0a03cb2969fc837635.wav",
+   "sec": 1.28,
+   "spoken": "彼って、だれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_6dd653b5f01d8691a1bf.wav",
+   "sec": 8.335,
+   "spoken": "ゲームの日本語の文では、名前が出ないの。オリアナが大切にした人を神々にうばわれて、そのうらみから神様のいない世界を作ろうとした、と読めるわ。"
+  }
+ ],
+ "7-04-gone": [
+  {
+   "wav": "cache/voice/metan_0828cb01bbbc1f7f0ac4.wav",
+   "sec": 8.489,
+   "spoken": "オリアナに追いつくと私の行動全ては彼のためだ。今の世界はあのような完璧な存在に相応しくない。この彼は、息子のルメリウスのことと読めるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_661ebb2023f792567e50.wav",
+   "sec": 6.335,
+   "spoken": "主人公はもういねえよ、オリアナ……あんたの息子は死んだんだ。オリアナはハッ！馬鹿め。すぐそこにいるではないか……。"
+  }
+ ],
+ "7-05-rage": [
+  {
+   "wav": "cache/voice/metan_9d30e22f70eb1a30ffca.wav",
+   "sec": 5.178,
+   "spoken": "主人公が終わりだと言うと、男の子のまぼろしは消えてしまうの。ママ！何が起こっているの？。"
+  },
+  {
+   "wav": "cache/voice/metan_e04be9e0110794902320.wav",
+   "sec": 4.128,
+   "spoken": "オリアナは殺してやる！皆殺してやる！息子の死を無駄にはしない！と叫ぶわ。"
+  }
+ ],
+ "7-06-oriana": [
+  {
+   "wav": "cache/voice/metan_da74c0918271a8073841.wav",
+   "sec": 1.216,
+   "spoken": "ボスは砕けしオリアナ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_68bcfff41c3024cb8ae1.wav",
+   "sec": 0.853,
+   "spoken": "何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_491a050b3c1d0fe2d243.wav",
+   "sec": 4.922,
+   "spoken": "息子を失って、魔獣の悪夢にのみこまれたオリアナよ。大災害を起こした張本人ね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4a07630e91a75e558af1.wav",
+   "sec": 3.392,
+   "spoken": "息子のまぼろしを消されて、主人公を殺そうと向かってくるからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d71598768736a4259ec5.wav",
+   "sec": 3.221,
+   "spoken": "オリアナは世界を……救うことが……できたのに……と言い残すの。"
+  }
+ ],
+ "7-07-end": [
+  {
+   "wav": "cache/voice/metan_c0417a598b8ddfb1d8fe.wav",
+   "sec": 4.128,
+   "spoken": "シンはだがその代償は何だ、オリアナ？もはや残っているのは……魔獣だけだ。"
+  }
+ ],
+ "7-08-sum": [
+  {
+   "wav": "cache/voice/metan_113018143abc08df71df.wav",
+   "sec": 6.377,
+   "spoken": "ここまでのまとめ。オリアナの悪夢の芯は、息子を守りたい気持ちだった。オリアナは倒れて、残るは魔獣だけよ。"
+  }
+ ],
+ "8-00-door": [
+  {
+   "wav": "cache/voice/zundamon_d620efe799878357727e.wav",
+   "sec": 1.152,
+   "spoken": "最後は魔獣なのだ！"
+  }
+ ],
+ "8-01-core": [
+  {
+   "wav": "cache/voice/metan_7a23aa840ee68808de5c.wav",
+   "sec": 6.612,
+   "spoken": "魔獣の領域から悪夢の中枢へおりて、魔獣のいる所をつきとめるの。シンは備えよ。全力で抵抗してくるぞ！。"
+  }
+ ],
+ "8-02-beast": [
+  {
+   "wav": "cache/voice/metan_c12aecfc0227519781bc.wav",
+   "sec": 1.099,
+   "spoken": "最後のボスが魔獣。"
+  },
+  {
+   "wav": "cache/voice/zundamon_68bcfff41c3024cb8ae1.wav",
+   "sec": 0.853,
+   "spoken": "何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_45b0a75cc12a27d12b35.wav",
+   "sec": 5.37,
+   "spoken": "シンが作った種子から育った怪物で、全ての魔術の源よ。三度目の大災害を起こしたの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_105d688efa166fdc1025.wav",
+   "sec": 3.413,
+   "spoken": "魔獣を倒さないと、世界をおおう穢れも悪夢も終わらないからよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_cb3e436ec0d134701556.wav",
+   "sec": 4.889,
+   "spoken": "シンの力がつきかけるの。力が……抜けていく。制圧するのだ。そなた一人で。"
+  }
+ ],
+ "8-03-free": [
+  {
+   "wav": "cache/voice/metan_9dc0de395b9386522fee.wav",
+   "sec": 7.461,
+   "spoken": "シンは、せんねん近く種子を隠して守ってきたことを話すわ。影から影へと漂って……あれを封じるのに失敗することを常に恐れながら。"
+  },
+  {
+   "wav": "cache/voice/metan_eea8237a6b6d858849a0.wav",
+   "sec": 4.203,
+   "spoken": "主人公が俺があんたに何をやったってんだ？と聞くと、シンは一言自由だ。"
+  },
+  {
+   "wav": "cache/voice/metan_8af2acb82218a0491346.wav",
+   "sec": 5.824,
+   "spoken": "私はもうせんねんを未知のものから隠れて過ごすつもりはない！これは私の責務だ！これしか……方法はないのだ！。"
+  }
+ ],
+ "8-04-death": [
+  {
+   "wav": "cache/voice/zundamon_01bcefe246fc08799632.wav",
+   "sec": 1.621,
+   "spoken": "シンは、どうなったのだ……？"
+  },
+  {
+   "wav": "cache/voice/metan_029479881c5d73ee3b89.wav",
+   "sec": 6.437,
+   "spoken": "クエストの文はこう告げるわ。フードをかぶったものは魔獣を種へと戻し、破壊したが、その代償として命を落とした。"
+  },
+  {
+   "wav": "cache/voice/metan_be2217abe67bbf0d2fe4.wav",
+   "sec": 5.167,
+   "spoken": "レイクラストはついに魔獣の脅威から永遠に解放された。レイクラストは、この世界の名前よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_197f645d72d212166eae.wav",
+   "sec": 1.024,
+   "spoken": "そんな……シン……。"
+  },
+  {
+   "wav": "cache/voice/metan_2ed35987f1a6d5bd7bec.wav",
+   "sec": 6.906,
+   "spoken": "主人公が魔獣を倒したことで、シンは種子を隠し続けるせんねんの役目から解き放たれた。それがシンの言う自由だと読めるわ。"
+  }
+ ],
+ "8-05-beach": [
+  {
+   "wav": "cache/voice/metan_beebb5894a6b4b38967a.wav",
+   "sec": 5.733,
+   "spoken": "暗やみの中で、ドリヤニが彼は……もういない。だが彼の犠牲により、我々に勝ち目が出てきたと言うの。"
+  },
+  {
+   "wav": "cache/voice/metan_b5642a154c86833845ad.wav",
+   "sec": 4.139,
+   "spoken": "浜では、生き残ったアサラとドリヤニとタヴァカイが、これからのことで言い合いになるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_e4df1d32832e91a053c8.wav",
+   "sec": 7.546,
+   "spoken": "アサラはそして誰がその同盟を率いるのだ？お前か、魔術師？。ドリヤニは何が起こったとしても……これ以上の対立を起こしてはならない。"
+  }
+ ],
+ "8-06-zig": [
+  {
+   "wav": "cache/voice/metan_1560244dd98e4839425c.wav",
+   "sec": 4.89,
+   "spoken": "最後にドリヤニは私と共にウトザールのジッグラトへ来てくれ。そこで解決策を探そう。"
+  },
+  {
+   "wav": "cache/voice/metan_def1b4ec271561e41998.wav",
+   "sec": 7.956,
+   "spoken": "ジッグラトは、アクト3のヴァールの古い塔よ。中のウェイゲートという古い装置で、世界のあちこちへわたれるの。ここからエンドゲームが始まるわ。"
+  }
+ ],
+ "8-07-sum1": [
+  {
+   "wav": "cache/voice/metan_09e2ded63126fdabb9d1.wav",
+   "sec": 8.383,
+   "spoken": "ここまでのまとめ。魔獣を倒し、シンは命と引きかえに魔獣を種へもどして壊した。生き残った長たちは、ジッグラトから世界の立て直しを始めるの。"
+  }
+ ],
+ "8-08-sum": [
+  {
+   "wav": "cache/voice/metan_26431fcbd908e7c7f7f3.wav",
+   "sec": 1.653,
+   "spoken": "じゃあアクト6の全体のまとめ。"
+  },
+  {
+   "wav": "cache/voice/metan_a7ea11c12cab7cf577a3.wav",
+   "sec": 3.189,
+   "spoken": "オリアナが魔獣を解き放って、三度目の大災害が起きた。"
+  },
+  {
+   "wav": "cache/voice/metan_1e266d25d64ed3a10932.wav",
+   "sec": 5.402,
+   "spoken": "悪夢に囚われたアサラとドリヤニとタヴァカイを助けた。三人の夢は、善い願いがゆがんだ物だった。"
+  },
+  {
+   "wav": "cache/voice/metan_3e6054a03409e8870235.wav",
+   "sec": 3.936,
+   "spoken": "オリアナの悪夢を開いて、まぼろしの息子にすがるオリアナと魔獣を倒したの。"
+  },
+  {
+   "wav": "cache/voice/metan_bba3fc5441c48fe7cd67.wav",
+   "sec": 3.989,
+   "spoken": "シンは自由だと言い残して、命と引きかえに魔獣を種へもどして壊したわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_113ff56c90cd37ec3d71.wav",
+   "sec": 1.792,
+   "spoken": "キャンペーン、おしまいなのだ……！"
+  }
+ ],
+ "8-09-ad": [
+  {
+   "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
+   "sec": 5.018,
+   "spoken": "それと宣伝を少しだけ。私たちはエグザイルデスクというクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_52ea176fa24a2c98554c.wav",
+   "sec": 4.427,
+   "spoken": "装備づくりのクラフトを無料で試せるから気になったら概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e4997434b85e66cec6fe.wav",
+   "sec": 2.667,
+   "spoken": "初心者さん向けの記事もいま準備中なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_bd66d46dae88182c2760.wav",
+   "sec": 0.821,
+   "spoken": "それじゃあまたね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_609eb3a5d6b321243d20.wav",
+   "sec": 0.768,
+   "spoken": "またなのだ！"
+  }
+ ]
+}
