@@ -30,11 +30,9 @@ const JP = US.replace("poe2db-pages-us-", "poe2db-pages-");
 const DM = process.env.DM ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-2026-12-11";
 if (!US || !existsSync(resolve(ROOT, US)) || !existsSync(resolve(ROOT, JP))) { console.log(`回らなかった: poe2db の写しが無い (us ${US} / jp ${JP})`); process.exit(1); }
 
-/** ゲームの日本語でも英語の行 (poe2db jp・クライアント 1.0 の mods.ja.json とも英語。12-15 に照らした)。訳が出たら外す */
+/** ゲームの日本語でも英語の行 (poe2db jp・クライアント 1.0 の mods.ja.json とも英語。12-15 に照らした)。訳が出たら外す
+ * (12-20: アビスの more スペル 3 行 Invocated Spells … more Damage・… that cost Life・… while wielding a Melee Weapon は poe2db jp 12-20 の写しに訳が出たので外した) */
 const GAME_EN = [
-  "Invocated Spells deal #% more Damage", // AbyssModFocusKurgalPrefixInvocationMoreSpellDamage・AbyssModWandKurgalPrefixInvocatedMoreSpellDamage
-  "#% more Spell Damage with Spells that cost Life", // AbyssModStaffAmanamuPrefixMoreSpellDamageWithSpellsThatCostLife・…Wand…
-  "#% more Spell Damage while wielding a Melee Weapon", // フォーカスのウラマン (poe2db jp も英語)
   "#% chance to double Projectiles of Merging Skills", // ベースの暗黙 MOD: クロスボウ (Esoteric・Extravagant、CrossbowImplicitMergingDoubleProjectiles1。poe2db jp の Crossbows もクライアント 1.0 も英語。poe2db jp でも英語 = E-01 で poe2db に合わせて英語のまま。オーナー 12-15「イ」「dbに合わせるか」、仮の日本語を作らない)
 ];
 
