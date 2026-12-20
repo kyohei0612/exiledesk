@@ -29,3 +29,26 @@
 - 直に来た人のうち、前の日にも来ていた端末 47 → 50、前の 7 日のどこかに居た端末 73 → 82、どれにも居ない端末 68 → 83。localStorage では「戻った」なのに 1 週の中に居ない端末が多く、1 週より前に来ていた人が戻った分が大きい。
 - 木の短い URL・レシピ /r/・スパムのカード /s/: 直に来た訪問の着いた頁はどの日もトップか英語のブログで、これらの入口は直に来た中には出てこない (/s/ のカードは記録の上では「share」の入口になる。/r/ の行き先はこの紙では確かめていない)。
 - 台本は scratchpad の使い捨て (report-inflow.mjs の分け方を写した物)。出した数の全部は `progress/analytics-direct-1220-run.log`。
+
+## 追記: シミュの「ベースが見つからない: Heartbound L…」1 件 (Y-44、ブラック 12-20「エラーも」)
+手元の写し `data-cache/logs/2026-12-19.jsonl` の 1 訪問 (v1.0.27・PC・日本語・note から来た新しい人、16 時台) の記録を全部読んだ。12-12〜19 でこのエラーはこの 1 件だけ。
+
+**何が起きたか (記録から)**
+- シミュの「② 完成の MOD」の頁 (sim-mods) で、ベースは血石のアミュレットだった。そこへゲームのコピーの文を貼った。物はユニークの指輪「ハートバウンド・ループ」(ベースは真珠の指輪、アイテムレベル 81)。
+- 貼り付けの読み (paste-read) は `base: "Heartbound Loop"`・`cls: null`・`rarity: "unique"` を返した。続けて `pick-base Heartbound Loop` が走り、その場で `Uncaught Error: ベースが見つからない: Heartbound L…` が出た。
+- その人は 38 秒後に頁を出て、血石のアミュレットで続けた (ツリーを組み、レシピも保存した)。動きが止まったのはその 1 手だけ。
+
+**どこで落ちたか (コードを読んだ。再現はしていない)**
+1. `src/services/htc/paste-parse.ts` の `baseOfLine` はベースの名前を `items-ja.json` から引く。この表にはユニークの名前も入っている (`"Heartbound Loop":"ハートバウンド・ループ"`)。なのでユニークの 1 行目 (名前) をベースとして拾い、2 行目の「真珠の指輪」まで行かない (`src/services/simulator/paste/item-text.ts` の 145 行目)。
+2. `src/views/simulator/tree/tree-paste.ts` の `importPaste` は `r.base` があれば進む。`r.cls` が null か、レアリティがユニークかは見ていない。
+3. そのまま `setBase` → `newTree` → `src/services/craft-stage/run-plan.ts:50` の `freshItem` が throw し、捕まえる所が無いので Uncaught になる。
+
+**再現の手順の案**
+1. Web 版でシミュを開き、どれかのベースで ② 完成の MOD の頁へ行く。
+2. 上の記録にあるユニークの指輪のゲームのコピーの文 (日本語、「レアリティ: ユニーク / ハートバウンド・ループ / 真珠の指輪」) を貼る。
+3. コンソールに `Uncaught Error: ベースが見つからない: Heartbound Loop` が出て、取り込みも断りの言葉も出ない (と見立てる)。英語の文 (Rarity: Unique / Heartbound Loop / Pearl Ring) でも同じになるはず。
+
+**直す部 (見立て)**
+- サーバーのバグではないので、サーバー管理人は直していない。
+- 画面の口 (tree-paste.ts、持ち主はシミュ) = シミュ部長。ユニーク・ベースの引けない物は、throw させずに断りの 1 行を出すのが要る。
+- 読みの側 (paste-parse.ts `baseOfLine`、持ち主はジン) = ジン部長への相談。ユニークの名前をベースとして拾わない、またはユニークなら 2 行目のベースを取る。parseItemText の注 (`parseItem.ts`) にも「ユニークは断る」とある。どちらで断るかは 2 部で決める。
