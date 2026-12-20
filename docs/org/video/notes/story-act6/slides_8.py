@@ -55,10 +55,18 @@ S8_ALL = S("8-08-sum", "アクト 6 のまとめ", 24, 29, lambda w: [
         "③ まぼろしの息子にすがるオリアナと、魔獣を倒した<br>④ シンは「自由だ」と言い残し、命と引きかえに魔獣を壊した",
         160, 220, 1600, color=GOLD, size=38, L=0, o=1.0, fx="up", se="plaque")])
 
-S8_AD = S("8-09-ad", "", 30, 34, lambda w: [
+S8_TALK = S("8-08b-talk", "ストーリーの感想", 30, 37, lambda w: [
+    chip("むずかしかった？ スキップした？", 160, 240, PINK, size=44, L=0, o=1.0, se="plaque"),
+    chip("① ずっと一緒にいたフードの人 = 神様シン", 160, 345, GOLD, size=44, L=3, o=w(3, "一つ目", -0.3)),
+    chip("② 魔獣は願いを悪夢に変える。オリアナが解き放った", 160, 440, GOLD, size=44, L=4, o=w(4, "二つ目", -0.3)),
+    chip("③ シンは千年 種を隠し、命と引きかえに終わらせた", 160, 535, GOLD, size=44, L=5, o=w(5, "三つ目", -0.3)),
+    chip("最後の「自由だ」の場面だけは見てほしい", 160, 640, RED, fg="#fff", size=48, L=6, o=w(6, "最後の場面", -0.3)),
+    chip("アクト 1 からの動画で振り返り", 400, 770, GREEN, size=44, L=7, o=w(7, "振り返", -0.3))])
+
+S8_AD = S("8-09-ad", "", 38, 42, lambda w: [
     box("エグザイルデスク<br><span style='font-size:44px;color:#ffd36b'>exiledesk.com</span>", 560, 200, 800, color=GOLD, size=72,
         sub="無料のクラフトシミュレーター", L=0, o=1.0, se="plaque"),
     chip("概要欄のリンクから", 760, 540, GREEN, size=48, L=1, o=w(1, "概要欄", -0.3)),
     chip("初心者さん向けの記事、準備中", 630, 680, PINK, size=48, L=2, o=w(2, "記事", -0.3))])
 
-SLIDES = [S8_DOOR, S8_CORE, S8_B1, S8_FREE, S8_DEATH, S8_BEACH, S8_ZIG, S8_SUM1, S8_ALL, S8_AD]
+SLIDES = [S8_DOOR, S8_CORE, S8_B1, S8_FREE, S8_DEATH, S8_BEACH, S8_ZIG, S8_SUM1, S8_ALL, S8_TALK, S8_AD]
