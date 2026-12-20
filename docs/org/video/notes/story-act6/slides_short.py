@@ -1,4 +1,4 @@
-"""ショート: アクト 6 の三人の悪夢を 1 分で (縦 1080x1920、short-script.md の 13 行。題材は仮の決め = オーナー待ち)。
+"""ショート: アクト 6 の三人の悪夢を 1 分で (縦 1080x1920、short-script.md の 13 行。題材はオーナー 12-20「おけ」で決まり)。
 作り方はアクト 5 のショート (story-act5/slides_short.py) と同じ。本編の部品 (kit.py の肖像・札) を縦に組み直す。
 置き場は short_layout.py (決まり 8): 帯・見出し・絵は Z() の箱 (720x793 で組み ZK 倍して short_layout.PIC)・字幕 (compose.py)・2 人は字幕の下。
 作り: build_all.py --short・voice.py --short・compose.py --short (run_short.sh)。"""
