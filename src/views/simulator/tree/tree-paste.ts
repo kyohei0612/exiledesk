@@ -17,7 +17,8 @@ import { craftStage as s } from "../../../state/craft-stage";
 import type { StageItem } from "../../../services/craft-stage/types";
 import { migrateStart, startRarity, type Aim, type TreeDoc } from "../../../services/simulator/tree/tree-model";
 import { setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes";
-import { askLeave, openTreePage } from "../../../web/page";
+import { askLeave, openTreePage, treeStep } from "../../../web/page";
+import { treePage } from "../../../state/web-page";
 import { track } from "../../../utils/track";
 import { tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
@@ -46,6 +47,14 @@ export function requestPaste(text: string, quiet = false): boolean {
     pasteWhy.value = r.skipped[0] ? tr(r.skipped[0].reason.ja, r.skipped[0].reason.en) : tr("ベースが読めなかった", "Couldn't read the base");
     return true;
   }
+  // 読んだベースでエンジンが品を作れない (ユニークの名前の行をベースに読んだ等、12-19 の記録) は取り込まず理由を出す (start D1)。
+  // 前はそのまま setBase へ進み freshItem が throw した。② の頁にいればその上 (TreePasteNote)、ベース選びなら貼る口の下、ほかの頁はベース選びへ
+  const no = unusableBase(data, r);
+  if (no) {
+    pasteWhy.value = no;
+    if (!treePage.value || treeStep.value === "tree") openTreePage("base");
+    return true;
+  }
   pasteWhy.value = null;
   // 置き換える木が作りかけなら、置き換える前に 3 択 (保存して進む / 保存せず進む / やめる。10-26 モンキー 6: 前は ② から木へ戻る時に聞く形で、
   // その間にほかの道 (上のタブ等) で離れると聞かずに消えた)。保存済みのまま・白紙・新しいツリーのタブは聞かない
@@ -54,12 +63,22 @@ export function requestPaste(text: string, quiet = false): boolean {
   return true;
 }
 
+/** 読んだベースでエンジン (freshItem) が品を作れなければ断りの言葉、作れれば null */
+function unusableBase(data: NonNullable<typeof s.data.value>, r: ReturnType<typeof parseItemText>): string | null {
+  if (!r.base) return null;
+  try { freshItem(data, r.base.en, r.itemLevel ?? 1); return null; } catch { /* ベースの一覧に無い */ }
+  const name = tr(r.base.ja, r.base.en);
+  return r.rarity === "unique"
+    ? tr(`ユニークは読めなかった (「${name}」をベースに読めない)`, `Couldn't read a unique item ("${name}" isn't a base)`)
+    : tr(`「${name}」はベースの一覧に無い`, `"${name}" isn't in the base list`);
+}
+
 /** 取り込む。貼った文のベースとアイテムレベルへ切り替え、狙いを入れて ② 完成の MOD のページへ */
 function importPaste(text: string): void {
   const data = s.data.value;
   if (!data) return;
   const r = parseItemText(data, text);
-  if (!r.base) return;
+  if (!r.base || unusableBase(data, r)) return;
   // 読み方 (ジン部長の parseItemText の readings。無ければ mods の 1 通り)。先頭 = 一番もっともらしい読み
   // 暗黙は貼った値のまま (start D8。前は種から振り直して値が変わった)
   const fixed = pastedImplicitFixed(r);

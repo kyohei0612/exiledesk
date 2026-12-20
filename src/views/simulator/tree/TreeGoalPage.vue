@@ -27,7 +27,7 @@ import TreeTabs from "./TreeTabs.vue";
 import TreeStartAsk from "./TreeStartAsk.vue";
 import TreePasteBox from "./TreePasteBox.vue";
 import TreePasteNote from "./TreePasteNote.vue";
-import { pasteNote } from "./tree-paste";
+import { pasteNote, pasteWhy } from "./tree-paste";
 import { quickSave, unsaved } from "./tree-save";
 import { setCurrentTreeRecipe } from "../../../state/simulator/tree-recipes";
 import { useTree } from "./use-tree";
@@ -88,6 +88,8 @@ watch(asking, (v) => { if (v) void nextTick(() => askEl.value?.scrollIntoView({ 
 useDismiss(() => !!asking.value, [askEl], () => { asking.value = null; }, { escOnly: true });
 // 帯は今の段の今の木の確かめ。段やタブが替わったら外す (今のベースを押して 2 へ進んで戻ると古い帯が残った、S-06)
 watch([step, t.active], () => { asking.value = null; });
+// 取り込めなかった理由も 1 と 2 の行き来・閉じる時に外す (ツリーから貼って 1 へ来た時は残す。tree-paste の pasteWhy)
+watch(step, (v, o) => { if (o && v !== o) pasteWhy.value = null; });
 /** 段のタブの右端のレシピから別の木を開いた = 窓を閉じてその木へ */
 function onRecipe(): void { asking.value = null; dropped.value = []; go(0); }
 /** 貼り付けで取り込んだ (どの画面から貼っても。ベースと狙いを入れて ② へ移すのは tree-paste) = この窓の「まだ選んでいない」と確かめを外す */

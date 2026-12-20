@@ -1,6 +1,6 @@
 <!--
   TreePasteNote.vue — 貼り付けで取り込んだ結果 (完成の MOD のページの上、tree-paste.ts の pasteNote)。
-  何を入れたかを 1 行、読めなかった行・狙いにできなかった MOD は捨てずに理由つきで (既定は閉じる)。× で閉じる。
+  取り込めなかった時 (pasteWhy) はその理由を 1 行 (× で閉じる)。何を入れたかを 1 行、読めなかった行・狙いにできなかった MOD は捨てずに理由つきで (既定は閉じる)。× で閉じる。
   合算の行の分け方が何通りも残る時だけ「仮の読み ▸」: 候補の一覧から 1 押しで切り替え、狙いが入れ替わる (10-25 オーナー、読み方はジン部長の parseItemText の readings)
   スマホは「取り込んだ … 狙い n つ (ここで直せる)」の文を出さず、読めなかった行 (と読み方の候補) がある時だけ 1 行。全部読めたら札ごと出さない
   (10-26 夜オーナー「スマホ版だし不要かな。読めなかった、だけでいいかな。1 行で、展開で文字量が多いとね」)
@@ -9,7 +9,7 @@
 import { ref } from "vue";
 import { tr } from "../../../i18n/lang";
 import { TIER } from "../../../state/for-share/tier-word";
-import { pasteNote, pickReading, readingLabel } from "./tree-paste";
+import { pasteNote, pasteWhy, pickReading, readingLabel } from "./tree-paste";
 import { useViewOnly } from "../../../utils/view-only";
 import DataNote from "../../../components/ui/DataNote.vue";
 
@@ -26,6 +26,11 @@ const readOpen = ref(false);
 </script>
 
 <template>
+  <!-- ② の頁で貼った文が取り込めなかった (ベースの一覧に無いベースを読んだ等。tree-paste.ts の pasteWhy、start D1。ベース選びでは貼る口の下に出す物と同じ) -->
+  <p v-if="pasteWhy" data-tree-paste-why class="mx-3 mb-2 flex min-w-0 items-center gap-2 rounded-lg border border-rose-400/40 bg-rose-950/40 px-3 py-1.5 text-[12px] text-rose-200">
+    <span class="min-w-0 flex-1 break-words">{{ tr(`取り込めなかった: ${pasteWhy}`, `Couldn't import: ${pasteWhy}`) }}</span>
+    <button type="button" class="shrink-0 rounded px-1 opacity-60 hover:bg-white/10 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="pasteWhy = null">×</button>
+  </p>
   <div v-if="pasteNote && (!phone || pasteNote.bad.length || pasteNote.readings)" data-tree-paste-note class="mx-3 mb-2 rounded-lg border border-emerald-400/40 bg-emerald-950/40 px-3 py-1.5 text-[12px]">
     <p class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       <span v-if="!phone" class="min-w-0 flex-1 basis-48 truncate vo:overflow-visible vo:whitespace-normal vo:break-words text-emerald-100">{{ pasteNote.emu ? tr(`エミュレーターから取り込んだ: ${pasteNote.base} · 狙い ${pasteNote.aims} つ (ここで直せる)`, `Imported from the emulator: ${pasteNote.base} · ${pasteNote.aims} target(s) (edit them here)`) : tr(`貼り付けから取り込んだ: ${pasteNote.base} · 狙い ${pasteNote.aims} つ (ここで直せる)`, `Imported from paste: ${pasteNote.base} · ${pasteNote.aims} target(s) (edit them here)`) }}</span>
