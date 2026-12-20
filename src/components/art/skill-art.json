@@ -3620,7 +3620,7 @@
  {
   "id": "SkillGemShockGrenade",
   "en": "Voltaic Grenade",
-  "ja": "ヴォルタイークグレネード",
+  "ja": "ボルタイックグレネード",
   "color": "red",
   "support": false,
   "tags": [
@@ -5195,7 +5195,7 @@
  {
   "id": "SkillGemHighVelocityRounds",
   "en": "High Velocity Rounds",
-  "ja": "ハイベロシティー弾",
+  "ja": "ハイベロシティーラウンド",
   "color": "red",
   "support": false,
   "tags": [
@@ -5211,7 +5211,7 @@
  {
   "id": "SkillGemFragmentationRounds",
   "en": "Fragmentation Rounds",
-  "ja": "フラグメンテーション弾",
+  "ja": "フラグメンテーションラウンド",
   "color": "red",
   "support": false,
   "tags": [
@@ -5242,7 +5242,7 @@
  {
   "id": "SkillGemArmourPiercingRounds",
   "en": "Armour Piercing Rounds",
-  "ja": "アーマーピアシング弾",
+  "ja": "アーマーピアシングラウンド",
   "color": "red",
   "support": false,
   "tags": [
@@ -5334,7 +5334,7 @@
  {
   "id": "SkillGemHailstormRounds",
   "en": "Hailstorm Rounds",
-  "ja": "ヘイルストーム弾",
+  "ja": "ヘイルストームラウンド",
   "color": "red",
   "support": false,
   "tags": [
@@ -8883,7 +8883,7 @@
  {
   "id": "SkillGemRemnantPotencySupportThree",
   "en": "Remnant Potency III",
-  "ja": "レムナントブースト III",
+  "ja": "レムナントポテンシャル III",
   "color": "red",
   "support": true,
   "tags": [
@@ -9770,7 +9770,7 @@
  {
   "id": "SkillGemRearmSupport",
   "en": "Rearm I",
-  "ja": "再配置 I",
+  "ja": "再武装 I",
   "color": "green",
   "support": true,
   "tags": [
@@ -9782,7 +9782,7 @@
  {
   "id": "SkillGemRearmSupportTwo",
   "en": "Rearm II",
-  "ja": "再配置 II",
+  "ja": "再武装 II",
   "color": "green",
   "support": true,
   "tags": [
@@ -15886,7 +15886,7 @@
  {
   "id": "SkillGemEternalManaTempest",
   "en": "Mana Battery",
-  "ja": "エターナルマナテンペスト",
+  "ja": "マナバッテリー",
   "color": "blue",
   "support": false,
   "tags": [
@@ -16488,7 +16488,7 @@
  {
   "id": "SupportGemRupture",
   "en": "Compound Fracture",
-  "ja": "裂傷",
+  "ja": "複雑骨折",
   "color": "red",
   "support": true,
   "tags": [
@@ -16530,7 +16530,7 @@
  {
   "id": "SupportGemPrimalArmamentThree",
   "en": "Elemental Confluence",
-  "ja": "元素コンフラックス",
+  "ja": "元素コンフルエンス",
   "color": "red",
   "support": true,
   "tags": [
@@ -18176,7 +18176,7 @@
  {
   "id": "SupportGemDecay",
   "en": "Decay",
-  "ja": "腐敗サポート",
+  "ja": "腐敗",
   "color": "blue",
   "support": true,
   "tags": [
