@@ -120,14 +120,19 @@ def metan() -> Image.Image:
     return im.crop((0, 0, im.width, int(im.height * 0.62)))
 
 
-def build(bg: Image.Image, who: Image.Image, who_x: int, top: tuple[str, str], name: str, hint: str, mid: str, big: str) -> Image.Image:
+def build(bg: Image.Image, who: Image.Image, who_x: int, top: tuple[str, str], name: str, hint: str, mid: str, big: str,
+          text: bool = True, frame: bool = True, use_metan: bool = True) -> Image.Image:
     im = bg.copy()
     im.alpha_composite(who, (who_x - who.width // 2, H - who.height))
-    m = metan()
-    m = m.resize((int(m.width * 1050 / m.height), 1050), Image.Resampling.LANCZOS)
-    im.alpha_composite(m, (450 - m.width // 2, 175))
+    if use_metan:
+        m = metan()
+        m = m.resize((int(m.width * 1050 / m.height), 1050), Image.Resampling.LANCZOS)
+        im.alpha_composite(m, (450 - m.width // 2, 175))
     # 赤い太枠は字より先に描く (字は全部枠の前。オーナー 12-19「文字はちなみに全部前面ね枠の前」)
-    ImageDraw.Draw(im).rectangle((0, 0, W - 1, H - 1), outline=FRAME, width=26)
+    if frame:
+        ImageDraw.Draw(im).rectangle((0, 0, W - 1, H - 1), outline=FRAME, width=26)
+    if not text:  # オーナーが自分で字を入れる素材 (12-20「サムネ候補頂戴」)
+        return im
     # 上 1 行
     blue, red = top
     total = fit_size(blue + red, 190, 1760)
@@ -152,19 +157,19 @@ def build(bg: Image.Image, who: Image.Image, who_x: int, top: tuple[str, str], n
 RED = (200, 0, 0)
 
 
-def cand_p() -> Image.Image:
+def cand_p(**kw) -> Image.Image:
     who = person(NPC / "png/poe2_act_1_hoodedone.png", 860, bright=1.2)
-    return build(scene("gatesbeast", 0.4), who, 1400, ("自由だ", "シンが最後に選んだ道"), "フードの神様シン", "実は○○と引きかえに…↑", "Act 6 はキャンペーンの最後！", "遂に魔獣と決着!!")
+    return build(scene("gatesbeast", 0.4), who, 1400, ("自由だ", "シンが最後に選んだ道"), "フードの神様シン", "実は○○と引きかえに…↑", "Act 6 はキャンペーンの最後！", "遂に魔獣と決着!!", **kw)
 
 
-def cand_q() -> Image.Image:
+def cand_q(**kw) -> Image.Image:
     who = person(NPC / "video-act6/bosses/act6_Tavakai_portrait.webp", 820, crop=(0.0, 0.0, 1.0, 0.85), bright=1.5)
-    return build(scene("cocoon", 0.4), who, 1400, ("悪夢", "に変わった仲間の願い"), "カルイの族長タヴァカイ", "実は○○を守りたかった↑", "Act 6 は魔獣の悪夢の中へ！", "遂に魔獣と決着!!")
+    return build(scene("cocoon", 0.4), who, 1400, ("悪夢", "に変わった仲間の願い"), "カルイの族長タヴァカイ", "実は○○を守りたかった↑", "Act 6 は魔獣の悪夢の中へ！", "遂に魔獣と決着!!", **kw)
 
 
-def cand_r() -> Image.Image:
+def cand_r(**kw) -> Image.Image:
     who = person(NPC / "video-act6/bosses/act6_Oriana_portrait.webp", 1000, crop=(0.0, 0.0, 1.0, 0.8), bright=1.5)
-    return build(scene("monolith", 0.45), who, 1400, ("砕けし", "オリアナの悪夢"), "大災害を起こしたオリアナ", "実は○○のまぼろしに…↑", "Act 6 で大災害の張本人と対決！", "遂に魔獣と決着!!")
+    return build(scene("monolith", 0.45), who, 1400, ("砕けし", "オリアナの悪夢"), "大災害を起こしたオリアナ", "実は○○のまぼろしに…↑", "Act 6 で大災害の張本人と対決！", "遂に魔獣と決着!!", **kw)
 
 
 def main() -> None:
@@ -183,5 +188,51 @@ def main() -> None:
     sheet.save(OUT / "sheet_owner.jpg", quality=88)
 
 
+MAT = ROOT / "output/story_act6-materials"
+
+
+def materials() -> None:
+    """オーナーが自分でサムネを作る素材 (12-20「非公開でUPサムネ候補頂戴」)。字なし (枠あり・枠なし)・字なしめたん無し・場面の絵・めたん透過。"""
+    MAT.mkdir(parents=True, exist_ok=True)
+    items = []
+    for k, f in [("P", cand_p), ("Q", cand_q), ("R", cand_r)]:
+        for tag, kw in [("字なし_枠あり", {}), ("字なし_枠なし", {"frame": False}), ("字なし_めたん無し", {"frame": False, "use_metan": False})]:
+            name = f"{k}_{tag}.jpg"
+            f(text=False, **kw).convert("RGB").save(MAT / name, quality=94)
+            items.append(name)
+    for name, src, bright in [("場面_シンと魔獣の門.jpg", "video-act6/gatesbeast.jpg", 1.0), ("場面_繭.jpg", "video-act6/cocoon.jpg", 1.0),
+                              ("場面_石碑.jpg", "video-act6/monolith.jpg", 1.0), ("場面_崩れた町.jpg", "video-act6/crumblingcity.jpg", 1.0),
+                              ("場面_夜の町.jpg", "video-act6/baronandbeast.jpg", 1.0)]:
+        im = Image.open(NPC / src).convert("RGB")
+        r = max(W / im.width, H / im.height)
+        im = im.resize((int(im.width * r), int(im.height * r)), Image.Resampling.LANCZOS)
+        im = im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H))
+        ImageEnhance.Brightness(im).enhance(bright).save(MAT / name, quality=94)
+        items.append(name)
+    for name, src in [("透過_シン.png", "png/poe2_act_1_hoodedone.png"), ("透過_魔獣.png", "video-act6/bosses/act6_Beast_portrait.webp"),
+                      ("透過_オリアナ.png", "video-act6/bosses/act6_Oriana_portrait.webp"), ("透過_タヴァカイ.png", "video-act6/bosses/act6_Tavakai_portrait.webp")]:
+        im = Image.open(NPC / src).convert("RGBA")
+        im.crop(im.getbbox()).save(MAT / name)
+        items.append(name)
+    metan().save(MAT / "透過_めたん.png")
+    items.append("透過_めたん.png")
+    # 並べた 1 枚 (透過の物は暗い灰の上に)
+    cw, ch, cols = 480, 270, 4
+    rows = (len(items) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * (cw + 16) + 16, rows * (ch + 48) + 16), (24, 24, 24))
+    d = ImageDraw.Draw(sheet)
+    for i, name in enumerate(items):
+        x, y = 16 + (i % cols) * (cw + 16), 16 + (i // cols) * (ch + 48)
+        im = Image.open(MAT / name).convert("RGBA")
+        tile = Image.new("RGBA", (cw, ch), (70, 70, 70, 255))
+        im.thumbnail((cw, ch), Image.Resampling.LANCZOS)
+        tile.alpha_composite(im, ((cw - im.width) // 2, (ch - im.height) // 2))
+        sheet.paste(tile.convert("RGB"), (x, y + 36))
+        d.text((x, y + 2), name, font=font(26), fill=(255, 210, 80))
+    sheet.save(MAT / "sheet_materials.jpg", quality=88)
+
+
 if __name__ == "__main__":
     main()
+    if "--materials" in sys.argv:
+        materials()
