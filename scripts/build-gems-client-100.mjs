@@ -4,6 +4,8 @@
  * 形と選び方は build-gems-from-client.mjs と同じ ({ en, ja, kind, spirit, minLevel, buyOnly? })。違うのは読む所だけ:
  *   - SkillGems (GemType・MinLevelReq・GemEffects)・GemEffects (GemTags)・GemTags (Id) = data-cache/client-export-gems-detail (12-15 の 1.0 の書き出し)
  *   - BaseItemTypes (Id・ItemClass・Name の英日)・ItemClasses = datamine-2026-12-11/dicts100 (1.0.0.1)。日本語名が英語のままの行だけ gems-detail の BaseItemTypes の Japanese (12-17)
+ *     日本語名は 12-18 の書き出し (一番新しい 1.0) の BaseItemTypes の Japanese を先に使う (12-21 ジン。1.0.0.1 は Mana Battery だけ前の名前「エターナルマナテンペスト」のまま、
+ *     12-15・12-18 の書き出しと poe2db jp は「マナバッテリー」。ほかの行は 3 つとも同じ)
  *   - buyOnly (原石から作れない = CraftingLevel が 0) = datamine-2026-12-18/client-export-gems の SkillGems (12-18 に 1.0 のクライアントから取り直した書き出し。
  *     12-15 の gems-detail には CraftingLevel の列が無かった)。ベースの Id ごとに大きい方の段 (build-gems-from-client.mjs と同じ選び方)。
  *     12-18 の書き出しに無いジェムだけ前の表の buyOnly を引き継ぐ (数は最後に出す)。
@@ -44,6 +46,10 @@ let craftFromPrev = 0;
 const bGDJ = J(`${GD}/tables/Japanese/BaseItemTypes.json`);
 const HAS_JA = /[぀-ヿ一-鿿]/;
 let fromSkill = 0;
+// 12-18 の書き出しの日本語名 (ベースの Id → 名前)
+const clJ = J(`${CL}/tables/Japanese/BaseItemTypes.json`);
+const clId = new Map(clB.map((b, i) => [b.Id, (clJ[i]?.Name ?? "").trim()]));
+let from18 = 0;
 
 const tagsOf = (g) => new Set((g.GemEffects ?? []).flatMap((e) => (ge[e]?.GemTags ?? []).map((t) => gt[t]?.Id)));
 const byName = new Map();
@@ -56,6 +62,8 @@ for (const g of sg) {
   if (cls !== "Active Skill Gem" && cls !== "Meta Skill Gem") continue;
   const en = (b.Name ?? "").trim();
   let ja = (bJ[g.BaseItemType]?.Name ?? "").trim();
+  const ja18 = clId.get(id);
+  if (ja18 && HAS_JA.test(ja18) && ja18 !== ja) { ja = ja18; from18++; }
   if (!en || en.startsWith("[DNT") || en.startsWith("[UNUSED")) continue;
   if (byName.has(en)) continue;
   if (!HAS_JA.test(ja)) { const s = (bGDJ[g.BaseItemType]?.Name ?? "").trim(); if (HAS_JA.test(s)) { ja = s; fromSkill++; } }
@@ -76,5 +84,5 @@ console.log(`[build-gems-100] ${out.length} (${JSON.stringify(kinds)}) 増 ${add
 if (buyFlip.length) console.log(`  buyOnly の違い: ${buyFlip.map((g) => `${g.en}${g.buyOnly ? " (→ 作れない)" : " (→ 作れる)"}`).join(", ")}`);
 if (gone.length) console.log(`  減: ${gone.join(", ")}`);
 const noJa = out.filter((g) => !HAS_JA.test(g.ja));
-console.log(`  日本語名: 1.0.0.1 の名前が英語で 12-15 の書き出しから ${fromSkill}・どちらも英語 ${noJa.length}${noJa.length ? ` (${noJa.map((g) => g.en).join(", ")})` : ""}`);
+console.log(`  日本語名: 12-18 の書き出しが 1.0.0.1 と違い 12-18 を使った ${from18}・1.0.0.1 の名前が英語で 12-15 の書き出しから ${fromSkill}・どちらも英語 ${noJa.length}${noJa.length ? ` (${noJa.map((g) => g.en).join(", ")})` : ""}`);
 for (const g of changed.slice(0, 15)) { const p = prev.get(g.en); console.log(`  違い ${g.en}: ${JSON.stringify({ ja: p.ja, kind: p.kind, spirit: p.spirit, minLevel: p.minLevel })} → ${JSON.stringify({ ja: g.ja, kind: g.kind, spirit: g.spirit, minLevel: g.minLevel })}`); }

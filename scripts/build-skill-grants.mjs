@@ -81,6 +81,9 @@ const jaOf = new Map(); // 日本語名 → 鍵
 for (const k of skillKeys) {
   for (const n of [gemJa[k]?.n, skJa[k], k.endsWith("s") ? skJa[k.slice(0, -1)] : undefined]) if (n && n !== k && !terms.ja[n] && n.length >= 2) jaOf.set(n, k);
 }
+// 札の名前を 1.0 にそろえて (12-21 ジン) 前の名前が札から消えたが、0.4 の MOD の文 (mod-text-ja) にはまだ前の名前で出る物
+const JA_OLD = { "ヴォルタイークグレネード": "Voltaic Grenade" };
+for (const [n, k] of Object.entries(JA_OLD)) if (gemEn[k] && !jaOf.has(n)) jaOf.set(n, k);
 const reEn = new RegExp(skillKeys.sort((a, b) => b.length - a.length).map((k) => `(?<![A-Za-z'-])(?<k${skillKeys.indexOf(k)}>${enPat(k)})(?![A-Za-z'-])`).join("|"), "g");
 const KANA = "\\u30A0-\\u30FF";
 const reJa = new RegExp(`(?<![${KANA}])(?:${[...jaOf.keys()].sort((a, b) => b.length - a.length).map(esc).join("|")})(?!(?!スキル)[${KANA}])`, "g"); // 「ファイヤーボールスキル」の「スキル」は切れ目

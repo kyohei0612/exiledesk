@@ -274,14 +274,16 @@ function buildGem(sg, base) {
 // ---------------------------------------------------------------------------
 // 対象: gems-client.json の 427 件 + サポートジェム全部 (リネージュは印つき)
 // ---------------------------------------------------------------------------
+const supBySg = new Map(supE.map((s) => [s.SkillGem, s]));
+// 同じ英語名のサポートとスキル (Elemental Discharge・Bone Shrapnel・Crater・Accelerated Growth) は一覧 (スキル / メタ) の札なのでスキルの行を先に (12-21 ジン)
 const sgByName = new Map();
 for (const sg of sgE) {
   const n = bitE[sg.BaseItemType]?.Name;
   if (!n || /\[|DNT|UNUSED/i.test(n)) continue;
   const key = n.toLowerCase();
-  if (!sgByName.has(key)) sgByName.set(key, sg);
+  const cur = sgByName.get(key);
+  if (!cur || (supBySg.has(cur._index) && !supBySg.has(sg._index))) sgByName.set(key, sg);
 }
-const supBySg = new Map(supE.map((s) => [s.SkillGem, s]));
 
 // 旧方式の説明 (ActiveSkills の表示名で引く) — SkillGems に無い名前の保険
 const oldDesc = new Map();
