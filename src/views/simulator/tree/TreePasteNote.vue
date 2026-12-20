@@ -9,7 +9,7 @@
 import { ref } from "vue";
 import { tr } from "../../../i18n/lang";
 import { TIER } from "../../../state/for-share/tier-word";
-import { pasteNote, pasteWhy, pickReading, readingLabel } from "./tree-paste";
+import { pasteNote, pasteWhy, pickReading, readingLabel, showPasteWhy } from "./tree-paste";
 import { useViewOnly } from "../../../utils/view-only";
 import DataNote from "../../../components/ui/DataNote.vue";
 
@@ -22,12 +22,14 @@ const guessNote = (): string[] => [
   tr("「仮の読み」から別の読み方に替えられる", "Pick another reading from \"Guessed reading\""),
 ];
 const open = ref(false);
+const whyEl = ref<HTMLElement | null>(null);
+showPasteWhy(whyEl);
 const readOpen = ref(false);
 </script>
 
 <template>
   <!-- ② の頁で貼った文が取り込めなかった (ベースの一覧に無いベースを読んだ等。tree-paste.ts の pasteWhy、start D1。ベース選びでは貼る口の下に出す物と同じ) -->
-  <p v-if="pasteWhy" data-tree-paste-why class="mx-3 mb-2 flex min-w-0 items-center gap-2 rounded-lg border border-rose-400/40 bg-rose-950/40 px-3 py-1.5 text-[12px] text-rose-200">
+  <p v-if="pasteWhy" ref="whyEl" data-tree-paste-why class="mx-3 mb-2 flex min-w-0 items-center gap-2 rounded-lg border border-rose-400/40 bg-rose-950/40 px-3 py-1.5 text-[12px] text-rose-200">
     <span class="min-w-0 flex-1 break-words">{{ tr(`取り込めなかった: ${pasteWhy}`, `Couldn't import: ${pasteWhy}`) }}</span>
     <button type="button" class="shrink-0 rounded px-1 opacity-60 hover:bg-white/10 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="pasteWhy = null">×</button>
   </p>

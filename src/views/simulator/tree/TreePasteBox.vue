@@ -9,9 +9,11 @@ import Icon from "../../../components/ui/Icon.vue";
 import HelpTip from "../../../components/ui/HelpTip.vue";
 import { useViewOnly } from "../../../utils/view-only";
 import { tr } from "../../../i18n/lang";
-import { pasteWhy, requestPaste } from "./tree-paste";
+import { pasteWhy, requestPaste, showPasteWhy } from "./tree-paste";
 
 const phone = useViewOnly();
+const whyEl = ref<HTMLElement | null>(null);
+showPasteWhy(whyEl);
 const text = ref("");
 /** スマホでクリップボードが読めなかった時は欄を出す */
 const showArea = ref(false);
@@ -39,6 +41,6 @@ async function fromClipboard(): Promise<void> {
         <button type="button" data-tree-paste-go class="g-btn sm shrink-0" :disabled="!text.trim()" @click="run(text)">{{ tr("取り込む", "Import") }}</button>
       </template>
     </div>
-    <p v-if="pasteWhy" data-tree-paste-why class="mt-1.5 text-[12px] text-rose-200">{{ tr(`取り込めなかった: ${pasteWhy}`, `Couldn't import: ${pasteWhy}`) }}</p>
+    <p v-if="pasteWhy" ref="whyEl" data-tree-paste-why class="mt-1.5 text-[12px] text-rose-200">{{ tr(`取り込めなかった: ${pasteWhy}`, `Couldn't import: ${pasteWhy}`) }}</p>
   </div>
 </template>

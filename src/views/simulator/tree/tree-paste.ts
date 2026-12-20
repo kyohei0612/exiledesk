@@ -8,7 +8,7 @@
  * 10-25 オーナー「どの画面からでもコピペしたら 2 の画面に」「ツリーへ押した際にツリー作成中なら保存云々は聞かんとあかん。新しいツリーでやるなら聞かない」:
  * 貼った時に作りかけ (保存していない手のある木) を置き換えるなら pastePrev に控え、② から木へ戻る時に TreeGoalPage が保存を聞く
  */
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 import { GOAL_RUNE_MAX } from "../../../services/simulator/sim-engine";
 import { parseItemText } from "../../../services/simulator/paste/item-text";
 import { pastedImplicitFixed } from "../../../services/simulator/paste/item-text-implicit";
@@ -31,6 +31,10 @@ import { logPaste } from "../../daily/paste-log";
 export const pasteNote = ref<{ base: string; aims: number; bad: Array<{ line: string; why: string }>; /** 読み方が 2 通り以上の時だけ (先頭 = 仮に選んだ読み) */ readings?: ItemTextReading[]; /** 今の読み方 */ pick: number; /** 段が仮の MOD (1 行に足された値の割り方が決まらない) */ guess: string[]; /** エミュの「シミュレーターへ」から */ emu?: true } | null>(null);
 /** 取り込めなかった時の理由 (貼る口の下に出す) */
 export const pasteWhy = ref<string | null>(null);
+/** 理由の一言 (el) が出来たら、頁が下へ送られていても見える所まで送る (ツリーから移るとベース選びの下の方のままだった。TreePasteBox・TreePasteNote) */
+export function showPasteWhy(el: Ref<HTMLElement | null>): void {
+  watch([pasteWhy, el], ([v, e]) => { if (v && e) e.scrollIntoView({ block: "center" }); });
+}
 
 /**
  * 貼った文を取り込む (貼る口から)。読めなければ理由を出して true。
@@ -48,11 +52,14 @@ export function requestPaste(text: string, quiet = false): boolean {
     return true;
   }
   // 読んだベースでエンジンが品を作れない (ユニークの名前の行をベースに読んだ等、12-19 の記録) は取り込まず理由を出す (start D1)。
-  // 前はそのまま setBase へ進み freshItem が throw した。② の頁にいればその上 (TreePasteNote)、ベース選びなら貼る口の下、ほかの頁はベース選びへ
+  // 前はそのまま setBase へ進み freshItem が throw した。② の頁にいればその上 (TreePasteNote)、ベース選びなら貼る口の下、ほかの頁 (ツリー等) は ② へ移って出す
+  // (ベース選びは開くと今のベースの一覧まで送るので一言が上に隠れた。ベースがまだ無ければベース選び)
   const no = unusableBase(data, r);
   if (no) {
     pasteWhy.value = no;
-    if (!treePage.value || treeStep.value === "tree") openTreePage("base");
+    // 前の取り込みの札 (「貼り付けから取り込んだ」) は今の貼り付けの事と紛れるので外す
+    pasteNote.value = null;
+    if (!treePage.value || treeStep.value === "tree") openTreePage(useTree().needBase.value ? "base" : "mods");
     return true;
   }
   pasteWhy.value = null;
