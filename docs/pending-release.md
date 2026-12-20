@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| poe2db 2026-12-20 の照らし (自動、Y-53c、紙 docs/org/emulator/notes/2026-12-20-poe2db-diff.md) | この commit | 血の小瓶 3 種・血石の原石・狩りのお告げの日本語の説明を 1.0 の文に合わせました | Updated the Japanese descriptions of three Bloodvials, Raw Bloodstone and Omen of the Hunt to match 1.0 |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
