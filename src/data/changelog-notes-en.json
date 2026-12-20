@@ -1,4 +1,9 @@
 {
+  "1.0.28": [
+    "Pasting a unique item into the Simulator no longer breaks it; it now says the item couldn't be imported and why",
+    "Updated the Japanese text of three Abyss spell modifiers that were shown in English, and of the Surpassing chance to Pierce modifier, to match 1.0",
+    "Updated the Japanese descriptions of three Bloodvials, Raw Bloodstone and Omen of the Hunt to match 1.0"
+  ],
   "1.0.27": [],
   "1.0.26": [
     "Added Trap modifier tiers to match 1.0",

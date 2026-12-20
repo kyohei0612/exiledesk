@@ -1,5 +1,29 @@
 [
  {
+  "v": "1.0.28",
+  "date": "2026-12-20",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターにユニークのアイテムの文を貼ると止まっていたのを、「取り込めなかった」と理由を出すようにしました",
+    "en": "Pasting a unique item into the Simulator no longer breaks it; it now says the item couldn't be imported and why"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "英語のまま出ていたアビスのスペルの MOD 3 種 (インボーク・ライフをコストとするスペル・近接武器装備中) と、超過可能確率で対象を貫通する MOD の日本語を、1.0 の文に合わせました",
+    "en": "Updated the Japanese text of three Abyss spell modifiers that were shown in English, and of the Surpassing chance to Pierce modifier, to match 1.0"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "血の小瓶 3 種・血石の原石・狩りのお告げの日本語の説明を 1.0 の文に合わせました",
+    "en": "Updated the Japanese descriptions of three Bloodvials, Raw Bloodstone and Omen of the Hunt to match 1.0"
+   }
+  ]
+ },
+ {
   "v": "1.0.26",
   "date": "2026-12-18",
   "items": [
@@ -824,66 +848,6 @@
     "area": "",
     "text": "記事: 書く画面で、サムネの背景を 20 通りから選べるようになりました (選ばない時はおまかせ)",
     "en": "Posts: when writing, you can pick the thumbnail background from 20 styles (or leave it on automatic)"
-   }
-  ]
- },
- {
-  "v": "0.1.894",
-  "date": "2026-12-09",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "PoE2 1.0 のクラフトの決まりに合わせました (フラックスは仮の動き)",
-    "en": "Updated the crafting rules for PoE2 1.0 (Flux behavior is provisional)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "・フラクチャー: 4 つの MOD のうち、フラクチャーできる MOD だけが対象に。当たる確率は 1/n です。ブリーチ・液化した軽蔑の MOD は固定されます",
-    "en": "- Fracturing: of the 4 mods, only fracturable ones are eligible, and the chance is 1/n. Breach and Liquefied Disdain mods are locked in place"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "・フラックス (仮): 耐性を 1 つ別のものに変えます。同じ属性の耐性が付いていると打てません",
-    "en": "- Flux (provisional): changes one resistance into another. It can't be used if the item already has that element's resistance"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "・迅速の合金はベルトに使えません",
-    "en": "- Rapid Alloys can't be used on belts"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "・ベースごとの要求レベルに対応しました",
-    "en": "- Base item required levels are now supported"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "・アストリッドの創造性: ソケットは固定されます (ソケットバウンド)",
-    "en": "- Astrid's Creativity: sockets are now socket-bound"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "チュートリアル「冒涜はフラクチャーに数えない」を 1.0 の決まりに合わせて作り直しました",
-    "en": "Rebuilt the tutorial \"Desecration doesn't count as a fracture\" for the 1.0 rules"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧の一番上に「完成形の MOD」の枠を追加しました。押すとその MOD の行へ飛びます",
-    "en": "Added a \"Target mods\" box at the top of the mod list. Click it to jump to that mod's row"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "幕の上に出る窓は、外側を押しても閉じなくなりました (×・中のボタン・Esc で閉じます)",
-    "en": "Windows shown over a backdrop no longer close when you click outside them (use the X, the buttons inside, or Esc)"
    }
   ]
  }
