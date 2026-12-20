@@ -109,7 +109,17 @@ export function useTradeSession() {
       }
     })();
     const current = game.value === "poe2" ? (marketStore.league.value?.Value ?? "") : "";
-    const pick = [saved, current].find((l) => l && leagues.value.includes(l)) ?? leagues.value[0] ?? saved;
+    // 新しいリーグ (1.0 など) が始まったら、前のリーグの時に選んだ物より今のリーグを先に (2026-12-21 G-07)。
+    // 選んだ時の「今のリーグ」を一緒に覚えておき、それが変わっていたら選び直す
+    const savedAt = (() => {
+      try {
+        return localStorage.getItem(`exiledesk.trade-history.league-at.${game.value}`) ?? "";
+      } catch {
+        return "";
+      }
+    })();
+    const order = current && savedAt !== current ? [current, saved] : [saved, current];
+    const pick = order.find((l) => l && leagues.value.includes(l)) ?? leagues.value[0] ?? saved;
     league.value = pick;
     reloadStored();
   }
@@ -126,6 +136,7 @@ export function useTradeSession() {
   watch(league, (l) => {
     try {
       if (l) localStorage.setItem(`exiledesk.trade-history.league.${game.value}`, l);
+      if (l && game.value === "poe2") localStorage.setItem(`exiledesk.trade-history.league-at.${game.value}`, marketStore.league.value?.Value ?? "");
     } catch {
       /* 保存できなくても動く */
     }

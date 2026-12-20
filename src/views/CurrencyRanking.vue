@@ -9,17 +9,13 @@
     components/currency/RankingTable       本体テーブル
     components/currency/CurrencyHoverCard  ゲーム風ホバーカード (ユニーク装備価格推移と同じ枠 GameItemCard)
     components/currency/Sparkline          7 日折れ線 + %
-  2026-10-03 統合 (オーナー「ユニーク装備価格推移はカレンシーランキングの中のタブに」): 上にタブ「カレンシー / ユニーク」。
-    ユニーク側は views/UniqueTrend.vue をそのまま置く (v-show で両方の状態を保つ)。ユニークの一覧の取り直しは
-    こちらの refresh() と同じ時 (useCurrencyRanking.ts → refreshUniqueTrend)。お気に入りの最安値の自動取得は別のまま
+  2026-12-21 (G-07): 隣のタブ「ユニーク」(poe.ninja の相場・お気に入りの最安値の見回り) は消した (poe.ninja はもう使えない)
 -->
 <script setup lang="ts">
 import { toCss } from "../utils/zoom";
 import RefreshButton from "../components/RefreshButton.vue";
 import TabBar from "../components/ui/TabBar.vue";
-import { onActivated, onMounted, ref, watch } from "vue";
-import UniqueTrend from "./UniqueTrend.vue";
-import { useUniqueTrend } from "./unique-trend/useUniqueTrend";
+import { onActivated, onMounted } from "vue";
 import type { RankedItem } from "../api/poe2scout";
 import CategorySidebar from "../components/currency/CategorySidebar.vue";
 import RateHeader from "../components/currency/RateHeader.vue";
@@ -54,29 +50,17 @@ onActivated(() => {
   void r.refreshIfStale();
 });
 
-/** 上のタブ: カレンシー (この画面の本体) / ユニーク (UniqueTrend.vue) */
-const TABS = [
-  { id: "currency", icon: "☉", label: "カレンシー" },
-  { id: "unique", icon: "🜚", label: "ユニーク" },
-] as const;
-const tab = ref<(typeof TABS)[number]["id"]>("currency");
-// ユニークのタブを開いたのに何も無い (前回の保存も無く、こちらの更新も失敗した等) 時だけ保険で取る。普段はこちらの更新に乗る
-const u = useUniqueTrend();
-watch(tab, (t) => {
-  if (t === "unique" && !u.rows.value.length && !u.loading.value) void u.load();
-});
+/** 上のタブの帯 (見た目を他の画面とそろえるため 1 つだけ置く。ユニークのタブは 2026-12-21 に消した) */
+const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as const;
 </script>
 
 <template>
   <div class="h-full flex flex-col overflow-hidden">
     <!-- タブの帯 (2026-10-03 統合)。帯の見た目は components/ui/TabBar.vue で 4 画面共通。画面名はここに 1 回だけ (本文に h1 は無い) -->
-    <TabBar art="currency" title="カレンシーランキング" :tabs="TABS" :model-value="tab" @update:model-value="tab = $event as (typeof TABS)[number]['id']" />
-
-    <!-- ユニーク装備価格推移 (元の画面をそのまま。状態はアプリで 1 つなので v-show で十分) -->
-    <UniqueTrend v-show="tab === 'unique'" class="flex-1 min-h-0" />
+    <TabBar art="currency" title="カレンシーランキング" :tabs="TABS" model-value="currency" />
 
    <!-- 1 つの枠の中で、左 = 分類 / 右 = 相場 (2026-10-09 オーナー「1 枠でいい、別々で動くんかと思う、1 枠の中で左と右で区別」) -->
-   <div v-show="tab === 'currency'" class="flex-1 min-h-0 flex p-4">
+   <div class="flex-1 min-h-0 flex p-4">
    <div class="g-panel flex min-h-0 flex-1 overflow-hidden">
     <CategorySidebar
       class="!bg-none"

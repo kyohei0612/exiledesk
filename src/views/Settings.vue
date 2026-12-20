@@ -40,7 +40,7 @@ function onTradeSiteChange(v: Trade2Site): void {
   setTrade2Site(v);
 }
 
-const { settings, loading, saving, errorMessage, savedAt, isDebugBuild, autoRefetchDays, loadSettings, saveSettings, formatHms } =
+const { settings, loading, saving, errorMessage, savedAt, isDebugBuild, loadSettings, saveSettings, formatHms } =
   useAppSettings();
 
 /** 更新確認 (2026-09-16): 実際のチェックとトーストは UpdateToast.vue が持つ */
@@ -135,25 +135,6 @@ onMounted(async () => {
               </span>
             </span>
           </label>
-        </section>
-
-        <!-- 自動再取得 -->
-        <section class="g-section mb-2">
-          <h2 class="g-brush mb-2 text-[18px] tracking-[0.12em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_0_#000]">
-            自動再取得
-          </h2>
-          <label class="flex items-center gap-3">
-            <span class="text-sm whitespace-nowrap">取得間隔:</span>
-            <input type="number" v-model.number="autoRefetchDays" @change="saveSettings" min="0" max="7" step="1" class="num w-20" />
-            <span class="text-sm text-[var(--exile-color-text-secondary)]">
-              日 (0 = 無効)
-            </span>
-          </label>
-          <p class="mt-2 text-xs text-[var(--exile-color-text-secondary)]">
-            背景で MOD 一覧を再取得します。自動ジェム監視の「使用率ランキング」も、この取得が
-            終わった直後に相乗りして取り直します (同じ poe.ninja を叩くため)。<br />
-            既定は 3 日。全体の顔ぶれは日単位ではほとんど変わらないので、これで十分です。
-          </p>
         </section>
 
         <!-- トレードサイト (2026-09-12) -->

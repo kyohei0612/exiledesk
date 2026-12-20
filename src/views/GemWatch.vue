@@ -1,10 +1,8 @@
 <!--
   GemWatch.vue — 自動ジェム監視 (2026-09-17 オーナー指示)
   ---------------------------------------------------------------------------
-  「何を捌き速度の追跡に入れるか」をここで決める。
-    - 取得先 (アセンダンシー) / 並べる基準 / 上位何ジェム / 人数の下限 / 上限
-    - 手で足したジェムの一覧 (検索で追加、一覧から削除)
-    - 今監視している銘柄の状態 (3 条件の判定と記録件数)
+  捌き速度の追跡に入れたジェムの一覧と状態 (3 条件の判定と記録件数)。
+  ジェムはジェムコラプトの賭けの「監視」ボタンで足す。検索で足す欄と使用率ランキング (poe.ninja) は 2026-12-21 に消した (G-07)。
   自動取得の動き (8 時間 1 巡) は市場側 (market_flow.rs) のまま。手動の一括取得はいつでも押せる。
 -->
 <script setup lang="ts">
@@ -14,41 +12,23 @@ import { SALE_KEYS, SALE_KEY_LABEL, watchKey } from "./gem-corrupt/row-query";
 import { jaSkill } from "../i18n/skills-ja";
 import { loadFlow, loadFlowStatus, type FlowStatus, type FlowStore } from "../services/market-flow";
 import { flowBusyStatus } from "../state/fetch-busy";
-import { watchGems, watchSettings, type GemUsageRow } from "../state/watch-settings";
-import { cachedRows } from "../state/gem-watch-auto";
-import { loadAscendancies } from "../state/ascendancy-list";
+import { watchGems, watchSettings } from "../state/watch-settings";
 import { marketStore } from "../state/market-store";
-// 旧「クラフト選定ジェム」タブ。取得と使用率ランキングはここに埋め込む (2026-09-17 タブを統合)
-import GemUsageRanking from "./GemBreak.vue";
 import WatchTable from "./gem-watch/WatchTable.vue";
 import ScreenHeader from "../components/ScreenHeader.vue";
 import { useSweep } from "./gem-watch/use-sweep";
 // 画面の部品と操作は gem-watch/ へ (2026-09-26 の分割。見た目・動きは同じ)
 import SweepControls from "./gem-watch/SweepControls.vue";
 import DroppedGemsCard from "./gem-watch/DroppedGemsCard.vue";
-import AddGemCard from "./gem-watch/AddGemCard.vue";
-import AscendancySkillUsage from "./gem-watch/AscendancySkillUsage.vue";
-import RankingControls from "./gem-watch/RankingControls.vue";
 import { useEvAttempts } from "./gem-watch/use-ev-attempts";
 import { useWatchActions } from "./gem-watch/use-watch-actions";
-/** 使用率ランキング (下に埋め込んでいる) を上のボタンから押すための参照 */
-const ranking = ref<InstanceType<typeof GemUsageRanking> | null>(null);
-
-/** クラフト選定ジェムが保存した取得結果 (これを基準に上位を決める) */
-const rows = ref<GemUsageRow[]>([]);
 const flowStore = ref<FlowStore | null>(null);
 const busy = ref(false);
 const message = ref<{ ok: boolean; text: string } | null>(null);
 
 const s = watchSettings;
-/** 設定と取得結果から決まる「監視するジェム」 */
-const gems = computed(() => watchGems(rows.value, s.value));
-
-/**
- * 取得先の選択肢。使用率つきの一覧を poe.ninja から取る (使用率ランキングと同じ物)。
- * 2026-09-19 オーナー指示で、アセンダンシーの選択はここに一本化した
- * (使用率ランキング側のプルダウンは撤去)。取れていない間は空 = 全アセだけ出す。
- */
+/** 設定から決まる「監視するジェム」 */
+const gems = computed(() => watchGems(s.value));
 
 /**
  * 記録を読み直す。読むのはこの PC のファイルだけなので、何回呼んでも通信は発生しない
@@ -60,7 +40,6 @@ const evAttempts = useEvAttempts();
 
 const status = ref<FlowStatus | null>(null);
 function reload(): void {
-  rows.value = cachedRows() ?? [];
   void loadFlow().then((f) => {
     flowStore.value = f;
   });
@@ -93,7 +72,6 @@ watch(flowBusyStatus, (v) => {
 
 onMounted(() => {
   reload();
-  void loadAscendancies();
   // 期待値の計算に素材の相場が要る (30 分以内に取っていれば通信しない)
   void marketStore.ensureMarket();
   if (tick === null) tick = window.setInterval(() => (nowMs.value = Date.now()), 1000);
@@ -120,17 +98,13 @@ onUnmounted(() => {
 });
 let timer: number | null = null;
 
-// 検索欄の文字 (検索と候補は gem-watch/AddGemCard.vue)
-const query = ref("");
-// 設定の書き換え・監視リストの反映 / 足す / 外す / 戻す・ランキングの取り直しは gem-watch/use-watch-actions.ts
-const { apply, diff, sync, add, remove, watchFull, dropped, restore, fetchRanking } = useWatchActions({
+// 設定の書き換え・監視リストの反映 / 外す / 戻すは gem-watch/use-watch-actions.ts
+const { apply, diff, sync, remove, dropped, restore } = useWatchActions({
   gems,
   flowStore,
   busy,
   message,
-  query,
   nowMs,
-  fetchNow: () => ranking.value?.fetchNow(),
 });
 
 // ---- 売れたリスト ----
@@ -154,7 +128,7 @@ function openSold(en: string, key: (typeof SALE_KEYS)[number] | null): void {
     <ScreenHeader>
       監視するジェムの 3 条件 (レベル 21 / 品質 23% / 完成品) の最安と出品数を周期ごとに取り、売れるまでの時間を測ります。期待値の高い順に並びます。
       <template #source>
-        売値と捌き速度: trade2 (一括取得と自動取得) · {{ sweepClock || "まだ 1 巡していません" }} / 使用率: poe.ninja
+        売値と捌き速度: trade2 (一括取得と自動取得) · {{ sweepClock || "まだ 1 巡していません" }}
       </template>
     </ScreenHeader>
     <!-- 監視中の一覧 (手で選んだジェム 7 個まで)。操作もこのカードに入れる -->
@@ -186,31 +160,6 @@ function openSold(en: string, key: (typeof SALE_KEYS)[number] | null): void {
 
     <!-- 最近外したジェム (8 時間で消える一時置き場。オーナー指示 2026-09-20) -->
     <DroppedGemsCard :dropped="dropped" @restore="restore" />
-
-    <!-- 手動で足す -->
-    <AddGemCard v-model:query="query" :manual="s.manual" @add="add" />
-
-    <!-- 使用率ランキング。アセンダンシーの選択と取得もここに統一 (オーナー指示 2026-09-20) -->
-    <div class="mt-4">
-      <GemUsageRanking ref="ranking">
-        <template #controls>
-          <RankingControls
-            :settings="s"
-            :watch-full="watchFull"
-            :ranking-busy="!!ranking?.busy"
-            :ranking-waiting="!!ranking?.waiting"
-            :ranking-need-fetch="!!ranking?.needFetch"
-            :ranking-fetched-at="ranking?.fetchedAt ?? 0"
-            @apply="apply"
-            @fetch="fetchRanking"
-          />
-        </template>
-        <!-- アセンダンシー別のスキル使用率 (poe.ninja の全キャラ)。2026-10-04 から使用率ランキングの枠の中で、アセンダンシーの選択も 1 つ -->
-        <template #after>
-          <AscendancySkillUsage :klass="s.klass" />
-        </template>
-      </GemUsageRanking>
-    </div>
 
 
     <SoldListDialog :open="soldFor !== ''" :title="soldTitle" :keys="soldKeys" :store="flowStore" @close="soldFor = ''" />

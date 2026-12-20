@@ -14,12 +14,11 @@
 import { computed, nextTick, ref, watch, type Component } from "vue";
 import TabBar from "../components/ui/TabBar.vue";
 import { VAAL_SCALES_TABS, vaalScalesTab, type VaalScalesTab } from "../state/app-nav";
-import Overquality from "./Overquality.vue";
 import GemCorrupt from "./GemCorrupt.vue";
 import GemWatch from "./GemWatch.vue";
 
+// アドニアの賭け (Overquality) は 2026-12-21 に消した (G-07)
 const views: Record<(typeof VAAL_SCALES_TABS)[number]["id"], Component> = {
-  overquality: Overquality,
   "gem-corrupt": GemCorrupt,
   "gem-watch": GemWatch,
 };

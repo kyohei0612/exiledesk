@@ -21,15 +21,11 @@
 import { REC } from "../utils/rec-mode";
 import { ref } from "vue";
 import type { RankedItem } from "../api/poe2scout";
-import type { UniqueRow } from "../views/unique-trend/useUniqueTrend";
-import type { BuildItem } from "../services/build-copy/pob";
 import type { StageItem } from "../services/craft-stage/types";
 
 export type HoverPayload =
-  | { kind: "unique"; row: UniqueRow }
   | { kind: "currency"; item: RankedItem }
   | { kind: "gem"; en: string }
-  | { kind: "build"; item: BuildItem }
   | { kind: "base"; en: string }
   /** item: カードの説明をこのアイテムで出す (チュートリアルなど手打ち以外のアイテム。無ければ手打ちのアイテム) */
   | { kind: "shelf"; k: string; reason: string | null; omen: boolean; item?: StageItem | null }

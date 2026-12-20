@@ -2,7 +2,7 @@
  * api.ts — 火力チェックの画面 (2026-10-02) から同梱の PoB を呼ぶ部品
  *
  * オーナーの方針 (memory: pob-ui-remake-direction): 計算もビルドのモデルも PoB のまま。ここは PoB の関数を呼ぶだけ。
- *   - 読み込み: PoB コードか poe.ninja のキャラの URL (応答の pathOfBuildingExport)
+ *   - 読み込み: PoB コード
  *   - PoB の中の部品 (pck.lua) を読み込みのたびに送って、`PCK.summary()` などを呼ぶ
  *   - PCK の関数は全部 { ok, error } を持つ JSON を返す。ok が false なら evalLua がその理由で throw する (呼ぶ側は try/catch 1 つ)
  *   - 数字はゲーム内の表記に寄せる (敵の耐性・呪い・露出を割り戻す)。決まりは pck.lua の頭
@@ -12,7 +12,6 @@ import pckLua from "./pck.lua?raw";
 import itemsJaClient from "../../i18n/items-ja-client.json";
 import { jaSkill } from "../../i18n/skills-ja";
 import passiveIds from "../../data/passive-ids.json";
-import { parseNinjaUrl } from "../build-copy/ninja-url";
 import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import type { BreakdownRaw } from "./breakdown";
 
@@ -229,15 +228,9 @@ function luaStr(s: string): string {
   return `[${eq}[${s}]${eq}]`;
 }
 
-/** 貼られた物 (PoB コード / poe.ninja の URL) → PoB コード */
+/** 貼られた PoB コード (poe.ninja の URL から取る道は 2026-12-21 に消した、G-07) */
 export async function toPobCode(text: string): Promise<string> {
-  const t = text.trim();
-  const u = parseNinjaUrl(t);
-  if (!u) return t;
-  const body = await invoke<Record<string, unknown>>("ninja_build_character", { leagueUrl: u.league, account: u.account, name: u.name });
-  const code = body.pathOfBuildingExport;
-  if (typeof code !== "string" || code.length < 100) throw new Error("このキャラは PoB のデータがありません (poe.ninja 側)");
-  return code;
+  return text.trim();
 }
 
 /** PoB の中の部品を送る (読み込みのたび) */
@@ -246,7 +239,7 @@ async function sendPck(): Promise<void> {
   if (ok !== "ok") throw new Error(`PoB の部品を読み込めません: ${ok}`);
 }
 
-/** ビルドを読み込んで、PoB の中の部品を送る。返り値は読み込んだ PoB コード (poe.ninja の URL なら取ってきた物。「全部戻す」はこれを読み直す = 取り直さない) */
+/** ビルドを読み込んで、PoB の中の部品を送る。返り値は読み込んだ PoB コード (「全部戻す」はこれを読み直す) */
 export async function loadBuild(text: string): Promise<string> {
   if (!isTauriRuntime()) throw new Error("アプリの中でだけ使えます");
   const code = await toPobCode(text);

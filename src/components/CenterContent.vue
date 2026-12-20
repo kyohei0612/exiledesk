@@ -2,25 +2,14 @@
 import { computed, type Component } from "vue";
 import CurrencyRanking from "../views/CurrencyRanking.vue";
 import Settings from "../views/Settings.vue";
-import PobLauncher from "../views/PobLauncher.vue";
-// 2026-10-03 統合: ヴァールの天秤の 4 画面 (Overquality / GemCorrupt / GemWatch。RareCraft は 2026-10-09 に削除) は VaalScales.vue のタブ、
-// 上位プレイヤー MOD 一覧 (CraftDiscoveryV2B) はクラフト計算機 (HtcCraftLab) のタブ。ゲームログ診断 (ClientLog) は削除。
-// 忍者ビルドコピー (BuildCopy) は火力チェック (PobCheck) のタブ「値段」(同日)
+// ヴァールの天秤はジェムコラプトの賭け・自動ジェム監視の 2 タブ (VaalScales.vue)。
+// 2026-12-21 (G-07): クラフト計算機・火力チェック・PoB を開く・スキン・クラフトステージは消した
 import VaalScales from "../views/VaalScales.vue";
-import HtcCraftLab from "../views/htc-craft/HtcCraftLab.vue";
 import TradeHistory from "../views/TradeHistory.vue";
-import CraftStage from "../views/craft-stage/CraftStage.vue";
-import MtxList from "../views/mtx/MtxList.vue";
-import PobCheck from "../views/pob-check/PobCheck.vue";
-// 旧「クラフト発見」(econ-trending) は 2026-05-22 に非表示。
-// 復活時は次の 2 行を戻すだけで OK:
-//   import EconDashboard from "../views/EconDashboard.vue";
-//   <EconDashboard v-else-if="activeNav === 'econ-trending'" />
 
 const props = defineProps<{ activeNav: string }>();
 
-// 2026-05-22: <keep-alive> でナビ切替時にコンポーネントを unmount せず、
-// 通貨ランキング ↔ 発見V2 を行き来しても再 fetch されないようメモリ保持する。
+// 2026-05-22: <keep-alive> でナビ切替時にコンポーネントを unmount せず、行き来しても再 fetch されないようメモリ保持する。
 const currentView = computed<Component | undefined>(() => {
   switch (props.activeNav) {
     // ユニーク装備価格推移 (旧 unique-trend) は 2026-10-03 からカレンシーランキングのタブ
@@ -28,20 +17,10 @@ const currentView = computed<Component | undefined>(() => {
       return CurrencyRanking;
     case "settings":
       return Settings;
-    case "pob-check":
-      return PobCheck;
-    case "pob":
-      return PobLauncher;
     case "vaal-scales":
       return VaalScales;
-    case "htc-craft":
-      return HtcCraftLab;
     case "trade-history":
       return TradeHistory;
-    case "mtx":
-      return MtxList;
-    case "craft-stage":
-      return CraftStage;
     default:
       return undefined;
   }

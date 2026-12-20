@@ -1,25 +1,16 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 
-// OAuth は方針として実装なし（オーナー判断 2026-05-09: 申請が面倒、PoB share code で十分）
-pub mod pob;  // PoB-PoE2 ヘッドレス連携（Phase 2、PobWorker thread + 4 commands）— example からも参照される
+// OAuth は方針として実装なし（オーナー判断 2026-05-09）
+// 2026-12-21 (G-07): アプリはカレンシーランキング・取引履歴・ヴァールの天秤・設定だけ。PoB・poe.ninja・使用率ランキング・クラフト発見の口は消した
 pub mod trade2;  // POE2 公式 trade2 API client (CORS 制約 + rate limit のため Rust 経由)
-pub mod craft_discovery_storage;  // クラフト発見君の累積データ JSON 永続化 (app_data_dir)
-pub mod craft_v2_storage;  // Phase ζ: クラフト発見 V2 のディスクキャッシュ (差分更新用)
-pub mod poe_ninja_client;  // Phase β: poe.ninja クライアント (search protobuf decode + character endpoint)
-pub mod health_check;  // Phase ο-A: 起動時の外部 API / HTML / trade2 健全性チェック
 pub mod settings;  // 設定画面 (2026-05-23): autostart / close_to_tray / auto-refetch 永続化
-pub mod pob_launcher;  // 同梱 PoB の起動 (2026-09-07): resources/pob を外部プロセスで開く
 pub mod asset_packs; // 画像パック (2026-09-29): 画像はインストーラーに入れず GitHub Release asset-packs から 1 回だけ落とす
-pub mod pob_bundle;  // PoB 同梱物の別配布 (2026-09-08): GitHub Release pob-bundle から app_local_data_dir/pob に展開
 pub mod instance_guard;  // 2 重起動の防止とスタートアップ登録の自己修復 (2026-09-15)
 pub mod app_log;
-pub mod gem_break_cache;  // 使用率ランキングのキャラ別キャッシュ (2026-09-18)
 pub mod seed_data;        // 同梱データ (自動ジェム監視まわり) の取り込み (2026-09-18)         // app_data_dir/exiledesk.log (2026-09-18 オーナー「エラーログ見て欲しい」)
 pub mod market_flow;  // 捌き速度の追跡 (2026-09-16): trade2 のクエリ単位で 周期ごとに出品の消失率を記録
-pub mod gem_break;  // クラフト前提ジェム (2026-09-16): 1 アセンダンシー分のレベル 21 / 品質 23% 使用人数
 pub mod trade_history;  // 取引履歴 (マーチャント履歴) の連動 (2026-09-16): アプリ内ログイン + 履歴 API
-pub mod build_planner;  // ゲームのビルドプランナー (.build) への書き出し (2026-10-03 火力チェック)
-mod startup;  // 起動時の setup (ワーカー / 巡回 / 設定 / トレイ / 自動再取得)。2026-09-26 に run() から分割
+mod startup;  // 起動時の setup (巡回 / 設定 / トレイ)。2026-09-26 に run() から分割
 
 use tauri::{Manager, WindowEvent};
 
@@ -214,20 +205,6 @@ pub fn run() {
             app_is_debug,
             instance_guard::mark_show_on_restart,
             show_main_window,
-            pob::pob_load_build_code,
-            pob::pob_load_build_xml,
-            pob::pob_get_stat,
-            pob::pob_get_stats_all,
-            pob::pob_set_item_in_slot,
-            pob::pob_clear_slot,
-            pob::pob_snapshot,
-            pob::pob_restore_snapshot,
-            pob::pob_get_equipped_items,
-            pob::pob_get_skill_groups,
-            pob::pob_eval,
-            pob::pob_export_code,
-            pob::pob_set_main_socket_group,
-            build_planner::build_planner_write,
             trade2::trade2_search,
             trade2::trade2_search_count,
             trade2::trade2_fetch,
@@ -236,21 +213,6 @@ pub fn run() {
             app_log::app_log_write,
             app_log::history_write,
             trade2::trade2_set_ui_busy,
-            craft_discovery_storage::discovery_save,
-            craft_discovery_storage::discovery_load,
-            craft_discovery_storage::discovery_load_prev,
-            craft_discovery_storage::discovery_clear,
-            craft_v2_storage::craft_v2_cache_load,
-            craft_v2_storage::craft_v2_cache_save,
-            craft_v2_storage::craft_v2_cache_clear,
-            poe_ninja_client::craft_v2_fetch_all,
-            poe_ninja_client::craft_v2_cancel,
-            poe_ninja_client::get_network_status,
-            poe_ninja_client::fetch_economy_leagues,
-            poe_ninja_client::ninja_economy_overview,
-            poe_ninja_client::ninja_economy_history,
-            poe_ninja_client::ninja_build_character,
-            health_check::health_check_all,
             settings::settings_load,
             settings::settings_save,
             settings::is_debug_build,
@@ -259,11 +221,6 @@ pub fn run() {
             trade_history::trade_history_logout,
             trade_history::trade_history_leagues,
             trade_history::trade_history_fetch,
-            gem_break::gem_break_fetch,
-            gem_break::gem_break_stored_result,
-            gem_break::gem_break_cached,
-            gem_break::gem_break_ascendancies,
-            gem_break::gem_break_cancel,
             market_flow::market_flow_load,
             market_flow::market_flow_set_watches,
             market_flow::market_flow_status,
@@ -274,12 +231,7 @@ pub fn run() {
             market_flow::market_flow_cancel,
             market_flow::market_flow_record,
             market_flow::market_flow_verify,
-            pob_launcher::pob_launcher_status,
-            pob_launcher::pob_launcher_open,
             asset_packs::asset_pack_ensure,
-            pob_bundle::pob_bundle_status,
-            pob_bundle::pob_bundle_check,
-            pob_bundle::pob_bundle_install,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

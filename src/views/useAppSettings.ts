@@ -4,7 +4,7 @@
  * Settings.vue から切り出し (2026-09-26)。画面を開くたびに新しい状態を作る (モジュール共有はしない)。
  */
 import { formatHms } from "../utils/format-time";
-import { ref, computed } from "vue";
+import { ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import {
   enable as autostartEnable,
@@ -36,15 +36,7 @@ export function useAppSettings() {
   // debug ビルドでは toggle を構造的に押せないようにして再発防止する (2026-05-25)。
   const isDebugBuild = ref<boolean>(false);
 
-  // 自動再取得間隔は UI 側で「日」単位、永続化は秒単位
-  // (オーナー指示 2026-09-18: MOD 一覧も使用率ランキングも 3 日に 1 回のペース)
-  const autoRefetchDays = computed<number>({
-    get: () => Math.round(settings.value.auto_refetch_interval_secs / 86_400),
-    set: (v) => {
-      const clamped = Math.max(0, Math.min(7, Math.round(v)));
-      settings.value.auto_refetch_interval_secs = clamped * 86_400;
-    },
-  });
+  // 自動再取得 (poe.ninja の MOD 一覧) は 2026-12-21 に消した (G-07)。auto_refetch_interval_secs は Rust の設定の形に合わせて残すだけ
 
   async function loadSettings(): Promise<void> {
     loading.value = true;
@@ -115,5 +107,5 @@ export function useAppSettings() {
   }
 
 
-  return { settings, loading, saving, errorMessage, savedAt, isDebugBuild, autoRefetchDays, loadSettings, saveSettings, formatHms };
+  return { settings, loading, saving, errorMessage, savedAt, isDebugBuild, loadSettings, saveSettings, formatHms };
 }

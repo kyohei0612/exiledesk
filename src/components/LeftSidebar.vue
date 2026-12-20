@@ -6,8 +6,7 @@ import { SUPPORT_LINKS, supportOpen } from "../state/support";
 defineProps<{ active: string }>();
 /** 画面ごとのアイコン (ゲームの絵、scripts/build-ui-art-from-client.mjs) */
 const NAV_ART: Record<string, string> = {
-  "econ-currency": "currency", "trade-history": "trade", "vaal-scales": "vaal", "htc-craft": "craft",
-  "pob-check": "dps", pob: "pob", mtx: "mtx", "craft-stage": "stage", settings: "settings",
+  "econ-currency": "currency", "trade-history": "trade", "vaal-scales": "vaal", settings: "settings",
 };
 const emit = defineEmits<{ "update:active": [value: string] }>();
 
@@ -36,17 +35,7 @@ const items: NavItem[] = [
   // 2026-09-12: 「ヴァールの天秤」= 賭けクラフトの期待値ツール群 (旧クラフト収支は廃止)。
   // 聖別の賭け / アルダーの航路 は同日オーナー指示で削除 (使わない)。中のタブは state/app-nav.ts の VAAL_SCALES_TABS
   { id: "vaal-scales", icon: "⚖", label: "ヴァールの天秤", group: "economy" },
-  // 2026-09-22: 貼り付けたアイテムから「買うか自分で出すか」と設計図を出す計算機。上位プレイヤーの MOD もこの中のタブ
-  { id: "htc-craft", icon: "🧪", label: "クラフト計算機", group: "economy" },
-  // 2026-10-02: 同梱 PoB で読み込んで、ジェムなどを変えて火力を比べる (views/pob-check/PobCheck.vue)。
-  // 忍者ビルドコピー (旧 `build-copy`、2026-09-26) は 2026-10-03 からこの中のタブ「値段」(PricesTab.vue)
-  { id: "pob-check", icon: "🔥", label: "火力チェック", group: "tools" },
-  // 2026-09-07: 同梱 PoB を別ウィンドウで起動 (PobLauncher.vue が onActivated で起動する)
-  { id: "pob", icon: "🜍", label: "PoB を開く", group: "tools" },
-  // 2026-09-29: PoE1 のスキン (マイクロトランザクション) が PoE2 でも使えるか (views/mtx/MtxList.vue)
-  { id: "mtx", icon: "✦", label: "スキン", group: "tools" },
-  // 2026-09-27: カレンシーを 1 個ずつ使って変化を見せる実演 (動画・配信用。ADR-001 docs/decisions/001-craft-stage.md)
-  { id: "craft-stage", icon: "🜖", label: "クラフトステージ", group: "tools" },
+  // 2026-12-21 (G-07): クラフト計算機・火力チェック・PoB を開く・スキン・クラフトステージは消した (アプリはオーナーの自分用、1.0 で使う物だけ)
   { id: "settings", icon: "⚙", label: "設定", group: "tools" },
 ];
 

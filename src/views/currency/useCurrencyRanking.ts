@@ -24,7 +24,6 @@ import {
 import { adoptMarket } from "../../state/market-store";
 // 2026-10-03: ユニーク装備価格推移はこの画面のタブ。一覧の取り直しはこちらの更新と同じ時に (オーナー「ランキング自体は
 // カレンシーランキングと一緒の方が都合がいい」)。型だけの循環 (あちらが CategoryDisplay を import) なので実害は無い
-import { refreshUniqueTrend } from "../unique-trend/useUniqueTrend";
 import {
   buildCategoryDisplayList,
   fetchTrends7dPooled,
@@ -81,9 +80,18 @@ export function useCurrencyRanking() {
    * 1 回の更新でリーグ一覧 + 価格表 + 履歴 + 基準レート 3 本と、それなりに叩くため。
    */
   const AUTO_MIN_GAP_MS = 5 * 60_000;
+  /** 最後に保存した時の「今のリーグ」(新しいリーグの始まりを見分ける) */
+  const LEAGUE_AT_KEY = "exiledesk.currency.league-at";
 
   /** 前回の取得結果を保存する (中身は currency-ranking-cache.ts の writeSnapshot) */
   function saveSnapshot() {
+    // 選んだ時の「今のリーグ」を覚える (新しいリーグが始まったら選び直すため。下の syncLeagues)
+    try {
+      const cur = currentOf(leagues.value);
+      if (cur) localStorage.setItem(LEAGUE_AT_KEY, cur.Value);
+    } catch {
+      /* 覚えられなくても動く */
+    }
     writeSnapshot({
       league: league.value,
       leagues: leagues.value,
@@ -140,6 +148,10 @@ export function useCurrencyRanking() {
     exaltedIcon.value = l.ExaltedCurrencyIconUrl || l.BaseCurrencyIconUrl || "";
   }
 
+  /** 今のリーグ (ソフトコア) */
+  function currentOf(list: League[]): League | undefined {
+    return list.find((l) => l.IsCurrent && !l.Value.startsWith("HC"));
+  }
   /** リーグ一覧を取り直し、選択リーグ (無ければ現行非HC) のレートを反映。 */
   async function syncLeagues() {
     let list: League[] = [];
@@ -152,8 +164,17 @@ export function useCurrencyRanking() {
     }
     if (!list.length) return;
     let sel = list.find((l) => l.Value === league.value);
+    // 新しいリーグ (1.0 など) が始まったら、前のリーグの時に選んだ物より今のリーグを先に (2026-12-21 G-07)
+    const cur = currentOf(list);
+    let savedAt = "";
+    try {
+      savedAt = localStorage.getItem(LEAGUE_AT_KEY) ?? "";
+    } catch {
+      /* 読めなければ前の選びのまま */
+    }
+    if (sel && cur && sel.Value !== cur.Value && savedAt !== cur.Value) sel = undefined;
     if (!sel) {
-      sel = list.find((l) => l.IsCurrent && !l.Value.startsWith("HC"));
+      sel = cur;
       if (sel) {
         league.value = sel.Value;
         leagueWarning.value = null;
@@ -208,9 +229,6 @@ export function useCurrencyRanking() {
       snapshotEpoch.value = snapEpoch;
       // 2026-09-12: 取った価格表を相場ストアに流し、ヴァールの天秤の素材価格に流用する (二重取得しない)
       adoptMarket(leagues.value, league.value, items);
-      // 2026-10-03: ユニークの一覧 (poe.ninja、隣のタブ) も同じきっかけで取り直す。待たない (こちらの表を先に出す)。
-      // 相場ストアのリーグが決まった後に呼ぶ (ユニークの一覧は現行リーグで取る)
-      refreshUniqueTrend();
       const ranked = buildRankedItems(items, divinePrice.value, chaosDivinePrice.value);
       const best = bestPayByApiId(
         pairs,

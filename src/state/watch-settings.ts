@@ -1,18 +1,14 @@
 /**
  * watch-settings.ts — 捌き速度の「何を監視するか」の設定 (オーナー指示 2026-09-17)
  *
- * これまでは「全アセンダンシーの上位 100 人で完成品 5 人以上、上位 10 ジェム」固定だった。
- * 取得先 (アセンダンシー)・並べる基準・人数の下限・監視するジェム数を選べるようにし、
- * 手で足したジェムも同じ一覧で扱う。
+ * 監視するのは手で選んだジェムだけ (2026-12-21 から。前は poe.ninja の使用率の上位も入れていた)。
  *
  * 保存先はこの PC の localStorage。実際の追跡登録は state/gem-watch-auto.ts が行う。
  */
 import { computed, ref } from "vue";
 import {
   loadWatchSettings,
-  MANUAL_ONLY,
   WATCH_SETTINGS_KEY,
-  type WatchMetric,
   type WatchSettings,
 } from "./watch-settings-defaults";
 
@@ -108,79 +104,18 @@ export function isManualGem(en: string): boolean {
   return state.value.manual.includes(en);
 }
 
-/** クラフト選定ジェムの 1 行 (必要な列だけ) */
-export interface GemUsageRow {
-  name: string;
-  users: number;
-  lvl21: number;
-  q23: number;
-  both: number;
-}
-
-/** 基準の人数を取り出す */
-export function metricCount(row: GemUsageRow, metric: WatchMetric): number {
-  switch (metric) {
-    case "finished":
-      return row.both;
-    case "quality23":
-      return row.q23;
-    case "level21":
-      return row.lvl21;
-    case "users":
-      return row.users;
-  }
-}
-
 export interface WatchGem {
   name: string;
-  /** 手動で足したか (自動の上位より優先して残す) */
+  /** 手動で足したか (2026-12-21 から手で選んだ物だけなので常に true) */
   manual: boolean;
-  /** 画面に出すメモ ("品質 23% を 12 / 47 人") */
+  /** 画面に出すメモ */
   note: string;
 }
 
 /**
- * 設定と取得結果から「監視するジェム」を決める。
- * 手動のジェムを先に入れ、残りを基準の上位で埋める (合計 maxGems まで)。
+ * 設定から「監視するジェム」を決める。手で選んだジェムだけ (合計 maxGems まで)。
+ * 2026-12-21 (G-07): poe.ninja の使用率ランキングから上位を入れる道は消した。
  */
-export function watchGems(rows: GemUsageRow[], s: WatchSettings = state.value): WatchGem[] {
-  const byName = new Map(rows.map((r) => [r.name, r]));
-  const excluded = new Set(s.excluded);
-  const out: WatchGem[] = [];
-  for (const name of s.manual) {
-    if (out.length >= s.maxGems) break;
-    const r = byName.get(name);
-    out.push({ name, manual: true, note: r ? noteOf(r, s.metric) : "手動で追加" });
-  }
-  // カスタム監視スキル: 手で足した分だけ。上位は入れない
-  if (s.klass === MANUAL_ONLY) return out;
-  if (s.autoTop) {
-    const top = rows
-      .filter((r) => metricCount(r, s.metric) >= s.minUsers)
-      .slice()
-      // 同じ人数で並んだ時は「そのジェム自体の使用者が多い方」を上に
-      // (2026-09-18: 5 人で並んだ時に、使用者 8 人の元素系状態異常時キャストが
-      //  使用者 16 人のフリッカーストライクに負けて 19 位で切られていた)
-      .sort(
-        (a, b) =>
-          metricCount(b, s.metric) - metricCount(a, s.metric) ||
-          b.users - a.users ||
-          a.name.localeCompare(b.name),
-      )
-      // 「上位いくつ」は廃止 (2026-09-19 オーナー「上位いくつ要らない、監視ジェムと役割被る」)。
-      // 何ジェム見るかは「監視の上限」だけで決まる (下の out.length >= s.maxGems で止まる)
-      ;
-    for (const r of top) {
-      if (out.length >= s.maxGems) break;
-      if (excluded.has(r.name)) continue; // 手で外した分は飛ばして、次の順位を繰り上げる
-      if (out.some((x) => x.name === r.name)) continue;
-      out.push({ name: r.name, manual: false, note: noteOf(r, s.metric) });
-    }
-  }
-  return out;
-}
-
-function noteOf(r: GemUsageRow, metric: WatchMetric): string {
-  const label = { finished: "完成品", quality23: "品質 23%", level21: "レベル 21", users: "使用" }[metric];
-  return `${label} ${metricCount(r, metric)} / ${r.users} 人`;
+export function watchGems(s: WatchSettings = state.value): WatchGem[] {
+  return s.manual.slice(0, s.maxGems).map((name) => ({ name, manual: true, note: "手動で追加" }));
 }

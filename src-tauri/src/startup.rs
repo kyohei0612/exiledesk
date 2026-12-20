@@ -1,17 +1,15 @@
-//! startup.rs — 起動時の setup (PoB ワーカー / 捌き速度の巡回 / 設定の読み込み / トレイ常駐 / 自動再取得)
+//! startup.rs — 起動時の setup (捌き速度の巡回 / 設定の読み込み / トレイ常駐)。PoB ワーカーと自動再取得は 2026-12-21 に消した (G-07)
 //!
 //! lib.rs から分割 (2026-09-26)。中身は `run()` の `.setup(|app| { ... })` をそのまま移した物。
-
-use std::time::Duration;
 
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    Emitter, Manager,
+    Manager,
 };
 
 use crate::{
-    app_log, instance_guard, market_flow, pob, pob_launcher, seed_data, settings, show_main_window_now, trade2,
+    app_log, instance_guard, market_flow, seed_data, settings, show_main_window_now, trade2,
     WINDOW_SHOWN,
 };
 
@@ -23,12 +21,6 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     //   EXILEDESK_FULLSCREEN=1           … 全画面で開く (録画の大きさをそろえる。オーナー「全画面表示でおｋ、サイズ調整わざわざしなくても」)
     // どちらも無い普段の起動は今まで通り
     build_main_window(app)?;
-    // 2026-09-07: ヘッドレス PoB のスクリプト元は同梱版 (resources/pob) を優先。
-    // 旧実装は CARGO_MANIFEST_DIR 固定で、リリースビルドでは存在しないパスを指していた。
-    app.manage(pob::PobWorker::spawn(pob_launcher::headless_src_dir(
-        &app.handle(),
-    )));
-
     // 2026-09-16: ジェムの売れ行きを 周期ごとに記録する (追跡リストが空なら何もしない)
     // 開発ビルド (debug) では回さない: インストール版と同じ設定で取引所を巡回して問い合わせが倍になる (2026-10-05 オーナー
     // 「開発版はデフォで止めておきたい」)。debug_assertions はコンパイル時に決まり、リリースのビルドでは必ず偽なので本体には入らない。
@@ -167,39 +159,7 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         });
     }
 
-    // ----------------------------------------------------------------
-    // 自動再取得スケジューラ (Phase 設定画面)
-    //
-    // tokio タスクで `auto_refetch_interval_secs` ごとに
-    // `craft-v2-auto-refetch` イベントをフロントに emit する。
-    // 受信側 (craft-v2-store.ts) は `refreshCraftV2()` を呼んで差分更新。
-    //
-    // ループ毎に state から最新 interval を読み直すので、設定 UI で間隔を
-    // 変えても、次の sleep 終了タイミングから新しい値が反映される。
-    // interval == 0 (無効) の時は 1 時間スリープして再判定 → 設定が戻れば復活。
-    // ----------------------------------------------------------------
-    let app_handle = app.handle().clone();
-    tauri::async_runtime::spawn(async move {
-        loop {
-            let interval_secs = app_handle
-                .try_state::<settings::AppSettingsState>()
-                .map(|s| s.get().auto_refetch_interval_secs)
-                .unwrap_or(6 * 3600);
-
-            if interval_secs == 0 {
-                // 無効化中: 周期ごとに復活判定
-                tokio::time::sleep(Duration::from_secs(3600)).await;
-                continue;
-            }
-
-            tokio::time::sleep(Duration::from_secs(interval_secs)).await;
-
-            // フロントへ通知 (window が hide でも emit は届く)
-            if let Some(window) = app_handle.get_webview_window("main") {
-                let _ = window.emit("craft-v2-auto-refetch", ());
-            }
-        }
-    });
+    // 自動再取得スケジューラ (poe.ninja の MOD 一覧を取り直す合図) は 2026-12-21 に消した (G-07)
 
     Ok(())
 }
