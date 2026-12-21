@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- 案 U1T「U1 の手順 + タブ (計算 / お気に入り / 履歴)」(12-21 オーナー「U1」→「繰り返し使ってもらえるように UX も強化」→「タブでお気に入りを表示させたらええんやない履歴とか」)。
+     ?v=first = 初めて (お気に入り・履歴は空) / 無し = 2 回目以降。?t=calc|fav|hist = 開いているタブ。
+     2 回目以降の計算のタブ: そのジェムの前回の値段・回数・前提で開き、① ② は 1 行に畳んで ③ 道を比べるから始まる (値段はいつ打ったかを出し、「直す」で開く)。
+     上のタブと段の帯は付いて来る (sticky)、段の札を押すとその段へ飛ぶ -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>U1T タブ</title>
+<link rel="stylesheet" href="c.css"><link rel="stylesheet" href="p.css"><link rel="stylesheet" href="u.css">
+<style>
+.sticky{position:sticky;top:0;z-index:5;background:rgba(9,7,7,.55);backdrop-filter:blur(8px);padding-top:6px}
+.tabs3{display:flex;gap:4px;border-bottom:1px solid var(--l1)}.tabs3 span{padding:10px 18px;color:var(--t2);font-size:14px}.tabs3 span.on{color:var(--t1);box-shadow:inset 0 -2px 0 var(--red)}
+.tabs3 b{font-weight:400;color:var(--t3);font-size:11px;margin-left:6px}
+.fold1{display:flex;gap:14px;align-items:center;padding:10px 16px;border:1px solid var(--l1);border-radius:12px;background:rgba(18,14,13,.94);margin-bottom:10px}
+.fold1 .sh{margin:0;font-size:14px}.fold1 .fsum{display:flex;gap:16px;flex-wrap:wrap;color:var(--t2);font-size:12px}.fold1 .fsum b{color:var(--t1);font-weight:500}
+.fold1 .old{color:var(--hand)}.fold1 .r{margin-left:auto}
+.star{color:var(--hand);font-size:18px;margin-left:8px}.star.off{color:var(--t3)}
+.favs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.fav{border:1px solid var(--l1);border-radius:14px;background:rgba(18,14,13,.94);padding:14px}
+.fav.lead{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}.fav .gem{margin:0}.fav .gem img{width:40px}.fav .gn{font-size:16px}
+.fav .rt{margin-top:10px;color:var(--t2);font-size:12px}.fav .pp{font:700 24px var(--mincho)}.fav .meta{display:flex;justify-content:space-between;color:var(--t3);font-size:11px;margin-top:6px}
+.fav .meta .old{color:var(--hand)}
+.hist td:nth-child(2),.hist th:nth-child(2){text-align:left}.hist{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hist table{width:100%}
+.emptybox{display:grid;place-items:center;text-align:center;gap:6px;padding:40px;color:var(--t3);border:1px dashed var(--l2);border-radius:14px}
+@media (max-width:767px){.favs,.hist{grid-template-columns:1fr}.fold1{flex-wrap:wrap}.tabs3 span{padding:9px 12px;font-size:13px}}
+</style></head><body>
+<script src="p-data.js"></script><script src="p-parts.js"></script><script src="u-parts.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), FIRST = Q.get("v") === "first", TAB = Q.get("t") ?? "calc";
+// 見本のお気に入り (★)。値は仮 (計算していない)。old = 値段を打ってから 3 日以上 (琥珀)
+const FAVS = [
+  { ja: "アイスショット", en: "Ice Shot", route: "品質 23% を買って結晶", per: 64.6, at: "今日 09:41" },
+  { ja: "スパーク", en: "Spark", route: "自作 (ヴァール → 結晶)", per: 18.2, at: "昨日 22:10" },
+  { ja: "コメット", en: "Comet", route: "完成品を買う (基準)", per: 0, at: "12/17", old: true },
+  { ja: "ガスアロー", en: "Gas Arrow", route: "レベル 21 を買って結晶", per: -6.3, at: "12/15", old: true },
+  { ja: "アーク", en: "Arc", route: "値段がまだ", per: null, at: "—" },
+];
+const RECENT = [["アイスショット", "今日 09:41"], ["スパーク", "昨日 22:10"], ["ボーンケージ", "昨日 21:55"], ["コメット", "12/17"], ["ライトニングアロー", "12/16"]];
+const RECORDS = [["12/21", "アイスショット", "品質 23% を買って結晶", 20, 18.55], ["12/20", "スパーク", "自作 (ヴァール → 結晶)", 30, -2.4], ["12/18", "アイスショット", "品質 23% を買って結晶", 10, 9.1], ["12/17", "コメット", "完成品を買う (基準)", 5, 0]];
+const tabs = `<div class="tabs3">${[["calc", "計算", ""], ["fav", "お気に入り", FIRST ? "0" : FAVS.length], ["hist", "履歴", FIRST ? "0" : RECENT.length]].map(([k, t, n]) => `<span class="${k === TAB ? "on" : ""}">${k === "fav" ? "★ " : ""}${t}${n !== "" ? `<b>${n}</b>` : ""}</span>`).join("")}</div>`;
+const prog = (at) => `<div class="prog">${["① ジェム", "② 値段", "③ 道を比べる", "④ 収支"].map((t, i) => `<span class="${i === at ? "on" : i < at ? "ok" : ""}">${t}</span>`).join("")}</div>`;
+const head = `<div class="head" style="margin-top:14px;margin-bottom:4px"><h1>ヴァールの天秤</h1><span>レベル 21 · 品質 23% のジェムを手に入れる 5 つの道を、1 回あたりの期待収支で比べる</span></div>`;
+const off = (n, t, why) => `<div class="step off"><div class="sh"><span class="n">${n}</span>${t}<i>${why}</i></div></div>`;
+
+function calcFirst() {
+  return `<div class="sticky">${tabs}${prog(0)}</div><div class="step">${pickBig("まず、ジェムを選ぶ")}<p class="u" style="text-align:center;margin:0">ジェム名の横の ★ でお気に入りに入れると、次からは「お気に入り」のタブから前回の値段のまま開けます</p></div>`
+    + off(2, "値段を入れる", "ジェムを選ぶと開く") + off(3, "道を比べる", "値段を入れると出る") + off(4, "収支をつける", "道を選ぶと出る");
+}
+function calcAgain() {
+  const prices = D.states.map((s) => `${s.label} <b>${s.price}</b>`).join(" · ");
+  return `<div class="sticky">${tabs}${prog(2)}</div>
+  <div class="fold1"><div class="sh done"><span class="n">1</span></div><div class="gem" style="margin:0"><img src="${D.gem.art}" alt="" style="width:40px"><div><div class="gn" style="font-size:17px">${D.gem.ja}<span class="star">★</span></div><div class="gs">${D.gem.en} · 必要レベル ${D.gem.req}</div></div></div>
+    <div class="inline r">${ctlInline()}</div></div>
+  <div class="fold1"><div class="sh done"><span class="n">2</span></div><div class="fsum"><span>ジェムの値段 ${prices} ${D.unit}</span><span>素材は相場 (${D.at} 固定) · 直した 1</span><span class="old">値段を打ったのは 今日 09:41</span></div>
+    <div class="r"><button class="btn">直す ▾</button></div></div>
+  <div class="step"><div class="sh"><span class="n">3</span>道を比べる<i>前回の値段・回数・前提で出している</i></div>${heroCard()}${smallCards()}<div class="tiny">▸ 比べ方と「100 ${D.unit}あたりの損益」の意味</div></div>
+  <div class="step"><div class="sh"><span class="n">4</span>収支をつける<i>使った数は期待値 · 売れた数は売れた分を打つ</i><span class="r"><button class="btn">この収支を履歴に残す</button></span></div>${ledger(false).replace('<div class="card">', "<div>")}</div>`;
+}
+function favTab() {
+  if (FIRST) return `<div class="sticky">${tabs}</div><div class="emptybox" style="margin-top:14px"><b style="color:var(--t2)">★ のジェムはまだありません</b>計算のタブでジェム名の横の ★ を押すと、ここに並びます (今の最も得な道と 100 あたりの損益つき)</div>`;
+  return `<div class="sticky">${tabs}</div><div class="head" style="margin:14px 0 10px"><b class="ttl">★ お気に入り</b><span>前回の値段で今の相場から計算し直した最も得な道 · 押すと計算のタブで前回の値段のまま開く · 琥珀 = 値段が 3 日以上前</span>
+    <span style="margin-left:auto" class="tiny">並び: <button class="lnk">100 あたりの損益</button> · <button class="lnk">最近</button></span></div>
+  <div class="favs">${FAVS.map((g, i) => `<div class="fav ${i === 0 ? "lead" : ""}"><div class="gem"><img src="${D.gem.art}" alt=""><div><div class="gn">${g.ja}<span class="star">★</span></div><div class="gs">${g.en}</div></div></div>
+    <div class="rt">${g.route}</div><div class="pp ${g.per == null ? "dim" : g.per > 0 ? "up" : g.per < 0 ? "down" : "dim"}">${g.per == null ? "—" : g.per === 0 ? "0 基準" : f.money(g.per, true)}<span class="u"> / 100 ${D.unit}</span></div>
+    <div class="meta"><span class="${g.old ? "old" : ""}">値段 ${g.at}</span><span><button class="lnk">開く</button></span></div></div>`).join("")}
+    <div class="fav" style="display:grid;place-items:center;color:var(--t3);border-style:dashed">+ 計算のタブで ★ を押すと増える</div></div>`;
+}
+function histTab() {
+  if (FIRST) return `<div class="sticky">${tabs}</div><div class="emptybox" style="margin-top:14px">見たジェムと、残した収支がここに並びます</div>`;
+  return `<div class="sticky">${tabs}</div><div class="hist" style="margin-top:14px">
+  <div class="card"><div class="head" style="margin-bottom:6px"><b class="ttl">最近見たジェム</b><span>押すと前回の値段で開く</span></div>
+    <table><tbody>${RECENT.map(([g, t]) => `<tr><td>${g}</td><td class="dim">${t}</td><td><button class="lnk">開く</button> <span class="star off">☆</span></td></tr>`).join("")}</tbody></table></div>
+  <div class="card"><div class="head" style="margin-bottom:6px"><b class="ttl">残した収支</b><span>④ の「この収支を履歴に残す」で 1 行</span></div>
+    <table><thead><tr><th>日</th><th>ジェム · 道</th><th>回数</th><th>収支</th></tr></thead><tbody>${RECORDS.map(([d, g, r, n, p]) => `<tr><td class="dim">${d}</td><td>${g}<div class="u">${r}</div></td><td>${n}</td><td class="${p > 0 ? "up" : p < 0 ? "down" : "dim"}">${f.money(p, true)}</td></tr>`).join("")}
+    <tr class="tot"><td>合計</td><td>4 回の記録</td><td>65</td><td class="up">${f.money(25.25, true)}</td></tr></tbody></table>
+    <div class="tiny"><button class="lnk">ジェムごとにまとめる</button><button class="lnk">記録を消す</button></div></div></div>`;
+}
+const body = TAB === "fav" ? favTab() : TAB === "hist" ? histTab() : FIRST ? calcFirst() : calcAgain();
+document.body.innerHTML = TOP + FOUR_CSS + `<div class="wrap one">${head}${body}${SRC}</div>`;
+</script></body></html>
