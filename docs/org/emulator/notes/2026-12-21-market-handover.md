@@ -82,3 +82,20 @@ C (付け替えの照らし、作る前に必ず):
 2. gates.ts の表に `"/ranking.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ (次の取り直しの 7 分後まで、Y-40)", what: "相場のランキングの表 (E-07)" }`。system.md の道の表に同じ 1 行 (持ち主 分析)。
 3. index.ts の文: 頭の注の「相場 (poe2scout、値段の無いフォージマークは poe.ninja → KV "market")」→「相場 (poe.ninja → KV "market"・"ranking"、engine.md E-07)」、毎時 15 分の cron の注と alert の文「poe2scout から取れない」→「poe.ninja から取れない」。
 4. 中継 `/api/poe2scout/*` は Web のランキング (デザイン) が出来て、読む所が 0 になってから止める (案 C の ④)。まだ src/api/poe2scout/http.ts が開発版と取引履歴の始まりの日 (fetchLeagueStartEpoch) で使っている。
+
+## 8. 相場の読み先をランキングの表 1 つに揃える (12-21 オーナー「ウェブ相場はランキングを参照するから参照先がちがうね整理しようか」→「進めて」、段取りの案)
+今: サーバーは同じ取りから KV を 2 つ書く (`market` = /boot.json の相場の形、`ranking` = /ranking.json)。中身の値は同じで形だけ違う。揃えた後: **読むのは KV `ranking` (= /ranking.json) 1 つ**。相場ストアの形 (品の id・英語名・高貴建て) は、読む側が同じ関数 `ninjaMarket` で表から作る。
+
+段取り (上から順。1〜3 は 1 つの出しに入れる):
+1. ジン (共通): 表の形と組み立ての関数を、Tauri を読まない `src/services/market/ninja-table.ts` に移す (NinjaEconomy・NinjaRow・ninjaMarket・ninjaRanked・ninjaTrends・ninjaBaseTrends。今は views/currency/ninja-economy.ts の中)。`state/market-store.ts` の読み口の既定を「/ranking.json → ninjaMarket」にし、poe2scout の取り (fetchLeagues・fetchItems) への落ちを消す。`/ranking.json` が取れない時は、ビルドの控え `/ranking-fallback.json` を読む (`services/market/ranking.ts`)。`scripts/build-market-fallback.mjs` は /ranking.json を写す。engine.md E-07 を「みなランキングの表 1 つ」に言い直す (同じ commit)。
+2. ほかの部の 1〜2 行 (ブラック経由):
+   - デザイン `src/web/main.ts`: /boot.json から相場を入れる setMarketLoader を外す (相場ストアの既定に任せる)。`src/web/boot.ts`: 型 Boot の market と控え /market-fallback.json の読みを外す (live・visitors だけ)。`MarketNotice.vue` は marketStore を見るだけなら触らない。
+   - アプリ `src/main.ts`: setMarketLoader を外す (アプリは段取り 4 までは ninja-economy の直の取りを読み口にするので、今のままでもよい。外すのは 4 の時)。
+   - デイリー `server/live/src/daily/routes.ts`: お題の相場の写し `prices` を KV market でなく、`market.ts` が出す `marketJsonOf(env)` (KV ranking から ninjaMarket と同じ形) に。D1 の過去のお題の写しは今の形のままなので、daily-cost.ts は触らない。
+   - サーバー管理人 `server/live/src/index.ts`: /boot.json の market の欄は移りの間 (段取り 3) は残す。
+3. 古い版のブラウザ: 出しの前に読み込んだ古い JS は /boot.json の market を読む。移りの間はサーバーが KV market を ranking から作って書き続け、/boot.json の market の欄も残す (値は同じ表から = ずれない)。次の出し (Web の新しい JS が行き渡った後) で、サーバー管理人が /boot.json の market の欄を外し、ジンが KV market を書くのをやめる (デイリーは 2 の marketJsonOf で KV ranking から作るので困らない)。ビルドの /market-fallback.json もその時に止める。
+4. アプリ (段取り ②): 本番に /ranking.json が出た後の版で、`ninja-economy.ts` の直の取り (fetchAll・index-state・15 本) を消し、`getNinjaEconomy` を /ranking.json 1 本に (ジン)。`src/main.ts` の読み口 (アプリ部長) と `src-tauri/capabilities` の poe.ninja の許可 (アプリ部長) を外す。A-10・A-11 の言い直しはアプリ部長。
+5. 中継 `/api/poe2scout` (④): 1 で相場ストアの落ち先が無くなり、Web で poe2scout を読むのは取引履歴の始まりの日 (アプリだけ) と取引所のペア (アプリだけ) だけになる。Web のランキングの画面が出来たらサーバー管理人が道を止める。
+
+設計図: E-07 (ジン、1 で)。Y-40 (開いた時に聞くのは /boot.json と /ranking.json の 2 本、どちらも次の取り直しの 7 分後まで覚える)・Y-41 (控えは /ranking-fallback.json)・Y-51 (KV は ranking 1 つ、移りの間だけ market も) はサーバー管理人の紙なので、文の案を 1 の commit に入れるかはブラックが決める。
+別の形 (選ばない): /boot.json の market の欄にランキングの表をそのまま入れる (開いた時の問い合わせは 1 本のまま)。古い JS が欄の形の違いで控えに落ちるので、移りが荒い。
