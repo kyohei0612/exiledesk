@@ -5,7 +5,7 @@ import { startLogSender } from "./services/telemetry/log-sender";
 import { setMarketLoader } from "./state/market-store";
 import { getNinjaEconomy, ninjaMarket } from "./views/currency/ninja-economy";
 
-// 相場はアプリでは poe.ninja の economy から (A-10、2026-12-21)。素のブラウザでは null を返し、相場ストアは今までの取り方のまま
+// 相場はサーバーの表 /ranking.json から (poe.ninja を取るのはサーバーだけ、A-10)。読めなければ null で、相場ストアは前の値のまま
 setMarketLoader(async () => {
   const e = await getNinjaEconomy().catch(() => null);
   return e ? ninjaMarket(e) : null;
