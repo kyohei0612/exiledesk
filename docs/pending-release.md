@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| カレンシー相場の値段の推移 (Web、スイッチ無し = 出すと出る、A-17b、12-21、アプリ部長。オーナー 12-21「おけ」。出す順: サーバー (server/live の推移の貯め ジン b89c5e9e9・5b36ea4f2 と道 /ranking-history.json 44222cb3d) が先 → deploy:web。出した後に確かめる: 本番の ?page=market で行を押すと右の欄に 7 日の線、/ranking-history.json?id=divine が 200 で hourly に点、48 時間の札は毎時の点が 2 つ貯まってから押せる) | e53b3d4a4・d3d4a6409・9f6c8fafa | 相場のタブで品の行を押すと、右の欄に値段の推移 (48 時間・7 日) が出るようにしました。目盛りに通貨も出ます | Click an item in the Market tab to see its price history (48 hours / 7 days) in a side panel, with the currency on the axis |
+| カレンシー相場の値段の推移 (アプリ、次のアプリの版 R-40、A-17b、12-21、アプリ部長。オーナー 12-21「おけ」。Web と同じ画面。道 /ranking-history.json はサーバーの出しの後に効く (それまでは 7 日を表の線で埋める)) | e53b3d4a4・d3d4a6409・9f6c8fafa | カレンシー相場で品の行を押すと、右の欄に値段の推移 (48 時間・7 日) が出るようにしました | Click an item in Currency Market to see its price history (48 hours / 7 days) in a side panel |
 | ヴァールの天秤 (Web、スイッチ vaalGemWeb を RELEASED へ、U-49g・A-30〜A-36、12-21、デザイン部長 + ジェム部長。上のタブ「ヴァールの天秤」と ?page=vaal。出した後に確かめる: 本番の相場 (/ranking.json) で ② の素材の単価と ③ の札の数が入るか) | 536533ffb・d82b2f37f・d127f951d・7c584ec56 (ジェム部長の覚える口 27bc8b468) | Web にヴァールの天秤を追加。ジェムをレベル 21・品質 23% にする 5 つの道を、今の相場で「100 あたりの損益」で比べ、収支もつけられます。★ のお気に入りと履歴 (最近見たジェム・残した収支) で、次からは前回の値段のまま開けます | Added Vaal Scales to the web version: compare 5 routes to a level 21 / 23% gem by profit per 100 at today's prices and track your results. Star gems and use History to reopen them with your last prices |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
