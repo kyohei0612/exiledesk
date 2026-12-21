@@ -34,16 +34,16 @@ export const SALE_ROWS: readonly SaleRow[] = [
   {
     key: "level21",
     get label() { return tr("レベル 21 (品質 20%)", "Level 21 (20% quality)"); },
-    get condition() { return tr("レベル 21 · 品質 20% · コラプト済 · 2 重コラプトなし", "Level 21 · 20% quality · corrupted · not twice corrupted"); },
+    get condition() { return tr("レベル 21 · 品質 20% · コラプト済 · 二重コラプトなし", "Level 21 · 20% quality · corrupted · not Twice Corrupted"); },
   },
   {
     key: "quality23",
     get label() { return tr("品質 23%", "23% quality"); },
-    get condition() { return tr("品質 23% · コラプト済 · 2 重コラプトなし (レベル不問)", "23% quality · corrupted · not twice corrupted (any level)"); },
+    get condition() { return tr("品質 23% · コラプト済 · 二重コラプトなし (レベル不問)", "23% quality · corrupted · not Twice Corrupted (any level)"); },
   },
   {
     key: "finished",
     get label() { return tr("完成品 (21 · 23%)", "Finished (21 · 23%)"); },
-    get condition() { return tr("レベル 21 · 品質 23% · 2 重コラプト済", "Level 21 · 23% quality · twice corrupted"); },
+    get condition() { return tr("レベル 21 · 品質 23% · 二重コラプト済", "Level 21 · 23% quality · Twice Corrupted"); },
   },
 ];
