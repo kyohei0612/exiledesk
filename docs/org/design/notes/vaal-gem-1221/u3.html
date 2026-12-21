@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- 案 U3「ジェムから開く」: 未選び = ページ全体がジェム選び (探す欄 + よく使うジェムの札)。選ぶと上にジェムの帯 (設定もここ)、
+     その下に段のタブ「道を比べる / 収支 / 値段・素材・前提」。値段が空の時は答えの上に「あと 3 つで比べられる」の赤い帯 (欄そのもの) を出す -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>U3 ジェムから開く</title>
+<link rel="stylesheet" href="c.css"><link rel="stylesheet" href="p.css"><link rel="stylesheet" href="u.css"></head><body>
+<script src="p-data.js"></script><script src="p-parts.js"></script><script src="u-parts.js"></script>
+<script>
+const NEED = new URLSearchParams(location.search).get("s") === "need";
+const cards = `<div class="gemcards">${POPULAR.map((g, i) => `<div><b>${g}</b><small>スキルジェム · 前に選んだ物から</small></div>`).join("")}</div>`;
+const band = `<div class="gemband"><div class="gem"><img src="${D.gem.art}" alt=""><div><div class="gn">${D.gem.ja}</div><div class="gs">${D.gem.en} · ${D.gem.kind} · 必要レベル ${D.gem.req} · <button class="lnk">ジェムを替える</button></div></div></div>
+  <div class="inline">${ctlInline()}</div></div>`;
+const ask = `<div class="ask"><div style="min-width:170px"><b class="ttl">あと 3 つで比べられる</b><div class="u">ジェムの値段を入れる (トレードで見る)</div></div>${saleRow(true)}</div>`;
+const tabs = `<div class="tabs2"><span class="on">道を比べる</span><span>収支</span><span>値段 · 素材 · 前提</span></div>`;
+const answer = `<div class="hero2">${heroCard().replace('class="card hero"', 'class="card hero" style="grid-template-columns:1fr;margin:0"')}${smallCards("quad")}</div>`;
+const priceLine = `<div class="tiny" style="margin-top:14px">ジェムの値段 ${D.states.map((s) => `${s.label} <b>${s.price}</b>`).join(" · ")} ${D.unit} · 素材は相場 (${D.at}) · <button class="lnk">値段 · 素材 · 前提 のタブで直す</button></div>`;
+document.body.innerHTML = TOP + FOUR_CSS + `<div class="wrap one" style="max-width:1260px">` + (EMPTY
+  ? `<div class="step" style="margin-top:16px">${pickBig("どのジェムを賭けますか")}<div style="display:grid;justify-items:center">${cards}</div></div>
+     <div class="step off"><div class="sh">選ぶと: 5 つの道の比べ → 収支 → 値段・素材・前提 のタブが開く</div></div>`
+  : `<div style="margin-top:16px">${band}</div>${NEED ? ask : ""}${tabs}${answer}${priceLine}<div class="tiny">▸ 比べ方と「100 ${D.unit}あたりの損益」の意味</div>`) + SRC + `</div>`;
+</script></body></html>

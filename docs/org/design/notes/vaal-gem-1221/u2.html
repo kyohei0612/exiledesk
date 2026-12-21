@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- 案 U2「答えが真ん中」: 上の 1 本の帯に選び、左 = 入れる値 (ジェムの値段・素材)、真ん中 = 答え (選んだ道 + 道の順位)、右 = 収支のまとめ (売れた数もここで打つ)。
+     収支の全部の表は真ん中〜右の下に。未選び = 真ん中が「ジェムを選ぶ」の 1 枚、左右は薄くして触れない -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>U2 答えが真ん中</title>
+<link rel="stylesheet" href="c.css"><link rel="stylesheet" href="p.css"><link rel="stylesheet" href="u.css"></head><body>
+<script src="p-data.js"></script><script src="p-parts.js"></script><script src="u-parts.js"></script>
+<script>
+const bar = `<div class="bar" style="display:flex;gap:14px;align-items:center;padding:10px 14px;border:1px solid var(--l1);border-radius:12px;background:rgba(18,14,13,.94)">
+  <b class="ttl" style="white-space:nowrap">ヴァールの天秤</b><input class="in" style="width:240px" placeholder="ジェムを探す" value="${EMPTY ? "" : D.gem.ja}">
+  ${EMPTY ? "" : `<div class="gem" style="margin:0"><img src="${D.gem.art}" alt="" style="width:36px"><div class="gs">${D.gem.en} · 必要レベル ${D.gem.req}</div></div>`}<span style="flex:1"></span><div class="inline">${ctlInline()}</div></div>`;
+const left = `<aside class="col ${EMPTY ? "dim2" : ""}"><div class="lab" style="margin-top:0"><span class="n">1</span>ジェムの値段<i>手で入れる</i></div>
+  ${D.states.map((s) => `<div class="sale"><div class="r1"><div class="nm">${s.label}<small>${s.cond}</small></div><input value="${EMPTY ? "" : s.price}" placeholder="—"><span class="u">${D.unit}</span></div><div class="tiny" style="margin-top:4px">${trade}</div></div>`).join("")}
+  <div class="lab"><span class="n">2</span>素材の単価<i>相場 · 直した 1</i></div>${D.mats.map((m) => `<div class="mat">${m.label}<span>${inp(m.price, m.id === "cry")}</span></div>`).join("")}
+  <div class="tiny"><button class="lnk">今の相場に更新</button><button class="lnk">単価を相場に戻す</button></div><div class="tiny" style="margin-top:8px">▸ 前提 (推定、ここで変えられる)</div></aside>`;
+const rank = `<div class="card"><div class="head" style="margin-bottom:6px"><b class="ttl">道の順位</b><span>100 ${D.unit}あたりの損益 · 押すと大きな札と収支がその道に</span></div><div class="rank">
+  ${[...D.routes].sort((a, b) => b.per100 - a.per100).map((r) => `<div class="${r.best ? "on" : ""}"><span class="pick ${r.best ? "on" : ""}"></span><span>${r.label}<div class="u">1 回 ${f.money(r.cost)} · 完成 ${f.pct(r.pFin)} · 赤字 ${f.pct(r.run.pLoss)}</div></span>
+  ${strip(r.out, 90)}<b class="${cls(r)}">${r.base ? "0 基準" : f.money(r.per100, true)}</b></div>`).join("")}</div></div>`;
+const cost = D.ledgerUse.reduce((a, r) => a + priceOf(r.ref) * r.qty, 0), sales = D.ledgerSold.reduce((a, r) => a + (r.price ?? priceOf(r.ref)) * (r.qty ?? 0), 0);
+const right = `<aside class="col sumcard ${EMPTY ? "dim2" : ""}"><div class="lab" style="margin-top:0">収支<i>${D.n} 回 · ${BEST.label}</i></div>
+  <div class="big2 ${sales - cost >= 0 ? "up" : "down"}">${EMPTY ? "—" : f.money(sales - cost, true)} <small class="u">${D.unit}</small></div>
+  <dl><dt>費用合計</dt><dd>${EMPTY ? "—" : f.money(cost)}</dd><dt>売上合計</dt><dd>${EMPTY ? "—" : f.money(sales)}</dd><dt>1 回あたり</dt><dd>${EMPTY ? "—" : f.money((sales - cost) / D.n, true)}</dd></dl>
+  <div class="lab">売れた数<i>売れた分を打つ</i></div>${D.ledgerSold.map((r) => `<div class="mat">${r.label}<span><input class="num" value="${EMPTY ? "" : r.qty ?? ""}" placeholder="0"></span></div>`).join("")}
+  <div class="tiny"><button class="lnk">収支の表 ▾ (下)</button><button class="lnk">全部 0 に</button></div></aside>`;
+const center = EMPTY ? `<main><div class="card">${pickBig("ジェムを選ぶ")}</div></main>`
+  : `<main>${heroCard().replace('class="card hero"', 'class="card hero" style="grid-template-columns:1fr"')}${rank}</main>`;
+document.body.innerHTML = TOP + `<div class="w3">${bar}${left}${center}${right}${EMPTY ? "" : `<div class="wide">${ledger(false)}</div>`}<div class="wide">${SRC}</div></div>`;
+</script></body></html>

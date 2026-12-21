@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- 案 U1「手順に沿って上から」: 1 列で ① ジェム → ② 値段 → ③ 答え → ④ 収支 と上から進む。左右の差が出ない。
+     未選び = ① だけ大きく開き、②〜④ は薄い見出しだけ。値段が空の間は ③ の代わりに ② の空の欄を赤で光らせる (「不足: …」の文は出さない) -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>U1 手順</title>
+<link rel="stylesheet" href="c.css"><link rel="stylesheet" href="p.css"><link rel="stylesheet" href="u.css"></head><body>
+<script src="p-data.js"></script><script src="p-parts.js"></script><script src="u-parts.js"></script>
+<script>
+const prog = (at) => `<div class="prog">${["① ジェムを選ぶ", "② 値段を入れる", "③ 道を比べる", "④ 収支をつける"].map((t, i) => `<span class="${i === at ? "on" : i < at ? "ok" : ""}">${t}</span>`).join("")}</div>`;
+const off = (n, t, why) => `<div class="step off"><div class="sh"><span class="n">${n}</span>${t}<i>${why}</i></div></div>`;
+const head = `<div class="head" style="margin-top:16px"><h1>ヴァールの天秤</h1><span>レベル 21 · 品質 23% のジェムを手に入れる 5 つの道を、1 回あたりの期待収支で比べる</span></div>`;
+document.body.innerHTML = TOP + FOUR_CSS + `<div class="wrap one">${head}` + (EMPTY
+  ? prog(0) + `<div class="step">${pickBig("まず、ジェムを選ぶ")}</div>` + off(2, "値段を入れる", "ジェムを選ぶと開く") + off(3, "道を比べる", "値段を入れると出る") + off(4, "収支をつける", "道を選ぶと出る")
+  : prog(2)
+  + `<div class="step"><div class="sh done"><span class="n">1</span>ジェム<span class="r"><button class="lnk">選び直す</button></span></div>
+     <div class="inline"><div class="gem" style="margin:0"><img src="${D.gem.art}" alt=""><div><div class="gn">${D.gem.ja}</div><div class="gs">${D.gem.en} · ${D.gem.kind} · 必要レベル ${D.gem.req}</div></div></div><span style="flex:1"></span>${ctlInline()}</div></div>`
+  + `<div class="step"><div class="sh done"><span class="n">2</span>値段<i>ジェムの値段は手で入れる (売値と買う道の買値) · 素材は相場</i></div>
+     <div class="split"><div><div class="lab" style="margin-top:0">ジェムの値段</div>${saleRow(false)}</div><div><div class="lab" style="margin-top:0">素材の単価</div>${matGrid()}</div></div>
+     <div class="tiny" style="margin-top:10px">▸ 前提 (確率は公開されていないので推定。ここで変えられる、保存しない)</div></div>`
+  + `<div class="step"><div class="sh"><span class="n">3</span>道を比べる<i>大きな札 = 収支に使う道 (既定は最も得)</i></div>${heroCard()}${smallCards()}<div class="tiny">▸ 比べ方と「100 ${D.unit}あたりの損益」の意味</div></div>`
+  + `<div class="step"><div class="sh"><span class="n">4</span>収支をつける<i>使った数は期待値で入っている · 売れた数は売れた分を打つ</i></div>${ledger(false).replace('<div class="card">', "<div>")}</div>`)
+  + SRC + `</div>`;
+</script></body></html>
