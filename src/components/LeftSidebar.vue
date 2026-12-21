@@ -3,8 +3,19 @@
 import { poeSession } from "../state/poe-session";
 import { APP_VERSION, changelogOpen } from "../state/changelog";
 import { SUPPORT_LINKS, supportOpen } from "../state/support";
+import { onMounted, ref } from "vue";
+import { getVersion } from "@tauri-apps/api/app";
+import { isTauriRuntime } from "../utils/isTauriRuntime";
 
 defineProps<{ active: string }>();
+/**
+ * 左下の版はアプリの版 (tauri.conf.json、R-40。設定の画面と同じ getVersion)。
+ * 前は package.json の版 (= Web の版) を出していて、自動更新で 1.0.30 なのに「v1.0.28」と出た (2026-12-21 オーナー)。素のブラウザで開いた時だけ package.json の版
+ */
+const appVersion = ref(APP_VERSION);
+onMounted(() => {
+  if (isTauriRuntime()) getVersion().then((v) => (appVersion.value = v)).catch(() => {});
+});
 /** 画面ごとのアイコン (ゲームの絵、scripts/build-ui-art-from-client.mjs) */
 const NAV_ART: Record<string, string> = {
   "econ-currency": "currency", "trade-history": "trade", "vaal-scales": "vaal", settings: "settings",
@@ -102,7 +113,7 @@ const groups = (["economy", "tools"] as const)
     <!-- 支援 (投げ銭)。リンクが 1 つも無ければ出さない (2026-10-10) -->
     <div class="mt-auto flex flex-col items-start">
     <button v-if="SUPPORT_LINKS.length" type="button" class="g-btn sm mx-4" title="ExileDesk を支援する" @click="supportOpen = true">支援する</button>
-    <button type="button" class="g-plain self-start px-4 pb-3 pt-2 text-[11px] text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-accent-focus)]" title="更新履歴を見る" @click="changelogOpen = 'all'">v{{ APP_VERSION }} · 更新履歴</button>
+    <button type="button" class="g-plain self-start px-4 pb-3 pt-2 text-[11px] text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-accent-focus)]" title="更新履歴を見る" @click="changelogOpen = 'all'">v{{ appVersion }} · 更新履歴</button>
     </div>
   </aside>
 </template>

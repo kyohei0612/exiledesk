@@ -33,7 +33,7 @@
 | R-18 | 口 | — |
 | R-19 | 口 | — |
 | R-20 | 印 | scripts/admin/reply-bg.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/server.mjs:get・scripts/admin/source.mjs:REPLY_TTL・scripts/admin/source.mjs:reply ほか 9 |
-| R-40 | 印 | scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:lock |
+| R-40 | 印 | scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:lock・src/components/LeftSidebar.vue:appVersion |
 | R-41 | 印 | scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:up |
 | R-42 | 印 | scripts/asset-packs.mjs:(頭)・scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:packs |
 | R-43 | 印 | scripts/app-latest-json.mjs:(頭)・scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:m |
