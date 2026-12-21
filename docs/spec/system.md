@@ -279,7 +279,7 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
 
 - **Y-50 出どころの順は E-01、作り直しは台本で**: 〔口〕 ゲームのデータの出どころの順と食い違いの決め方は E-01〜04。同梱のデータは `scripts/` の作り直しの台本で作り (表は ARCHITECTURE.md「データの出どころ」)、手で直す値は直しのファイルに出どころ付きで置く (E-04)。データの直しの持ち主はジン部長。
   - 有効。出どころ: E-01〜04、ARCHITECTURE.md。確かめ: engine.md の確かめ方。
-- **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe.ninja の economy (取り方・リーグ・値段の形・出さない品は engine.md E-07〜09、持ち主はジン部長) → live の cron (毎時 15 分) → KV `ranking` (ランキングの表) → /ranking.json → 画面とアプリ (相場ストアの形は読む側が同じ関数で作る、表示の通貨は `state/display-currency.ts`)。デイリーのお題の相場の写しも同じ表から作る (`market.ts` の `marketJsonOf`)。ビルドの時に控え `ranking-fallback.json` を /ranking.json の写しで作る。KV は `ranking` 1 つ (`market` は 12-21 の次の出しで止めた)。
+- **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe.ninja の economy (取り方・リーグ・値段の形・出さない品は engine.md E-07〜09、持ち主はジン部長) → live の cron (毎時 15 分) → KV `ranking` (ランキングの表) → /ranking.json → 画面とアプリ (相場ストアの形は読む側が同じ関数で作る、表示の通貨は `state/display-currency.ts`)。デイリーのお題の相場の写しも同じ表から作る (`market.ts` の `marketJsonOf`)。ビルドの時に控え `ranking-fallback.json` を /ranking.json の写しで作る。KV は表の `ranking` と、同じ cron が表から貯める値段の推移 `ranking-hourly` (48 時間、毎時書き直す)・`ranking-daily` (日ごと、1 日 1 回足す) の 3 つ (書きは 1 日 50 回ほど、外への本数は増えない。形と配り口 /ranking-history.json は engine.md E-07)。`market` は 12-21 の次の出しで止めた。
   - 有効 (本番のサーバーは次の出しから)。出どころ: 10-07・10-10 (boot.ts・market.ts)、12-17 (フォージマークの穴埋め)、12-21 オーナー「進めて」(出どころを poe.ninja の 1 つに・読み先をランキングの表 1 つに)。確かめ: /ranking.json の at が 1 時間以内。
 - **Y-52 外の API を試しに叩かない**: 〔口〕 Claude・部長は調べ物で外の API (poe2scout・poe.ninja) を叩かない。公式の取引所 (トレード) は Y-42b。仕様の確かめで 1〜2 本だけなら先に断ってから。読むだけのページ (poe2db・wiki・ドキュメント) はよい。スキンの poe2db 取り直しは 1 日 1 回まで。
   - 有効。出どころ: 09-16 (メモ api-probing-policy)、docs/org/skins/README.md 2。確かめ: —。

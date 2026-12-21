@@ -42,7 +42,7 @@
 | Y-35b | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-share.js:ID |
 | Y-40 | 印 | server/live/src/index.ts:one |
 | Y-41 | 印 | scripts/build-market-fallback.mjs:(頭)・scripts/dev-ranking-fallback.mjs:(頭)・src/services/market/ranking.ts:(頭) |
-| Y-42 | 印 | server/live/src/index.ts:scheduled・src/state/market-store.ts:MarketLoader |
+| Y-42 | 印 | server/live/src/index.ts:scheduled・server/live/src/market/history.ts:(頭)・src/state/market-store.ts:MarketLoader |
 | Y-43 | 印 | server/live/src/feedback-images.ts:MAX_IMAGES・server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:MAX_CONTEXT・server/live/src/feedback.ts:REPLY_DAYS・server/live/src/gates.ts:Num |
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
 | Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |
@@ -53,7 +53,7 @@
 | Y-47 | 口 | — |
 | Y-50 | 口 | — |
 | Y-51 | 印 | server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market.ts:(頭) |
-| Y-52 | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:urls・scripts/daily-fetch-home.mjs:fetched・scripts/dev-ranking-fallback.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
+| Y-52 | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:urls・scripts/daily-fetch-home.mjs:fetched・scripts/dev-ranking-fallback.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) ほか 1 |
 | Y-42b | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
 | Y-53 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/_daily-roll-entry.ts:roll・scripts/_marks.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭) ほか 5 |
 | Y-53b | 印 | scripts/check-all.mjs:NOTICE・scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:bad・scripts/check-poe2db-daily.mjs:urls・scripts/check-poe2db-daily.mjs:outside ほか 1 |

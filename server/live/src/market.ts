@@ -10,6 +10,7 @@
 import { alert } from "./monitor";
 import type { Env, Fetch } from "./types";
 import { fetchNinjaEconomy, marketOf, type MarketItem, type MarketLeague, type NinjaEconomy } from "./market/ninja";
+import { recordHistory } from "./market/history";
 
 export { NINJA_MIN_UNITS } from "./market/ninja";
 /** ランキングの表 (NinjaEconomy の JSON)。/ranking.json がそのまま返す */
@@ -53,7 +54,7 @@ export async function marketJsonOf(env: Env): Promise<string | null> {
 }
 
 /**
- * poe.ninja から取り直して KV "ranking" に置き、表を返す。一部の種類が取れない時は前の表の行を残して控え (異常) に 1 行、
+ * poe.ninja から取り直して KV "ranking" に置き、値段の推移 (market/history.ts) に 1 点足して、表を返す。一部の種類が取れない時は前の表の行を残して控え (異常) に 1 行、
  * 全部取れない・リーグが無い時は投げる (前の値は残る)
  */
 export async function refreshMarket(env: Env, fetchFn: Fetch = fetch, now = new Date()): Promise<NinjaEconomy> {
@@ -63,5 +64,7 @@ export async function refreshMarket(env: Env, fetchFn: Fetch = fetch, now = new 
   const e = await fetchNinjaEconomy(fetchFn, prev, now);
   if (e.failed.length) await alert(env, "相場の取得 (ninja)", `取れなかった種類 (前の値のまま): ${e.failed.join(", ").slice(0, 200)}`, fetchFn, now);
   await env.LIVE.put(RANKING_KEY, JSON.stringify(e));
+  // 値段の推移 (KV ranking-hourly・ranking-daily、market/history.ts)。外へは行かない。落ちても表はそのまま
+  try { await recordHistory(env, e, now); } catch (err) { await alert(env, "相場の推移", `貯められない: ${String(err).slice(0, 200)}`, fetchFn, now); }
   return e;
 }
