@@ -173,6 +173,7 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   ["check-emu-frame (U-49f)", [run("scripts/check-emu-frame.mjs")], 60],
   ["check-vaal-look (U-49g)", [run("scripts/check-vaal-look.mjs")], 60],
   ["check-web-tabs (Y-116)", [run("scripts/check-web-tabs.mjs")], 60],
+  ["check-ui-names (Y-67、控え)", [run("scripts/check-ui-names.mjs"), "--root", tree], 60],
   ["check-tree-forge-b (U-86b)", [run("scripts/check-tree-forge-b.mjs")], 60],
   ["check-post-plus (P-28・P-29・P-77b)", [run("scripts/check-post-plus.mjs")], 120],
   // 12-15 総点検 1215-D-2・1215-F-10: 見張りの入口 (ここ・出す前の見張り・レシピ回し・出しの門) が回す台本と部品が守りの一覧 (G-48) に当たらなければ赤 = 足し忘れを止める
