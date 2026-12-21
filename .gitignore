@@ -54,3 +54,6 @@ docs/org/white/notes/
 
 # 回しの記録と確かめの絵の置き場 (片付けは scripts/tidy-local.mjs)。残したい物だけ git add -f
 progress/
+
+# 開発用の相場の控え (scripts/dev-ranking-fallback.mjs が作る。本番は build-market-fallback.mjs が上書き、engine.md E-07)
+public/ranking-fallback.json

@@ -4,7 +4,7 @@
 // 12-21 (engine.md E-07): 外 (poe2scout) へは行かず、サーバーが 1 時間おきに poe.ninja から作った表を写す (取るのはサーバーだけ)。
 //   ranking-fallback.json = /ranking.json (相場の読み先はこの表 1 つ。読む側は src/services/market/ranking.ts)
 //   market-fallback.json  = /boot.json の相場 (移りの間だけ、古い JS の src/web/boot.ts が読む。次の出しで止める = notes/2026-12-21-market-handover.md の 8)
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const OUT = process.env.WEB_OUT || "dist-web";
@@ -20,6 +20,8 @@ try {
   writeFileSync(join(OUT, "ranking-fallback.json"), JSON.stringify(t));
   console.log(`相場の控え (ランキング): ${t.league} 品目 ${t.rows.length} (${new Date(t.at).toISOString()})`);
 } catch (e) {
+  // public/ から写った開発用の控え (scripts/dev-ranking-fallback.mjs、手元で作った古い値) は本番へ出さない
+  rmSync(join(OUT, "ranking-fallback.json"), { force: true });
   console.warn("相場の控え (ランキング) は作れなかった (前の版の物は無くなる):", String(e));
 }
 try {

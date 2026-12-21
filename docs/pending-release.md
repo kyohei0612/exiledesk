@@ -1,5 +1,7 @@
 # 開発版で OK 待ちの物 (OK が出たらすぐ本番)
 
+**出しの順 (相場、12-21、ジン部長・デザイン部長の注、engine.md E-07)**: 相場の読み先をランキングの表 1 つにした (9700f8c71・cf969f179・1986424f5) 後の初めての出しは、**サーバー (server/live) を先に出し、cron (毎時 15 分) が KV ranking を書いて https://exiledesk-live.exiledesk.workers.dev/ranking.json が 200 になったのを見てから Web を出す**。Web の作りの控え /ranking-fallback.json も /ranking.json から作るため (scripts/build-market-fallback.mjs)。順が逆だと本番の Web は相場が空になる。済んだらこの段を消す。
+
 2026-10-17 オーナー「残りはシミュレーターの実装だけ一緒に作る。ほかは開発版でチェックしたらすぐ出せるように」。
 10-24 から本番は main をそのまま出す (revert・別の worktree は使わない、段取り docs/org/dev/notes/2026-10-24-main-release.md)。OK 待ちの物は src/web/release-flags.ts のスイッチで本番の作りだけ隠し、OK が出たら RELEASED に名前を 1 行足す。
 確かめ (11-18 夜から、R-09): 作った部長が画面で確かめて直す → オーナーの確かめ (R-13) で OK → この表に行 → オーナーの「出して」でブラックが最終チェック長に渡して出す (出す前に触らない、R-18) → 設計図の後片付け (R-03)。出す前の見張り (R-06b〜e・R-18・G-65) が × なら出しは止まる (R-15 は 11-23 に撤回)。出す: 版上げ R-06・更新内容の日英 R-11・裏方 R-07 (設計図 docs/spec/release.md)。
