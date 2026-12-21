@@ -6,7 +6,8 @@
  */
 import { computed, type ComputedRef } from "vue";
 import { roundMoney } from "../../state/display-currency";
-import { expectedCounts, expectedSales, type RouteId, type SaleSlot } from "./model";
+import { expectedSales, type RouteId, type SaleSlot } from "./model";
+import { ledgerCounts } from "./ledger-stage";
 import { fmtQty, type EachKey, type GemLedger, type LedgerRowDef, type SoldKey } from "./ledger-book";
 import type { useGemCorrupt } from "./useGemCorrupt";
 
@@ -71,8 +72,9 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
    * (オーナー指示 2026-09-20:「コラプト結晶、ジェム 20、完成品の割合は期待値のデフォを必ず記載」)。
    */
   const counts = computed(() => {
+    // 相場が欠けて経路が計算できない間も前提の確率から数える (A-35、オーナー 12-21「期待値でデフォで入力しといてくれ」)
     const route = g.routes.value.find((x) => x.id === ledgerRouteId.value);
-    return route?.ok ? expectedCounts(route, ledger.value.attempts, { exact: true }) : null;
+    return ledgerCounts(ledgerRouteId.value, route, g.params.value, ledger.value.attempts);
   });
 
   const ledgerRows = computed(() => {
@@ -81,7 +83,7 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
     return routeRows(g, ledgerRouteId.value).map((r) => {
       // 結晶と原石は「できた個数」から連鎖で数える (期待値 × 回数 ではない)
       const auto =
-        r.key === "crystal" && c ? c.crystals : r.key === "uncut20" && c ? c.uncut20 : r.perAttempt == null ? 0 : r.perAttempt * l.attempts;
+        r.key === "crystal" ? c.crystals : r.key === "uncut20" ? c.uncut20 : r.perAttempt == null ? 0 : r.perAttempt * l.attempts;
       const override = l.qty[r.key] ?? null;
       const qty = override ?? auto;
       const each = l.unit[r.key] ?? null;
@@ -112,8 +114,8 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
     ];
     const c = counts.value;
     return rows.map((r) => {
-      // 売れた数も連鎖で数えた個数 (切り下げ)。相場が揃っていない間は 0
-      const auto = c ? c[r.slot] : exp ? Math.floor(exp[r.slot].qty * l.attempts) : 0;
+      // 売れた数も期待値の個数 (相場が揃っていない間も前提の確率から)
+      const auto = c[r.slot];
       const override = l.sold[r.qtyKey] ?? null;
       const qty = override ?? auto;
       const price = r.each ?? r.market;

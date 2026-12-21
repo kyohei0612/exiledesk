@@ -13,7 +13,7 @@ import { openExternal } from "../../services/trade2/open-external";
 import { MATERIAL_DESC, cost, fmtBuy, fmtStamp, money, moneyFixed, unit } from "./ui";
 import { fmtQty } from "./ledger";
 import type { useGemCorrupt } from "./useGemCorrupt";
-import { expectedCounts } from "./model";
+import { ledgerCounts } from "./ledger-stage";
 
 const props = defineProps<{ g: ReturnType<typeof useGemCorrupt> }>();
 const g = props.g;
@@ -32,7 +32,8 @@ const craft = computed(() => g.routes.value.find((r) => r.id === "craft") ?? nul
  */
 /** 完成の個数 (「0.08928571428571427 個」と丸めずに出ていた。2026-09-26) */
 const fmtFinished = (n: number): string => (Number.isInteger(n) ? String(n) : n.toFixed(2));
-const counts = computed(() => (craft.value?.ok ? expectedCounts(craft.value, attempts.value, { exact: true }) : null));
+// 相場が欠けても前提の確率から数える (収支と同じ ledgerCounts、A-35・オーナー 12-21)
+const counts = computed(() => ledgerCounts("craft", craft.value ?? undefined, g.params.value, attempts.value));
 /**
  * 素材表: 自作 1 回あたりの数と費用、N 回分。
  * 結晶と原石は期待値 (結晶は片方当たった時に賭ける場合だけ、原石は壊れなかった物だけ)。
