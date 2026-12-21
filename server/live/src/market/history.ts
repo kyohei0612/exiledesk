@@ -4,7 +4,8 @@
  * 外へは取りに行かない: cron が毎時作るランキングの表 (market/ninja.ts) の値 (神建て) を KV に貯めるだけ (Y-42・Y-52)。
  * 無料枠 (KV の書き 1,000/日・cron の CPU 10ms) に収めるため、鍵を 2 つに分け、列の形で持つ (アプリ部長と決めた形、notes/2026-12-21-market-handover.md の 11):
  *   ranking-hourly = 直近 48 時間の毎時の点。毎時書き直す (24 回/日)
- *   ranking-daily  = 日ごと 1 点 (その日の最後の値 = 23 時台 UTC の cron の値)。1 日 1 回足す。鍵が無い・リーグが変わった時はその場で作る
+ *   ranking-daily  = 日ごと 1 点 (その日の最後の値 = 23 時台 UTC の cron の値)、直近 7 日。1 日 1 回足す。鍵が無い・リーグが変わった時はその場で作る
+ *   (12-21 オーナー「7日までの推移にしようか負荷的に負荷なかったらずっとで良さそうやが」→ まず 7 日。ずっとにする時は DAILY_POINTS を変える)
  * 値は有効 4 桁。リーグが変わったら作り直す。点が無い所は null。並びは古い → 新しい。
  * 配り口は /ranking-history.json?id=<品の id> (historyResponse) で、1 品ずつ端のキャッシュ (Cache API) に次の取り直しの 7 分後まで置く。
  */
@@ -14,6 +15,8 @@ import type { NinjaEconomy } from "./ninja";
 export const HOURLY_KEY = "ranking-hourly";
 export const DAILY_KEY = "ranking-daily";
 export const HOURLY_POINTS = 48;
+/** 日ごとの点の数 (直近 7 日) */
+export const DAILY_POINTS = 7;
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
 /** その日の最後の値を取る cron の時 (UTC)。毎時 15 分の cron のうち 23:15 */
@@ -66,7 +69,7 @@ export async function recordHistory(env: Env, e: NinjaEconomy, now: Date): Promi
   const dailyRaw = await env.LIVE.get(DAILY_KEY);
   const daily = parse(dailyRaw);
   if (now.getUTCHours() !== DAILY_HOUR_UTC && daily && daily.league === e.league) return;
-  await env.LIVE.put(DAILY_KEY, JSON.stringify(addPoint(daily, e, Math.floor(ms / DAY) * DAY, DAY, Infinity)));
+  await env.LIVE.put(DAILY_KEY, JSON.stringify(addPoint(daily, e, Math.floor(ms / DAY) * DAY, DAY, DAILY_POINTS)));
 }
 
 /** 1 品の推移 (画面が読む形)。無ければ null */
@@ -76,8 +79,9 @@ export function pick(s: Series | null, id: string): { t0: number; step: number; 
 }
 
 /**
- * GET /ranking-history.json?id=<品の id> → { id, league, hourly: {t0, step, v} | null, daily: {t0, step, v} | null }。
- * 1 品ずつ端のキャッシュに maxAge 秒置く (押されるたびに KV を読まない)。id が無ければ 400
+ * GET /ranking-history.json?id=<品の id> → { league, id, hourly: {t0, step, v}, daily: {t0, step, v} } (アプリ部長と決めた形)。
+ * 片方に品が無ければその側は v が空。両方に無ければ 404 (画面は今の表の 7 日の線で埋める)。
+ * 1 品ずつ端のキャッシュに maxAge 秒置く (404 も。押されるたびに KV を読まない)。id が無ければ 400
  */
 export async function historyResponse(url: URL, env: Env, ctx: ExecutionContext, maxAge: number, headers: Record<string, string>): Promise<Response> {
   const id = url.searchParams.get("id") ?? "";
@@ -88,8 +92,11 @@ export async function historyResponse(url: URL, env: Env, ctx: ExecutionContext,
   const hit = cache ? await cache.match(key) : undefined;
   if (hit) return hit;
   const [hourly, daily] = await Promise.all([env.LIVE.get(HOURLY_KEY, { cacheTtl: 300 }), env.LIVE.get(DAILY_KEY, { cacheTtl: 300 })]).then((r) => r.map(parse));
-  const body = { id, league: hourly?.league ?? daily?.league ?? null, hourly: pick(hourly, id), daily: pick(daily, id) };
-  const res = new Response(JSON.stringify(body), { headers: { ...h, "cache-control": `public, max-age=${maxAge}` } });
+  const ph = pick(hourly, id), pd = pick(daily, id);
+  const body = ph || pd
+    ? { league: hourly?.league ?? daily?.league ?? null, id, hourly: ph ?? { t0: 0, step: HOUR, v: [] }, daily: pd ?? { t0: 0, step: DAY, v: [] } }
+    : { error: "まだ無い", id };
+  const res = new Response(JSON.stringify(body), { status: ph || pd ? 200 : 404, headers: { ...h, "cache-control": `public, max-age=${maxAge}` } });
   if (cache) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
