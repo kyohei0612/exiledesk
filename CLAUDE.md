@@ -36,6 +36,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリはオー
 | 管理画面 (admin/、この PC だけ) | system.md K 節 (Y-110〜)、docs/org/analytics/README.md |
 | 監査・見張りの機械管理 | audit.md (AU-xx)、docs/org/audit/README.md |
 | デスクトップアプリ (Tauri の 4 画面・src-tauri)・アプリのリリース | app.md (A-xx)、R-40〜R-44、docs/org/app/README.md |
+| ヴァールの天秤 (ジェムコラプトの賭け・自動ジェム監視、アプリと Web の計算) | app.md D 節 (A-30〜A-45)、docs/org/gem/README.md |
 
 ## 動かし方
 - 開発: `pnpm dev:web` (port 1440) はサーバー係が Bash の裏で立てる (アプリ内ブラウザは切ってある、G-54 ⑦ (e))。Web 版は http://localhost:1440/web.html (`/` はアプリの入口)。

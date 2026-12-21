@@ -141,7 +141,7 @@ function engineFiles(files, root = REPO) {
   return [...new Set([...stage, ...own.filter(([o]) => o === "ジン").map(([, f]) => f)])];
 }
 // 設計図が先 (G-35) の範囲: 設計図の紙のある部の src
-const SPEC_DEPTS = new Set(["ジン", "エミュ", "シミュ", "チュートリアル", "デイリー", "デザイン", "アプリ"]); // アプリは 12-21 (G-07 の言い直し、app.md)
+const SPEC_DEPTS = new Set(["ジン", "エミュ", "シミュ", "チュートリアル", "デイリー", "デザイン", "アプリ", "ジェム"]); // アプリは 12-21 (G-07 の言い直し、app.md)・ジェムは 12-21 (app.md の D 節)
 
 // 文で縛る物 (G-48): package.json の version の外 (版上げの version の行だけは数えない。scripts は印 hooks = needsHooksMark)・見た目の見張りの表
 function wordedBreaks(msg, root, list) {

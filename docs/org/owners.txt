@@ -1,7 +1,7 @@
 # ファイル → 持ち主の部 (2026-10-20、オーナー OK)。各部の README の地図・docs/ARCHITECTURE.md の「部ごとの持ち場」と食い違ったら、ここが正。
 # 形: <glob> <部>。下の行ほど強い (CODEOWNERS と同じ)。* = / を越えない、** = どこまでも。
 # 引く: node scripts/owner-of.mjs <パス…>  /  書きかけを部ごとに: node scripts/owner-of.mjs --status
-# 部: デザイン (デザイン部長 = 両方の画面で使う部品 for-share・共通の部品・見た目・言語の切り替えと用語集、10-23。i18n のゲームのデータ (名前・MOD の文の JSON) は共通 = ジン部長のまま) / エミュ (エミュ部長 = エミュの画面の UI/UX だけ、10-22 深夜にジン部長から分けた。中身はエンジンの入口) / 共通 (境目・土台・共通の部品・英語、持ち主はジン部長。10-21 に開発部長から移した。見張り check-engine-entry が「ジン」の src/services を入口の外として数えるので名前は分ける) / ジン (エンジン部) / サーバー (サーバー管理人がサーバー管理人を兼任、10-23) / 最終チェック (最終チェック長) / シミュ / チュートリアル (シミュ部長の持ち物) / 解析 / 分析 / 動画 (動画編集長) / 記事 (記事編集長、10-22) / 組織 (docs/org の各部の md は各部) / アプリ (アプリ部長、12-21。決まりは docs/spec/app.md)
+# 部: デザイン (デザイン部長 = 両方の画面で使う部品 for-share・共通の部品・見た目・言語の切り替えと用語集、10-23。i18n のゲームのデータ (名前・MOD の文の JSON) は共通 = ジン部長のまま) / エミュ (エミュ部長 = エミュの画面の UI/UX だけ、10-22 深夜にジン部長から分けた。中身はエンジンの入口) / 共通 (境目・土台・共通の部品・英語、持ち主はジン部長。10-21 に開発部長から移した。見張り check-engine-entry が「ジン」の src/services を入口の外として数えるので名前は分ける) / ジン (エンジン部) / サーバー (サーバー管理人がサーバー管理人を兼任、10-23) / 最終チェック (最終チェック長) / シミュ / チュートリアル (シミュ部長の持ち物) / 解析 / 分析 / 動画 (動画編集長) / 記事 (記事編集長、10-22) / 組織 (docs/org の各部の md は各部) / アプリ (アプリ部長、12-21。決まりは docs/spec/app.md) / ジェム (ジェム部長、12-21。ヴァールの天秤、決まりは app.md の D 節)
 
 # 土台・境目・共通の部品・英語 (ジン部長、部の名前は「共通」)
 **                                   共通
@@ -38,7 +38,6 @@ src/services/craft-v2/types/aggregate.ts 共通
 src/services/craft-v2/types/options.ts 共通
 src/services/craft-v2/types/raw.ts   共通
 src/services/craft-v2/types.ts       共通
-src/services/market/legacy-rune.ts   共通
 src/services/trade2/auto-price.ts    共通
 src/services/trade2/league.ts        共通
 src/services/trade2/localize.ts      共通
@@ -55,16 +54,6 @@ src/services/trade2/stat-kinds.ts    共通
 src/views/currency/currency-ranking-cache.ts アプリ
 src/views/currency/format.ts         アプリ
 src/views/currency/useCurrencyRanking.ts アプリ
-src/views/gem-corrupt/gem-list.ts    共通
-src/views/gem-corrupt/materials.ts   共通
-src/views/gem-corrupt/model-counts.ts 共通
-src/views/gem-corrupt/model-probs.ts 共通
-src/views/gem-corrupt/model-routes.ts 共通
-src/views/gem-corrupt/model-types.ts 共通
-src/views/gem-corrupt/model.ts       共通
-src/views/gem-corrupt/row-query.ts   共通
-src/views/gem-corrupt/search.ts      共通
-src/views/gem-corrupt/ui.ts          共通
 src/views/unique-trend/unique-trend-data.ts 共通
 src/views/unique-trend/useUniqueTrend.ts 共通
 
@@ -340,3 +329,34 @@ scripts/check-flag-age.mjs           最終チェック
 scripts/poe2db-crawl*                リサーチ
 scripts/yt-subs*                     リサーチ
 scripts/subs-annotate*               リサーチ
+
+# 相場 (カレンシーの値段) はジン部長 (部の名前は「共通」= エンジンの外の境目)。12-21 オーナー「ならジン部長へ移動管理」、G-48 の印 (ブラック 272)。案 docs/org/emulator/notes/2026-12-21-market-handover.md の 2
+src/services/market/**               共通
+server/live/src/market.ts            共通
+server/live/src/market/**            共通
+src/views/currency/ninja-economy.ts  共通
+src/views/currency/ninja-categories.ts 共通
+
+# ヴァールの天秤 (ジェムコラプトの賭け・自動ジェム監視、アプリと Web の計算) はジェム部長。12-21 オーナー「ジェム部長新設で」、G-48 の印 (ブラック 272)。案 docs/org/gem/notes/2026-12-21-gem-dept-setup.md の 2。決まりは app.md の D 節 (A-30〜A-45)
+src/views/VaalScales.vue             ジェム
+src/views/GemCorrupt.vue             ジェム
+src/views/GemWatch.vue               ジェム
+src/views/gem-corrupt/**             ジェム
+src/views/gem-watch/**               ジェム
+src/state/gem-watch-auto.ts          ジェム
+src/state/watch-replace.ts           ジェム
+src/state/watch-settings.ts          ジェム
+src/state/watch-settings-defaults.ts ジェム
+src/components/CountInput.vue        ジェム
+src/components/AttemptsSelect.vue    ジェム
+src/components/WatchToggleButton.vue ジェム
+src/components/WatchReplaceDialog.vue ジェム
+src/components/SoldListDialog.vue    ジェム
+src/components/sold-list-rows.ts     ジェム
+src/data/flow-seed.json              ジェム
+src/services/flow-seed.ts            ジェム
+src-tauri/src/market_flow.rs         ジェム
+src-tauri/src/market_flow/**         ジェム
+scripts/check-gem-math.mjs           ジェム
+scripts/check-flow.mjs               ジェム
+docs/org/gem/**                      ジェム
