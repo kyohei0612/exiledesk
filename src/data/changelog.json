@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.29",
+  "date": "2026-12-21",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "Web に「カレンシー相場」のタブを追加。アプリと同じカレンシーのランキングを見られます",
+    "en": "Added a Currency Market tab to the web version with the same currency ranking as the app"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "短剣の MOD の出やすさを、poe2db で公開された数に合わせました (器用さ・知性・火 / 雷のダメージ追加・近接スキルのレベルなど 45 段)",
+    "en": "Dagger modifier weights now match the values newly published on poe2db (45 tiers, including Dexterity, Intelligence, added Fire/Lightning damage and melee skill levels)"
+   }
+  ]
+ },
+ {
   "v": "1.0.28",
   "date": "2026-12-20",
   "items": [
@@ -830,24 +848,6 @@
     "area": "",
     "text": "チュートリアル: クラフトのコースを PoE2 1.0 に合わせて直しました (グローブのコースを外し、ワンド・スピア・アミュレット・ブーツのコースは空のマジックから始まるように。エッセンス・お告げのコースの止まりも直しました)",
     "en": "Tutorial: updated the crafting courses for PoE2 1.0 (removed the gloves course; the wand, spear, amulet and boots courses now start from an empty magic item; fixed the essence / omen course getting stuck)"
-   }
-  ]
- },
- {
-  "v": "0.1.895",
-  "date": "2026-12-09",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事: 人の記事の一覧の札とクラフト台の右の列「新しい記事」に、題から自動で作るサムネが出るようになりました",
-    "en": "Posts: article cards in the list and the \"New posts\" column next to the crafting desk now show a thumbnail generated from the title"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事: 書く画面で、サムネの背景を 20 通りから選べるようになりました (選ばない時はおまかせ)",
-    "en": "Posts: when writing, you can pick the thumbnail background from 20 styles (or leave it on automatic)"
    }
   ]
  }

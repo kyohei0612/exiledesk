@@ -1,4 +1,8 @@
 {
+  "1.0.29": [
+    "Added a Currency Market tab to the web version with the same currency ranking as the app",
+    "Dagger modifier weights now match the values newly published on poe2db (45 tiers, including Dexterity, Intelligence, added Fire/Lightning damage and melee skill levels)"
+  ],
   "1.0.28": [
     "Pasting a unique item into the Simulator no longer breaks it; it now says the item couldn't be imported and why",
     "Updated the Japanese text of three Abyss spell modifiers that were shown in English, and of the Surpassing chance to Pierce modifier, to match 1.0",
