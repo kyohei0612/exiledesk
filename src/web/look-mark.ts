@@ -21,7 +21,7 @@ function markEmuFrame(): void {
 }
 
 /** 印を付ける画面 (page.ts の page の値)。"" = クラフトステージ、page=base = その入口のベース選び (オーナー 12-11「おｋ」)、page=sim-base = シミュのベース選び (12-11「おｋ」)、page=sim-mods・page=sim-tree = シミュの完成の MOD と木 */
-const FORGE_PAGES = new Set<string>(["", "page=base", "page=sim-base", "page=sim-mods", "page=sim-tree", "page=vaal", "page=market"]); // page=vaal = ヴァールの天秤 (Web、U-49g)・page=market = 相場 (U-49h)
+const FORGE_PAGES = new Set<string>(["", "page=base", "page=sim-base", "page=sim-mods", "page=sim-tree", "page=vaal", "page=market", "page=skins"]); // page=vaal = ヴァールの天秤 (Web、U-49g)・page=market = 相場 (U-49h)・page=skins = コスメ (U-49i)
 /** 前方一致で印を付ける画面: デイリー (page=daily・page=daily-start、お題の q 付きも。開発版だけで、見た目はオーナーの OK 待ち) */
 const FORGE_PREFIX = ["page=daily"];
 const isForge = (p: string): boolean => FORGE_PAGES.has(p) || FORGE_PREFIX.some((x) => p.startsWith(x));

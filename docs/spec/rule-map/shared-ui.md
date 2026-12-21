@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 141 (印 123・口 18・表 0)。印のある行 132・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 142 (印 124・口 18・表 0)。印のある行 133・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -119,6 +119,7 @@
 | U-49f | 印 | scripts/build-blog-pages.mjs:FRAME_CSS・scripts/check-emu-frame.mjs:(頭)・src/style.css:<style>・src/styles/emu-frame.css:<style>・src/web/look-mark.ts:EMU_FRAME |
 | U-49g | 印 | scripts/check-vaal-look.mjs:(頭)・src/styles/vaal-web.css:<style>・src/web/MarketWebPage.vue:(頭)・src/web/WebApp.vue:VaalWebPage・src/web/look-mark.ts:FORGE_PAGES ほか 17 |
 | U-49h | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:pageTs・src/web/MarketWebPage.vue:(頭)・src/web/WebApp.vue:MarketPage・src/web/look-mark.ts:FORGE_PAGES ほか 5 |
+| U-49i | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:iM・src/web/look-mark.ts:FORGE_PAGES |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭)・src/styles/vaal-web.css:<style> |
 | U-51 | 印 | src/components/for-share/shelf/CurrencyShelf.vue:foldFlip・src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |

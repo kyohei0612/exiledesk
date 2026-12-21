@@ -8,6 +8,7 @@
 //   ⑤ 収支の売れた数は既定 0 (CountInput の placeholder-value が 0)、使った数は期待値 (r.auto)
 //   ⑥ src/web/vaal/ のファイルは 500 行まで
 // U-49h 相場のタブ (Web) のつなぎ: ⑦ スイッチ marketWeb の下で ?page=market・上のタブ「相場」(ヴァールの天秤の左)・中身はアプリの CurrencyRanking を embedded で (app.md の相場の節)
+// U-49i コスメのページも印: ⑨ look-mark.ts の FORGE_PAGES に page=skins (天秤・相場と同じ。赤の差し色 data-vaal-web は付けない)
 // 使い方: node scripts/check-vaal-look.mjs   (落ちたら exit 1)
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -68,6 +69,10 @@ if (!pageTs.includes('marketPage.value = p === "page=market" && flag("marketWeb"
 const iM = tabs.indexOf('data-mode-tab="market"'), iV = tabs.indexOf('data-mode-tab="vaal"');
 if (iM < 0 || iV < 0 || iM > iV || !tabs.includes("flag('marketWeb')")) bad.push("U-49h ⑦ 上のタブ「相場」がヴァールの天秤の左に無い (スイッチ marketWeb の下)");
 if (!mw.includes("<CurrencyRanking embedded />") || !mw.includes("closeMarketPage")) bad.push("U-49h ⑦ MarketWebPage.vue が CurrencyRanking を embedded で置いていない / 戻るが無い");
+
+// ⑨ U-49i
+if (!/FORGE_PAGES = new Set<string>\(\[[^\]]*"page=skins"/.test(read("src/web/look-mark.ts"))) bad.push("U-49i ⑨ look-mark.ts の FORGE_PAGES に page=skins が無い");
+if (readdirSync(path.join(R, "src/views/skins")).some((f) => f.endsWith(".vue") && read(`src/views/skins/${f}`).includes("data-vaal-web"))) bad.push("U-49i ⑨ コスメのページに赤の差し色の印 data-vaal-web がある");
 
 if (bad.length) {
   console.error(`check-vaal-look: 落ち ${bad.length}\n  ` + bad.join("\n  "));
