@@ -1,33 +1,20 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-
+// アプリ (Tauri) の入口。決まりは docs/spec/app.md (A-01 画面と窓・A-02 自動の更新・A-40 取引所の門番)
 // OAuth は方針として実装なし（オーナー判断 2026-05-09）
 // 2026-12-21 (G-07): アプリはカレンシーランキング・取引履歴・ヴァールの天秤・設定だけ。PoB・poe.ninja・使用率ランキング・クラフト発見の口は消した
 pub mod trade2;  // POE2 公式 trade2 API client (CORS 制約 + rate limit のため Rust 経由)
-pub mod settings;  // 設定画面 (2026-05-23): autostart / close_to_tray / auto-refetch 永続化
+pub mod settings;  // 設定画面 (2026-05-23): autostart / close_to_tray の永続化
 pub mod asset_packs; // 画像パック (2026-09-29): 画像はインストーラーに入れず GitHub Release asset-packs から 1 回だけ落とす
 pub mod instance_guard;  // 2 重起動の防止とスタートアップ登録の自己修復 (2026-09-15)
-pub mod app_log;
-pub mod seed_data;        // 同梱データ (自動ジェム監視まわり) の取り込み (2026-09-18)         // app_data_dir/exiledesk.log (2026-09-18 オーナー「エラーログ見て欲しい」)
+pub mod app_log;  // app_data_dir/exiledesk.log (2026-09-18 オーナー「エラーログ見て欲しい」)
 pub mod market_flow;  // 捌き速度の追跡 (2026-09-16): trade2 のクエリ単位で 周期ごとに出品の消失率を記録
 pub mod trade_history;  // 取引履歴 (マーチャント履歴) の連動 (2026-09-16): アプリ内ログイン + 履歴 API
 mod startup;  // 起動時の setup (巡回 / 設定 / トレイ)。2026-09-26 に run() から分割
 
 use tauri::{Manager, WindowEvent};
 
-/// テンプレ由来 (`tauri create-app` の hello world example)。
-/// Low-L9 (2026-05-22): 実プロダクトでは未使用。削除可能だが、
-/// invoke_handler 登録から外すと UI 側の dev サンプルが壊れる懸念があるため残置。
-/// 開発ビルド (target\debug) か。フロントの自動更新は開発ビルドでは走らせない
-/// (2026-10-03: 開発ビルドの自動更新がインストール版を入れ替えて、開発用の環境変数ごと起動し直していた)
-#[tauri::command]
-fn app_is_debug() -> bool {
-    cfg!(debug_assertions)
-}
-
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
+/// メインの窓の最小の内寸 (論理px)。窓は startup.rs の build_main_window で作る (A-01)
+pub(crate) const MIN_W: u32 = 1660;
+pub(crate) const MIN_H: u32 = 860;
 
 /// メインウィンドウを現在のモニタの可視領域(work area)内へクランプ＆再配置する。
 ///
@@ -65,10 +52,10 @@ fn clamp_into_visible_area(window: &tauri::WebviewWindow) {
         return;
     }
 
-    // tauri.conf.json の minWidth 1280 / minHeight 600 (論理px) を物理px へ換算した下限ガード。
+    // 窓の最小 (MIN_W×MIN_H、論理px) を物理px へ換算した下限ガード。
     let scale = monitor.scale_factor();
-    let min_w_phys = (1280.0 * scale).round() as i32;
-    let min_h_phys = (600.0 * scale).round() as i32;
+    let min_w_phys = (MIN_W as f64 * scale).round() as i32;
+    let min_h_phys = (MIN_H as f64 * scale).round() as i32;
 
     // 2. 外寸(装飾込み) と 内寸(コンテンツ領域) を取得し、装飾差を実測する。
     let outer = match window.outer_size() {
@@ -176,7 +163,7 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![instance_guard::TRAY_ONLY_ARG]),
         ))
-        // Phase 設定画面: 設定 state (× ボタン / autostart / auto-refetch 周期)
+        // Phase 設定画面: 設定 state (× ボタン / autostart)
         .manage(settings::AppSettingsState::default())
         // 起動時の処理は startup.rs (2026-09-26 に 300 行ルールで分割)
         .setup(|app| startup::setup(app))
@@ -201,12 +188,9 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            greet,
-            app_is_debug,
             instance_guard::mark_show_on_restart,
             show_main_window,
             trade2::trade2_search,
-            trade2::trade2_search_count,
             trade2::trade2_fetch,
             trade2::trade2_reserve,
             trade2::trade2_reserve_cancel,

@@ -1,6 +1,8 @@
 /**
  * use-gem-sale.ts — ジェムコラプト収支の売値 (手入力 or trade2) と、現物の値段の取得
  *
+ * 決まり: A-34 (docs/spec/app.md) = 売値は取引所の 3 条件の最安。先に捌き速度の記録の最安 (同じリーグの物だけ) を出す。
+ *
  * useGemCorrupt.ts から切り出し (2026-09-26)。
  *   売値: 手入力、または trade2 で最安を 3 回検索 (レベル 21 / 品質 23% / 完成品)。
  *         「鑑定 ↗」は API を叩かず ?q= でトレードサイトを開く (レート制限に当たらない)。
@@ -60,9 +62,11 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
       if (selected.value) applyRecordedSale(selected.value.en, false);
     });
   }
-  /** 記録の最安値を高貴建てに直す */
+  /** 記録の最安値を高貴建てに直す。記録のリーグが今の取引所のリーグと違えば使わない (A-34) */
   function recordedExalted(key: SaleKey, en: string): { exalted: number; at: number } | null {
-    const st = flow.value?.states?.[watchKey(en, key)];
+    const f = flow.value;
+    if (!f || !f.league || f.league !== tradeLeague.value) return null;
+    const st = f.states?.[watchKey(en, key)];
     const amount = st?.cheapest_amount;
     if (st == null || amount == null || !(amount > 0)) return null;
     const r = rates.value;
@@ -94,7 +98,7 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
   /**
    * 現物 50 件の取り直しを我慢する時間。
    * 1 回で search 1 + fetch 5 = **6 リクエスト** 使う (売値の 3 条件で別に 6 使うので、
-   * ジェムを選ぶたびに 12)。5 分 28 回の枠にすぐ届くので、自動で取る時はこの時間内なら使い回す。
+   * ジェムを選ぶたびに 12)。門番の 5 分 22 本 (A-40) にすぐ届くので、自動で取る時はこの時間内なら使い回す。
    * 「再取得」を押した時は必ず取り直す。
    */
   const BASE_BUY_FRESH_MS = 30 * 60 * 1000;

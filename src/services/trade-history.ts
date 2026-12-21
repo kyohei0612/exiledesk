@@ -10,7 +10,8 @@
  *     自分の取得時刻を窓ごとに数えて、上限の 1 回手前で止める (公式サイトや PoE Overlay II が使う分の余白)
  *   - 応答の state が上限に近ければその窓ぶん、締め出し中ならその窓ぶん待つ (窓が埋まったまま解除直後に押すとまた締め出されるため)
  *
- * 2026-09-26: 保存と窓の計算 / 1 件の読み取り / 制限ヘッダの読み取りは trade-history/ 以下に分割 (ここから再 export)。
+ * 2026-09-26: 保存と窓の計算 / 1 件の読み取り / 制限ヘッダの読み取りは trade-history/ 以下に分割 (使う物だけここから再 export)。
+ * 守る決まり: A-21 (ログイン)・A-25 (履歴の取得の間隔)
  */
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -19,17 +20,7 @@ import { historyBudget, loadStored, save, type Game } from "./trade-history/stor
 import { listOf, parseEntry } from "./trade-history/parse";
 import { clock, describeRateLimit, rulesOf, waitFromRateLimit } from "./trade-history/rate-limit";
 
-export {
-  MIN_INTERVAL_MS,
-  loadStored,
-  historyBudget,
-  type Game,
-  type TradeEntry,
-  type BudgetWindow,
-  type HistoryBudget,
-} from "./trade-history/store";
-export { parseEntry } from "./trade-history/parse";
-export { describeRateLimit, waitFromRateLimit } from "./trade-history/rate-limit";
+export { loadStored, historyBudget, type Game, type TradeEntry } from "./trade-history/store";
 
 export interface FetchOutcome {
   ok: boolean;
@@ -53,9 +44,20 @@ export async function logout(): Promise<void> {
   await invoke("trade_history_logout");
 }
 
-export async function tradeLeagues(game: Game): Promise<string[]> {
-  if (!isTauriRuntime()) return [];
-  return invoke<string[]>("trade_history_leagues", { game });
+/** 取引所のリーグ一覧はゲームごとに起動中 1 回だけ取って覚える (A-23。画面を開くたびに門番の枠を 1 本ずつ食っていた)。失敗・空の時は覚えない */
+const leaguesCache = new Map<Game, Promise<string[]>>();
+export function tradeLeagues(game: Game): Promise<string[]> {
+  if (!isTauriRuntime()) return Promise.resolve([]);
+  let p = leaguesCache.get(game);
+  if (!p) {
+    p = invoke<string[]>("trade_history_leagues", { game });
+    p.then(
+      (l) => void (l.length === 0 && leaguesCache.delete(game)),
+      () => void leaguesCache.delete(game),
+    );
+    leaguesCache.set(game, p);
+  }
+  return p;
 }
 
 /** ログイン用ウィンドウが閉じられた時 */

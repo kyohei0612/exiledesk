@@ -1,5 +1,6 @@
 //! market_flow/seed.rs — 記録の書き出し / 取り込み (同梱データ) と出品者名の伏せ字
 //!
+//! 決まり: A-44 (docs/spec/app.md) = 同梱の捌き速度データは今のリーグと同じ物だけ入れる。
 //! market_flow.rs から分割 (2026-09-26)。
 use super::*;
 
@@ -62,12 +63,20 @@ pub fn market_flow_export_seed(app: tauri::AppHandle, path: String) -> Result<(S
 ///
 /// **こちらに無い銘柄と、こちらより新しい銘柄だけ**入れる。サブ機で自分が測った分は消さない。
 /// 監視リストは触らない (どのジェムを追うかはその機体の設定のまま)。
+/// 同梱のリーグがこちらの記録のリーグ (= 監視の今のリーグ、A-43) と違う時・どちらかが空の時は入れずに Err を返す
+/// (A-44。0.x のリーグの値段が 1.0 の記録に混ざらないように。Err ならフロントは取り込み済みの印を付けず、次の起動でまた試す)。
 /// 返り値は入れた銘柄数。
 #[tauri::command]
 pub fn market_flow_import_seed(app: tauri::AppHandle, json: String) -> Result<usize, String> {
     let seed: FlowStore = serde_json::from_str(&json).map_err(|e| format!("同梱データを読めません: {e}"))?;
     let _guard = store_lock();
     let mut store = load_store(&app);
+    if seed.league.is_empty() || store.league.is_empty() || seed.league != store.league {
+        return Err(format!(
+            "同梱データのリーグ ({}) が今のリーグ ({}) と違うので入れません",
+            seed.league, store.league
+        ));
+    }
     let mut n = 0usize;
     for (key, mut st) in seed.states {
         // 念のためこちら側でも落とす (古い同梱データには追跡中の分が入っている)

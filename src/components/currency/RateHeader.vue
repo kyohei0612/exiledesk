@@ -1,6 +1,7 @@
 <!--
   RateHeader.vue — 基準レート帯: 神→高貴 / 神→カオス / カオス→高貴 を各行に分け、過去 7 日グラフ + %
   CurrencyRanking.vue から切り出し (2026-09-07)。3 行は同型なので rows 配列で描画。
+  決まり: A-14 (値はランキングで選んだリーグのレート = 親が渡す divinePrice / chaosDivinePrice)
 -->
 <script setup lang="ts">
 import { computed } from "vue";
@@ -30,7 +31,27 @@ interface RateRow {
   /** 3 行目 (カオス→高貴) は補助扱いで淡色 */
   muted: boolean;
 }
-const rows = computed<RateRow[]>(() => [
+/** 向きを入れ替えた線 (値は逆数、変化率は 最初/最後 - 1) */
+function invertTrend(t: ItemTrend | null): ItemTrend | null {
+  if (!t || t.spark.length < 2 || t.spark.some((v) => !(v > 0))) return null;
+  const first = t.spark[0];
+  const last = t.spark[t.spark.length - 1];
+  return { spark: t.spark.map((v) => 1 / v), changePct: (first / last - 1) * 100 };
+}
+/** 値が 1 未満の行は向きを入れ替えて出す (「1 カオス = 0.3 高貴」→「1 高貴 = 3.3 カオス」) */
+function readable(r: RateRow): RateRow {
+  if (!(r.value > 0) || r.value >= 1) return r;
+  return {
+    ...r,
+    fromIcon: r.toIcon,
+    fromLabel: r.toLabel,
+    toIcon: r.fromIcon,
+    toLabel: r.fromLabel,
+    value: 1 / r.value,
+    trend: invertTrend(r.trend),
+  };
+}
+const rows = computed<RateRow[]>(() => ([
   {
     key: "d-e",
     fromIcon: props.divineIcon,
@@ -51,7 +72,6 @@ const rows = computed<RateRow[]>(() => [
     trend: props.divineVsChaos,
     muted: false,
   },
-  // このリーグはカオス > 高貴。数値 3.1 はこの向きで出る
   {
     key: "c-e",
     fromIcon: props.chaosIcon,
@@ -62,7 +82,7 @@ const rows = computed<RateRow[]>(() => [
     trend: props.chaosVsExalted,
     muted: true,
   },
-]);
+] as RateRow[]).map(readable));
 </script>
 
 <template>

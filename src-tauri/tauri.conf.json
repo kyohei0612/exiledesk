@@ -34,10 +34,6 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "resources": [
-      "../src/i18n/*.json",
-      "seed/*.json"
-    ],
     "windows": {
       "nsis": {
         "installMode": "currentUser"

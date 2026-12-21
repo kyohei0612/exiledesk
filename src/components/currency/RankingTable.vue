@@ -3,12 +3,13 @@
   値段はこの画面だけの表示通貨で 1 種類 (最安値 = 神 → カオス → 高貴)。横の「取引の推奨」は一番安く交換できる通貨 (最安値なら高貴も込み、通貨を選んでいればカオスと神で安い方)。
   オーナー指示 2026-09-26:「0.003 神とか 3 種類並ぶと気持ち悪いし目移りする。カレンシーは 1 種類に統一」
   CurrencyRanking.vue から切り出し (2026-09-07)。行ホバーは親へ emit (効果カード表示用)。
+  決まり: A-13 (表)・A-14 (換算は行に入っているそのリーグのレートの値段で。相場ストアのレートは使わない)・A-15 (名前はカードと同じ)
 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import type { ItemTrend, RankedItem } from "../../api/poe2scout";
-import { jaCurrency } from "../../i18n/currencies-ja";
 import { fmt } from "../../views/currency/format";
+import { rankingNameJa } from "../../views/currency/currency-ranking-cache";
 import { rankingCurrency } from "../../state/display-currency";
 import Sparkline from "./Sparkline.vue";
 
@@ -19,11 +20,24 @@ const props = defineProps<{
   exaltedIcon: string;
   loading7d: boolean;
   rowTrend: (p: RankedItem) => ItemTrend | undefined;
+  /** その行の線が本物の 7 日か (false = 直近 24 時間) */
+  rowTrendIs7d: (p: RankedItem) => boolean;
 }>();
 const emit = defineEmits<{ hover: [p: RankedItem, ev: MouseEvent]; move: [ev: MouseEvent]; leave: [] }>();
 
 const JA = { divine: "神", chaos: "カオス", exalted: "高貴" } as const;
 type Cur = keyof typeof JA;
+/**
+ * 表示通貨での値段。行の 神・カオス・高貴 の値段はランキングのリーグのレートで作ってあるので、それをそのまま選ぶ (A-14)。
+ * 最安値は 神 → 1 未満ならカオス → それも 1 未満なら高貴 (display-currency の段と同じ)
+ */
+function unitOf(p: RankedItem): { value: number; cur: Cur } {
+  const byCur: Record<Cur, number> = { divine: p.divinePrice, chaos: p.chaosPrice, exalted: p.exaltedPrice };
+  const ch = rankingCurrency.choice.value;
+  if (ch !== "cheapest") return { value: byCur[ch], cur: ch };
+  for (const c of ["divine", "chaos"] as const) if (Math.abs(byCur[c]) >= 1) return { value: byCur[c], cur: c };
+  return { value: byCur.exalted, cur: "exalted" };
+}
 /**
  * 行ごとの値段 (2026-09-26 オーナー:「前提は適正のルールで表示。一番安く取引できるのを横に 1 つ置いとこか、取引時の推奨カレンシー」)。
  *   main: 相場の値段を表示通貨で (最安値なら 神 → 1 未満はカオス → 1 カオス未満は高貴)
@@ -33,11 +47,11 @@ type Cur = keyof typeof JA;
 const cells = computed(() => {
   const m = new Map<string, { main: { value: number; cur: Cur; label: string }; rec: { value: number; cur: Cur; label: string } | null }>();
   for (const p of props.rows) {
-    const u = rankingCurrency.unit(p.exaltedPrice);
+    const u = unitOf(p);
     // 最安値の時は高貴のペアも込み (通貨を選んでいる時はカオスと神だけ。この画面だけの表示通貨、2026-10-04)
     const bp = rankingCurrency.withExalted.value ? (p.bestPayAny ?? p.bestPay) : p.bestPay;
     m.set(p.apiId, {
-      main: { value: u.value, cur: u.cur, label: u.label },
+      main: { value: u.value, cur: u.cur, label: JA[u.cur] },
       // 値段の列と同じ通貨なら出さない (オーナー 2026-09-26「推奨が同じなら表示はいらない、ハイフンで」)
       rec: bp && bp.currency !== u.cur ? { value: bp.perUnit, cur: bp.currency, label: JA[bp.currency] } : null,
     });
@@ -82,7 +96,7 @@ function iconOf(c: Cur): string {
                 @mouseenter="(ev) => emit('hover', p, ev)"
                 @mousemove="(ev) => emit('move', ev)"
                 @mouseleave="emit('leave')"
-                >{{ jaCurrency(p.text) }}</span
+                >{{ rankingNameJa(p.text) }}</span
               >
             </div>
           </td>
@@ -104,7 +118,8 @@ function iconOf(c: Cur): string {
             <div v-else class="text-xs text-[var(--exile-color-text-tertiary)]" title="値段の列と同じ通貨か、取引所のペアが無い">—</div>
           </td>
           <td class="px-2 py-3">
-            <Sparkline v-if="rowTrend(p) && rowTrend(p)!.spark.length >= 2" :trend="rowTrend(p)!" class="gap-2" />
+            <!-- 7 日が取れていない行は直近 24 時間 (一括) で描くので札もそう出す -->
+            <Sparkline v-if="rowTrend(p) && rowTrend(p)!.spark.length >= 2" :trend="rowTrend(p)!" :span-label="rowTrendIs7d(p) ? '過去7日間' : '直近 24 時間'" class="gap-2" />
             <div v-else class="text-right text-xs text-[var(--exile-color-text-tertiary)] pr-1">—</div>
           </td>
         </tr>

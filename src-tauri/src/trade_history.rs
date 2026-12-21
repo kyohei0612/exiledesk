@@ -8,6 +8,8 @@
 //!   - WebView2 の cookie 取得は同期コマンドやイベントハンドラから呼ぶとデッドロックするので、
 //!     async コマンド + spawn_blocking で読む (tauri の Webview::cookies_for_url の注意書き)
 //!   - ログイン用ウィンドウは外部ページなので capabilities に入れない (IPC は使えない)
+//!
+//! 守る決まり: A-20 (履歴は公式サイトから Rust で)・A-21 (ログイン)
 
 use reqwest::header::COOKIE;
 use serde::{Deserialize, Serialize};
@@ -152,6 +154,10 @@ pub async fn trade_history_leagues(game: String) -> Result<Vec<String>, String> 
         .await
         .map_err(|e| format!("通信エラー: {e}"))?;
     crate::trade2::gate_note("history", res.headers());
+    let status = res.status();
+    if !status.is_success() {
+        return Err(format!("リーグ一覧を取れません (HTTP {})", status.as_u16()));
+    }
     let body: serde_json::Value = res
         .json()
         .await

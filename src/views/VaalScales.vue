@@ -9,6 +9,7 @@
   (自動ジェム監視は onActivated / onDeactivated で 20 秒ごとの読み直しを始めたり止めたりするので、
    v-show より KeepAlive の方が、見ていないタブの読み直しが止まって都合がいい)
   どのタブを開いているかは state/app-nav.ts の vaalScalesTab (他の画面から「ジェムコラプトのタブへ」と飛べるように)。
+  中の枠 (data-vaal-scroller) がこの画面の唯一のスクロール。タブの中身が上へ戻す時はここを探す (GemCorrupt.vue)。
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch, type Component } from "vue";
@@ -24,7 +25,7 @@ const views: Record<(typeof VAAL_SCALES_TABS)[number]["id"], Component> = {
 };
 const current = computed<Component>(() => views[vaalScalesTab.value]);
 
-// 3 つのタブは 1 つの枠 (1 つのスクロール) を使うので、タブごとの位置を覚えて戻す (2026-10-10。前は前のタブの位置のまま開いていた)
+// 2 つのタブは 1 つの枠 (1 つのスクロール) を使うので、タブごとの位置を覚えて戻す (2026-10-10。前は前のタブの位置のまま開いていた)
 const scroller = ref<HTMLElement | null>(null);
 const scrollOf = new Map<VaalScalesTab, number>();
 watch(vaalScalesTab, async (next, prev) => {
@@ -40,7 +41,7 @@ watch(vaalScalesTab, async (next, prev) => {
     <TabBar art="vaal" title="ヴァールの天秤" :tabs="VAAL_SCALES_TABS" :model-value="vaalScalesTab" @update:model-value="vaalScalesTab = $event as VaalScalesTab" />
     <!-- 中身は 1 つの枠に (2026-10-10 UI 見直し。カレンシーランキング・取引履歴と同じ形。中のカードは枠を描かずに区切りの絵だけ: game-ui.css) -->
     <div class="flex-1 min-h-0 flex p-4">
-      <div ref="scroller" class="g-panel flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+      <div ref="scroller" data-vaal-scroller class="g-panel flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
         <KeepAlive>
           <component :is="current" />
         </KeepAlive>

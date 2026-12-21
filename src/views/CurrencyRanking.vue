@@ -7,9 +7,10 @@
     components/currency/CategorySidebar    左サイドバー (検索 + カテゴリ)
     components/currency/RateHeader         基準レート帯 (3 行)
     components/currency/RankingTable       本体テーブル
-    components/currency/CurrencyHoverCard  ゲーム風ホバーカード (ユニーク装備価格推移と同じ枠 GameItemCard)
+    components/currency/CurrencyHoverCard  ゲーム風ホバーカード (枠は GameItemCard)
     components/currency/Sparkline          7 日折れ線 + %
   2026-12-21 (G-07): 隣のタブ「ユニーク」(poe.ninja の相場・お気に入りの最安値の見回り) は消した (poe.ninja はもう使えない)
+  決まり: A-10 (相場は poe2scout だけ)・A-11 (開いた時と 5 分)・A-16 (取れなかった時の帯)
 -->
 <script setup lang="ts">
 import { toCss } from "../utils/zoom";
@@ -27,7 +28,7 @@ import { useCurrencyRanking } from "./currency/useCurrencyRanking";
 
 const r = useCurrencyRanking();
 
-// ホバーカード (名前にカーソル。ユニーク装備価格推移と同じ重なり hover-stack。説明が無い物も「説明のデータがありません」で出す)
+// ホバーカード (名前にカーソル。重なりは hover-stack。説明が無い物も「説明のデータがありません」で出す)
 function showTip(p: RankedItem, ev: MouseEvent) {
   // リネージュサポートはジェムのカード (タグ・レベルごとの効果まで。オーナー 2026-09-26「ゲーム内表記くらい詳しく」)
   const payload = p.categoryApiId === "lineagesupportgems" ? { kind: "gem" as const, en: p.text } : { kind: "currency" as const, item: p };
@@ -41,7 +42,7 @@ function hideTip() {
 }
 
 onMounted(() => {
-  // 起動時は前回の保存分をすぐ出したうえで取り直す (真っ白にしない)。ユニークの一覧も refresh() の中で同時に取り直す
+  // 起動時は前回の保存分をすぐ出したうえで取り直す (真っ白にしない)
   void r.refresh();
 });
 // keep-alive なのでタブを開き直しても mount されない。開いた時にここで更新する
@@ -49,6 +50,23 @@ onMounted(() => {
 onActivated(() => {
   void r.refreshIfStale();
 });
+
+/**
+ * 赤い帯の文 (A-16)。api の英語の文 (`Items request failed: 500` など) から何の取得かと状態の番号を拾って日本語にする。
+ * 生の文は title と小さい字で残す
+ */
+const WHAT_JA: Record<string, string> = {
+  Items: "価格表",
+  Leagues: "リーグ一覧",
+  PriceHistory: "24 時間の履歴",
+  SnapshotPairs: "交換のペア",
+  SnapshotHistory: "更新の時刻",
+};
+function errorJa(raw: string): string {
+  const m = raw.match(/^(\w+) request failed:\s*(\d+)/);
+  if (m) return `poe2scout から${WHAT_JA[m[1]] ?? "相場"}を取れませんでした (状態 ${m[2]})`;
+  return "poe2scout に繋がりませんでした (ネットの接続を確かめてください)";
+}
 
 /** 上のタブの帯 (見た目を他の画面とそろえるため 1 つだけ置く。ユニークのタブは 2026-12-21 に消した) */
 const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as const;
@@ -123,8 +141,8 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         v-if="r.error.value"
         class="p-4 mb-4 rounded bg-[color-mix(in_srgb,var(--exile-color-signal-error)_10%,transparent)] border-l-2 border-[var(--exile-color-signal-error)] text-[var(--exile-color-signal-error)] text-sm"
       >
-        <p class="font-semibold mb-1">取得失敗</p>
-        <p class="font-mono text-xs">{{ r.error.value }}</p>
+        <p class="font-semibold mb-1" :title="r.error.value">{{ errorJa(r.error.value) }}</p>
+        <p class="font-mono text-[10px] opacity-70">{{ r.error.value }}</p>
       </div>
 
       <div v-if="r.loading.value && !r.ranking.value.length" class="p-12 text-center text-[var(--exile-color-text-secondary)] text-sm">読み込み中…</div>
@@ -152,6 +170,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         :exalted-icon="r.exaltedIcon.value"
         :loading7d="r.loading7d.value"
         :row-trend="r.rowTrend"
+        :row-trend-is7d="r.rowTrendIs7d"
         @hover="showTip"
         @move="moveTip"
         @leave="hideTip"

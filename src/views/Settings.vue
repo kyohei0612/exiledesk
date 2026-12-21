@@ -3,10 +3,13 @@
  * Settings.vue — 設定画面 (2026-05-23)
  * ============================================================================
  *
+ * 決まり: A-50 (docs/spec/app.md) = 自動起動・× で最小化・トレードサイトの言語・使い方の記録を送らない・
+ * 配布データの書き出し先・更新を確かめる、の 6 つ。開発の作りでは自動起動を触れない。
+ *
  * オーナー要望:
  *   - Discord 風スタートアップ (バックグラウンド起動)
  *   - × ボタンで最小化 (タスクトレイ常駐)
- *   - 1 日数回 (6 時間ごと等) 自動再取得
+ *   - (自動再取得は 2026-12-21 に消した、G-07)
  *
  * 責務:
  *   - Rust `settings_load` / `settings_save` 経由で `AppSettings` を読み書き
@@ -72,7 +75,7 @@ onMounted(async () => {
     <div class="g-panel flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-5 py-2">
     <div class="max-w-2xl">
       <p class="mb-5 text-[12px] text-[var(--exile-color-text-secondary)]">
-        バックグラウンド常駐 (Discord 風) と自動再取得、トレードサイト、配布データ、更新。変えると自動で保存します。
+        バックグラウンド常駐 (Discord 風)、トレードサイト、使い方の記録、配布データ、更新。変えると自動で保存します。
       </p>
 
       <div v-if="loading" class="text-sm text-[var(--exile-color-text-secondary)]">

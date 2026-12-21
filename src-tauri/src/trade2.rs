@@ -5,7 +5,6 @@
 //!
 //! 現状の機能:
 //!   - `trade2_search`: query を POST、id / total / result(ID列) を含むレスポンス全体を返す
-//!   - `trade2_search_count`: 上の `total` だけ取り出す軽量版（母集団件数表示用）
 //!   - `trade2_fetch`: search で取った listing id 列（最大 10）を query_id 付きで照会、listing 詳細を返す
 //!
 //! rate limit: 全リクエストがこのファイルの門番 (gate_acquire) を通り、上限に当たる前に間隔を空ける (2026-09-18)。
@@ -77,8 +76,11 @@ fn base_for(site: &Option<String>) -> &'static str {
         _ => TRADE2_BASE,
     }
 }
-const USER_AGENT: &str =
-    "ExileDesk/0.1 (POE2 personal economy dashboard, Tauri app)";
+const USER_AGENT: &str = concat!(
+    "ExileDesk/",
+    env!("CARGO_PKG_VERSION"),
+    " (POE2 personal economy dashboard, Tauri app)"
+);
 
 /// オーナー判断 (2026-05-19): 日本語固定で取得（日本語クライアント表記との整合性）
 const ACCEPT_LANGUAGE_VALUE: &str = "ja,en;q=0.9";
@@ -92,12 +94,6 @@ pub(crate) fn build_client() -> Result<reqwest::Client, String> {
         .default_headers(headers)
         .build()
         .map_err(|e| format!("client build error: {e}"))
-}
-
-/// search レスポンスのうち、件数だけ (trade2_search_count 用)
-#[derive(Debug, Deserialize)]
-struct SearchResponse {
-    total: Option<u64>,
 }
 
 /// search request body (フロントエンドが組み立てる JSON をそのまま透過)。
@@ -175,15 +171,6 @@ pub async fn trade2_search_with(session: Option<String>, req: SearchRequest) -> 
         obj.insert("_ratelimit".to_string(), rl);
     }
     Ok(body)
-}
-
-/// 件数だけを返す軽量版。`total` を取り出してフロントで使いやすく。
-#[tauri::command]
-pub async fn trade2_search_count(app: tauri::AppHandle, req: SearchRequest) -> Result<u64, String> {
-    let body = trade2_search(app, req).await?;
-    let parsed: SearchResponse =
-        serde_json::from_value(body).map_err(|e| format!("response parse error: {e}"))?;
-    Ok(parsed.total.unwrap_or(0))
 }
 
 /// fetch request: search 後に listing id 列を 10 件以下の batch で照会する。

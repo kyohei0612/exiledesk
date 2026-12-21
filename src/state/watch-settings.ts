@@ -1,7 +1,7 @@
 /**
  * watch-settings.ts — 捌き速度の「何を監視するか」の設定 (オーナー指示 2026-09-17)
  *
- * 監視するのは手で選んだジェムだけ (2026-12-21 から。前は poe.ninja の使用率の上位も入れていた)。
+ * 決まり: A-41 (docs/spec/app.md)。監視するのは手で選んだジェムだけ (2026-12-21 から。前は poe.ninja の使用率の上位も入れていた)。
  *
  * 保存先はこの PC の localStorage。実際の追跡登録は state/gem-watch-auto.ts が行う。
  */
@@ -15,12 +15,8 @@ import {
 // 型・既定値・読み込みは watch-settings-defaults.ts へ (2026-09-26 の分割)。今まで通りここから取れる
 export {
   DEFAULT_WATCH_SETTINGS,
-  MANUAL_ONLY,
   MAX_WATCH_GEMS,
-  WATCH_METRIC_LABEL,
   CYCLE_HOUR_OPTIONS,
-  RANKING_CYCLE_OPTIONS,
-  type WatchMetric,
   type WatchSettings,
 } from "./watch-settings-defaults";
 
@@ -43,30 +39,21 @@ export function addManualGem(en: string): boolean {
   const s = state.value;
   if (!en || s.manual.includes(en)) return false;
   if (s.manual.length >= s.maxGems) return false;
-  // 一度外した物を手で足し直したら、除外も解く (外したままだと後で自動の上位に戻れない)
-  updateWatchSettings({ manual: [...s.manual, en], excluded: s.excluded.filter((x) => x !== en) });
+  updateWatchSettings({ manual: [...s.manual, en] });
   return true;
 }
 
-export function removeManualGem(en: string): void {
-  updateWatchSettings({ manual: state.value.manual.filter((x) => x !== en) });
-}
-
 /**
- * 監視リストから 1 件外す。手で足した物は消し、使用率ランキングから入った物は除外に入れる。
- * どちらも記録は消えない (7 日以内に戻せば続きから追える)。
+ * 監視リストから 1 件外し、「最近外した」に置く (A-41: どの口から外してもこれを通す)。
+ * 記録は消えない (7 日以内に戻せば続きから追える)。
  */
 export function dropWatchGem(en: string): void {
   const s = state.value;
-  const droppedAt = { ...s.droppedAt, [en]: Date.now() };
-  if (s.manual.includes(en)) {
-    updateWatchSettings({ manual: s.manual.filter((x) => x !== en), droppedAt });
-    return;
-  }
-  updateWatchSettings({ excluded: s.excluded.includes(en) ? s.excluded : [...s.excluded, en], droppedAt });
+  if (!s.manual.includes(en)) return;
+  updateWatchSettings({ manual: s.manual.filter((x) => x !== en), droppedAt: { ...s.droppedAt, [en]: Date.now() } });
 }
 
-/** 外したジェムを画面に置いておく時間 (自動巡回の 1 巡と同じ 8 時間) */
+/** 外したジェムを画面に置いておく時間 (8 時間、A-41) */
 export const DROPPED_KEEP_MS = 8 * 3600 * 1000;
 
 /**
@@ -80,16 +67,16 @@ export function recentlyDropped(now = Date.now()): { name: string; at: number }[
     .sort((a, b) => b.at - a.at);
 }
 
-/** 外したジェムを監視に戻す (除外も解いて、一時置き場からも消す) */
+/** 外したジェムを監視に戻す (一時置き場からも消す) */
 export function restoreWatchGem(en: string): boolean {
   const s = state.value;
   const droppedAt = { ...s.droppedAt };
   delete droppedAt[en];
   if (s.manual.includes(en) || s.manual.length >= s.maxGems) {
-    updateWatchSettings({ excluded: s.excluded.filter((x) => x !== en), droppedAt });
+    updateWatchSettings({ droppedAt });
     return s.manual.includes(en);
   }
-  updateWatchSettings({ manual: [...s.manual, en], excluded: s.excluded.filter((x) => x !== en), droppedAt });
+  updateWatchSettings({ manual: [...s.manual, en], droppedAt });
   return true;
 }
 

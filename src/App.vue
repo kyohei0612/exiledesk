@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// アプリの外枠 (左の一覧・中身・更新・ログイン・画像の束)。決まり: A-01 (画面は 4 つ・keep-alive・窓の大きさ) (docs/spec/app.md)
 import { bootLog, bootTimed, watchBootLongTasks } from "./utils/boot-timing";
 import { onMounted, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
@@ -77,16 +78,18 @@ onMounted(() => {
   bootLog("画面の準備ができた (ここまでがスクリプトの読み込み)");
   // 中身が描けたのでウィンドウを出してもらう (白い窓を見せないため、起動時は隠してある)
   if (isTauriRuntime()) void invoke("show_main_window").catch(() => {});
-  // 画像パック (ベースの絵・スキンの画像): 要る版と違う時だけ落とす (初回と画像が変わった時だけ。2026-09-29)
+  // 画像パック (GitHub Release asset-packs の品の絵など、A-03): 要る版と違う時だけ落とす (初回と画像が変わった時だけ。2026-09-29)
   void bootTimed("画像パックの確認", () => ensureAssetPacks());
   // 捌き速度: 追跡する銘柄 (自動ジェム監視で手で選んだジェム) の検索の形が古ければ登録し直す。
-  // 出品の追跡そのものは Rust 側が周期 (既定 8 時間) ごとに回す
+  // リーグが今のリーグと違えば付け替える (相場が読めるまでは登録しない、A-43)。
+  // 出品の追跡そのものは Rust 側が回す (既定は自動で回らない、間隔は自動ジェム監視で選ぶ = A-42)
   // 開発版 (vite の開発サーバー) では止める: 監視リストの作り直しはインストール版と同じ AppData を書き換え、見回りは取引所を叩く
   // (2026-10-05 オーナー「開発版はデフォで止めておきたい」)。import.meta.env.DEV は本番のビルドでは必ず false なので本体には入らない
   if (!import.meta.env.DEV) startWatchAutoRefresh();
   // ログイン状態を読む。未ログインなら LoginGate が前に出る (枠が半分だとすぐ制限に当たるため)
   startSessionWatch();
-  // 同梱の捌き速度データを取り込む (サブ機の初期データ。自分で測った分は消さない)
+  // 同梱の捌き速度データを取り込む (サブ機の初期データ。自分で測った分は消さない)。
+  // 同梱のリーグが今の記録のリーグと違えば入れない (A-44。新しい PC はリーグが付いた次の起動で入る)
   void bootTimed("捌き速度の初期データ", () => importFlowSeed());
   // 取得 (自動巡回 / 一括 / 追加時) が走っているかを見張る。走っている間は他の取得を押せなくし、
   // 画面の下に何が走っているかを出す (オーナー指示 2026-09-20)

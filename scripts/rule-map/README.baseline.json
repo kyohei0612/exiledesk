@@ -16,12 +16,11 @@
     "tests/step-outcomes-all/sweep.ts": 1
   },
   "paperOnly": [],
-  "noWatch": 22,
+  "noWatch": 21,
   "noWatchRows": [
     "G-02",
     "G-03",
     "G-04",
-    "G-05",
     "G-06",
     "G-07",
     "G-07b",

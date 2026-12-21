@@ -53,8 +53,7 @@ const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] 
         @click="categoryFilter = cat.id"
         :class="[btnBase, categoryFilter === cat.id ? btnActive : btnIdle]"
       >
-        <span v-if="cat.glyph" class="w-6 h-6 inline-flex items-center justify-center text-base text-[#e25c6a]">{{ cat.glyph }}</span>
-        <img v-else-if="cat.icon" :src="cat.icon" :alt="cat.id" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
+        <img v-if="cat.icon" :src="cat.icon" :alt="cat.id" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
         <span v-else class="w-6 h-6 inline-flex items-center justify-center text-base">·</span>
         <span class="truncate">{{ jaCategory(cat.id) }}</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ cat.count }}</span>

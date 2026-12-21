@@ -30,17 +30,12 @@ tauri-plugin-http = "2"
 tauri-plugin-autostart = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-# PoB share code (base64-zlib XML) decode 用
-base64 = "0.22"
-flate2 = "1"
-# anyhow for ergonomic error handling in the Rust side until thiserror needed
-anyhow = "1"
 # POE2 trade2 API (CORS 制約のためブラウザ直叩き不可、Rust 側 proxy 必須)
 reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
-# poe.ninja クライアント (Phase β): Semaphore で並列度制御、tokio::spawn で並列実行
-# (futures::join_all は使わず、JoinHandle を手書きループで集約することで依存を最小化)
+# 捌き速度の巡回 (market_flow/sweep)・trade2 の門番の待ち・画像の束の展開 (spawn_blocking)。
+# rt + macros は examples/ の #[tokio::main] 用
 tokio = { version = "1", features = ["sync", "time", "rt", "macros"] }
-# PoB 同梱物の別配布 (2026-09-08): zip 展開 + ダウンロード検証
+# 画像の束 (asset_packs.rs、A-03): GitHub Release asset-packs の zip を展開し、sha256 で確かめる
 zip = { version = "2", default-features = false, features = ["deflate"] }
 sha2 = "0.10"
 # 2 つ目の起動を既存のウィンドウに回す (2026-09-15、開発ビルドは対象外)

@@ -18,15 +18,9 @@ import { invoke } from "@tauri-apps/api/core";
 import { isTauriRuntime } from "../utils/isTauriRuntime";
 import { refetchState } from "../services/trade2/auto-price";
 
-export type TradeUser = "build-copy" | "craft" | "gem-corrupt" | "overquality" | "unique-fav";
-export const TRADE_USER_JA: Record<TradeUser, string> = {
-  // 旧 忍者ビルドコピー。2026-10-03 から火力チェックのタブ「値段」(id と履歴の名前はそのまま)
-  "build-copy": "火力チェックの値段",
-  craft: "クラフト計算機",
-  "gem-corrupt": "ジェムコラプトの賭け",
-  overquality: "アドニアの賭け",
-  "unique-fav": "ユニークのお気に入りの記録",
-};
+/** 使い手は今はジェムコラプトの賭けだけ (2026-12-21 G-07 で火力チェック・クラフト計算機・アドニアの賭け・ユニークのお気に入りを消した) */
+export type TradeUser = "gem-corrupt";
+export const TRADE_USER_JA: Record<TradeUser, string> = { "gem-corrupt": "ジェムコラプトの賭け" };
 
 const owner = ref<TradeUser | null>(null);
 /**

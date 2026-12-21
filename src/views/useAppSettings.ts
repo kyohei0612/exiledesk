@@ -1,6 +1,7 @@
 /**
  * 設定 (AppSettings) の読み書きと OS 側 autostart の同期
  *
+ * 決まり: A-50 (docs/spec/app.md)。<app_data>/settings.json に持つのは自動起動と × で最小化の 2 つだけ。
  * Settings.vue から切り出し (2026-09-26)。画面を開くたびに新しい状態を作る (モジュール共有はしない)。
  */
 import { formatHms } from "../utils/format-time";
@@ -15,14 +16,12 @@ import {
 interface AppSettings {
   autostart_enabled: boolean;
   close_to_tray: boolean;
-  auto_refetch_interval_secs: number;
 }
 
 export function useAppSettings() {
   const settings = ref<AppSettings>({
     autostart_enabled: false,
     close_to_tray: true,
-    auto_refetch_interval_secs: 6 * 3600,
   });
 
   const loading = ref(true);
@@ -35,8 +34,6 @@ export function useAppSettings() {
   // PC 起動時に黒コンソール窓が出てしまう (CUI subsystem)。
   // debug ビルドでは toggle を構造的に押せないようにして再発防止する (2026-05-25)。
   const isDebugBuild = ref<boolean>(false);
-
-  // 自動再取得 (poe.ninja の MOD 一覧) は 2026-12-21 に消した (G-07)。auto_refetch_interval_secs は Rust の設定の形に合わせて残すだけ
 
   async function loadSettings(): Promise<void> {
     loading.value = true;
@@ -81,7 +78,7 @@ export function useAppSettings() {
       // OS 側 autostart 登録/解除
       //
       // debug ビルドではこのブロックを必ずスキップ。
-      // close_to_tray や auto_refetch_interval_secs だけを変更した場合でも
+      // close_to_tray だけを変更した場合でも
       // saveSettings は呼ばれるため、isDebugBuild ガード無しだと
       // 「他設定変更 → autostart_enabled=true なら autostartEnable() 呼出 →
       //  current_exe (= debug exe) が HKCU\Run に焼き付く」経路が生きる。

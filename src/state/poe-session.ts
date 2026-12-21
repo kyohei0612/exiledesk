@@ -12,6 +12,7 @@
  * 「後で」は無くし、ログインするまで画面を閉じない。
  *
  * 取引履歴の画面が持っていたログイン処理を、ここに出して共有する。
+ * 守る決まり: A-21 (ログイン)
  */
 import { computed, ref } from "vue";
 import { onLoginClosed, openLogin as openLoginWindow, sessionLoggedIn } from "../services/trade-history";

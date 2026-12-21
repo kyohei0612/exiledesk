@@ -9,7 +9,7 @@ use tauri::{
 };
 
 use crate::{
-    app_log, instance_guard, market_flow, seed_data, settings, show_main_window_now, trade2,
+    app_log, instance_guard, market_flow, settings, show_main_window_now, trade2,
     WINDOW_SHOWN,
 };
 
@@ -56,9 +56,8 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
             std::env::args().skip(1).collect::<Vec<_>>()
         ),
     );
-    // 同梱した自動ジェム監視のデータ (捌き速度の記録 / 使用率ランキング) を、
-    // まだ無い時だけ入れる (オーナー指示 2026-09-18「ビルドに食い込んで」)
-    seed_data::install_if_missing(app.handle());
+    // インストーラーに入れていた捌き速度の写し (seed/market_flow.json、0.x のリーグ) は 2026-12-21 に外した。
+    // 配る捌き速度のデータは src/data/flow-seed.json の 1 本で、今のリーグと同じ時だけ入れる (A-44、services/flow-seed.ts)
     // 自動起動の登録先が別の exe (古い開発ビルドなど) を指していたら今の exe に直す
     instance_guard::repair_autostart(&app.package_info().name);
 
@@ -167,14 +166,14 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
 /// wry が Windows で既定で渡す WebView2 の引数 (additional_browser_args を指定すると既定が消えるので、同じ物を自分で付ける)
 const WEBVIEW_DEFAULT_ARGS: &str = "--autoplay-policy=no-user-gesture-required --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
 
-/// メインの窓 (label "main")。見た目の設定は前の tauri.conf.json と同じ (1660×900、最小 1660×860、中央、最初は隠す)
+/// メインの窓 (label "main")。1660×900、最小は lib.rs の MIN_W×MIN_H、中央、最初は隠す (A-01)
 fn build_main_window(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     use tauri::{WebviewUrl, WebviewWindowBuilder};
     let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("ExileDesk")
         .visible(false)
         .inner_size(1660.0, 900.0)
-        .min_inner_size(1660.0, 860.0)
+        .min_inner_size(crate::MIN_W as f64, crate::MIN_H as f64)
         .center();
     let debug_port = std::env::var("EXILEDESK_REMOTE_DEBUG_PORT")
         .ok()

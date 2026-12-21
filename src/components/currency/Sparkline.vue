@@ -7,15 +7,16 @@ import { computed } from "vue";
 import type { ItemTrend } from "../../api/poe2scout";
 import { fmtPct, sparkPath } from "../../views/currency/format";
 
-const props = withDefaults(defineProps<{ trend: ItemTrend; width?: number; height?: number }>(), {
+const props = withDefaults(defineProps<{ trend: ItemTrend; width?: number; height?: number; /** 札の期間 (24 時間で描いた行は「直近 24 時間」) */ spanLabel?: string }>(), {
   width: 72,
   height: 20,
+  spanLabel: "過去7日間",
 });
 const down = computed(() => props.trend.changePct < 0);
 </script>
 
 <template>
-  <div class="flex items-center justify-end gap-1" :title="`過去7日間 ${fmtPct(trend.changePct)}`">
+  <div class="flex items-center justify-end gap-1" :title="`${spanLabel} ${fmtPct(trend.changePct)}`">
     <svg :width="width" :height="height" viewBox="0 0 72 20" preserveAspectRatio="none" class="shrink-0 overflow-visible">
       <!-- なだらかな線で、色は少し落とす (細かいギザギザが全部の行に並んでチカチカした。2026-10-09) -->
       <path

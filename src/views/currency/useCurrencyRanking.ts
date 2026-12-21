@@ -5,6 +5,7 @@
  *   - refresh(): リーグ一覧 → 価格 / 24h 履歴 / スナップショット時刻 → 基準レート 7 日 → 表示中の 7 日
  *   - filteredRanking: カテゴリ + 検索で絞り、神換算降順
  *   - 前回表示の保存 / カテゴリ集計 / 絞り込み / 7 日の並列取得は [[currency-ranking-cache.ts]] (2026-09-26 分割)
+ * 決まり: A-11 (取り直しと保存)・A-12 (リーグの選び)・A-17 (7 日は見える分だけ・1 時間使い回す)
  */
 import { recordHistory } from "../../services/history";
 import { computed, reactive, ref, watch } from "vue";
@@ -22,13 +23,12 @@ import {
   type League,
 } from "../../api/poe2scout";
 import { adoptMarket } from "../../state/market-store";
-// 2026-10-03: ユニーク装備価格推移はこの画面のタブ。一覧の取り直しはこちらの更新と同じ時に (オーナー「ランキング自体は
-// カレンシーランキングと一緒の方が都合がいい」)。型だけの循環 (あちらが CategoryDisplay を import) なので実害は無い
 import {
   buildCategoryDisplayList,
   fetchTrends7dPooled,
   filterRanking,
   readSnapshot,
+  snapshotRates,
   writeSnapshot,
   type CategoryDisplay,
 } from "./currency-ranking-cache";
@@ -50,6 +50,13 @@ export function useCurrencyRanking() {
   const trends = ref<Map<number, ItemTrend>>(new Map());
   // ItemId → 本物の 7 日トレンド (個別履歴を表示中アイテムだけ取得)。reactive で逐次反映。
   const trend7d = reactive(new Map<number, ItemTrend>());
+  // 7 日を取りに行った時刻 (取れなかった物も)。同じリーグで 1 時間は取り直さない (A-17)。リーグが替わったら捨てる
+  const trend7dAt = new Map<number, number>();
+  let trend7dLeague = "";
+  /** 画面の取り直しの番号 (後から始めた取り直しがあれば、前の結果は捨てる) */
+  let refreshSeq = 0;
+  /** 今の表 (ranking) がどのリーグの物か (7 日を取る時、表と違うリーグで取らない) */
+  let rankingLeague = "";
   const loading7d = ref(false);
   // 基準レートは「本物の 7 日」を個別履歴から取得 (一括は ~24 時間しか無いため)。
   // 神→高貴 / 神→カオス / カオス→高貴 をそれぞれ別グラフで表示 (オーナー指示 2026-06-04)。
@@ -97,6 +104,8 @@ export function useCurrencyRanking() {
       leagues: leagues.value,
       ranking: ranking.value,
       snapshotEpoch: snapshotEpoch.value,
+      divinePrice: divinePrice.value,
+      chaosDivinePrice: chaosDivinePrice.value,
     });
   }
 
@@ -125,8 +134,14 @@ export function useCurrencyRanking() {
       leagues.value = Array.isArray(snap.leagues) ? snap.leagues : [];
       if (!league.value) league.value = snap.league ?? "";
       const sel = leagues.value.find((l) => l.Value === league.value);
-      if (sel) applyLeagueRates(sel);
+      if (sel) applyLeagueIcons(sel);
+      // 換算はこの保存分のリーグのレートで (A-14)。保存に無ければ行から作る。作れなければ出さない
+      const rates = snapshotRates(snap);
+      if (!rates) return;
+      divinePrice.value = rates.divine;
+      chaosDivinePrice.value = rates.chaosDivine;
       ranking.value = snap.ranking;
+      rankingLeague = snap.league ?? "";
       snapshotEpoch.value = snap.snapshotEpoch ?? null;
       lastUpdated.value = new Date(snap.savedAt);
       fromCache.value = true;
@@ -139,10 +154,12 @@ export function useCurrencyRanking() {
   function rowTrend(p: RankedItem): ItemTrend | undefined {
     return trend7d.get(p.itemId) ?? trends.value.get(p.itemId);
   }
+  /** その行の線が本物の 7 日か (false = 直近 24 時間で描いている) */
+  function rowTrendIs7d(p: RankedItem): boolean {
+    return trend7d.has(p.itemId);
+  }
 
-  function applyLeagueRates(l: League) {
-    divinePrice.value = l.DivinePrice || 1;
-    chaosDivinePrice.value = l.ChaosDivinePrice || 1;
+  function applyLeagueIcons(l: League) {
     divineIcon.value = l.DivineCurrencyIconUrl || "";
     chaosIcon.value = l.ChaosCurrencyIconUrl || "";
     exaltedIcon.value = l.ExaltedCurrencyIconUrl || l.BaseCurrencyIconUrl || "";
@@ -152,8 +169,8 @@ export function useCurrencyRanking() {
   function currentOf(list: League[]): League | undefined {
     return list.find((l) => l.IsCurrent && !l.Value.startsWith("HC"));
   }
-  /** リーグ一覧を取り直し、選択リーグ (無ければ現行非HC) のレートを反映。 */
-  async function syncLeagues() {
+  /** リーグ一覧を取り直し、選択リーグ (無ければ現行非HC) を決めて返す。レートは結果を出す時に反映 (A-14) */
+  async function syncLeagues(): Promise<League | undefined> {
     let list: League[] = [];
     try {
       list = await fetchLeagues();
@@ -162,7 +179,7 @@ export function useCurrencyRanking() {
       console.warn("Failed to load leagues:", e);
       leagueWarning.value = "リーグ一覧を取得できませんでした。表示中のデータは前回リーグの可能性があります。";
     }
-    if (!list.length) return;
+    if (!list.length) return undefined;
     let sel = list.find((l) => l.Value === league.value);
     // 新しいリーグ (1.0 など) が始まったら、前のリーグの時に選んだ物より今のリーグを先に (2026-12-21 G-07)
     const cur = currentOf(list);
@@ -184,7 +201,8 @@ export function useCurrencyRanking() {
     } else {
       leagueWarning.value = null;
     }
-    if (sel) applyLeagueRates(sel);
+    if (sel) applyLeagueIcons(sel);
+    return sel;
   }
 
   /** 基準レート 3 本の「本物 7 日」を個別履歴から取得。任意表示なので失敗は無視。 */
@@ -208,78 +226,101 @@ export function useCurrencyRanking() {
    * (「立ち上げ時」も「更新」も常に最新を取得する、no-store と併用)。
    */
   async function refresh() {
+    const seq = ++refreshSeq;
+    let lg = league.value;
+    /** 後から別の取り直しが始まった・リーグを替えた時は、この取り直しの結果を捨てる */
+    const stale = () => seq !== refreshSeq || league.value !== lg;
     loading.value = true;
     error.value = null;
     try {
-      await syncLeagues();
+      const sel = (await syncLeagues()) ?? leagues.value.find((l) => l.Value === league.value);
+      if (seq !== refreshSeq) return;
+      lg = league.value;
+      // 換算はこのリーグのレートで (A-14)。一覧が取れずリーグも分からなければ今の値のまま
+      const dp = sel ? sel.DivinePrice || 1 : divinePrice.value;
+      const cdp = sel ? sel.ChaosDivinePrice || 1 : chaosDivinePrice.value;
       // 履歴 / 時刻は任意なので失敗しても本体は出す
       const [items, trendMap, snapEpoch, pairs] = await Promise.all([
-        fetchItems(league.value),
-        fetchPriceTrends(league.value).catch((e) => {
+        fetchItems(lg),
+        fetchPriceTrends(lg).catch((e) => {
           console.warn("Failed to load price trends:", e);
           return new Map<number, ItemTrend>();
         }),
-        fetchLatestSnapshotEpoch(league.value),
+        fetchLatestSnapshotEpoch(lg),
         // 一番安く交換できる通貨 (取れなければ相場の値段で出す)
-        fetchSnapshotPairs(league.value).catch((e) => {
+        fetchSnapshotPairs(lg).catch((e) => {
           console.warn("Failed to load snapshot pairs:", e);
           return [];
         }),
       ]);
+      // 取っている間にリーグを替えた・別の取り直しが始まった → 古い結果は表にも保存にも書かない
+      if (stale()) return;
       snapshotEpoch.value = snapEpoch;
       // 2026-09-12: 取った価格表を相場ストアに流し、ヴァールの天秤の素材価格に流用する (二重取得しない)
-      adoptMarket(leagues.value, league.value, items);
-      const ranked = buildRankedItems(items, divinePrice.value, chaosDivinePrice.value);
-      const best = bestPayByApiId(
-        pairs,
-        new Map(ranked.map((r) => [r.apiId, r.exaltedPrice])),
-        { chaos: chaosDivinePrice.value > 0 ? divinePrice.value / chaosDivinePrice.value : 0, divine: divinePrice.value },
-      );
-      const bestAny = bestPayByApiId(
-        pairs,
-        new Map(ranked.map((r) => [r.apiId, r.exaltedPrice])),
-        { chaos: chaosDivinePrice.value > 0 ? divinePrice.value / chaosDivinePrice.value : 0, divine: divinePrice.value },
-        true,
-      );
+      adoptMarket(leagues.value, lg, items);
+      const ranked = buildRankedItems(items, dp, cdp);
+      const rates = { chaos: cdp > 0 ? dp / cdp : 0, divine: dp };
+      const exMap = new Map(ranked.map((r) => [r.apiId, r.exaltedPrice]));
+      const best = bestPayByApiId(pairs, exMap, rates);
+      const bestAny = bestPayByApiId(pairs, exMap, rates, true);
       for (const r of ranked) {
         r.bestPay = best.get(r.apiId) ?? null;
         r.bestPayAny = bestAny.get(r.apiId) ?? null;
       }
+      divinePrice.value = dp;
+      chaosDivinePrice.value = cdp;
       ranking.value = ranked;
-      trend7d.clear(); // 新データなので 7 日キャッシュは破棄して取り直す
+      rankingLeague = lg;
       trends.value = trendMap;
       lastUpdated.value = new Date();
       // 履歴 (2026-09-30): 取った相場 (件数が多いので ID・値段・一番安い払い方だけ)
-      recordHistory("currency-ranking", "refresh", { league: league.value, divine: divinePrice.value, chaosDivine: chaosDivinePrice.value, items: ranked.map((r) => ({ id: r.apiId, ex: r.exaltedPrice, pay: r.bestPay })) });
+      recordHistory("currency-ranking", "refresh", { league: lg, divine: dp, chaosDivine: cdp, items: ranked.map((r) => ({ id: r.apiId, ex: r.exaltedPrice, pay: r.bestPay })) });
       fromCache.value = false;
       saveSnapshot();
 
       // 神 / カオス の ItemId はリーグごとに異なるため動的に控える
       const dId = items.find((x) => x.ApiId === "divine")?.ItemId ?? null;
       const cId = items.find((x) => x.ApiId === "chaos")?.ItemId ?? null;
-      loadBaseRateTrends(league.value, dId, cId);
+      loadBaseRateTrends(lg, dId, cId);
       void load7dForVisible();
     } catch (e) {
-      error.value = e instanceof Error ? e.message : String(e);
+      if (!stale()) error.value = e instanceof Error ? e.message : String(e);
     } finally {
-      loading.value = false;
+      if (seq === refreshSeq) loading.value = false;
     }
   }
 
+  /** 7 日を取り直さない間 (A-17) */
+  const TREND7D_TTL_MS = 60 * 60_000;
+  /** 「すべて」の時に 7 日を取るのは上から何品まで (A-17) */
+  const TREND7D_ALL_MAX = 50;
+
   /**
-   * 表示中 (フィルタ後) アイテムの「本物 7 日」を個別履歴から並列取得し reactive Map へ逐次反映。
-   * 取得済みはスキップ (キャッシュ)。リーグ切替で中断。
+   * 見えている行 (選んだ分類の行。「すべて」の時は上から 50 品) の「本物 7 日」を個別履歴から並列取得し reactive Map へ逐次反映。
+   * 同じリーグで 1 時間以内に取りに行った物は取り直さない (refresh でも捨てない)。リーグが替わったら捨てる・中断。
    */
   async function load7dForVisible() {
     const lg = league.value;
-    const todo = filteredRanking.value.map((p) => p.itemId).filter((id) => !trend7d.has(id));
+    if (!lg || lg !== rankingLeague) return;
+    if (trend7dLeague !== lg) {
+      trend7d.clear();
+      trend7dAt.clear();
+      trend7dLeague = lg;
+    }
+    const now = Date.now();
+    const rows = categoryFilter.value === "all" ? filteredRanking.value.slice(0, TREND7D_ALL_MAX) : filteredRanking.value;
+    const todo = rows.map((p) => p.itemId).filter((id) => now - (trend7dAt.get(id) ?? 0) >= TREND7D_TTL_MS);
     if (!todo.length) return;
+    for (const id of todo) trend7dAt.set(id, now);
     loading7d.value = true;
     await fetchTrends7dPooled(
       lg,
       todo,
       () => league.value === lg,
-      (id, t) => trend7d.set(id, t),
+      // 取れなかった物も取りに行った時刻は残す (1 時間は叩き直さない)
+      (id, t) => {
+        if (t) trend7d.set(id, t);
+      },
     );
     if (league.value === lg) loading7d.value = false;
   }
@@ -328,6 +369,7 @@ export function useCurrencyRanking() {
     categoryDisplayList,
     filteredRanking,
     rowTrend,
+    rowTrendIs7d,
     refresh,
     onLeagueChange,
   };

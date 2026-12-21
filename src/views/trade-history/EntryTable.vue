@@ -4,7 +4,8 @@
 -->
 <script setup lang="ts">
 import { computed } from "vue";
-import { currencyJa, displayCurrency } from "../../state/display-currency";
+import { displayCurrency } from "../../state/display-currency";
+import { currencyName } from "../../services/trade-history/currency-name";
 import { jaTypeName, jaUniqueName } from "../../services/trade2/localize";
 import { toExalted } from "../../services/trade2/pricing";
 import { marketStore } from "../../state/market-store";
@@ -15,7 +16,8 @@ const props = defineProps<{ entries: TradeEntry[]; visible: TradeEntry[]; game: 
 const entries = computed(() => props.entries);
 const game = computed(() => props.game);
 const money = (n: number | null | undefined): string => displayCurrency.money(n);
-const curLabel = currencyJa;
+/** 売値の通貨はジンのデータの日本語名で (A-24) */
+const curLabel = currencyName;
 /** クライアントと同じ日本語名 (ユニーク名とベース名を別々に引く) */
 const jaName = (e: TradeEntry): string => (e.name ? jaUniqueName(e.name) : "");
 const jaType = (e: TradeEntry): string => (e.typeLine ? jaTypeName(e.typeLine) : "");

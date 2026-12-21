@@ -63,7 +63,7 @@ async function login(): Promise<void> {
         </div>
 
         <p class="text-[11px] text-[var(--exile-color-text-tertiary)] mt-4 leading-relaxed">
-          ログインすると取引所の取得枠がおよそ倍になります。ログイン状態はアプリ内にだけ残り、ファイルには保存しません。
+          ログインすると取引所の取得枠がおよそ倍になります。ログイン状態は ExileDesk のファイルには書きません (アプリ内のブラウザの保存には残ります)。
           閉じない時は
           <button type="button" class="underline hover:text-[var(--exile-color-text-secondary)]" @click="refreshSession()">状態を確認</button>
         </p>

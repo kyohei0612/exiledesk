@@ -182,7 +182,7 @@
           window.__stubSweep = "";
           return null;
         }
-        if (cmd === "settings_load") return { autostart_enabled: false, close_to_tray: true, auto_refetch_interval_secs: 259200 };
+        if (cmd === "settings_load") return { autostart_enabled: false, close_to_tray: true };
         if (cmd === "market_flow_import_seed") return 0;
         if (cmd === "market_flow_export_seed") return ["(スタブ) 実際には書き出していません", 0];
         return null;

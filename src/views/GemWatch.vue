@@ -3,7 +3,8 @@
   ---------------------------------------------------------------------------
   捌き速度の追跡に入れたジェムの一覧と状態 (3 条件の判定と記録件数)。
   ジェムはジェムコラプトの賭けの「監視」ボタンで足す。検索で足す欄と使用率ランキング (poe.ninja) は 2026-12-21 に消した (G-07)。
-  自動取得の動き (8 時間 1 巡) は市場側 (market_flow.rs) のまま。手動の一括取得はいつでも押せる。
+  自動の一括取得は既定で回らず、間隔 (1〜24 時間) を選んだ時だけ市場側 (market_flow.rs) が回す (A-42)。手動の一括取得はいつでも押せる。
+  決まり: A-41 (監視するジェム)・A-42 (巡回)・A-45 (売れた推定) (docs/spec/app.md)
 -->
 <script setup lang="ts">
 import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from "vue";
@@ -48,7 +49,7 @@ function reload(): void {
 
 /**
  * 監視している全銘柄を今すぐ 1 巡する (自動巡回と同じ処理を手で走らせるだけ)。
- * オーナー指示 2026-09-17:「一括取得は手動は自由で、自動が 8 時間に 1 回ね」→ 手で押す分に制限は付けない。
+ * 手で押す分に制限は付けない (オーナー指示 2026-09-17。自動の間隔は設定で選ぶ、既定は回さない = A-42)。
  */
 /** レート制限の残り秒を毎秒数え直すための時計 */
 const nowMs = ref(Date.now());
@@ -70,11 +71,10 @@ watch(flowBusyStatus, (v) => {
   if (v) status.value = v;
 });
 
+// 読み直しと時計は onActivated で始める (KeepAlive の中なので初回も activated が来る。onMounted でも読むと 2 回になっていた)
 onMounted(() => {
-  reload();
   // 期待値の計算に素材の相場が要る (30 分以内に取っていれば通信しない)
   void marketStore.ensureMarket();
-  if (tick === null) tick = window.setInterval(() => (nowMs.value = Date.now()), 1000);
 });
 onActivated(() => {
   reload();

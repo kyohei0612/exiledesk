@@ -1,7 +1,7 @@
 <!--
   WatchToggleButton.vue — 自動ジェム監視に入れる / 外すボタン (2026-09-26)
-  スキル使用率 (SkillUsageCard) とジェムコラプトの賭けで同じ物を使う。押した時の動き (枠が埋まっていれば入れ替え先を聞く)
-  は [[watch-replace.ts]] の toggleWatchGem。
+  ジェムコラプトの賭けの名前の横に置く (自動ジェム監視へ足す口はここだけ、A-41)。押した時の動き (枠が埋まっていれば入れ替え先を聞く・
+  外せば「最近外した」に置く) は [[watch-replace.ts]] の toggleWatchGem。
 -->
 <script setup lang="ts">
 import { isManualGem } from "../state/watch-settings";

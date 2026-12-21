@@ -31,9 +31,7 @@ export function useWatchActions({ gems, flowStore, busy, message, nowMs }: Watch
   const s = watchSettings;
 
   /**
-   * 設定を書き換えるだけ。監視の切り替えは「監視を開始」ボタンで明示的に行う
-   * (オーナー指示 2026-09-17:「アセンダンシー変えるとすぐ自動取得が止まって新しいのが始まる。
-   * 一覧を取得して表示してから、開始ボタンで始めたい」)。
+   * 設定 (上限の数など) を書き換えるだけ。追跡の登録し直しはここではしない。
    */
   function apply(patch: Parameters<typeof updateWatchSettings>[0]): void {
     updateWatchSettings(patch);

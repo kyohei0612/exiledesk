@@ -117,12 +117,6 @@ export function useSweep(opts: {
    */
   const CYCLE_OPTIONS = CYCLE_HOUR_OPTIONS;
   /** 選択中の値。0 = 自動取得しない (オーナー指示 2026-09-19) */
-  /** 1 巡にかかる見込み (分)。門番が決めた今の間隔 × 本数 (自動巡回も同じ速さ。2026-09-20) */
-  const sweepMinutes = computed(() => {
-    const pace = status.value?.pace_secs ?? 0;
-    const reqs = Math.max(1, (status.value?.auto_watches ?? opts.gemCount() * 3) * 2);
-    return pace > 0 ? Math.max(1, Math.round((pace * reqs) / 60)) : 0;
-  });
   const cycleHours = computed(() => {
     const st = status.value;
     if (st?.auto_off) return 0;
@@ -183,5 +177,5 @@ export function useSweep(opts: {
     return `${kind} ${s.done}/${total}${eta}${stopped > 0 ? ` · レート制限で停止中 ${stopped} 秒` : wait > 0 ? ` · 次の 1 本まで ${wait} 秒` : ""}${s.current ? ` · ${s.current}` : ""}`;
   });
 
-  return { sweeping, stopSweep, sweep, retryLeft, paceLeft, sweepClock, CYCLE_OPTIONS, sweepMinutes, cycleHours, applyCycle, sweepText };
+  return { sweeping, stopSweep, sweep, retryLeft, paceLeft, sweepClock, CYCLE_OPTIONS, cycleHours, applyCycle, sweepText };
 }

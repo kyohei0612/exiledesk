@@ -1,11 +1,18 @@
 <!--
   AssetPackToast.vue — 画像パックを落としている間だけ右下に小さく出す (2026-09-29、asset-packs.ts)
   初回と、画像が変わった時だけ。落とせなかった時は理由を出す (前の画像があればそれで動く)。
+  決まり: A-03 (docs/spec/app.md) = 束の名前は日本語で出す (下の NAME に無い束は英語の名前のまま出てしまう)。
 -->
 <script setup lang="ts">
 import { assetError, assetProgress } from "../services/assets/asset-packs";
 
-const NAME: Record<string, string> = { "base-art": "ベースの絵", "mtx-art": "スキンの画像" };
+const NAME: Record<string, string> = {
+  "base-art": "ベースの絵",
+  "mtx-art": "スキンの画像",
+  "unique-art": "ユニークの絵",
+  "skill-art": "スキルの絵",
+  "rune-art": "ルーンの絵",
+};
 const mb = (n: number): string => (n / 1048576).toFixed(1);
 </script>
 

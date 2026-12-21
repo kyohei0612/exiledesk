@@ -1,7 +1,8 @@
 <!--
   GemCorrupt.vue — ジェムコラプトの賭け (2026-09-12、「ヴァールの天秤」の 1 つ)
+  決まり: A-30 (ジェムの一覧は gems-client.json だけ)・A-31 (道は 5 つ) (docs/spec/app.md)
   ジェムを選ぶ → 売値 3 つ (レベル 21 / 品質 23% / 完成品) を trade2 で取る or 手入力 →
-  自作 / 21 を買って賭け / 23% を買って賭け / 完成品を買う の 4 経路を「1 回あたりの期待収支」で比べる (完成品 1 個の実質コストも併記)。
+  自作 / 自作で賭けない / 21 を買って賭け / 23% を買って賭け / 完成品を買う の 5 つの道を「1 回あたりの期待収支」で比べる (完成品 1 個の実質コストも併記)。
     views/gem-corrupt/model.ts         期待値モデル (純粋関数)
     views/gem-corrupt/useGemCorrupt.ts 状態 / 相場 / trade2
     views/gem-corrupt/ledger.ts        収支 (実績入力、ジェムごとの帳簿)
@@ -31,9 +32,11 @@ onMounted(() => {
 
 const listOpen = ref(false);
 /**
- * 上位プレイヤーMOD一覧のスキル欄の「コラプト計算」から来た時 (2026-09-14、オーナー指示):
+ * 自動ジェム監視の表の「計算 ↗」から来た時 (state/app-nav.ts の openGemCorrupt):
  * そのジェムを選ぶ → 選んだ時の自動取得 (trade2 で売値 3 件) が走って計算が始まる。
+ * 上へ戻すのはヴァールの天秤の中の枠 (VaalScales.vue の data-vaal-scroller)。main はスクロールしない。
  */
+const rootEl = ref<HTMLElement | null>(null);
 watch(
   pendingGemCorrupt,
   (nameEn) => {
@@ -43,7 +46,7 @@ watch(
     if (!gem) return;
     listOpen.value = false;
     if (g.selected.value?.en !== gem.en) g.select(gem);
-    void nextTick(() => document.querySelector("main")?.scrollTo({ top: 0 }));
+    void nextTick(() => rootEl.value?.closest<HTMLElement>("[data-vaal-scroller]")?.scrollTo({ top: 0 }));
   },
   { immediate: true },
 );
@@ -96,7 +99,7 @@ const ledgerApi = useGemLedger(g, attempts);
 </script>
 
 <template>
-  <section class="@container block px-5 py-2 text-[var(--exile-color-text-primary)]">
+  <section ref="rootEl" class="@container block px-5 py-2 text-[var(--exile-color-text-primary)]">
     <!-- 画面名は上の帯 (ヴァールの天秤 > ジェムコラプトの賭け) に出しているので title は渡さない (2026-10-03) -->
     <ScreenHeader :error="g.marketError.value ? `poe2scout 取得失敗: ${g.marketError.value}` : null">
       レベル 21 · 品質 23% のジェムを手に入れる 4 つの経路 (自作 / レベル 21 を買って賭ける / 品質 23% を買って賭ける / 完成品を買う) を「1 回あたりの期待収支」で比べます。
@@ -143,7 +146,7 @@ const ledgerApi = useGemLedger(g, attempts);
           </ul>
         </div>
         <div v-if="g.selected.value" class="text-[13px] leading-relaxed">
-          <!-- 名前の横に監視へ入れる / 外すボタン (スキル使用率と同じ動き。オーナー 2026-09-26) -->
+          <!-- 名前の横に監視へ入れる / 外すボタン (自動ジェム監視へ足す口はここだけ、A-41。オーナー 2026-09-26) -->
           <div class="flex items-center gap-2">
             <span class="font-display tracking-[0.06em] text-[var(--exile-color-accent-focus)] text-base"><GemName :en="g.selected.value.en" :label="g.selected.value.ja" /></span>
             <WatchToggleButton :gem-en="g.selected.value.en" :name-ja="g.selected.value.ja" class="text-[11px] py-0.5" />

@@ -2,12 +2,13 @@
  * 取引履歴の状態と取得 (ログイン状態 / ゲーム・リーグの選択 / 保存分の読み込み / 取得と自動更新 / 残り回数)
  *
  * TradeHistory.vue から切り出し (2026-09-26)。画面のライフサイクル (mount / activated / unmount) もここで張る。
+ * 守る決まり: A-22 (貯め方・自動の取得)・A-23 (リーグの選び方)
  */
 import { recordHistory } from "../../services/history";
 import { computed, onActivated, onMounted, onUnmounted, ref, watch } from "vue";
 import { askConfirm } from "../../state/confirm-dialog";
 import { markSessionExpired, refreshSession as refreshGlobalSession } from "../../state/poe-session";
-import { fetchBusyLabel } from "../../state/fetch-busy";
+import { fetchBusy, fetchBusyKind, fetchBusyLabel } from "../../state/fetch-busy";
 import { marketStore } from "../../state/market-store";
 import { fetchLeagueStartEpoch } from "../../api/poe2scout";
 import { isTauriRuntime } from "../../utils/isTauriRuntime";
@@ -42,7 +43,6 @@ export function useTradeSession() {
   const message = ref<{ ok: boolean; text: string } | null>(null);
   const entries = ref<TradeEntry[]>([]);
   const lastFetchAt = ref(0);
-  const nextAllowedAt = ref(0);
   const now = ref(Date.now());
   /** このリーグの開始時刻 (ms)。「全部」のグラフの左端に使う。取れなければ一番古い記録から */
   const leagueStartMs = ref<number | null>(null);
@@ -80,7 +80,6 @@ export function useTradeSession() {
     const s = loadStored(game.value, league.value);
     entries.value = s.entries;
     lastFetchAt.value = s.lastFetchAt;
-    nextAllowedAt.value = s.nextAllowedAt;
   }
 
   async function refreshSession(): Promise<void> {
@@ -94,12 +93,15 @@ export function useTradeSession() {
     }
   }
 
-  async function loadLeagues(): Promise<void> {
-    try {
-      leagues.value = await tradeLeagues(game.value);
-    } catch (e) {
+  /** market = 相場ストアの読み込み (今のリーグを決めるのに待つ、A-23)。一覧は services 側でゲームごとに起動中 1 回だけ取る */
+  async function loadLeagues(market: Promise<void> = marketStore.ensureMarket()): Promise<void> {
+    const g = game.value;
+    const [got] = await Promise.allSettled([tradeLeagues(g), market]);
+    if (game.value !== g) return; // 待つ間にゲームが替わった (替えた方の読み込みが選ぶ)
+    if (got.status === "fulfilled") leagues.value = got.value;
+    else {
       leagues.value = [];
-      message.value = { ok: false, text: e instanceof Error ? e.message : String(e) };
+      message.value = { ok: false, text: got.reason instanceof Error ? got.reason.message : String(got.reason) };
     }
     const saved = (() => {
       try {
@@ -136,7 +138,9 @@ export function useTradeSession() {
   watch(league, (l) => {
     try {
       if (l) localStorage.setItem(`exiledesk.trade-history.league.${game.value}`, l);
-      if (l && game.value === "poe2") localStorage.setItem(`exiledesk.trade-history.league-at.${game.value}`, marketStore.league.value?.Value ?? "");
+      // 今のリーグがまだ分からない (相場が読めていない) 時は覚えない。空を覚えると次に今のリーグを選び直せない (A-23)
+      const current = marketStore.league.value?.Value ?? "";
+      if (l && current && game.value === "poe2") localStorage.setItem(`exiledesk.trade-history.league-at.${game.value}`, current);
     } catch {
       /* 保存できなくても動く */
     }
@@ -195,6 +199,11 @@ export function useTradeSession() {
 
   async function maybeAutoFetch(): Promise<void> {
     if (!inApp || !loggedIn.value || !league.value || busy.value) return;
+    // ほかの巡回・一括取得が門番を使っている間は待たせず見送る (A-22。前は門番で最長 90 秒待って「レート制限中」で落ちていた)
+    if (fetchBusy.value) {
+      autoNote.value = `自動更新は見送り (${fetchBusyKind.value || "ほかの取得"}が取引所を使用中)`;
+      return;
+    }
     const nowMs = Date.now();
     const allowedAt = historyBudget(game.value, league.value).allowedAt;
     if (nowMs < allowedAt) {
@@ -217,6 +226,8 @@ export function useTradeSession() {
   });
   const waitSec = computed(() => Math.max(0, Math.ceil(((budget.value?.allowedAt ?? 0) - now.value) / 1000)));
   const usageText = computed(() => (budget.value?.usage ?? []).map((u) => `${u.label} ${u.used}/${u.max}`).join(" · "));
+  /** 覚えている制限の規則 (サーバーの返した物。まだ取っていない時は前の実測の既定)。画面の注に出す */
+  const limitText = computed(() => (budget.value?.usage ?? []).map((u) => `${u.label} ${u.max} 回`).join(" / "));
   const fetchLabel = computed(() => {
     if (busy.value) return "取得中…";
     // 履歴も同じ門番 (trade2) を通るので、巡回中は押しても順番待ちに並ぶだけ
@@ -230,7 +241,8 @@ export function useTradeSession() {
   let unlisten: (() => void) | null = null;
   onMounted(async () => {
     timer = setInterval(() => (now.value = Date.now()), 1000);
-    void marketStore.ensureMarket();
+    // 今のリーグは相場ストアが読めてから決める (A-23。前は待たずに投げていて、最初の起動では前のリーグを選んでいた)
+    const market = marketStore.ensureMarket();
     if (!inApp) {
       // アプリ外 (ブラウザ) では取得できないが、保存済みの履歴は見られるように前回のリーグを読む
       loggedIn.value = false;
@@ -243,7 +255,7 @@ export function useTradeSession() {
     }
     unlisten = await onLoginClosed(() => void refreshSession());
     await refreshSession();
-    await loadLeagues();
+    await loadLeagues(market);
     await maybeAutoFetch();
   });
   // keep-alive なのでタブを開き直しても mount されない。開いた時にここで更新する
@@ -265,7 +277,6 @@ export function useTradeSession() {
     message,
     entries,
     lastFetchAt,
-    nextAllowedAt,
     now,
     leagueStartMs,
     refreshSession,
@@ -273,9 +284,9 @@ export function useTradeSession() {
     doLogout,
     fetchNow,
     autoNote,
-    budget,
     waitSec,
     usageText,
+    limitText,
     fetchLabel,
   };
 }

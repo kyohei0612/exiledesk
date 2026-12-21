@@ -2,17 +2,22 @@
  * カレンシーランキングの前回表示の保存・読み出し、カテゴリ欄の集計、絞り込み、7 日トレンドの並列取得
  *
  * useCurrencyRanking.ts から切り出し (2026-09-26)。
+ * 決まり: A-11 (前回の保存)・A-14 (保存分のレート)・A-15 (名前)・A-17 (7 日の並列)
  */
 import { fetchItemTrend7d, type ItemTrend, type League, type RankedItem } from "../../api/poe2scout";
 import { jaCurrency } from "../../i18n/currencies-ja";
+import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { categoryOrderIndex } from "./format";
 
 export interface CategoryDisplay {
   id: string;
   count: number;
   icon: string;
-  /** アイコンの代わりに出す 1 文字 (お気に入りの ♥ など) */
-  glyph?: string;
+}
+
+/** 表の品の名前。説明のカードと同じ (ジンのデータ currency-hover が先、無ければ jaCurrency) */
+export function rankingNameJa(textEn: string): string {
+  return currencyHoverOf(textEn)?.n || jaCurrency(textEn);
 }
 
 /** 前回の表示内容を残しておく場所 (取得中に画面が真っ白になるのを防ぐ) */
@@ -24,6 +29,9 @@ export interface Snapshot {
   leagues: League[];
   ranking: RankedItem[];
   snapshotEpoch: number | null;
+  /** 保存した時のそのリーグのレート (1 神 = ? 高貴 / 1 神 = ? カオス)。古い保存分には無い */
+  divinePrice?: number;
+  chaosDivinePrice?: number;
   savedAt: number;
 }
 
@@ -41,6 +49,8 @@ export function writeSnapshot(s: Omit<Snapshot, "v" | "savedAt">): void {
       leagues: s.leagues,
       ranking: s.ranking,
       snapshotEpoch: s.snapshotEpoch,
+      divinePrice: s.divinePrice,
+      chaosDivinePrice: s.chaosDivinePrice,
       savedAt: Date.now(),
     };
     localStorage.setItem(CACHE_KEY, JSON.stringify(snap));
@@ -75,6 +85,20 @@ export function readSnapshot(): Snapshot | null {
   }
 }
 
+/**
+ * 保存分のレート。保存に無い古い形なら行から作る (行の神・カオスの値段はそのリーグのレートで作ってある)。作れなければ null
+ */
+export function snapshotRates(snap: Snapshot): { divine: number; chaosDivine: number } | null {
+  if ((snap.divinePrice ?? 0) > 0 && (snap.chaosDivinePrice ?? 0) > 0) {
+    return { divine: snap.divinePrice!, chaosDivine: snap.chaosDivinePrice! };
+  }
+  const r = snap.ranking.find((x) => x.exaltedPrice > 0 && x.divinePrice > 0 && x.chaosPrice > 0);
+  if (!r) return null;
+  const divine = r.exaltedPrice / r.divinePrice; // 1 神 = ? 高貴
+  const chaosEx = r.exaltedPrice / r.chaosPrice; // 1 カオス = ? 高貴
+  return chaosEx > 0 ? { divine, chaosDivine: divine / chaosEx } : null;
+}
+
 /** カテゴリ別の表示用リスト。ranking は神換算降順なので各カテゴリ最初のアイテム = 最高額を代表アイコンに使う。 */
 export function buildCategoryDisplayList(ranking: RankedItem[]): CategoryDisplay[] {
   const acc = new Map<string, { count: number; icon: string }>();
@@ -99,21 +123,21 @@ export function filterRanking(ranking: RankedItem[], categoryFilter: string, sea
   }
   const q = searchQuery.trim().toLowerCase();
   if (q) {
-    list = list.filter((r) => r.text.toLowerCase().includes(q) || jaCurrency(r.text).toLowerCase().includes(q));
+    list = list.filter((r) => r.text.toLowerCase().includes(q) || rankingNameJa(r.text).toLowerCase().includes(q) || jaCurrency(r.text).toLowerCase().includes(q));
   }
   // 表示順は「神換算」降順 (オーナー指示 2026-06-01)。同一参照になりうるので slice() してから sort
   return list.slice().sort((a, b) => b.divinePrice - a.divinePrice);
 }
 
 /**
- * 「本物 7 日」を個別履歴から並列 (8 本) で取り、取れた物から onTrend で渡す。
+ * 「本物 7 日」を個別履歴から並列 (8 本まで、A-17) で取り、終わった物から onTrend で渡す (取れなかった物は null)。
  * stillCurrent() が false になったら (リーグ切替) 中断。
  */
 export async function fetchTrends7dPooled(
   lg: string,
   todo: number[],
   stillCurrent: () => boolean,
-  onTrend: (id: number, t: ItemTrend) => void,
+  onTrend: (id: number, t: ItemTrend | null) => void,
 ): Promise<void> {
   const CONC = 8;
   let idx = 0;
@@ -122,7 +146,7 @@ export async function fetchTrends7dPooled(
       const id = todo[idx++];
       if (!stillCurrent()) return;
       const t = await fetchItemTrend7d(lg, id);
-      if (stillCurrent() && t) onTrend(id, t);
+      if (stillCurrent()) onTrend(id, t);
     }
   };
   await Promise.all(Array.from({ length: Math.min(CONC, todo.length) }, () => worker()));

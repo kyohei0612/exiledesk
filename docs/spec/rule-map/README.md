@@ -17,7 +17,7 @@
 | G-04 | 口 | — |
 | G-05 | 印 | scripts/check-g05-names.mjs:(頭) |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
-| G-07 | 口 | src/components/CenterContent.vue:(頭)・src/components/LeftSidebar.vue:items・src/composables/useKeyboardShortcuts.ts:NAV_BY_DIGIT・src/services/build-copy/prices.ts:statFilter・src/services/pob-check/api.ts:toPobCode ほか 10 |
+| G-07 | 口 | src/components/CenterContent.vue:(頭)・src/components/LeftSidebar.vue:items・src/composables/useKeyboardShortcuts.ts:NAV_BY_DIGIT・src/services/build-copy/prices.ts:statFilter・src/services/pob-check/api.ts:toPobCode ほか 12 |
 | G-07b | 口 | — |
 | G-08 | 口 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |

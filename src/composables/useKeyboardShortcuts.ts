@@ -4,7 +4,7 @@
 // ショートカット仕様を集約する composable。
 //
 // 責務分割:
-//   - グローバル系 (Ctrl+1/2, Ctrl+,, Ctrl+Q):
+//   - グローバル系 (Ctrl+1/2/3, Ctrl+,, Ctrl+Q):
 //       この composable が直接処理する。activeNav の切替および Tauri 終了。
 //   - 画面固有系 (/, ↑↓, s, r, f, Esc 等):
 //       各画面側から `registerHandler` でコールバックを登録する。複数画面が
@@ -36,9 +36,7 @@ export type ShortcutKey =
 export type ShortcutHandler = (e: KeyboardEvent) => void;
 
 /** 設計書 Phase A.8: ナビ ID は LeftSidebar.vue と一致させる */
-// 2026-05-22: econ-trending (旧クラフト発見) は LeftSidebar から削除済。
-// Ctrl+2 は現行の「上位プレイヤーMOD一覧」(craft-v2) に割り当て直す。
-// 2026-12-21 (G-07): クラフト計算機ごと上位プレイヤーの MOD を消したので、Ctrl+2 は取引履歴、Ctrl+3 はヴァールの天秤。
+// A-01: Ctrl+1 = カレンシーランキング、Ctrl+2 = 取引履歴、Ctrl+3 = ヴァールの天秤 (2026-12-21 G-07 で 4 画面に絞った)。
 // 値が関数の時はそれを呼び、文字列なら activeNav に入れる
 const NAV_BY_DIGIT: Record<string, string | (() => void)> = {
   "1": "econ-currency",

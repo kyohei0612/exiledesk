@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// 左の一覧。決まり: A-01 (docs/spec/app.md)
 import { poeSession } from "../state/poe-session";
 import { APP_VERSION, changelogOpen } from "../state/changelog";
 import { SUPPORT_LINKS, supportOpen } from "../state/support";
@@ -17,18 +18,11 @@ interface NavItem {
   group: "economy" | "tools";
 }
 
-// アイコンは visual-concept §5.5 / §8.2 で確定した錬金術記号セット (☉🜔⚙)。
-// ☉ = 通貨ランキング / ⚙ = 設定
-// 2026-05-23: 設定画面 (autostart / close_to_tray / 自動再取得) を実装し復活。
-//
-// 2026-10-03 画面の統合 (オーナー「被ってる機能・要らん機能を整理、似た物は一緒に。今は器用貧乏」):
-//   - ヴァールの天秤の 4 画面 (アドニア / ジェムコラプト / 自動ジェム監視 / 規格外) → 1 画面 `vaal-scales` のタブ (views/VaalScales.vue)。
-//     折りたたみの親子 (children) はこれだけが使っていたので仕組みごと外した
-//   - 上位プレイヤー MOD 一覧 (`craft-v2`) → クラフト計算機 `htc-craft` のタブ (HtcCraftLab.vue)
-//   - ゲームログ診断 (`client-log`) → 削除 (view / services / Rust ごと)
-//   - クラフトステージは動画用なので「経済」から「ツール」の下の方 (PoB を開くの近く) へ移して目立たなくした
+// 左の一覧はカレンシーランキング・取引履歴・ヴァールの天秤・設定の 4 つだけ
+// (Ctrl+1 / 2 / 3 = 前の 3 つ、Ctrl+, = 設定。キーは composables/useKeyboardShortcuts.ts)。
+// アイコンは NAV_ART のゲームの絵。文字 (☉🜨⚖⚙) は絵が無い時の控え。
+// 経緯: 2026-10-03 にヴァールの天秤の画面をタブにまとめ (views/VaalScales.vue)、2026-12-21 (G-07) に 4 画面に絞った。
 const items: NavItem[] = [
-  // ユニーク装備価格推移 (旧 `unique-trend`、2026-09-26) は 2026-10-03 からこの中のタブ「ユニーク」(CurrencyRanking.vue)
   { id: "econ-currency", icon: "☉", label: "カレンシーランキング", group: "economy" },
   // 2026-09-16: 公式サイトのマーチャント履歴をアプリ内ログインで取り込む
   { id: "trade-history", icon: "🜨", label: "取引履歴", group: "economy" },

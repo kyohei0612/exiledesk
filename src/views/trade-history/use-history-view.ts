@@ -6,7 +6,7 @@
  *
  * 2026-09-19 に TradeHistory.vue (689 行) から切り出した。中身は変えていない。
  */
-import { computed, ref, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
 import { toExalted } from "../../services/trade2/pricing";
 import { jaTypeName, jaUniqueName } from "../../services/trade2/localize";
 import { marketStore } from "../../state/market-store";
@@ -48,6 +48,8 @@ export function useHistoryView(o: {
   });
   /** 7 日間モードで見ている日 (0 = 今日)。オーナー指示 2026-09-16: 7 日間は日付を選んで時間帯で見る */
   const selectedDay = ref<number>(0);
+  // 日付が替わったら今日に戻す (開いたまま日をまたぐと、7 日の外の日を見続けていた)
+  watch(todayStart, () => (selectedDay.value = 0));
   const activeDay = computed(() => (selectedDay.value ? startOfDay(selectedDay.value) : todayStart.value));
 
   /** 検索だけ掛けた分 (期間の集計に使う) */

@@ -183,7 +183,7 @@ function toneClass(tone: string): string {
           {{ SORT_NOTE[sortBy] }}記録が増えると自動で並び替わります (見出しを押すと並べ替えが変わります)。
         </p>
         <p v-if="gems.length === 0" class="text-[12px] text-[var(--exile-color-text-tertiary)]">
-          まだ 1 つもありません。下の「ジェムを足す」か、「使用率ランキング」の「監視へ +」で入れてください (7 ジェムまで)。
+          まだ 1 つもありません。ジェムコラプトの賭けでジェムを選び、名前の横の『監視』で入れてください (7 ジェムまで)。
         </p>
         <div v-else class="overflow-x-auto">
           <table class="w-full text-[12px]">
@@ -245,15 +245,11 @@ function toneClass(tone: string): string {
                   >
                     売り履歴
                   </button>
-                  <!-- 上位から自動で入った分も外せる (オーナー指示 2026-09-20)。外した分は「リストを元に戻す」で戻る -->
+                  <!-- 外した分は「最近外した」に 8 時間置かれ、そこから戻せる (A-41) -->
                   <button
                     type="button"
                     class="ml-3 text-[11px] underline text-[var(--exile-color-text-tertiary)] hover:text-rose-300"
-                    :title="
-                      gem.manual
-                        ? 'このジェムを監視リストから削除します (記録は残るので、7 日以内に戻せば続きから追えます)'
-                        : '使用率ランキングの上位から入った分を外します。次の順位が繰り上がります (「リストを元に戻す」でいつでも戻せます)'
-                    "
+                    title="このジェムを監視リストから削除します (記録は残るので、7 日以内に戻せば続きから追えます)"
                     @click="remove(gem.name)"
                   >
                     <Icon name="trash" class="size-3.5 align-[-2px]" /> リストから削除

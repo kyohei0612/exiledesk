@@ -6,6 +6,7 @@
     services/trade-history.ts   Tauri ラッパ / 解析 / 蓄積
     src-tauri/src/trade_history.rs  ログイン用ウィンドウ / cookie / 履歴 API
     trade-history/use-trade-session.ts  ログイン状態 / リーグ / 取得と自動更新 (2026-09-26 の分割)
+  守る決まり: A-24 (まとめと換算)
 -->
 <script setup lang="ts">
 import ScreenHeader from "../components/ScreenHeader.vue";
@@ -13,7 +14,8 @@ import RefreshButton from "../components/RefreshButton.vue";
 import TabBar from "../components/ui/TabBar.vue";
 import { fetchBusy } from "../state/fetch-busy";
 import CurrencyPicker from "../components/vaal-scales/CurrencyPicker.vue";
-import { currencyJa, displayCurrency } from "../state/display-currency";
+import { displayCurrency } from "../state/display-currency";
+import { currencyName } from "../services/trade-history/currency-name";
 import { DAY_MS, dayLabel, fmtAmount, fmtTime } from "./trade-history/format";
 import EntryTable from "./trade-history/EntryTable.vue";
 import { useHistoryView } from "./trade-history/use-history-view";
@@ -41,6 +43,7 @@ const {
   autoNote,
   waitSec,
   usageText,
+  limitText,
   fetchLabel,
 } = useTradeSession();
 
@@ -48,7 +51,7 @@ const {
 const { period, search, selectedDay, todayStart, activeDay, days7, visible, totals, summary, bars, barMax, labelEvery } =
   useHistoryView({ entries, game, now, leagueStartMs });
 
-const curLabel = currencyJa;
+const curLabel = currencyName;
 /** 上の 2 枚 (押すと下のグラフと一覧がその期間になる) */
 const cards = () => [
   { id: "7d" as const, label: "7 日間", note: `${dayLabel(todayStart.value - 6 * DAY_MS)} 〜 ${dayLabel(todayStart.value)}`, s: summary.value.week },
@@ -103,9 +106,9 @@ const cards = () => [
         <CurrencyPicker />
       </template>
       <template #note>
-        取引サイトの履歴 API は GGG の非公式 API です (公式の認証には取引履歴を読む権限がありません)。ログイン状態はアプリ内のブラウザにだけ残り、ExileDesk はファイルに保存しません。
+        取引サイトの履歴 API は GGG の非公式 API です (公式の認証には取引履歴を読む権限がありません)。ログイン状態は ExileDesk のファイルには書きません (アプリ内のブラウザの保存には残ります)。
         履歴の取得回数の制限はアカウント単位で、公式サイトや他のツール (PoE Overlay II など) の更新と共通です。
-        サーバーが返す残り回数に合わせて、上限の 1 回手前で止めます (目安: 1 分 5 回 / 10 分 10 回 / 3 時間 15 回、超えると最長 1 時間締め出し)。
+        サーバーが返す制限の規則を覚えて、上限の 1 回手前で止めます<template v-if="limitText"> (今の規則: {{ limitText }}。まだ取っていない時は前の実測の既定、超えると締め出し)</template>。
         取った履歴はリーグごとにこの PC に残ります (公式サイトは直近の分しか返さないため、古い分も消さずに足していきます)。換算は今の相場 (カレンシーランキング) で、売れた時の相場ではありません。
       </template>
     </ScreenHeader>

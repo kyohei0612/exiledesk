@@ -1,20 +1,28 @@
 /**
  * アプリの自己更新の状態と処理 (更新確認 / ダウンロード + インストール + 再起動 / セーフモード)
  *
+ * 決まり: A-02 (docs/spec/app.md) = 起動の時と、動いている間は 6 時間ごと (取引所を使っていない時) に確かめ、
+ * 新しい版は聞かずに入れて再起動する。続けて 3 回すぐ落ちたら自動の確かめを止める (セーフモード)。開発の作りは更新しない。
+ *
  * UpdateToast.vue から切り出し (2026-09-26)。表示は UpdateToast.vue、ここは状態と処理だけ。
  */
-import { onMounted, ref, shallowRef, markRaw, watch } from "vue";
+import { onMounted, onUnmounted, ref, shallowRef, markRaw, watch } from "vue";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { invoke } from "@tauri-apps/api/core";
 import { isTauriRuntime } from "../utils/isTauriRuntime";
 import { updateCheckError, updateCheckRequest, updateCheckState } from "../state/update-check";
+import { fetchBusy } from "../state/fetch-busy";
 
 // セーフモード: 連続クラッシュ検出。LocalStorage `exiledesk:launchSeq` を
 // 起動時に +1、5 秒生存で 0 に戻す。3 回連続でクリアできなければ自動 check skip。
 const LAUNCH_SEQ_KEY = "exiledesk:launchSeq";
 const SAFE_MODE_THRESHOLD = 3;
 const HEALTHY_BOOT_MS = 5000;
+/** 動いている間の自動の確かめの間隔 (A-02) */
+const PERIODIC_CHECK_MS = 6 * 3600 * 1000;
+/** 6 時間を過ぎたかを見る間隔。取引所を使っている間は見送り、次にここで見る */
+const PERIODIC_POLL_MS = 10 * 60 * 1000;
 
 function getLaunchSeq(): number {
   try {
@@ -67,10 +75,13 @@ export function useAppUpdater() {
 
   /**
    * 更新チェック。`manual` は設定画面のボタン経由 (2026-09-16)。
-   * 自動 (起動時) は「最新でした」を出さないが、手動は結果が分からないと困るので出す。
+   * 自動 (起動時・6 時間ごと) は「最新でした」を出さないが、手動は結果が分からないと困るので出す。
    */
+  /** 最後に確かめを始めた時刻 (6 時間ごとの確かめの起点) */
+  let lastCheckAt = 0;
   async function runCheck(manual = false) {
     if (phase.value !== "idle" && phase.value !== "safe-mode" && phase.value !== "up-to-date") return;
+    lastCheckAt = Date.now();
     // dev-server (browser) では Tauri 環境ではないため updater トースト自体出さない
     if (!isTauriRuntime()) {
       if (manual) {
@@ -79,9 +90,10 @@ export function useAppUpdater() {
       }
       return;
     }
-    // 開発ビルド (target\debug) では更新しない (2026-10-03: 開発ビルドの自動更新がインストール版を入れ替え、開発用の
-    // WebView2 プロファイルの環境変数ごと起動し直して、オーナーの監視・帳簿が「リセットされた」ように見えた)
-    if (await invoke<boolean>("app_is_debug").catch(() => false)) {
+    // 開発ビルド (debug と target\release の exe) では更新しない (2026-10-03: 開発ビルドの自動更新がインストール版を入れ替え、開発用の
+    // WebView2 プロファイルの環境変数ごと起動し直して、オーナーの監視・帳簿が「リセットされた」ように見えた)。
+    // 判定は設定画面の自動起動と同じ is_debug_build の 1 つ (2026-12-21 に app_is_debug をまとめた)
+    if (await invoke<boolean>("is_debug_build").catch(() => false)) {
       if (manual) {
         updateCheckState.value = "error";
         updateCheckError.value = "開発ビルドでは更新しません";
@@ -98,7 +110,7 @@ export function useAppUpdater() {
         update.value = markRaw(u);
         phase.value = "available";
         updateCheckState.value = "available";
-        // 起動時に見つけた分は聞かずに入れる
+        // 自動 (起動時・6 時間ごと) に見つけた分は聞かずに入れる
         if (!manual) {
           forced.value = true;
           void applyUpdate();
@@ -206,6 +218,17 @@ export function useAppUpdater() {
     }
     // 通常起動: バックグラウンドで check（UI ブロックなし）
     runCheck();
+    // 動いている間は 6 時間ごと (A-02)。取引所を使っている間 (fetchBusy) と、トースト・更新の途中は見送って次の見回りで
+    periodic = window.setInterval(() => {
+      if (Date.now() - lastCheckAt < PERIODIC_CHECK_MS) return;
+      if (fetchBusy.value) return;
+      if (phase.value !== "idle" && phase.value !== "up-to-date") return;
+      void runCheck(false);
+    }, PERIODIC_POLL_MS);
+  });
+  let periodic: number | null = null;
+  onUnmounted(() => {
+    if (periodic !== null) clearInterval(periodic);
   });
 
   return { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, applyUpdate, dismiss };

@@ -12,7 +12,9 @@
 import { computed, ref } from "vue";
 import ModalShell from "./ui/ModalShell.vue";
 import { fmtSellTime, verifyFlow, type FlowStore, type VerifyResult } from "../services/market-flow";
-import { currencyJa, displayCurrency, setDisplayCurrency, type DisplayChoice } from "../state/display-currency";
+import { displayCurrency } from "../state/display-currency";
+import { currencyName } from "../services/trade-history/currency-name";
+import CurrencyPicker from "./vaal-scales/CurrencyPicker.vue";
 import { fmtClock, fmtSpan } from "../utils/format-time";
 // 行の組み立ては sold-list-rows.ts へ (2026-09-26 の分割)
 import { aliveCounts, buildAliveRows, buildSoldRows, buildSummaries, fmtAmount, groupByCheck, sumBy, toneClass, type Row } from "./sold-list-rows";
@@ -27,7 +29,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ (e: "close"): void }>();
 
-const curLabel = currencyJa;
+/** 売値の通貨はジンのデータの日本語名で (annul・regal などが英語の id のまま出ていた) */
+const curLabel = currencyName;
 const nowSec = (): number => Math.floor(Date.now() / 1000);
 
 /** 条件ごとのまとめ */
@@ -78,18 +81,8 @@ async function verify(key: string): Promise<void> {
     <template #header>
       <span class="text-[12px] text-[var(--exile-color-text-secondary)]">· {{ title }}</span>
       <span v-if="note" class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ note }}</span>
-      <label class="ml-auto inline-flex items-center gap-1 text-[11px] text-[var(--exile-color-text-tertiary)]">
-        表示通貨
-        <select
-          class="text-[11px] px-1 py-0.5 rounded bg-[var(--exile-color-bg-surface)] border border-[var(--exile-color-border-subtle)]"
-          :value="displayCurrency.choice.value"
-          @change="setDisplayCurrency(($event.target as HTMLSelectElement).value as DisplayChoice)"
-        >
-          <option value="exalted">高貴</option>
-          <option value="chaos">カオス</option>
-          <option value="divine">神</option>
-        </select>
-      </label>
+      <!-- 表示通貨は共通のプルダウン (既定の「適正」も選べる。前は高貴・カオス・神だけで、適正の時は空に見えていた) -->
+      <span class="ml-auto"><CurrencyPicker /></span>
     </template>
 
     <!-- 条件ごとの判定 -->
@@ -146,7 +139,7 @@ async function verify(key: string): Promise<void> {
           まだ 1 件も売れていません。追跡中の出品が一覧から消えると、ここに値段つきで並びます。
         </p>
 
-        <table v-if="aliveRows.length" class="w-full">
+        <table v-if="soldRows.length" class="w-full">
           <thead class="text-[10px] tracking-wider text-[var(--exile-color-text-tertiary)]">
             <tr>
               <th class="text-left font-normal pb-1">条件</th>

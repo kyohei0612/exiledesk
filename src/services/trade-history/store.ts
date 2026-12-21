@@ -2,6 +2,7 @@
  * 取引履歴の保存 (localStorage) と、制限の窓から次に取れる時刻を出す
  *
  * trade-history.ts から切り出し (2026-09-26)。
+ * 守る決まり: A-22 (貯め方)・A-25 (履歴の取得の間隔)
  */
 
 export type Game = "poe2" | "poe1";
@@ -32,16 +33,8 @@ interface Stored {
   rules: string;
 }
 
-export interface FetchOutcome {
-  ok: boolean;
-  added: number;
-  message: string;
-  /** サイトがログインを受け付けなかった (401 / 403)。cookie は残っていても切れている */
-  expired?: boolean;
-}
-
 /** 連打よけの最小間隔 (制限は下の窓で見る) */
-export const MIN_INTERVAL_MS = 10_000;
+const MIN_INTERVAL_MS = 10_000;
 /** サーバーの制限ルールの既定 (最初の取得前や、ヘッダが無い時に使う) */
 const DEFAULT_RULES = "5:60:60,10:600:120,15:10800:3600";
 /** 窓ごとに何回残して止めるか (公式サイトや他ツールが使う分の余白) */
