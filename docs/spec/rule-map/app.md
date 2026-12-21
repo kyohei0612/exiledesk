@@ -18,24 +18,24 @@
 | A-10 | 印 | src/main.ts:(頭)・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION・src/views/currency/ninja-categories.ts:NINJA_TYPES ほか 5 |
 | A-11 | 印 | src/views/CurrencyRanking.vue:hideTip・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:NINJA_TTL_MS ほか 2 |
 | A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:seq |
-| A-13 | 印 | src/components/currency/RankingTable.vue:cells・src/components/currency/RankingTable.vue:<template>・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:ninjaRanked |
+| A-13 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/RankingTable.vue:cells・src/components/currency/RankingTable.vue:<template>・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:ninjaRanked |
 | A-14 | 印 | src/components/currency/RankingTable.vue:unitOf・src/components/currency/RankingTable.vue:<template>・src/components/currency/RateHeader.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/useCurrencyRanking.ts:rates |
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
 | A-16 | 印 | src/views/CurrencyRanking.vue:errorJa・src/views/CurrencyRanking.vue:<template>・src/views/currency/ninja-economy.ts:NinjaEconomy |
-| A-17 | 印 | src/components/currency/RankingTable.vue:props・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:trends |
-| A-18 | 印 | src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/currency-ranking-cache.ts:CategoryDisplay・src/views/currency/currency-ranking-cache.ts:groupIcon ほか 6 |
+| A-17 | 印 | src/api/poe2scout/history.ts:ItemTrend・src/components/currency/RankingTable.vue:props・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:trends |
+| A-18 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/currency-ranking-cache.ts:CategoryDisplay ほか 7 |
 | A-20 | 印 | src-tauri/src/trade_history.rs:<rust> |
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |
 | A-22 | 印 | src/services/trade-history/store.ts:Game・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:maybeAutoFetch |
 | A-23 | 印 | src/services/trade-history.ts:leaguesCache・src/views/TradeHistory.vue:<template>・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:loadLeagues・src/views/trade-history/use-trade-session.ts:market |
 | A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:curLabel |
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
-| A-30 | 印 | src/views/GemCorrupt.vue:<template> |
+| A-30 | 印 | src/views/GemCorrupt.vue:<template>・src/web/vaal/use-vaal-web.ts:(頭) |
 | A-31 | 印 | src/views/GemCorrupt.vue:<template>・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:(頭) |
 | A-32 | 印 | src/views/gem-corrupt/AssumptionsPanel.vue:<template> |
 | A-33 | 印 | src/views/gem-corrupt/expected-value.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:marketOnlyExchange・src/views/gem-corrupt/use-gem-exchange.ts:(頭)・src/views/gem-corrupt/use-gem-materials.ts:(頭) ほか 2 |
 | A-34 | 印 | src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:tradeUrl・src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:useGemSale ほか 2 |
-| A-35 | 印 | src/components/CountInput.vue:expected・src/components/CountInput.vue:<template>・src/views/gem-corrupt/LedgerPanel.vue:<template>・src/views/gem-corrupt/MaterialsPanel.vue:counts・src/views/gem-corrupt/ledger-rows.ts:route ほか 4 |
+| A-35 | 印 | src/components/CountInput.vue:expected・src/components/CountInput.vue:<template>・src/views/gem-corrupt/LedgerPanel.vue:<template>・src/views/gem-corrupt/MaterialsPanel.vue:counts・src/views/gem-corrupt/ledger-rows.ts:route ほか 7 |
 | A-40 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/trade2/gate.rs:<rust>・src-tauri/src/trade2/pace.rs:<rust>・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:BASE_BUY_FRESH_MS |
 | A-41 | 印 | src/components/WatchToggleButton.vue:<template>・src/state/watch-replace.ts:(頭)・src/state/watch-settings-defaults.ts:WatchSettings・src/state/watch-settings.ts:(頭)・src/state/watch-settings.ts:dropWatchGem ほか 4 |
 | A-42 | 印 | src-tauri/src/market_flow/sweep.rs:<rust>・src/App.vue:useKeyboardShortcuts・src/state/gem-watch-auto.ts:(頭)・src/state/watch-settings-defaults.ts:CYCLE_HOUR_OPTIONS・src/views/GemWatch.vue:nowMs ほか 1 |
