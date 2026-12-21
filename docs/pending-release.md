@@ -8,6 +8,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 短剣の MOD の重みを poe2db の公開の数に (12-21、ジン部長、照らし docs/org/emulator/notes/2026-12-21-poe2db-diff.md。データだけ、スイッチ無し) | (この行の commit) | 短剣の MOD の出やすさを、poe2db で公開された数に合わせました (器用さ・知性・火 / 雷のダメージ追加・近接スキルのレベルなど 45 段)。 | Dagger modifier weights now match the values newly published on poe2db (45 tiers, including Dexterity, Intelligence, added Fire/Lightning damage and melee skill levels). |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
