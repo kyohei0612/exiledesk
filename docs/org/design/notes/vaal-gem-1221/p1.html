@@ -1,0 +1,8 @@
+<!doctype html>
+<!-- P1「左は値段、右は答え」: 左の列 = ジェム・表示・道・回数 (1 か所) と、値段 (ジェムの 3 つの状態 + 素材の単価) と前提。右 = 結論・道を比べる (経路の比べとやった場合を 1 本)・収支 (数だけを入れる。単価・売値は左の値を字で出す) -->
+<html lang="ja"><head><meta charset="utf-8"><title>P1 左は値段、右は答え</title><link rel="stylesheet" href="c.css"><link rel="stylesheet" href="p.css"></head><body>
+<script src="p-data.js"></script><script src="p-parts.js"></script>
+<script>
+document.body.innerHTML = TOP + `<div class="wrap"><aside class="col">${settings(true)}${prices()}${premise()}</aside>
+<main><div class="head"><h1>ヴァールの天秤</h1><span>P1 = 左で値段を入れる → 右で答えと収支 (値段はどこでも 1 か所)</span></div>${hero()}${routes()}${ledger(false)}${SRC}</main></div>`;
+</script></body></html>

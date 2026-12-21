@@ -1,0 +1,10 @@
+<!doctype html>
+<!-- P2「左は選びだけ、値段は帳簿の中」: 左の列 = ジェム・表示・道・回数と前提だけ。右 = 結論・道を比べる・収支。ジェムの値段と素材の単価は収支の表の中の欄で入れる (① 売値・② 素材・④ 収支が 1 本の帳簿になる) -->
+<html lang="ja"><head><meta charset="utf-8"><title>P2 左は選びだけ、値段は帳簿の中</title><link rel="stylesheet" href="c.css"><link rel="stylesheet" href="p.css"></head><body>
+<script src="p-data.js"></script><script src="p-parts.js"></script>
+<script>
+const other = `<div class="card"><div class="head" style="margin-bottom:6px"><b class="ttl">ほかの道の値段</b><span>選んだ道の収支に出ない素材 (比べる表はこの値も使う)</span></div>
+<table><tbody>${[...D.mats.filter((m) => !["cry", "u20"].includes(m.id))].map((x) => `<tr><td>${x.label}${x.sub ? `<div class="u">${x.sub} · <button class="lnk">現物を買う に切替</button></div>` : ""}</td><td>${inp(x.price, false)}</td><td>${x.cond ? trade : ""}</td></tr>`).join("")}</tbody></table></div>`;
+document.body.innerHTML = TOP + `<div class="wrap p2"><aside class="col">${settings(true)}${premise()}</aside>
+<main><div class="head"><h1>ヴァールの天秤</h1><span>P2 = 左で選ぶ → 右の帳簿の中で値段も数も入れる</span></div>${hero()}${routes()}${ledger(true)}${other}${SRC}</main></div>`;
+</script></body></html>
