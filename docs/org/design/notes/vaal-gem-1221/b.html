@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- 案 B「ヴァールの祭壇」: 黒と血の石板 (MOD の石の板 --exile-color-mod-stone-blood-* の色)・彫った線の角・下からの赤いにじみ。
+     一番上に「お告げ」の帯 (結論)、売値は 3 枚の石板、道は 1 本ずつの石板に結果の帯。U-48 の「新しい飾りを足さない」の外 = この画面だけの例外が要る -->
+<html lang="ja"><head><meta charset="utf-8"><title>案 B ヴァールの祭壇</title>
+<style>
+:root{--bg:#070505;--stone1:#1a0e0e;--stone2:#100808;--edge:#4a1a1c;--edge2:#7a1a1e;--blood:#d8343c;--ember:#ff5a4a;--gold:#c9a25a;--t1:#efe3d6;--t2:#b5a291;--t3:#76665a;--up:#8fd49f;--down:#e5806b;--mincho:'Shippori Mincho B1','Yu Mincho',serif}
+*{box-sizing:border-box}body{margin:0;color:var(--t1);font:13px/1.6 'Noto Sans JP','Yu Gothic UI',sans-serif;padding-bottom:40px;
+background:radial-gradient(700px 300px at 50% 0,rgba(216,52,60,.18),transparent 70%),radial-gradient(1200px 600px at 50% 120%,rgba(120,10,16,.35),transparent),repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px),var(--bg)}
+.top{height:52px;display:flex;align-items:center;padding:0 28px;border-bottom:1px solid rgba(216,52,60,.25);background:rgba(10,5,5,.8)}
+.brand{font:700 17px var(--mincho);letter-spacing:.14em}.nav{display:flex;gap:4px;margin-left:40px}.nav a{padding:14px 12px;color:var(--t2)}.nav a.on{color:var(--t1);box-shadow:inset 0 -2px 0 var(--blood)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.slab{position:relative;background:linear-gradient(180deg,var(--stone1),var(--stone2));border:1px solid var(--edge);border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,200,190,.06),inset 0 -20px 30px -20px rgba(216,52,60,.25),0 14px 30px rgba(0,0,0,.6)}
+.slab::before,.slab::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--edge2);transform:rotate(45deg);background:var(--bg);top:-6px;left:18px}.slab::after{left:auto;right:18px}
+.oracle{margin:26px 0 18px;padding:22px 28px;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;text-align:left;border-color:var(--edge2)}
+.orb{width:76px;height:76px;filter:drop-shadow(0 0 18px rgba(255,70,60,.65))}
+.oracle h1{margin:0;font:700 13px var(--mincho);letter-spacing:.3em;color:var(--blood)}.oracle .say{font:700 24px var(--mincho);letter-spacing:.06em;margin-top:4px}.oracle .say em{font-style:normal;color:var(--ember);text-shadow:0 0 14px rgba(255,80,60,.45)}
+.oracle .num{text-align:right}.oracle .num b{font:700 34px var(--mincho);color:var(--up);display:block;line-height:1.1}.oracle .num span{color:var(--t3);font-size:11px}
+.gembar{display:flex;align-items:center;gap:14px;margin-bottom:22px}.gembar img{width:52px}.gn{font:700 20px var(--mincho);letter-spacing:.06em}.gs{color:var(--t2);font-size:12px}
+.in{background:#0d0707;border:1px solid var(--edge);color:var(--t1);border-radius:4px;padding:8px 10px;font:inherit;width:300px}
+.h{display:flex;align-items:center;gap:12px;margin:26px 0 12px;font:700 16px var(--mincho);letter-spacing:.12em}.h::before,.h::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--edge2),transparent)}
+.h i{font-style:normal;font:400 11px 'Noto Sans JP';color:var(--t3);letter-spacing:0}
+.offer{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.offer .slab{padding:16px 18px}
+.offer .lab{font:700 15px var(--mincho);letter-spacing:.06em}.offer .cond{color:var(--t3);font-size:11px}
+.offer .row{display:flex;align-items:center;gap:8px;margin-top:12px}.offer input{width:96px;font:700 20px var(--mincho);text-align:right;background:#0b0505;border:1px solid var(--edge2);color:var(--t1);border-radius:4px;padding:4px 10px}
+.offer .u{color:var(--t3)}.trade{margin-left:auto;color:var(--gold);border:1px solid rgba(201,162,90,.45);border-radius:4px;padding:5px 10px;font-size:12px;text-decoration:none}
+.offer .hint{color:var(--t3);font-size:11px;margin-top:8px}
+.mats{display:flex;gap:10px;flex-wrap:wrap}.mats span{border:1px solid var(--edge);background:rgba(26,14,14,.7);border-radius:4px;padding:5px 10px;color:var(--t2);font-size:12px}.mats b{color:var(--t1);font-weight:400;margin-left:8px;font-variant-numeric:tabular-nums}
+.route{padding:14px 18px 12px;margin-bottom:12px;display:grid;grid-template-columns:1fr 110px 150px 110px 80px;gap:12px;align-items:center}
+.route.best{border-color:var(--blood);box-shadow:0 0 0 1px rgba(216,52,60,.4),0 0 26px rgba(216,52,60,.28),inset 0 -24px 30px -20px rgba(216,52,60,.4)}
+.route .name{font:700 15px var(--mincho);letter-spacing:.04em}.route .name small{display:block;font:400 11px 'Noto Sans JP';color:var(--t3);letter-spacing:0}
+.route .c{text-align:right;font-variant-numeric:tabular-nums}.route .c small{display:block;color:var(--t3);font-size:10px}.route .c b{font:700 18px var(--mincho)}
+.seal{font:700 11px var(--mincho);color:#1a0304;background:var(--blood);padding:2px 8px;border-radius:3px;margin-left:8px;letter-spacing:.1em}
+.fate{grid-column:1/-1;display:flex;height:14px;border-radius:2px;overflow:hidden;border:1px solid rgba(0,0,0,.6)}.fate i{display:block;height:100%}
+.fate i.hit{background:linear-gradient(180deg,#ff6a55,#b0202a)}.fate i.mid{background:#6b4a3c}.fate i.miss{background:#2b2220}.fate i.lost{background:repeating-linear-gradient(135deg,#3a0508 0 4px,#200203 4px 8px)}
+.flab{grid-column:1/-1;display:flex;gap:16px;color:var(--t3);font-size:11px;margin-top:-4px}.flab b{color:var(--t2);font-weight:400}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--t3)}
+.btn{background:none;border:1px solid var(--edge2);color:var(--t2);border-radius:4px;padding:4px 10px;font:inherit;font-size:12px}
+.foot{color:var(--t3);font-size:11px;margin-top:18px;text-align:center}
+</style></head><body>
+<div class="top"><span class="brand">EXILEDESK</span><nav class="nav"><a>クラフト</a><a>シミュレーター</a><a>デイリー</a><a>カレンシー</a><a class="on">ヴァールの天秤</a></nav></div>
+<div class="wrap">
+  <div class="slab oracle"><img class="orb" id="orb" alt=""><div><h1>ヴァールの天秤 · お告げ</h1><div class="say" id="say"></div></div><div class="num" id="num"></div></div>
+  <div class="gembar"><input class="in" value="アーク"><img id="gemart" alt=""><div><div class="gn" id="gn"></div><div class="gs" id="gs"></div></div><button class="btn" style="margin-left:auto">表示 高貴 ▾</button></div>
+  <div class="h">売値<i>手で入れる · 「トレードへ」で公式の検索を開く</i></div>
+  <div class="offer" id="offer"></div>
+  <div class="h">素材<i id="lg"></i></div>
+  <div class="mats" id="mats"></div>
+  <div class="h">五つの道</div>
+  <div id="routes"></div>
+  <div class="flab" style="justify-content:center;margin-top:6px"><span><b style="color:#ff6a55">■</b> 完成品</span><span><b style="color:#8a6a5a">■</b> 売れる外れ</span><span><b style="color:#4a3c36">■</b> 外れ</span><span><b style="color:#5a0a10">▨</b> 破壊</span></div>
+  <div class="foot">ジェム一覧と素材の説明: ゲームクライアント · 素材の値段: poe2scout · 売値: 手入力 (トレードの検索は公式サイトで開く)</div>
+</div>
+<script src="data.js"></script>
+<script>
+const M = MOCK, f = fmt, b = M.routes.find((r) => r.best);
+orb.src = M.vaalArt; gemart.src = M.gem.art; gn.textContent = M.gem.ja; gs.textContent = `${M.gem.en} · ${M.gem.kind}`; lg.textContent = `poe2scout の相場 (${M.league})`;
+say.innerHTML = `<em>${b.label}</em> が一番得`;
+num.innerHTML = `<b>${f.money(b.per100, true)}</b><span>100 高貴あたり · ${M.attempts} 回で赤字の率 ${f.pct(M.risk.craft.pLoss)}</span>`;
+offer.innerHTML = M.sales.map((s) => `<div class="slab"><div class="lab">${s.label}</div><div class="cond">${s.cond}</div><div class="row"><input value="${s.price}"><span class="u">${M.unit}</span><a class="trade" href="#">トレードへ ↗</a></div><div class="hint">${s.hint}</div></div>`).join("");
+mats.innerHTML = M.mats.map((m) => `<span>${m.label}<b>${f.money(m.price)}</b></span>`).join("");
+const short = { hit: "完成品", mid: "売れる外れ", miss: "外れ", lost: "破壊" };
+routes.innerHTML = M.routes.map((r) => {
+  const sum = {}; r.outcomes.forEach((o) => (sum[o.k] = (sum[o.k] || 0) + o.p));
+  return `<div class="slab route ${r.best ? "best" : ""}"><div class="name">${r.label}${r.best ? '<span class="seal">最も得</span>' : ""}${r.note ? `<small>${r.note}</small>` : ""}</div>
+  <div class="c"><small>1 回の費用</small>${f.money(r.cost)}</div><div class="c"><small>100 高貴あたり</small><b class="${r.base ? "dim" : r.per100 > 0 ? "up" : "down"}">${r.base ? "0 基準" : f.money(r.per100, true)}</b></div>
+  <div class="c"><small>完成の率</small>${f.pct(r.pFin)}</div><div class="c"><button class="btn">内訳</button></div>
+  <div class="fate">${r.outcomes.map((o) => `<i class="${o.k}" style="width:${o.p * 100}%"></i>`).join("")}</div>
+  <div class="flab">${Object.entries(sum).map(([k, p]) => `<span>${short[k]} <b>${f.pct(p)}</b></span>`).join("")}</div></div>`;
+}).join("");
+</script>
+</body></html>

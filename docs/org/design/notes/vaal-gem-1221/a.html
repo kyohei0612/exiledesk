@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- 案 A「鍛冶場に血の差し色」: 夜の鍛冶場の 6 つの部品 (U-48) はそのまま、差し色の色相だけヴァールの赤 (U-49b の皮と同じ替え方)。1 枠・上から 売値 → 素材 → 経路 -->
+<html lang="ja"><head><meta charset="utf-8"><title>案 A 鍛冶場に血の差し色</title>
+<style>
+:root{--bg:#0b0908;--s1:rgba(24,20,18,.8);--s2:rgba(36,30,26,.8);--s3:rgba(54,44,38,.78);--l1:rgba(255,236,220,.10);--l2:rgba(255,236,220,.18);
+--ac:#e0434b;--ac-ink:#1a0304;--ac-soft:rgba(224,67,75,.16);--t1:#f3ece4;--t2:#b9ab9c;--t3:#7c6f62;--up:#7ec994;--down:#e5806b;--mincho:'Shippori Mincho B1','Yu Mincho',serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 380px at 30% -120px,rgba(224,67,75,.12),transparent),radial-gradient(800px 500px at 100% 100%,rgba(120,80,160,.06),transparent),var(--bg);color:var(--t1);font:13px/1.6 'Noto Sans JP','Yu Gothic UI',sans-serif;padding:0 0 40px}
+.top{height:52px;display:flex;align-items:center;gap:18px;padding:0 28px;border-bottom:1px solid var(--l1);background:rgba(20,16,14,.7)}
+.brand{font-family:var(--mincho);font-weight:700;letter-spacing:.14em;font-size:17px}.nav{display:flex;gap:4px;margin-left:24px}
+.nav a{padding:14px 12px;color:var(--t2);text-decoration:none}.nav a.on{color:var(--t1);box-shadow:inset 0 -2px 0 var(--ac)}
+.wrap{max-width:1180px;margin:22px auto 0;padding:0 20px}
+h1{font-family:var(--mincho);font-weight:700;letter-spacing:.06em;font-size:22px;margin:0 0 2px}.sub{color:var(--t3);font-size:12px;margin-bottom:14px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--l1);margin-bottom:14px}.tabs span{padding:8px 14px;color:var(--t2)}.tabs span.on{color:var(--t1);background:var(--s2);box-shadow:inset 0 -2px 0 var(--ac);border-radius:10px 10px 0 0}
+.panel{border:1px solid var(--l1);border-radius:14px;background:linear-gradient(180deg,rgba(255,240,220,.045),transparent 38%),rgba(20,17,15,.92);padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.sec{padding:16px 0;border-top:1px solid var(--l1)}.sec:first-child{border-top:0;padding-top:0}
+.st{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.st b{font-family:var(--mincho);font-size:16px;letter-spacing:.06em}.st .n{font:600 11px var(--mincho);color:var(--ac);border:1px solid var(--ac);border-radius:50%;width:20px;height:20px;display:inline-grid;place-items:center}.st i{font-style:normal;color:var(--t3);font-size:11px}
+.gem{display:flex;align-items:center;gap:16px}.gem img{width:56px;height:56px}.pick{flex:0 0 320px}
+.in{width:100%;background:var(--s1);border:1px solid var(--l2);border-radius:10px;color:var(--t1);padding:8px 10px;font:inherit}
+.gname{font-family:var(--mincho);font-weight:700;font-size:20px;letter-spacing:.06em}.gsub{color:var(--t2);font-size:12px}
+.btn{border:1px solid var(--l2);background:var(--s2);color:var(--t1);border-radius:10px;padding:6px 12px;font:inherit;font-size:12px;white-space:nowrap}.btn.pri{background:var(--ac);color:var(--ac-ink);border-color:var(--ac);font-weight:700}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
+table{width:100%;border-collapse:collapse}th{font-weight:400;font-size:11px;color:var(--t3);text-align:right;padding:0 0 6px 12px;white-space:nowrap}th:first-child{text-align:left;padding-left:0}
+td{padding:7px 0 7px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child{text-align:left;padding-left:0;white-space:normal}
+tbody tr:nth-child(odd) td{background:rgba(255,255,255,.025)}
+.money{display:inline-flex;align-items:center;gap:6px}.money input{width:72px;text-align:right;background:var(--s1);border:1px solid var(--l2);border-radius:8px;color:var(--t1);padding:4px 8px;font:inherit;font-variant-numeric:tabular-nums}.money input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.u{color:var(--t3);font-size:11px}.hint{color:var(--t3);font-size:11px}.cond{color:var(--t3);font-size:11px;display:block}
+.trade{color:var(--t2);border:1px solid var(--l2);border-radius:8px;padding:3px 9px;font-size:11px;text-decoration:none}.trade:hover{color:var(--t1);border-color:var(--ac)}
+.verdict{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;background:var(--ac-soft);border:1px solid rgba(224,67,75,.35);margin-bottom:12px}
+.verdict .big{font:700 22px var(--mincho);color:var(--t1)}.verdict em{font-style:normal;font-family:var(--mincho);font-weight:700;color:#ff9aa0}
+.best td{color:var(--t1)}.best td:first-child{box-shadow:inset 3px 0 0 var(--ac);padding-left:10px}.tag{font-size:10px;padding:1px 6px;border-radius:6px;background:var(--ac-soft);color:#ff9aa0;margin-left:8px}
+.up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--t3)}
+.bar{display:flex;height:8px;width:150px;border-radius:4px;overflow:hidden;background:var(--s1);margin-left:auto}.bar i{display:block}
+.k-hit{background:var(--ac)}.k-mid{background:#8a6a5a}.k-miss{background:#3a322c}.k-lost{background:#5a0f14}
+.legend{display:flex;gap:14px;color:var(--t3);font-size:11px;margin-top:8px}.legend i{display:inline-block;width:10px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.detail{background:var(--s1);border-radius:10px;padding:8px 12px;margin:2px 0 6px}.detail td{font-size:12px;padding:3px 0 3px 12px}.detail tr:nth-child(odd) td{background:none}
+.foot{color:var(--t3);font-size:11px;margin-top:12px}
+</style></head><body>
+<div class="top"><span class="brand">EXILEDESK</span><nav class="nav"><a>クラフト</a><a>シミュレーター</a><a>デイリー</a><a>カレンシー</a><a class="on">ヴァールの天秤</a></nav></div>
+<div class="wrap">
+  <h1>ヴァールの天秤</h1><div class="sub">レベル 21 · 品質 23% のジェムを手に入れる 5 つの道を、1 回あたりの期待収支で比べます</div>
+  <div class="tabs"><span class="on">ジェムコラプトの賭け</span><span>相場の記録</span></div>
+  <div class="panel">
+    <div class="sec">
+      <div class="gem">
+        <div class="pick"><input class="in" value="アーク"></div>
+        <img id="gemart" alt=""><div><div class="gname" id="gname"></div><div class="gsub" id="gsub"></div></div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center"><span class="u">表示</span><button class="btn">高貴 ▾</button></div>
+      </div>
+    </div>
+    <div class="sec grid2">
+      <div>
+        <div class="st"><span class="n">1</span><b>売値</b><i>手で入れる · 横の「トレードへ」で公式の検索を開く</i></div>
+        <table><thead><tr><th>条件</th><th>売値</th><th>捌き速度の記録</th><th></th></tr></thead><tbody id="sales"></tbody></table>
+      </div>
+      <div>
+        <div class="st"><span class="n">2</span><b>素材</b><i>poe2scout の相場 (<span id="lg"></span>)</i></div>
+        <table><thead><tr><th>素材</th><th>1 個</th></tr></thead><tbody id="mats"></tbody></table>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="st"><span class="n">3</span><b>道の比べ</b></div>
+      <div class="verdict" id="verdict"></div>
+      <table><thead><tr><th>道</th><th>1 回の費用</th><th>100 高貴あたりの損益</th><th>完成品ができる率</th><th style="text-align:right">結果の分かれ</th><th></th></tr></thead><tbody id="routes"></tbody></table>
+      <div class="legend"><span><i class="k-hit"></i>完成品</span><span><i class="k-mid"></i>売れる外れ</span><span><i class="k-miss"></i>外れ</span><span><i class="k-lost"></i>破壊</span></div>
+    </div>
+    <div class="foot">ジェム一覧と素材の説明: ゲームクライアント · 素材の値段: poe2scout · 売値: 手入力 (トレードの検索は公式サイトで開く)</div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+const M = MOCK, f = fmt;
+gemart.src = M.gem.art; gname.textContent = M.gem.ja; gsub.textContent = `${M.gem.en} · ${M.gem.kind}`; lg.textContent = M.league;
+sales.innerHTML = M.sales.map((s) => `<tr><td>${s.label}<span class="cond">${s.cond}</span></td><td><span class="money"><input value="${s.price}"><span class="u">${M.unit}</span></span></td><td class="hint">${s.hint}</td><td><a class="trade" href="#">トレードへ ↗</a></td></tr>`).join("");
+mats.innerHTML = M.mats.map((m) => `<tr><td>${m.label}</td><td>${f.money(m.price)} <span class="u">${M.unit}</span></td></tr>`).join("");
+const b = M.routes.find((r) => r.best);
+verdict.innerHTML = `<div>今の相場なら <em>${b.label}</em> が一番得</div><div style="margin-left:auto;text-align:right"><div class="big up">${f.money(b.per100, true)}</div><div class="u">100 高貴あたり · ${M.attempts} 回で赤字の率 ${f.pct(M.risk.craft.pLoss)}</div></div>`;
+const bar = (r) => `<span class="bar">${r.outcomes.map((o) => `<i class="k-${o.k}" style="width:${o.p * 100}%"></i>`).join("")}</span>`;
+routes.innerHTML = M.routes.map((r) => `<tr class="${r.best ? "best" : ""}"><td>${r.label}${r.best ? '<span class="tag">最も得</span>' : ""}</td><td>${f.money(r.cost)}</td>
+<td class="${r.base ? "dim" : r.per100 > 0 ? "up" : "down"}" style="font-size:15px">${r.base ? "0 (基準)" : f.money(r.per100, true)}</td><td>${f.pct(r.pFin)}</td><td>${bar(r)}</td><td><button class="btn">内訳 ▾</button></td></tr>`
+ + (r.best ? `<tr><td colspan="6" style="padding:0"><div class="detail"><table>${r.outcomes.map((o) => `<tr><td><i class="k-${o.k}" style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px"></i>${o.label}</td><td>${f.pct(o.p)}</td><td class="${o.net >= 0 ? "up" : "down"}">${f.money(o.net, true)}</td></tr>`).join("")}</table></div></td></tr>` : "")).join("");
+</script>
+</body></html>
