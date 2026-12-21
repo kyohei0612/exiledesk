@@ -15,7 +15,7 @@
 | G-02 | 口 | — |
 | G-03 | 口 | — |
 | G-04 | 口 | — |
-| G-05 | 印 | scripts/check-g05-names.mjs:(頭) |
+| G-05 | 印 | scripts/check-g05-names.mjs:(頭)・src/views/gem-corrupt/ledger-rows.ts:crystal・src/views/gem-corrupt/material-names.ts:(頭)・src/views/gem-corrupt/use-gem-materials.ts:baseGemLabel |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
 | G-07 | 口 | .claude/hooks/commit-more.cjs:MAP_PAPERS・.claude/hooks/exiledesk-guard.cjs:DEPTS・.claude/hooks/exiledesk-guard.cjs:OPEN・scripts/check-all.mjs:MAP_PAPERS・scripts/check-all.mjs:POE2DB_TRIGGERS ほか 17 |
 | G-07b | 口 | — |

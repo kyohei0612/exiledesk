@@ -5,6 +5,7 @@
  *   ジェム一覧: i18n/gems-client.json (GGG クライアント SkillGems + BaseItemTypes + GemTags)
  */
 import gemsRaw from "../../i18n/gems-client.json";
+import { tr } from "../../i18n/lang";
 import type { SalePrices } from "./model";
 
 export interface GemInfo {
@@ -28,8 +29,21 @@ export interface SaleRow {
   condition: string;
 }
 
+/** 名前と条件は英語の画面で英語に (U-60)。言語を替えたら作り直されるよう、読む時に tr する */
 export const SALE_ROWS: readonly SaleRow[] = [
-  { key: "level21", label: "レベル 21 (品質 20%)", condition: "レベル 21 · 品質 20% · コラプト済 · 2 重コラプトなし" },
-  { key: "quality23", label: "品質 23%", condition: "品質 23% · コラプト済 · 2 重コラプトなし (レベル不問)" },
-  { key: "finished", label: "完成品 (21 · 23%)", condition: "レベル 21 · 品質 23% · 2 重コラプト済" },
+  {
+    key: "level21",
+    get label() { return tr("レベル 21 (品質 20%)", "Level 21 (20% quality)"); },
+    get condition() { return tr("レベル 21 · 品質 20% · コラプト済 · 2 重コラプトなし", "Level 21 · 20% quality · corrupted · not twice corrupted"); },
+  },
+  {
+    key: "quality23",
+    get label() { return tr("品質 23%", "23% quality"); },
+    get condition() { return tr("品質 23% · コラプト済 · 2 重コラプトなし (レベル不問)", "23% quality · corrupted · not twice corrupted (any level)"); },
+  },
+  {
+    key: "finished",
+    get label() { return tr("完成品 (21 · 23%)", "Finished (21 · 23%)"); },
+    get condition() { return tr("レベル 21 · 品質 23% · 2 重コラプト済", "Level 21 · 23% quality · twice corrupted"); },
+  },
 ];

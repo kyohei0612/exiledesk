@@ -5,7 +5,9 @@
  * 帳簿への書き込みはしない。
  */
 import { computed, type ComputedRef } from "vue";
+import { tr } from "../../i18n/lang";
 import { roundMoney } from "../../state/display-currency";
+import { materialName } from "./material-names";
 import { expectedSales, type RouteId, type SaleSlot } from "./model";
 import { ledgerCounts } from "./ledger-stage";
 import { fmtQty, type EachKey, type GemLedger, type LedgerRowDef, type SoldKey } from "./ledger-book";
@@ -18,16 +20,21 @@ export function routeRows(g: Gem, id: RouteId): LedgerRowDef[] {
   const m = g.materials.value;
   const s = g.sale.value;
   const r = g.routes.value.find((x) => x.id === id);
-  const crystal: LedgerRowDef = { key: "crystal", label: "コラプトの結晶", market: m.crystal, buy: null, perAttempt: 1, hint: "" };
+  // 名前と説明は英語の画面で英語に (U-60)。素材の名前はジンのデータから (material-names.ts、G-05)
+  const crystal: LedgerRowDef = { key: "crystal", label: materialName("crystal", "コラプトの結晶"), market: m.crystal, buy: null, perAttempt: 1, hint: "" };
+  const bought = tr("買った物", "Bought");
   /** 原石は結果次第なので 1 回の期待個数 (相場が揃うまでは埋めない) */
-  const uncut = (hint: string): LedgerRowDef => ({
-    key: "uncut20",
-    label: g.uncutLabel.value,
-    market: m.uncut20,
-    buy: null,
-    perAttempt: r?.ok ? (r.expectedUncut ?? 0) : null,
-    hint: `${hint}。空欄は期待 ${r?.ok ? fmtQty(r.expectedUncut ?? 0) : "—"} 個 × 回数`,
-  });
+  const uncut = (hint: string): LedgerRowDef => {
+    const n = r?.ok ? fmtQty(r.expectedUncut ?? 0) : "—";
+    return {
+      key: "uncut20",
+      label: g.uncutLabel.value,
+      market: m.uncut20,
+      buy: null,
+      perAttempt: r?.ok ? (r.expectedUncut ?? 0) : null,
+      hint: tr(`${hint}。空欄は期待 ${n} 個 × 回数`, `${hint}. Blank = expected ${n} × tries`),
+    };
+  };
   switch (id) {
     case "craft":
     case "craftPlain":
@@ -40,28 +47,28 @@ export function routeRows(g: Gem, id: RouteId): LedgerRowDef[] {
           market: m.baseGem,
           buy: null,
           perAttempt: 1,
-          hint: g.baseSource.value === "buy" ? "原石から作れないので、トレードで現物 (コラプト無し) を買う" : "",
+          hint: g.baseSource.value === "buy" ? tr("原石から作れないので、トレードで現物 (コラプト無し) を買う", "Can't be made from an uncut gem, so buy the gem itself on trade (not corrupted)") : "",
         },
-        { key: "gcp", label: "宝石細工師のプリズム", market: m.gcp, buy: null, perAttempt: 4, hint: "" },
-        { key: "perfectJeweller", label: "宝飾職人のオーブ (完全)", market: m.perfectJeweller, buy: null, perAttempt: 1, hint: "" },
-        { key: "vaal", label: "ヴァールオーブ", market: m.vaal, buy: null, perAttempt: 1, hint: "" },
+        { key: "gcp", label: materialName("gcp", "宝石細工師のプリズム"), market: m.gcp, buy: null, perAttempt: 4, hint: "" },
+        { key: "perfectJeweller", label: materialName("perfectJeweller", "宝飾職人のオーブ (完全)"), market: m.perfectJeweller, buy: null, perAttempt: 1, hint: "" },
+        { key: "vaal", label: materialName("vaal", "ヴァールオーブ"), market: m.vaal, buy: null, perAttempt: 1, hint: "" },
         {
           ...crystal,
           perAttempt: r?.ok ? (r.expectedCrystals ?? 0) : null,
-          hint: `片方当たった時だけ使う。空欄は期待 ${r?.ok ? fmtQty(r.expectedCrystals ?? 0) : "—"} 本 × 回数`,
+          hint: ((n: string) => tr(`片方当たった時だけ使う。空欄は期待 ${n} 本 × 回数`, `Only used when one side hits. Blank = expected ${n} × tries`))(r?.ok ? fmtQty(r.expectedCrystals ?? 0) : "—"),
         },
-        uncut("売る物にだけ使う"),
+        uncut(tr("売る物にだけ使う", "Only for gems to sell")),
       ];
     case "buy21":
-      return [{ key: "buyLevel21", label: "レベル 21 (品質 20%) のジェム", market: s.level21, buy: "buyLevel21", perAttempt: 1, hint: "買った物" }, crystal];
+      return [{ key: "buyLevel21", label: tr("レベル 21 (品質 20%) のジェム", "Level 21 gem (20% quality)"), market: s.level21, buy: "buyLevel21", perAttempt: 1, hint: bought }, crystal];
     case "buy23":
       return [
-        { key: "buyQuality23", label: "品質 23% のジェム", market: s.quality23, buy: "buyQuality23", perAttempt: 1, hint: "買った物" },
+        { key: "buyQuality23", label: tr("品質 23% のジェム", "23% quality gem"), market: s.quality23, buy: "buyQuality23", perAttempt: 1, hint: bought },
         crystal,
-        uncut("結晶の後、残った物にだけ使う"),
+        uncut(tr("結晶の後、残った物にだけ使う", "Only for gems that survive the crystal")),
       ];
     case "buyFinished":
-      return [{ key: "buyFinished", label: "完成品 (21 · 23%)", market: s.finished, buy: "buyFinished", perAttempt: 1, hint: "買った物" }];
+      return [{ key: "buyFinished", label: tr("完成品 (21 · 23%)", "Finished (21 · 23%)"), market: s.finished, buy: "buyFinished", perAttempt: 1, hint: bought }];
   }
 }
 
@@ -106,11 +113,11 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
     // 経路の内訳から 1 回あたりの売れた数の期待値 (相場が揃うまでは自動で埋めない)
     const exp = route?.ok ? expectedSales(route) : null;
     const rows: { slot: SaleSlot; qtyKey: SoldKey; eachKey: EachKey; label: string; market: number | null; each: number | null }[] = [
-      { slot: "level21", qtyKey: "soldLevel21", eachKey: "eachLevel21", label: "レベル 21 (品質 20%)", market: s.level21, each: l.eachLevel21 },
-      { slot: "quality23", qtyKey: "soldQuality23", eachKey: "eachQuality23", label: "品質 23%", market: s.quality23, each: l.eachQuality23 },
-      { slot: "finished", qtyKey: "soldFinished", eachKey: "eachFinished", label: "完成品 (21 · 23%)", market: s.finished, each: l.eachFinished },
+      { slot: "level21", qtyKey: "soldLevel21", eachKey: "eachLevel21", label: tr("レベル 21 (品質 20%)", "Level 21 (20% quality)"), market: s.level21, each: l.eachLevel21 },
+      { slot: "quality23", qtyKey: "soldQuality23", eachKey: "eachQuality23", label: tr("品質 23%", "23% quality"), market: s.quality23, each: l.eachQuality23 },
+      { slot: "finished", qtyKey: "soldFinished", eachKey: "eachFinished", label: tr("完成品 (21 · 23%)", "Finished (21 · 23%)"), market: s.finished, each: l.eachFinished },
       // 外れの生存品は相場が無いので、前提の割合 × 元の値段の平均を空欄時の売値にする
-      { slot: "other", qtyKey: "soldOther", eachKey: "eachOther", label: "その他 (外れの生存品など)", market: exp?.other.price ?? null, each: l.eachOther },
+      { slot: "other", qtyKey: "soldOther", eachKey: "eachOther", label: tr("その他 (外れの生存品など)", "Other (surviving misses, etc.)"), market: exp?.other.price ?? null, each: l.eachOther },
     ];
     return rows.map((r) => {
       // 売れた数は期待値で埋めず 0 (売上はオーナーが自分で打つ。オーナー 12-21「売り上げはこっちでやるからなしでおk」、A-35)

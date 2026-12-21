@@ -15,6 +15,7 @@
  * ここは取引所・門番・Tauri を import しない (Web が読むので)。
  */
 import { computed, ref, watch } from "vue";
+import { nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
 import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type RouteResult } from "./model";
@@ -47,7 +48,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
       abandonFetch();
     }
     selected.value = g;
-    query.value = g.ja;
+    query.value = nameOf(g); // 英語の画面では英語名 (U-60)。アプリは日本語だけ
     // 取ってあった取引所レート (30 分以内) はそのまま使う
     void nextTickLoadExchange();
     sale.value = { level21: null, quality23: null, finished: null };

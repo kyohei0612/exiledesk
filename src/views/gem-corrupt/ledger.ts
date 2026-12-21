@@ -17,6 +17,7 @@
  * ここには帳簿の状態と書き込みだけが残る。呼ぶ側は今まで通り ledger から取れる。
  */
 import { computed, ref, watch, type Ref } from "vue";
+import { tr } from "../../i18n/lang";
 import { askConfirm } from "../../state/confirm-dialog";
 import type { RouteId } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
@@ -197,9 +198,13 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   async function resetLedger(): Promise<void> {
     const en = ledgerGem.value;
     if (!en) return;
+    // 英語の画面では英語に (U-60)
     const ok = await askConfirm(
-      `${g.selected.value?.ja ?? en} の帳簿を全部消します。\n回数・経路・固定した単価・使った数・売れた数が消えて、元に戻せません。`,
-      { title: "帳簿を全部 0 に", okLabel: "全部消す", danger: true },
+      tr(
+        `${g.selected.value?.ja ?? en} の帳簿を全部消します。\n回数・経路・固定した単価・使った数・売れた数が消えて、元に戻せません。`,
+        `This clears the whole ledger for ${en}.\nTries, route, locked prices, used counts and sold counts are deleted. This can't be undone.`,
+      ),
+      { title: tr("帳簿を全部 0 に", "Reset all"), okLabel: tr("全部消す", "Delete all"), danger: true },
     );
     if (!ok) return;
     const next = { ...book.value };

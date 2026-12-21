@@ -9,6 +9,7 @@
  *   無ければ相場ストアの値だけ (Web)。ここは取引所を import しない
  */
 import { computed, ref, type ComputedRef, type Ref } from "vue";
+import { tr } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { isSpiritGem, spiritGemMeasured } from "../../state/gem-spirit";
 import { baseBuyTotal, baseSourceOf, cachedBaseBuy, type BaseSource } from "../../state/gem-base-source";
@@ -16,6 +17,7 @@ import { marketOnlyExchange, type ExchangeSource } from "./gem-sources";
 import type { MaterialPrices } from "./model";
 import { baseGemSourceFor, finisherIsFlux, FINISHER_JA, materialPricesFor, MATERIAL_API, uncut20ApiId, type BaseGemSource } from "./materials";
 import type { GemInfo } from "./gem-list";
+import { dataName, FLUX20_KEY, uncutKey, withoutLevel } from "./material-names";
 
 export function useGemMaterials(
   selected: Ref<GemInfo | null>,
@@ -68,11 +70,13 @@ export function useGemMaterials(
     return baseSource.value === "buy" ? cachedBaseBuy(selected.value?.en) : null;
   });
   /** 素材表に出す名前 (どのレベルの原石を使うか / 現物を買うか) */
+  // 英語の画面では英語に (U-60)。原石の名前はジンのデータから (material-names.ts、G-05)
   const baseGemLabel = computed(() => {
-    if (baseGemSource.value.mode === "buy") return "低レベルのジェム本体 (トレードで現物を買う)";
+    if (baseGemSource.value.mode === "buy") return tr("低レベルのジェム本体 (トレードで現物を買う)", "Low-level gem (buy on trade)");
     const lv = baseGemSource.value.level;
     const kind = isSpirit.value ? "スピリットジェムの原石" : "スキルジェムの原石";
-    return lv == null ? "低レベルのジェム本体" : `低レベルのジェム本体 (${kind} レベル ${lv})`;
+    if (lv == null) return tr("低レベルのジェム本体", "Low-level gem");
+    return tr(`低レベルのジェム本体 (${kind} レベル ${lv})`, `Low-level gem (${withoutLevel(dataName(uncutKey(isSpirit.value, lv), kind))}, Level ${lv})`);
   });
   /** 素材の単価 = 相場と取引所 (繰り上げ後) の安い方。自動ジェム監視の期待値と同じ決め方 */
   const materials = computed<MaterialPrices>(() => {
@@ -99,8 +103,8 @@ export function useGemMaterials(
    */
   const uncutLabel = computed(() => {
     void marketStore.items.value;
-    if (finisherIsFlux(baseGemSource.value.mode)) return FINISHER_JA;
-    return isSpirit.value ? "スピリットジェムの原石 (レベル 20)" : "スキルジェムの原石 (レベル 20)";
+    if (finisherIsFlux(baseGemSource.value.mode)) return dataName(FLUX20_KEY, FINISHER_JA);
+    return dataName(uncutKey(isSpirit.value, 20), isSpirit.value ? "スピリットジェムの原石 (レベル 20)" : "スキルジェムの原石 (レベル 20)");
   });
 
   return {

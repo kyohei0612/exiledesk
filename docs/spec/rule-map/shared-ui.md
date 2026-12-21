@@ -138,7 +138,7 @@
 | U-54d | 口 | — |
 | U-54e | 口 | scripts/check-css-force.mjs:(頭) |
 | U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
-| U-60 | 口 | src/web/visual-scene-table.ts:VG_SCENES |
+| U-60 | 口 | src/views/gem-corrupt/gem-list.ts:SALE_ROWS・src/views/gem-corrupt/ledger-rows.ts:crystal・src/views/gem-corrupt/ledger.ts:ok・src/views/gem-corrupt/material-names.ts:(頭)・src/views/gem-corrupt/use-gem-materials.ts:baseGemLabel ほか 2 |
 | U-61 | 口 | — |
 | U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |
 | U-80 | 印 | src/utils/overflow-guard.ts:MARK |
