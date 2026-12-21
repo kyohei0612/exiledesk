@@ -26,11 +26,11 @@
 - 口: `saleAge(en)` → `{ at: number | null; stale: boolean }`。古いの線は `SALE_STALE_MS = 3 日` (定数 1 つ、画面はこれを読む)。
 
 ## ⑤ 残した収支 `exiledesk.gem.history`
-- 形: `{ id: string; at: number; league: string; en: string; route: RouteId; attempts: number; cost: number; revenue: number; profit: number }[]` (値は高貴、新しい順、上限 500 で古い物から捨てる)。
+- 形: `{ id: string; at: number; league: string; en: string; route: RouteId; attempts: number; profit: number }[]` (収支は高貴、新しい順、上限 500 で古い物から捨てる)。道の名前と日英は画面が出す (デザイン部長 12-21)。
 - 口: `history` (ref)・`pushHistory(row)` (④ の「この収支を履歴に残す」)・`removeHistory(id)`・`clearHistory()`。ジェムごとのまとめ・合計は画面か `summarizeHistory(rows)` (純な関数)。
 
 ## ⑥ お気に入りの札の口 (純な関数、useGemCorrupt を開かない)
-- `quickBest(gem: GemInfo, opts?: { attempts?: number }): { route: RouteId; per100: number; staleSale: boolean } | null`。覚えた売値 (④) と前提 (③) と今の相場ストアの素材の値で、evaluateRoutes / bestRoute を 1 回回す。売値か素材の値が欠けていれば null (札は「値段を入れる」)。置き場 `gem-corrupt/quick-best.ts`。
+- `quickBest(gem: GemInfo, opts?: { attempts?: number }): { route: RouteId; per100: number } | null`。値段の古さは ④ の saleAge(en) 1 つで出す (札の「値段 12/17」の字と琥珀が同じ時刻から、デザイン部長 12-21)。覚えた売値 (④) と前提 (③) と今の相場ストアの素材の値で、evaluateRoutes / bestRoute を 1 回回す。売値か素材の値が欠けていれば null (札は「値段を入れる」)。置き場 `gem-corrupt/quick-best.ts`。
 
 ## 決まり (紙)
 作る時に app.md の D 節に 1 行 (A-3x の枝番か新しい番号、「新規: 似た決まりは無い (探した言葉: お気に入り・履歴・覚える)」)。見た目の決まりは U-49g の側 (デザイン)。
