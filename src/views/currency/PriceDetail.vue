@@ -2,7 +2,7 @@
   PriceDetail.vue — カレンシー相場の行を押した時に表の右の欄に出す中身 (A-17b)。
   品の名前・今の値段・7 日の変化・取引の推奨・期間の札・値段の推移の線。
   2026-12-21 オーナー「クリックで忍者よろしく値段の推移見ようか」→ 案 1 (横の欄) を「おすすめ」で。
-  推移はサーバーの貯め (price-history.ts)。貯まるまでは 7 日を表の 7 日の線で埋め、48 時間・30 日・リーグの札は効かない
+  推移はサーバーの貯め (price-history.ts)。期間は 48 時間と 7 日だけ (オーナー 12-21「7日までの推移にしようか」)。貯まるまでは 7 日を表の 7 日の線で埋め、48 時間の札は効かない
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
@@ -43,26 +43,25 @@ watch(
 
 /** 神建て → 表示の通貨 */
 const scale = computed(() => (props.item.divinePrice > 0 ? props.price / props.item.divinePrice : 1));
-const series = computed(() => spanPoints(hist.value, scale.value, sparkPoints(props.spark, props.price)));
+const sparkPoints7 = computed(() => sparkPoints(props.spark, props.price));
+const series = computed(() => spanPoints(hist.value, scale.value, sparkPoints7.value));
 
 const span = ref<Span>("7d");
 const SPANS = computed(() => [
   { id: "48h" as const, label: tr("48 時間", "48 hours") },
   { id: "7d" as const, label: tr("7 日", "7 days") },
-  { id: "30d" as const, label: tr("30 日", "30 days") },
-  { id: "league" as const, label: tr("リーグ", "League") },
 ].map((s) => ({ ...s, on: series.value[s.id] !== null })));
 /** 効かなくなった札を選んでいたら 7 日へ戻す (別の品を押した時) */
 watch(series, (s) => { if (s[span.value] === null) span.value = "7d"; });
 
 const points = computed(() => series.value[span.value] ?? []);
-const fromServer = computed(() => !!hist.value && (span.value !== "7d" || series.value["30d"] !== null));
+const fromServer = computed(() => series.value["7d"] !== sparkPoints7.value);
 const note = computed(() =>
   span.value === "48h"
     ? tr("毎時の値段 (poe.ninja の値を ExileDesk のサーバーが毎時に貯めた物)。", "Hourly price (poe.ninja values stored hourly by the ExileDesk server).")
     : fromServer.value
       ? tr("日ごとの値段 (poe.ninja の値を ExileDesk のサーバーが日ごとに貯めた物)。", "Daily price (poe.ninja values stored daily by the ExileDesk server).")
-      : tr("日ごとの値段 (poe.ninja の 7 日の線)。48 時間・30 日・リーグはサーバーに推移が貯まってから。", "Daily price (poe.ninja 7-day line). 48 hours / 30 days / League after the server has collected the history."),
+      : tr("日ごとの値段 (poe.ninja の 7 日の線)。48 時間はサーバーに推移が貯まってから。", "Daily price (poe.ninja 7-day line). 48 hours after the server has collected the history."),
 );
 const rec = computed(() => props.item.bestPay ?? null);
 </script>

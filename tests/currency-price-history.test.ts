@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MIN_DAILY, runPoints, spanPoints, sparkPoints, type PriceHistory } from "../src/views/currency/price-history";
 
-// A-17b 値段の推移: サーバーの貯め (毎時 48 点 / 日ごと) を期間の札ごとに。貯まるまでは 7 日を表の 7 日の線で埋め、ほかの札は効かない
+// A-17b 値段の推移: サーバーの貯め (毎時 48 点 / 日ごと) を期間の札 (48 時間・7 日) ごとに。貯まるまでは 7 日を表の 7 日の線で埋め、48 時間は効かない
 describe("値段の推移の期間 (A-17b)", () => {
   const H = 3_600_000, D = 86_400_000;
   const spark7 = sparkPoints([0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.0, 1.0], 10, 100 * D);
@@ -13,12 +13,11 @@ describe("値段の推移の期間 (A-17b)", () => {
     expect(spark7[0]!.t).toBe(93 * D);
   });
 
-  it("サーバーに無い時は 7 日だけ (表の線)、48 時間・30 日・リーグは効かない", () => {
+  it("サーバーに無い時は 7 日だけ (表の線)、48 時間は効かない。札は 2 つだけ", () => {
     const s = spanPoints(null, 1, spark7);
     expect(s["7d"]).toBe(spark7);
     expect(s["48h"]).toBeNull();
-    expect(s["30d"]).toBeNull();
-    expect(s.league).toBeNull();
+    expect(Object.keys(s).sort()).toEqual(["48h", "7d"]);
   });
 
   it("毎時の点が 2 つ以上で 48 時間が効き、神建てを表示の通貨に換える。値の無い点は飛ばす", () => {
@@ -28,14 +27,12 @@ describe("値段の推移の期間 (A-17b)", () => {
     expect(s["7d"]).toBe(spark7);
   });
 
-  it(`日ごとが ${MIN_DAILY} 点以上で 7 日・30 日・リーグはサーバーの点`, () => {
+  it(`日ごとが ${MIN_DAILY} 点以上で 7 日はサーバーの直近 8 点`, () => {
     const v = Array.from({ length: 40 }, (_, i) => i + 1);
     const h: PriceHistory = { league: "L", id: "x", hourly: null, daily: { t0: 0, step: D, v } };
     const s = spanPoints(h, 1, spark7);
     expect(s["7d"]).toHaveLength(8);
     expect(s["7d"]![7]!.v).toBe(40);
-    expect(s["30d"]).toHaveLength(31);
-    expect(s.league).toHaveLength(40);
     expect(runPoints(null, 1)).toEqual([]);
   });
 });

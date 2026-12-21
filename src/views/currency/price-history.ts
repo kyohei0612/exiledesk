@@ -13,10 +13,10 @@ export interface HistoryRun { t0: number; step: number; v: Array<number | null> 
 export interface PriceHistory { league: string; id: string; hourly: HistoryRun | null; daily: HistoryRun | null }
 export type Point = { t: number; v: number };
 
-/** 期間 (48 時間 = 毎時の点、ほかは日ごとの点) */
-export type Span = "48h" | "7d" | "30d" | "league";
+/** 期間 (48 時間 = 毎時の点、7 日 = 日ごとの点。30 日・リーグは出さない、オーナー 12-21「7日までの推移にしようか」) */
+export type Span = "48h" | "7d";
 
-/** 札が効く点の数 (48 時間は毎時 2 点から、30 日・リーグは日ごと 8 点から = 7 日の線より長くなってから) */
+/** 札が効く点の数 (48 時間は毎時 2 点から。7 日は日ごと 8 点が貯まったらサーバーの点、それまでは表の 7 日の線) */
 export const MIN_HOURLY = 2;
 export const MIN_DAILY = 8;
 
@@ -67,11 +67,8 @@ export function sparkPoints(spark: number[] | undefined, price: number, now = Da
 export function spanPoints(h: PriceHistory | null, scale: number, spark7: Point[]): Record<Span, Point[] | null> {
   const hourly = runPoints(h?.hourly ?? null, scale);
   const daily = runPoints(h?.daily ?? null, scale);
-  const enoughDaily = daily.length >= MIN_DAILY;
   return {
     "48h": hourly.length >= MIN_HOURLY ? hourly.slice(-48) : null,
-    "7d": enoughDaily ? daily.slice(-8) : spark7,
-    "30d": enoughDaily ? daily.slice(-31) : null,
-    league: enoughDaily ? daily : null,
+    "7d": daily.length >= MIN_DAILY ? daily.slice(-8) : spark7,
   };
 }
