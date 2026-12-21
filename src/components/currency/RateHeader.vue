@@ -4,6 +4,8 @@
   決まり: A-14 (値はランキングで選んだリーグのレート = 親が渡す divinePrice / chaosDivinePrice)
 -->
 <script setup lang="ts">
+import { tr } from "../../i18n/lang";
+import { currencyJa } from "../../state/display-currency";
 import { computed } from "vue";
 import type { ItemTrend } from "../../api/poe2scout";
 import { fmt } from "../../views/currency/format";
@@ -55,30 +57,30 @@ const rows = computed<RateRow[]>(() => ([
   {
     key: "d-e",
     fromIcon: props.divineIcon,
-    fromLabel: "神",
+    fromLabel: currencyJa("divine"),
     value: props.divinePrice,
     toIcon: props.exaltedIcon,
-    toLabel: "高貴",
+    toLabel: currencyJa("exalted"),
     trend: props.divineVsExalted,
     muted: false,
   },
   {
     key: "d-c",
     fromIcon: props.divineIcon,
-    fromLabel: "神",
+    fromLabel: currencyJa("divine"),
     value: props.chaosDivinePrice,
     toIcon: props.chaosIcon,
-    toLabel: "カオス",
+    toLabel: currencyJa("chaos"),
     trend: props.divineVsChaos,
     muted: false,
   },
   {
     key: "c-e",
     fromIcon: props.chaosIcon,
-    fromLabel: "カオス",
+    fromLabel: currencyJa("chaos"),
     value: props.divinePrice / props.chaosDivinePrice,
     toIcon: props.exaltedIcon,
-    toLabel: "高貴",
+    toLabel: currencyJa("exalted"),
     trend: props.chaosVsExalted,
     muted: true,
   },
@@ -89,8 +91,8 @@ const rows = computed<RateRow[]>(() => ([
   <!-- 自分の枠は持たない (右の 1 つの枠の中、表の上。2026-10-09 オーナー「右の枠に合体させて 2 枠」) -->
   <div class="g-plain mb-3 border-b border-[rgba(150,120,70,0.35)] pb-3">
     <div class="flex items-center justify-between mb-1.5">
-      <span class="text-[10px] uppercase tracking-wider text-[var(--exile-color-text-secondary)] font-display">基準レート</span>
-      <span class="text-[10px] text-[var(--exile-color-text-tertiary)]">過去7日</span>
+      <span class="text-[10px] uppercase tracking-wider text-[var(--exile-color-text-secondary)] font-display">{{ tr("基準レート", "Base rates") }}</span>
+      <span class="text-[10px] text-[var(--exile-color-text-tertiary)]">{{ tr("過去7日", "Last 7 days") }}</span>
     </div>
     <div v-if="divinePrice > 1" class="flex flex-col gap-1.5">
       <div
@@ -109,6 +111,6 @@ const rows = computed<RateRow[]>(() => ([
         <Sparkline v-if="r.trend && r.trend.spark.length >= 2" :trend="r.trend" :width="60" :height="16" class="ml-2" />
       </div>
     </div>
-    <span v-else class="text-sm text-[var(--exile-color-text-tertiary)] italic">神価格は未確定（1 神 = 1 高貴 仮置き）</span>
+    <span v-else class="text-sm text-[var(--exile-color-text-tertiary)] italic">{{ tr("神価格は未確定（1 神 = 1 高貴 仮置き）", "Divine price not known yet (1 div = 1 ex for now)") }}</span>
   </div>
 </template>

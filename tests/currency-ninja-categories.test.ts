@@ -3,6 +3,8 @@
 // 中 (poe.ninja から取る種類) は 15 個のまま (A-10)
 import { describe, expect, it } from "vitest";
 import exchange from "../src/i18n/currency-exchange.json";
+import { lang } from "../src/i18n/lang";
+import { categoryLabel } from "../src/views/currency/currency-ranking-cache";
 import { NINJA_TYPES, SHOWN_CATEGORIES, isContentGroup, jaShownGroup, shownGroupOf, shownGroupOrder, shownGroupRep } from "../src/views/currency/ninja-categories";
 
 const ITEMS = Object.keys((exchange as { items: Record<string, unknown> }).items);
@@ -41,5 +43,20 @@ describe("見せる分類 (A-18)", () => {
 
   it("代表の品は取引所にある品", () => {
     for (const c of SHOWN_CATEGORIES) expect(ITEMS, c.ja).toContain(shownGroupRep(`c:${c.key}`));
+  });
+});
+
+// A-19 Web のランキングは同じ画面: 英語の画面の分類の名前はゲームの取引所の分類の英名 (城塞カレンシーは Conquerors)
+describe("Web のランキングの英語の分類名 (A-19)", () => {
+  it("どの分類にも英名があり、取引所の名前と同じ", () => {
+    lang.value = "en";
+    try {
+      for (const c of SHOWN_CATEGORIES) expect(categoryLabel(`c:${c.key}`), c.ja).not.toMatch(/^c:|[ぁ-んァ-ヶ一-龠]/);
+      expect(categoryLabel("c:Fortress")).toBe("Conquerors");
+      expect(categoryLabel("c:Temple")).toBe("Atziri's Temple");
+      expect(categoryLabel("c:Lineage")).toBe("Lineage Support Gems");
+    } finally {
+      lang.value = "ja";
+    }
   });
 });

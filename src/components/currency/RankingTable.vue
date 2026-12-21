@@ -1,6 +1,6 @@
 <!--
   RankingTable.vue — 1 アイテム = 1 行、値段 + 過去 7 日
-  値段はこの画面だけの表示通貨で 1 種類 (最安値 = 神 → カオス → 高貴)。横の「取引の推奨」は一番安く交換できる通貨 (最安値なら高貴も込み、通貨を選んでいればカオスと神で安い方)。
+  値段はこの画面だけの表示通貨で 1 種類 (最安値 = 神 → カオス → 高貴)。横の「取引の推奨」は一番よく取引される通貨 (poe.ninja、A-13)。言葉は日英 (Web の英語の画面)、スマホは # と 7 日の線を出さない (A-19)。
   オーナー指示 2026-09-26:「0.003 神とか 3 種類並ぶと気持ち悪いし目移りする。カレンシーは 1 種類に統一」
   CurrencyRanking.vue から切り出し (2026-09-07)。行ホバーは親へ emit (効果カード表示用)。
   決まり: A-13 (表)・A-14 (換算は行に入っているそのリーグのレートの値段で。相場ストアのレートは使わない)・A-15 (名前はカードと同じ)
@@ -9,8 +9,9 @@
 import { computed } from "vue";
 import type { ItemTrend, RankedItem } from "../../api/poe2scout";
 import { fmt } from "../../views/currency/format";
-import { rankingNameJa } from "../../views/currency/currency-ranking-cache";
-import { rankingCurrency } from "../../state/display-currency";
+import { rankingName } from "../../views/currency/currency-ranking-cache";
+import { tr } from "../../i18n/lang";
+import { currencyJa, rankingCurrency } from "../../state/display-currency";
 import Sparkline from "./Sparkline.vue";
 
 const props = defineProps<{
@@ -23,8 +24,9 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ hover: [p: RankedItem, ev: MouseEvent]; move: [ev: MouseEvent]; leave: [] }>();
 
-const JA = { divine: "神", chaos: "カオス", exalted: "高貴" } as const;
-type Cur = keyof typeof JA;
+/** 通貨の名前 (今の言葉で。英語は界隈の略し方 div / c / ex = display-currency と同じ、A-19) */
+const JA = { get divine() { return currencyJa("divine"); }, get chaos() { return currencyJa("chaos"); }, get exalted() { return currencyJa("exalted"); } };
+type Cur = "divine" | "chaos" | "exalted";
 /**
  * 表示通貨での値段。行の 神・カオス・高貴 の値段はランキングのリーグのレートで作ってあるので、それをそのまま選ぶ (A-14)。
  * 最安値は 神 → 1 未満ならカオス → それも 1 未満なら高貴 (display-currency の段と同じ)
@@ -67,13 +69,12 @@ function iconOf(c: Cur): string {
     <table class="w-full text-base">
       <thead class="bg-[var(--exile-color-bg-surface)] text-xs uppercase tracking-wider text-[var(--exile-color-text-secondary)]">
         <tr>
-          <th class="text-left px-3 py-3 whitespace-nowrap">#</th>
-          <th class="text-left px-3 py-3 whitespace-nowrap">アイテム</th>
-          <th class="text-right px-3 py-3 whitespace-nowrap">値段</th>
-          <th class="text-right px-3 py-3 whitespace-nowrap" title="一番よく取引される通貨 (poe.ninja)">取引の推奨</th>
-          <th class="text-right px-3 py-3 whitespace-nowrap">
-            過去7日間
-          </th>
+          <th class="text-left px-3 py-3 whitespace-nowrap max-sm:hidden">#</th>
+          <th class="text-left px-3 py-3 whitespace-nowrap max-sm:px-2">{{ tr("アイテム", "Item") }}</th>
+          <th class="text-right px-3 py-3 whitespace-nowrap max-sm:px-1">{{ tr("値段", "Price") }}</th>
+          <th class="text-right px-3 py-3 whitespace-nowrap max-sm:px-1" :title="tr('一番よく取引される通貨 (poe.ninja)', 'The currency it is traded for most (poe.ninja)')">{{ tr("取引の推奨", "Trade in") }}</th>
+          <!-- スマホは 7 日の線を出さない (幅が足りない、A-19) -->
+          <th class="text-right px-3 py-3 whitespace-nowrap max-sm:hidden">{{ tr("過去7日間", "Last 7 days") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -84,9 +85,9 @@ function iconOf(c: Cur): string {
           class="hover:bg-[var(--exile-color-bg-elevated)] transition"
           :class="i % 2 ? 'bg-white/[0.025]' : ''"
         >
-          <td class="px-3 py-3 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap">{{ i + 1 }}</td>
-          <td class="px-3 py-3 whitespace-nowrap">
-            <div class="flex items-center gap-2 whitespace-nowrap">
+          <td class="px-3 py-3 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap max-sm:hidden">{{ i + 1 }}</td>
+          <td class="px-3 py-3 whitespace-nowrap max-sm:px-2 max-sm:whitespace-normal">
+            <div class="flex items-center gap-2 whitespace-nowrap max-sm:whitespace-normal">
               <img v-if="p.icon" :src="p.icon" :alt="p.text" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
               <!-- 名前に乗せると色が変わる (下線の点線はチカチカするので外した、2026-10-09)。名前にカーソルでゲームと同じカード (ユニーク装備価格推移と同じ。オーナー 2026-09-26「列でホバーしちゃうね」) -->
               <span
@@ -94,29 +95,29 @@ function iconOf(c: Cur): string {
                 @mouseenter="(ev) => emit('hover', p, ev)"
                 @mousemove="(ev) => emit('move', ev)"
                 @mouseleave="emit('leave')"
-                >{{ rankingNameJa(p.text) }}</span
+                >{{ rankingName(p.text) }}</span
               >
             </div>
           </td>
-          <td class="px-2 py-3 text-right">
-            <div class="flex items-center justify-end gap-1 text-sm tabular-nums">
+          <td class="px-2 py-3 text-right max-sm:px-1">
+            <div class="flex items-center justify-end gap-1 text-sm tabular-nums whitespace-nowrap">
               <span class="text-[var(--exile-color-accent-focus)]">{{ fmt(cells.get(p.apiId)!.main.value) }}</span>
               <img v-if="iconOf(cells.get(p.apiId)!.main.cur)" :src="iconOf(cells.get(p.apiId)!.main.cur)" :alt="cells.get(p.apiId)!.main.label" class="w-5 h-5 object-contain" loading="lazy" />
               <span v-else class="text-xs text-[var(--exile-color-text-secondary)]">{{ cells.get(p.apiId)!.main.label }}</span>
             </div>
           </td>
-          <!-- 取引の推奨: 一番安く交換できる通貨 -->
-          <td class="px-2 py-3 text-right">
-            <div v-if="cells.get(p.apiId)!.rec" class="flex items-center justify-end gap-1 text-xs tabular-nums text-[var(--exile-color-text-secondary)]" :title="`${cells.get(p.apiId)!.rec!.label}で交換するのが一番安い (取引所のペアの値)`">
+          <!-- 取引の推奨: 一番よく取引される通貨 (A-13) -->
+          <td class="px-2 py-3 text-right max-sm:px-1">
+            <div v-if="cells.get(p.apiId)!.rec" class="flex items-center justify-end gap-1 text-xs tabular-nums text-[var(--exile-color-text-secondary)]" :title="tr(`${cells.get(p.apiId)!.rec!.label}で一番よく取引されている (poe.ninja、1 個あたりの値段)`, `Traded for ${cells.get(p.apiId)!.rec!.label} most often (poe.ninja, price each)`)">
               <!-- いつも「数字/個」の形 (51.4/個 カオス)。オーナー 2026-09-26「/個にしようか、数字の後」 -->
-              <span>{{ fmt(cells.get(p.apiId)!.rec!.value) }}/個</span>
+              <span>{{ fmt(cells.get(p.apiId)!.rec!.value) }}{{ tr("/個", "/ea") }}</span>
               <img v-if="iconOf(cells.get(p.apiId)!.rec!.cur)" :src="iconOf(cells.get(p.apiId)!.rec!.cur)" :alt="cells.get(p.apiId)!.rec!.label" class="w-4 h-4 object-contain" loading="lazy" />
               <span>{{ cells.get(p.apiId)!.rec!.label }}</span>
             </div>
-            <div v-else class="text-xs text-[var(--exile-color-text-tertiary)]" title="値段の列と同じ通貨か、神・カオス・高貴以外の通貨でよく取引されている">—</div>
+            <div v-else class="text-xs text-[var(--exile-color-text-tertiary)]" :title="tr('神・カオス・高貴以外の通貨でよく取引されている', 'Mostly traded for a currency other than div, c or ex')">—</div>
           </td>
-          <td class="px-2 py-3">
-            <Sparkline v-if="rowTrend(p) && rowTrend(p)!.spark.length >= 2" :trend="rowTrend(p)!" span-label="過去7日間" class="gap-2" />
+          <td class="px-2 py-3 max-sm:hidden">
+            <Sparkline v-if="rowTrend(p) && rowTrend(p)!.spark.length >= 2" :trend="rowTrend(p)!" class="gap-2" />
             <div v-else class="text-right text-xs text-[var(--exile-color-text-tertiary)] pr-1">—</div>
           </td>
         </tr>

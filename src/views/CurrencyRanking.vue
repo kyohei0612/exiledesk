@@ -11,6 +11,7 @@
     components/currency/Sparkline          7 日折れ線 + %
   2026-12-21 (G-07): 隣のタブ「ユニーク」(poe.ninja の相場・お気に入りの最安値の見回り) は消した (poe.ninja はもう使えない)
   決まり: A-10 (相場は poe.ninja の economy)・A-11 (開いた時と 1 時間)・A-16 (取れなかった時の帯)
+  2026-12-21 Web のランキング (A-19): Web のタブ「相場」はこの画面を embedded で置く (上の帯を出さず、相場ストアに流さず、言葉は日英、スマホは縦に積む)
 -->
 <script setup lang="ts">
 import { toCss } from "../utils/zoom";
@@ -25,8 +26,11 @@ import CurrencyPicker from "../components/vaal-scales/CurrencyPicker.vue";
 import { hoverStack } from "../state/hover-stack";
 import { formatTime } from "./currency/format";
 import { useCurrencyRanking } from "./currency/useCurrencyRanking";
+import { tr } from "../i18n/lang";
 
-const r = useCurrencyRanking();
+const props = defineProps<{ /** Web のタブ「相場」に置く時 (A-19)。上の帯を出さず、取った値を相場ストアに流さない */ embedded?: boolean }>();
+
+const r = useCurrencyRanking({ adoptMarket: !props.embedded });
 
 // ホバーカード (名前にカーソル。重なりは hover-stack。説明が無い物も「説明のデータがありません」で出す)
 function showTip(p: RankedItem, ev: MouseEvent) {
@@ -56,9 +60,9 @@ onActivated(() => {
  */
 function errorJa(raw: string): string {
   const m = raw.match(/^poe\.ninja (\d+)/);
-  if (m) return `poe.ninja から相場を取れませんでした (状態 ${m[1]})`;
-  if (raw.startsWith("poe.ninja") || raw.startsWith("相場は")) return raw;
-  return "poe.ninja に繋がりませんでした (ネットの接続を確かめてください)";
+  if (m) return tr(`poe.ninja から相場を取れませんでした (状態 ${m[1]})`, `Could not get prices from poe.ninja (status ${m[1]})`);
+  if (raw.startsWith("poe.ninja") || raw.startsWith("相場") || raw.startsWith("Prices") || raw.startsWith("Could not")) return raw;
+  return props.embedded ? tr("相場の表を読めませんでした (ネットの接続を確かめてください)", "Could not load the price table (check your connection)") : tr("poe.ninja に繋がりませんでした (ネットの接続を確かめてください)", "Could not reach poe.ninja (check your connection)");
 }
 
 /** 上のタブの帯 (見た目を他の画面とそろえるため 1 つだけ置く。ユニークのタブは 2026-12-21 に消した) */
@@ -66,13 +70,14 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
 </script>
 
 <template>
-  <div class="h-full flex flex-col overflow-hidden">
-    <!-- タブの帯 (2026-10-03 統合)。帯の見た目は components/ui/TabBar.vue で 4 画面共通。画面名はここに 1 回だけ (本文に h1 は無い) -->
-    <TabBar art="currency" title="カレンシーランキング" :tabs="TABS" model-value="currency" />
+  <div class="flex flex-col" :class="embedded ? 'min-w-0 flex-1' : 'h-full overflow-hidden'">
+    <!-- タブの帯 (2026-10-03 統合)。帯の見た目は components/ui/TabBar.vue で 4 画面共通。画面名はここに 1 回だけ (本文に h1 は無い)。Web は上のタブが画面名なので出さない -->
+    <TabBar v-if="!embedded" art="currency" title="カレンシーランキング" :tabs="TABS" model-value="currency" />
 
    <!-- 1 つの枠の中で、左 = 分類 / 右 = 相場 (2026-10-09 オーナー「1 枠でいい、別々で動くんかと思う、1 枠の中で左と右で区別」) -->
-   <div class="flex-1 min-h-0 flex p-4">
-   <div class="g-panel flex min-h-0 flex-1 overflow-hidden">
+   <div class="flex-1 min-h-0 flex p-4 max-md:p-2">
+   <!-- スマホは縦に積む (分類は上の選び、A-19) -->
+   <div class="g-panel flex min-h-0 flex-1 overflow-hidden max-md:flex-col">
     <CategorySidebar
       class="!bg-none"
       v-model:category-filter="r.categoryFilter.value"
@@ -81,28 +86,28 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
       :total-count="r.ranking.value.length"
     />
 
-    <div class="flex-1 overflow-auto px-5 py-2">
+    <div class="flex-1 overflow-auto px-5 py-2 max-md:px-2">
      <div>
       <div class="flex items-start justify-between mb-3 gap-4 flex-wrap">
         <div class="min-w-0">
           <!-- 画面名は上の帯に出しているので、ここは説明と出どころだけ (2026-10-03) -->
-          <p class="text-[12px] text-[var(--exile-color-text-secondary)]">poe.ninja の相場 (取引所の値)。素材の単価はこの数字を使います。</p>
+          <p class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ embedded ? tr("poe.ninja の相場 (取引所の値、1 時間ごと)。", "Prices from poe.ninja (currency exchange, hourly).") : tr("poe.ninja の相場 (取引所の値)。素材の単価はこの数字を使います。", "Prices from poe.ninja (currency exchange). Material costs use these numbers.") }}</p>
           <!-- 出どころと取得時刻は他の画面と同じ並び (2026-09-21) -->
           <p class="note mt-0.5">
-            相場: poe.ninja · {{ formatTime(r.lastUpdated.value) }} 取得
-            <span v-if="r.fromCache.value">(前回のデータ)</span>
-            <span v-if="r.ranking.value.length"> / {{ r.ranking.value.length }} 件</span>
+            {{ tr("相場: poe.ninja", "Prices: poe.ninja") }} · {{ formatTime(r.lastUpdated.value) }} {{ tr("取得", "fetched") }}
+            <span v-if="r.fromCache.value">{{ tr("(前回のデータ)", "(previous data)") }}</span>
+            <span v-if="r.ranking.value.length"> / {{ r.ranking.value.length }} {{ tr("件", "items") }}</span>
             <span v-if="r.autoNote.value"> / {{ r.autoNote.value }}</span>
           </p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <CurrencyPicker ranking />
           <!-- リーグは今のリーグだけ (選びは無い、2026-12-21 A-12) -->
-          <span class="text-[12px] text-[var(--exile-color-text-secondary)]">リーグ <span class="font-mono text-[var(--exile-color-text-primary)]">{{ r.league.value || "—" }}</span></span>
+          <span class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("リーグ", "League") }} <span class="font-mono text-[var(--exile-color-text-primary)]">{{ r.league.value || "—" }}</span></span>
           <RefreshButton
-            :label="r.loading.value ? '更新中…' : '更新'"
+            :label="r.loading.value ? tr('更新中…', 'Refreshing…') : tr('更新', 'Refresh')"
             :disabled="r.loading.value"
-            title="poe.ninja から相場を取り直します"
+            :title="tr('相場を取り直します', 'Fetch the prices again')"
             @click="r.refresh"
           />
         </div>
@@ -133,22 +138,22 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         class="p-4 mb-4 rounded bg-[color-mix(in_srgb,var(--exile-color-signal-error)_10%,transparent)] border-l-2 border-[var(--exile-color-signal-error)] text-[var(--exile-color-signal-error)] text-sm"
       >
         <p class="font-semibold mb-1" :title="r.error.value">{{ errorJa(r.error.value) }}</p>
-        <p class="font-mono text-[10px] opacity-70">{{ r.error.value }}</p>
+        <p v-if="errorJa(r.error.value) !== r.error.value" class="font-mono text-[10px] opacity-70">{{ r.error.value }}</p>
       </div>
 
-      <div v-if="r.loading.value && !r.ranking.value.length" class="p-12 text-center text-[var(--exile-color-text-secondary)] text-sm">読み込み中…</div>
+      <div v-if="r.loading.value && !r.ranking.value.length" class="p-12 text-center text-[var(--exile-color-text-secondary)] text-sm">{{ tr("読み込み中…", "Loading…") }}</div>
 
       <!-- フィルタ後 0 件案内 (元データはあるが categoryFilter / searchQuery で消えた時) -->
       <div
         v-else-if="r.ranking.value.length && r.filteredRanking.value.length === 0"
         class="p-12 text-center text-[var(--exile-color-text-secondary)] text-sm rounded-xl border border-white/10 bg-white/[0.03]"
       >
-        <p class="mb-2">該当するアイテムがありません</p>
+        <p class="mb-2">{{ tr("該当するアイテムがありません", "No matching items") }}</p>
         <p class="text-xs text-[var(--exile-color-text-tertiary)]">
-          カテゴリ / 検索条件を変更してください
-          <button v-if="r.searchQuery.value" @click="r.searchQuery.value = ''" class="ml-2 underline hover:text-[var(--exile-color-accent-focus)]">検索クリア</button>
+          {{ tr("カテゴリ / 検索条件を変更してください", "Change the category or search") }}
+          <button v-if="r.searchQuery.value" @click="r.searchQuery.value = ''" class="ml-2 underline hover:text-[var(--exile-color-accent-focus)]">{{ tr("検索クリア", "Clear search") }}</button>
           <button v-if="r.categoryFilter.value !== 'all'" @click="r.categoryFilter.value = 'all'" class="ml-2 underline hover:text-[var(--exile-color-accent-focus)]">
-            「すべて」に戻す
+            {{ tr("「すべて」に戻す", "Show all") }}
           </button>
         </p>
       </div>
@@ -169,7 +174,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         Powered by
         <a href="https://poe.ninja/poe2/economy" target="_blank" class="hover:text-[var(--exile-color-accent-focus)] underline">poe.ninja</a>
         / <span class="font-mono">{{ r.league.value }}</span>
-        / 値段は表示通貨 (最安値 = 神、1 未満はカオス、1 カオス未満は高貴。この画面だけの設定) / 取引の推奨 = 一番よく取引される通貨 (1 個あたりの値段) / 取引が 10 本未満の品は出さない
+        / {{ tr("値段は表示通貨 (最安値 = 神、1 未満はカオス、1 カオス未満は高貴。この画面だけの設定) / 取引の推奨 = 一番よく取引される通貨 (1 個あたりの値段) / 取引が 10 本未満の品は出さない", "Prices in the display currency (cheapest: div, c below 1 div, ex below 1 c; this screen only) / Trade in = the currency it is traded for most (price per item) / items with fewer than 10 trades are hidden") }}
       </p>
      </div>
     </div>

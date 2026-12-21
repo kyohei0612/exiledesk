@@ -5,9 +5,12 @@
   10px 被ってアイコンの左が隠れ、幅も足りず名前が切れていた → 幅を広げ、検索・見出し・カテゴリを同じ幅のまとまりにして真ん中に (アイコンは縦に揃う)
 -->
 <script setup lang="ts">
-import { jaCategory } from "../../i18n/categories-ja";
+import { categoryLabel } from "../../views/currency/currency-ranking-cache";
+import { tr } from "../../i18n/lang";
 import type { CategoryDisplay } from "../../views/currency/useCurrencyRanking";
 
+// 根が 2 つ (スマホの上の行と左の欄) なので、親の class は左の欄に付ける
+defineOptions({ inheritAttrs: false });
 defineProps<{ categories: CategoryDisplay[]; totalCount: number }>();
 const categoryFilter = defineModel<string>("categoryFilter", { required: true });
 const searchQuery = defineModel<string>("searchQuery", { required: true });
@@ -19,44 +22,56 @@ const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] 
 </script>
 
 <template>
+  <!-- スマホ (Web、A-19): 左の欄の代わりに上に 検索 + 分類の選び を 1 行で -->
+  <div class="md:hidden flex w-full gap-2 px-3 pt-3">
+    <input v-model="searchQuery" type="text" :placeholder="tr('商品で検索…', 'Search items…')" class="min-w-0 flex-1 px-3 py-2 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm focus:outline-none focus:border-[var(--exile-color-accent-focus)]" />
+    <select v-model="categoryFilter" :aria-label="tr('カテゴリ', 'Category')" class="max-w-[50%] px-2 py-2 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm">
+      <option value="all">{{ tr("すべて", "All") }} ({{ totalCount }})</option>
+      <template v-for="(cat, i) in categories" :key="cat.id">
+        <option v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" disabled>── {{ tr("種類", "Types") }} ──</option>
+        <option :value="cat.id">{{ categoryLabel(cat.id) }} ({{ cat.count }})</option>
+      </template>
+    </select>
+  </div>
   <aside
-    class="g-sidebar relative z-[1] w-60 shrink-0 overflow-y-auto overflow-x-hidden flex flex-col items-center"
+    v-bind="$attrs"
+    class="g-sidebar relative z-[1] w-60 shrink-0 overflow-y-auto overflow-x-hidden flex flex-col items-center max-md:hidden"
   >
     <div class="w-52 py-3">
       <div class="relative">
         <input
           v-model="searchQuery"
           type="text"
-          placeholder="商品で検索…"
+          :placeholder="tr('商品で検索…', 'Search items…')"
           class="w-full px-3 py-2 pr-8 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm focus:outline-none focus:border-[var(--exile-color-accent-focus)]"
         />
         <button
           v-if="searchQuery"
           @click="searchQuery = ''"
           class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)] text-sm"
-          title="クリア"
+          :title="tr('クリア', 'Clear')"
         >
           ✕
         </button>
       </div>
     </div>
-    <div class="g-brush w-52 px-3.5 py-2 text-[13px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">カテゴリ</div>
+    <div class="g-brush w-52 px-3.5 py-2 text-[13px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">{{ tr("カテゴリ", "Category") }}</div>
     <nav class="w-52 flex-1 pb-3">
       <button @click="categoryFilter = 'all'" :class="[btnBase, categoryFilter === 'all' ? btnActive : btnIdle]">
         <span class="w-6 h-6 inline-flex items-center justify-center text-base">★</span>
-        <span>すべて</span>
+        <span>{{ tr("すべて", "All") }}</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ totalCount }}</span>
       </button>
       <template v-for="(cat, i) in categories" :key="cat.id">
       <!-- コンテンツの分類の後に「種類」の見出し (コンテンツの無い物、A-18) -->
-      <div v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" class="g-brush px-3.5 pt-3 pb-1 text-[12px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">種類</div>
+      <div v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" class="g-brush px-3.5 pt-3 pb-1 text-[12px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">{{ tr("種類", "Types") }}</div>
       <button
         @click="categoryFilter = cat.id"
         :class="[btnBase, categoryFilter === cat.id ? btnActive : btnIdle]"
       >
         <img v-if="cat.icon" :src="cat.icon" :alt="cat.id" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
         <span v-else class="w-6 h-6 inline-flex items-center justify-center text-base">·</span>
-        <span class="truncate">{{ jaCategory(cat.id) }}</span>
+        <span class="truncate">{{ categoryLabel(cat.id) }}</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ cat.count }}</span>
       </button>
       </template>

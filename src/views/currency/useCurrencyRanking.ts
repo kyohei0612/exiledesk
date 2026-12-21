@@ -7,17 +7,23 @@
  *   - 前回表示の保存 / カテゴリ集計 / 絞り込みは [[currency-ranking-cache.ts]]
  * 決まり: A-11 (取り直しは 1 時間空けて、前回を保存)・A-12 (リーグは今のリーグだけ)・A-17 (7 日の線は poe.ninja の線)
  * リーグは今のリーグ (poe.ninja の索引あり・HC でない・Standard でない) だけ。選びは無い (オーナー 2026-12-21「旧リーグは削除しておk」)
+ * Web のランキング (2026-12-21、A-19) も同じ物を使う。Web はサーバーの表 (/ranking.json) を読み、相場ストアには流さない (adoptMarket: false。
+ * Web の相場ストアは /boot.json の物のまま、付け替えは engine の相場の取り方の段取り。A-19)
  */
 import { recordHistory } from "../../services/history";
 import { computed, ref } from "vue";
 import type { ItemTrend, League, RankedItem } from "../../api/poe2scout";
 import { adoptMarket } from "../../state/market-store";
+import { tr } from "../../i18n/lang";
+import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { buildCategoryDisplayList, filterRanking, dropSnapshot, readSnapshot, snapshotRates, writeSnapshot, type CategoryDisplay } from "./currency-ranking-cache";
-import { jaNinjaType, regroupShown } from "./ninja-categories";
+import { regroupShown } from "./ninja-categories";
+import { ninjaTypeLabel } from "./currency-ranking-cache";
 import { getNinjaEconomy, ninjaBaseTrends, ninjaMarket, ninjaRanked, ninjaTrends, NINJA_TTL_MS } from "./ninja-economy";
 export type { CategoryDisplay } from "./currency-ranking-cache";
 
-export function useCurrencyRanking() {
+export function useCurrencyRanking(opts: { /** 取った値を相場ストアにも流す (アプリ = true、Web = false) */ adoptMarket?: boolean } = {}) {
+  const adopt = opts.adoptMarket ?? true;
   const leagues = ref<League[]>([]);
   // 今のリーグだけ。初期値は空で、保存分 (今のリーグの物だけ) か refresh() が決める
   const league = ref<string>("");
@@ -70,7 +76,8 @@ export function useCurrencyRanking() {
     const last = lastUpdated.value?.getTime() ?? 0;
     const waitMs = NINJA_TTL_MS - (Date.now() - last);
     if (last > 0 && waitMs > 0) {
-      autoNote.value = `自動更新は見送り (前回から 1 時間空けます · あと ${Math.ceil(waitMs / 60_000)} 分)`;
+      const min = Math.ceil(waitMs / 60_000);
+      autoNote.value = tr(`自動更新は見送り (前回から 1 時間空けます · あと ${min} 分)`, `Auto refresh skipped (waits 1 hour since the last fetch · ${min} min left)`);
       return;
     }
     autoNote.value = "";
@@ -139,20 +146,21 @@ export function useCurrencyRanking() {
       const e = await getNinjaEconomy(force);
       if (seq !== refreshSeq) return;
       if (!e) {
-        error.value = "相場はアプリでだけ取れます (poe.ninja)";
+        // アプリは poe.ninja を直に、Web はサーバーの表 (/ranking.json) を読む。表がまだ無い・落ちている時
+        error.value = isTauriRuntime() ? tr("相場はアプリでだけ取れます (poe.ninja)", "Prices are only available in the app (poe.ninja)") : tr("相場の表をサーバーから読めませんでした (まだ作られていないか、落ちています)", "Could not load the price table from the server (not built yet, or down)");
         return;
       }
       // 新しいリーグが始まったら付け替える。前のリーグの表と写しは捨てる (A-12)
       if (league.value && league.value !== e.league) clearRanking();
       league.value = e.league;
       leagueWarning.value = e.failed.length
-        ? `poe.ninja から取れなかった分類があります: ${e.failed.map(jaNinjaType).join("・")} (その分類の品は出ていません)`
+        ? tr(`poe.ninja から取れなかった分類があります: ${e.failed.map(ninjaTypeLabel).join("・")} (その分類の品は出ていません)`, `Some categories could not be loaded from poe.ninja: ${e.failed.map(ninjaTypeLabel).join(", ")} (their items are not shown)`)
         : null;
       const m = ninjaMarket(e);
       leagues.value = m.leagues;
       applyLeagueIcons(m.leagues[0]!);
       // 相場ストアにも流す (ヴァールの天秤の素材の値段と同じ表、A-10)
-      adoptMarket(m.leagues, e.league, m.items);
+      if (adopt) adoptMarket(m.leagues, e.league, m.items);
       const ranked = ninjaRanked(e);
       divinePrice.value = e.exalted;
       chaosDivinePrice.value = e.chaos;

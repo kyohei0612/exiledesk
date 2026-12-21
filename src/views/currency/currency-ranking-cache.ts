@@ -8,7 +8,10 @@ import type { League, RankedItem } from "../../api/poe2scout";
 import { jaCurrency } from "../../i18n/currencies-ja";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { categoryOrderIndex } from "./format";
-import { isContentGroup, shownGroupRep } from "./ninja-categories";
+import { isContentGroup, jaNinjaType, shownGroupRep, SHOWN_CATEGORIES } from "./ninja-categories";
+import exchange from "../../i18n/currency-exchange.json";
+import { jaCategory } from "../../i18n/categories-ja";
+import { lang } from "../../i18n/lang";
 import { baseArt } from "../../components/art/base-art";
 import { runeArt } from "../../components/art/rune-art";
 
@@ -23,6 +26,36 @@ export interface CategoryDisplay {
 /** 表の品の名前。説明のカードと同じ (ジンのデータ currency-hover が先、無ければ jaCurrency) */
 export function rankingNameJa(textEn: string): string {
   return currencyHoverOf(textEn)?.n || jaCurrency(textEn);
+}
+
+/** 表の品の名前 (今の言葉で)。英語の画面は poe.ninja の英名のまま (Web のランキング、A-19) */
+export function rankingName(textEn: string): string {
+  return lang.value === "en" ? textEn : rankingNameJa(textEn);
+}
+
+/**
+ * 分類の名前の英語 (A-18・A-19)。ゲームの取引所の分類の英名 (クライアントの currency-exchange.json の nameEn。ゲームの言葉は推測しない、A-19) を
+ * 見せる分類の取り元の 1 つ目から引く。小分類が決まっていれば小分類の英名。「城塞カレンシー」はオーナーの呼び名なので英語は取引所の名前 (Conquerors)
+ */
+const EXC = exchange as unknown as { categories: Array<{ id: string; nameEn: string }>; subcategories: Record<string, { nameEn: string }> };
+const CATEGORY_EN = new Map<string, string>();
+for (const c of SHOWN_CATEGORIES) {
+  const [cat, sub] = c.from[0]!.split("/");
+  // リネージュは取引所では「Gems」の中の小分類 1 つだけなので小分類の英名
+  const en = c.key === "Lineage" ? EXC.subcategories.LineageSupports?.nameEn : sub && sub !== "*" ? EXC.subcategories[sub]?.nameEn : EXC.categories.find((x) => x.id === cat)?.nameEn;
+  if (en) CATEGORY_EN.set(`c:${c.key}`, en);
+}
+
+/** 分類の名前 (今の言葉で) */
+export function categoryLabel(id: string): string {
+  return lang.value === "en" ? (CATEGORY_EN.get(id) ?? id.replace(/^[a-z]:/, "")) : jaCategory(id);
+}
+
+/** poe.ninja の種類の名前 (取れなかった種類の帯、今の言葉で) */
+export function ninjaTypeLabel(type: string): string {
+  if (lang.value !== "en") return jaNinjaType(type);
+  const c = SHOWN_CATEGORIES.find((x) => x.types.includes(type));
+  return (c && CATEGORY_EN.get(`c:${c.key}`)) ?? type;
 }
 
 /** 前回の表示内容を残しておく場所 (取得中に画面が真っ白になるのを防ぐ) */
