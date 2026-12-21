@@ -57,7 +57,7 @@ function ledgerCard(routeBar) {
   <table><thead><tr><th>素材</th><th>単価</th><th>使った数</th><th>費用</th></tr></thead><tbody>${L.mats.map((r) => row(r)).join("")}<tr class="tot"><td>費用合計</td><td></td><td></td><td>${f.money(cost)}</td></tr></tbody></table>
   <table style="margin-top:10px"><thead><tr><th>売れた物</th><th>1 個の売値 (① と同じ)</th><th>売れた数</th><th>売上</th></tr></thead><tbody>${L.sold.map((r) => row(r)).join("")}<tr class="tot"><td>売上合計</td><td></td><td></td><td>${f.money(sales)}</td></tr></tbody></table>
   <div class="sum"><div><small>収支</small><b class="${sales - cost >= 0 ? "up" : "down"}">${f.money(sales - cost, true)}</b></div><div><small>完成品 1 個あたりの費用</small><b>${f.money(cost / fin)}</b></div><div><small>1 回あたり</small><b class="${sales - cost >= 0 ? "up" : "down"}">${f.money((sales - cost) / M.attempts, true)}</b></div>
-  <div class="u" style="align-self:end">琥珀の枠 = 使った数を手で直した欄 (× で期待値に戻る) · 「数を期待値に戻す」は使った数だけ、売れた数は 0 に</div></div>`;
+  <div class="u" style="align-self:end">琥珀の枠 = 使った数を手で直した欄 (× で期待値に戻る) · 「数を期待値に戻す」は使った数だけ、売れた数を消すのは「全部 0 に」だけ</div></div>`;
 }
 
 function shell(main) {
