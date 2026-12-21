@@ -57,6 +57,30 @@ export async function openEmuWithGoals(base: string, itemLevel: number, goals: R
   });
 }
 
+/**
+ * シミュの木からスパムシミュレーターを開く (オーナー 12-21「色々と教えてあげて」、要望 8afe6ed4。シミュ部長のノーマルの棚の案内のリンク):
+ * 木を閉じる → エミュのベースを木と同じ白のベース・アイテムレベルにする → openRoutes (狙う MOD を選ぶ所から)。
+ * シミュの画面はここだけを呼び、エミュの中 (views/craft-stage) は読まない (check-engine-entry の D)
+ */
+export async function openSpamFromSim(base: string, itemLevel: number): Promise<void> {
+  const [{ craftStage: s }, { useStageBase }, { openRoutes }] = await Promise.all([
+    import("../craft-stage"),
+    import("../../views/craft-stage/use-stage-base"),
+    import("../web-page"),
+  ]);
+  await s.init(); // エミュをまだ開いていない時も、後の init (写しの戻し・白) で上書きされないよう先に読む
+  closeTreePage(() => {
+    s.play.value = "emu";
+    s.mode.value = "hand";
+    s.aims.value = [];
+    useStageBase().pickSimBase(base); // ベースを選んだ印・白に戻す (s.reset)
+    s.itemLevel.value = itemLevel;
+    s.reset();
+    simEmuNote.value = null;
+    openRoutes();
+  });
+}
+
 /** レシピが読めない時の文 (レシピの URL を貼る欄と URL で開いた時で同じ言葉、recipe B9) */
 export const RECIPE_UNREADABLE: [string, string] = ["このレシピは読めませんでした", "Couldn't read this recipe"];
 /**
