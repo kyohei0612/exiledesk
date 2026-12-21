@@ -21,8 +21,10 @@ const props = defineProps<{
   exaltedIcon: string;
   /** 行の 7 日の線 (poe.ninja の線、A-17) */
   rowTrend: (p: RankedItem) => ItemTrend | undefined;
+  /** 開いている行 (押すと右の欄に値段の推移、A-17b) */
+  openId?: string | null;
 }>();
-const emit = defineEmits<{ hover: [p: RankedItem, ev: MouseEvent]; move: [ev: MouseEvent]; leave: [] }>();
+const emit = defineEmits<{ hover: [p: RankedItem, ev: MouseEvent]; move: [ev: MouseEvent]; leave: []; select: [p: RankedItem] }>();
 
 /** 通貨の名前 (今の言葉で。英語は界隈の略し方 div / c / ex = display-currency と同じ、A-19) */
 const JA = { get divine() { return currencyJa("divine"); }, get chaos() { return currencyJa("chaos"); }, get exalted() { return currencyJa("exalted"); } };
@@ -79,11 +81,13 @@ function iconOf(c: Cur): string {
       </thead>
       <tbody>
         <!-- 行の区切りは 1 行おきの薄い地で (1px の線は窓に合わせた拡大で太さがばらついた。2026-10-09) -->
+        <!-- 行を押すと右の欄に値段の推移 (A-17b、2026-12-21 オーナー「クリックで忍者よろしく値段の推移見ようか」) -->
         <tr
           v-for="(p, i) in rows"
           :key="p.apiId"
-          class="hover:bg-[var(--exile-color-bg-elevated)] transition"
-          :class="i % 2 ? 'bg-white/[0.025]' : ''"
+          class="hover:bg-[var(--exile-color-bg-elevated)] transition cursor-pointer"
+          :class="[i % 2 ? 'bg-white/[0.025]' : '', openId === p.apiId ? '!bg-[var(--exile-color-bg-elevated)]' : '']"
+          @click="emit('select', p)"
         >
           <td class="px-3 py-3 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap max-sm:hidden">{{ i + 1 }}</td>
           <td class="px-3 py-3 whitespace-nowrap max-sm:px-2 max-sm:whitespace-normal">

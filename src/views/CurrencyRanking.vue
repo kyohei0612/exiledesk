@@ -12,6 +12,7 @@
   2026-12-21 (G-07): 隣のタブ「ユニーク」(poe.ninja の相場・お気に入りの最安値の見回り) は消した (poe.ninja はもう使えない)
   決まり: A-10 (相場は poe.ninja の economy)・A-11 (開いた時と 1 時間)・A-16 (取れなかった時の帯)
   2026-12-21 Web のランキング (A-19): Web のタブ「相場」はこの画面を embedded で置く (上の帯を出さず、相場ストアに流さず、言葉は日英、スマホは縦に積む)
+  2026-12-21 値段の推移 (A-17b): 行を押すと表の右の欄 (スマホは全面) に推移の線 (views/currency/PriceDetail.vue)
 -->
 <script setup lang="ts">
 import { toCss } from "../utils/zoom";
@@ -27,10 +28,30 @@ import { hoverStack } from "../state/hover-stack";
 import { formatTime } from "./currency/format";
 import { useCurrencyRanking } from "./currency/useCurrencyRanking";
 import { tr } from "../i18n/lang";
+import { computed, ref } from "vue";
+import PriceDetail from "./currency/PriceDetail.vue";
 
 const props = defineProps<{ /** Web のタブ「相場」に置く時 (A-19)。上の帯を出さず、取った値を相場ストアに流さない */ embedded?: boolean }>();
 
 const r = useCurrencyRanking({ adoptMarket: !props.embedded });
+
+// ── 値段の推移 (行を押すと右の欄、A-17b。2026-12-21 オーナー「クリックで忍者よろしく値段の推移見ようか」→ 案 1 を「おすすめ」で) ──
+const selected = ref<RankedItem | null>(null);
+function onSelect(p: RankedItem) {
+  selected.value = selected.value?.apiId === p.apiId ? null : p;
+}
+/** 表示の通貨 (神 → 1 未満はカオス → 高貴、表の最安値と同じ) と値段 */
+function unitOfItem(p: RankedItem): { unit: "divine" | "chaos" | "exalted"; price: number } {
+  if (p.divinePrice >= 1) return { unit: "divine", price: p.divinePrice };
+  if (p.chaosPrice >= 1) return { unit: "chaos", price: p.chaosPrice };
+  return { unit: "exalted", price: p.exaltedPrice };
+}
+const detail = computed(() => {
+  const p = selected.value;
+  if (!p) return null;
+  const t = r.rowTrend(p);
+  return { p, ...unitOfItem(p), spark: t?.spark, change: t?.changePct ?? null };
+});
 
 // ホバーカード (名前にカーソル。重なりは hover-stack。説明が無い物も「説明のデータがありません」で出す)
 function showTip(p: RankedItem, ev: MouseEvent) {
@@ -168,6 +189,8 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         @hover="showTip"
         @move="moveTip"
         @leave="hideTip"
+        :open-id="selected?.apiId ?? null"
+        @select="onSelect"
       />
 
       <p class="mt-4 text-[10px] text-[var(--exile-color-text-secondary)] text-right">
@@ -178,6 +201,10 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
       </p>
      </div>
     </div>
+    <!-- 値段の推移: 表の右の欄 (別の行を押すと中身が替わる。スマホは表の上に全面で重ねる、A-17b) -->
+    <aside v-if="detail" class="w-[380px] shrink-0 overflow-auto border-l border-[rgba(150,120,70,0.35)] p-4 max-md:fixed max-md:inset-0 max-md:z-50 max-md:w-auto max-md:bg-[var(--exile-color-bg-canvas)]">
+      <PriceDetail :item="detail.p" :unit="detail.unit" :price="detail.price" :change="detail.change" :spark="detail.spark" @close="selected = null" />
+    </aside>
    </div>
    </div>
   </div>
