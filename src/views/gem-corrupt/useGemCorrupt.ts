@@ -13,12 +13,16 @@
  *   アプリ = useGemCorrupt({ sale: useGemSale, exchange: useGemExchange, record: recordHistory }) (GemCorrupt.vue)
  *   Web    = useGemCorrupt({ sale: useGemSaleManual }) (手で打つ売値・素材は相場ストアだけ・履歴は残さない)
  * ここは取引所・門番・Tauri を import しない (Web が読むので)。
+ * 2026-12-21 (A-33・A-36): Web の ② で手で打った素材の単価 (setMaterialOverride、高貴) を、③ の道・最も得・内訳が使う
+ *   materials に重ねる (相場は marketMaterials)。ジェムごとに vaal-memory の設定 (materials) に覚え、選び直すと戻る。
+ *   覚え・戻しは Web (取引所のペアのレートを渡さない) だけ。アプリはこの口を呼ばないので相場のまま。
  */
 import { computed, ref, watch } from "vue";
 import { isEn, nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
-import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type RouteResult } from "./model";
+import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult } from "./model";
+import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides } from "./vaal-memory";
 import { searchGems } from "./search";
 import type { GemInfo } from "./gem-list";
 import { useGemMaterials } from "./use-gem-materials";
@@ -57,6 +61,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     priceError.value = null;
     // 取得が通らなくても計算できるように、まず記録の最安値を入れる
     applyRecordedSale(g.en, true);
+    // 手で打った素材の単価 (Web だけ覚える)。アプリは相場のまま
+    materialOverrides.value = remember ? materialOverridesOf(g.en) : {};
     refreshFlow();
   }
 
@@ -86,7 +92,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     baseBuyTotalFor,
     baseBuyInfo,
     baseGemLabel,
-    materials,
+    materials: marketMaterials,
     materialApiIds,
     exchangeLoading,
     exchangeError,
@@ -124,6 +130,24 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     // 現物を買うに切り替えて、まだ値段が無ければ取りに行く (売値と同じ門を通る)
     if (v === "buy" && !pricing.value) void measureOriginal(selected.value!, true);
   }
+
+  // ---- 手で打った素材の単価 (Web の ②、A-33) ----
+  /** Web だけ覚える (取引所のペアのレートを渡さない = Web、gem-sources.ts) */
+  const remember = !sources.exchange;
+  /** 鍵 (MaterialPrices の鍵 = baseGem・gcp・perfectJeweller・vaal・crystal・uncut20) → 手で打った単価 (高貴) */
+  const materialOverrides = ref<MaterialOverrides>({});
+  /** 素材の単価を手で上書きする (price は高貴、null か 0 以下で相場に戻す)。知らない鍵は何もしない */
+  function setMaterialOverride(key: string, price: number | null): void {
+    if (!isMaterialKey(key)) return;
+    const next = { ...materialOverrides.value };
+    if (price != null && Number.isFinite(price) && price > 0) next[key] = price;
+    else delete next[key];
+    materialOverrides.value = next;
+    const en = selected.value?.en;
+    if (remember && en) saveMaterialOverrides(en, next);
+  }
+  /** ③ の道・最も得・内訳が使う素材の単価 = 相場 (marketMaterials) に手で打った単価を重ねた物 */
+  const materials = computed<MaterialPrices>(() => ({ ...marketMaterials.value, ...materialOverrides.value }));
 
   // ---- 前提 (確率) ----
   const params = ref<CorruptParams>({ ...DEFAULT_PARAMS });
@@ -167,6 +191,9 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     bestBuy,
     roundCurrencyOf,
     materials,
+    marketMaterials,
+    materialOverrides,
+    setMaterialOverride,
     uncutLabel,
     isSpirit,
     spiritMeasured,

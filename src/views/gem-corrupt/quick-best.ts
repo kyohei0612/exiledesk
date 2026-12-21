@@ -3,7 +3,7 @@
  *
  * useGemCorrupt を開かず・Vue の ref を作らず、覚えた売値 (vaal-memory ④)・前提 (③)・今の相場ストアの素材の値で
  * evaluateRoutes / bestRoute を 1 回回す純な関数。素材の値の決め方は useGemCorrupt の Web と同じ
- * (取引所のペアのレートを引かず相場ストアだけ、A-33)。
+ * (取引所のペアのレートを引かず相場ストアだけ、A-33)。② で手で打って覚えた素材の単価 (vaal-memory ③ の materials) があればそれを重ねる。
  * 売値の 3 つか素材の 6 つのどれかが欠けていれば null (札は「値段を入れる」)。値段の古さは saleAge(en) で別に出す。
  */
 import { isSpiritGem } from "../../state/gem-spirit";
@@ -31,9 +31,9 @@ export function quickBest(gem: GemInfo, opts?: { attempts?: number }): QuickBest
   if (!s || s.level21 == null || s.quality23 == null || s.finished == null) return null;
   const sale = { level21: s.level21, quality23: s.quality23, finished: s.finished };
   const spirit = isSpiritGem(gem.en, gem.spirit);
-  const materials = materialPricesFor(spirit, () => null, baseGemSourceFor(spirit, gem.en));
-  if (Object.values(materials).some((v) => v == null)) return null;
   const setup = loadSetup(gem.en);
+  const materials = { ...materialPricesFor(spirit, () => null, baseGemSourceFor(spirit, gem.en)), ...(setup?.materials ?? {}) };
+  if (Object.values(materials).some((v) => v == null)) return null;
   const best = bestRoute(evaluateRoutes(materials, sale, setupParams(setup)));
   const v = best ? roi(best) : null;
   if (!best || v == null) return null;

@@ -8,8 +8,11 @@
  * 取引所へは何も送らない (A-40 の門番を通らない)。返す形はアプリと同じ (GemSaleApi) なので、経路・収支は変わらない。
  * 原石から作れないジェムの「低レベルのジェム本体」の値段も手で打つ口 (setManualBasePrice) を置く。
  * 2026-12-21 (A-36): 置き場の読み書きは vaal-memory.ts へ (打った時刻・リーグを足し、Web の札の古さ saleAge が読む)。
+ * 2026-12-21 (A-34): 英語の画面 (isEn) では「トレードへ」を英語のサイト (www) と英名で開く (webTradeUrl)。
+ *   日本語の画面は今まで通り trade2QueryUrl (サイトは localStorage `exiledesk.trade2.site` の設定)。
  */
 import { ref, watch } from "vue";
+import { isEn } from "../../i18n/lang";
 import { buildGemQuery } from "../../services/trade2/query";
 import { trade2QueryUrl } from "../../services/trade2/league";
 import { noteBaseBuy } from "../../state/gem-base-source";
@@ -24,6 +27,23 @@ import { cleanPrice, manualSaleOf, writeManualSale } from "./vaal-memory";
 export { MANUAL_SALE_KEY } from "./vaal-memory";
 const clean = cleanPrice;
 const EMPTY = (): Record<SaleKey, null> => ({ level21: null, quality23: null, finished: null });
+
+/**
+ * Web の「トレードへ ↗」の URL。英語の画面は www + 英名 (名前を日本語に置き換えない)、日本語の画面は trade2QueryUrl のまま。
+ * サイトの ?q= は type を文字列で読む (services/trade2/league.ts の toSiteQuery と同じ形にする。共通の物は直さない)
+ */
+export function webTradeUrl(tradeLeague: string, query: unknown): string {
+  if (!isEn.value) return trade2QueryUrl(tradeLeague, query);
+  const q = JSON.parse(JSON.stringify(query)) as { query?: Record<string, unknown> };
+  const inner = q.query;
+  if (inner) {
+    for (const k of ["type", "name"]) {
+      const v = inner[k];
+      if (v && typeof v === "object" && "option" in v) inner[k] = (v as { option: unknown }).option;
+    }
+  }
+  return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(tradeLeague)}?q=${encodeURIComponent(JSON.stringify(q))}`;
+}
 
 /**
  * 原石から作れないジェムの「低レベルのジェム本体」の値段 (高貴) を手で入れる。
@@ -67,13 +87,13 @@ export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSal
   function tradeUrl(key: SaleKey): string | null {
     const gem = selected.value;
     if (!gem) return null;
-    return trade2QueryUrl(tradeLeague.value, buildGemQuery(gem.en, rowQueryOptions(key, gem.kind === "meta")));
+    return webTradeUrl(tradeLeague.value, buildGemQuery(gem.en, rowQueryOptions(key, gem.kind === "meta")));
   }
   /** 原石から作れないジェムの現物 (素のジェム) をトレードサイトで開く URL */
   function baseTradeUrl(): string | null {
     const gem = selected.value;
     if (!gem) return null;
-    return trade2QueryUrl(tradeLeague.value, originalGemQuery(gem.en, gem.kind === "meta"));
+    return webTradeUrl(tradeLeague.value, originalGemQuery(gem.en, gem.kind === "meta"));
   }
 
   return {

@@ -5,6 +5,7 @@
  *   ① お気に入り favs / toggleFav / isFav            `exiledesk.gem.fav`     (英名、足した順、30 まで)
  *   ② 最近見たジェム recent / touchRecent / clearRecent `exiledesk.gem.recent`  (新しい順、10 まで)
  *   ③ ジェムごとの設定 loadSetup / saveSetup / forgetGem `exiledesk.gem.setup`   (50 ジェムまで、at の古い物から捨てる)
+ *      ② で手で打った素材の単価 (高貴) も同じ行の materials に (saveMaterialOverrides、useGemCorrupt の Web が書く、A-33・A-36)
  *   ④ 売値と打った時刻 saleAge / SALE_STALE_MS          `exiledesk.gem.manualSale` (use-gem-sale-manual.ts が writeManualSale で書く)
  *   ⑤ 残した収支 history / pushHistory / removeHistory / clearHistory / summarizeHistory `exiledesk.gem.history` (500 まで)
  * ジェムは英名 (GemInfo.en) で引く。時刻は Date.now() のミリ秒。リーグ名も覚え、今のリーグと違う物は消さず古い扱い。
@@ -14,7 +15,7 @@
  */
 import { ref, type Ref } from "vue";
 import { marketStore } from "../../state/market-store";
-import { DEFAULT_PARAMS, type CorruptParams, type RouteId, type SalePrices } from "./model";
+import { DEFAULT_PARAMS, type CorruptParams, type MaterialPrices, type RouteId, type SalePrices } from "./model";
 
 const VERSION_KEY = "exiledesk.gem.web.v";
 const VERSION = "1";
@@ -136,7 +137,23 @@ export interface GemSetup {
   params?: Partial<CorruptParams>;
   /** 選んだ道 (無ければ最も得) */
   route?: RouteId;
+  /** ② で手で打った素材の単価 (高貴、鍵は MaterialPrices の鍵)。無い鍵は相場 (A-33) */
+  materials?: MaterialOverrides;
   at: number;
+}
+export type MaterialKey = keyof MaterialPrices;
+export type MaterialOverrides = Partial<Record<MaterialKey, number>>;
+export const MATERIAL_KEYS: readonly MaterialKey[] = ["baseGem", "gcp", "perfectJeweller", "vaal", "crystal", "uncut20"];
+export const isMaterialKey = (k: string): k is MaterialKey => (MATERIAL_KEYS as readonly string[]).includes(k);
+/** 素材の上書きの単価を正の数だけにする (無ければ undefined) */
+export function cleanMaterialOverrides(v: unknown): MaterialOverrides | undefined {
+  if (!isObj(v)) return undefined;
+  const out: MaterialOverrides = {};
+  for (const k of MATERIAL_KEYS) {
+    const x = num(v[k]);
+    if (x != null && x > 0) out[k] = x;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 type SetupBook = Record<string, GemSetup>;
 const PARAM_KEYS = Object.keys(DEFAULT_PARAMS) as (keyof CorruptParams)[];
@@ -166,6 +183,8 @@ function cleanSetup(x: unknown): GemSetup | null {
   const params = paramDiff(isObj(x.params) ? (x.params as Partial<CorruptParams>) : undefined);
   if (params) s.params = params;
   if (isRoute(x.route)) s.route = x.route;
+  const materials = cleanMaterialOverrides(x.materials);
+  if (materials) s.materials = materials;
   return s;
 }
 /** 50 ジェムまで。超えたら at の古い物から捨てる */
@@ -193,17 +212,35 @@ function flushSetup(): void {
   setupTimer = null;
   writeRaw(SETUP_KEY, setupSlot.data.value);
 }
-/**
- * 選び直し・回数・前提を変えた時に呼ぶ。ref はすぐ替わり、localStorage へは間を置いて書く
- * (前提は既定との違いだけ残す。全部の前提を渡してよい)
- */
-export function saveSetup(en: string, s: Omit<GemSetup, "at" | "params"> & { params?: Partial<CorruptParams> }): void {
-  if (!en) return;
-  const row = cleanSetup({ ...s, at: Date.now() });
-  if (!row) return;
+function putSetup(en: string, row: GemSetup): void {
   setupSlot.data.value = capSetup({ ...setupSlot.data.value, [en]: row });
   if (setupTimer != null) clearTimeout(setupTimer);
   setupTimer = setTimeout(flushSetup, SETUP_DELAY_MS);
+}
+/**
+ * 選び直し・回数・前提を変えた時に呼ぶ。ref はすぐ替わり、localStorage へは間を置いて書く
+ * (前提は既定との違いだけ残す。全部の前提を渡してよい)。materials を渡さなければ前に覚えた素材の単価をそのまま残す
+ */
+export function saveSetup(en: string, s: Omit<GemSetup, "at" | "params"> & { params?: Partial<CorruptParams> }): void {
+  if (!en) return;
+  const row = cleanSetup({ ...s, materials: s.materials ?? setupSlot.data.value[en]?.materials, at: Date.now() });
+  if (row) putSetup(en, row);
+}
+/** そのジェムで手で打った素材の単価 (高貴、無ければ空) */
+export function materialOverridesOf(en: string): MaterialOverrides {
+  return { ...(setupSlot.data.value[en]?.materials ?? {}) };
+}
+/**
+ * 手で打った素材の単価を覚える (useGemCorrupt の setMaterialOverride が呼ぶ)。空なら消す。
+ * そのジェムの設定がまだ無ければ回数 10・回数で比べる、で作る (画面が saveSetup で上書きしても単価は残る)
+ */
+export function saveMaterialOverrides(en: string, m: MaterialOverrides): void {
+  if (!en) return;
+  const prev = setupSlot.data.value[en];
+  const materials = cleanMaterialOverrides(m);
+  if (!prev && !materials) return;
+  const row = cleanSetup({ ...(prev ?? { attempts: 10, mode: "count" }), materials, at: Date.now() });
+  if (row) putSetup(en, row);
 }
 
 // ---- ④ 売値と打った時刻 ----
