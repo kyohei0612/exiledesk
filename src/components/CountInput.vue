@@ -1,15 +1,17 @@
 <!--
-  CountInput.vue — 「空欄なら灰色の既定値を使う」数の入力欄 (2026-09-20)
+  CountInput.vue — 収支の「使った数」「売れた数」の欄 (2026-09-20)
 
-  収支の「使った数」「売れた数」用。空欄でも灰色の値 (1 回の数 × 回数、期待値) が
-  そのまま計算に入っているので、▲▼・矢印キー・ホイールはその値から 1 ずつ動かす。
-  値の意味は今まで通り: 空欄 = null = 自動 (灰色の値を使う)。
+  2026-12-21 オーナー「ここは期待値でデフォで入力しといてくれ」(足し 14、A-35): 空欄 + 灰色の期待値をやめ、
+  期待値を入った値として出す。値の意味は今まで通り: null = 自動 (期待値を使う)、数 = 手で直した値 (呼ぶ側が琥珀の枠を付ける)。
+  欄にいる間に消した時は空のままにする (打ち直す途中で期待値がすぐ戻らないように)。抜けたら期待値に戻る。
 -->
 <script setup lang="ts">
+import { computed, ref } from "vue";
 import NumStep from "./NumStep.vue";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
+    /** 期待値 (手で直していない時に入っている値) */
     placeholderValue?: number | null;
     placeholderText?: string;
     width?: string;
@@ -17,8 +19,27 @@ withDefaults(
   { placeholderValue: null, placeholderText: "0", width: "w-20" },
 );
 const model = defineModel<number | null>({ default: null });
+
+/** 欄にいる間に消した */
+const cleared = ref(false);
+/** 期待値は小数 2 桁まで (期待値そのまま、A-35) */
+const expected = computed(() => (props.placeholderValue == null ? null : Math.round(props.placeholderValue * 100) / 100));
+const shown = computed(() => model.value ?? (cleared.value ? null : expected.value));
+
+function onSet(v: number | null): void {
+  cleared.value = v == null;
+  model.value = v;
+}
 </script>
 
 <template>
-  <NumStep v-model="model" :placeholder-value="placeholderValue" :placeholder-text="placeholderText" :width="width" integer />
+  <NumStep
+    :model-value="shown"
+    :placeholder-value="placeholderValue"
+    :placeholder-text="placeholderText"
+    :width="width"
+    integer
+    @update:model-value="onSet"
+    @focusout="cleared = false"
+  />
 </template>
