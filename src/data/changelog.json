@@ -1,5 +1,139 @@
 [
  {
+  "v": "1.0.32",
+  "date": "2026-12-21",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "カレンシー相場のタブで品の行を押すと、右の欄に値段の推移 (48 時間・7 日) が出るようにしました。目盛りに通貨も出ます",
+    "en": "Click an item in the Currency Market tab to see its price history (48 hours / 7 days) in a side panel, with the currency on the axis"
+   }
+  ]
+ },
+ {
+  "v": "1.0.31",
+  "date": "2026-12-21",
+  "items": [
+   {
+    "kind": "追加",
+    "area": "デザイン",
+    "text": "Web のヴァールの天秤を作った"
+   },
+   {
+    "kind": "修正",
+    "area": "ジェム",
+    "text": "ヴァールの天秤の行の名前を英語の画面で英語に (U-60・A-35)"
+   },
+   {
+    "kind": "修正",
+    "area": "ジェム",
+    "text": "二重コラプトの字をゲームの取引所の名前にそろえる (G-05・U-61・A-34)"
+   },
+   {
+    "kind": "追加",
+    "area": "アプリ",
+    "text": "カレンシーランキングの画面を Web のタブ「相場」にも置ける形にする (A-19 を新しく)"
+   },
+   {
+    "kind": "修正",
+    "area": "ジェム",
+    "text": "売値の条件の英語の Corrupted の頭も大文字に (U-61・A-34)"
+   },
+   {
+    "kind": "修正",
+    "area": "デザイン",
+    "text": "Web のヴァールの天秤の見た目の 3 点 (U-49g、ブラックの気づき)"
+   },
+   {
+    "kind": "修正",
+    "area": "ジェム",
+    "text": "素材の単価の取得時刻を英語の画面で英語に (U-61・A-33)"
+   },
+   {
+    "kind": "修正",
+    "area": "アプリ",
+    "text": "左下の版をアプリの版 (getVersion、設定の画面と同じ) にする"
+   },
+   {
+    "kind": "追加",
+    "area": "アプリ",
+    "text": "アプリでは更新履歴の窓と起動の時の更新内容のポップアップを出さない (A-05 を新しく)"
+   },
+   {
+    "kind": "追加",
+    "area": "デザイン",
+    "text": "Web に相場のタブ (U-49h、スイッチ marketWeb の下で本番には出ない)"
+   },
+   {
+    "kind": "修正",
+    "area": "デザイン",
+    "text": "カレンシーの札の 3 つの字を日英に (Web の相場のタブ U-49h の英語の画面で日本語のまま残っていた、アプリ部長の頼み)"
+   },
+   {
+    "kind": "追加",
+    "area": "ジン",
+    "text": "相場の読み先をランキングの表 1 つに揃える"
+   },
+   {
+    "kind": "修正",
+    "area": "デイリー",
+    "text": "お題の相場の写し (prices) を KV ranking から作る (market.ts の marketJsonOf、E-07)"
+   },
+   {
+    "kind": "追加",
+    "area": "ジン",
+    "text": "手元の開発でも相場の控えが読めるように + 出しの順を pending-release の頭に (engine.md E-07・system.md Y-41)"
+   },
+   {
+    "kind": "追加",
+    "area": "ジェム",
+    "text": "ヴァールの天秤 (Web) の覚える所 vaal-memory と最も得な道の口 quickBest (A-36)"
+   },
+   {
+    "kind": "修正",
+    "area": "ジェム",
+    "text": "ヴァールの天秤 (アプリ) の素材価格の出どころの文を「カレンシー相場の値 (poe.ninja)」に (A-33)"
+   },
+   {
+    "kind": "追加",
+    "area": "アプリ",
+    "text": "左のタブと画面の題「カレンシーランキング」を「カレンシー相場」に (A-01 の言い直し)"
+   }
+  ]
+ },
+ {
+  "v": "1.0.30",
+  "date": "2026-12-21",
+  "items": [
+   {
+    "kind": "追加",
+    "area": "ジン",
+    "text": "相場の出どころを poe.ninja の 1 つにする"
+   },
+   {
+    "kind": "追加",
+    "area": "サーバー",
+    "text": "相場の入口を poe.ninja に合わせる"
+   },
+   {
+    "kind": "修正",
+    "area": "デザイン",
+    "text": "Web の足元の相場の出どころを poe.ninja だけに (E-07、ジン d7d78b780 の乗せ替えに合わせた)"
+   },
+   {
+    "kind": "修正",
+    "area": "ジン",
+    "text": "アプリのランキングで poe.ninja の種類が 1 度落ちると、その分類の品が 1 時間消えるのを直す (E-07、A-16 の帯はそのまま)"
+   },
+   {
+    "kind": "修正",
+    "area": "アプリ",
+    "text": "取引の推奨は値段の列と同じ通貨でも「4.22/個 神」の形で出す (A-13 の言い直し)"
+   }
+  ]
+ },
+ {
   "v": "1.0.29",
   "date": "2026-12-21",
   "items": [
@@ -19,7 +153,7 @@
  },
  {
   "v": "1.0.28",
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "items": [
    {
     "kind": "",
@@ -800,54 +934,6 @@
     "area": "",
     "text": "1.0 の決まりに合わせて直しました。液化した軽蔑の固定は古代の物だけに、迅速の合金はベルトに使えないように、ブリーチのエッセンスの MOD はどこから打っても固定になります。シミュレーターの完成形のフラックスは作れる形だけを選ぶように、フラクチャーで止まる時は理由をそのまま出すようにしました。カードの「このステージでの動き」を 1.0 の動きに直しました。",
     "en": "Updated to the 1.0 rules: only the Ancient Liquid Contempt fractures, Swift Alloy can no longer be used on belts, and Breach Essence modifiers are always fractured. In the simulator, final-form Flux only offers buildable results, and blocked Fracture steps show the rule as is. Card \"how it works here\" texts now follow 1.0."
-   }
-  ]
- },
- {
-  "v": "0.1.898",
-  "date": "2026-12-09",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "1.0 の新しい素材 (フォージマーク・血の小瓶) の動きを直しました。リフォージで印の MOD がランダムな MOD に変わって固定 (フラクチャー) になります。血の小瓶はアイテムレベル 65 以上の品に使え、モッドレベル 65 以上の MOD が付きます (専用の MOD は公開まで仮)。素材はアイテムに付けてから MOD を選ぶ流れにし、カードにゲームと同じ説明と「このステージでの動き」を出しました。カレンシーのカードの効果の文を水色にしました。",
-    "en": "Reworked the new 1.0 materials (Forgemarks and Bloodvials). Reforge now turns each marked modifier into a random modifier and fractures it. Bloodvials work on items of item level 65 or higher and grant modifiers of level 65 or higher (their exclusive modifiers are placeholders until launch). You now attach the material to the item before choosing modifiers, and the cards show the in-game description plus how it works here. Currency card effect text is now light blue."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "アストリッドの創造性の説明を 1.0 のソケットバウンドの文に、フラクチャーオーブの説明を 1.0 の数え方 (冒涜の MOD は 4 つに数えない) に直しました",
-    "en": "Updated the Astrid's Ingenuity description to 1.0 socket-bound wording and the Fracturing Orb description to the 1.0 counting rule (Desecrated mods don't count toward the 4)."
-   }
-  ]
- },
- {
-  "v": "0.1.897",
-  "date": "2026-12-09",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "1.0 の新しいクラフトの素材 6 種 (クリムゾン・アイアン・深紅の皮・朱色の金・血の小瓶 3 種) をエミュに追加。選んだ MOD にフォージマークを付け、リフォージで固定 (フラクチャー) にできます。※付く MOD の中身は未公開のため、今は選んだ MOD がそのまま固定になる仮の動きです。公開後に差し替えます。",
-    "en": "Added the six new 1.0 crafting materials (Crimson Iron, Scarlet Hide, Vermilion Gold, three Bloodvials) to the emulator. Forgemark the modifiers you choose and Reforge to fracture them. Note: the actual resulting modifiers are not public yet, so for now the chosen modifier itself becomes fractured (placeholder). We will update this after launch."
-   }
-  ]
- },
- {
-  "v": "0.1.896",
-  "date": "2026-12-09",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事: 書く画面の帯の「サムネ背景設定」から、サムネの背景を 66 通り (暗い 20・明るい 20・白 15・無地 11) の中から選べるようになりました",
-    "en": "Posts: the \"Thumbnail background\" button in the writing screen's header lets you pick from 66 backgrounds (20 dark, 20 light, 15 white, 11 plain)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "チュートリアル: クラフトのコースを PoE2 1.0 に合わせて直しました (グローブのコースを外し、ワンド・スピア・アミュレット・ブーツのコースは空のマジックから始まるように。エッセンス・お告げのコースの止まりも直しました)",
-    "en": "Tutorial: updated the crafting courses for PoE2 1.0 (removed the gloves course; the wand, spear, amulet and boots courses now start from an empty magic item; fixed the essence / omen course getting stuck)"
    }
   ]
  }
