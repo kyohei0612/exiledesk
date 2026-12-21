@@ -25,7 +25,7 @@ try {
   sid = JSON.parse(out)[0].results[0]?.id ?? null;
 } catch { /* 無ければ /s/ は飛ばす */ }
 
-const PATHS = ["/", "/index.html", "/web.html", "/?page=sim-tree", "/?page=routes", "/?lang=en", "/about", "/about.html", "/about/", "/blog", "/blog/", "/en/", "/faq", "/ads.txt", "/robots.txt", "/sitemap.xml", "/market-fallback.json", "/bases/", "/no-such-page-x", ...(sid ? [`/s/${sid}`, `/og/${sid}.png`] : [])];
+const PATHS = ["/", "/index.html", "/web.html", "/?page=sim-tree", "/?page=routes", "/?lang=en", "/about", "/about.html", "/about/", "/blog", "/blog/", "/en/", "/faq", "/ads.txt", "/robots.txt", "/sitemap.xml", "/ranking-fallback.json", "/bases/", "/no-such-page-x", ...(sid ? [`/s/${sid}`, `/og/${sid}.png`] : [])];
 
 async function look(base, path, ua) {
   // 人のブラウザはページを開く時に必ず sec-fetch-mode を付ける (move-gate.js がクローラーとの見分けに使う)

@@ -4,14 +4,14 @@
  * オーナー「相場の取得も 1 時間に 1 回で再取得ならええんやない、固定値で決める。開くたびにやなくて、今だと 1 人毎回取得するやろ」。
  * 1 時間おきの cron が取って KV に置き、開いた時は /boot.json (配信の情報と一緒) を 1 回読むだけ。
  * 12-21 に出どころを poe2scout から poe.ninja の 1 つにした (オーナー「アプリ版この際忍者で統一」「おすすめで」、持ち主はジン部長)。
- * 取り方と表の形は market/ninja.ts。KV は 2 つ: "market" (/boot.json の相場 = 今の形) と "ranking" (ランキングの表 = /ranking.json)
+ * 取り方と表の形は market/ninja.ts。KV は "ranking" (ランキングの表 = /ranking.json) 1 つ。12-21 の次の出しで KV "market" と /boot.json の相場の欄を止めた
+ * (相場の読み先はこの表 1 つ、engine.md E-07。今の相場の形が要る所 = デイリーのお題の写しは marketJsonOf で表から作る)
  */
 import { alert } from "./monitor";
 import type { Env, Fetch } from "./types";
 import { fetchNinjaEconomy, marketOf, type MarketItem, type MarketLeague, type NinjaEconomy } from "./market/ninja";
 
 export { NINJA_MIN_UNITS } from "./market/ninja";
-export const MARKET_KEY = "market";
 /** ランキングの表 (NinjaEconomy の JSON)。/ranking.json がそのまま返す */
 export const RANKING_KEY = "ranking";
 
@@ -32,13 +32,12 @@ export function secondsUntilNextMarket(now: Date): number {
   return Math.max(60, (target - sec + 3600) % 3600);
 }
 
-/** KV "market" の形 (/boot.json の market、相場ストア・デイリーが読む) */
+/** 今の相場の形 (相場ストアの形と同じ。デイリーのお題の写し prices が持つ) */
 export interface MarketRow { at: string; leagues: MarketLeague[]; league: string | null; items: MarketItem[] }
 
 /**
- * 今の相場の形 (/boot.json の market と同じ JSON) を KV "ranking" から作る (デイリーのお題の相場の写し = daily/routes.ts が読む)。
- * 相場の読み先はランキングの表 1 つ (12-21 オーナー「参照先がちがうね整理しようか」)。KV "market" は移りの間 (古い JS の /boot.json) だけ書き、
- * 次の出しで止める (notes/2026-12-21-market-handover.md の 8)。表が無ければ null
+ * 今の相場の形 (相場ストアの形と同じ JSON) を KV "ranking" から作る (デイリーのお題の相場の写し = daily/routes.ts が読む)。
+ * 相場の読み先はランキングの表 1 つ (12-21 オーナー「参照先がちがうね整理しようか」)。表が無ければ null
  */
 export async function marketJsonOf(env: Env): Promise<string | null> {
   const raw = await env.LIVE.get(RANKING_KEY, { cacheTtl: 300 });
@@ -54,17 +53,15 @@ export async function marketJsonOf(env: Env): Promise<string | null> {
 }
 
 /**
- * poe.ninja から取り直して KV の 2 つに置く (market は移りの間だけ)。一部の種類が取れない時は前の表の行を残して控え (異常) に 1 行、
+ * poe.ninja から取り直して KV "ranking" に置き、表を返す。一部の種類が取れない時は前の表の行を残して控え (異常) に 1 行、
  * 全部取れない・リーグが無い時は投げる (前の値は残る)
  */
-export async function refreshMarket(env: Env, fetchFn: Fetch = fetch, now = new Date()): Promise<MarketRow> {
+export async function refreshMarket(env: Env, fetchFn: Fetch = fetch, now = new Date()): Promise<NinjaEconomy> {
   const prevRaw = await env.LIVE.get(RANKING_KEY);
   let prev: NinjaEconomy | null = null;
   try { prev = prevRaw ? (JSON.parse(prevRaw) as NinjaEconomy) : null; } catch { prev = null; }
   const e = await fetchNinjaEconomy(fetchFn, prev, now);
   if (e.failed.length) await alert(env, "相場の取得 (ninja)", `取れなかった種類 (前の値のまま): ${e.failed.join(", ").slice(0, 200)}`, fetchFn, now);
-  const m = marketOf(e);
-  const row: MarketRow = { at: now.toISOString(), leagues: m.leagues, league: e.league, items: m.items };
-  await Promise.all([env.LIVE.put(MARKET_KEY, JSON.stringify(row)), env.LIVE.put(RANKING_KEY, JSON.stringify(e))]);
-  return row;
+  await env.LIVE.put(RANKING_KEY, JSON.stringify(e));
+  return e;
 }

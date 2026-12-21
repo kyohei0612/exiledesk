@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseFeedVideoIds, parseLivePageVideoId, pickLive, readUntil, type VideoItem } from "../server/live/src/youtube";
 import { pickStreams, thumbOf, getAppToken } from "../server/live/src/twitch";
 import { buildState } from "../server/live/src/state";
-import worker, { proxyScout, refresh } from "../server/live/src/index";
+import worker, { refresh } from "../server/live/src/index";
 import type { ChannelDef, Env } from "../server/live/src/types";
 
 const CH: ChannelDef[] = [
@@ -129,30 +129,6 @@ describe("まとめと 1 回分", () => {
     const n = seen.length;
     await refresh(env, CH, f, new Date("2026-10-07T09:05:00Z"));
     expect(seen.slice(n).some((u) => u.includes("/youtube/v3/channels") || u.includes("helix/users"))).toBe(false);
-  });
-});
-
-describe("相場の中継 (/api/poe2scout)", () => {
-  const ctx = { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext;
-  it("path と query をそのまま poe2scout に渡し、CORS と 10 分のキャッシュを付けて返す", async () => {
-    let seen = "";
-    const f = (async (input: RequestInfo | URL) => { seen = String(input); return new Response('{"a":1}', { headers: { "content-type": "application/json" } }); }) as unknown as typeof fetch;
-    const r = await proxyScout(new URL("https://x.workers.dev/api/poe2scout/poe2/items/currency/currency?league=Rise%20of%20the%20Abyssal&page=1"), ctx, f);
-    expect(seen).toBe("https://api.poe2scout.com/poe2/items/currency/currency?league=Rise%20of%20the%20Abyssal&page=1");
-    expect(r.status).toBe(200);
-    expect(r.headers.get("access-control-allow-origin")).toBe("*");
-    expect(r.headers.get("cache-control")).toBe("public, max-age=600");
-    expect(await r.json()).toEqual({ a: 1 });
-  });
-  it("fetch の入口から届く (GET /api/poe2scout/…)、上流の 404 はそのまま", async () => {
-    const orig = globalThis.fetch;
-    globalThis.fetch = (async () => new Response("no", { status: 404 })) as unknown as typeof fetch;
-    try {
-      const env: Env = { LIVE: fakeKv() };
-      const r = await worker.fetch(new Request("https://x.workers.dev/api/poe2scout/poe2/Leagues"), env, ctx);
-      expect(r.status).toBe(404);
-      expect(r.headers.get("access-control-allow-origin")).toBe("*");
-    } finally { globalThis.fetch = orig; }
   });
 });
 
@@ -282,7 +258,7 @@ describe("問い合わせを減らす (2026-10-10)", () => {
     await post(`{"app":"web","n":0,"v":"0","uid":"uid123456","sid":"s","dev":"pc","recs":[],"__ev":[${JSON.stringify(ev)},${JSON.stringify({ ...ev, sid: "sid999999" })}]}`);
     expect(points).toHaveLength(8);
   });
-  it("/boot.json は配信の情報と相場を 1 回で、相場が無ければその場で取ってブラウザに 10 分覚えさせる", async () => {
+  it("/boot.json は配信の情報だけ (相場の欄は無い)、相場は /ranking.json で、表が無ければその場で取って覚えさせる", async () => {
     const kv = fakeKv();
     kv.store.set("state", JSON.stringify({ updatedAt: "x", live: [], upcoming: [], channels: [] }));
     const orig = globalThis.fetch;
@@ -300,13 +276,17 @@ describe("問い合わせを減らす (2026-10-10)", () => {
     }) as unknown as typeof fetch;
     try {
       const r = await worker.fetch(new Request("https://x.workers.dev/boot.json"), { LIVE: kv } as Env, ctx);
-      const j = (await r.json()) as { live: { updatedAt: string }; market: { league: string; items: unknown[] } };
+      const j = (await r.json()) as { live: { updatedAt: string }; market?: unknown };
       expect(j.live.updatedAt).toBe("x");
-      expect(j.market.league).toBe("Rites");
-      expect(j.market.items).toHaveLength(1);
+      expect(j.market).toBeUndefined();
       expect(r.headers.get("cache-control")).toMatch(/max-age=\d+/);
-      expect(kv.store.has("market")).toBe(true);
-      expect(JSON.parse(kv.store.get("ranking")!).rows).toHaveLength(1); // ランキングの表 (KV ranking) も同じ回しで書く
+      const t = await worker.fetch(new Request("https://x.workers.dev/ranking.json"), { LIVE: kv } as Env, ctx);
+      const e = (await t.json()) as { league: string; rows: unknown[] };
+      expect(e.league).toBe("Rites");
+      expect(e.rows).toHaveLength(1);
+      expect(t.headers.get("cache-control")).toMatch(/max-age=\d+/);
+      expect(kv.store.has("ranking")).toBe(true);
+      expect(kv.store.has("market")).toBe(false); // KV market は 12-21 の次の出しで止めた
     } finally { globalThis.fetch = orig; }
   });
 });

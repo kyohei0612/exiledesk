@@ -8,7 +8,7 @@
  * 作り (既定は今の作業中のファイルから。dist-web は触らない) を server/web/.wrangler/preview-dist(-dev)(-<番号>) に出し、
  * server/web の本番の wrangler.jsonc (run_worker_first・html_handling・404・D1 の名前) のまま wrangler dev (workerd) で出す。
  * (a) 本番の pnpm build:web と同じ並び (vite build + 相場の控え + 読み物 + ブログ)。本番の D1・KV に書かないよう、画面の送り先 (VITE_WEB_API) は
- *     手元の Worker 自身 (/boot.json・/log は 404 → 相場は /market-fallback.json の控え、分析の記録は捨てる)。
+ *     手元の Worker 自身 (/boot.json・/log は 404 → 相場は /ranking-fallback.json の控え、分析の記録は捨てる)。
  * (b) 開発版のビルドの印 VITE_DEV_PREVIEW=1 (チュートリアル・シミュレーターが開く、分析は送らない、ブログは下書きも)。
  *     相場・配信は本番の server/live の /boot.json を読む (読むだけ。要望を送ると本番に届く)。
  *     10-24 にネットの開発版 (web-dev.exiledesk.workers.dev・deploy-web-dev.mjs・dev-gate.js) を消し、開発版はこの手元の (b) だけになった (オーナー)。
@@ -59,7 +59,7 @@ if (BUILD) {
   const env = { ...process.env, WEB_OUT: OUT, ...(DEV ? { VITE_DEV_PREVIEW: "1" } : LIVE ? {} : { VITE_WEB_API: ORIGIN }) };
   node([resolve(ROOT, "node_modules/vite/bin/vite.js"), "build", "--config", "vite.web.config.ts"], { env, cwd: SRC });
   // 相場の控えは本番の build:web だけ (開発版には無い)。本番に置いてある物を写す (外の API を叩かない)
-  if (!DEV) writeFileSync(resolve(OUT, "market-fallback.json"), execFileSync("curl", ["-sf", "https://exiledesk.com/market-fallback.json"], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 28 }));
+  if (!DEV) writeFileSync(resolve(OUT, "ranking-fallback.json"), execFileSync("curl", ["-sf", "https://exiledesk.com/ranking-fallback.json"], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 28 }));
   node(["scripts/build-seo-pages.mjs", OUT], { cwd: SRC });
   node(["scripts/build-blog-pages.mjs", OUT, ...(DEV ? ["--drafts"] : [])], { cwd: SRC });
   // コスメティックのページ (/cosmetics/・/en/cosmetics/、noindex)。本番の build:web にも入れた (オーナー 10-25 の OK)

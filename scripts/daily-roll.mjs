@@ -15,7 +15,7 @@
  *
  *   node scripts/daily-roll.mjs --d1 [--week-only] [--day …] [--dry]   (鍵なし、D-80e、2026-11-09)
  *     --d1 = 口を通さず、Worker と同じ rollJson・rollPost (server/live/src/daily/roll.ts) を本番の D1 に直に (wrangler d1 execute --remote、オーナーのログイン)。
- *            お題の相場の写しは KV の market を wrangler で読む。覚えていた GET /daily.json (60 秒) は捨てないので、最大 60 秒は前の形が出る
+ *            お題の相場の写しは KV の ranking (相場のランキングの表) を wrangler で読み、今の相場の形に直す (server/live の marketJsonOf と同じ、E-07)。覚えていた GET /daily.json (60 秒) は捨てないので、最大 60 秒は前の形が出る
  *     --week-only = 週の予定 (①) だけを書く (元は日曜 16:05 の週の取得の続き、scripts/daily-fetch-home.mjs。週の取得は 12-16 にやめた Y-53)。締め・投稿・お題は書かない
  *   node scripts/daily-roll.mjs --d1 --redo [--day …] [--dry]   (直す口、D-59、2026-11-12。中身は _daily-redo.mjs)
  *     置いた次の日のお題を、出る前 (16:00 より前)・挑戦が 0 の時だけ消して、同じ回の中で組み直す (箱から出たお題なら箱の印も戻す)。
@@ -162,9 +162,17 @@ if (!Object.keys(body).length) {
   process.exit(0);
 }
 if (D1) {
-  // 相場の写し (KV market、11-10 で約 540KB) は 1 文に埋めると D1 の 1 文の上限 (100KB) を超えて全部が落ちる (SQLITE_TOOBIG)。
+  // 相場の写し (11-10 で約 540KB) は 1 文に埋めると D1 の 1 文の上限 (100KB) を超えて全部が落ちる (SQLITE_TOOBIG)。
   // お題の行は印だけで入れ、同じ書き込みの中で小分けに足す (D-80e)。Worker の口は値を bind するので要らない
-  const market = body.topic ? remoteKv("market") : null;
+  // 12-21: KV market を止めたので、KV ranking の表から今の形を作る (server/live/src/market.ts の marketJsonOf と同じ)
+  const market = body.topic ? await (async () => {
+    const raw = remoteKv("ranking");
+    if (!raw) return null;
+    const { marketOf } = await bundleEntry("server/live/src/market/ninja.ts");
+    const e = JSON.parse(raw);
+    const m = marketOf(e);
+    return JSON.stringify({ at: new Date(e.at).toISOString(), leagues: m.leagues, league: e.league, items: m.items });
+  })() : null;
   const big = market ? longValue(db, { table: "daily_topics", col: "prices", id: `d${body.topic.day}`, value: market }) : null;
   let out;
   try { out = await R.rollPost(big ? big.db : db, body, big ? big.mark : market); } catch (e) { if (redo) await redo.restore(`書き込みが落ちた (${String(e).slice(0, 120)})`); throw e; }

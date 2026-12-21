@@ -2,8 +2,8 @@
 // Web 版を出すたびに今の相場を dist-web/ に置く。画面と同じ静的なファイルの置き場 (数えられない・上限なし) なので、
 // サーバー (exiledesk-live) が無料枠を使い切ったり落ちたりしても、値段だけはこれで出せる (出した時点の値段、Y-41・Y-103)。失敗してもビルドは止めない
 // 12-21 (engine.md E-07): 外 (poe2scout) へは行かず、サーバーが 1 時間おきに poe.ninja から作った表を写す (取るのはサーバーだけ)。
-//   ranking-fallback.json = /ranking.json (相場の読み先はこの表 1 つ。読む側は src/services/market/ranking.ts)
-//   market-fallback.json  = /boot.json の相場 (移りの間だけ、古い JS の src/web/boot.ts が読む。次の出しで止める = notes/2026-12-21-market-handover.md の 8)
+//   ranking-fallback.json = /ranking.json (相場の読み先はこの表 1 つ。読む側は src/services/market/ranking.ts)。
+//   前の market-fallback.json (/boot.json の相場の写し) は 12-21 の次の出しで止めた (notes/2026-12-21-market-handover.md の 8 の段取り 3)
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -27,12 +27,4 @@ try {
     rmSync(join(OUT, "ranking-fallback.json"), { force: true });
     console.warn("相場の控え (ランキング) は作れなかった (前の版の物は無くなる):", String(e));
   }
-}
-try {
-  const m = (await get("/boot.json"))?.market;
-  if (!m?.items?.length) throw new Error("相場の品目が 0 件");
-  writeFileSync(join(OUT, "market-fallback.json"), JSON.stringify(m));
-  console.log(`相場の控え (移りの間の古い形): ${m.league} 品目 ${m.items.length} (${m.at})`);
-} catch (e) {
-  console.warn("相場の控え (古い形) は作れなかった:", String(e));
 }

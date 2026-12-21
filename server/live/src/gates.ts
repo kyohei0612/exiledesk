@@ -80,7 +80,6 @@ export const ROUTES = {
   "/ranking.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ (次の取り直しの 7 分後まで、Y-40)", what: "相場のランキングの表 (E-07)" },
   "/live.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "配信の状態" },
   "/health": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "動いているか" },
-  "/api/poe2scout/*": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ 10 分 (Y-42)", what: "相場の中継" },
   "/feedback/replies": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "自分の要望の返事を聞く" },
   "/log": { method: "POST", access: "open", write: true, owner: "分析", limit: ["logMaxBody"], what: "分析の記録 (窓なしの Chrome・記録しない端末は置かない、Y-64・Y-63)" },
   "/event": { method: "POST", access: "open", write: true, owner: "分析", limit: ["eventMaxPerBatch"], what: "操作の印 (同上)" },

@@ -1,12 +1,11 @@
 /**
  * exiledesk-live: Web 版のサーバー (Cloudflare Worker、無料枠)。
  *
- *   scheduled (1 時間おき) … 相場 (poe.ninja → KV "market"・"ranking"、engine.md E-07)。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
+ *   scheduled (1 時間おき) … 相場 (poe.ninja → KV "ranking"、engine.md E-07)。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
  *   scheduled (毎朝 9:00 JST) … 要望の画像の掃除 (90 日)・D1 が 400 MB を超えたら古い日の記録から消す (logs-prune.ts。無料は 1 つの D1 が 500 MB、12-05 に 3 GB から直した)
  *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
  *   GET  /ranking.json     … 相場のランキングの表 (KV "ranking"、次の取り直しの 7 分後まで覚える。Y-51)
- *   GET  /api/poe2scout/…  … 相場の中継 (端のキャッシュ 10 分。Web のランキングが出来たら止める = Y-42)
  *   POST /feedback         … 要望・バグ (KV に 90 日 + Discord、画像は D1)。返事への返事は replyTo に元の要望の id (U-36)。GET /feedback.json(ヘッダー x-exiledesk-key) で一覧
  *   POST /feedback/<id>/images … 後から画像を足す (送った端末だけ)。GET /feedback/image/<画像 id>(ヘッダー x-exiledesk-key) で見る
  *   POST /event            … 操作の印 (Analytics Engine)。日報の「段階と離脱」「どこから」「端末」の元
@@ -37,7 +36,7 @@ import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
 import { pullDiscord } from "./discord";
 import { flushAiReview } from "./ai-review";
-import { MARKET_CRON, MARKET_KEY, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
+import { MARKET_CRON, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
 import { compare, exportSessions } from "./sim";
 import { fetchItemsJson } from "./ninja/job";
 import { dailyRoute } from "./daily/routes";
@@ -97,35 +96,6 @@ export async function refresh(env: Env, channels: readonly ChannelDef[] = CHANNE
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type" };
 
-/**
- * 相場の中継 (Web 版用、2026-10-07): GET /api/poe2scout/<path> → https://api.poe2scout.com/<path>。
- * 端のキャッシュに 10 分置くので、見る人が何人いても poe2scout には 10 分に 1 回ずつしか行かない。
- * (ブラウザから poe2scout を直に叩くと CORS で弾かれる。アプリ版は Rust 経由で直に叩くのでここは使わない)
- * 上流が落ちていたら Discord に (6 時間に 1 回)
- */
-const SCOUT = "https://api.poe2scout.com";
-const SCOUT_TTL = 600;
-export async function proxyScout(url: URL, ctx: ExecutionContext, fetchFn: Fetch = fetch, env?: Env): Promise<Response> {
-  const up = `${SCOUT}${url.pathname.slice("/api/poe2scout".length)}${url.search}`;
-  const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
-  const key = new Request(up, { method: "GET" });
-  let res = cache ? await cache.match(key) : undefined;
-  if (!res) {
-    let u: Response;
-    try {
-      u = await fetchFn(up, { headers: { accept: "application/json", "user-agent": "ExileDesk-web/0.1 (https://github.com/kyohei0612/exiledesk)" } });
-    } catch (e) {
-      if (env) ctx.waitUntil(alert(env, "相場の中継", `poe2scout に繋がらない: ${String(e).slice(0, 200)}`));
-      return new Response(JSON.stringify({ error: "upstream unreachable" }), { status: 502, headers: { "content-type": "application/json", ...CORS } });
-    }
-    if (u.status >= 500 && env) ctx.waitUntil(alert(env, "相場の中継", `poe2scout が ${u.status} (${url.pathname})`));
-    res = new Response(u.body, { status: u.status, headers: { "content-type": u.headers.get("content-type") ?? "application/json; charset=utf-8", "cache-control": `public, max-age=${SCOUT_TTL}` } });
-    if (u.ok && cache) ctx.waitUntil(cache.put(key, res.clone()));
-  }
-  const out = new Response(res.body, res);
-  for (const [k, v] of Object.entries(CORS)) out.headers.set(k, v);
-  return out;
-}
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}): Response =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...CORS, ...extra } });
 
@@ -144,7 +114,7 @@ const keyOk = (env: Env, req: Request): boolean => {
 async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   // デイリー (クラフト挑戦状) の口 (daily/routes.ts、設計図 D-56・D-59)
-  const daily = await dailyRoute(req, env, url, ctx, json, () => keyOk(env, req), MARKET_KEY);
+  const daily = await dailyRoute(req, env, url, ctx, json, () => keyOk(env, req), RANKING_KEY);
   if (daily) return daily;
   // 人の記事の口 (post/routes.ts、設計図 post.md ⑥-1)。道の名前はここに並べる (受け口の表 gates.ts の G2 が index.ts を読む)
   switch (url.pathname) {
@@ -260,7 +230,6 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     const ids = (url.searchParams.get("ids") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     return json({ replies: await getReplies(env.LIVE, ids) }, 200, { "cache-control": "no-store", ...CORS });
   }
-  if (url.pathname.startsWith("/api/poe2scout/")) return proxyScout(url, ctx, fetch, env);
   // 要望に付いた画像 (オーナー用)
   const img = url.pathname.match(/^\/feedback\/image\/([a-f0-9]{12})$/);
   if (img) {
@@ -276,19 +245,18 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     return fb ? json(fb, 200, { "cache-control": "no-store" }) : json({ error: "無い" }, 404);
   }
   switch (url.pathname) {
-    // 開いた時に 1 回だけ読む物をまとめて (配信の情報 + 1 時間おきにサーバーが取った相場。2026-10-10 前は live.json と相場 2 本の 3 回)
-    // Y-40 画面が開いた時に聞くのはこの 1 回 (配信 + 相場 + 本日の訪問者)
+    // 開いた時に 1 回だけ読む物をまとめて (配信の情報 + 本日の訪問者)。相場は /ranking.json (12-21 に /boot.json の market の欄を外した、Y-40)
     case "/boot.json": {
-      const [live, market, visitors] = await Promise.all([env.LIVE.get(STATE_KEY, { cacheTtl: 300 }), env.LIVE.get(MARKET_KEY, { cacheTtl: 300 }), env.LIVE.get(VISITORS_KEY, { cacheTtl: 300 })]);
-      let m = market;
-      if (!m) { try { m = JSON.stringify(await refreshMarket(env)); } catch { m = null; } }
-      // ブラウザに次の相場の取り直し (毎時 15 分の cron、12-15 に 0 分から) の少し後まで覚えさせる。同じ人が 1 時間に何回開いてもサーバーに来るのは 1 回 (2026-10-10)
+      const [live, visitors] = await Promise.all([env.LIVE.get(STATE_KEY, { cacheTtl: 300 }), env.LIVE.get(VISITORS_KEY, { cacheTtl: 300 })]);
+      // ブラウザに次の相場の取り直し (毎時 15 分の cron) の少し後まで覚えさせる。同じ人が 1 時間に何回開いてもサーバーに来るのは 1 回 (2026-10-10)
       const untilNext = secondsUntilNextMarket(new Date());
-      return new Response(`{"live":${live ?? "null"},"market":${m ?? "null"},"visitors":${visitors ?? "null"}}`, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${untilNext}`, ...CORS } });
+      return new Response(`{"live":${live ?? "null"},"visitors":${visitors ?? "null"}}`, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${untilNext}`, ...CORS } });
     }
-    // Y-51 ランキングの表 (KV "ranking"、作るのは market.ts の cron = engine.md E-07)。/boot.json と同じく次の取り直しの 7 分後まで覚えさせる
+    // Y-51 ランキングの表 (KV "ranking"、作るのは market.ts の cron = engine.md E-07)。次の取り直しの 7 分後まで覚えさせる。
+    // 表がまだ無ければその場で 1 回取る (前の /boot.json と同じ)。取れなければ 404 (画面は控え /ranking-fallback.json へ)
     case "/ranking.json": {
-      const raw = await env.LIVE.get(RANKING_KEY, { cacheTtl: 300 });
+      let raw = await env.LIVE.get(RANKING_KEY, { cacheTtl: 300 });
+      if (!raw) { try { raw = JSON.stringify(await refreshMarket(env)); } catch { raw = null; } }
       if (!raw) return json({ error: "not yet" }, 404, { "cache-control": "no-store" });
       return new Response(raw, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${secondsUntilNextMarket(new Date())}`, ...CORS } });
     }
@@ -343,7 +311,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     case "/health":
       return json({ ok: true, channels: CHANNELS.length, events: !!env.EVENTS, logs: !!env.LOGS, analytics: !!env.CF_ANALYTICS_TOKEN });
     default:
-      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/health", "/api/poe2scout/…", "POST /feedback", "POST /event", "POST /log"] }, 404);
+      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/health", "POST /feedback", "POST /event", "POST /log"] }, 404);
   }
 }
 

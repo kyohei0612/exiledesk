@@ -116,12 +116,12 @@
 
 ### E. サーバー: 受け口 (server/live)
 
-- **Y-40 開いた時にサーバーへ聞くのは /boot.json と /ranking.json の 2 本**: 画面が開いた時に live へ聞くのは /boot.json (配信 + 本日の訪問者) と /ranking.json (相場のランキングの表、engine.md E-07) の 2 本。どちらもブラウザは次の相場の取り直し (毎時 15 分) の 7 分後まで覚える (7 分 = cron が書き終わるまで + KV の読みの cacheTtl 300 秒。`server/live/src/market.ts` の `secondsUntilNextMarket`)。45 分放置して戻った時だけ読み直す。移りの間 (次の出しまで) は /boot.json に古い JS 用の相場の欄 (market) も残る。
+- **Y-40 開いた時にサーバーへ聞くのは /boot.json と /ranking.json の 2 本**: 画面が開いた時に live へ聞くのは /boot.json (配信 + 本日の訪問者) と /ranking.json (相場のランキングの表、engine.md E-07) の 2 本。どちらもブラウザは次の相場の取り直し (毎時 15 分) の 7 分後まで覚える (7 分 = cron が書き終わるまで + KV の読みの cacheTtl 300 秒。`server/live/src/market.ts` の `secondsUntilNextMarket`)。45 分放置して戻った時だけ読み直す。/boot.json に相場の欄は無い (12-21 の次の出しで外した)。
   - 今のコードの例外: クラフト台の右の列の「新しい記事」(`src/web/SideReads.vue`) が GET /post/list.json を読む (端のキャッシュ 5 分、post.md P-09b)。
   - 有効。出どころ: 10-10 (前は開くたびに 3 回)、src/web/boot.ts・server/live/src/index.ts。12-15 に取り直しを 0 分 → 15 分。12-21 に相場の読み先をランキングの表 1 つにし /ranking.json を足して 2 本 (オーナー「進めて」)。確かめ: 棚卸しの数え方 (1 人 1 訪問 2〜4 回)。
-- **Y-41 サーバーが取れなくても画面は動く**: /ranking.json が取れない (枠を使い切った・落ちた) 時は、ビルドで画面と一緒に置いた相場の控え `/ranking-fallback.json` で動く (`src/services/market/ranking.ts`)。手元の開発では `scripts/dev-ranking-fallback.mjs` で作った控えを読む (engine.md E-07)。/boot.json が取れない時は配信と訪問者の数が出ないだけ。移りの間 (次の出しまで) は古い JS 用に `/market-fallback.json` も置く。
+- **Y-41 サーバーが取れなくても画面は動く**: /ranking.json が取れない (枠を使い切った・落ちた) 時は、ビルドで画面と一緒に置いた相場の控え `/ranking-fallback.json` で動く (`src/services/market/ranking.ts`)。手元の開発では `scripts/dev-ranking-fallback.mjs` で作った控えを読む (engine.md E-07)。/boot.json が取れない時は配信と訪問者の数が出ないだけ。
   - 有効。出どころ: 10-10 (boot.ts)、12-21 (控えをランキングの表に)。確かめ: 1460 (手元の Worker は /boot.json が 404 → 控えで開く)、Y-103。
-- **Y-42 外への問い合わせはサーバーの cron だけ**: 相場 (poe.ninja の economy、取り方は engine.md E-07) は 1 時間おきの毎時 15 分 (元は GGG の取引所の 1 時間の写しなので、時間の頭より少し後に取る。12-15 オーナー「A」、調べは共有メモ ninjaprice1215-ask.md。12-21 に出どころを poe2scout から poe.ninja の 1 つにした = オーナー「アプリ版この際忍者で統一」「ウェブ版だと忍者からは1時間に1回がまるい？」、Y-51)、配信 (YouTube / Twitch) は 8 時間おき (毎時 0 分の cron の中)、アイコンは 1 日 1 回、Discord の読みは毎朝 9:03。見る人の数で外への問い合わせを増やさない。ブラウザは poe.ninja・poe2scout を直に叩かず、/boot.json と /ranking.json を読む (古い中継 `/api/poe2scout/…` (端のキャッシュ 10 分) は Web のランキングが出来た後に止める = 案 C の ④)。
+- **Y-42 外への問い合わせはサーバーの cron だけ**: 相場 (poe.ninja の economy、取り方は engine.md E-07) は 1 時間おきの毎時 15 分 (元は GGG の取引所の 1 時間の写しなので、時間の頭より少し後に取る。12-15 オーナー「A」、調べは共有メモ ninjaprice1215-ask.md。12-21 に出どころを poe2scout から poe.ninja の 1 つにした = オーナー「アプリ版この際忍者で統一」「ウェブ版だと忍者からは1時間に1回がまるい？」、Y-51)、配信 (YouTube / Twitch) は 8 時間おき (毎時 0 分の cron の中)、アイコンは 1 日 1 回、Discord の読みは毎朝 9:03。見る人の数で外への問い合わせを増やさない。ブラウザとアプリは poe.ninja・poe2scout を直に叩かず、/boot.json と /ranking.json を読む (古い中継 `/api/poe2scout/…` は 12-21 の次の出しで止めた)。
   - 今のコードの例外: /boot.json で KV に相場が無い時だけ、その場で poe.ninja へ取りに行く (`server/live/src/index.ts` の /boot.json が `refreshMarket` を呼ぶ)。本日の訪問者は 1 時間おきの cron が Cloudflare の Analytics API へ聞く (Y-61)。
   - 有効。出どころ: オーナー 10-10「8 時間に 1 回でええな」「相場も 1 時間に 1 回」、10-24・10-26 (Discord)。確かめ: server/live/wrangler.jsonc の triggers、index.ts の scheduled。
 - **Y-43 要望・バグは KV と D1 に期限付きで置く**: `POST /feedback` は KV `fb:` に 90 日 (同じ IP の数の制限は Y-43b、bot よけの欄、画面の状態の添付は 192 KB まで (木と置いた順の記録のため U-05e)。Discord の本文の終わりの 1 行は送った画面と PC / スマホ =「シミュレーター · PC」「デイリー 11-13 · 挑戦中 · スマホ」、context.scene の無い前の版は今まで通り。送った時の版 `v0.1.x` (context.version) は追加の報告にも出す = 返事への返事 (「↩ 返事」) は要約がある時もその行の頭に、後から足した画像の「🖼 画像が届きました」は id の横に。12-02 オーナー「追加で送ってきてくれた報告にどのバージョンで送ってきたか通知もしてくれ」)、画像は D1 `fb_images` に 90 日 (毎朝の cron が消す、後から足せるのは送った端末だけ)、返事は KV `fbr:` に 180 日 (置き方は R-20)。送った端末は id を覚え、開いた時と 45 分後に `/feedback/replies` で聞く。
@@ -220,7 +220,6 @@
 | `/ranking.json` | GET | 誰でも |  | 端のキャッシュ (次の取り直しの 7 分後まで、Y-40) | 相場のランキングの表 (E-07) | 分析 |
 | `/live.json` | GET | 誰でも |  | — | 配信の状態 | 分析 |
 | `/health` | GET | 誰でも |  | — | 動いているか | 分析 |
-| `/api/poe2scout/*` | GET | 誰でも |  | 端のキャッシュ 10 分 (Y-42) | 相場の中継 | 分析 |
 | `/feedback/replies` | GET | 誰でも |  | — | 自分の要望の返事を聞く | 分析 |
 | `/log` | POST | 誰でも | ○ | 記録 /log の 1 便の本文 512 KB | 分析の記録 (窓なしの Chrome・記録しない端末は置かない、Y-64・Y-63) | 分析 |
 | `/event` | POST | 誰でも | ○ | 操作の印 /event の 1 便 50 件 | 操作の印 (同上) | 分析 |
@@ -280,7 +279,7 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
 
 - **Y-50 出どころの順は E-01、作り直しは台本で**: 〔口〕 ゲームのデータの出どころの順と食い違いの決め方は E-01〜04。同梱のデータは `scripts/` の作り直しの台本で作り (表は ARCHITECTURE.md「データの出どころ」)、手で直す値は直しのファイルに出どころ付きで置く (E-04)。データの直しの持ち主はジン部長。
   - 有効。出どころ: E-01〜04、ARCHITECTURE.md。確かめ: engine.md の確かめ方。
-- **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe.ninja の economy (取り方・リーグ・値段の形・出さない品は engine.md E-07〜09、持ち主はジン部長) → live の cron (毎時 15 分) → KV `ranking` (ランキングの表) → /ranking.json → 画面とアプリ (相場ストアの形は読む側が同じ関数で作る、表示の通貨は `state/display-currency.ts`)。デイリーのお題の相場の写しも同じ表から作る (`market.ts` の `marketJsonOf`)。ビルドの時に控え `ranking-fallback.json` を /ranking.json の写しで作る。移りの間 (次の出しまで) は KV `market` と /boot.json の相場の欄も同じ表から書く (古い JS 用)。
+- **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe.ninja の economy (取り方・リーグ・値段の形・出さない品は engine.md E-07〜09、持ち主はジン部長) → live の cron (毎時 15 分) → KV `ranking` (ランキングの表) → /ranking.json → 画面とアプリ (相場ストアの形は読む側が同じ関数で作る、表示の通貨は `state/display-currency.ts`)。デイリーのお題の相場の写しも同じ表から作る (`market.ts` の `marketJsonOf`)。ビルドの時に控え `ranking-fallback.json` を /ranking.json の写しで作る。KV は `ranking` 1 つ (`market` は 12-21 の次の出しで止めた)。
   - 有効 (本番のサーバーは次の出しから)。出どころ: 10-07・10-10 (boot.ts・market.ts)、12-17 (フォージマークの穴埋め)、12-21 オーナー「進めて」(出どころを poe.ninja の 1 つに・読み先をランキングの表 1 つに)。確かめ: /ranking.json の at が 1 時間以内。
 - **Y-52 外の API を試しに叩かない**: 〔口〕 Claude・部長は調べ物で外の API (poe2scout・poe.ninja) を叩かない。公式の取引所 (トレード) は Y-42b。仕様の確かめで 1〜2 本だけなら先に断ってから。読むだけのページ (poe2db・wiki・ドキュメント) はよい。スキンの poe2db 取り直しは 1 日 1 回まで。
   - 有効。出どころ: 09-16 (メモ api-probing-policy)、docs/org/skins/README.md 2。確かめ: —。
