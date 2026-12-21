@@ -24,5 +24,6 @@
 - トレードのデータ (確かめに使う、正は poe2db = E-01。消さない): services/items/tradeable-bases.json、i18n の trade2-*・stat-*、constants/trade2.ts。アプリの trade2 は凍結で触らない。
 - 見張り: scripts/check-engine-entry.mjs (何を見るかは台本の頭の B〜F。控え check-engine-entry.baseline.json、減ったら `--head --write`)、scripts/check-golden.mjs、紙の数の表 scripts/engine-num-table.mjs (⑧、--check)・紙 ⇄ コードの地図 scripts/rule-map.mjs --paper engine --prefix E (--check・--write)。テスト tests/ (currency-spec-*・held-odds-parity・step-outcomes-all/・omen-layer ほか)。
 - 台本 scripts/: データを作る・照らす build-poe2db-*・audit-poe2db*・build-corruption-mods・build-*-weights* は解析の持ち物 (owners.txt)。貼り付けの見本 notes/paste-samples/。
+- 相場 (カレンシーの値段、12-21 に引き取り。持ち主の部の名前は「共通」= エンジンの外): 読み口 src/state/market-store.ts (marketStore)・src/services/market/・サーバーの取りと表 server/live/src/market.ts・market/・アプリのランキングの値の側 src/views/currency/ninja-economy.ts・ninja-categories.ts (画面の状態と見せ方はアプリ)。控え scripts/build-market-fallback.mjs。段取りは notes/2026-12-21-market-handover.md。
 - 画面・部品の地図はここに置かない: エミュ docs/org/emu/README.md、シミュ docs/org/simulator/README.md、部品 docs/org/design/README.md。
 - 元の記録: docs/reviews/2026-10-17-rule-checklist.md・2026-10-16-coe-rule-check.md・2026-10-18-tag-audit.md、docs/decisions/001・004。分け方の経過 notes/2026-10-22-entry-split-plan.md。
