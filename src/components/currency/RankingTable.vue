@@ -40,7 +40,7 @@ function unitOf(p: RankedItem): { value: number; cur: Cur } {
  * 行ごとの値段 (2026-09-26 オーナー:「前提は適正のルールで表示。一番安く取引できるのを横に 1 つ置いとこか、取引時の推奨カレンシー」)。
  *   main: 相場の値段を表示通貨で (最安値なら 神 → 1 未満はカオス → 1 カオス未満は高貴)
  *   rec:  一番よく取引される通貨 (poe.ninja の maxVolumeCurrency、A-13)。「51.4/個 カオス」の形。
- *         値段の列と同じ通貨の時と、神・カオス・高貴以外の時は null (「—」)
+ *         値段の列と同じ通貨でも出す (オーナー 12-21「ア」)。神・カオス・高貴以外の時だけ null (「—」)
  */
 const cells = computed(() => {
   const m = new Map<string, { main: { value: number; cur: Cur; label: string }; rec: { value: number; cur: Cur; label: string } | null }>();
@@ -50,8 +50,8 @@ const cells = computed(() => {
     const bp = rankingCurrency.withExalted.value ? (p.bestPayAny ?? p.bestPay) : p.bestPay;
     m.set(p.apiId, {
       main: { value: u.value, cur: u.cur, label: JA[u.cur] },
-      // 値段の列と同じ通貨なら出さない (オーナー 2026-09-26「推奨が同じなら表示はいらない、ハイフンで」)
-      rec: bp && bp.currency !== u.cur ? { value: bp.perUnit, cur: bp.currency, label: JA[bp.currency] } : null,
+      // 値段の列と同じ通貨でも出す (オーナー 12-21「ア」、09-26「推奨が同じなら表示はいらない」の置き換え、A-13)
+      rec: bp ? { value: bp.perUnit, cur: bp.currency, label: JA[bp.currency] } : null,
     });
   }
   return m;

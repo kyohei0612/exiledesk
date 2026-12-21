@@ -18,7 +18,7 @@
 | A-10 | 印 | src/main.ts:(頭)・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION・src/views/currency/ninja-categories.ts:NINJA_TYPES ほか 5 |
 | A-11 | 印 | src/views/CurrencyRanking.vue:hideTip・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:NINJA_TTL_MS ほか 2 |
 | A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:seq |
-| A-13 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/RankingTable.vue:cells・src/components/currency/RankingTable.vue:<template>・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:ninjaRanked |
+| A-13 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/RankingTable.vue:cells・src/components/currency/RankingTable.vue:bp・src/components/currency/RankingTable.vue:<template>・src/views/currency/ninja-economy.ts:(頭) ほか 1 |
 | A-14 | 印 | src/components/currency/RankingTable.vue:unitOf・src/components/currency/RankingTable.vue:<template>・src/components/currency/RateHeader.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/useCurrencyRanking.ts:rates |
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
 | A-16 | 印 | src/views/CurrencyRanking.vue:errorJa・src/views/CurrencyRanking.vue:<template>・src/views/currency/ninja-economy.ts:NinjaEconomy |
