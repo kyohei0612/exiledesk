@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- C2「比べる表 1 本 + 収支」: 経路の表とやった場合を 1 本の表にまとめ (5 つの道は 1 回だけ並ぶ。左に 1 回、右に N 回の列)、回数 / 予算の選びは表の頭に。
+     一番得の札は表の上の結論だけ。収支は下に今のアプリと同じ形で、経路と回数の選びは表の頭の物とつながる (どちらで変えてもそろう) -->
+<html lang="ja"><head><meta charset="utf-8"><title>C2 比べる表 1 本 + 収支</title><link rel="stylesheet" href="c.css">
+<style>.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;margin-bottom:12px}
+.grp{text-align:center!important;color:var(--t2)!important;border-bottom:1px solid var(--l1)}.sep{border-left:1px solid var(--l1)}
+.best td{color:var(--t1)}.best td:first-child{box-shadow:inset 3px 0 0 var(--red);padding-left:8px}.tag{font-size:10px;padding:1px 6px;border-radius:6px;background:var(--redsoft);color:var(--red2);margin-left:6px}
+.pick{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--l2);margin-right:6px;vertical-align:-1px}.pick.on{border-color:var(--red);box-shadow:inset 0 0 0 3px #1a0e0e,inset 0 0 0 6px var(--red)}</style></head><body>
+<script src="data.js"></script><script src="c-parts.js"></script>
+<script>
+const R = { craft: M.risk.craft, buy23: M.risk.buy23, buy21: M.risk.buy21, plain: { cost: 122, profit: -22, pLoss: 1, pAny: 0 }, buyFinished: { cost: 3200, profit: 0, pLoss: 0, pAny: 1 } };
+const rows = M.routes.map((r) => { const k = R[r.id]; return `<tr class="${r.best ? "best" : ""}"><td><span class="pick ${r.best ? "on" : ""}"></span>${r.label}${r.best ? '<span class="tag">最も得</span>' : ""}</td>
+  <td>${f.money(r.cost)}</td><td class="${cls(r)}" style="font-size:14px">${r.base ? "0 (基準)" : f.money(r.per100, true)}</td><td>${f.pct(r.pFin)}</td>
+  <td class="sep">${f.money(k.cost)}</td><td class="${k.profit > 0 ? "up" : k.profit < 0 ? "down" : "dim"}">${r.base ? "0 (基準)" : f.money(k.profit, true)}</td><td>${r.base ? "—" : f.pct(k.pLoss)}</td><td>${f.pct(k.pAny)}</td>
+  <td><div class="strip" style="width:90px;margin:0 0 0 auto">${r.outcomes.map((o) => `<i class="${o.k}" style="width:${o.p * 100}%"></i>`).join("")}</div></td><td><button class="lnk">内訳 ▾</button></td></tr>`; }).join("");
+const table = `<div class="card" style="margin-bottom:14px"><div class="head" style="margin-bottom:6px"><b style="font:700 16px var(--mincho);letter-spacing:.06em">道を比べる</b>
+  <span class="seg"><span class="on">回数で比べる</span><span>予算で比べる</span></span><span class="sel">${M.attempts} 回 ▾</span><span>● = 収支で使う道 (既定は最も得)</span></div>
+  <table><thead><tr><th></th><th colspan="3" class="grp">1 回</th><th colspan="4" class="grp sep">${M.attempts} 回やると</th><th></th><th></th></tr>
+  <tr><th>道</th><th>費用</th><th>100 高貴あたり</th><th>完成の率</th><th class="sep">総費用</th><th>期待損益</th><th>赤字の率</th><th>完成 1 個以上</th><th>結果の分かれ</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="tiny">▸ 比べ方と「100 高貴あたりの損益」の意味</div></div>`;
+shell(`<div class="head"><h1>ヴァールの天秤</h1><span>C2 = 経路の表とやった場合を 1 本の表に (収支は下、選びはつながる)</span></div>
+  <div class="card hero">${heroInner(false)}</div>${table}<div class="card">${ledgerCard(true)}</div>`);
+</script>
+</body></html>

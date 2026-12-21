@@ -9,7 +9,7 @@ const OUT = process.argv[2] ?? here;
 mkdirSync(OUT, { recursive: true });
 const c = await openChrome(9493);
 try {
-  for (const p of ["a", "b", "c"]) {
+  for (const p of (process.env.PAGES ?? "a,b,c").split(",")) {
     await c.size(1440, 900, false);
     await c.go(pathToFileURL(join(here, `${p}.html`)).href);
     await sleep(1200);

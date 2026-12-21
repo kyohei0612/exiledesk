@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- C1「選びは上の帯 1 本」: 経路・回数で比べる / 予算で比べる・回数 (予算)・表示通貨を右の列の頭の帯に 1 回だけ置き、札・収支がみなこの帯に従う。
+     やった場合の表はやめ、N 回の数 (総費用・期待損益・赤字の率・完成 1 個以上) を各札の中に。札を押すとその道が「選んだ道」になり、収支もその道で埋まる -->
+<html lang="ja"><head><meta charset="utf-8"><title>C1 選びは上の帯 1 本</title><link rel="stylesheet" href="c.css">
+<style>.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;margin-bottom:12px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.four .rn{font-size:14px;min-height:42px}.four .p{font:700 22px var(--mincho);font-variant-numeric:tabular-nums}
+.four dl{display:grid;grid-template-columns:1fr auto;gap:1px 8px;margin:8px 0 0;font-size:11px;color:var(--t3)}.four dd{margin:0;color:var(--t2);text-align:right;font-variant-numeric:tabular-nums}
+.four .ttl{grid-column:1/-1;border-top:1px solid var(--l1);margin-top:4px;padding-top:4px;color:var(--t3)}</style></head><body>
+<script src="data.js"></script><script src="c-parts.js"></script>
+<script>
+const R = { buy23: M.risk.buy23, buy21: M.risk.buy21, plain: { cost: 122, profit: -22, pLoss: 1, pAny: 0, exp: 0 }, buyFinished: { cost: 3200, profit: 0, pLoss: 0, pAny: 1, exp: 20 } };
+const bar = `<div class="bar"><span class="k">選んだ道</span><span class="sel">最も得に合わせる (${BEST.label}) ▾</span>
+  <span class="seg"><span class="on">回数で比べる</span><span>予算で比べる</span></span><span class="k">回数</span><span class="sel">${M.attempts} 回 ▾</span>
+  <span class="k" style="margin-left:auto">この帯の選びが 札・収支 のみなに効く</span></div>`;
+const small = M.routes.filter((r) => !r.best).map((r) => { const k = R[r.id]; return `<div class="card"><div class="rn">${r.label}</div><div class="p ${cls(r)}">${r.base ? "0 基準" : f.money(r.per100, true)}<span class="u"> / 100</span></div>
+  <dl><dt>1 回の費用</dt><dd>${f.money(r.cost)}</dd><dt>完成の率</dt><dd>${f.pct(r.pFin)}</dd>
+  <dt class="ttl">${M.attempts} 回やると</dt><dt>総費用</dt><dd>${f.money(k.cost)}</dd><dt>期待損益</dt><dd class="${k.profit > 0 ? "up" : k.profit < 0 ? "down" : ""}">${r.base ? "0 基準" : f.money(k.profit, true)}</dd>
+  <dt>赤字の率</dt><dd>${r.base ? "—" : f.pct(k.pLoss)}</dd><dt>完成品 1 個以上</dt><dd>${f.pct(k.pAny)}</dd></dl>
+  <div class="strip">${r.outcomes.map((o) => `<i class="${o.k}" style="width:${o.p * 100}%"></i>`).join("")}</div><div class="tiny"><button class="lnk">内訳 ▾</button><button class="lnk">この道にする</button></div></div>`; }).join("");
+shell(`<div class="head"><h1>ヴァールの天秤</h1><span>C1 = 選びは上の帯 1 本 (やった場合は札の中へ)</span></div>
+  ${bar}<div class="card hero">${heroInner(true)}</div><div class="four">${small}</div><div class="card">${ledgerCard(false)}</div>`);
+</script>
+</body></html>
