@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- 決まった形 (12-21 オーナー「C1 で」「P1」): P1 の並び (左 = 選び・値段・前提をそれぞれ 1 か所、右 = 答えと収支) に C1 の札 (一番得の大きな札 + 小さな札、やった場合の数は札の中)。
+     収支は使った数だけ期待値、売れた数は空から自分で打つ。売値・単価は左の値を字で出す。U-49g の下書き (README) と同じ -->
+<html lang="ja"><head><meta charset="utf-8"><title>決まった形 C1 × P1</title><link rel="stylesheet" href="c.css"><link rel="stylesheet" href="p.css">
+<style>.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.four .rn{font-size:14px;min-height:42px}.four .p{font:700 22px var(--mincho);font-variant-numeric:tabular-nums}
+.four dl{display:grid;grid-template-columns:1fr auto;gap:1px 8px;margin:8px 0 0;font-size:11px;color:var(--t3)}.four dd{margin:0;color:var(--t2);text-align:right;font-variant-numeric:tabular-nums}
+.four .ttl2{grid-column:1/-1;border-top:1px solid var(--l1);margin-top:4px;padding-top:4px}.hero .kv div{min-width:84px}</style></head><body>
+<script src="p-data.js"></script><script src="p-parts.js"></script>
+<script>
+const heroC1 = () => { const k = BEST.run; return `<div class="card hero"><div><div class="kick">選んだ道 · 今の相場で最も得</div><div class="rn">${BEST.label}</div>
+  <div class="big">${f.money(BEST.per100, true)}<small>/ 100 ${D.unit}</small></div>
+  <div class="kv"><div><small>1 回の費用</small><b>${f.money(BEST.cost)}</b></div><div><small>完成の率</small><b>${f.pct(BEST.pFin)}</b></div><div><small>${D.n} 回の総費用</small><b>${f.money(k.cost)}</b></div>
+  <div><small>${D.n} 回の期待損益</small><b class="up">${f.money(k.profit, true)}</b></div><div><small>赤字の率</small><b>${f.pct(k.pLoss)}</b></div><div><small>完成品 1 個以上</small><b>${f.pct(k.pAny)} <span class="u">(${k.exp} 個)</span></b></div></div></div>
+  <table>${D.bestOut.map((o) => `<tr><td>${o.label}</td><td><span class="pbar"><i class="${o.k}" style="width:${Math.max(o.p * 100, 3)}%"></i></span></td><td>${f.pct(o.p)}</td><td class="${o.net >= 0 ? "up" : "down"}">${f.money(o.net, true)}</td></tr>`).join("")}</table></div>`; };
+const small = D.routes.filter((r) => !r.best).map((r) => { const k = r.run; return `<div class="card"><div class="rn">${r.label}</div><div class="p ${cls(r)}">${r.base ? "0 基準" : f.money(r.per100, true)}<span class="u"> / 100</span></div>
+  <dl><dt>1 回の費用</dt><dd>${f.money(r.cost)}</dd><dt>完成の率</dt><dd>${f.pct(r.pFin)}</dd><dt class="ttl2">${D.n} 回やると</dt><dt>総費用</dt><dd>${f.money(k.cost)}</dd>
+  <dt>期待損益</dt><dd class="${k.profit > 0 ? "up" : k.profit < 0 ? "down" : ""}">${r.base ? "0 基準" : f.money(k.profit, true)}</dd><dt>赤字の率</dt><dd>${f.pct(k.pLoss)}</dd><dt>完成品 1 個以上</dt><dd>${f.pct(k.pAny)}</dd></dl>
+  ${strip(r.out, 999).replace("width:999px;margin:0 0 0 auto", "")}<div class="tiny"><button class="lnk">内訳 ▾</button><button class="lnk">この道にする</button></div></div>`; }).join("");
+document.body.innerHTML = TOP + `<div class="wrap"><aside class="col">${settings(true)}${prices()}${premise()}</aside>
+<main><div class="head"><h1>ヴァールの天秤</h1><span>レベル 21 · 品質 23% のジェムを手に入れる 5 つの道を、1 回あたりの期待収支で比べる</span></div>
+${heroC1()}<div class="four">${small}</div>${ledger(false)}<div class="tiny">▸ 比べ方と「100 ${D.unit}あたりの損益」の意味</div>${SRC}</main></div>`;
+</script></body></html>

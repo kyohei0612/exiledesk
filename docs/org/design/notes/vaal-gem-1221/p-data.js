@@ -37,14 +37,14 @@ window.P = {
   // 帳簿 (選んだ道 = 品質 23% を買って結晶、20 回)。qty は期待値で入っている。hand = 手で直した欄
   ledgerUse: [
     { ref: "q23", label: "品質 23% のジェム (買った物)", per: 1, qty: 20 },
-    { ref: "cry", label: "コラプトの結晶", per: 1, qty: 20 },
+    { ref: "cry", label: "コラプトの結晶", per: 1, qty: 22, hand: true, exp: 20 },
     { ref: "u20", label: "原石 (レベル 20)", sub: "結晶の後に残った物にだけ", per: 0.25, qty: 5 },
   ],
   ledgerSold: [
-    { ref: "lv21", label: "レベル 21 (品質 20%)", qty: 0 },
-    { ref: "q23", label: "品質 23%", qty: 7.5 },
-    { ref: "fin", label: "完成品", qty: 3, hand: true, exp: 2.5 },
-    { ref: null, label: "その他 (外れの生存品など)", price: 0.2, qty: 5 },
+    { ref: "lv21", label: "レベル 21 (品質 20%)", qty: null },
+    { ref: "q23", label: "品質 23%", qty: 6 },
+    { ref: "fin", label: "完成品", qty: 3 },
+    { ref: null, label: "その他 (外れの生存品など)", price: 0.2, qty: null },
   ],
 };
 window.fmt = {

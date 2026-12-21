@@ -51,15 +51,16 @@ function prices() {
 function ledger(withPrices) {
   const each = (ref, price) => price ?? priceOf(ref);
   const pcell = (ref, price, isSale) => (withPrices ? `<td>${inp(each(ref, price), false)}${isSale && ref ? trade : ""}</td>` : `<td class="dim">${f.money(each(ref, price))}</td>`);
-  const use = D.ledgerUse.map((r) => `<tr><td>${r.label}${r.sub ? `<div class="u">${r.sub}</div>` : ""}</td>${pcell(r.ref)}<td>${r.per}</td><td>${inp(r.qty, false)}</td><td>${f.money(each(r.ref) * r.qty)}</td></tr>`).join("");
-  const sold = D.ledgerSold.map((r) => `<tr><td>${r.label}</td>${pcell(r.ref, r.price, true)}<td></td><td>${inp(r.qty, r.hand)}${r.hand ? `<div class="u">期待値 ${r.exp}</div>` : ""}</td><td>${f.money(each(r.ref, r.price) * r.qty)}</td></tr>`).join("");
-  const cost = D.ledgerUse.reduce((a, r) => a + each(r.ref) * r.qty, 0), sales = D.ledgerSold.reduce((a, r) => a + each(r.ref, r.price) * r.qty, 0), fin = D.ledgerSold[2].qty;
-  return `<div class="card"><div class="head" style="margin-bottom:6px"><b class="ttl">収支</b><span>${D.gem.ja} · ${BEST.label} · ${D.n} 回 (上の選びのまま)。数は期待値で入っている。実際と違う欄だけ直す</span></div>
+  const use = D.ledgerUse.map((r) => `<tr><td>${r.label}${r.sub ? `<div class="u">${r.sub}</div>` : ""}</td>${pcell(r.ref)}<td>${r.per}</td><td>${inp(r.qty, r.hand)}${r.hand ? `<div class="u">期待値 ${r.exp}</div>` : ""}</td><td>${f.money(each(r.ref) * r.qty)}</td></tr>`).join("");
+  // 売れた数は最初は空 (0)。売れた分を自分で打つ (オーナー 12-21「ここ入力クリアで」)。「数を期待値に戻す」では消さず、「全部 0 に」だけが消す (A-35、30c99a11e)
+  const sold = D.ledgerSold.map((r) => `<tr><td>${r.label}</td>${pcell(r.ref, r.price, true)}<td></td><td><input class="num" value="${r.qty ?? ""}" placeholder="0"><span class="x off">×</span></td><td>${r.qty ? f.money(each(r.ref, r.price) * r.qty) : "0"}</td></tr>`).join("");
+  const cost = D.ledgerUse.reduce((a, r) => a + each(r.ref) * r.qty, 0), sales = D.ledgerSold.reduce((a, r) => a + each(r.ref, r.price) * (r.qty ?? 0), 0), fin = D.ledgerSold[2].qty || 1;
+  return `<div class="card"><div class="head" style="margin-bottom:6px"><b class="ttl">収支</b><span>${D.gem.ja} · ${BEST.label} · ${D.n} 回 (左の選びのまま)。使った数は期待値で入っている (違う欄だけ直す)。売れた数は売れた分を打つ</span></div>
   <div class="tiny" style="margin:0 0 8px"><button class="lnk">数を期待値に戻す</button><button class="lnk">売値を相場に戻す</button><button class="lnk">全部 0 に</button>${withPrices ? `<span style="margin-left:auto">単価は ${D.at} 時点で固定 <button class="lnk">今の相場に更新</button></span>` : ""}</div>
   <table><thead><tr><th>使った物</th><th>${withPrices ? "単価" : "単価 (左の値)"}</th><th>1 回の数</th><th>${D.n} 回の数</th><th>費用</th></tr></thead><tbody>${use}<tr class="tot"><td>費用合計</td><td></td><td></td><td></td><td>${f.money(cost)}</td></tr></tbody>
   <thead><tr><th style="padding-top:14px">売れた物</th><th>${withPrices ? "売値" : "売値 (左の値)"}</th><th></th><th>売れた数</th><th>売上</th></tr></thead><tbody>${sold}<tr class="tot"><td>売上合計</td><td></td><td></td><td></td><td>${f.money(sales)}</td></tr></tbody></table>
   <div class="sum"><div><small>収支</small><b class="${sales - cost >= 0 ? "up" : "down"}">${f.money(sales - cost, true)}</b></div><div><small>完成品 1 個あたり</small><b>${f.money(cost / fin)}</b></div><div><small>1 回あたり</small><b class="${sales - cost >= 0 ? "up" : "down"}">${f.money((sales - cost) / D.n, true)}</b></div>
-  <div class="u" style="align-self:end">琥珀の枠 = 手で直した欄 (× で期待値・相場に戻る)</div></div></div>`;
+  <div class="u" style="align-self:end">琥珀の枠 = 使った数を手で直した欄 (× で期待値に戻る) · 「数を期待値に戻す」は使った数だけ、売れた数を消すのは「全部 0 に」だけ</div></div></div>`;
 }
 
 function premise() {
