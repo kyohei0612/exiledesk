@@ -130,3 +130,9 @@ C (付け替えの照らし、作る前に必ず):
 確かめ (HEAD の写しに当てて): server/live の tsc 0・vue-tsc 0・vitest tests/live-worker.test.ts 18 本通過 (オーナーの「進めて」の 1 本)・地図は差分に入れた。
 出しの順: サーバーと Web を同じ出しで (Web の JS は 1986424f5 から /boot.json の相場を読まないので、どちらが先でもよい)。出した後に KV の `market` の鍵は残るが読まれない (消すのは任意、`wrangler kv key delete market --binding LIVE --remote`)。
 段取り 4 (アプリ) は 4f18d6356 で入れた。残りはアプリ部長の物: `src/main.ts` の注「素のブラウザでは null を返し…」の言い直しと、`src-tauri/capabilities` の poe.ninja の許可 (もう使わない) を外す事。`src/web/config.ts` (デザイン) の頭の注に「相場の中継 (/api/poe2scout/…)」が残る。
+
+## 11. 値段の推移 (ランキングの行を押すと線、12-21 オーナー「カレンシーランキングはクリックで忍者よろしく値段の推移見ようか」、アプリ部長と決めた形。作り始めはブラックの合図の後)
+- 出どころ: cron が毎時の表を作る時に、品ごとの値 (神建て) を貯める (案 B)。貯まるまでの 7 日は表の spark で埋める (案 A、画面の側)。poe.ninja の品ごとの履歴は取らない (Y-42・Y-52)。
+- KV 2 つ (無料枠: 書き 1,000/日・cron の CPU 10ms): `ranking-hourly` = 直近 48 時間の毎時の点、毎時書き直す。`ranking-daily` = 日ごと 1 点 (その日の最後の値)、1 日 1 回足す。どちらも列の形 `{league, t0, step, ids:[…], v:[[…]]}`、値は有効 4 桁。リーグが変わったら作り直す。
+- 配り口: `/ranking-history.json?id=<品の id>` → `{ hourly: {t0, step, v:[…]}, daily: {t0, step, v:[…]} }` (古い → 新しい、神建て、無い点は null)。端のキャッシュ (Cache API) に次の cron の 7 分後まで。道は index.ts (サーバー管理人) なのでブラック経由。
+- 画面の期間の札: 48 時間 (毎時) と 7 日・30 日・リーグ (日ごと)。
