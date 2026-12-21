@@ -78,6 +78,14 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
   const c = expectedCounts(r, 40);
   // 買った 23% を 40 個賭ける: 結晶 40、当たり 25% → 10、原石は当たりの 10 だけ
   check("23% を買って結晶: 結晶 40 / 完成品 10 / 原石 10", c.crystals === 40 && c.finished === 10 && c.uncut20 === 10, JSON.stringify(c));
+  // 内訳の 1 回の損益 (o.profit) を手で: 確定費用 = 23% 400 + 結晶 12 = 412。当たり = 3000 − 412 − 原石 4 = 2584、破壊 = −412
+  const hit = r.outcomes.find((o) => o.sale === "finished");
+  const lost = r.outcomes.find((o) => o.sale === null);
+  check("23% を買って結晶: 内訳の損益 当たり +2584 / 破壊 −412 (o.net は売値 − 原石 = 2996 のまま)",
+    !!hit && !!lost && Math.abs(hit.profit - 2584) < 1e-9 && Math.abs(lost.profit + 412) < 1e-9 && Math.abs(hit.net - 2996) < 1e-9,
+    `hit=${hit?.profit} lost=${lost?.profit} net=${hit?.net}`);
+  const ev = r.outcomes.reduce((a, o) => a + o.p * o.profit, 0);
+  check("内訳の損益の期待値 = 1 回の期待収支 (ev)", Math.abs(ev - r.ev) < 1e-9, `Σp·profit=${ev.toFixed(4)} ev=${r.ev.toFixed(4)}`);
 }
 {
   // 23% にも原石を使う (オーナー指示「23% ジェムは 20 ジェム使う、今までのも含めて全部」): 自作の 23% 行に原石 1
@@ -161,6 +169,27 @@ try {
     const ui = v.roi(b) * (v.displayCurrency.fromDisplay(100) ?? 100);
     const q = v.quickBest(gem);
     check(`A-36 quickBest = useGemCorrupt の最も得 (${JSON.stringify(c.sale)})`, !!q && q.route === b.id && Math.abs(q.per100 - ui) < 1e-9, `best=${b.id} ${ui.toFixed(3)} / quickBest=${q?.route} ${q?.per100.toFixed(3)} 名前=${v.routeLabel(b.id)}`);
+  }
+  // A-33 Web の ② で打った素材の単価は ③ の道にも入り、ジェムごとに覚えて quickBest も使う
+  {
+    v.writeManualSale(gem.en, { level21: 80, quality23: 60, finished: 300 });
+    v.saveSetup(gem.en, { attempts: 10, mode: "count" });
+    const g = v.useGemCorrupt({ sale: v.useGemSaleManual });
+    g.select(gem);
+    const before = g.routes.value.find((r) => r.id === "buy23").ev;
+    g.setMaterialOverride("uncut20", 14);
+    const after = g.routes.value.find((r) => r.id === "buy23");
+    check("A-33 素材の単価の上書きが ③ の道に入る (原石 12 → 14)", g.materials.value.uncut20 === 14 && g.marketMaterials.value.uncut20 === 12 && after.ev < before && g.materialOverrides.value.uncut20 === 14,
+      `ev ${before.toFixed(2)} → ${after.ev.toFixed(2)}`);
+    const q = v.quickBest(gem);
+    const ui = v.roi(g.best.value) * (v.displayCurrency.fromDisplay(100) ?? 100);
+    check("A-33 quickBest も覚えた上書きを使う", !!q && q.route === g.best.value.id && Math.abs(q.per100 - ui) < 1e-9, `best=${g.best.value.id} ${ui.toFixed(3)} / quickBest=${q?.route} ${q?.per100.toFixed(3)}`);
+    v.saveSetup(gem.en, { attempts: 5, mode: "count" });
+    const g2 = v.useGemCorrupt({ sale: v.useGemSaleManual });
+    g2.select(gem);
+    check("A-33 選び直すと上書きが戻る (画面の saveSetup でも消えない)", g2.materials.value.uncut20 === 14, JSON.stringify(g2.materialOverrides.value));
+    g2.setMaterialOverride("uncut20", null);
+    check("A-33 null で相場に戻す", g2.materials.value.uncut20 === 12 && v.loadSetup(gem.en)?.materials === undefined, JSON.stringify(v.loadSetup(gem.en)));
   }
   const age = v.saleAge(gem.en);
   check("A-36 打った売値は時刻付きで新しい (3 日の線の内)", age.at != null && age.stale === false, JSON.stringify(age));
