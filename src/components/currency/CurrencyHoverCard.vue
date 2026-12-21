@@ -8,6 +8,7 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
+import { tr } from "../../i18n/lang";
 import GameItemCard from "../decor/GameItemCard.vue";
 import RichText from "../decor/RichText.vue";
 import type { RankedItem } from "../../api/poe2scout";
@@ -41,8 +42,8 @@ const data = computed(() => {
   <GameItemCard :show="!!item" :x="x" :y="y" :name="data?.name ?? ''" tone="currency" :width="360" :layer-key="layerKey" :pinned="pinned" :z="z">
     <template v-if="item && data">
       <img v-if="item.icon" :src="item.icon" :alt="data.name" class="mx-auto h-14 object-contain mb-1" referrerpolicy="no-referrer" />
-      <p v-if="data.stack" class="g-dim">スタック数: <span class="g-white">{{ data.stack }}</span></p>
-      <p v-if="data.level" class="g-dim">装備条件: <span class="g-white">{{ data.level }}</span></p>
+      <p v-if="data.stack" class="g-dim">{{ tr("スタック数", "Stack Size") }}: <span class="g-white">{{ data.stack }}</span></p>
+      <p v-if="data.level" class="g-dim">{{ tr("装備条件", "Requires Level") }}: <span class="g-white">{{ data.level }}</span></p>
       <template v-if="data.desc.length">
         <div class="g-sep" />
         <p v-for="(l, i) in data.desc" :key="'d' + i" class="g-desc"><RichText :text="l" /></p>
@@ -51,9 +52,9 @@ const data = computed(() => {
         <div class="g-sep" />
         <p class="g-head2">{{ g.h }}</p>
         <p v-for="(l, i) in g.l" :key="'l' + i" class="g-mod"><RichText :text="l" /></p>
-        <p v-if="g.more" class="g-dim text-[11px]">ほか {{ g.more }} 件</p>
+        <p v-if="g.more" class="g-dim text-[11px]">{{ tr(`ほか ${g.more} 件`, `+${g.more} more`) }}</p>
       </template>
-      <p v-if="!data.desc.length && !data.groups.length" class="g-dim text-[12px] mt-1">説明のデータがありません</p>
+      <p v-if="!data.desc.length && !data.groups.length" class="g-dim text-[12px] mt-1">{{ tr("説明のデータがありません", "No description data") }}</p>
     </template>
   </GameItemCard>
 </template>
