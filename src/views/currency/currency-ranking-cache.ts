@@ -8,7 +8,7 @@ import type { League, RankedItem } from "../../api/poe2scout";
 import { jaCurrency } from "../../i18n/currencies-ja";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { categoryOrderIndex } from "./format";
-import { ninjaGroupRep } from "./ninja-categories";
+import { isContentGroup, shownGroupRep } from "./ninja-categories";
 import { baseArt } from "../../components/art/base-art";
 import { runeArt } from "../../components/art/rune-art";
 
@@ -16,6 +16,8 @@ export interface CategoryDisplay {
   id: string;
   count: number;
   icon: string;
+  /** コンテンツの分類か (false = 下の「種類」の見出しの下、A-18) */
+  content: boolean;
 }
 
 /** 表の品の名前。説明のカードと同じ (ジンのデータ currency-hover が先、無ければ jaCurrency) */
@@ -114,7 +116,7 @@ export function snapshotRates(snap: Snapshot): { divine: number; chaosDivine: nu
 
 /** 分類の絵 = 代表の品の絵 (A-18): 画像の束 → 相場の代表の品の絵 → fallback (その分類で一番高い品の絵) */
 function groupIcon(groupId: string, ranking: RankedItem[], fallback: string): string {
-  const rep = ninjaGroupRep(groupId);
+  const rep = shownGroupRep(groupId);
   if (!rep) return fallback;
   return baseArt(rep) ?? runeArt(rep) ?? ranking.find((r) => r.text === rep)?.icon ?? fallback;
 }
@@ -128,7 +130,7 @@ export function buildCategoryDisplayList(ranking: RankedItem[]): CategoryDisplay
     else acc.set(r.groupId, { count: 1, icon: r.icon });
   }
   return Array.from(acc.entries())
-    .map(([id, e]) => ({ id, count: e.count, icon: groupIcon(id, ranking, e.icon) }))
+    .map(([id, e]) => ({ id, count: e.count, icon: groupIcon(id, ranking, e.icon), content: isContentGroup(id) }))
     .sort((a, b) => {
       const d = categoryOrderIndex(a.id) - categoryOrderIndex(b.id);
       return d !== 0 ? d : a.id.localeCompare(b.id);

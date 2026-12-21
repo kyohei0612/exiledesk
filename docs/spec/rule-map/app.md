@@ -15,7 +15,7 @@
 | A-02 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/settings.rs:<rust>・src/components/useAppUpdater.ts:(頭)・src/components/useAppUpdater.ts:PERIODIC_CHECK_MS・src/components/useAppUpdater.ts:dismiss |
 | A-03 | 印 | src/App.vue:useKeyboardShortcuts・src/components/AssetPackToast.vue:<template> |
 | A-04 | 印 | src-tauri/src/app_log.rs:<rust> |
-| A-10 | 印 | src/main.ts:(頭)・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION・src/views/currency/ninja-economy.ts:(頭) ほか 3 |
+| A-10 | 印 | src/main.ts:(頭)・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION・src/views/currency/ninja-categories.ts:NINJA_TYPES ほか 5 |
 | A-11 | 印 | src/views/CurrencyRanking.vue:hideTip・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:NINJA_TTL_MS ほか 2 |
 | A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:seq |
 | A-13 | 印 | src/components/currency/RankingTable.vue:cells・src/components/currency/RankingTable.vue:<template>・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:ninjaRanked |
@@ -23,7 +23,7 @@
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
 | A-16 | 印 | src/views/CurrencyRanking.vue:errorJa・src/views/CurrencyRanking.vue:<template>・src/views/currency/ninja-economy.ts:NinjaEconomy |
 | A-17 | 印 | src/components/currency/RankingTable.vue:props・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:trends |
-| A-18 | 印 | src/i18n/categories-ja.ts:jaCategory・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/currency-ranking-cache.ts:groupIcon・src/views/currency/format.ts:nj・src/views/currency/ninja-categories.ts:(頭) ほか 4 |
+| A-18 | 印 | src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/currency-ranking-cache.ts:CategoryDisplay・src/views/currency/currency-ranking-cache.ts:groupIcon ほか 6 |
 | A-20 | 印 | src-tauri/src/trade_history.rs:<rust> |
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |
 | A-22 | 印 | src/services/trade-history/store.ts:Game・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:maybeAutoFetch |
@@ -49,9 +49,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 32
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 31
 
-A-01・A-02・A-03・A-04・A-10・A-11・A-12・A-13・A-14・A-15・A-16・A-17・A-20・A-21・A-22・A-23・A-24・A-25・A-30・A-31・A-32・A-33・A-34・A-35・A-40・A-41・A-42・A-43・A-44・A-45・A-50・A-90
+A-01・A-02・A-03・A-04・A-11・A-12・A-13・A-14・A-15・A-16・A-17・A-20・A-21・A-22・A-23・A-24・A-25・A-30・A-31・A-32・A-33・A-34・A-35・A-40・A-41・A-42・A-43・A-44・A-45・A-50・A-90
 
 ## コードだけ (紙に無い行の名前)
 

@@ -47,9 +47,10 @@ const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] 
         <span>すべて</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ totalCount }}</span>
       </button>
+      <template v-for="(cat, i) in categories" :key="cat.id">
+      <!-- コンテンツの分類の後に「種類」の見出し (コンテンツの無い物、A-18) -->
+      <div v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" class="g-brush px-3.5 pt-3 pb-1 text-[12px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">種類</div>
       <button
-        v-for="cat in categories"
-        :key="cat.id"
         @click="categoryFilter = cat.id"
         :class="[btnBase, categoryFilter === cat.id ? btnActive : btnIdle]"
       >
@@ -58,6 +59,7 @@ const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] 
         <span class="truncate">{{ jaCategory(cat.id) }}</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ cat.count }}</span>
       </button>
+      </template>
     </nav>
   </aside>
 </template>

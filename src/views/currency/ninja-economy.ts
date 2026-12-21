@@ -2,7 +2,7 @@
  * ninja-economy.ts — アプリの相場を poe.ninja の economy (取引所の値) から取る (A-10、2026-12-21 オーナー「おすすめで」= 段 3 の案 A)
  *
  * - リーグ: `/poe2/api/data/index-state` の economyLeagues で「索引あり・HC でない・Standard でない」物 (今のリーグ、② の用語)
- * - 値: 分類ごとの `/poe2/api/economy/exchange/current/overview?league=…&type=<種類>` (15 本、種類は ninja-categories.ts)。
+ * - 値: 分類ごとの `/poe2/api/economy/exchange/current/overview?league=…&type=<種類>` (15 本、種類は ninja-categories.ts の NINJA_TYPES)。
  *   値は神建て (`primaryValue`)。高貴・カオスは `core.rates` で換える。取引の本数 (量 ÷ 値) が 10 未満の品は値段を出さない (A-13)。
  * - 7 日の線: 応答の `sparkline` (日ごとの変化 %) をそのまま使う。1 品ずつ取りに行かない (A-17)
  * - 取引の推奨: 一番よく取引される通貨 (`maxVolumeCurrency`・`maxVolumeRate` = その通貨 1 個で買える数)
@@ -13,7 +13,7 @@ import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { exchangeSubJaOf } from "../../i18n/currency-exchange";
 import type { BestPay, CurrencyItem, ItemTrend, League, RankedItem } from "../../api/poe2scout";
-import { NINJA_CATEGORIES } from "./ninja-categories";
+import { NINJA_TYPES, shownGroupOf } from "./ninja-categories";
 
 const API = "https://poe.ninja/poe2/api";
 /** 取引された本数がこれより少ない品は値段を出さない (サーバーの NINJA_MIN_UNITS と同じ) */
@@ -33,7 +33,7 @@ export interface NinjaRow {
   id: string;
   name: string;
   image: string;
-  /** poe.ninja の種類 (= 分類、A-18) */
+  /** poe.ninja の種類 (中。見せる分類は ninja-categories の shownGroupOf、A-18) */
   type: string;
   /** 1 個 = ? 神 */
   divine: number;
@@ -80,7 +80,7 @@ async function fetchAll(): Promise<NinjaEconomy | null> {
   let exalted = 0, chaos = 0;
   const icons = { divine: "", chaos: "", exalted: "" };
   // 4 本ずつ (15 本)
-  const types = NINJA_CATEGORIES.map((c) => c.id);
+  const types = NINJA_TYPES;
   for (let i = 0; i < types.length; i += 4) {
     await Promise.all(types.slice(i, i + 4).map(async (type) => {
       try {
@@ -129,7 +129,7 @@ export function ninjaRanked(e: NinjaEconomy): RankedItem[] {
         ? { currency: r.maxCurrency, perUnit: 1 / r.maxRate, exalted: (div / r.maxRate) * e.exalted }
         : null;
       return {
-        apiId: r.id, itemId: i + 1, text: r.name, icon: r.image, categoryApiId: r.type, groupId: `n:${r.type}`, subJa: exchangeSubJaOf(r.name),
+        apiId: r.id, itemId: i + 1, text: r.name, icon: r.image, categoryApiId: r.type, groupId: shownGroupOf(r.name, r.type) ?? `n:${r.type}`, subJa: exchangeSubJaOf(r.name),
         exaltedPrice: r.divine * e.exalted, divinePrice: r.divine, chaosPrice: r.divine * e.chaos, bestPay: pay, bestPayAny: pay,
       };
     })

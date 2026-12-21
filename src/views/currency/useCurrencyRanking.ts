@@ -13,7 +13,7 @@ import { computed, ref } from "vue";
 import type { ItemTrend, League, RankedItem } from "../../api/poe2scout";
 import { adoptMarket } from "../../state/market-store";
 import { buildCategoryDisplayList, filterRanking, dropSnapshot, readSnapshot, snapshotRates, writeSnapshot, type CategoryDisplay } from "./currency-ranking-cache";
-import { jaNinjaGroup, regroupNinja } from "./ninja-categories";
+import { jaNinjaType, regroupShown } from "./ninja-categories";
 import { getNinjaEconomy, ninjaBaseTrends, ninjaMarket, ninjaRanked, ninjaTrends, NINJA_TTL_MS } from "./ninja-economy";
 export type { CategoryDisplay } from "./currency-ranking-cache";
 
@@ -41,7 +41,7 @@ export function useCurrencyRanking() {
   // 取れなかった分類・今のリーグが分からない時の帯 (前リーグのまま黙って表示する事故を防ぐ)
   const leagueWarning = ref<string | null>(null);
   // 既定は「カレンシー」(A-18)
-  const categoryFilter = ref<string>("n:Currency");
+  const categoryFilter = ref<string>("c:Currency");
   const searchQuery = ref<string>("");
 
   /** 表示中の内容が前回の保存分か (更新が終わるまで true)。画面に「前回のデータ」と出す */
@@ -96,7 +96,7 @@ export function useCurrencyRanking() {
       if (!rates) return;
       divinePrice.value = rates.divine;
       chaosDivinePrice.value = rates.chaosDivine;
-      ranking.value = regroupNinja(snap.ranking); // 分類は poe.ninja の 15 個 (A-18)
+      ranking.value = regroupShown(snap.ranking); // 見せる分類 (コンテンツごと、A-18)
       lastUpdated.value = new Date(snap.savedAt);
       fromCache.value = true;
     } catch {
@@ -146,7 +146,7 @@ export function useCurrencyRanking() {
       if (league.value && league.value !== e.league) clearRanking();
       league.value = e.league;
       leagueWarning.value = e.failed.length
-        ? `poe.ninja から取れなかった分類があります: ${e.failed.map((t) => jaNinjaGroup(`n:${t}`) ?? t).join("・")} (その分類の品は出ていません)`
+        ? `poe.ninja から取れなかった分類があります: ${e.failed.map(jaNinjaType).join("・")} (その分類の品は出ていません)`
         : null;
       const m = ninjaMarket(e);
       leagues.value = m.leagues;

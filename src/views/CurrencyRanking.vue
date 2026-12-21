@@ -31,7 +31,7 @@ const r = useCurrencyRanking();
 // ホバーカード (名前にカーソル。重なりは hover-stack。説明が無い物も「説明のデータがありません」で出す)
 function showTip(p: RankedItem, ev: MouseEvent) {
   // リネージュサポートはジェムのカード (タグ・レベルごとの効果まで。オーナー 2026-09-26「ゲーム内表記くらい詳しく」)
-  const payload = p.groupId === "n:LineageSupportGems" ? { kind: "gem" as const, en: p.text } : { kind: "currency" as const, item: p };
+  const payload = p.categoryApiId === "LineageSupportGems" ? { kind: "gem" as const, en: p.text } : { kind: "currency" as const, item: p };
   hoverStack.openRoot(payload, toCss(ev.clientX), toCss(ev.clientY));
 }
 function moveTip(_ev: MouseEvent) {
