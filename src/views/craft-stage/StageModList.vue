@@ -124,7 +124,7 @@ watch(() => s.modJump.value, (j) => {
 <template>
   <section data-mod-list class="@container text-[12px]" :class="props.embedded || props.overlay ? '' : 'g-panel mt-4'">
     <!-- 見出し (押すと畳む) -->
-    <div v-if="!props.overlay" role="button" tabindex="0" :aria-expanded="open" class="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left" @click="open = !open" @keydown.enter="open = !open">
+    <div data-ui="stage-mods-open" v-if="!props.overlay" role="button" tabindex="0" :aria-expanded="open" class="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left" @click="open = !open" @keydown.enter="open = !open">
       <b class="g-sec-title">{{ tr("このベースに付く MOD", "Mods for this base") }}</b>
       <span class="g-sec-sub max-md:hidden">{{ item ? baseNameOf(item) : "" }}</span>
       <HelpTip :text="tr(`出やすさ = 同じ側の重みの割合 (アイテムレベルは見ない)。${TIER} = ${TIER}の数、Lv = T1 の MOD レベル${canStart ? `。${TIER}の表の「付ける」で始めの状態を組める` : ''}`, `Chance = share of weight on the same side (ignores item level). T = number of tiers, Lv = mod level of T1${canStart ? '. Use “Add” in the tier table to build the starting item' : ''}`)" @click.stop />
@@ -144,7 +144,7 @@ watch(() => s.modJump.value, (j) => {
           <span v-if="aimAny != null" class="ml-2 flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/10 px-2.5 py-0.5 text-sky-100 max-md:shrink-0">
             {{ heldCands && "bone" in heldCands ? tr(`選んだ ${aimRows} 個のどれかが候補に出る`, `Any of ${aimRows} offered`) : tr(`選んだ ${aimRows} 個のどれかが付く`, `Any of ${aimRows} rolls`) }}
             <b class="tabular-nums">{{ fmtPct(aimAny) }}</b>
-            <button type="button" class="rounded px-1 text-[11px] text-white/50 hover:bg-white/10 hover:text-white/85" :title="tr('選んだ狙いを外す', 'Clear the selection')" @click="aimSel = new Set()">×</button>
+            <button data-ui="stage-mods-aim-clear" type="button" class="rounded px-1 text-[11px] text-white/50 hover:bg-white/10 hover:text-white/85" :title="tr('選んだ狙いを外す', 'Clear the selection')" @click="aimSel = new Set()">×</button>
           </span>
         </template>
         <!-- 骨を持っているのに冒涜の節が無い部位 (セプターなど): 候補が普通の MOD だけになる事を書く (2026-10-11 オーナー「ないなら注意書きいる」) -->
@@ -157,7 +157,7 @@ watch(() => s.modJump.value, (j) => {
         </template>
         <template #row-lead="{ row: r }">
           <label v-if="heldCands" class="flex w-5 shrink-0 cursor-pointer justify-center self-stretch" :class="heldShare(r) ? '' : 'pointer-events-none opacity-25'" :title="tr(`狙いに入れる (付きうる${TIER}を全部。${TIER}の表で${TIER}ごとにも選べる)`, 'Add to targets (all tiers that can roll; pick tiers in the tier table)')">
-            <input type="checkbox" class="accent-sky-400" :checked="rowAimState(r) === 'all'" :indeterminate="rowAimState(r) === 'some'" :disabled="!heldShare(r)" @change="toggleAimRow(r)" />
+            <input data-ui="stage-mods-aim-row" type="checkbox" class="accent-sky-400" :checked="rowAimState(r) === 'all'" :indeterminate="rowAimState(r) === 'some'" :disabled="!heldShare(r)" @change="toggleAimRow(r)" />
           </label>
         </template>
         <!-- 重みを借りた MOD の印は文字の札で (2026-10-18 オーナーの UI 点検) -->
@@ -166,7 +166,7 @@ watch(() => s.modJump.value, (j) => {
         <template #row-open="{ row: r }"><StageWeightEdit :row="r" /></template>
         <!-- 段のチェック: その段以上を狙いに (外す時はその段だけ) -->
         <template #tier-lead="{ row: r, tier: t }">
-          <td v-if="heldCands" class="w-5 py-0.5 text-center"><input type="checkbox" class="accent-sky-400 align-middle" :checked="isAimTier(r, t)" :disabled="!heldTierShare(r, t)" :title="tr(`${t.rank} 以上を狙いに入れる`, `Target ${t.rank} or better`)" @click.stop @change="toggleAimTier(r, t)" /></td>
+          <td v-if="heldCands" class="w-5 py-0.5 text-center"><input data-ui="stage-mods-aim-tier" type="checkbox" class="accent-sky-400 align-middle" :checked="isAimTier(r, t)" :disabled="!heldTierShare(r, t)" :title="tr(`${t.rank} 以上を狙いに入れる`, `Target ${t.rank} or better`)" @click.stop @change="toggleAimTier(r, t)" /></td>
         </template>
         <template #tier-actions="{ row: r, tier: t }">
           <td v-if="!s.replay.value" class="py-0.5 pl-2">

@@ -40,7 +40,7 @@ watch(() => s.held.value, () => { helpOpen.value = false; });
     <!-- 発現の候補が出ている間は、選ぶ所へ送る案内だけ -->
     <div v-if="s.offers.value" class="flex items-center gap-2">
       <span class="min-w-0 flex-1 text-rose-200">{{ tr("発現する MOD を 3 つから選ぶ", "Choose 1 of 3 mods to reveal") }}</span>
-      <button type="button" class="min-h-11 rounded-lg bg-rose-500/30 px-3 py-2 font-bold text-rose-50 ring-1 ring-rose-400/70" @click="emit('scrollToReveal')">{{ tr("選ぶ ↑", "Choose ↑") }}</button>
+      <button data-ui="stage-phone-reveal" type="button" class="min-h-11 rounded-lg bg-rose-500/30 px-3 py-2 font-bold text-rose-50 ring-1 ring-rose-400/70" @click="emit('scrollToReveal')">{{ tr("選ぶ ↑", "Choose ↑") }}</button>
     </div>
     <template v-else>
       <!-- 次が打てない理由は出す (「使う」が灰色の訳が見えなかった。2026-10-08 使い倒しテスト) -->
@@ -61,12 +61,12 @@ watch(() => s.held.value, () => { helpOpen.value = false; });
         <img v-if="iconOf(s.held.value!)" :src="iconOf(s.held.value!)" alt="" class="h-9 w-9 object-contain" />
         <span class="min-w-0 flex-1 text-[12px] leading-tight"><b class="text-amber-100">{{ nameOf(s.held.value!) }}</b><span v-if="s.omens.value.length" class="ml-1 text-orange-200">+ {{ s.omens.value.map((o) => nameOf(o)).join(tr("・", ", ")) }}</span></span>
         <!-- !min-h-11: game-ui.css の .g-btn.sm (min-height 28px) が min-h-11 を上書きしていた (12-04 見た目の見張り U-87 ⑧、× と同じ 44px に) -->
-        <button v-if="s.log.value.length" type="button" class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" :title="tr('直前の 1 手を取り消す', 'Undo the last step')" @click="s.undo()">{{ tr("戻す", "Undo") }}</button>
+        <button data-ui="stage-phone-undo" v-if="s.log.value.length" type="button" class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" :title="tr('直前の 1 手を取り消す', 'Undo the last step')" @click="s.undo()">{{ tr("戻す", "Undo") }}</button>
         <!-- M-18c 付けた後は「使う」が「やめる」(MOD を選ぶかやめる)。付ける前は「使う」= 付ける (リフォージは上の段) -->
         <button v-if="forgeKey" type="button" data-bar-forge-cancel class="g-btn sm !min-h-11 shrink-0 whitespace-nowrap" @click="forgeDisarm">{{ tr("やめる", "Cancel") }}</button>
-        <button v-if="!forgeKey" type="button" class="g-btn-red min-h-11 shrink-0 whitespace-nowrap px-2 text-[14px]" :disabled="!!heldWhy" @click="useFromBar">{{ tr("使う", "Use") }}</button>
+        <button data-ui="stage-phone-use" v-if="!forgeKey" type="button" class="g-btn-red min-h-11 shrink-0 whitespace-nowrap px-2 text-[14px]" :disabled="!!heldWhy" @click="useFromBar">{{ tr("使う", "Use") }}</button>
         <!-- 離す = 大きめの × (2026-10-08 オーナー「バツボタン割とデカく」)。g-plain = game-ui.css の枠線のボタンの決まり (min-height 28px) を外して 44px を効かせる (12-04 見た目の見張り U-87 ⑧ で 28px と分かった) -->
-        <button type="button" class="g-plain grid min-h-11 min-w-11 place-items-center rounded-lg border border-white/25 text-[22px] leading-none opacity-80" :title="tr('離す', 'Drop')" @click="s.hold(null)">×</button>
+        <button data-ui="stage-phone-drop" type="button" class="g-plain grid min-h-11 min-w-11 place-items-center rounded-lg border border-white/25 text-[22px] leading-none opacity-80" :title="tr('離す', 'Drop')" @click="s.hold(null)">×</button>
       </div>
     </template>
   </div>

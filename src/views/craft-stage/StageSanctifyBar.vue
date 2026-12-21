@@ -32,11 +32,11 @@ const wbtn = "g-plain h-6 rounded border border-white/15 px-1.5 text-white/70 ho
   <div v-if="item.sanctified && mods.length" class="flex w-full flex-wrap items-center justify-end gap-1 text-[11px] leading-none text-white/60" @click.stop>
     <DataNote mark :hint="[tr('ゲームは聖別の倍率の幅を公表していない', 'The game doesn\'t publish the sanctify multiplier range'), tr('幅は Wiki の値を使っている', 'The range comes from the wiki'), tr('最小・最大は目安として見る', 'Treat min / max as estimates')]" />
     <span class="text-amber-200/80">{{ tr("聖別", "Sanctified") }}</span>
-    <button type="button" :class="wbtn" :title="tr(`${TIER}の最小 × ${LO}`, `Tier min × ${LO}`)" @click="emit('set', 'min')">{{ tr("最小", "Min") }}</button>
-    <select :class="sel" :value="common ?? ''" :title="tr(`全部の MOD の倍率 (聖別のお告げの ${LO}〜${HI})`, `Multiplier for all mods (Omen of Sanctification: ${LO}-${HI})`)" @change="emit('set', Number(($event.target as HTMLSelectElement).value))">
+    <button data-ui="stage-sanctify-min" type="button" :class="wbtn" :title="tr(`${TIER}の最小 × ${LO}`, `Tier min × ${LO}`)" @click="emit('set', 'min')">{{ tr("最小", "Min") }}</button>
+    <select data-ui="stage-sanctify-all" :class="sel" :value="common ?? ''" :title="tr(`全部の MOD の倍率 (聖別のお告げの ${LO}〜${HI})`, `Multiplier for all mods (Omen of Sanctification: ${LO}-${HI})`)" @change="emit('set', Number(($event.target as HTMLSelectElement).value))">
       <option v-if="common == null" value="" disabled>{{ tr("MOD ごと", "Per mod") }}</option>
       <option v-for="n in steps" :key="n" :value="n">{{ label(n) }}</option>
     </select>
-    <button type="button" :class="wbtn" :title="tr(`${TIER}の最大 × ${HI}`, `Tier max × ${HI}`)" @click="emit('set', 'max')">{{ tr("最大", "Max") }}</button>
+    <button data-ui="stage-sanctify-max" type="button" :class="wbtn" :title="tr(`${TIER}の最大 × ${HI}`, `Tier max × ${HI}`)" @click="emit('set', 'max')">{{ tr("最大", "Max") }}</button>
   </div>
 </template>

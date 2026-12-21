@@ -41,7 +41,7 @@ const btn = "g-plain h-6 rounded border border-white/15 px-1.5 text-white/70 hov
       <input type="number" min="0" step="10" :value="edited ?? base" class="h-6 w-[6em] rounded border bg-black/60 px-1 tabular-nums" :class="edited != null ? 'border-amber-300/60 text-amber-100' : 'border-white/15 text-white/80'" @change="onInput" />
     </label>
     <span v-if="edited != null" class="tabular-nums opacity-70">{{ tr(`既定 ${base}`, `Default ${base}`) }}</span>
-    <button v-if="edited != null" type="button" :class="btn" :title="tr('既定に戻す', 'Reset to default')" @click="setModWeight(row.id, null)">↺</button>
-    <button v-if="count" type="button" :class="btn" :title="tr('直した重みを全部既定に戻す', 'Reset all edited weights')" @click="resetModWeights()">{{ tr(`全部戻す (${count})`, `Reset all (${count})`) }}</button>
+    <button data-ui="stage-weight-reset" v-if="edited != null" type="button" :class="btn" :title="tr('既定に戻す', 'Reset to default')" @click="setModWeight(row.id, null)">↺</button>
+    <button data-ui="stage-weight-reset-all" v-if="count" type="button" :class="btn" :title="tr('直した重みを全部既定に戻す', 'Reset all edited weights')" @click="resetModWeights()">{{ tr(`全部戻す (${count})`, `Reset all (${count})`) }}</button>
   </div>
 </template>

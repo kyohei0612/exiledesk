@@ -208,7 +208,7 @@ function shareX(e: MouseEvent): void {
     <div class="min-w-0">
       <p class="flex items-center gap-2 text-[12px] text-[var(--exile-color-text-secondary)]">
         <img :src="iconOf(mainKey)" alt="" class="size-6 object-contain" />{{ tr(`${routeName}の運試し (${people} 人と同じ始めの状態から)`, `${routeName} luck test (same start as the ${people} people)`) }}
-        <button type="button" class="g-btn sm ml-auto" :disabled="spamming" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
+        <button data-ui="spam-luck-close" type="button" class="g-btn sm ml-auto" :disabled="spamming" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
       </p>
       <!-- 等級 (カオススパム計算機と同じタブ。押すとその等級で始めの状態から) -->
       <span v-if="tabs.length > 1" data-route-grades class="mt-2 flex flex-wrap items-center gap-1">
@@ -244,8 +244,8 @@ function shareX(e: MouseEvent): void {
         <p class="mt-1.5 tabular-nums text-[14px]"><b>{{ tr(`${n.toLocaleString()} 手`, `${n.toLocaleString()} uses`) }}</b><span class="text-[var(--exile-color-text-secondary)]"> · {{ money(cost) }}</span></p>
         <p v-if="result && !spamming" class="mt-0.5 text-[var(--exile-color-text-secondary)]">{{ result.reason ?? tr("まだ付いていません。もう一度押すと続きから", "Not hit yet. Hold again to continue") }}</p>
         <span v-if="result && !spamming" class="mt-1 flex flex-wrap gap-2">
-          <button type="button" class="g-btn sm" @click="fresh">{{ tr("始めの状態に戻す", "Back to the start") }}</button>
-          <button type="button" class="g-btn sm" :title="startTitle" @click="startHere">{{ tr("ここから開始", "Continue from here") }}</button>
+          <button data-ui="spam-luck-fresh" type="button" class="g-btn sm" @click="fresh">{{ tr("始めの状態に戻す", "Back to the start") }}</button>
+          <button data-ui="spam-luck-start-here" type="button" class="g-btn sm" :title="startTitle" @click="startHere">{{ tr("ここから開始", "Continue from here") }}</button>
         </span>
       </template>
       <p v-if="noPlace" data-route-no-place class="mt-1 text-[11px] text-rose-300">{{ tr("ルーンを嵌められないので置けない", "Can't place it: the rune can't be socketed") }}</p>

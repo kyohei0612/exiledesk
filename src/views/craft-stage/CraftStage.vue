@@ -265,7 +265,7 @@ function pickMode(m: typeof s.mode.value): void {
       <!-- エミュレーター / シミュレーターの帯は共通の部品 (ModeTabs、2026-10-23 オーナー「帯を 1 つにして両方に」)。ここだけのタブは slot に -->
       <ModeTabs v-else v-show="!s.replay.value" :active="s.mode.value === 'hand' && !inLesson ? 'hand' : null" @pick="(m) => m === 'hand' && pickMode('hand')">
         <!-- Web はタブに出さず、ヘッダーの「使い方・コツ」のページへ (2026-10-18 オーナー「1 回きりでしょこんなもん使うの、使い方にしまう」) -->
-        <button v-if="!TUTORIAL_LOCKED && inApp" type="button" role="tab" :aria-selected="s.mode.value === 'tutorial' || inLesson" class="g-tab min-w-[170px] gap-1.5 !inline-flex max-md:min-w-0 max-md:flex-1 max-md:!px-1 max-md:!text-[12px]" :class="s.mode.value === 'tutorial' || inLesson ? 'on' : ''" @click="s.hold(null); endLesson(); s.mode.value = 'tutorial'">{{ tr("チュートリアル", "Tutorial") }}</button><!-- β は外した (入門〜中級の 6 コースを公開。2026-10-18 オーナーの UI 点検) -->
+        <button data-ui="stage-tab-tutorial" v-if="!TUTORIAL_LOCKED && inApp" type="button" role="tab" :aria-selected="s.mode.value === 'tutorial' || inLesson" class="g-tab min-w-[170px] gap-1.5 !inline-flex max-md:min-w-0 max-md:flex-1 max-md:!px-1 max-md:!text-[12px]" :class="s.mode.value === 'tutorial' || inLesson ? 'on' : ''" @click="s.hold(null); endLesson(); s.mode.value = 'tutorial'">{{ tr("チュートリアル", "Tutorial") }}</button><!-- β は外した (入門〜中級の 6 コースを公開。2026-10-18 オーナーの UI 点検) -->
       </ModeTabs>
       <!-- 本番の作りだけ: 前の旧シミュの「1 つ戻す」の置き場 (#sim-tools、中身は空) の箱を戻す。スマホで全幅の 2 行目になり、行の間 6px が下の中身の位置を決めていた (本番と照らした差、シミュ部長 18 本目 10-24) -->
       <!-- スイッチ siteLook: 音・表示通貨・色はタブの行の右端に右寄せ (U-49、オーナー 11-03「上に詰めていいよ」) -->
@@ -285,16 +285,16 @@ function pickMode(m: typeof s.mode.value): void {
     <div v-if="s.replay.value" class="mb-3 flex items-center gap-3 rounded-xl border border-sky-400/40 bg-sky-500/10 px-3 py-2 text-[12px]">
       <b class="text-sky-200">{{ tr("再生中", "Replaying") }}</b>
       <span>{{ s.replay.value.plan.title ?? s.replay.value.plan.base }} · {{ tr(`${s.log.value.length} 手目まで`, `up to step ${s.log.value.length}`) }} (seed {{ s.replay.value.plan.seed }})</span>
-      <button v-if="inApp" type="button" :class="btn" class="ml-auto max-md:hidden" @click="s.video.value = { from: 0, autoplay: false, controls: true }">{{ tr("動画モード", "Video mode") }}</button>
-      <button type="button" :class="btn" @click="s.leaveReplay()">{{ tr("エミュレーターへ", "To Emulator") }}</button>
+      <button data-ui="stage-replay-video" v-if="inApp" type="button" :class="btn" class="ml-auto max-md:hidden" @click="s.video.value = { from: 0, autoplay: false, controls: true }">{{ tr("動画モード", "Video mode") }}</button>
+      <button data-ui="stage-replay-leave" type="button" :class="btn" @click="s.leaveReplay()">{{ tr("エミュレーターへ", "To Emulator") }}</button>
     </div>
 
     <!-- 設定と操作 (StageSettings.vue) -->
     <StageSettings :phone="phone" />
     <!-- シミュの「エミュで試す」で完成形を載せられず白で開いた訳 (M-06d、スイッチ simToEmu)。× かベースを変えると消える -->
-    <p v-if="simEmuNote" data-sim-emu-note class="mb-3 flex items-center gap-3 rounded-lg border border-amber-300/40 bg-amber-400/10 px-3 py-2 text-[13px] text-amber-100"><span class="min-w-0 flex-1">{{ simEmuNote }}</span><button type="button" class="g-btn sm shrink-0" :aria-label="tr('閉じる', 'Close')" @click="simEmuNote = null">×</button></p>
+    <p v-if="simEmuNote" data-sim-emu-note class="mb-3 flex items-center gap-3 rounded-lg border border-amber-300/40 bg-amber-400/10 px-3 py-2 text-[13px] text-amber-100"><span class="min-w-0 flex-1">{{ simEmuNote }}</span><button data-ui="stage-sim-note-close" type="button" class="g-btn sm shrink-0" :aria-label="tr('閉じる', 'Close')" @click="simEmuNote = null">×</button></p>
     <!-- 読めなかった時は「もう一度」(web/MarketNotice.vue と同じ。2026-10-10 動きの揃え 8) -->
-    <p v-if="s.error.value" class="mb-3 flex items-center gap-3 rounded-lg bg-rose-500/10 px-3 py-2 text-rose-300"><span class="min-w-0 flex-1">{{ s.error.value }}</span><button v-if="!s.data.value" type="button" class="g-btn sm shrink-0" @click="retryInit">{{ tr("もう一度", "Retry") }}</button></p>
+    <p v-if="s.error.value" class="mb-3 flex items-center gap-3 rounded-lg bg-rose-500/10 px-3 py-2 text-rose-300"><span class="min-w-0 flex-1">{{ s.error.value }}</span><button data-ui="stage-retry" v-if="!s.data.value" type="button" class="g-btn sm shrink-0" @click="retryInit">{{ tr("もう一度", "Retry") }}</button></p>
     <p v-if="!s.ready.value && !s.error.value" class="py-12 text-center"><BusyTag :text="tr('クラフトのデータを読み込み中', 'Loading craft data')" /></p>
 
     <!-- 使い方とコースの本体 (差し込み口、CourseHost.vue。旧シミュレーターの工程ページは 10-22 にツリーへ置き換えて消した) -->

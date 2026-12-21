@@ -69,7 +69,7 @@ onBeforeUnmount(() => {
         <!-- ルーンフォージ版で選ぶ: 属性の札の列の右端にチェックボックス、オンの時は並びをフォージ品に (StageRuneforgedBases。オーナー 11-09「ここでオンオフチェックボックス」) -->
         <template #attr-end>
           <label data-base-runeforged-toggle class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)]">
-            <input v-model="runeOn" type="checkbox" class="size-4 accent-sky-400" />{{ tr("ルーンフォージ版", "Runeforged") }}
+            <input data-ui="stage-base-runeforged" v-model="runeOn" type="checkbox" class="size-4 accent-sky-400" />{{ tr("ルーンフォージ版", "Runeforged") }}
           </label>
         </template>
         <template v-if="runeOn" #list="{ cls, pick: choose }">
