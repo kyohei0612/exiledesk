@@ -9,7 +9,7 @@
  *
  *   node scripts/asset-packs.mjs            … 版を計算して src/services/assets/asset-packs.json に書く (pnpm build の前に自動)
  *   node scripts/asset-packs.mjs --publish  … 版が公開済みと違うパックだけ zip にして GitHub Release の固定タグ asset-packs に上げる
- *                                             (CI の release.yml が本体のビルドの前に呼ぶ。要 gh CLI、zip は PowerShell)
+ *                                             (CI の release.yml が本体のビルドの前に呼ぶ。要 gh CLI、zip は PowerShell。アプリのリリースで変わった束だけ上げる = release.md R-42)
  * 2026-09-29 オーナー「追加画像だけ落とす形、めっちゃええやん」: manifest にファイルごとのハッシュ (files) と、その画像が入っている
  * コミット (commit) を載せる。アプリは初回だけ zip、次からは変わった・増えた画像だけを GitHub の中身
  * (raw.githubusercontent.com/<repo>/<commit>/public/<pack>/<file>) から 1 枚ずつ落とす。

@@ -14,7 +14,7 @@ export interface GemQueryOptions {
   qualityMin?: number;
   qualityMax?: number;
   corrupted?: boolean;
-  /** 2 重コラプト (Twice Corrupted)。ジェムコラプトの賭けは 1 回のコラプトで得る品なので false で絞る (オーナー指摘 2026-09-13) */
+  /** 二重コラプト (Twice Corrupted)。ジェムコラプトの賭けは 1 回のコラプトで得る品なので false で絞る (オーナー指摘 2026-09-13) */
   twiceCorrupted?: boolean;
   socketsMin?: number;
   /**
