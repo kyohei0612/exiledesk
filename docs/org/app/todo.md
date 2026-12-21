@@ -3,6 +3,7 @@
 決まりの正は docs/spec/app.md (A-xx、D 節 = ヴァールの天秤はジェム部長)。12-21 の洗い出しの全部は共有メモ (side-session-notes/local_9865418d…/app-head-currency.md・app-head-history.md・app-head-vaal-settings.md)。
 
 ## やる事
+- v1.0.31 (出すだけの状態、12-21): 中身 = 左下の版 (e13e5958a)・更新履歴を出さない (1f8e6a747) と、アプリに届くほかの部の物 (ジン 9700f8c71 = 相場の読み先の揃え・ジェム 9d18ce5c4・2825a470f・61752dae8・9c967be94・デザイン 6e7e7a515)。型 0・cargo check 0・地図 app 落ち 0・check-app-release 落ち 0 (12-21 11:55)。更新の文の案「左下の版をアプリの版に直しました。更新履歴の窓と起動の時のお知らせを出さないようにしました。」。Web の出しの後にブラックの合図で版上げ → 作り (R-40〜R-43)。作る時に作業ツリーの書きかけがアプリに届かないかを見る。
 - 済み: v1.0.29 を出した (版 545d00cb0、ブラックが置いた 12-21)。
 - 取引履歴 #5: `session_value` (src-tauri/src/trade_history.rs) を spawn_blocking にそろえる。呼ぶ所が market_flow (commands.rs・sweep/inner.rs、ジェム部長の持ち物) の async の中にもあるので、ジェム部長と組む。
 - ⑦ の A-60〜A-65 のうちアプリ部長の物 (A-63・A-64 = 取引履歴)。A-60・A-61 はジン部長へ。
