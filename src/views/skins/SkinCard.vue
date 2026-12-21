@@ -2,6 +2,8 @@
   SkinCard.vue — コスメティックの一覧のカード 1 枚 (SkinsPage.vue の一覧と、一式の小窓で同じ形。2026-10-25)
   部品 = poe2db のページを新しいタブで開くリンク。一式 = ボタン (押すと中の部品の小窓、@open)。
   絵は元の大きさ (長い辺 128px) まで、引き伸ばさない (オーナー 10-25「画素粗い」)
+  押した数の名前 (Y-67) = skins-row=i<部品の番号> / s<一式の番号> (skins.ts の id = データの並びの番号。名前の文は入れない。
+  番号は mtx-poe1-in-poe2.json を作り直すとずれるので、数えを読む時はその時のデータで引く。部品のリンクも link: でなくこの名前)
 -->
 <script setup lang="ts">
 import { ref } from "vue";
@@ -45,6 +47,7 @@ const cls = "group relative flex min-w-0 flex-col items-center rounded-xl border
     :is="card.set ? 'button' : 'a'"
     v-bind="card.set ? { type: 'button', title: tr('中の部品を見る', 'Show the pieces') } : { href: card.url, target: '_blank', rel: 'noopener noreferrer', title: tr('poe2db で見る', 'Open on poe2db') }"
     data-skins-row
+    :data-ui="`skins-row=${card.key.replace(':', '')}`"
     :data-skins-set="card.set ? '' : undefined"
     :class="cls"
     @click="card.set && $emit('open')"
