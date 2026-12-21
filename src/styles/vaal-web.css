@@ -103,5 +103,7 @@
 @media (max-width: 767px) {
   [data-vaal-web].vw { padding: 10px 10px 90px; }
   [data-vaal-web] .vw-tbl { min-width: 0; font-size: 11px; } /* スマホは表を横に送らず詰める */
+  [data-vaal-web] .vw-tbl td:first-child { min-width: 7.5em; } /* 行の名前が 1 文字ずつ折れない */
+  [data-vaal-web] .vw-tbl th, [data-vaal-web] .vw-tbl td { padding-left: 6px; }
   [data-vaal-web] .vw-big { font-size: 32px; }
 }

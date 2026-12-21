@@ -27,7 +27,7 @@ const listEl = ref<HTMLUListElement | null>(null);
 function onInput(): void {
   listOpen.value = true;
   hi.value = 0;
-  if (g.selected.value && g.query.value !== g.selected.value.ja) g.selected.value = null;
+  if (g.selected.value && g.query.value !== g.selected.value.ja && g.query.value !== g.selected.value.en) g.selected.value = null;
 }
 function onKey(e: KeyboardEvent): void {
   const n = g.matches.value.length;

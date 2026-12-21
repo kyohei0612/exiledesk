@@ -7,6 +7,8 @@
 import { tr } from "../../i18n/lang";
 import CountInput from "../../components/CountInput.vue";
 import { cost, evClass, income, money } from "../../views/gem-corrupt/ui";
+/** 売上が 0 の時は単位を付けない (0 は一番下の通貨 = 高貴に落ちて、神の列の中で単位がばらつくため。U-49g) */
+const sales = (v: number | null | undefined): string => (v === 0 ? "0" : income(v));
 import { fmtQty } from "../../views/gem-corrupt/ledger";
 import type { VaalWeb } from "./use-vaal-web";
 
@@ -19,7 +21,7 @@ const L = props.v.ledger;
   <section class="vw-card" data-vaal-ledger>
     <div class="vw-head">
       <h2 class="vw-ttl">{{ tr("収支", "Ledger") }}</h2>
-      <span class="vw-dim">{{ g.selected.value?.ja ?? "" }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · {{ v.attempts.value }} {{ tr("回 (左の選びのまま)", "tries (from the left)") }}</template></span>
+      <span class="vw-dim">{{ g.selected.value ? tr(g.selected.value.ja, g.selected.value.en) : "" }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · {{ v.attempts.value }} {{ tr("回 (左の選びのまま)", "tries (from the left)") }}</template></span>
     </div>
     <p v-if="!g.selected.value" class="vw-dim">{{ tr("ジェムを選ぶと、そのジェムの帳簿が出ます。", "Pick a gem to see its ledger.") }}</p>
     <template v-else>
@@ -40,7 +42,7 @@ const L = props.v.ledger;
               <td class="vw-num vw-dim">{{ money(r.unit) }}</td>
               <td class="vw-num">{{ r.perAttempt == null ? "—" : fmtQty(r.perAttempt) }}</td>
               <td class="vw-num whitespace-nowrap">
-                <CountInput :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="{ 'vw-hand': r.override != null }" @update:model-value="L.setQtyValue(r.key, $event)" />
+                <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="{ 'vw-hand': r.override != null }" @update:model-value="L.setQtyValue(r.key, $event)" />
                 <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" @click="L.setQtyValue(r.key, null)">×</button>
               </td>
               <td class="vw-num">{{ cost(r.cost) }}</td>
@@ -56,12 +58,12 @@ const L = props.v.ledger;
               <td class="vw-num vw-dim">{{ money(s.price) }}</td>
               <td />
               <td class="vw-num whitespace-nowrap">
-                <CountInput :model-value="s.override ?? null" :placeholder-value="0" placeholder-text="0" @update:model-value="L.setSoldValue(s.qtyKey, $event)" />
+                <CountInput width="w-16" :model-value="s.override ?? null" :placeholder-value="0" placeholder-text="0" @update:model-value="L.setSoldValue(s.qtyKey, $event)" />
                 <button type="button" class="vw-x" :class="{ off: s.override == null }" :disabled="s.override == null" @click="L.setSoldValue(s.qtyKey, null)">×</button>
               </td>
-              <td class="vw-num">{{ income(s.revenue) }}</td>
+              <td class="vw-num">{{ sales(s.revenue) }}</td>
             </tr>
-            <tr class="vw-tot"><td>{{ tr("売上合計", "Total revenue") }}</td><td /><td /><td /><td class="vw-num">{{ income(L.ledgerTotals.value.revenue) }}</td></tr>
+            <tr class="vw-tot"><td>{{ tr("売上合計", "Total revenue") }}</td><td /><td /><td /><td class="vw-num">{{ sales(L.ledgerTotals.value.revenue) }}</td></tr>
           </tbody>
         </table>
       </div>
