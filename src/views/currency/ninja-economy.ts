@@ -12,6 +12,7 @@
  * 段 3 の後はアプリもサーバーの表を読む (直の取りを消す、案 A の 6)。表の作りはサーバーの server/live/src/market/ninja.ts と同じ
  */
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
+import { invoke } from "@tauri-apps/api/core";
 import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { exchangeSubJaOf } from "../../i18n/currency-exchange";
 import type { BestPay, CurrencyItem, ItemTrend, League, RankedItem } from "../../api/poe2scout";
@@ -58,6 +59,12 @@ export interface NinjaEconomy {
   icons: { divine: string; chaos: string; exalted: string };
 }
 
+/** アプリの記録 (exiledesk.log の [画面] [相場] の行) に 1 行。console は記録に残らないので */
+const logNinja = (msg: string): void => {
+  console.warn(`poe.ninja ${msg}`);
+  void invoke("app_log_write", { msg: `[相場] poe.ninja ${msg}` }).catch(() => undefined);
+};
+
 const fetchJson = async <T>(url: string): Promise<T> => {
   const r = await tauriFetch(url, { headers: HEADERS, signal: AbortSignal.timeout(15_000) });
   if (!r.ok) throw new Error(`poe.ninja ${r.status}`);
@@ -82,27 +89,37 @@ async function fetchAll(): Promise<NinjaEconomy | null> {
   const failed: string[] = [];
   let exalted = 0, chaos = 0;
   const icons = { divine: "", chaos: "", exalted: "" };
-  // 4 本ずつ (15 本)
-  const types = NINJA_TYPES;
-  for (let i = 0; i < types.length; i += 4) {
-    await Promise.all(types.slice(i, i + 4).map(async (type) => {
-      try {
-        const o = await fetchJson<Overview>(`${API}/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${type}`);
-        if (o.core?.primary !== "divine" || !o.lines || !o.items) throw new Error("返りの形が違う");
-        if (!(exalted > 0)) { exalted = o.core.rates?.exalted ?? 0; chaos = o.core.rates?.chaos ?? 0; }
-        for (const it of o.core.items ?? []) if (it.id in icons) icons[it.id as keyof typeof icons] = it.image ?? "";
-        const item = new Map(o.items.map((x) => [x.id, x]));
-        for (const l of o.lines) {
-          const it = item.get(l.id);
-          const v = l.primaryValue ?? 0;
-          if (!it || !(v > 0) || (l.volumePrimaryValue ?? 0) / v < NINJA_MIN_UNITS) continue;
-          rows.push({ id: l.id, name: it.name, image: it.image ?? "", type, divine: v, maxCurrency: l.maxVolumeCurrency ?? null, maxRate: l.maxVolumeRate ?? null, spark: sparkOf(l.sparkline?.data), change: l.sparkline?.totalChange ?? 0 });
-        }
-      } catch (e) {
-        console.warn(`poe.ninja ${type}:`, e);
-        failed.push(type);
+  // 4 本ずつ (15 本)。落ちた種類は最後に 1 本ずつ 1 回だけ取り直し、それでも駄目なら前の表 (同じリーグ) の行を残す
+  // (サーバーの server/live/src/market/ninja.ts と同じ、E-07。12-21 オーナー「城塞カレンシーがとれてないかも？」)
+  const one = async (type: string, retry: boolean): Promise<boolean> => {
+    try {
+      const o = await fetchJson<Overview>(`${API}/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${type}`);
+      if (o.core?.primary !== "divine" || !o.lines || !o.items) throw new Error("返りの形が違う");
+      if (!(exalted > 0)) { exalted = o.core.rates?.exalted ?? 0; chaos = o.core.rates?.chaos ?? 0; }
+      for (const it of o.core.items ?? []) if (it.id in icons) icons[it.id as keyof typeof icons] = it.image ?? "";
+      const item = new Map(o.items.map((x) => [x.id, x]));
+      for (const l of o.lines) {
+        const it = item.get(l.id);
+        const v = l.primaryValue ?? 0;
+        if (!it || !(v > 0) || (l.volumePrimaryValue ?? 0) / v < NINJA_MIN_UNITS) continue;
+        rows.push({ id: l.id, name: it.name, image: it.image ?? "", type, divine: v, maxCurrency: l.maxVolumeCurrency ?? null, maxRate: l.maxVolumeRate ?? null, spark: sparkOf(l.sparkline?.data), change: l.sparkline?.totalChange ?? 0 });
       }
-    }));
+      return true;
+    } catch (e) {
+      logNinja(`${type} が取れない${retry ? " (取り直しも)" : ""}: ${String(e).slice(0, 120)}`);
+      return false;
+    }
+  };
+  const types = NINJA_TYPES;
+  const miss: string[] = [];
+  for (let i = 0; i < types.length; i += 4) {
+    const got = await Promise.all(types.slice(i, i + 4).map((t) => one(t, false)));
+    types.slice(i, i + 4).forEach((t, k) => { if (!got[k]) miss.push(t); });
+  }
+  for (const type of miss) {
+    if (await one(type, true)) continue;
+    failed.push(type);
+    if (last?.league === league) rows.push(...last.rows.filter((r) => r.type === type));
   }
   if (!(exalted > 0) || !(chaos > 0)) throw new Error("poe.ninja の神のレートが取れません");
   return { league, at: Date.now(), exalted, chaos, rows, failed, icons };
