@@ -1,15 +1,17 @@
-"""章 7 前半のまとめ・感想 (script-ch7.md、14 行)。前半のまとめ → 感想 → 話しかけてみよう → 宣伝。次回予告はしない。"""
+"""章 7 前半のまとめ・感想 (script-ch7.md、14 行、12-21 ゲームの進みと合わせた版)。前半のまとめ (ゲームの進み ①〜④) → 感想 → 話しかけてみよう → 宣伝。
+次回予告はしない。"""
 
-from kit import BLUE, GOLD, GREEN, PINK, RED, box, chip, scene, slides_of
+from kit import BLUE, GOLD, GREEN, PINK, RED, box, chip, game, scene, slides_of
 
 S = slides_of("7")
 PURP = "#9a6ad0"
 
 S7_ALL = S("7-01-sum", "前半のまとめ", 1, 5, lambda w: [
-    scene("divinity", dim=0.75),
-    box("① ドリヤニに連れられて、ジッグラトの避難所へ<br>② ウェイゲートで世界へ。穢れの源をこわし、先人の塔と霊脈を目覚めさせた<br>"
-        "③ 霊脈の中心に、先人の城塞と燃えるモノリス<br>④ 城塞の奥で、アビサルのリッチ・ロード テクロドを解き放った",
-        160, 220, 1600, color=GOLD, size=38, L=0, o=1.0, fx="up", se="plaque")])
+    scene("divinity", dim=0.78),
+    game("クエスト「先人の遺産」→ ジッグラトの避難所へ", 160, 220, 1600, size=36, head="ゲームの進み ①", L=0, o=1.0, se="plaque"),
+    game("最初のマップ ＝ ウェイゲートの試運転 → マップを回る ＝ 穢れの浄化", 160, 370, 1600, size=36, head="ゲームの進み ②", L=2, o=0.3),
+    game("先人の塔でビーコン → 霊脈の中心に城塞と燃えるモノリス", 160, 520, 1600, size=36, head="ゲームの進み ③", L=3, o=0.3),
+    game("古のゲートウェイから城塞へ → 中央の台でテクロドを解き放つ", 160, 670, 1600, size=36, head="ゲームの進み ④", L=4, o=0.3)])
 
 S7_TALK = S("7-02-talk", "ストーリーの感想", 6, 9, lambda w: [
     chip("マップに夢中で、お話は見のがしがち", 160, 230, PINK, size=44, L=0, o=1.0, se="plaque"),

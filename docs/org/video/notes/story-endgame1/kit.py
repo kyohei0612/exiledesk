@@ -187,6 +187,22 @@ def boss(file: str, name: str, who: str, why: str, win: str, at: tuple[float, fl
             row("倒すと", win, 670, GREEN, L=ln, o=on)]
 
 
+TEAL = "#38d6b0"  # ゲームの操作の話 (game) の色。物語の札 (金・赤・紫) と分ける
+
+
+def game(text: str, x: int, y: int, w: int, size: int = 40, quote: str = "", head: str = "ゲームでは", **kw) -> str:
+    """ゲームの操作の話の札 (プレイヤーがすること・クエストの目的の文・アトラス)。物語の札と色と見出しを分ける
+    (12-21 オーナー「穢れを浄化することがどこでゲーム内で起こったことなのか分かりづらい　ゲームの進行と合わせて解説してくれ」)。
+    quote = クエストの文 (札の中に「」で入れる)。"""
+    q = (f'<div class=serif style="font-size:{int(size * .85)}px;font-weight:900;color:#c8fbec;line-height:1.4;margin-top:10px;'
+         f'border-left:8px solid {TEAL};padding:4px 16px">「{quote}」<span style="font-size:24px;color:#7fcfb8;margin-left:12px">クエストの文</span></div>'
+         if quote else "")
+    t = f'<div class=serif style="font-size:{size}px;font-weight:900;color:#eafff8;line-height:1.35;margin-top:4px">{text}</div>' if text else ""
+    return P(f'<div style="width:{w}px;box-sizing:border-box;border:4px solid {TEAL};border-radius:18px;background:rgba(6,38,32,.93);'
+             f'box-shadow:0 0 26px {TEAL}55;padding:12px 26px 18px">'
+             f'<div style="font-size:28px;font-weight:900;color:{TEAL};letter-spacing:2px">🎮 {head}</div>{t}{q}</div>', x, y, **kw)
+
+
 def recap(text: str, **kw) -> str:
     """章の終わりの「ここまでのまとめ」の札。"""
     return P(f'<div style="width:1500px;text-align:center;border:4px solid {GOLD};border-radius:18px;background:rgba(20,16,11,.92);'
@@ -195,5 +211,5 @@ def recap(text: str, **kw) -> str:
              210, 280, se="plaque", fx="up", **kw)
 
 
-__all__ = ["P", "row", "boss", "recap", "GOLD", "RED", "GREEN", "BLUE", "PINK", "slides_of", "box", "chip", "big", "quote", "arrow", "stamp", "xmark", "chdoor",
+__all__ = ["P", "game", "TEAL", "row", "boss", "recap", "GOLD", "RED", "GREEN", "BLUE", "PINK", "slides_of", "box", "chip", "big", "quote", "arrow", "stamp", "xmark", "chdoor",
            "scene", "face", "who_box"]
