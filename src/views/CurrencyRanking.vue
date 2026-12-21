@@ -1,5 +1,5 @@
 <!--
-  CurrencyRanking.vue — カレンシーランキング (poe2scout)
+  CurrencyRanking.vue — カレンシーランキング (poe.ninja の economy、2026-12-21 に poe2scout から乗せ替え)
   ---------------------------------------------------------------------------
   2026-09-07 リファクタ: 735 行あった画面を分割した。この画面は配線とレイアウトだけ持つ。
     views/currency/useCurrencyRanking.ts   取得・状態・絞り込み
@@ -10,7 +10,7 @@
     components/currency/CurrencyHoverCard  ゲーム風ホバーカード (枠は GameItemCard)
     components/currency/Sparkline          7 日折れ線 + %
   2026-12-21 (G-07): 隣のタブ「ユニーク」(poe.ninja の相場・お気に入りの最安値の見回り) は消した (poe.ninja はもう使えない)
-  決まり: A-10 (相場は poe2scout だけ)・A-11 (開いた時と 5 分)・A-16 (取れなかった時の帯)
+  決まり: A-10 (相場は poe.ninja の economy)・A-11 (開いた時と 1 時間)・A-16 (取れなかった時の帯)
 -->
 <script setup lang="ts">
 import { toCss } from "../utils/zoom";
@@ -23,7 +23,7 @@ import RateHeader from "../components/currency/RateHeader.vue";
 import RankingTable from "../components/currency/RankingTable.vue";
 import CurrencyPicker from "../components/vaal-scales/CurrencyPicker.vue";
 import { hoverStack } from "../state/hover-stack";
-import { formatEpoch, formatTime } from "./currency/format";
+import { formatTime } from "./currency/format";
 import { useCurrencyRanking } from "./currency/useCurrencyRanking";
 
 const r = useCurrencyRanking();
@@ -31,7 +31,7 @@ const r = useCurrencyRanking();
 // ホバーカード (名前にカーソル。重なりは hover-stack。説明が無い物も「説明のデータがありません」で出す)
 function showTip(p: RankedItem, ev: MouseEvent) {
   // リネージュサポートはジェムのカード (タグ・レベルごとの効果まで。オーナー 2026-09-26「ゲーム内表記くらい詳しく」)
-  const payload = p.categoryApiId === "lineagesupportgems" ? { kind: "gem" as const, en: p.text } : { kind: "currency" as const, item: p };
+  const payload = p.groupId === "n:LineageSupportGems" ? { kind: "gem" as const, en: p.text } : { kind: "currency" as const, item: p };
   hoverStack.openRoot(payload, toCss(ev.clientX), toCss(ev.clientY));
 }
 function moveTip(_ev: MouseEvent) {
@@ -46,26 +46,19 @@ onMounted(() => {
   void r.refresh();
 });
 // keep-alive なのでタブを開き直しても mount されない。開いた時にここで更新する
-// (前回から 5 分経っていなければ見送り。オーナー指示 2026-09-17)
+// (前回から 1 時間経っていなければ見送り、A-11)
 onActivated(() => {
   void r.refreshIfStale();
 });
 
 /**
- * 赤い帯の文 (A-16)。api の英語の文 (`Items request failed: 500` など) から何の取得かと状態の番号を拾って日本語にする。
- * 生の文は title と小さい字で残す
+ * 赤い帯の文 (A-16)。取りの英語の文 (`poe.ninja 503` など) から状態の番号を拾って日本語にする。生の文は title と小さい字で残す
  */
-const WHAT_JA: Record<string, string> = {
-  Items: "価格表",
-  Leagues: "リーグ一覧",
-  PriceHistory: "24 時間の履歴",
-  SnapshotPairs: "交換のペア",
-  SnapshotHistory: "更新の時刻",
-};
 function errorJa(raw: string): string {
-  const m = raw.match(/^(\w+) request failed:\s*(\d+)/);
-  if (m) return `poe2scout から${WHAT_JA[m[1]] ?? "相場"}を取れませんでした (状態 ${m[2]})`;
-  return "poe2scout に繋がりませんでした (ネットの接続を確かめてください)";
+  const m = raw.match(/^poe\.ninja (\d+)/);
+  if (m) return `poe.ninja から相場を取れませんでした (状態 ${m[1]})`;
+  if (raw.startsWith("poe.ninja") || raw.startsWith("相場は")) return raw;
+  return "poe.ninja に繋がりませんでした (ネットの接続を確かめてください)";
 }
 
 /** 上のタブの帯 (見た目を他の画面とそろえるため 1 つだけ置く。ユニークのタブは 2026-12-21 に消した) */
@@ -93,10 +86,10 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
       <div class="flex items-start justify-between mb-3 gap-4 flex-wrap">
         <div class="min-w-0">
           <!-- 画面名は上の帯に出しているので、ここは説明と出どころだけ (2026-10-03) -->
-          <p class="text-[12px] text-[var(--exile-color-text-secondary)]">poe2scout の相場。素材の単価はこの数字を使います。</p>
+          <p class="text-[12px] text-[var(--exile-color-text-secondary)]">poe.ninja の相場 (取引所の値)。素材の単価はこの数字を使います。</p>
           <!-- 出どころと取得時刻は他の画面と同じ並び (2026-09-21) -->
           <p class="note mt-0.5">
-            相場: poe2scout ({{ formatEpoch(r.snapshotEpoch.value) }} 更新) · {{ formatTime(r.lastUpdated.value) }} 取得
+            相場: poe.ninja · {{ formatTime(r.lastUpdated.value) }} 取得
             <span v-if="r.fromCache.value">(前回のデータ)</span>
             <span v-if="r.ranking.value.length"> / {{ r.ranking.value.length }} 件</span>
             <span v-if="r.autoNote.value"> / {{ r.autoNote.value }}</span>
@@ -109,7 +102,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
           <RefreshButton
             :label="r.loading.value ? '更新中…' : '更新'"
             :disabled="r.loading.value"
-            title="poe2scout から相場を取り直します"
+            title="poe.ninja から相場を取り直します"
             @click="r.refresh"
           />
         </div>
@@ -166,9 +159,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         :divine-icon="r.divineIcon.value"
         :chaos-icon="r.chaosIcon.value"
         :exalted-icon="r.exaltedIcon.value"
-        :loading7d="r.loading7d.value"
         :row-trend="r.rowTrend"
-        :row-trend-is7d="r.rowTrendIs7d"
         @hover="showTip"
         @move="moveTip"
         @leave="hideTip"
@@ -176,9 +167,9 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
 
       <p class="mt-4 text-[10px] text-[var(--exile-color-text-secondary)] text-right">
         Powered by
-        <a href="https://poe2scout.com" target="_blank" class="hover:text-[var(--exile-color-accent-focus)] underline">poe2scout</a>
+        <a href="https://poe.ninja/poe2/economy" target="_blank" class="hover:text-[var(--exile-color-accent-focus)] underline">poe.ninja</a>
         / <span class="font-mono">{{ r.league.value }}</span>
-        / 値段は表示通貨 (最安値 = 神、1 未満はカオス、1 カオス未満は高貴。この画面だけの設定) / 取引の推奨 = 交換の一番安い通貨 (最安値なら高貴も込み、1 個あたりの値段)
+        / 値段は表示通貨 (最安値 = 神、1 未満はカオス、1 カオス未満は高貴。この画面だけの設定) / 取引の推奨 = 一番よく取引される通貨 (1 個あたりの値段) / 取引が 10 本未満の品は出さない
       </p>
      </div>
     </div>

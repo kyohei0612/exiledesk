@@ -1,10 +1,10 @@
 /**
- * カレンシーランキングの前回表示の保存・読み出し、カテゴリ欄の集計、絞り込み、7 日トレンドの並列取得
+ * カレンシーランキングの前回表示の保存・読み出し、カテゴリ欄の集計、絞り込み
  *
  * useCurrencyRanking.ts から切り出し (2026-09-26)。
- * 決まり: A-11 (前回の保存)・A-14 (保存分のレート)・A-15 (名前)・A-17 (7 日の並列)・A-18 (分類の絵)
+ * 決まり: A-11 (前回の保存)・A-14 (保存分のレート)・A-15 (名前)・A-18 (分類の絵)
  */
-import { fetchItemTrend7d, type ItemTrend, type League, type RankedItem } from "../../api/poe2scout";
+import type { League, RankedItem } from "../../api/poe2scout";
 import { jaCurrency } from "../../i18n/currencies-ja";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { categoryOrderIndex } from "./format";
@@ -25,7 +25,8 @@ export function rankingNameJa(textEn: string): string {
 
 /** 前回の表示内容を残しておく場所 (取得中に画面が真っ白になるのを防ぐ) */
 const CACHE_KEY = "exiledesk.currency.snapshot";
-const CACHE_VERSION = 1;
+/** 2 = poe.ninja の表 (2026-12-21、A-10)。poe2scout の時の写しは読まない */
+const CACHE_VERSION = 2;
 export interface Snapshot {
   v: number;
   league: string;
@@ -146,27 +147,4 @@ export function filterRanking(ranking: RankedItem[], categoryFilter: string, sea
   }
   // 表示順は「神換算」降順 (オーナー指示 2026-06-01)。同一参照になりうるので slice() してから sort
   return list.slice().sort((a, b) => b.divinePrice - a.divinePrice);
-}
-
-/**
- * 「本物 7 日」を個別履歴から並列 (8 本まで、A-17) で取り、終わった物から onTrend で渡す (取れなかった物は null)。
- * stillCurrent() が false になったら (リーグ切替) 中断。
- */
-export async function fetchTrends7dPooled(
-  lg: string,
-  todo: number[],
-  stillCurrent: () => boolean,
-  onTrend: (id: number, t: ItemTrend | null) => void,
-): Promise<void> {
-  const CONC = 8;
-  let idx = 0;
-  const worker = async () => {
-    while (idx < todo.length) {
-      const id = todo[idx++];
-      if (!stillCurrent()) return;
-      const t = await fetchItemTrend7d(lg, id);
-      if (stillCurrent()) onTrend(id, t);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(CONC, todo.length) }, () => worker()));
 }

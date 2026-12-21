@@ -175,11 +175,12 @@ export async function fetchBuy(league: string, apiId: string): Promise<BestBuy |
   const hit = cachedBuy(apiId);
   if (hit) return hit;
   const one = marketStore.itemIdOf(apiId);
-  if (one == null) return null;
+  // poe.ninja の相場 (2026-12-21、A-10) の品は poe2scout の番号を持たない (0)。ペアのレートは引かない
+  if (one == null || one <= 0) return null;
   const options: PayOption[] = [];
   for (const currency of PAY_CURRENCIES) {
     const two = marketStore.itemIdOf(currency);
-    if (two == null || two === one) continue;
+    if (two == null || two <= 0 || two === one) continue;
     const r = await fetchPairRate(league, one, two);
     if (!r) continue;
     // 板が薄すぎるペアは見ない

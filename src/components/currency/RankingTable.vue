@@ -18,10 +18,8 @@ const props = defineProps<{
   divineIcon: string;
   chaosIcon: string;
   exaltedIcon: string;
-  loading7d: boolean;
+  /** 行の 7 日の線 (poe.ninja の線、A-17) */
   rowTrend: (p: RankedItem) => ItemTrend | undefined;
-  /** その行の線が本物の 7 日か (false = 直近 24 時間) */
-  rowTrendIs7d: (p: RankedItem) => boolean;
 }>();
 const emit = defineEmits<{ hover: [p: RankedItem, ev: MouseEvent]; move: [ev: MouseEvent]; leave: [] }>();
 
@@ -41,8 +39,8 @@ function unitOf(p: RankedItem): { value: number; cur: Cur } {
 /**
  * 行ごとの値段 (2026-09-26 オーナー:「前提は適正のルールで表示。一番安く取引できるのを横に 1 つ置いとこか、取引時の推奨カレンシー」)。
  *   main: 相場の値段を表示通貨で (最安値なら 神 → 1 未満はカオス → 1 カオス未満は高貴)
- *   rec:  取引所のペアで一番安く交換できる通貨 (カオスと神で安い方)。「51.4/個 カオス」の形。
- *         値段の列と同じ通貨の時と、ペアが薄い / 無い時は null (「—」)
+ *   rec:  一番よく取引される通貨 (poe.ninja の maxVolumeCurrency、A-13)。「51.4/個 カオス」の形。
+ *         値段の列と同じ通貨の時と、神・カオス・高貴以外の時は null (「—」)
  */
 const cells = computed(() => {
   const m = new Map<string, { main: { value: number; cur: Cur; label: string }; rec: { value: number; cur: Cur; label: string } | null }>();
@@ -72,9 +70,9 @@ function iconOf(c: Cur): string {
           <th class="text-left px-3 py-3 whitespace-nowrap">#</th>
           <th class="text-left px-3 py-3 whitespace-nowrap">アイテム</th>
           <th class="text-right px-3 py-3 whitespace-nowrap">値段</th>
-          <th class="text-right px-3 py-3 whitespace-nowrap" title="取引所のペアで一番安く交換できる通貨 (カオスと神で安い方。表示通貨が最安値なら高貴も)">取引の推奨</th>
+          <th class="text-right px-3 py-3 whitespace-nowrap" title="一番よく取引される通貨 (poe.ninja)">取引の推奨</th>
           <th class="text-right px-3 py-3 whitespace-nowrap">
-            過去7日間<span v-if="loading7d" class="ml-1 text-[10px] text-[var(--exile-color-text-tertiary)] normal-case">読み込み中…</span>
+            過去7日間
           </th>
         </tr>
       </thead>
@@ -115,11 +113,10 @@ function iconOf(c: Cur): string {
               <img v-if="iconOf(cells.get(p.apiId)!.rec!.cur)" :src="iconOf(cells.get(p.apiId)!.rec!.cur)" :alt="cells.get(p.apiId)!.rec!.label" class="w-4 h-4 object-contain" loading="lazy" />
               <span>{{ cells.get(p.apiId)!.rec!.label }}</span>
             </div>
-            <div v-else class="text-xs text-[var(--exile-color-text-tertiary)]" title="値段の列と同じ通貨か、取引所のペアが無い">—</div>
+            <div v-else class="text-xs text-[var(--exile-color-text-tertiary)]" title="値段の列と同じ通貨か、神・カオス・高貴以外の通貨でよく取引されている">—</div>
           </td>
           <td class="px-2 py-3">
-            <!-- 7 日が取れていない行は直近 24 時間 (一括) で描くので札もそう出す -->
-            <Sparkline v-if="rowTrend(p) && rowTrend(p)!.spark.length >= 2" :trend="rowTrend(p)!" :span-label="rowTrendIs7d(p) ? '過去7日間' : '直近 24 時間'" class="gap-2" />
+            <Sparkline v-if="rowTrend(p) && rowTrend(p)!.spark.length >= 2" :trend="rowTrend(p)!" span-label="過去7日間" class="gap-2" />
             <div v-else class="text-right text-xs text-[var(--exile-color-text-tertiary)] pr-1">—</div>
           </td>
         </tr>

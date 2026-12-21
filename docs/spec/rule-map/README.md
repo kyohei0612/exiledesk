@@ -17,7 +17,7 @@
 | G-04 | 口 | — |
 | G-05 | 印 | scripts/check-g05-names.mjs:(頭) |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
-| G-07 | 口 | .claude/hooks/commit-more.cjs:MAP_PAPERS・.claude/hooks/exiledesk-guard.cjs:DEPTS・.claude/hooks/exiledesk-guard.cjs:OPEN・scripts/check-all.mjs:MAP_PAPERS・scripts/check-all.mjs:POE2DB_TRIGGERS ほか 18 |
+| G-07 | 口 | .claude/hooks/commit-more.cjs:MAP_PAPERS・.claude/hooks/exiledesk-guard.cjs:DEPTS・.claude/hooks/exiledesk-guard.cjs:OPEN・scripts/check-all.mjs:MAP_PAPERS・scripts/check-all.mjs:POE2DB_TRIGGERS ほか 17 |
 | G-07b | 口 | — |
 | G-08 | 口 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |
