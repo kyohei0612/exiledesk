@@ -16,7 +16,9 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type Component } from "vue";
 import { tr } from "../../i18n/lang";
 import { PAGES_ON, treePage, dailyPage } from "../../state/web-page";
-import { closeTreePage, openDailyPage, openSkinsPage, openTreePage, topOfPage } from "../../web/page";
+import { closeTreePage, openDailyPage, openSkinsPage, openTreePage, openVaalPage, topOfPage } from "../../web/page";
+import { vaalPage } from "../../web/vaal-page";
+import { flag } from "../../web/release-flags";
 import { usePhoneShape } from "../../utils/phone-shape";
 import { tabPicked } from "../../utils/tab-arrive";
 
@@ -61,6 +63,7 @@ const TAB = "g-tab min-w-[170px] gap-1.5 !inline-flex vo:min-w-0 vo:flex-1 vo:!p
       </button>
       <button v-if="EXTRA" type="button" role="tab" data-mode-tab="daily" :aria-selected="dailyOn" :class="[TAB_S, dailyOn ? 'on' : '']" @click="openDailyPage(); topOfPage()">{{ tr("デイリー", "Daily") }}</button>
       <slot />
+      <button v-if="EXTRA && flag('vaalGemWeb')" type="button" role="tab" data-mode-tab="vaal" :aria-selected="vaalPage" :class="[TAB_S, vaalPage ? 'on' : '']" @click="openVaalPage(); topOfPage()">{{ tr("ヴァールの天秤", "Vaal Scales") }}</button>
       <button v-if="EXTRA" type="button" role="tab" data-mode-tab="skins" :aria-selected="false" :class="TAB_S" @click="openSkinsPage(); topOfPage()">{{ tr("コスメティック", "Cosmetics") }}</button>
     </div>
     <component :is="DailyGoingPill" v-if="DailyGoingPill && !phone && seen" class="mode-tabs-going" />

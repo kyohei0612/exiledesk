@@ -31,7 +31,7 @@ import { track } from "./track";
 import { arriveKind, backNav, remember } from "./page-memo";
 import { REC } from "../utils/rec-mode";
 import { holdLeave } from "../state/simulator/tree-room";
-import { postOf, postPage, postQuery, postTitle } from "./post-page";
+import { postOf, postPage, postQuery, postTitle } from "./post-page"; import { vaalPage } from "./vaal-page"; import { flag } from "./release-flags";
 
 /** コスメティック = PoE2 で使える PoE1 のスキンの一覧のページ (?page=skins、views/skins/SkinsPage.vue はスキン部長。2026-10-25 オーナー)。開発版だけ (スイッチ skins) */
 export const skinsPage = ref(false);
@@ -199,7 +199,7 @@ function stateAt(i: number): Record<string, unknown> {
 /** ベース選び・計算機・要望のページを閉じる (別のページへ移る時) */
 function leaveSubPages(): void {
   feedbackPage.value = false;
-  skinsPage.value = false; postPage.value = null;
+  skinsPage.value = false; postPage.value = null; vaalPage.value = false;
   recipesPage.value = false;
   treePage.value = false;
   dailyPage.value = null;
@@ -236,7 +236,7 @@ export function openRecipesPage(): void {
     feedbackPage.value = false;
     treePage.value = false;
     dailyPage.value = null;
-    skinsPage.value = false;
+    skinsPage.value = false; vaalPage.value = false;
     recipesPage.value = true;
   });
 }
@@ -248,7 +248,7 @@ export function openTreePage(step: TreeStep = "tree"): void {
     feedbackPage.value = false;
     recipesPage.value = false;
     dailyPage.value = null;
-    skinsPage.value = false;
+    skinsPage.value = false; vaalPage.value = false;
     treeStep.value = step;
     treePage.value = true;
   };
@@ -271,7 +271,7 @@ export function openDailyPage(to: DailyView = { view: "list" }): void {
     feedbackPage.value = false;
     recipesPage.value = false;
     treePage.value = false;
-    skinsPage.value = false;
+    skinsPage.value = false; vaalPage.value = false;
     dailyPage.value = { ...to };
   });
 }
@@ -282,18 +282,16 @@ export function openSkinsPage(): void {
     feedbackPage.value = false;
     recipesPage.value = false;
     treePage.value = false;
-    dailyPage.value = null; postPage.value = null;
+    dailyPage.value = null; postPage.value = null; vaalPage.value = false;
     skinsPage.value = true;
   });
 }
 /** スキンの一覧のページを閉じてクラフトへ戻る */
-export function closeSkinsPage(): void {
-  skinsPage.value = false;
-}
+export function closeSkinsPage(): void { skinsPage.value = false; }
+/** ヴァールの天秤 (Web) のページを開く (上のタブの「ヴァールの天秤」、スイッチ vaalGemWeb。U-49g)。閉じるのは vaal-page.ts */
+export function openVaalPage(): void { leaveThen("page=vaal", () => { s.hold(null); leaveSubPages(); vaalPage.value = true; }); }
 /** デイリーのページを閉じてクラフトへ戻る (クラフト画面は隠していただけなので、前の状態のまま) */
-export function closeDailyPage(): void {
-  dailyPage.value = null;
-}
+export function closeDailyPage(): void { dailyPage.value = null; }
 /** デイリーのページ → URL の query (page と q) */
 function dailyQuery(d: DailyView): string {
   const q = new URLSearchParams({ page: d.view === "start" ? "daily-start" : "daily" });
@@ -316,7 +314,7 @@ function openBasePage(): void {
     recipesPage.value = false;
     treePage.value = false;
     dailyPage.value = null;
-    skinsPage.value = false;
+    skinsPage.value = false; vaalPage.value = false;
     basePage.value = true;
   });
 }
@@ -334,6 +332,7 @@ export const page = computed((): string => {
   if (treePage.value) return `page=sim-${treeStep.value}`;
   if (dailyPage.value) return dailyQuery(dailyPage.value);
   if (skinsPage.value) return "page=skins";
+  if (vaalPage.value) return "page=vaal";
   if (postPage.value) return postQuery(postPage.value); // 人が書く記事 (post-page.ts)
   if (routesOpen.value) return "page=routes";
   const id = topic.value?.id ?? course.value?.id;
@@ -352,6 +351,7 @@ export const pageTitle = computed((): string => {
   if (p === "page=recipes") return tr("レシピ — シミュレーター — ExileDesk", "Recipes — Simulator — ExileDesk");
   if (p === "page=sim-tree") return tr("クラフトの道 (ツリー) — ExileDesk", "Craft route tree — ExileDesk");
   if (p === "page=skins") return tr("コスメティック (PoE1 の MTX・スキン) — ExileDesk", "Cosmetics (PoE1 MTX & skins) — ExileDesk"); // 検索で「PoE2 MTX」と探す人向け (ブラック 10 代目の呼び名の決め)
+  if (p === "page=vaal") return tr("ヴァールの天秤 (ジェムコラプトの賭け) — ExileDesk", "Vaal Scales (gem corruption) — ExileDesk");
   if (p === "page=sim-base") return tr("ベースを選ぶ — シミュレーター — ExileDesk", "Choose a base — Simulator — ExileDesk");
   if (p === "page=sim-mods") return tr("完成の MOD — シミュレーター — ExileDesk", "Target mods — Simulator — ExileDesk");
   const d = dailyOf(p), pt = postTitle(p);
@@ -364,7 +364,7 @@ export const pageTitle = computed((): string => {
   return tr("ExileDesk — PoE2 クラフトシミュレーター", "ExileDesk — PoE2 Craft Simulator");
 });
 
-const PAGE_KEYS = ["guide", "base", "feedback", "routes", "recipes", "sim-tree", "sim-base", "sim-mods", "skins", "daily", "daily-start"];
+const PAGE_KEYS = ["guide", "base", "feedback", "routes", "recipes", "sim-tree", "sim-base", "sim-mods", "skins", "vaal", "daily", "daily-start"];
 function urlFor(p: string): string {
   const u = new URL(location.href);
   u.searchParams.delete("page");
@@ -404,8 +404,9 @@ function apply(p: string): void {
     if (d) { dailyPage.value = d; return; }
     dailyPage.value = null;
     if (p === "page=skins") { skinsPage.value = true; return; }
+    vaalPage.value = p === "page=vaal" && flag("vaalGemWeb"); if (vaalPage.value) return;
     postPage.value = postOf(p); if (postPage.value) return;
-    skinsPage.value = false;
+    skinsPage.value = false; vaalPage.value = false;
     if (p.startsWith("course=")) {
       const c = TOPIC_COURSES.find((x) => x.id === p.slice(7) && courseShown(x));
       if (c) { if (topic.value?.id !== c.id) { leaveSubPages(); s.hold(null); endLesson(); const at = courseBack?.id === c.id ? courseBack.at : 0; courseBack = undefined; startTopicAt(c, at); } return; }

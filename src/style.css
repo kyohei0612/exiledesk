@@ -334,6 +334,22 @@
     --exile-color-accent-soft:        hsl(var(--skin-hue) 100% 68% / 0.16);
     --exile-forge-glow-top:           hsl(var(--skin-hue) 100% 62% / 0.10);
   }
+  /* U-49g: ヴァールの天秤 (Web、web/vaal/) の中だけ、皮 (?skin=) に関わらず差し色をヴァールの赤に。光は選んだ道の札と「破壊」だけ */
+  [data-vaal-web] {
+    --exile-color-vaal-red:      #d8343c;
+    --exile-color-vaal-red-hi:   #ff6b62;
+    --exile-color-vaal-red-soft: rgba(216, 52, 60, 0.14);
+    --exile-color-vaal-red-edge: rgba(216, 52, 60, 0.6);
+    --exile-color-vaal-red-deep: #3a0508;
+    --exile-color-vaal-glow:     rgba(150, 20, 28, 0.16);
+    --exile-color-vaal-hero:     rgba(90, 12, 18, 0.35);
+    --exile-color-vaal-hand:     #e8b04a; /* 手で直した欄の琥珀の枠 */
+    --exile-color-vaal-mid:      #8a6a5a; /* 結果の帯: 売れる外れ */
+    --exile-color-vaal-miss:     #4a3e38; /* 結果の帯: 外れ */
+    --exile-color-accent-focus:       #ff6b62;
+    --exile-color-accent-focus-hover: #ff8a80;
+    --exile-color-accent-soft:        rgba(216, 52, 60, 0.16);
+  }
   /* 前の皮 (site-skin.ts) が <html> の style に書く地・面・線・鍛冶場の色は、印の画面では効かせない (style の上書きに勝つのは !important だけ) */
   :root[data-look="forge"][data-site-skin] {
     --exile-color-bg-canvas:   #0b0908 !important;

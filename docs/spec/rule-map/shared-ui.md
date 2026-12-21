@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 139 (印 121・口 18・表 0)。印のある行 129・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 140 (印 122・口 18・表 0)。印のある行 130・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -101,23 +101,24 @@
 | U-71 | 印 | src/web/release-flags.ts:(頭) |
 | U-72 | 口 | src/web/release-flags-list.ts:FLAGS |
 | U-73 | 口 | — |
-| U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/forge-ui.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> ほか 2 |
+| U-40 | 印 | src/components/ui/ModalShell.vue:<template>・src/styles/forge-ui.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/styles/vaal-web.css:<style> ほか 3 |
 | U-40b | 印 | src/components/for-share/mod-list/ModTable.vue:<template> |
 | U-41 | 口 | src/styles/forge-ui.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/StageModList.vue:<style>・src/views/daily/daily-forge.css:<style>・src/views/daily/daily-skin.css:<style> ほか 1 |
 | U-42 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/utils/fit-text.ts:(頭)・src/utils/fit-text.ts:live |
 | U-43 | 印 | src/styles/game-ui.css:<style>・src/utils/overflow-guard.ts:MARK |
 | U-44 | 印 | src/utils/overflow-guard.ts:MARK |
 | U-45 | 印 | src/components/decor/RichText.vue:<template>・src/styles/site-look.css:<style>・src/views/daily/daily-skin.css:<style> |
-| U-46 | 印 | scripts/lint-hex-ratchet.mjs:(頭)・src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style>・src/styles/forge-ui.css:<style> ほか 2 |
+| U-46 | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/lint-hex-ratchet.mjs:(頭)・src/components/for-share/mod-list/ModTable.vue:<template>・src/components/ui/data-note.ts:(頭)・src/style.css:<style> ほか 4 |
 | U-47 | 印 | src/utils/format-pct.ts:PctOpts |
-| U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style>・src/views/craft-stage/StageHomeBar.vue:<template> ほか 2 |
+| U-48 | 口 | src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style>・src/styles/vaal-web.css:<style> ほか 3 |
 | U-49 | 印 | src/components/for-share/ModeTabs.vue:dailyOn・src/style.css:<style>・src/styles/forge-site.css:<style>・src/styles/forge-ui.css:<style>・src/styles/site-look.css:<style> ほか 9 |
 | U-49b | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/SiteSkinPicker.vue:<template>・src/state/site-skin-table.ts:(頭)・src/state/site-skin.ts:(頭)・src/state/site-skin.ts:SiteSkinChoice ほか 8 |
 | U-49c | 印 | src/state/site-skin.ts:read・src/styles/skin-hide.css:<style> |
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
 | U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/utils/tab-arrive.ts:justArrivedByTab・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on ほか 2 |
 | U-49f | 印 | scripts/build-blog-pages.mjs:FRAME_CSS・scripts/check-emu-frame.mjs:(頭)・src/style.css:<style>・src/styles/emu-frame.css:<style>・src/web/look-mark.ts:EMU_FRAME |
-| U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭) |
+| U-49g | 印 | scripts/check-vaal-look.mjs:(頭)・src/style.css:<style>・src/styles/vaal-web.css:<style>・src/web/WebApp.vue:VaalWebPage・src/web/look-mark.ts:FORGE_PAGES ほか 8 |
+| U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭)・src/styles/vaal-web.css:<style> |
 | U-51 | 印 | src/components/for-share/shelf/CurrencyShelf.vue:foldFlip・src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |
 | U-53 | 印 | src/style.css:<style>・src/styles/game-ui.css:<style>・src/styles/site-look.css:<style>・src/utils/phone-pc-view.ts:(頭)・src/utils/phone-pc-view.ts:PC_VIEW_WIDTH ほか 16 |
