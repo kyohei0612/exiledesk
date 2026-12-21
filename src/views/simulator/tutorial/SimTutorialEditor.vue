@@ -70,14 +70,14 @@ async function save(): Promise<void> { const e = await saveTutData(); note.value
     <textarea data-tut-edit-en rows="2" style="background: rgba(255, 255, 255, 0.8)" class="g-plain w-full resize-y rounded border border-[#7a4b12]/40 bg-white/75 px-1.5 py-1 text-[13px] text-[#2b2217] placeholder:text-[#2b2217]/45" :placeholder="`English (empty = draft: ${draft[1]})`" :value="cur.en" @input="setText(textKey, 'en', ($event.target as HTMLTextAreaElement).value)" />
     <div class="flex flex-wrap items-center gap-1">
       <button type="button" data-tut-pick class="ted-btn" :aria-pressed="picking" @click="picking ? stopPick() : startPick()">{{ picking ? "選ぶのをやめる" : "場所を選ぶ" }}</button>
-      <button v-if="picked" type="button" class="ted-btn" :title="picked" @click="setTarget(textKey, null)">既定の場所に戻す</button>
+      <button data-ui="tut-edit-target-reset" v-if="picked" type="button" class="ted-btn" :title="picked" @click="setTarget(textKey, null)">既定の場所に戻す</button>
     </div>
     <div class="flex flex-wrap items-center gap-1">
       <span class="opacity-70">手順</span>
-      <button type="button" class="ted-btn" :disabled="idx <= 0" @click="move(-1)">↑</button>
-      <button type="button" class="ted-btn" :disabled="idx < 0 || idx >= tutData.steps.length - 1" @click="move(1)">↓</button>
+      <button data-ui="tut-edit-step-up" type="button" class="ted-btn" :disabled="idx <= 0" @click="move(-1)">↑</button>
+      <button data-ui="tut-edit-step-down" type="button" class="ted-btn" :disabled="idx < 0 || idx >= tutData.steps.length - 1" @click="move(1)">↓</button>
       <button type="button" data-tut-add-note class="ted-btn" @click="addNote">＋ 文だけの手順を後ろに</button>
-      <button type="button" class="ted-btn" @click="remove">この手順を消す</button>
+      <button data-ui="tut-edit-step-remove" type="button" class="ted-btn" @click="remove">この手順を消す</button>
     </div>
     <div class="flex items-center gap-2">
       <button type="button" data-tut-save class="ted-btn" :disabled="!tutDirty" @click="save">保存</button>

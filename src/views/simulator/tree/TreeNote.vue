@@ -23,9 +23,9 @@ onMounted(() => setTimeout(() => area.value?.focus(), 0));
   <div data-tree-note class="flex flex-col gap-2 text-[13px]">
     <div v-if="!embedded" class="flex items-center gap-2">
       <b class="flex-1 text-[14px]">{{ tr("この箱のメモ", "Note for this box") }}</b>
-      <button type="button" class="g-btn sm" @click="save(); emit('close')">{{ tr("閉じる", "Close") }}</button>
+      <button data-ui="tree-note-close" type="button" class="g-btn sm" @click="save(); emit('close')">{{ tr("閉じる", "Close") }}</button>
     </div>
     <textarea ref="area" v-model="text" data-tree-note-text rows="5" class="w-full rounded-md border border-white/15 bg-black/40 px-2 py-1 outline-none focus:border-amber-400/60" :placeholder="tr('例: ここで外れたら作り直す方が安い', 'e.g. Rebuilding is cheaper if this misses')" @blur="save" />
-    <button v-if="text" type="button" class="g-btn sm self-start" @click="text = ''; save()">{{ tr("メモを消す", "Delete note") }}</button>
+    <button data-ui="tree-note-clear" v-if="text" type="button" class="g-btn sm self-start" @click="text = ''; save()">{{ tr("メモを消す", "Delete note") }}</button>
   </div>
 </template>

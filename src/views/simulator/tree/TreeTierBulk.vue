@@ -132,7 +132,7 @@ function apply(): void {
       <div class="mb-2 flex items-baseline gap-2">
         <p class="flex-1 text-[15px] font-bold text-[#f2d27a]">{{ tr("狙うMODの一括ティア調整", "Adjust target mod tiers") }}</p>
         <span v-if="t.runReady.value" data-tree-tier-now class="text-[12px] tabular-nums text-white/70">{{ tr("今の完成率", "Now") }} <b class="text-[#f2d27a]">{{ pct(rates.now) }}</b></span>
-        <button type="button" class="rounded px-1.5 text-white/60 hover:bg-white/10 hover:text-white" :title="tr('閉じる', 'Close')" @click="emit('close')">×</button>
+        <button data-ui="tree-tier-close" type="button" class="rounded px-1.5 text-white/60 hover:bg-white/10 hover:text-white" :title="tr('閉じる', 'Close')" @click="emit('close')">×</button>
       </div>
       <div class="max-h-[60vh] overflow-y-auto">
         <div v-for="(l, i) in lines" :key="l.goal.modId + ':' + i" data-tree-tier-line :data-mod="l.goal.modId" :data-plain="l.plain ? '' : undefined" class="flex items-center gap-2 border-t border-white/[0.07] py-1.5">
@@ -153,7 +153,7 @@ function apply(): void {
       </div>
       <!-- 説明は初め閉じた「詳細ルール」の箇条書き (11-13 オーナー「ティア調整表の↓閉じてておけ、長ったらしい説明詳細ルールみたいなタイトルでいいから」) -->
       <details data-tree-tier-rules class="mt-2 text-[12px] leading-snug text-white/55">
-        <summary class="cursor-pointer select-none text-white/70">{{ tr("詳細ルール", "Rules") }}</summary>
+        <summary data-ui="tree-tier-rules" class="cursor-pointer select-none text-white/70">{{ tr("詳細ルール", "Rules") }}</summary>
         <ul class="mt-1 list-disc space-y-0.5 pl-5">
           <li v-if="upOn">{{ tr("今のティアより上にも下にも選べる", "Pick a tier above or below the current one") }}</li>
           <li v-else>{{ tr("選べるのは今のティアと、それより下だけ", "Only the current tier or lower") }}</li>
@@ -167,7 +167,7 @@ function apply(): void {
         </ul>
       </details>
       <div class="mt-2 flex justify-end gap-2">
-        <button type="button" class="g-btn sm" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
+        <button data-ui="tree-tier-cancel" type="button" class="g-btn sm" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
         <button type="button" data-tree-tier-apply class="g-btn sm" :disabled="!changed" @click="apply">{{ tr("決定", "Confirm") }}</button>
       </div>
     </div>

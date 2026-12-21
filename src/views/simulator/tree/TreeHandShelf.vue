@@ -362,7 +362,7 @@ function ok(): void {
         <slot v-if="!held" name="below-mod" /><!-- MOD 一覧の下 (カオススパムまでスキップ、hand A7)。カレンシーを持ったら消す -->
         <!-- 打たずに分ける (分かれ目) のボタンは 10-25 に外した (オーナー「分かれ道マジでややこしいからボタンいらない」)。分かれ目は見本の木にある物だけ、窓 TreeSplitPick で行を直せる -->
         <p v-if="delirHidden" data-tree-hand-delirium-off class="text-[12px] text-rose-200/90">{{ handName(DELIRIUM) }}: {{ tr("シミュでは使えない (付くノータブルがランダム)", "not usable in the simulator (the notable is random)") }}</p>
-        <div v-if="current" class="flex flex-wrap items-center gap-2 self-start"><button type="button" class="g-btn sm self-start" @click="emit('clear')">{{ tr("この手を消す (下も消える)", "Remove this craft (and below)") }}</button><TreeBackClear :box-id="boxId" /></div><!-- 戻りを外す (S-142s3、箱の × の代わり) -->
+        <div v-if="current" class="flex flex-wrap items-center gap-2 self-start"><button data-ui="tree-hand-clear" type="button" class="g-btn sm self-start" @click="emit('clear')">{{ tr("この手を消す (下も消える)", "Remove this craft (and below)") }}</button><TreeBackClear :box-id="boxId" /></div><!-- 戻りを外す (S-142s3、箱の × の代わり) -->
 
     <!-- 持っている物と、残した入力 (触媒の高貴のカタリストの品質・カオススパム) -->
     <div v-if="held" class="flex flex-col gap-1.5 rounded-md bg-white/[0.04] p-2">
@@ -387,7 +387,7 @@ function ok(): void {
         <!-- 狙い無し (MOD とは排他。前はお告げの列の札、10-25 オーナー「狙い無しも左のチェックに付けるといいね」) -->
         <TreeVeilCheck v-if="boneVeil || held === 'reveal' || addsRandomMod(held)" :no-check="held === 'reveal' || addsRandomMod(held)" :plain="addsRandomMod(held)" :box-id="boxId" :item="item" :hand="hand" :model-value="veilOn || held === 'reveal'" :mode="boneMode" @mode="setBoneMode" @update:model-value="setVeil" @add="addPicked" :chosen="checkedAims.map((a) => ({ aim: a, label: t.aimLabel(a), extra: extraOf(a) }))" @drop="dropPicked" @swap="tiers.swap" :echo="echo" @echo="(v) => (omens = v ? [...omens.filter((o) => o !== ECHO), ECHO] : omens.filter((o) => o !== ECHO))" /></template>
         <label v-if="freeShown" data-tree-hand-free class="tap-row flex min-h-7 cursor-pointer items-center gap-2" :title="tr('狙い無し (空きを 1 つ埋めるだけ。当たり / 外れに分けない)', 'No target (just fill an open slot; no hit / miss split)')">
-          <input type="checkbox" :checked="freeOn" @change="toggleFree($event)" />{{ tr("狙い無し (何が付いても次へ)", "No target (anything counts)") }}
+          <input data-ui="tree-hand-free" type="checkbox" :checked="freeOn" @change="toggleFree($event)" />{{ tr("狙い無し (何が付いても次へ)", "No target (anything counts)") }}
         </label></TreeAimRows>
       </div>
       <!-- 消去: 残したい MOD (10-27 オーナー)。既定は全部消えてよい = ✦ 以外は「n MOD 外れ MOD」、同じ形の箱になるまで消去の箱を並べる -->
@@ -442,7 +442,7 @@ function ok(): void {
             <TreeAimRows big :aims="ele2.rows(pagedAims)" :seconds="ele2.seconds.value" :singles="ele1.singles.value" :shown-of="(a, f) => ele1.shown(a, f, checked.includes(aimKey(a)))" @single="onSingle" :checked="checkedAims.map(aimKey)" :no-mod="noMod" :no-mod-title="noModTitle()" :free="freeShown" :frac-ids="item ? [...item.prefixes, ...item.suffixes].filter((m) => m.fractured).map((m) => m.modId) : []" @toggle="toggleAim"><template #mid><TreeAimLocked big :rows="lockedAims" />
             <TreeVeilCheck v-if="boneVeil || held === 'reveal' || addsRandomMod(held)" big :no-check="held === 'reveal' || addsRandomMod(held)" :plain="addsRandomMod(held)" :box-id="boxId" :item="item" :hand="hand" :model-value="veilOn || held === 'reveal'" :mode="boneMode" @mode="setBoneMode" @update:model-value="setVeil" @add="addPicked" :chosen="checkedAims.map((a) => ({ aim: a, label: t.aimLabel(a), extra: extraOf(a) }))" @drop="dropPicked" @swap="tiers.swap" :echo="echo" @echo="(v) => (omens = v ? [...omens.filter((o) => o !== ECHO), ECHO] : omens.filter((o) => o !== ECHO))" /></template>
             <label v-if="freeShown" data-tree-hand-free class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-white/10 bg-black/20 px-3">
-              <input type="checkbox" class="size-5 shrink-0" :checked="freeOn" @change="toggleFree($event)" /><span class="min-w-0 break-words">{{ tr("狙い無し (何が付いても次へ)", "No target (anything counts)") }}</span>
+              <input data-ui="tree-hand-free" type="checkbox" class="size-5 shrink-0" :checked="freeOn" @change="toggleFree($event)" /><span class="min-w-0 break-words">{{ tr("狙い無し (何が付いても次へ)", "No target (anything counts)") }}</span>
             </label></TreeAimRows>
           </div>
           <div v-if="keepShow && !k.isRemove.value" class="mt-3 text-left"><h3 class="mb-1.5 text-[15px] font-bold text-[#f0e4c8]">{{ tr("残したい MOD", "Mods to keep") }}</h3><TreeKeepList big :k="k" /></div>

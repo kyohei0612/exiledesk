@@ -96,7 +96,7 @@ const tierLabel = (tier: number): string => tierRankLabel(tier, props.mode !== "
   <div data-tree-mod-pick class="flex min-h-0 flex-col gap-2">
     <div v-if="!embedded" class="flex items-center gap-2">
       <b class="flex-1 text-[14px]">{{ title ?? (mode === "hit" ? tr("付く MOD (当たり) を選ぶ", "Pick the mod to hit") : tr("始まりの MOD を足す", "Add a starting mod")) }}</b>
-      <button type="button" class="g-btn sm" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
+      <button data-ui="tree-modpick-close" type="button" class="g-btn sm" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
     </div>
     <p class="text-[12px] opacity-70">{{ tr(`${jaTypeName(t.doc.value.base)} (アイテムレベル ${t.doc.value.itemLevel})`, `${t.doc.value.base} (item level ${t.doc.value.itemLevel})`) }}</p>
     <ul v-if="fromGoals" data-tree-goal-aims class="flex flex-col gap-1">
@@ -119,7 +119,7 @@ const tierLabel = (tier: number): string => tierRankLabel(tier, props.mode !== "
             <span class="shrink-0 rounded-sm bg-emerald-600/80 px-1 text-[11px] font-bold text-white">{{ r.tiers.length }}</span>
           </button>
           <div v-if="open === r.id" class="flex flex-wrap gap-1 px-2 pb-2">
-            <button v-for="tt in r.tiers" :key="`${tt.modId ?? r.id}|${tt.rank}`" type="button" class="max-w-full truncate vo:overflow-visible vo:whitespace-normal vo:break-words rounded-md border px-2 py-1 text-[12px]"
+            <button data-ui="tree-modpick-tier" v-for="tt in r.tiers" :key="`${tt.modId ?? r.id}|${tt.rank}`" type="button" class="max-w-full truncate vo:overflow-visible vo:whitespace-normal vo:break-words rounded-md border px-2 py-1 text-[12px]"
               :class="isCurrent(r, tt) ? 'border-amber-400/80 bg-amber-500/20 text-amber-100' : 'border-white/15 hover:border-amber-400/60'"
               :title="`${tt.text} (Lv ${tt.ilvl})`" @click="emit('pick', aimOf(r, tt))">{{ tierLabel(aimOf(r, tt).tier) }}{{ tt.modId ? ` ${tt.text}` : "" }}</button>
           </div>

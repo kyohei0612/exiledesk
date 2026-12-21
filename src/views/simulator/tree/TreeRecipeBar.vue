@@ -315,7 +315,7 @@ onBeforeUnmount(() => { window.removeEventListener("keydown", onKey, true); clea
       </div>
       <span class="flex shrink-0 items-center gap-1.5 border-t border-white/10 pt-1.5">
         <input v-model="url" data-tree-recipe-url type="text" inputmode="url" spellcheck="false" autocomplete="off" class="h-8 min-w-0 flex-1 rounded border border-white/15 bg-black/40 px-2 outline-none placeholder:opacity-45 focus:border-amber-400/60" :placeholder="tr('共有されたレシピの URL を貼る', 'Paste a shared recipe URL')" @paste="onPaste" @keydown.enter.prevent="openUrl" />
-        <button type="button" class="g-btn sm" :disabled="!url.trim()" @click="openUrl">{{ tr("開く", "Open") }}</button>
+        <button data-ui="tree-recipe-url-open" type="button" class="g-btn sm" :disabled="!url.trim()" @click="openUrl">{{ tr("開く", "Open") }}</button>
       </span>
       <p v-if="urlNote" class="shrink-0 text-amber-200">{{ urlNote }}</p>
       <div class="flex shrink-0 flex-wrap gap-1.5">

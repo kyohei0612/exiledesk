@@ -225,7 +225,7 @@ const order = computed(() => [...Array(topic.value?.steps.length ?? 0).keys()]);
       <button type="button" data-topic-retry class="g-btn sm max-md:w-full max-md:justify-center" :class="(topic?.steps.length ?? 0) > 1 ? '' : 'mr-auto max-md:mr-0'" :disabled="!canRetry" @click="retryStep">{{ tr("もう一度", "Try again") }}</button>
       <button v-if="(topic?.steps.length ?? 0) > 1" type="button" data-topic-restart class="g-btn sm mr-auto max-md:mr-0 max-md:w-full max-md:justify-center" @click="restartCourse">{{ tr("最初から", "Restart") }}</button>
       <button type="button" data-topic-mods class="g-btn sm max-md:w-full max-md:justify-center" :title="tr('このベースに付く MOD (Tab でも開く)', 'Mods for this base (Tab also opens it)')" @click="s.modOverlay.value = true">{{ tr("MOD 一覧", "Mod list") }}</button>
-      <button type="button" class="g-btn sm max-md:w-full max-md:justify-center" @click="quitLesson">{{ tr("コースをやめる", "Quit course") }}</button>
+      <button data-ui="topic-quit" type="button" class="g-btn sm max-md:w-full max-md:justify-center" @click="quitLesson">{{ tr("コースをやめる", "Quit course") }}</button>
     </div>
     <div v-if="topicStep" data-topic-now class="rounded-lg border-2 border-amber-300/50 bg-amber-500/[0.08] px-3 py-2">
       <p class="flex items-baseline justify-between gap-2 text-[11px] font-bold text-amber-200"><span>{{ tr(`${topicAt + 1} 手目: これを使ってみる`, `Step ${topicAt + 1}: try this`) }}</span><span data-topic-progressclass="tabular-nums text-[13px]">{{ Math.min(topicAt, topic.steps.length) }} / {{ topic.steps.length }}</span></p>
@@ -266,7 +266,7 @@ const order = computed(() => [...Array(topic.value?.steps.length ?? 0).keys()]);
       <div v-else-if="topicStep.step.how" data-topic-how class="mt-1.5 rounded-lg bg-black/25 px-2.5 py-2">
         <p class="text-[14px] text-[var(--exile-color-text-primary)]">{{ t2(topicStep.step.how[0]!) }}</p>
         <details v-if="topicStep.step.how.length > 1" :key="topicAt" data-topic-how-more class="mt-1">
-          <summary class="cursor-pointer text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr("詳しく", "More") }}</summary>
+          <summary data-ui="topic-how-more" class="cursor-pointer text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr("詳しく", "More") }}</summary>
           <ul class="mt-1 grid gap-1">
             <li v-for="(l, i) in topicStep.step.how.slice(1)" :key="i" class="flex gap-1.5 text-[13px] text-[var(--exile-color-text-primary)]"><span class="text-amber-300/70">・</span><span>{{ t2(l) }}</span></li>
           </ul>
@@ -310,7 +310,7 @@ const order = computed(() => [...Array(topic.value?.steps.length ?? 0).keys()]);
       <p class="text-[11px] font-bold text-[var(--exile-color-text-tertiary)]">{{ tr("前の手で起きたこと", "What the last move did") }}: {{ nameOf(last.out.currency) }}</p>
       <!-- 付いた / 消えた MOD のティア・MOD レベル・側も出す (2026-10-17 オーナー「結局何レベルの奴がついてるかの体験ができない」) -->
       <p v-for="(c, i) in lastRows?.changed ?? []" :key="'c' + i" class="text-[12px] text-sky-200"><template v-if="c.fractured">{{ tr("固定された", "Fractured") }}: {{ modText(c.after) }}</template><template v-else>{{ tr("数字が変わった", "Numbers changed") }}: <span class="text-sky-200/60">{{ modText(c.before) }}</span> → {{ modText(c.after) }}</template> <span class="whitespace-nowrap text-[11px] text-sky-200/60">({{ modInfo(c.after) }})</span></p>
-      <button v-for="(m, i) in lastRows?.added ?? []" :key="'a' + i" type="button" class="g-plain block text-left text-[12px] text-emerald-300 hover:underline" :title="tr('MOD 一覧のこの行へ', 'Show in the mod list')" @click="jump(m.modId)">＋ {{ modText(m) }} <span class="whitespace-nowrap text-[11px] text-emerald-200/70">({{ modInfo(m) }})</span></button>
+      <button data-ui="topic-added-jump" v-for="(m, i) in lastRows?.added ?? []" :key="'a' + i" type="button" class="g-plain block text-left text-[12px] text-emerald-300 hover:underline" :title="tr('MOD 一覧のこの行へ', 'Show in the mod list')" @click="jump(m.modId)">＋ {{ modText(m) }} <span class="whitespace-nowrap text-[11px] text-emerald-200/70">({{ modInfo(m) }})</span></button>
       <p v-for="(m, i) in lastRows?.removed ?? []" :key="'r' + i" class="text-[12px] text-rose-300"><span class="line-through">－ {{ modText(m) }}</span> <span class="whitespace-nowrap text-[11px] text-rose-300/70">({{ modInfo(m) }})</span></p>
       <p v-if="!last.added.length && !last.removed.length && !lastRows?.changed.length" class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("MOD の出入りは無し (数値・品質・レアリティなどが変わる手)", "No mod added or removed (values, quality, rarity and so on changed)") }}</p>
     </div>
@@ -329,7 +329,7 @@ const order = computed(() => [...Array(topic.value?.steps.length ?? 0).keys()]);
     <ol class="mt-2 columns-2 gap-x-2">
       <li v-for="i in order" :key="i" class="mb-0.5 break-inside-avoid">
         <!-- 押すとその手から (次へと同じ動き。2026-10-17 オーナー「やっぱりクリックできるように、挙動は次へを押した時と同じ」) -->
-        <button type="button" class="g-plain flex w-full min-w-0 items-center gap-2 rounded px-1.5 py-0.5 text-left hover:bg-white/5" :class="i === topicAt ? 'bg-amber-500/10' : ''" @click="lessonJump(i)">
+        <button data-ui="topic-step-jump" type="button" class="g-plain flex w-full min-w-0 items-center gap-2 rounded px-1.5 py-0.5 text-left hover:bg-white/5" :class="i === topicAt ? 'bg-amber-500/10' : ''" @click="lessonJump(i)">
           <span class="grid size-4 shrink-0 place-items-center rounded-full text-[10px] font-bold" :class="i < topicAt ? 'bg-emerald-400 text-black' : i === topicAt ? 'bg-amber-400 text-black' : 'border border-white/25 text-white/50'">{{ i < topicAt ? "✓" : "" }}</span>
           <span class="min-w-0 flex-1 truncate text-[12px] max-md:whitespace-normal max-md:text-[11px] max-md:leading-tight" :class="i < topicAt ? 'text-emerald-100/80' : 'text-[var(--exile-color-text-secondary)]'">{{ listName(topic.steps[i]!) }}</span>
         </button>

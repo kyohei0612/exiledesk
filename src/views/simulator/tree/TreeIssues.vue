@@ -34,7 +34,7 @@ function go(id: string): void { if (id) emit("go", id); }
     <div class="flex items-center gap-2">
       <b :class="issues.length ? 'text-rose-200' : busy ? 'text-[#d8ccb4]' : 'text-emerald-200'">{{ issues.length ? holesCount(unsetN || groups.length) : busy ? tr("精査中", "Checking") : tr("未設定は無かった (5 人で全部の枝を通した)", "Nothing unset (all branches walked by 5 runs)") }}</b>
       <BusyTag v-if="busy" :text="busy.text" :n="busy.n" :of="busy.of" />
-      <button type="button" class="g-btn sm ml-auto" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
+      <button data-ui="tree-issues-close" type="button" class="g-btn sm ml-auto" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
     </div>
     <p v-if="issues.length" data-tree-issues-what class="opacity-70">{{ holesWhat() }}</p>
     <div v-for="g in groups" :key="g.boxId || '-'" data-tree-issue-group :data-box-id="g.boxId || undefined" class="flex shrink-0 flex-col">
@@ -49,7 +49,7 @@ function go(id: string): void { if (id) emit("go", id); }
         </span>
       </div>
       <!-- 詳しい文は開いた時だけ (止まりの訳、11-08) -->
-      <details v-for="(x, i) in g.rows.filter((r) => r.detail)" :key="`d${i}`" data-tree-issue-detail class="ml-7 opacity-70"><summary class="cursor-pointer select-none">{{ tr("詳しく", "Details") }}</summary><p class="break-words">{{ x.detail }}</p></details>
+      <details v-for="(x, i) in g.rows.filter((r) => r.detail)" :key="`d${i}`" data-tree-issue-detail class="ml-7 opacity-70"><summary data-ui="tree-issue-detail" class="cursor-pointer select-none">{{ tr("詳しく", "Details") }}</summary><p class="break-words">{{ x.detail }}</p></details>
       <button v-if="g.rows.some((x) => x.kind === 'orphan')" type="button" data-tree-issue-report class="g-btn sm ml-7 mt-0.5 self-start" @click="emit('report')">{{ tr("要望・バグを送る", "Send feedback") }}</button><!-- 一覧は閉じない: 要望の窓を閉じると一覧が開いたまま戻る (11-08 オーナー「なこして」) -->
     </div>
   </div>

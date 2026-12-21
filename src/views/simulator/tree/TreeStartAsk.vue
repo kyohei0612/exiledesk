@@ -98,14 +98,14 @@ function decide(): void {
         <p data-tree-start-ask-note role="note" :class="NOTE_CLS">{{ noteText }}</p>
         <p class="text-[12px] opacity-70">{{ tr("フラクチャー (✦) にする MOD を選ぶ", "Pick the mods to fracture (✦)") }}</p>
         <label v-for="a in fracGoals" :key="aimKey(a)" data-tree-start-ask-mod class="tap-row flex min-w-0 cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="onePicks.includes(aimKey(a)) ? 'bg-[rgba(163,52,42,0.35)]' : ''">
-          <input v-model="onePicks" type="checkbox" :value="aimKey(a)" class="mt-1 shrink-0" />
+          <input data-ui="tree-start-ask-mod" v-model="onePicks" type="checkbox" :value="aimKey(a)" class="mt-1 shrink-0" />
           <span class="min-w-0 break-words" :class="onePicks.includes(aimKey(a)) ? 'text-mod-fractured' : 'text-[#c8c8ff]'">{{ onePicks.includes(aimKey(a)) ? "✦ " : "" }}{{ t.aimLabel(a) }}</span>
         </label>
       </section>
       <!-- (a) / (b): MOD が決まっている時だけ -->
       <div v-if="pickedGoal && !multiWhite" data-tree-start-ask-from class="flex flex-col gap-1.5 pl-4">
         <label v-for="o in FROMS" :key="o.k" :data-tree-start-ask-from-k="o.k" class="g-item flex cursor-pointer items-start gap-2 bg-black/50 px-3 py-2 hover:bg-white/[0.06]" :class="from === o.k ? 'bg-[rgba(163,52,42,0.35)]' : ''">
-          <input v-model="from" type="radio" name="tree-start-ask-from" :value="o.k" class="mt-1 shrink-0" />
+          <input :data-ui="'tree-start-ask-from=' + o.k" v-model="from" type="radio" name="tree-start-ask-from" :value="o.k" class="mt-1 shrink-0" />
           <span class="flex min-w-0 flex-col gap-0.5"><b class="text-[var(--exile-color-text-title)]">{{ tr(...o.title) }}</b><span class="break-words text-[12px] opacity-75">{{ tr(...o.sub) }}</span></span>
         </label>
       </div>
@@ -114,11 +114,11 @@ function decide(): void {
         <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ tr("ベースの始め方を選ぶ (フラクチャー無し)", "Choose how the base starts (no fracture)") }}</b>
         <span class="text-[12px] opacity-70">{{ tr("✦ を付けない。狙いが全部ランダムで付くまで回すので、ふつうは高くつく", "No ✦. Every target has to roll at random, so it usually costs more") }}</span>
         <label data-tree-start-base-normal class="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="!onePicks.length && way === 'normal' ? 'bg-[rgba(163,52,42,0.35)]' : ''">
-          <input type="radio" name="tree-start-base-way" :checked="!onePicks.length && way === 'normal'" class="mt-1 shrink-0" @change="pickWay('normal')" />
+          <input data-ui="tree-start-base=normal" type="radio" name="tree-start-base-way" :checked="!onePicks.length && way === 'normal'" class="mt-1 shrink-0" @change="pickWay('normal')" />
           <b class="text-[var(--exile-color-text-title)]">{{ normalTitle }}</b>
         </label>
         <label data-tree-start-base-plus class="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-white/[0.06]" :class="!onePicks.length && way === 'plus' ? 'bg-[rgba(163,52,42,0.35)]' : ''">
-          <input type="radio" name="tree-start-base-way" :checked="!onePicks.length && way === 'plus'" class="mt-1 shrink-0" @change="pickWay('plus')" />
+          <input data-ui="tree-start-base=plus" type="radio" name="tree-start-base-way" :checked="!onePicks.length && way === 'plus'" class="mt-1 shrink-0" @change="pickWay('plus')" />
           <span class="flex min-w-0 flex-col gap-0.5">
             <b class="text-[var(--exile-color-text-title)]">{{ plusTitle }}</b>
             <span class="text-[12px] opacity-75">{{ tr("選ぶとスタートの窓が開き、狙いの MOD・外れ MOD を付けて始められる", "Opens the start window to add target or miss mods") }}</span>
@@ -130,7 +130,7 @@ function decide(): void {
         </div>
       </section>
       <div class="flex justify-end gap-2">
-        <button type="button" class="g-btn sm" @click="cancelAll">{{ tr("やめる", "Cancel") }}</button>
+        <button data-ui="tree-start-ask-cancel" type="button" class="g-btn sm" @click="cancelAll">{{ tr("やめる", "Cancel") }}</button>
         <button type="button" data-tree-start-ask-go class="g-btn-red min-h-10 px-4" @click="decide">{{ tr("これで始める (ツリーへ)", "Start (to the tree)") }}</button>
       </div>
     </div>

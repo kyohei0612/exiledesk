@@ -311,7 +311,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <!-- 保存は名前を聞かずその場で (開いていたレシピなら上書き、tree-save.ts。10-26 オーナー「保存しますかって聞かれたら保存でおｋ」) -->
         <button type="button" data-tree-base-save class="g-btn sm" @click="changeBase(true)">{{ tr("保存して替える", "Save and change") }}</button>
         <button type="button" data-tree-base-ok class="g-btn sm" @click="changeBase(false)">{{ tr("保存せず替える", "Change without saving") }}</button>
-        <button type="button" class="g-btn sm" @click="asking = null">{{ tr("やめる", "Cancel") }}</button>
+        <button data-ui="tree-base-cancel" type="button" class="g-btn sm" @click="asking = null">{{ tr("やめる", "Cancel") }}</button>
       </div>
       <!-- エミュのベースのページと同じ作り (共通の BasePickBody: 帯 + ベースの一覧、未選択の時は人気のベースを上に)。帯はシミュの説明で「すぐ試す」は無し (10-23 オーナー) -->
       <!-- key: 白紙の判定が後から立つと (上の watch)、一覧は金の指輪の部位を開いた形で作られた後で、指輪の 1 回目の押しが畳むだけになっていた (猿 8 匹中 8 匹、10-25)。未選択に変わったら作り直して部位を閉じる -->
@@ -375,7 +375,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <div class="py-1 vo:hidden"><button type="button" data-tree-goal-done class="g-btn-red min-h-11 w-full px-4 text-[14px]" @click="toTree()">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
         <!-- 説明は 1 つの事 = 1 行 (10-24 オーナー「・で区切って行で分ける、1 行は折り返して OK」)。PC も既定で畳む (11-08 夜オーナー「畳んでくれ説明文」) -->
         <details data-tree-goal-help-wrap :open="helpOpen" @toggle="helpOpen = ($event.target as HTMLDetailsElement).open">
-          <summary class="cursor-pointer text-[12px] opacity-70">{{ tr("狙い・フラクチャーの使い方", "How targets and fracture work") }}</summary>
+          <summary data-ui="tree-goal-help" class="cursor-pointer text-[12px] opacity-70">{{ tr("狙い・フラクチャーの使い方", "How targets and fracture work") }}</summary>
           <ul data-tree-goal-help class="flex list-disc flex-col gap-0.5 pl-4 text-[12px] opacity-70">
             <li data-tree-goal-attach-help>{{ tr("付ける: 付け方 (ふつう・フラクチャー・冒涜) を選ぶ。その付け方で出ない物は灰色で、押すと訳。冒涜は付け方の覚えだけ (何個でも)。エッセンスの MOD は「ふつう」で付ける", "Add: pick how it is added (Normal / Fracture / Desecrate). Greyed ways can't give that mod; click for why. Desecrate is only a note (any number). Essence mods use Normal") }}</li>
             <li data-tree-goal-flux-help>{{ tr("フラックス: 耐性のティアの「付ける」の中の「◇ フラックス」から選ぶ。選ぶとそのティアを狙いにして、完成形のカードはそのフラックスを打った後の形 (フラックスは 1 つ。ツリーの中でいつ打ってもよく、品がその形に合えば完成)", "Flux: under Add on resistance tiers. Picking one makes that tier a target and shows the final item after the Flux (one Flux; use it anywhere in the tree, finished once the item matches)") }}</li>
@@ -391,7 +391,7 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
          「決めた」(決める手の赤 g-btn-red、1 画面 1 つ) はカードと説明の下へ移した (10-24 オーナー) -->
     <template v-if="step === 2" #footer>
       <div class="flex w-full items-center gap-2">
-        <button type="button" class="g-btn sm" @click="go(1)">{{ tr("← ベース", "← Base") }}</button>
+        <button data-ui="tree-goal-back" type="button" class="g-btn sm" @click="go(1)">{{ tr("← ベース", "← Base") }}</button>
       </div>
     </template>
     <ModalShell v-if="needMod" :open="true" layer="confirm" rec="tree-goal-need-mod" :title="tr('MOD を決めてください', 'Choose a mod')" width="w-full max-w-sm" body-class="px-4 py-3" @close="needMod = null">

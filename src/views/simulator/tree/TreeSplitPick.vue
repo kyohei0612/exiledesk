@@ -45,7 +45,7 @@ const SIDES: Array<[Side, string, string]> = [["suffix", "サフィ", "Suffix"],
   <div data-tree-split-pick class="flex min-h-0 flex-1 flex-col gap-3 text-[13px]">
     <div v-if="!embedded" class="flex items-center gap-2">
       <b class="flex-1 text-[14px]">◇ {{ tr("分かれ目 (打たずに分ける)", "Split (no craft)") }}</b>
-      <button type="button" class="g-btn sm" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
+      <button data-ui="tree-split-close" type="button" class="g-btn sm" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
     </div>
     <p class="text-[11px] opacity-65">{{ tr("上の行から見て、最初に合った行の下の箱へ進む。下の箱に次の手か ↩ (既にある箱へ) を付ける", "Rows are checked from the top; the first match goes to the box below it. Give that box a craft or a ↩ return") }}</p>
     <ol class="flex flex-col gap-1.5">
@@ -56,7 +56,7 @@ const SIDES: Array<[Side, string, string]> = [["suffix", "サフィ", "Suffix"],
             <select data-tree-split-kind class="h-7 min-w-0 flex-1 rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="rowOf(r.when).kind!" @change="setRow(i, { kind: ($event.target as HTMLSelectElement).value as Kind })">
               <option v-for="k in KINDS" :key="k[0]" :value="k[0]">{{ tr(k[1], k[2]) }}</option>
             </select>
-            <button type="button" class="shrink-0 px-1 opacity-60 hover:opacity-100" :title="tr('この行を消す (下の箱も消える)', 'Remove this row (and the box below)')" @click="removeRow(i)">×</button>
+            <button data-ui="tree-split-row-remove" type="button" class="shrink-0 px-1 opacity-60 hover:opacity-100" :title="tr('この行を消す (下の箱も消える)', 'Remove this row (and the box below)')" @click="removeRow(i)">×</button>
           </div>
           <div v-if="rowOf(r.when).kind !== 'none'" class="flex items-center gap-1.5 pl-4">
             <select v-if="rowOf(r.when).kind === 'junk'" data-tree-split-side class="h-7 rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="rowOf(r.when).side" @change="setRow(i, { side: ($event.target as HTMLSelectElement).value as Side })">
@@ -70,6 +70,6 @@ const SIDES: Array<[Side, string, string]> = [["suffix", "サフィ", "Suffix"],
       </li>
     </ol>
     <button type="button" data-tree-split-add class="g-btn sm self-start" @click="addRow">{{ tr("＋ 行を足す", "+ Add a row") }}</button>
-    <button type="button" class="g-btn sm mt-auto self-start" :title="tr('ふつうの箱に戻す (行の箱と、その下も消える)', 'Back to a plain box (row boxes and below are removed)')" @click="stop">{{ tr("分かれ目をやめる", "Remove the split") }}</button>
+    <button data-ui="tree-split-stop" type="button" class="g-btn sm mt-auto self-start" :title="tr('ふつうの箱に戻す (行の箱と、その下も消える)', 'Back to a plain box (row boxes and below are removed)')" @click="stop">{{ tr("分かれ目をやめる", "Remove the split") }}</button>
   </div>
 </template>

@@ -90,7 +90,7 @@ function pick(a: Aim): void {
   <template v-if="!noCheck">
     <template v-for="m in MODES" :key="m.k">
       <label data-tree-hand-veil :data-veil-mode="m.k" class="flex cursor-pointer items-center" :class="big ? 'min-h-11 gap-3 rounded-lg border border-white/10 bg-black/20 px-3' : 'min-h-7 gap-2'">
-        <input type="radio" class="shrink-0" :class="big ? 'size-5' : ''" :checked="mode === m.k" @change="($event.target as HTMLInputElement).checked = mode === m.k; onMode(m.k)" @click="m.k === 'reveal' && mode === 'reveal' && (picking = true)" /><!-- 選ばれている丸は押しても change が来ないので click で開く (④) -->
+        <input :data-ui="'tree-hand-veil=' + m.k" type="radio" class="shrink-0" :class="big ? 'size-5' : ''" :checked="mode === m.k" @change="($event.target as HTMLInputElement).checked = mode === m.k; onMode(m.k)" @click="m.k === 'reveal' && mode === 'reveal' && (picking = true)" /><!-- 選ばれている丸は押しても change が来ないので click で開く (④) -->
         <span class="min-w-0 break-words">{{ m.label }}</span>
       </label>
       <template v-if="mode === m.k && m.k !== 'keep'">
@@ -104,7 +104,7 @@ function pick(a: Aim): void {
     </template>
   </template>
   <label v-if="noCheck && !plain" data-tree-hand-veil-echo class="flex cursor-pointer items-center" :class="big ? 'min-h-11 gap-3 rounded-lg border border-white/10 bg-black/20 px-3' : 'tap-row min-h-7 gap-2 pl-5'">
-    <input type="checkbox" class="shrink-0" :class="big ? 'size-5' : ''" :checked="!!echo" @change="emit('echo', ($event.target as HTMLInputElement).checked)" />
+    <input data-ui="tree-hand-veil-echo" type="checkbox" class="shrink-0" :class="big ? 'size-5' : ''" :checked="!!echo" @change="emit('echo', ($event.target as HTMLInputElement).checked)" />
     <span class="min-w-0 break-words">{{ handName(ECHO) }} ({{ tr("候補を 1 回引き直す", "reroll the options once") }})</span>
   </label>
   <button v-if="noCheck" type="button" data-tree-hand-veil-more :data-tree-hand-add-aim="plain ? '' : undefined" class="g-btn sm self-start" :class="big ? '!min-h-11' : ''" @click="picking = true">{{ plain ? tr("＋ 狙いの MOD を足す", "+ Add a target mod") : tr("発現で選ぶ MOD を選ぶ", "Pick the mod to reveal") }}</button>

@@ -123,7 +123,7 @@ function stepLabel(c: TopicCourse, st: TopicStep): string {
               <p class="px-1.5 pb-1 text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr("押すとその手から始める", "Click a step to start there") }}</p>
               <ol data-topic-card-steps class="columns-2 gap-x-2">
                 <li v-for="(st, i) in c.steps" :key="i" class="mb-0.5 break-inside-avoid">
-                  <button type="button" class="g-plain flex w-full min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-left hover:bg-white/5" :disabled="!s.data.value" :title="tr('この手から始める', 'Start from this step')" @click="startTopicAt(c, i)">
+                  <button data-ui="course-list-step" type="button" class="g-plain flex w-full min-w-0 items-center gap-1.5 rounded px-1.5 py-0.5 text-left hover:bg-white/5" :disabled="!s.data.value" :title="tr('この手から始める', 'Start from this step')" @click="startTopicAt(c, i)">
                     <span class="w-5 shrink-0 text-right text-[10px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ i + 1 }}</span>
                     <span class="min-w-0 flex-1 truncate text-[12px] text-[var(--exile-color-text-secondary)] max-md:whitespace-normal max-md:text-[11px] max-md:leading-tight">{{ stepLabel(c, st) }}</span>
                   </button>

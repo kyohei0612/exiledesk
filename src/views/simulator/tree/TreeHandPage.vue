@@ -40,12 +40,12 @@ function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only:
   <ModalShell :open="true" rec="tree-hand" :title="title" :close-title="tr('ツリーへ戻る (Esc / 枠の外を押す)', 'Back to the tree (Esc / click outside)')" width="w-[94%] max-w-[1500px] vo:w-full pcv:h-[88%]" full-on-phone body-class="px-3 pb-3" @close="emit('close')">
     <div v-if="more" class="mb-2 flex flex-wrap items-center gap-2 text-[13px]" data-tree-held-more>
       <span class="text-[var(--c-muted,#a99)]">{{ tr("どれも出なかった時:", "When none hit:") }}</span>
-      <button type="button" class="rounded border px-3 py-1" :class="!asHeld ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 text-white/70'" :aria-pressed="!asHeld" @click="asHeld = false">{{ (!asHeld ? "● " : "") + tr("打つ (リセットなど)", "Use (reset etc.)") }}</button>
-      <button type="button" class="rounded border px-3 py-1" :class="asHeld ? 'border-violet-400 bg-violet-400/15 text-violet-200' : 'border-white/15 text-white/70'" :aria-pressed="asHeld" @click="asHeld = true">{{ (asHeld ? "● " : "") + tr("持つ (もう 1 つ予見で見る)", "Hold (foresee one more)") }}</button>
+      <button data-ui="tree-hand-none=use" type="button" class="rounded border px-3 py-1" :class="!asHeld ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 text-white/70'" :aria-pressed="!asHeld" @click="asHeld = false">{{ (!asHeld ? "● " : "") + tr("打つ (リセットなど)", "Use (reset etc.)") }}</button>
+      <button data-ui="tree-hand-none=hold" type="button" class="rounded border px-3 py-1" :class="asHeld ? 'border-violet-400 bg-violet-400/15 text-violet-200' : 'border-white/15 text-white/70'" :aria-pressed="asHeld" @click="asHeld = true">{{ (asHeld ? "● " : "") + tr("持つ (もう 1 つ予見で見る)", "Hold (foresee one more)") }}</button>
       <span v-if="asHeld" class="text-[12px] text-violet-200/80">{{ tr("前の持つ手でどれも出なかった人が、この手の予見を見て、狙いが出たら打つ", "Players with no hit from the earlier held crafts foresee this one and use it on a hit") }}</span>
     </div>
     <label v-if="mates" class="tap-y mb-2 flex w-fit cursor-pointer items-center gap-2 text-[13px]" data-tree-hand-bulk>
-      <input v-model="bulkOn" type="checkbox" class="h-4 w-4 accent-amber-400" />
+      <input data-ui="tree-hand-bulk" v-model="bulkOn" type="checkbox" class="h-4 w-4 accent-amber-400" />
       <span>{{ tr(`同じ手の箱 ${mates} 個もまとめて替える`, `Also change the ${mates} other box${mates > 1 ? "es" : ""} with the same craft`) }}</span>
       <span class="text-[12px] text-[var(--c-muted,#a99)]">{{ tr("(☑ の狙いは箱ごとのまま・打てない箱は替えない)", "(each box keeps its own targets; boxes that can't take it are left as is)") }}</span>
     </label>
@@ -53,7 +53,7 @@ function pick(hand: Hand, kind: HandKind, aims: Aim[], pre: string | null, only:
       <!-- カオススパムまでスキップは MOD 一覧の下、カレンシーを持ったら消える (hand A7、11-16 オーナー「スパムスキップはモッド一覧の下に表示。カレンシーもったら消えるでおk」) -->
       <template #below-mod>
     <div v-if="skipOk" class="flex flex-col items-start gap-1 text-[13px]" data-tree-chaos-skip>
-      <button type="button" class="g-btn sm" :title="tr('変成 → 増強 → 王者を狙い無しで置き、消去 (全部消えてよい) の結果の箱までツリーを組む (1 つ戻すで戻せる)', 'Place Transmutation → Augmentation → Regal with no target, then Annulment (any mod may go), and build the tree up to its result boxes (undo restores it)')" @click="emit('skip')">{{ tr("カオススパムまでスキップ", "Skip to chaos spam") }}</button>
+      <button data-ui="tree-chaos-skip" type="button" class="g-btn sm" :title="tr('変成 → 増強 → 王者を狙い無しで置き、消去 (全部消えてよい) の結果の箱までツリーを組む (1 つ戻すで戻せる)', 'Place Transmutation → Augmentation → Regal with no target, then Annulment (any mod may go), and build the tree up to its result boxes (undo restores it)')" @click="emit('skip')">{{ tr("カオススパムまでスキップ", "Skip to chaos spam") }}</button>
       <span class="text-[12px] text-[var(--c-muted,#a99)]">{{ tr("変成 → 増強 → 王者 → 消去 まで自動で組む", "Builds Transmutation → Augmentation → Regal → Annulment for you") }}</span>
     </div>
       </template>

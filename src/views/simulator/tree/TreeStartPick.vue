@@ -127,7 +127,7 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
       <!-- (start H5・start H6) 始まりの格: マジックの枠 (プレ 1・サフィ 1) に入る形だけマジック / レアを選べる -->
       <label v-if="fromWhite && used && fitsMagic && magicBase" data-tree-start-rarity class="flex items-center gap-2">
         <span class="flex-1">{{ tr("始まりの格", "Start rarity") }}</span>
-        <select class="h-7 rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="st.asRare ? 'rare' : 'magic'" @change="setAsRare(($event.target as HTMLSelectElement).value === 'rare')">
+        <select data-ui="tree-start-rarity" class="h-7 rounded-md border border-white/15 bg-black/40 px-1 text-[12px]" :value="st.asRare ? 'rare' : 'magic'" @change="setAsRare(($event.target as HTMLSelectElement).value === 'rare')">
           <option value="magic">{{ tr("マジックで始める", "Start as Magic") }}</option>
           <option value="rare">{{ tr("レアで始める", "Start as Rare") }}</option>
         </select>
@@ -145,7 +145,7 @@ const problem = computed(() => (s.data.value ? startItemOf(s.data.value, t.doc.v
       </div>
       <div v-for="(en, i) in runes" :key="`${en}-${i}`" data-tree-start-rune class="flex min-w-0 items-center gap-1.5 rounded-md bg-white/[0.04] px-2 py-1">
         <span class="min-w-0 flex-1 truncate vo:overflow-visible vo:whitespace-normal vo:break-words text-violet-200" :title="en">{{ runeName(en) }}</span>
-        <button type="button" class="shrink-0 px-1 opacity-60 hover:opacity-100" :title="tr('外す', 'Remove')" @click="removeRune(i)">×</button>
+        <button data-ui="tree-start-rune-remove" type="button" class="shrink-0 px-1 opacity-60 hover:opacity-100" :title="tr('外す', 'Remove')" @click="removeRune(i)">×</button>
       </div>
     </div>
     <p v-if="problem" data-tree-start-problem class="rounded-md border border-rose-400/50 bg-[#2a1416] px-2 py-1 text-[12px] text-rose-100">{{ tr(`この形は作れない: ${problem}`, `Can't make this: ${problem}`) }}</p>

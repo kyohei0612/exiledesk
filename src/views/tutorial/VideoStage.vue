@@ -437,13 +437,13 @@ const btn = "rounded-lg border border-white/25 bg-black/60 px-3 py-1.5 hover:bg-
 
       <!-- 操作 (マウスを止めると消える) -->
       <div v-if="opts.controls" class="fixed bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 text-[13px] text-white transition-opacity duration-300" :class="awake ? 'opacity-100' : 'pointer-events-none opacity-0'">
-        <button type="button" :class="btn" title="最初 (Home)" @click="playing = false; void go(0)">⏮</button>
-        <button type="button" :class="btn" title="1 手戻る (←)" @click="playing = false; void go(idx - 1)">◀</button>
-        <button type="button" :class="btn" class="min-w-[88px]" title="再生 / 一時停止 (Space)" @click="toggle()">{{ playing ? "⏸ 止める" : "▶ 再生" }}</button>
-        <button type="button" :class="btn" title="1 手進む (→)" @click="playing = false; hand.isBusy() ? hand.skip() : void go(idx + 1)">▶|</button>
-        <button v-for="v in [0.5, 1, 2]" :key="v" type="button" :class="[btn, speed === v ? 'ring-1 ring-amber-300' : '']" @click="speed = v">×{{ v }}</button>
-        <button type="button" :class="btn" title="見た目を切り替える (撮影用 = アイテムと棚だけ大きく、下 15% 空け。URL の layout=clip と同じ)" @click="layout = clip ? 'default' : 'clip'">{{ clip ? "通常の見た目" : "撮影用の見た目" }}</button>
-        <button type="button" :class="btn" title="閉じる (Esc)" @click="close()">閉じる</button>
+        <button data-ui="video-first" type="button" :class="btn" title="最初 (Home)" @click="playing = false; void go(0)">⏮</button>
+        <button data-ui="video-prev" type="button" :class="btn" title="1 手戻る (←)" @click="playing = false; void go(idx - 1)">◀</button>
+        <button data-ui="video-play" type="button" :class="btn" class="min-w-[88px]" title="再生 / 一時停止 (Space)" @click="toggle()">{{ playing ? "⏸ 止める" : "▶ 再生" }}</button>
+        <button data-ui="video-next" type="button" :class="btn" title="1 手進む (→)" @click="playing = false; hand.isBusy() ? hand.skip() : void go(idx + 1)">▶|</button>
+        <button :data-ui="'video-speed=' + v" v-for="v in [0.5, 1, 2]" :key="v" type="button" :class="[btn, speed === v ? 'ring-1 ring-amber-300' : '']" @click="speed = v">×{{ v }}</button>
+        <button data-ui="video-layout" type="button" :class="btn" title="見た目を切り替える (撮影用 = アイテムと棚だけ大きく、下 15% 空け。URL の layout=clip と同じ)" @click="layout = clip ? 'default' : 'clip'">{{ clip ? "通常の見た目" : "撮影用の見た目" }}</button>
+        <button data-ui="video-close" type="button" :class="btn" title="閉じる (Esc)" @click="close()">閉じる</button>
       </div>
 
       <!-- 押した所の波紋と、吸い込まれるアイコン (手で打つ画面と同じ) -->

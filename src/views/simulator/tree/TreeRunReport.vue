@@ -103,7 +103,7 @@ const priceIn = computed(() => startOf(t.doc.value).price ?? null);
           <!-- 1 行の要約 + 人数、詳しい文は開いた時だけ (11-08、止まりの訳 10 種) -->
           <div v-for="[id, n] in bugStuck" :key="id" class="py-0.5">
             <button type="button" data-tree-test-drive-stuck class="block w-full break-true text-left text-[12px] text-rose-100 underline-offset-2 hover:underline" @click="emit('go', id)">{{ tr(`${boxName(id)} で ${n} 人`, `${n} at ${boxName(id)}`) }}<span v-if="shortOf(id)" class="block text-[11px] text-rose-200/85">→ {{ shortOf(id) }}</span></button>
-            <details v-if="whyOf(id) && whyOf(id) !== shortOf(id)" class="text-[11px] text-rose-200/70"><summary class="cursor-pointer select-none">{{ tr("詳しく", "Details") }}</summary><p class="break-true">{{ whyOf(id) }}</p></details>
+            <details v-if="whyOf(id) && whyOf(id) !== shortOf(id)" class="text-[11px] text-rose-200/70"><summary data-ui="tree-test-drive-why" class="cursor-pointer select-none">{{ tr("詳しく", "Details") }}</summary><p class="break-true">{{ whyOf(id) }}</p></details>
           </div>
           <TreeGoalStop :goal-stop="result.goalStop" :ess-stop="result.essStop" :low-stop="result.lowStop" :win="result.stopWin" @go="emit('go', $event)" />
         </div>

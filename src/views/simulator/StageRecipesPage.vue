@@ -176,13 +176,13 @@ onBeforeUnmount(() => { clearTimeout(noteT); const y = before; requestAnimationF
           <input v-model="query" data-recipes-search type="search" class="h-8 w-full rounded-lg border border-white/15 bg-black/40 pl-8 pr-2 outline-none focus:border-amber-400/60 max-md:h-11" :placeholder="tr('名前・ベースで探す', 'Search by name or base')" />
         </span>
         <span class="flex items-center gap-1 text-[12px]" role="group" :aria-label="tr('並べ替え', 'Sort')">
-          <button v-for="o in ([['new', '更新順', 'Recent'], ['name', '名前順', 'Name']] as const)" :key="o[0]" type="button" class="h-8 rounded-md border px-2 max-md:h-10" :class="sort === o[0] ? 'border-amber-400/70 bg-amber-500/15 text-amber-100' : 'border-white/10 opacity-70 hover:opacity-100'" :aria-pressed="sort === o[0]" @click="setSort(o[0])">{{ tr(o[1], o[2]) }}</button>
+          <button :data-ui="'recipes-sort=' + o[0]" v-for="o in ([['new', '更新順', 'Recent'], ['name', '名前順', 'Name']] as const)" :key="o[0]" type="button" class="h-8 rounded-md border px-2 max-md:h-10" :class="sort === o[0] ? 'border-amber-400/70 bg-amber-500/15 text-amber-100' : 'border-white/10 opacity-70 hover:opacity-100'" :aria-pressed="sort === o[0]" @click="setSort(o[0])">{{ tr(o[1], o[2]) }}</button>
         </span>
       </div>
       <div class="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
         <span class="flex min-w-0 flex-1 basis-72 items-center gap-1.5">
           <input v-model="url" data-recipes-url type="text" inputmode="url" spellcheck="false" autocomplete="off" class="h-8 min-w-0 flex-1 rounded-lg border border-white/15 bg-black/40 px-2 outline-none placeholder:opacity-45 focus:border-amber-400/60 max-md:h-11" :placeholder="tr('共有 URL を貼る', 'Paste shared URL')" :title="tr('共有されたレシピの URL を貼る (貼ると開く)', 'Paste a shared recipe URL (opens on paste)')" @paste="onPaste" @keydown.enter.prevent="openUrl" />
-          <button type="button" class="g-btn sm max-md:min-h-10" :disabled="!url.trim()" @click="openUrl">{{ tr("開く", "Open") }}</button>
+          <button data-ui="recipes-url-open" type="button" class="g-btn sm max-md:min-h-10" :disabled="!url.trim()" @click="openUrl">{{ tr("開く", "Open") }}</button>
         </span>
         <button v-if="!view" type="button" data-recipes-export class="g-btn sm max-md:min-h-10" :disabled="!treeRecipes.length" :title="tr('全部のレシピを 1 つのファイル (JSON) に書き出す (このブラウザの外の控え)', 'Save all recipes to one file (JSON), a backup outside this browser')" @click="exportFile">{{ tr("書き出す", "Export") }}</button>
         <button v-if="!view" type="button" data-recipes-import class="g-btn sm max-md:min-h-10" :title="tr('書き出したファイルからレシピを足す (同じ物は足さない)', 'Add recipes from an exported file (skips ones already here)')" @click="fileIn?.click()">{{ tr("読み込む", "Import") }}</button>

@@ -83,7 +83,7 @@ function onSpotWheel(e: WheelEvent): void {
     <!-- 暗幕: 画面全部 (木・ほかの箱・窓のほかの所) を暗くする。光った枠の外 (暗い所) を押す・右クリックで神を手放す (右クリックのメニューは出さない。11-07 オーナー、S-202 ①)。ホイールは窓の中身を送る -->
     <div v-if="spot" data-tree-divine-spot aria-hidden="true" class="fixed inset-0 z-[1] bg-black/75" @pointerdown.prevent.stop="emit('cancel')" @contextmenu.prevent.stop="emit('cancel')" @wheel.passive="onSpotWheel" />
     <label v-if="item.foreseen" data-tree-divine-reset class="tap-row flex min-h-7 items-center gap-2">
-      <input type="checkbox" :checked="foreReset" @change="setReset(($event.target as HTMLInputElement).checked)" />
+      <input data-ui="tree-divine-reset" type="checkbox" :checked="foreReset" @change="setReset(($event.target as HTMLInputElement).checked)" />
       <span>{{ tr("予見リセット (神 1 回で予見を消す。目標は手前の神で決めた値)", "Reset foresight (1 Divine clears it; targets are the values set by the earlier Divine)") }}</span>
     </label>
     <p class="opacity-80">{{ tr("狙いの MOD の目標の数値を上から 1 つずつ決める。↑↓ で目標、「完了」で次へ。全部終わったら「決定」", "Set each target mod's value from the top: ↑↓ for the target, Done for the next. Then press Decide") }}</p>
@@ -99,16 +99,16 @@ function onSpotWheel(e: WheelEvent): void {
           <button type="button" data-tree-divine-up class="g-btn sm !min-h-7 !px-2" :disabled="atEnd(m, vi, 1)" :aria-label="tr('上げる', 'Raise')" @click="bump(m, vi, 1)">↑</button>
         </template>
         <template v-else>
-          <button type="button" class="g-btn sm !min-h-7 !px-2 opacity-40" disabled :aria-label="tr('下げる', 'Lower')">↓</button>
+          <button data-ui="tree-divine-down-off" type="button" class="g-btn sm !min-h-7 !px-2 opacity-40" disabled :aria-label="tr('下げる', 'Lower')">↓</button>
           <span data-tree-divine-value class="min-w-[3.5em] text-center tabular-nums opacity-40">{{ valueText(m, vi) }}</span>
-          <button type="button" class="g-btn sm !min-h-7 !px-2 opacity-40" disabled :aria-label="tr('上げる', 'Raise')">↑</button>
+          <button data-ui="tree-divine-up-off" type="button" class="g-btn sm !min-h-7 !px-2 opacity-40" disabled :aria-label="tr('上げる', 'Raise')">↑</button>
         </template>
         <span class="text-[11px]" :class="isNow(m) ? 'opacity-70' : 'opacity-30'">{{ rangeText(m, vi) }}</span>
         <!-- 値が 2 つの MOD もボタンは 1 つ (最後の値の行) -->
         <template v-if="vi === m.values.length - 1">
           <button v-if="isNow(m)" type="button" data-tree-divine-done class="g-btn-red sm !min-h-7 !px-3" @click="done(m)">{{ tr("完了", "Done") }}</button>
           <button v-else-if="isDone(m)" type="button" data-tree-divine-redo class="g-btn sm !min-h-7 !px-3" :class="UP" @click="redo(m)">{{ tr("再設定", "Edit") }}</button>
-          <button v-else type="button" class="g-btn sm !min-h-7 !px-3 opacity-40" disabled>{{ tr("完了", "Done") }}</button>
+          <button data-ui="tree-divine-done-off" v-else type="button" class="g-btn sm !min-h-7 !px-3 opacity-40" disabled>{{ tr("完了", "Done") }}</button>
         </template>
       </div>
     </div>

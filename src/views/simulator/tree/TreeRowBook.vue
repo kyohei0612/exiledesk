@@ -58,7 +58,7 @@ watch(base, () => nextTick(refit));
     <div class="mb-3 flex items-center gap-3">
       <h2 class="text-[16px] font-bold">札の表の見本帳 (種類 {{ ROW_CLASSES.length }} × 場面 {{ SCENES.length }}、決めていないマス {{ askN }})</h2>
       <span class="text-stone-400">正は src/services/simulator/tree/tree-row-table.ts。紙は sim-rules-box.md の B 節 (台本で作る)</span>
-      <button type="button" class="ml-auto rounded border border-white/20 px-2 py-0.5" @click="on = false">閉じる</button>
+      <button data-ui="tree-rowbook-close" type="button" class="ml-auto rounded border border-white/20 px-2 py-0.5" @click="on = false">閉じる</button>
     </div>
     <p v-if="!base" class="text-amber-300">木を開いてから見てください (品の MOD を箱の見本から借ります)</p>
     <table v-else ref="tbl" class="border-collapse" :style="{ zoom: fit }">

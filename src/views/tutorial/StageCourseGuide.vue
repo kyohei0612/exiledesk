@@ -70,8 +70,8 @@ const cost = computed(() => s.log.value[s.log.value.length - 1]?.out.cost.cumula
       <b class="text-[15px] text-[var(--exile-color-text-title)]">{{ tr("付ける順番", "Order to add") }}</b>
       <a v-if="course.video.id" :href="`https://www.youtube.com/watch?v=${course.video.id}`" target="_blank" rel="noopener" class="text-[11px] text-[var(--exile-color-text-tertiary)] underline-offset-2 hover:underline">{{ t2(course.video.title) }}</a>
       <span v-else class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ t2(course.video.title) }}</span>
-      <button type="button" class="g-btn sm ml-auto" :title="tr('このベースに付く MOD (Tab でも開く)', 'Mods for this base (Tab also opens it)')" @click="s.modOverlay.value = true">{{ tr("MOD 一覧", "Mod list") }}</button>
-      <button type="button" class="g-btn sm" @click="quitLesson">{{ tr("コースをやめる", "Quit course") }}</button>
+      <button data-ui="course-mods" type="button" class="g-btn sm ml-auto" :title="tr('このベースに付く MOD (Tab でも開く)', 'Mods for this base (Tab also opens it)')" @click="s.modOverlay.value = true">{{ tr("MOD 一覧", "Mod list") }}</button>
+      <button data-ui="course-quit" type="button" class="g-btn sm" @click="quitLesson">{{ tr("コースをやめる", "Quit course") }}</button>
     </header>
     <p class="mt-1 text-[11px] text-[var(--exile-color-text-secondary)]">{{ tr("作り方は自由。順番と、今の状況でのおすすめの手だけ案内します。アイコンを押すとその物を持ちます", "Craft however you like. This shows the order and a suggested move for the current state; click an icon to hold it") }}</p>
 
@@ -99,7 +99,7 @@ const cost = computed(() => s.log.value[s.log.value.length - 1]?.out.cost.cumula
         </button>
         <template v-else-if="'reveal' in action">
           <span class="flex items-center gap-1 text-[13px] text-[var(--exile-color-text-primary)]"><Icon name="sparkles" class="size-5 text-violet-200" />{{ tr("発現して、完成の形にある MOD を選ぶ", "Reveal and pick the mod in the order list") }}</span>
-          <button v-if="action.reveal.echoes" type="button" class="g-btn sm" @click="echoes">{{ tr("先にアビスの反響のお告げを掛ける", "Apply Omen of Abyssal Echoes first") }}</button>
+          <button data-ui="course-echoes" v-if="action.reveal.echoes" type="button" class="g-btn sm" @click="echoes">{{ tr("先にアビスの反響のお告げを掛ける", "Apply Omen of Abyssal Echoes first") }}</button>
         </template>
         <button v-else type="button" data-course-restart class="g-btn sm" @click="restartCourse">{{ tr("次のベースを買って作り直す", "Buy the next base and start over") }}</button>
       </div>
