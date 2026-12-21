@@ -5,7 +5,8 @@
  *   - refresh(): リーグ一覧 → 価格 / 24h 履歴 / スナップショット時刻 → 基準レート 7 日 → 表示中の 7 日
  *   - filteredRanking: カテゴリ + 検索で絞り、神換算降順
  *   - 前回表示の保存 / カテゴリ集計 / 絞り込み / 7 日の並列取得は [[currency-ranking-cache.ts]] (2026-09-26 分割)
- * 決まり: A-11 (取り直しと保存)・A-12 (リーグの選び)・A-17 (7 日は見える分だけ・1 時間使い回す)
+ * 決まり: A-11 (取り直しと保存)・A-12 (リーグは今のリーグだけ)・A-17 (7 日は見える分だけ・1 時間使い回す)
+ * リーグは今のリーグ (IsCurrent かつ HC でない) だけ。選びは無い (オーナー 2026-12-21「旧リーグは削除しておk」)
  */
 import { recordHistory } from "../../services/history";
 import { computed, reactive, ref, watch } from "vue";
@@ -27,6 +28,7 @@ import {
   buildCategoryDisplayList,
   fetchTrends7dPooled,
   filterRanking,
+  dropSnapshot,
   readSnapshot,
   snapshotRates,
   writeSnapshot,
@@ -37,8 +39,7 @@ export type { CategoryDisplay } from "./currency-ranking-cache";
 
 export function useCurrencyRanking() {
   const leagues = ref<League[]>([]);
-  // 初期値は空。refresh() の初回で必ず現行リーグ (IsCurrent 非HC) を自動選択させるため
-  // (過去リーグ名を既定にすると一覧に存在してしまい現行へ切替わらない不具合になる)。
+  // 今のリーグ (IsCurrent 非HC) だけ。初期値は空で、保存分 (今のリーグの物だけ) か refresh() が決める
   const league = ref<string>("");
   const divinePrice = ref<number>(1);
   const chaosDivinePrice = ref<number>(1); // 1 神 = X カオス (通常 >1)
@@ -87,18 +88,8 @@ export function useCurrencyRanking() {
    * 1 回の更新でリーグ一覧 + 価格表 + 履歴 + 基準レート 3 本と、それなりに叩くため。
    */
   const AUTO_MIN_GAP_MS = 5 * 60_000;
-  /** 最後に保存した時の「今のリーグ」(新しいリーグの始まりを見分ける) */
-  const LEAGUE_AT_KEY = "exiledesk.currency.league-at";
-
   /** 前回の取得結果を保存する (中身は currency-ranking-cache.ts の writeSnapshot) */
   function saveSnapshot() {
-    // 選んだ時の「今のリーグ」を覚える (新しいリーグが始まったら選び直すため。下の syncLeagues)
-    try {
-      const cur = currentOf(leagues.value);
-      if (cur) localStorage.setItem(LEAGUE_AT_KEY, cur.Value);
-    } catch {
-      /* 覚えられなくても動く */
-    }
     writeSnapshot({
       league: league.value,
       leagues: leagues.value,
@@ -129,12 +120,24 @@ export function useCurrencyRanking() {
   /** 起動直後に前回の内容を出す (この後 refresh() が上書きする) */
   function hydrateFromCache() {
     try {
+      // リーグの選びを外した (2026-12-21)。前の版が覚えていた「選んだ時の今のリーグ」の鍵は消す
+      localStorage.removeItem(LEAGUE_AT_KEY_OLD);
+    } catch {
+      /* 消せなくても使わない */
+    }
+    try {
       const snap = readSnapshot();
       if (!snap) return;
-      leagues.value = Array.isArray(snap.leagues) ? snap.leagues : [];
-      if (!league.value) league.value = snap.league ?? "";
-      const sel = leagues.value.find((l) => l.Value === league.value);
-      if (sel) applyLeagueIcons(sel);
+      const list = Array.isArray(snap.leagues) ? snap.leagues : [];
+      // 保存した時の今のリーグの物だけ使う (前のリーグの写しは捨てる)
+      const sel = currentOf(list);
+      if (!sel || sel.Value !== snap.league) {
+        dropSnapshot();
+        return;
+      }
+      leagues.value = list;
+      league.value = sel.Value;
+      applyLeagueIcons(sel);
       // 換算はこの保存分のリーグのレートで (A-14)。保存に無ければ行から作る。作れなければ出さない
       const rates = snapshotRates(snap);
       if (!rates) return;
@@ -165,11 +168,17 @@ export function useCurrencyRanking() {
     exaltedIcon.value = l.ExaltedCurrencyIconUrl || l.BaseCurrencyIconUrl || "";
   }
 
+  /** 前の版のリーグの選びの控え (起動時に消すだけ) */
+  const LEAGUE_AT_KEY_OLD = "exiledesk.currency.league-at";
+
   /** 今のリーグ (ソフトコア) */
   function currentOf(list: League[]): League | undefined {
     return list.find((l) => l.IsCurrent && !l.Value.startsWith("HC"));
   }
-  /** リーグ一覧を取り直し、選択リーグ (無ければ現行非HC) を決めて返す。レートは結果を出す時に反映 (A-14) */
+  /**
+   * リーグ一覧を取り直し、今のリーグ (現行非HC) を返す。レートは結果を出す時に反映 (A-14)。
+   * 一覧が取れない時は undefined (league は保存分の今のリーグのまま)。今のリーグが無い時は league を空にする
+   */
   async function syncLeagues(): Promise<League | undefined> {
     let list: League[] = [];
     try {
@@ -180,29 +189,29 @@ export function useCurrencyRanking() {
       leagueWarning.value = "リーグ一覧を取得できませんでした。表示中のデータは前回リーグの可能性があります。";
     }
     if (!list.length) return undefined;
-    let sel = list.find((l) => l.Value === league.value);
-    // 新しいリーグ (1.0 など) が始まったら、前のリーグの時に選んだ物より今のリーグを先に (2026-12-21 G-07)
     const cur = currentOf(list);
-    let savedAt = "";
-    try {
-      savedAt = localStorage.getItem(LEAGUE_AT_KEY) ?? "";
-    } catch {
-      /* 読めなければ前の選びのまま */
+    if (!cur) {
+      league.value = "";
+      leagueWarning.value = "今のリーグを判定できませんでした (poe2scout のリーグ一覧に今のソフトコアのリーグがありません)。";
+      return undefined;
     }
-    if (sel && cur && sel.Value !== cur.Value && savedAt !== cur.Value) sel = undefined;
-    if (!sel) {
-      sel = cur;
-      if (sel) {
-        league.value = sel.Value;
-        leagueWarning.value = null;
-      } else {
-        leagueWarning.value = "現在のリーグを自動判定できませんでした。上のリーグ選択で手動指定してください。";
-      }
-    } else {
-      leagueWarning.value = null;
-    }
-    if (sel) applyLeagueIcons(sel);
-    return sel;
+    // 新しいリーグ (1.0 など) が始まったら付け替える。前のリーグの表と写しは捨てる (2026-12-21 G-07)
+    if (league.value && league.value !== cur.Value) clearRanking();
+    league.value = cur.Value;
+    leagueWarning.value = null;
+    applyLeagueIcons(cur);
+    return cur;
+  }
+
+  /** 前のリーグの表と写しを捨てる (今のリーグが替わった時) */
+  function clearRanking() {
+    ranking.value = [];
+    rankingLeague = "";
+    fromCache.value = false;
+    divineVsExalted.value = null;
+    divineVsChaos.value = null;
+    chaosVsExalted.value = null;
+    dropSnapshot();
   }
 
   /** 基準レート 3 本の「本物 7 日」を個別履歴から取得。任意表示なので失敗は無視。 */
@@ -236,6 +245,11 @@ export function useCurrencyRanking() {
       const sel = (await syncLeagues()) ?? leagues.value.find((l) => l.Value === league.value);
       if (seq !== refreshSeq) return;
       lg = league.value;
+      // 今のリーグが分からない時は取らない (帯は syncLeagues が出す)
+      if (!lg) {
+        if (!leagueWarning.value) leagueWarning.value = "今のリーグを判定できませんでした。";
+        return;
+      }
       // 換算はこのリーグのレートで (A-14)。一覧が取れずリーグも分からなければ今の値のまま
       const dp = sel ? sel.DivinePrice || 1 : divinePrice.value;
       const cdp = sel ? sel.ChaosDivinePrice || 1 : chaosDivinePrice.value;
@@ -325,12 +339,6 @@ export function useCurrencyRanking() {
     if (league.value === lg) loading7d.value = false;
   }
 
-  function onLeagueChange() {
-    // ユーザーが明示的にリーグを選んだ = 鮮度警告の役目は終わり
-    leagueWarning.value = null;
-    void refresh();
-  }
-
   /** カテゴリ別の表示用リスト (集計は currency-ranking-cache.ts) */
   const categoryDisplayList = computed<CategoryDisplay[]>(() => buildCategoryDisplayList(ranking.value));
 
@@ -347,7 +355,6 @@ export function useCurrencyRanking() {
     fromCache,
     autoNote,
     refreshIfStale,
-    leagues,
     league,
     divinePrice,
     chaosDivinePrice,
@@ -371,6 +378,5 @@ export function useCurrencyRanking() {
     rowTrend,
     rowTrendIs7d,
     refresh,
-    onLeagueChange,
   };
 }

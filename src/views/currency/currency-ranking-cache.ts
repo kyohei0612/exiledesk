@@ -59,6 +59,15 @@ export function writeSnapshot(s: Omit<Snapshot, "v" | "savedAt">): void {
   }
 }
 
+/** 保存分を捨てる (前のリーグの写し。今のリーグの物だけ使う、2026-12-21) */
+export function dropSnapshot(): void {
+  try {
+    localStorage.removeItem(CACHE_KEY);
+  } catch {
+    /* 消せなくても読む側で今のリーグか見る */
+  }
+}
+
 /** 前回の保存分を読む。無い・版が違う・形が違う時は null (形違いは消す) */
 export function readSnapshot(): Snapshot | null {
   try {

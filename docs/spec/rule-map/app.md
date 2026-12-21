@@ -17,7 +17,7 @@
 | A-04 | 印 | src-tauri/src/app_log.rs:<rust> |
 | A-10 | 印 | src/views/CurrencyRanking.vue:<template> |
 | A-11 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/useCurrencyRanking.ts:(頭) |
-| A-12 | 印 | src/views/currency/useCurrencyRanking.ts:(頭) |
+| A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭) |
 | A-13 | 印 | src/components/currency/RankingTable.vue:<template> |
 | A-14 | 印 | src/components/currency/RankingTable.vue:unitOf・src/components/currency/RankingTable.vue:<template>・src/components/currency/RateHeader.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/useCurrencyRanking.ts:rates ほか 2 |
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
@@ -26,7 +26,7 @@
 | A-20 | 印 | src-tauri/src/trade_history.rs:<rust> |
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |
 | A-22 | 印 | src/services/trade-history/store.ts:Game・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:maybeAutoFetch |
-| A-23 | 印 | src/services/trade-history.ts:leaguesCache・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:loadLeagues・src/views/trade-history/use-trade-session.ts:current・src/views/trade-history/use-trade-session.ts:market |
+| A-23 | 印 | src/services/trade-history.ts:leaguesCache・src/views/TradeHistory.vue:<template>・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:loadLeagues・src/views/trade-history/use-trade-session.ts:market |
 | A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:curLabel |
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
 | A-30 | 印 | src/views/GemCorrupt.vue:<template> |

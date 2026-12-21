@@ -2,7 +2,9 @@
  * 取引履歴の状態と取得 (ログイン状態 / ゲーム・リーグの選択 / 保存分の読み込み / 取得と自動更新 / 残り回数)
  *
  * TradeHistory.vue から切り出し (2026-09-26)。画面のライフサイクル (mount / activated / unmount) もここで張る。
- * 守る決まり: A-22 (貯め方・自動の取得)・A-23 (リーグの選び方)
+ * 守る決まり: A-22 (貯め方・自動の取得)・A-23 (リーグは今のリーグだけ)
+ * PoE2 のリーグは今のリーグ (相場ストアの marketStore.league) だけ。選びは無い (オーナー 2026-12-21「旧リーグは削除しておk」)。
+ * PoE1 はリーグの選びのまま
  */
 import { recordHistory } from "../../services/history";
 import { computed, onActivated, onMounted, onUnmounted, ref, watch } from "vue";
@@ -19,6 +21,7 @@ import {
   loadStored,
   logout,
   onLoginClosed,
+  purgeOtherPoe2Leagues,
   openLogin,
   tradeLeagues,
   type Game,
@@ -38,6 +41,8 @@ export function useTradeSession() {
   })());
   const league = ref("");
   const leagues = ref<string[]>([]);
+  /** PoE2 の今のリーグが分からない・取引所の一覧に無い時の帯。出ている間は取らない */
+  const leagueWarning = ref<string | null>(null);
   const loggedIn = ref<boolean | null>(null);
   const busy = ref(false);
   const message = ref<{ ok: boolean; text: string } | null>(null);
@@ -103,26 +108,41 @@ export function useTradeSession() {
       leagues.value = [];
       message.value = { ok: false, text: got.reason instanceof Error ? got.reason.message : String(got.reason) };
     }
+    if (g === "poe2") {
+      pickPoe2League(got.status === "fulfilled");
+      return;
+    }
+    leagueWarning.value = null;
     const saved = (() => {
       try {
-        return localStorage.getItem(`exiledesk.trade-history.league.${game.value}`) ?? "";
+        return localStorage.getItem(`exiledesk.trade-history.league.${g}`) ?? "";
       } catch {
         return "";
       }
     })();
-    const current = game.value === "poe2" ? (marketStore.league.value?.Value ?? "") : "";
-    // 新しいリーグ (1.0 など) が始まったら、前のリーグの時に選んだ物より今のリーグを先に (2026-12-21 G-07)。
-    // 選んだ時の「今のリーグ」を一緒に覚えておき、それが変わっていたら選び直す
-    const savedAt = (() => {
-      try {
-        return localStorage.getItem(`exiledesk.trade-history.league-at.${game.value}`) ?? "";
-      } catch {
-        return "";
-      }
-    })();
-    const order = current && savedAt !== current ? [current, saved] : [saved, current];
-    const pick = order.find((l) => l && leagues.value.includes(l)) ?? leagues.value[0] ?? saved;
-    league.value = pick;
+    league.value = leagues.value.includes(saved) ? saved : (leagues.value[0] ?? saved);
+    reloadStored();
+  }
+
+  /**
+   * PoE2 は今のリーグだけ。新しいリーグが来たら付け替わる (2026-12-21 G-07)。
+   * 今のリーグが分かったら、他のリーグの写しを消す。取引所の一覧に無ければ帯で知らせて取らない
+   */
+  function pickPoe2League(listOk: boolean): void {
+    const current = marketStore.league.value?.Value ?? "";
+    if (!current) {
+      league.value = "";
+      leagueWarning.value = "今のリーグを判定できませんでした (相場を読めていません)。カレンシーランキングで相場が読めると選ばれます。";
+      reloadStored();
+      return;
+    }
+    purgeOtherPoe2Leagues(current);
+    league.value = current;
+    leagueWarning.value = !listOk
+      ? `取引所のリーグ一覧を読めなかったので、${current} の履歴は取りません (保存分は見られます)。`
+      : leagues.value.includes(current)
+        ? null
+        : `取引所のリーグ一覧に ${current} がありません。履歴は取りません (保存分は見られます)。`;
     reloadStored();
   }
 
@@ -137,10 +157,8 @@ export function useTradeSession() {
   });
   watch(league, (l) => {
     try {
-      if (l) localStorage.setItem(`exiledesk.trade-history.league.${game.value}`, l);
-      // 今のリーグがまだ分からない (相場が読めていない) 時は覚えない。空を覚えると次に今のリーグを選び直せない (A-23)
-      const current = marketStore.league.value?.Value ?? "";
-      if (l && current && game.value === "poe2") localStorage.setItem(`exiledesk.trade-history.league-at.${game.value}`, current);
+      // 選んだリーグを覚えるのは PoE1 だけ (PoE2 は今のリーグだけ)
+      if (l && game.value === "poe1") localStorage.setItem("exiledesk.trade-history.league.poe1", l);
     } catch {
       /* 保存できなくても動く */
     }
@@ -170,7 +188,7 @@ export function useTradeSession() {
     }
   }
   async function fetchNow(): Promise<void> {
-    if (busy.value || !league.value) return;
+    if (busy.value || !league.value || leagueWarning.value) return;
     busy.value = true;
     message.value = null;
     try {
@@ -198,7 +216,7 @@ export function useTradeSession() {
   const autoNote = ref("");
 
   async function maybeAutoFetch(): Promise<void> {
-    if (!inApp || !loggedIn.value || !league.value || busy.value) return;
+    if (!inApp || !loggedIn.value || !league.value || leagueWarning.value || busy.value) return;
     // ほかの巡回・一括取得が門番を使っている間は待たせず見送る (A-22。前は門番で最長 90 秒待って「レート制限中」で落ちていた)
     if (fetchBusy.value) {
       autoNote.value = `自動更新は見送り (${fetchBusyKind.value || "ほかの取得"}が取引所を使用中)`;
@@ -244,10 +262,15 @@ export function useTradeSession() {
     // 今のリーグは相場ストアが読めてから決める (A-23。前は待たずに投げていて、最初の起動では前のリーグを選んでいた)
     const market = marketStore.ensureMarket();
     if (!inApp) {
-      // アプリ外 (ブラウザ) では取得できないが、保存済みの履歴は見られるように前回のリーグを読む
+      // アプリ外 (ブラウザ) では取得できないが、保存済みの履歴は見られるように今のリーグ (PoE1 は前回のリーグ) を読む
       loggedIn.value = false;
+      if (game.value === "poe2") {
+        await market.catch(() => undefined);
+        pickPoe2League(true);
+        return;
+      }
       try {
-        league.value = localStorage.getItem(`exiledesk.trade-history.league.${game.value}`) ?? "";
+        league.value = localStorage.getItem("exiledesk.trade-history.league.poe1") ?? "";
       } catch {
         /* 読めなければ空のまま */
       }
@@ -272,6 +295,7 @@ export function useTradeSession() {
     game,
     league,
     leagues,
+    leagueWarning,
     loggedIn,
     busy,
     message,

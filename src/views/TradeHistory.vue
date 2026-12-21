@@ -29,6 +29,7 @@ const {
   game,
   league,
   leagues,
+  leagueWarning,
   loggedIn,
   busy,
   message,
@@ -74,7 +75,7 @@ const cards = () => [
       <template #actions>
         <RefreshButton
           :label="fetchLabel"
-          :disabled="!inApp || !loggedIn || busy || waitSec > 0 || !league || fetchBusy"
+          :disabled="!inApp || !loggedIn || busy || waitSec > 0 || !league || !!leagueWarning || fetchBusy"
           title="公式サイトから取引履歴を取り込みます"
           @click="fetchNow"
         />
@@ -98,7 +99,9 @@ const cards = () => [
         </label>
         <label class="inline-flex items-center gap-2 min-w-0">
           <span>リーグ</span>
-          <select v-model="league" class="sel max-w-56">
+          <!-- PoE2 は今のリーグだけ (選びは無い、2026-12-21 A-23)。PoE1 は選びのまま -->
+          <span v-if="game === 'poe2'" class="font-mono">{{ league || "—" }}</span>
+          <select v-else v-model="league" class="sel max-w-56">
             <option v-if="leagues.length === 0 && league" :value="league">{{ league }}</option>
             <option v-for="l in leagues" :key="l" :value="l">{{ l }}</option>
           </select>
@@ -114,6 +117,13 @@ const cards = () => [
     </ScreenHeader>
 
     <p v-if="!inApp" class="mb-3 text-[12px] text-amber-300">この画面はアプリ (ExileDesk) の中でだけ動きます。ブラウザ表示では保存済みの履歴だけ出ます。</p>
+    <!-- 今のリーグが分からない・取引所の一覧に無い時の帯 (この間は取らない) -->
+    <div
+      v-if="leagueWarning"
+      class="p-3 mb-3 rounded bg-[color-mix(in_srgb,var(--exile-color-signal-warning,#c9a227)_12%,transparent)] border-l-2 border-[var(--exile-color-signal-warning,#c9a227)] text-sm"
+    >
+      ⚠️ {{ leagueWarning }}
+    </div>
     <p v-if="message" class="mb-3 text-[12px]" :class="message.ok ? 'text-emerald-300' : 'text-amber-300'">{{ message.text }}</p>
 
     <!-- 売上まとめ (7 日間 / 全部)。押すと下のグラフと一覧がその期間になる (同じ働きの切り替えタブは外した)。選んだ / 選んでいないで形は同じ -->

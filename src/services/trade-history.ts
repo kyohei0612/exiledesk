@@ -20,7 +20,7 @@ import { historyBudget, loadStored, save, type Game } from "./trade-history/stor
 import { listOf, parseEntry } from "./trade-history/parse";
 import { clock, describeRateLimit, rulesOf, waitFromRateLimit } from "./trade-history/rate-limit";
 
-export { loadStored, historyBudget, type Game, type TradeEntry } from "./trade-history/store";
+export { loadStored, historyBudget, purgeOtherPoe2Leagues, type Game, type TradeEntry } from "./trade-history/store";
 
 export interface FetchOutcome {
   ok: boolean;

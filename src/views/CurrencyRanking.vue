@@ -104,10 +104,8 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <CurrencyPicker ranking />
-          <select v-model="r.league.value" @change="r.onLeagueChange" class="sel">
-            <option v-for="l in r.leagues.value" :key="l.Value" :value="l.Value">{{ l.Value }}{{ l.IsCurrent ? " ★" : "" }}</option>
-            <option v-if="!r.leagues.value.length" :value="r.league.value">{{ r.league.value }}</option>
-          </select>
+          <!-- リーグは今のリーグだけ (選びは無い、2026-12-21 A-12) -->
+          <span class="text-[12px] text-[var(--exile-color-text-secondary)]">リーグ <span class="font-mono text-[var(--exile-color-text-primary)]">{{ r.league.value || "—" }}</span></span>
           <RefreshButton
             :label="r.loading.value ? '更新中…' : '更新'"
             :disabled="r.loading.value"

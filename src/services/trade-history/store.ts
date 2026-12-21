@@ -61,6 +61,26 @@ export function loadStored(game: Game, league: string): Stored {
   return { entries: [], lastFetchAt: 0, nextAllowedAt: 0, hits: [], rules: DEFAULT_RULES };
 }
 
+/**
+ * PoE2 の今のリーグでない履歴の写しを消す (リーグは今のリーグだけ、2026-12-21 オーナー「旧リーグは削除しておk」)。
+ * 消す物: 他のリーグの履歴・リーグ開始の控え、前の版のリーグの選びの控え。今のリーグが分からない時は呼ばない
+ */
+export function purgeOtherPoe2Leagues(current: string): void {
+  if (!current) return;
+  try {
+    const keep = new Set([keyOf("poe2", current), `exiledesk.trade-history.leagueStart.${current}`]);
+    const drop: string[] = ["exiledesk.trade-history.league.poe2", "exiledesk.trade-history.league-at.poe2"];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || keep.has(k)) continue;
+      if (k.startsWith("exiledesk.trade-history.poe2.") || k.startsWith("exiledesk.trade-history.leagueStart.")) drop.push(k);
+    }
+    for (const k of drop) localStorage.removeItem(k);
+  } catch {
+    /* 消せなくても今のリーグの分だけ読む */
+  }
+}
+
 export function save(game: Game, league: string, s: Stored): void {
   try {
     localStorage.setItem(keyOf(game, league), JSON.stringify(s));
