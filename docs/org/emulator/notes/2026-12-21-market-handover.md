@@ -118,3 +118,15 @@ C (付け替えの照らし、作る前に必ず):
 - D1 の過去のお題の写し (prices) は今の形のまま読めるので、`src/views/daily/daily-cost.ts` は触らない (marketJsonOf の返りは /boot.json の market と同じ形)。
 
 **サーバー管理人 `server/live/src/index.ts`** (8 の段取り 3 = 次の出し): /boot.json の `market` の欄を外す (`env.LIVE.get(MARKET_KEY)` と、KV に無い時の `refreshMarket(env)` の呼び出し)。同じ時にジンが market.ts の KV market の書きと、build-market-fallback.mjs の market-fallback.json を止める。
+
+## 10. 段取り 3・5 の差分 (12-21 午後、Web 1.0.29 とサーバーが本番に出た後。ブラックが 1 回で当てる)
+差分 = `docs/org/emulator/notes/2026-12-21-market-step35.patch` (4f18d6356 の上で `git apply --check` 通過)。当て方: `git apply docs/org/emulator/notes/2026-12-21-market-step35.patch` → 13 本を `--only` で 1 つの commit に。持ち主がジンでない物が多いので、ブラックが入れる (G-41)。
+- サーバー (分析) `server/live/src/index.ts`: /boot.json から相場の欄 (`market`) と KV market の読み・その場の取りを外す (live と visitors だけ)。/ranking.json は KV に表が無い時その場で 1 回取る (前の /boot.json と同じ)。中継 `proxyScout` と道 `/api/poe2scout/…` を消す。dailyRoute の最後の引数 (使っていない `_marketKey`) は RANKING_KEY を渡す。`gates.ts`: 受け口の表から中継の行を外す。
+- ジン `server/live/src/market.ts`: `MARKET_KEY` を消し、`refreshMarket` は KV ranking だけに書いて表 (NinjaEconomy) を返す。`scripts/build-market-fallback.mjs`: market-fallback.json を作るのをやめる。`src/api/poe2scout/http.ts`: 注だけ (Web の中継が無い)。
+- デイリー `scripts/daily-roll.mjs`: お題の相場の写しを KV market でなく KV ranking から作る (server の marketJsonOf と同じ形、`marketOf` を bundleEntry で読む)。**これを入れないと KV market が古いまま残り、お題の値段が止まる**。
+- サーバー (サーバー管理人) `scripts/preview-prod.mjs`・`compare-prod-local.mjs`: 手元の本番の作りの相場の控えを /ranking-fallback.json に。
+- 分析 `tests/live-worker.test.ts`: 中継の 2 本を消し、/boot.json の 1 本を「相場の欄は無い・/ranking.json はその場で取る・KV market は書かない」に。
+- 設計図: E-07 (ジン)・Y-40・Y-41・Y-42・Y-51 (文だけ) と地図 engine・system。
+確かめ (HEAD の写しに当てて): server/live の tsc 0・vue-tsc 0・vitest tests/live-worker.test.ts 18 本通過 (オーナーの「進めて」の 1 本)・地図は差分に入れた。
+出しの順: サーバーと Web を同じ出しで (Web の JS は 1986424f5 から /boot.json の相場を読まないので、どちらが先でもよい)。出した後に KV の `market` の鍵は残るが読まれない (消すのは任意、`wrangler kv key delete market --binding LIVE --remote`)。
+段取り 4 (アプリ) は 4f18d6356 で入れた。残りはアプリ部長の物: `src/main.ts` の注「素のブラウザでは null を返し…」の言い直しと、`src-tauri/capabilities` の poe.ninja の許可 (もう使わない) を外す事。`src/web/config.ts` (デザイン) の頭の注に「相場の中継 (/api/poe2scout/…)」が残る。
