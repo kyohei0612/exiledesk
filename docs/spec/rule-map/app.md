@@ -39,7 +39,7 @@
 | A-34 | 印 | src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:tradeUrl・src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:useGemSale ほか 3 |
 | A-35 | 印 | src/components/CountInput.vue:expected・src/components/CountInput.vue:<template>・src/views/gem-corrupt/LedgerPanel.vue:<template>・src/views/gem-corrupt/MaterialsPanel.vue:counts・src/views/gem-corrupt/ledger-rows.ts:route ほか 9 |
 | A-36 | 印 | scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/model-routes.ts:routeLabel・src/views/gem-corrupt/quick-best.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:watch ほか 3 |
-| A-40 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/trade2/gate.rs:<rust>・src-tauri/src/trade2/pace.rs:<rust>・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:BASE_BUY_FRESH_MS |
+| A-40 | 印 | scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-cargo-test.mjs:(頭)・src-tauri/src/lib.rs:<rust>・src-tauri/src/trade2/gate.rs:<rust>・src-tauri/src/trade2/pace.rs:<rust> ほか 2 |
 | A-41 | 印 | src/components/WatchToggleButton.vue:<template>・src/state/watch-replace.ts:(頭)・src/state/watch-settings-defaults.ts:WatchSettings・src/state/watch-settings.ts:(頭)・src/state/watch-settings.ts:dropWatchGem ほか 4 |
 | A-42 | 印 | src-tauri/src/market_flow/sweep.rs:<rust>・src/App.vue:useKeyboardShortcuts・src/state/gem-watch-auto.ts:(頭)・src/state/watch-settings-defaults.ts:CYCLE_HOUR_OPTIONS・src/views/GemWatch.vue:nowMs ほか 1 |
 | A-43 | 印 | src-tauri/src/market_flow/seed.rs:<rust>・src/App.vue:useKeyboardShortcuts・src/state/gem-watch-auto.ts:(頭)・src/state/gem-watch-auto.ts:currentLeague・src/state/gem-watch-auto.ts:rebuildIfQueryChanged |
@@ -52,9 +52,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 31
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 30
 
-A-01・A-02・A-03・A-04・A-11・A-12・A-13・A-14・A-15・A-16・A-17・A-20・A-21・A-22・A-23・A-24・A-25・A-30・A-31・A-32・A-33・A-34・A-35・A-40・A-41・A-42・A-43・A-44・A-45・A-50・A-90
+A-01・A-02・A-03・A-04・A-11・A-12・A-13・A-14・A-15・A-16・A-17・A-20・A-21・A-22・A-23・A-24・A-25・A-30・A-31・A-32・A-33・A-34・A-35・A-41・A-42・A-43・A-44・A-45・A-50・A-90
 
 ## コードだけ (紙に無い行の名前)
 

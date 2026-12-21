@@ -53,7 +53,7 @@
 | G-43 | 口 | — |
 | G-44 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:relRead・.claude/hooks/exiledesk-guard.cjs:READ_ONLY・.claude/hooks/exiledesk-guard.cjs:bare・.claude/hooks/exiledesk-guard.cjs:plan ほか 2 |
 | G-45 | 印 | .claude/hooks/exiledesk-guard.cjs:fs・.claude/hooks/exiledesk-guard.cjs:org・.claude/hooks/exiledesk-guard.cjs:mc・.claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:fs ほか 8 |
-| G-46 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:cr・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-sim-rules.mjs:(頭)・scripts/check-spec-tidy.mjs:(頭) ほか 6 |
+| G-46 | 印 | .claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:cr・.claude/hooks/exiledesk-guard.cjs:plan・scripts/check-sim-rules.mjs:(頭)・scripts/check-spec-tidy.mjs:(頭) ほか 7 |
 | G-47 | 口 | — |
 | G-48 | 印 | .claude/hooks/cmd-read.cjs:JS_WRITE・.claude/hooks/commit-more.cjs:fs・.claude/hooks/commit-more.cjs:MAP_PAPERS・.claude/hooks/commit-more.cjs:TABLES・.claude/hooks/exiledesk-guard.cjs:ci ほか 34 |
 | G-49 | 口 | — |

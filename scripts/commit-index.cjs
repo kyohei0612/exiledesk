@@ -43,8 +43,8 @@ const PROTECTED = [
   String.raw`scripts\/(check-guard-list|lint-hex|check-base-shelves|recipe-pick|audit-poe2db-(tags|mods)|_bundle-ts|_poe2db-common|_htc-base-tags|_htc-client-tables|tree-(open-speed|reopen-guard|drift-guard|step-same)|sim-watch\/cdp|_deploy-stamp|_pre-deploy-reuse)\.mjs`,
   // 1215-D-7: check-all に並べた見張り (前は呼び手が無かった物)。check-poe2db-daily は毎日直す台本なので守りの外 (check-guard-list の待ち、1215-R4-4)
   String.raw`scripts\/check-(og-card|forge-motion|emu-frame|tree-forge-b|post-plus)\.mjs`,
-  // 12-21 監査 machine-gaps ④ (オーナー「進めて」): check-all に並べたジェム・アプリ・デザインの見張りと、アプリの出しの台本・タブとスイッチの見張り
-  String.raw`scripts\/(check-(gem-math|flow|app-release|vaal-look|web-tabs)|asset-packs|app-latest-json)\.mjs`,
+  // 12-21 監査 machine-gaps ④ (オーナー「進めて」): check-all に並べたジェム・アプリ・デザインの見張りと、アプリの出しの台本・タブとスイッチの見張り・Rust のテストの包み (check-cargo-test、案 5)
+  String.raw`scripts\/(check-(gem-math|flow|app-release|vaal-look|web-tabs|cargo-test)|asset-packs|app-latest-json)\.mjs`,
   String.raw`scripts\/(_pre-deploy-(design|daily)|_htc-bridge-entry|_audit-poe2db(-tags)?-entry|_data-fixes-entry|_base-shelves-entry|_visual-guard-tree-entry|_tree-field-probe\.setup|tree-(open-speed|reopen-guard|drift-guard|step-same|shown-guard)\.(config|probe))\.ts`, String.raw`vitest\.config\.ts`,
   // 1215-D-1・1215-E-4・1215-E-7: 見張りの結果の控え (出しの門の通った印・check-all の前の結果と日に 1 回の印・回ごとの控え)。書くのは台本だけ
   String.raw`data-cache\/(check-all-(last|runs)\.json|check-all-day\.txt|check-all-history\.jsonl|pre-deploy-pass\.json)`,

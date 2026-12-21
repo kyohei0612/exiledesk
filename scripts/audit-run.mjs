@@ -14,7 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mapOf, mapText, countsOf, paperRows } from "./rule-map.mjs";
 import { mapOf as simMapOf, countsOf as simCounts, staleMaps, paperRows as simRows } from "./sim-rule-map.mjs";
-import { PAPERS } from "./rule-paper-touch.mjs";
+import { papersOf } from "./rule-paper-touch.mjs";
 import { scanLogs } from "./audit-log-scan.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,8 +28,8 @@ const git = (args, opt = {}) => execFileSync("git", ["-C", REPO, ...args], { enc
 const only = arg("--only") ? arg("--only").split(",") : null;
 const on = (id) => !only || only.includes(id);
 const DATE = arg("--date") || jst().slice(0, 10);
-/** 監査で見る紙 (地図のある紙)。audit 自身も足す */
-const MAP_PAPERS = [...PAPERS, ["audit", "AU"]];
+/** 監査で見る紙 = HEAD の写しの地図の紙 (docs/spec/rule-map/*.md) を readdir で拾う (audit・app も入る。手で並べない、12-21 機械管理の抜け ② 1) */
+const mapPapers = () => papersOf(tree);
 
 // 前回の控え (今日より前の一番新しい audit-<日付>.json。--date に後ろの字 (2026-12-10-rerun) を付けた回は同じ日の素の控えも前回に数える。
 // 名前のまま比べると「-」<「.」で同じ日の控えを取り落とし AU-10 を飛ばしていた、12-10 監査の再回しで見つけた)
@@ -98,7 +98,7 @@ function au12() {
 // AU-13 地図 (HEAD の写しで)
 function au13() {
   const papers = [];
-  for (const [paper, prefix] of MAP_PAPERS) {
+  for (const [paper, prefix] of mapPapers()) {
     if (!fs.existsSync(path.join(tree, "docs", "spec", `${paper}.md`))) continue;
     const m = mapOf(tree, paper, [prefix]), c = countsOf(m), mp = path.join(tree, "docs", "spec", "rule-map", `${paper}.md`);
     const stale = !fs.existsSync(mp) || fs.readFileSync(mp, "utf8").replace(/\r\n/g, "\n") !== mapText(m).replace(/\r\n/g, "\n");
@@ -113,7 +113,7 @@ function au13() {
 // 人の項目の頼み (AU-20 の行の選び。AU-21・AU-22 は頼みの文だけ。報告の節は AU-03 の形)
 function humanRows() {
   const all = [];
-  for (const [paper, prefix] of MAP_PAPERS) if (fs.existsSync(path.join(tree, "docs", "spec", `${paper}.md`))) for (const r of paperRows(tree, paper, [prefix]).rows) all.push(`${paper}:${r.id}`);
+  for (const [paper, prefix] of mapPapers()) if (fs.existsSync(path.join(tree, "docs", "spec", `${paper}.md`))) for (const r of paperRows(tree, paper, [prefix]).rows) all.push(`${paper}:${r.id}`);
   for (const r of simRows(tree)) all.push(`sim-rules-${r.paper}:${r.key}`);
   const changed = new Set();
   if (since) {

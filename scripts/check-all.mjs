@@ -91,7 +91,7 @@ const CURRENCY100_DIR = (() => { try { return JSON.parse(fs.readFileSync(run("sc
 // 1.0 の jp の写し = us の写しと同じ日付 (build-mod-text-ja-100 --check が読む、12-15 ジン ded10542a)
 const POE2DB100_JP = POE2DB100_CACHE.includes("poe2db-pages-us-") ? POE2DB100_CACHE.replace("poe2db-pages-us-", "poe2db-pages-") : "";
 // git の外の入力 (取ってきた写し) は main の作業場の物へ繋ぐ (読むだけ)
-for (const d of ["data-cache/poe2db-pages",...(POE2DB100_CACHE ? [POE2DB100_CACHE] : []), ...(POE2DB100_JP ? [POE2DB100_JP] : []), ...(CURRENCY100_DIR ? [path.posix.dirname(CURRENCY100_DIR)] : []),"data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules"]) {
+for (const d of ["data-cache/poe2db-pages",...(POE2DB100_CACHE ? [POE2DB100_CACHE] : []), ...(POE2DB100_JP ? [POE2DB100_JP] : []), ...(CURRENCY100_DIR ? [path.posix.dirname(CURRENCY100_DIR)] : []),"data-cache/tree-shown-guard", "data-cache/tree-reopen-guard", "server/web/node_modules", "server/live/node_modules", "server/signal/node_modules", "admin/node_modules"]) { // admin は型 admin (12-21 案 5) の @types/node
   const to = path.join(tree, d), from = path.join(REPO, d);
   if (fs.existsSync(from) && !fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.symlinkSync(fs.realpathSync(from), to, "junction"); }
 }
@@ -134,6 +134,12 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   ["check-gem-math", [run("scripts/check-gem-math.mjs")], 60],
   ["check-flow", [run("scripts/check-flow.mjs")], 60],
   ["check-app-release (R-40〜R-44)", [run("scripts/check-app-release.mjs"), "--root", tree], 30],
+  // 12-21 監査の機械管理の抜け 案 5 (オーナー「進めて」、ブラック 272): どの見張りも回していなかった 3 つを「変わった時だけ」で。どれも Web の出しに関わらない = 出しの外 (開発)
+  // Rust のテスト (A-40 の間隔の守りほか、src-tauri の #[test]) は src-tauri が変わった時。作りの置き場は data-cache/cargo-test-target (初回は長いので 900 秒)
+  ["cargo test (src-tauri、A-40 ほか)", [run("scripts/check-cargo-test.mjs"), "--root", tree], 900, true, { entries: [], also: /^(src-tauri\/|scripts\/check-cargo-test\.mjs$)/ }],
+  // 管理画面 (admin/) と live のサーバー (server/live) の型。上の「型 vue-tsc」は tsconfig.json = src だけを見る
+  ["型 admin (vue-tsc)", [run("node_modules/vue-tsc/bin/vue-tsc.js"), "--noEmit", "-p", "admin/tsconfig.admin.json"], 300, false, { entries: [], also: /^(admin\/|src\/|package\.json$|pnpm-lock\.yaml$)/ }],
+  ["型 server/live (tsc)", [run("node_modules/typescript/bin/tsc"), "--noEmit", "-p", "server/live/tsconfig.json"], 300, false, { entries: [], also: /^(server\/live\/(src\/|tsconfig\.json$|package\.json$)|package\.json$|pnpm-lock\.yaml$)/ }],
   // poe2db の 2 本は写し (git の外、data-cache/poe2db-pages) を取り直した時と 30 日ごとだけ回し、赤は止めずに知らせ (notice)。
   // 外の正解の照らしで、写しが古い間は答えが動かないため (表 ⓪ 7、ブラック 269 の決め「取り直しと月 1」= 既知の赤の札の代わり、12-11)
   // きっかけに git の中の物も (12-15 総点検 1215-D-11): 台本と部品と控え・MOD のデータと置き場が変わった時も回す (前は写しを取り直すまで、データを直しても × が居座った)
@@ -198,7 +204,8 @@ const NOTICE = [["check-flag-age --gate (G-56、知らせ)", [run("scripts/check
 //   開発 = 本番に出す画面と関わらない見張り (抜け道のテスト集 = Claude のフックと git の commit の見張りを試す。v1.0.9 で 811 秒)
 //   深い = 本番に関わるが長く、代表を毎回見ている物 (held-odds-all 160 秒。代表の held-odds-parity は vitest 全部が毎回回す。vitest どうしは並べられない)
 //   安い開発の見張り (守りの一覧の足し忘れ 0 秒・行数 500 1 秒) は出しの中に残す (外しても縮まず、守りの読みが増えるだけ)
-const OUTSIDE = new Map([["抜け道のテスト集 (B13)", "開発"], ["vitest held-odds-all", "深い"]]);
+const OUTSIDE = new Map([["抜け道のテスト集 (B13)", "開発"], ["vitest held-odds-all", "深い"],
+  ["cargo test (src-tauri、A-40 ほか)", "開発"], ["型 admin (vue-tsc)", "開発"], ["型 server/live (tsc)", "開発"]]); // 下 3 本はアプリ・管理画面・live のサーバー = Web の出しに関わらない (12-21 案 5)
 // 守りが見るのは「深い」だけ。「開発」(抜け道のテスト集) は出しを止めない = 毎朝 9:00 の日課で全件を回し、赤は日報の 🔧 裏の作業の行だけで知らせる
 // (12-16、オーナー「あれも出しってか赤チェックみたいなイメージ」「デプロイ時は不要になるって話ではあるけどこのチェック」「日報だけでよい」、ブラック 272)
 const GUARDED_KINDS = new Set(["深い"]);

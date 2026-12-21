@@ -6,7 +6,7 @@
 //   止める行は「[紙と一緒に]」で始まる (exit 1)。無ければ「紙と一緒に 落ち 0」
 // つなぎ: commit の文は pre-commit では読めないので、git の commit-msg (.githooks/commit-msg) から --msg "$1" で回す (フックの係の B2 の後)
 import { execFileSync } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -16,8 +16,17 @@ import { codeMarks as simMarks, paperRows as simRows } from "./sim-rule-map.mjs"
 // 差分の口と env は git の設定・属性・環境の変数に左右されない形 (.claude/hooks/gitplain.cjs、1215-C-02)
 const { TEXT, FLAGS, plainEnv } = createRequire(import.meta.url)("../.claude/hooks/gitplain.cjs");
 
-/** 地図の紙と行の名前の頭 (.claude/hooks/commit-more.cjs の MAP_PAPERS と同じ) */
-export const PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"]];
+/** 地図の紙と行の名前の頭 = 地図の紙 docs/spec/rule-map/*.md の 1 行目「--paper <紙> --prefix <頭>」を readdir で拾う (手で並べない。
+ *  前は 9 枚の手書きで app・audit が落ちていた、12-21 監査の機械管理の抜け ② 1。地図は台本が作る物 = G-46 ⑥) */
+export function papersOf(root) {
+  const dir = path.join(root, "docs", "spec", "rule-map"), out = [];
+  if (!existsSync(dir)) return out;
+  for (const n of readdirSync(dir).filter((x) => x.endsWith(".md")).sort()) {
+    const m = readFileSync(path.join(dir, n), "utf8").split("\n", 1)[0].match(/--paper (\S+) --prefix (\S+)/);
+    if (m && existsSync(path.join(root, "docs", "spec", `${m[1]}.md`))) for (const x of m[2].split(",")) out.push([m[1], x]);
+  }
+  return out;
+}
 // README の G は 12-10 に地図へ足した (シミュの紙の食い違いの行は SG-xx へ付け替え済み。昔の「<紙> G-数」の形の印を README の G に見ない読み替えは simG に残す)
 export const CODE = /^(src|server|scripts|tests)\/.*\.(ts|tsx|js|mjs|cjs|vue|css)$/;
 export const OK_WORDS = "決まりは変えない";
@@ -35,14 +44,14 @@ function changedLines(root, file, staged) {
 }
 
 /** 行の名前 → 紙のファイル (root からの道) */
-const paperOfRule = (id) => { const p = PAPERS.find(([, x]) => id.startsWith(`${x}-`)); return p ? `docs/spec/${p[0]}.md` : null; };
+const paperOfRule = (papers, id) => { const p = papers.find(([, x]) => id.startsWith(`${x}-`)); return p ? `docs/spec/${p[0]}.md` : null; };
 const paperOfSim = (name) => `docs/spec/sim-rules-${name.split(" ")[0]}.md`;
 
 /** 止める文の list。files = commit に入るファイル (root からの / 区切り)、msg = commit の文 (null なら見ない) */
 export function touchCheck(root, files, msg = null, staged = true) {
   if (msg !== null && msg.includes(OK_WORDS)) return { stop: [], notes: [`[知らせ 紙と一緒に] 文に「${OK_WORDS}」があるので見ない`] };
   const code = files.filter((f) => CODE.test(f) && existsSync(path.join(root, f)));
-  const prefixes = PAPERS.map(([, x]) => x), simPapers = new Set(simRows(root).map((r) => r.paper));
+  const papers = papersOf(root), prefixes = papers.map(([, x]) => x), simPapers = new Set(simRows(root).map((r) => r.paper));
   const need = new Map(); // 紙 → Set(行の名前 @ ファイル:関数)
   for (const f of code) {
     const lines0 = changedLines(root, f, staged);
@@ -50,7 +59,7 @@ export function touchCheck(root, files, msg = null, staged = true) {
     const src = readFileSync(path.join(root, f), "utf8").split("\n");
     // 昔の「hand-table G-数」の形 (シミュの紙の食い違いの行、今は SG-xx) は README の G ではない
     const simG = (x) => x.id.startsWith("G-") && [...simPapers].some((p) => (src[x.line - 1] || "").includes(`${p} ${x.id}`));
-    const marks = [...ruleMarks(root, prefixes, [f]).filter((x) => !simG(x)).map((x) => ({ func: x.func, id: x.id, paper: paperOfRule(x.id) })),
+    const marks = [...ruleMarks(root, prefixes, [f]).filter((x) => !simG(x)).map((x) => ({ func: x.func, id: x.id, paper: paperOfRule(papers, x.id) })),
       ...simMarks(root, [f], simPapers).filter((x) => x.kind === "new").map((x) => ({ func: x.func, id: x.name, paper: paperOfSim(x.name) }))];
     if (!marks.length) continue;
     const text = readFileSync(path.join(root, f), "utf8"), lines = text.split("\n"), starts = [];
