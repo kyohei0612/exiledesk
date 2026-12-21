@@ -12,7 +12,7 @@
 
 ## 地図
 - 入口: `src/main.ts` → `src/App.vue` (左の一覧 `components/LeftSidebar.vue`・中 `CenterContent.vue`・選んだ画面 `state/app-nav.ts`)。
-- 画面: カレンシーランキング `views/CurrencyRanking.vue` + `views/currency/` + `components/currency/`、取引履歴 `views/TradeHistory.vue` + `views/trade-history/` + `services/trade-history*`、ヴァールの天秤 `views/VaalScales.vue` (`GemCorrupt.vue` + `views/gem-corrupt/`、`GemWatch.vue` + `views/gem-watch/` + `state/gem-watch-auto.ts`)、設定 `views/Settings*.vue`・`views/useAppSettings.ts`。
+- 画面: カレンシーランキング `views/CurrencyRanking.vue` + `views/currency/` + `components/currency/`、取引履歴 `views/TradeHistory.vue` + `views/trade-history/` + `services/trade-history*`、設定 `views/Settings*.vue`・`views/useAppSettings.ts`。
 - 裏 (Rust): `src-tauri/src/` (取引所の門番・捌き速度・画像の束・更新)。設定 `src-tauri/tauri.conf.json` (版・updater の公開鍵と latest.json の置き場)。
-- 持ち物: owners.txt の「アプリ」(`src/views/**` の残り・`src-tauri/**`・アプリだけの部品と状態)。Web と共有の物 (`views/currency/*.ts`・`views/gem-corrupt/*.ts`・`services/trade2/` の一部) は「共通」。
+- 持ち物: owners.txt の「アプリ」(`src/views/**` の残り・`src-tauri/**`・アプリだけの部品と状態)。Web と共有の物 (`services/trade2/` の一部など) は「共通」。12-21 の付け替え (1d209b40e): 相場 (ランキングの値と分類 `views/currency/ninja-*`・相場ストア・server/live の market.ts) は共通 = ジン部長、ヴァールの天秤 (app.md の D 節、`views/VaalScales.vue`・`views/gem-corrupt/`・`views/gem-watch/` ほか) はジェム部長 (docs/org/gem)。アプリ部長はランキングの画面の外枠・取引履歴・設定・外枠・アプリのリリース。
 - 記録: やる事は todo.md、終わった調べは notes/。
