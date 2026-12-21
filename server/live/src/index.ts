@@ -1,11 +1,12 @@
 /**
  * exiledesk-live: Web 版のサーバー (Cloudflare Worker、無料枠)。
  *
- *   scheduled (1 時間おき) … 相場 (poe2scout、値段の無いフォージマークは poe.ninja → KV "market")。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
+ *   scheduled (1 時間おき) … 相場 (poe.ninja → KV "market"・"ranking"、engine.md E-07)。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
  *   scheduled (毎朝 9:00 JST) … 要望の画像の掃除 (90 日)・D1 が 400 MB を超えたら古い日の記録から消す (logs-prune.ts。無料は 1 つの D1 が 500 MB、12-05 に 3 GB から直した)
  *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
- *   GET  /api/poe2scout/…  … 相場の中継 (端のキャッシュ 10 分)
+ *   GET  /ranking.json     … 相場のランキングの表 (KV "ranking"、次の取り直しの 7 分後まで覚える。Y-51)
+ *   GET  /api/poe2scout/…  … 相場の中継 (端のキャッシュ 10 分。Web のランキングが出来たら止める = Y-42)
  *   POST /feedback         … 要望・バグ (KV に 90 日 + Discord、画像は D1)。返事への返事は replyTo に元の要望の id (U-36)。GET /feedback.json(ヘッダー x-exiledesk-key) で一覧
  *   POST /feedback/<id>/images … 後から画像を足す (送った端末だけ)。GET /feedback/image/<画像 id>(ヘッダー x-exiledesk-key) で見る
  *   POST /event            … 操作の印 (Analytics Engine)。日報の「段階と離脱」「どこから」「端末」の元
@@ -36,7 +37,7 @@ import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
 import { pullDiscord } from "./discord";
 import { flushAiReview } from "./ai-review";
-import { MARKET_CRON, MARKET_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
+import { MARKET_CRON, MARKET_KEY, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
 import { compare, exportSessions } from "./sim";
 import { fetchItemsJson } from "./ninja/job";
 import { dailyRoute } from "./daily/routes";
@@ -285,6 +286,12 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
       const untilNext = secondsUntilNextMarket(new Date());
       return new Response(`{"live":${live ?? "null"},"market":${m ?? "null"},"visitors":${visitors ?? "null"}}`, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${untilNext}`, ...CORS } });
     }
+    // Y-51 ランキングの表 (KV "ranking"、作るのは market.ts の cron = engine.md E-07)。/boot.json と同じく次の取り直しの 7 分後まで覚えさせる
+    case "/ranking.json": {
+      const raw = await env.LIVE.get(RANKING_KEY, { cacheTtl: 300 });
+      if (!raw) return json({ error: "not yet" }, 404, { "cache-control": "no-store" });
+      return new Response(raw, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${secondsUntilNextMarket(new Date())}`, ...CORS } });
+    }
     case "/live.json": {
       const raw = await env.LIVE.get(STATE_KEY);
       if (!raw) return json({ updatedAt: null, live: [], upcoming: [], channels: [], errors: ["まだ 1 回も調べていない (cron か /refresh を待つ)"] }, 200, { "cache-control": "no-store" });
@@ -336,7 +343,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     case "/health":
       return json({ ok: true, channels: CHANNELS.length, events: !!env.EVENTS, logs: !!env.LOGS, analytics: !!env.CF_ANALYTICS_TOKEN });
     default:
-      return json({ error: "not found", paths: ["/live.json", "/health", "/api/poe2scout/…", "POST /feedback", "POST /event", "POST /log"] }, 404);
+      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/health", "/api/poe2scout/…", "POST /feedback", "POST /event", "POST /log"] }, 404);
   }
 }
 
@@ -372,9 +379,9 @@ export default {
       ctx.waitUntil(pullDiscord(env).then(() => undefined).catch((e) => console.warn("discord:", String(e).slice(0, 200))));
       return;
     }
-    // 毎時 15 分: 相場だけ (12-15 オーナー「A」。poe2scout は 1 時間の写しを時間の終わり + 5 分ごろに出すので、0 分に取ると毎回ほぼ 1 時間取り逃す)
+    // 毎時 15 分: 相場だけ (12-15 オーナー「A」。元は GGG の取引所の 1 時間の写しなので、0 分に取ると毎回ほぼ 1 時間取り逃す。12-21 に出どころを poe.ninja に = Y-42・Y-51)
     if (controller.cron === MARKET_CRON) {
-      ctx.waitUntil(refreshMarket(env).catch((e) => alert(env, "相場の取得", `poe2scout から取れない: ${String(e).slice(0, 200)}`)));
+      ctx.waitUntil(refreshMarket(env).catch((e) => alert(env, "相場の取得", `poe.ninja から取れない: ${String(e).slice(0, 200)}`)));
       return;
     }
     if (controller.cron === "0 0 * * *") {
