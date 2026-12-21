@@ -1,10 +1,10 @@
 <!--
-  LedgerCard.vue — ヴァールの天秤 (Web) の収支 (U-49g、A-35)
-  道と回数は左の 1 か所に従う (ここに選びを置かない)。単価・売値は左の値を字で出すだけ (Web は収支の中だけの上書きが無い)。
+  LedgerCard.vue — ヴァールの天秤 (Web) の段 ④ 収支をつける (U-49g、A-35、U1T 12-21)
+  道と回数は ① の 1 か所に従う (ここに選びを置かない)。単価・売値は ② の値を字で出すだけ (Web は収支の中だけの上書きが無い)。
   使った数は期待値が入った値 (手で直した欄だけ琥珀の枠と ×)、売れた数は空 (0) から自分で打つ。「数を期待値に戻す」は売れた数を消さない
 -->
 <script setup lang="ts">
-import { tr } from "../../i18n/lang";
+import { nameOf, tr } from "../../i18n/lang";
 import CountInput from "../../components/CountInput.vue";
 import { cost, evClass, income, money } from "../../views/gem-corrupt/ui";
 /** 売上が 0 の時は単位を付けない (0 は一番下の通貨 = 高貴に落ちて、神の列の中で単位がばらつくため。U-49g) */
@@ -18,23 +18,24 @@ const L = props.v.ledger;
 </script>
 
 <template>
-  <section class="vw-card" data-vaal-ledger>
+  <section id="vw-step-ledger" class="vw-card vw-step" data-vaal-ledger data-vaal-step="ledger" :class="{ 'vw-off': !g.selected.value }">
     <div class="vw-head">
-      <h2 class="vw-ttl">{{ tr("収支", "Ledger") }}</h2>
-      <span class="vw-dim">{{ g.selected.value ? tr(g.selected.value.ja, g.selected.value.en) : "" }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · {{ v.attempts.value }} {{ tr("回 (左の選びのまま)", "tries (from the left)") }}</template></span>
+      <h3 class="vw-lab vw-lab0"><span class="vw-n" :class="{ 'vw-n-f': g.selected.value }">4</span>{{ tr("収支をつける", "Track results") }}<i>{{ g.selected.value ? tr("使った数は期待値で入っている · 売れた数は売れた分を打つ", "Used counts start at the expected value · type what you sold") : tr("道を選ぶと出る", "Shows after a route") }}</i></h3>
+      <button v-if="g.selected.value && v.chosen.value" type="button" class="g-btn sm ml-auto" data-vaal-keep @click="v.keepRecord">{{ v.kept.value ? tr("履歴に残した ✓", "Saved to history ✓") : tr("この収支を履歴に残す", "Save to history") }}</button>
     </div>
-    <p v-if="!g.selected.value" class="vw-dim">{{ tr("ジェムを選ぶと、そのジェムの帳簿が出ます。", "Pick a gem to see its ledger.") }}</p>
-    <template v-else>
+    <template v-if="g.selected.value">
+      <div class="vw-head">
+        <span class="vw-dim">{{ nameOf(g.selected.value) }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · {{ v.attempts.value }} {{ tr("回 (① の選びのまま)", "tries (from ①)") }}</template></span>
+      </div>
       <div class="vw-tiny">
         <button type="button" class="vw-lnk" @click="L.clearCounts">{{ tr("数を期待値に戻す", "Counts to expected") }}</button>
         <button type="button" class="vw-lnk" @click="v.clearSale">{{ tr("売値を相場に戻す", "Clear typed prices") }}</button>
         <button type="button" class="vw-lnk" @click="L.resetLedger">{{ tr("全部 0 に", "Reset all") }}</button>
-        <span class="vw-dim ml-auto">{{ tr("使った数は期待値で入っている (違う欄だけ直す)。売れた数は売れた分を打つ", "Used counts start at the expected value; type what you sold") }}</span>
       </div>
       <div class="overflow-x-auto">
         <table class="vw-tbl">
           <thead>
-            <tr><th>{{ tr("使った物", "Used") }}</th><th>{{ tr("単価 (左の値)", "Each (left)") }}</th><th>{{ tr("1 回の数", "Per try") }}</th><th>{{ tr("使った数", "Used") }}</th><th>{{ tr("費用", "Cost") }}</th></tr>
+            <tr><th>{{ tr("使った物", "Used") }}</th><th>{{ tr("単価 (② の値)", "Each (from ②)") }}</th><th>{{ tr("1 回の数", "Per try") }}</th><th>{{ tr("使った数", "Used") }}</th><th>{{ tr("費用", "Cost") }}</th></tr>
           </thead>
           <tbody>
             <tr v-for="r in L.ledgerRows.value" :key="r.key">
@@ -50,7 +51,7 @@ const L = props.v.ledger;
             <tr class="vw-tot"><td>{{ tr("費用合計", "Total cost") }}</td><td /><td /><td /><td class="vw-num">{{ cost(L.ledgerTotals.value.cost) }}</td></tr>
           </tbody>
           <thead>
-            <tr><th class="pt-3">{{ tr("売れた物", "Sold") }}</th><th>{{ tr("売値 (左の値)", "Price (left)") }}</th><th /><th>{{ tr("売れた数", "Sold") }}</th><th>{{ tr("売上", "Revenue") }}</th></tr>
+            <tr><th class="pt-3">{{ tr("売れた物", "Sold") }}</th><th>{{ tr("売値 (② の値)", "Price (from ②)") }}</th><th /><th>{{ tr("売れた数", "Sold") }}</th><th>{{ tr("売上", "Revenue") }}</th></tr>
           </thead>
           <tbody>
             <tr v-for="s in L.ledgerSales.value" :key="s.qtyKey">

@@ -4,12 +4,18 @@
  *   - 売値は手で打つ (useGemSaleManual)。取引所・門番には送らない
  *   - 道・回数 / 予算は左の 1 か所 (帳簿の道 = 選んだ道、回数 = g.attempts)
  *   - 右の札に出す 1 回の数と N 回の数 (やった場合の表の中身を札の中へ)
+ *   - U1T (12-21): ジェムを開く 1 つの口 openGem (最近見た・回数・比べ方・前提・道を覚えた形で開く)、「この収支を履歴に残す」。
+ *     覚える所はジェム部長の口 (gem-corrupt/vaal-memory.ts) だけを呼ぶ
  */
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
 import { useGemSaleManual } from "../../views/gem-corrupt/use-gem-sale-manual";
 import { useGemLedger } from "../../views/gem-corrupt/ledger";
-import { budgetRisk, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
+import { budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
+import type { GemInfo } from "../../views/gem-corrupt/gem-list";
+import { loadSetup, pushHistory, recent, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
+import { GEMS } from "../../views/gem-corrupt/gem-list";
+import { pricesOpen, vaalTab } from "./vaal-tab";
 import { displayCurrency, type DisplayCurrency } from "../../state/display-currency";
 
 export type CompareMode = "attempts" | "budget";
@@ -86,6 +92,55 @@ export function useVaalWeb() {
     ledger.clearEach();
   }
 
-  return { g, ledger, attempts, compareMode, budgetOptions, budgetDisplay, views, chosen, others, chooseRoute, clearSale };
+  // ---- ジェムを開く (探し・お気に入り・履歴・前回のジェム、どこからでもここ 1 つ) ----
+  let restoring = false;
+  function openGem(gem: GemInfo): void {
+    restoring = true;
+    vaalTab.value = "calc";
+    g.select(gem);
+    touchRecent(gem.en);
+    const s = loadSetup(gem.en);
+    g.params.value = { ...DEFAULT_PARAMS, ...(s?.params ?? {}) };
+    attempts.value = s?.attempts ?? attempts.value;
+    compareMode.value = s?.mode === "budget" ? "budget" : "attempts";
+    budgetChosenEx.value = s?.budget ?? null;
+    chooseRoute(s?.route ?? "");
+    kept.value = false;
+    void nextTick(() => {
+      const sv = g.sale.value;
+      // 値段が 3 つそろっていれば ② は 1 行に畳む (2 回目以降)
+      pricesOpen.value = !(sv.level21 != null && sv.quality23 != null && sv.finished != null);
+      restoring = false;
+    });
+  }
+  /** ページを開いた時、前回のジェムがあればそのまま開く (無ければ ① の探しから) */
+  function openLast(): void {
+    const en = recent.value[0]?.en;
+    const gem = en ? GEMS.find((x) => x.en === en) : undefined;
+    if (gem && !g.selected.value) openGem(gem);
+  }
+  // 回数・比べ方・予算・前提・道を変えたら、間を置いてジェムごとに覚える
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  watch([attempts, compareMode, budgetChosenEx, g.params, () => ledger.ledger.value.route], () => {
+    const gem = g.selected.value;
+    if (!gem || restoring) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      saveSetup(gem.en, { attempts: attempts.value, mode: compareMode.value === "budget" ? "budget" : "count", budget: budgetChosenEx.value ?? undefined, params: g.params.value, route: ledger.ledger.value.route ?? undefined });
+    }, 400);
+  }, { deep: true });
+
+  // ---- 「この収支を履歴に残す」(④) ----
+  const kept = ref(false);
+  function keepRecord(): void {
+    const gem = g.selected.value;
+    const c = chosen.value;
+    if (!gem || !c) return;
+    pushHistory({ en: gem.en, route: c.r.id, attempts: attempts.value, profit: ledger.ledgerTotals.value.profit ?? 0 });
+    kept.value = true;
+  }
+  watch([attempts, () => ledger.ledgerTotals.value.profit], () => (kept.value = false));
+
+  return { g, ledger, attempts, compareMode, budgetOptions, budgetDisplay, views, chosen, others, chooseRoute, clearSale, openGem, openLast, keepRecord, kept };
 }
 export type VaalWeb = ReturnType<typeof useVaalWeb>;

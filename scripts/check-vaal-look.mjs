@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // check-vaal-look.mjs — U-49g ヴァールの天秤 (Web) の見た目の見張り (2026-12-21、デザイン部長)。
 //   ① 赤の札 --exile-color-vaal-* が style.css の [data-vaal-web] の組にあり、src/web/vaal/*.vue と styles/vaal-web.css に生の色 (hex) が無い (U-46)
-//   ② styles/vaal-web.css の節がみな [data-vaal-web] の下 (赤と左右 2 枠をこの画面の外に漏らさない)。look-mark.ts の FORGE_PAGES に page=vaal
-//   ③ ジェムの値段は左の 1 か所 (VaalInputs.vue) で SALE_ROWS ごとに手入力と「トレードへ」(g.tradeUrl)。収支・札に売値の入力を置かない
-//   ④ 回数の選び (ATTEMPT_OPTIONS / AttemptsSelect) と道の選びは VaalInputs.vue の 1 か所だけ
+//   ② styles/vaal-web.css の節がみな [data-vaal-web] の下 (赤をこの画面の外に漏らさない)。look-mark.ts の FORGE_PAGES に page=vaal
+//   ③ ジェムの値段は段 ② の 1 か所 (StepPrices.vue) で SALE_ROWS ごとに手入力と「トレードへ」(g.tradeUrl)。収支・札に売値の入力を置かない
+//   ④ 回数の選び (ATTEMPT_OPTIONS / AttemptsSelect) と道の選びは段 ① (StepGem.vue) の 1 か所だけ (お気に入りの並びの切り替えは選びに数えない)
+//   ⑧ U1T (12-21): 上のタブ「計算 / お気に入り / 履歴」(VaalWebPage.vue)・タブと段の札は付いて来る (.vw-sticky が sticky)・覚える所はジェム部長の口 vaal-memory だけ (src/web/vaal に localStorage を書かない)
 //   ⑤ 収支の売れた数は既定 0 (CountInput の placeholder-value が 0)、使った数は期待値 (r.auto)
 //   ⑥ src/web/vaal/ のファイルは 500 行まで
 // U-49h 相場のタブ (Web) のつなぎ: ⑦ スイッチ marketWeb の下で ?page=market・上のタブ「相場」(ヴァールの天秤の左)・中身はアプリの CurrencyRanking を embedded で (app.md の相場の節)
@@ -38,21 +39,28 @@ for (const m of css.matchAll(/(@?)([^{}@]+)\{/g)) {
 }
 if (!/FORGE_PAGES = new Set<string>\(\[[^\]]*"page=vaal"/.test(read("src/web/look-mark.ts"))) bad.push("U-49g ② look-mark.ts の FORGE_PAGES に page=vaal が無い");
 // ③
-const inputs = src["VaalInputs.vue"] ?? "";
-if (!/v-for="row in SALE_ROWS"/.test(inputs) || !/g\.tradeUrl\(row\.key\)/.test(inputs) || !/<MoneyInput v-model="saleModel\[row\.key\]/.test(inputs)) bad.push("U-49g ③ VaalInputs.vue に 3 つの売値の手入力と「トレードへ」が無い");
-for (const f of ["LedgerCard.vue", "RouteCards.vue"]) if (/g\.sale\.value\[|setEach\(/.test(src[f] ?? "")) bad.push(`U-49g ③ ${f} に売値の入力がある (左の 1 か所だけ)`);
+const inputs = src["StepPrices.vue"] ?? "";
+const gemStep = src["StepGem.vue"] ?? "";
+if (!/v-for="row in SALE_ROWS"/.test(inputs) || !/g\.tradeUrl\(row\.key\)/.test(inputs) || !/<MoneyInput v-model="saleModel\[row\.key\]/.test(inputs)) bad.push("U-49g ③ StepPrices.vue に 3 つの売値の手入力と「トレードへ」が無い");
+for (const f of ["LedgerCard.vue", "RouteCards.vue"]) if (/g\.sale\.value\[|setEach\(/.test(src[f] ?? "")) bad.push(`U-49g ③ ${f} に売値の入力がある (段 ② の 1 か所だけ)`);
 // ④
 for (const [f, t] of Object.entries(src)) {
-  if (f === "VaalInputs.vue") continue;
-  if (/ATTEMPT_OPTIONS|AttemptsSelect|setAttemptsValue|onRoute|<select/.test(t)) bad.push(`U-49g ④ ${f} に回数・道の選びがある (左の 1 か所だけ)`);
+  if (f === "StepGem.vue") continue;
+  if (/ATTEMPT_OPTIONS|AttemptsSelect|setAttemptsValue|onRoute|<select/.test(t)) bad.push(`U-49g ④ ${f} に回数・道の選びがある (段 ① の 1 か所だけ)`);
 }
-if (!/ATTEMPT_OPTIONS/.test(inputs) || !/chooseRoute/.test(inputs)) bad.push("U-49g ④ VaalInputs.vue に回数・道の選びが無い");
+if (!/ATTEMPT_OPTIONS/.test(gemStep) || !/chooseRoute/.test(gemStep)) bad.push("U-49g ④ StepGem.vue に回数・道の選びが無い");
 // ⑤
 const led = src["LedgerCard.vue"] ?? "";
 if (!/setSoldValue[\s\S]{0,40}|:placeholder-value="0"/.test(led) || !/:placeholder-value="0"/.test(led)) bad.push("U-49g ⑤ 売れた数の既定が 0 でない");
 if (!/:placeholder-value="r\.auto"/.test(led)) bad.push("U-49g ⑤ 使った数の既定が期待値 (r.auto) でない");
 // ⑥
 for (const [f, t] of Object.entries(src)) { const n = t.split("\n").length; if (n > 500) bad.push(`U-49g ⑥ ${DIR}/${f} が ${n} 行 (500 まで)`); }
+
+// ⑧ U1T
+const pageV = src["VaalWebPage.vue"] ?? "";
+for (const id of ["calc", "fav", "hist"]) if (!pageV.includes(`id: "${id}"`)) bad.push(`U-49g ⑧ VaalWebPage.vue に上のタブ ${id} が無い`);
+if (!/\.vw-sticky \{[^}]*position: sticky/.test(css)) bad.push("U-49g ⑧ .vw-sticky が sticky でない (タブと段の札が付いて来ない)");
+for (const [f, t] of Object.entries(src)) if (/localStorage/.test(t)) bad.push(`U-49g ⑧ ${f} が localStorage を直に触る (覚える所はジェム部長の vaal-memory だけ)`);
 
 // ⑦ U-49h
 const pageTs = read("src/web/page.ts"), tabs = read("src/components/for-share/ModeTabs.vue"), mw = read("src/web/MarketWebPage.vue");

@@ -1,10 +1,11 @@
 <!--
-  RouteCards.vue — ヴァールの天秤 (Web) の右の札 (U-49g、C1)
+  RouteCards.vue — ヴァールの天秤 (Web) の段 ③ 道を比べる (U-49g、C1 の札、U1T 12-21)
   選んだ道の大きな札 (結果の内訳を開いたまま) + 残りの道の小さな札。「やった場合」の表は作らず、N 回 (か予算) の数は札の中
 -->
 <script setup lang="ts">
 import { ref } from "vue";
 import { tr } from "../../i18n/lang";
+import { pricesOpen } from "./vaal-tab";
 import { evClass, money, pct, unit } from "../../views/gem-corrupt/ui";
 import { outcomeKind, type RouteView, type VaalWeb } from "./use-vaal-web";
 
@@ -16,6 +17,9 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
 </script>
 
 <template>
+  <section id="vw-step-routes" class="vw-card vw-step" data-vaal-step="routes" :class="{ 'vw-off': !v.g.selected.value }">
+  <h3 class="vw-lab vw-lab0"><span class="vw-n" :class="{ 'vw-n-f': v.g.selected.value }">3</span>{{ tr("道を比べる", "Compare routes") }}<i>{{ !v.g.selected.value ? tr("値段を入れると出る", "Shows after prices") : pricesOpen ? tr("大きな札 = 収支に使う道 (既定は最も得)", "Big card = route used in the ledger (best by default)") : tr("前回の値段・回数・前提で出している", "Using your last prices, attempts and assumptions") }}</i></h3>
+  <template v-if="v.g.selected.value">
   <section v-if="v.chosen.value" class="vw-card vw-hero" data-vaal-chosen>
     <div>
       <div class="vw-kick">{{ v.chosen.value.best ? tr("選んだ道 · 今の相場で最も得", "Chosen route · best now") : tr("選んだ道", "Chosen route") }}</div>
@@ -34,7 +38,7 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
           <div v-else-if="v.chosen.value.short" class="vw-dim">{{ tr("予算不足", "Over budget") }}</div>
         </div>
       </template>
-      <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ v.chosen.value.r.missing.join("、") }}</p>
+      <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ v.chosen.value.r.missing.join(tr("、", ", ")) }}</p>
     </div>
     <table v-if="v.chosen.value.r.ok" class="vw-out">
       <tbody>
@@ -67,7 +71,7 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
         </dl>
         <div class="vw-strip"><i v-for="(o, i) in x.r.outcomes" :key="i" :class="'k-' + outcomeKind(o.label, o.net)" :style="{ width: o.p * 100 + '%' }" /></div>
       </template>
-      <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ x.r.missing.join("、") }}</p>
+      <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ x.r.missing.join(tr("、", ", ")) }}</p>
       <div class="vw-tiny">
         <button v-if="x.r.ok" type="button" class="vw-lnk" @click="open[x.r.id] = !open[x.r.id]">{{ tr("内訳", "Details") }} {{ open[x.r.id] ? "▴" : "▾" }}</button>
         <button type="button" class="vw-lnk" @click="v.chooseRoute(x.r.id)">{{ tr("この道にする", "Choose") }}</button>
@@ -77,4 +81,10 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
       </table>
     </section>
   </div>
+  <details class="vw-fold vw-fold-s">
+    <summary class="vw-lnk">{{ tr("比べ方と「100 あたりの損益」の意味", "How routes are compared") }}</summary>
+    <p class="vw-dim">{{ tr("100 あたりの損益 = 1 回の期待収支 ÷ 1 回の費用 × 100。1 回の費用が道ごとに数十倍違うので、投資額あたりで比べ、一番高い道を「最も得」にする。完成品を買う道が 0 の基準。回数で比べる = どの道も同じ回数、予算で比べる = 回数は予算 ÷ 1 回の費用 (切り捨て)。赤字の率は結果ごとの損益を回数ぶん引く試しを 1 万回やった中で赤字に終わった割合 (出来た物は全部その値段で売れた前提)。", "P/L per 100 = expected profit per try ÷ cost per try × 100. Buying the finished gem is the 0 baseline. Loss chance comes from 10,000 simulated runs.") }}</p>
+  </details>
+  </template>
+  </section>
 </template>
