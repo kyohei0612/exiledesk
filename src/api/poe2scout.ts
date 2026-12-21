@@ -57,33 +57,6 @@ export async function fetchLeagueStartEpoch(leagueName: string): Promise<number 
   }
 }
 
-/**
- * 最新スナップショットの実時刻(Epoch秒)を返す。鮮度の可視化用。
- * poe2scout の SnapshotHistory は ~1時間刻み。取得失敗時は null。
- */
-export async function fetchLatestSnapshotEpoch(
-  leagueName: string,
-): Promise<number | null> {
-  try {
-    const url = `${BASE}/poe2/Leagues/${encodeURIComponent(leagueName)}/SnapshotHistory?Limit=1`;
-    const res = await httpFetch(url, NO_STORE);
-    if (!res.ok) return null;
-    const data = await res.json();
-    const arr: unknown = Array.isArray(data)
-      ? data
-      : data && typeof data === "object"
-        ? Object.values(data).find((v) => Array.isArray(v))
-        : null;
-    const first = Array.isArray(arr) ? arr[0] : null;
-    const ep =
-      first && typeof first === "object"
-        ? (first as Record<string, unknown>).Epoch
-        : null;
-    return typeof ep === "number" ? ep : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function fetchItems(
   leagueName: string,
