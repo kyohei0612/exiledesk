@@ -1,8 +1,9 @@
 /**
  * デイリーの口の振り分け (設計図 D-56・D-59)。index.ts の handle から呼ぶ。デイリーの道でなければ null。
- * 相場の写し (お題の prices) は KV の "market" (1 時間おきの cron が書く物) をそのまま使う
+ * 相場の写し (お題の prices) は KV の "ranking" (相場のランキングの表) から今の形を作る (market.ts の marketJsonOf、engine.md E-07)
  */
 import type { Env } from "../types";
+import { marketJsonOf } from "../market";
 import { dailyBox, dailyBoxStatus, dailyGiveup, dailyJson, dailyMine, dailyNote, dailyRecipe, dailyStart, dailySubmit, dailyTitle } from "./api";
 import { notifyBox } from "./box-notify";
 import { dailyLive, pruneDailyLive } from "./live";
@@ -17,14 +18,14 @@ type Json = (body: unknown, status?: number, extra?: Record<string, string>) => 
 /** GET /daily.json の端のキャッシュ (D-56)。今日の伏せは誰にでも同じなので全員で 1 つ */
 const DAILY_TTL = 60;
 
-export async function dailyRoute(req: Request, env: Env, url: URL, ctx: ExecutionContext, json: Json, keyOk: () => boolean, marketKey: string): Promise<Response | null> {
+export async function dailyRoute(req: Request, env: Env, url: URL, ctx: ExecutionContext, json: Json, keyOk: () => boolean, _marketKey: string): Promise<Response | null> {
   const p = url.pathname;
   if (!p.startsWith("/daily")) return null;
   if (p === "/daily/fetch.json") return null; // 週の取得の結果 (index.ts、ninja/job.ts)
   const db = env.LOGS;
   if (!db) return json({ error: "置き場が無い" }, 500);
   const now = Date.now();
-  const prices = () => env.LIVE.get(marketKey);
+  const prices = () => marketJsonOf(env);
 
   if (req.method === "GET" && p === "/daily.json") {
     const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
