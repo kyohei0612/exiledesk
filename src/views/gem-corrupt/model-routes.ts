@@ -8,6 +8,7 @@ import {
   type CorruptParams,
   type MaterialPrices,
   type OutcomeLine,
+  type RouteId,
   type RouteResult,
   type SaleSlot,
   type SalePrices,
@@ -16,6 +17,17 @@ import {
 import { clamp01, crystalHitLevel, crystalHitQuality, normalizedVaal } from "./model-probs";
 // 文言は日英 (Web の英語版、2026-10-16)。アプリは常に日本語なので今まで通り
 import { tr } from "../../i18n/lang";
+
+/** 道の名前 (経路の結果の label と同じ字、英語の画面は英語)。Web の履歴・お気に入りの札も使う (A-36) */
+export function routeLabel(id: RouteId): string {
+  switch (id) {
+    case "craft": return tr("自作 (ヴァール → 結晶)", "Self-craft (Vaal → Crystallised Corruption)");
+    case "craftPlain": return tr("自作 (賭けずにそのまま売る)", "Self-craft (sell without gambling)");
+    case "buy21": return tr("レベル 21 を買って結晶", "Buy level 21 + Crystallised Corruption");
+    case "buy23": return tr("品質 23% を買って結晶", "Buy 23% quality + Crystallised Corruption");
+    case "buyFinished": return tr("完成品を買う (基準)", "Buy finished (baseline)");
+  }
+}
 
 /** 売らない結果 (破壊など) */
 function lostLine(label: string, p: number, crystal = 0): OutcomeLine {
@@ -86,7 +98,7 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
   if (s.finished == null) missing.push(tr("売値: 完成品", "Sell price: finished"));
   const base: RouteResult = {
     id: plain ? "craftPlain" : "craft",
-    label: plain ? tr("自作 (賭けずにそのまま売る)", "Self-craft (sell without gambling)") : tr("自作 (ヴァール → 結晶)", "Self-craft (Vaal → Crystallised Corruption)"),
+    label: routeLabel(plain ? "craftPlain" : "craft"),
     ok: false,
     upfront: 0,
     ev: 0,
@@ -180,7 +192,7 @@ function buy21Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
   if (cost21 == null) missing.push(tr("買値: レベル 21", "Buy price: Level 21"));
   if (s.finished == null) missing.push(tr("売値: 完成品", "Sell price: finished"));
   if (m.crystal == null) missing.push(tr("コラプトの結晶", "Crystallised Corruption"));
-  const base: RouteResult = { id: "buy21", label: tr("レベル 21 を買って結晶", "Buy level 21 + Crystallised Corruption"), ok: false, upfront: 0, ev: 0, pFinished: 0, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
+  const base: RouteResult = { id: "buy21", label: routeLabel("buy21"), ok: false, upfront: 0, ev: 0, pFinished: 0, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
   if (missing.length > 0) return base;
   const s21 = s.level21!;
   const lf = clamp01(p.leftoverFraction);
@@ -213,7 +225,7 @@ function buy23Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
   if (s.finished == null) missing.push(tr("売値: 完成品", "Sell price: finished"));
   if (m.crystal == null) missing.push(tr("コラプトの結晶", "Crystallised Corruption"));
   if (m.uncut20 == null) missing.push(tr("原石 (レベル 20)", "Uncut Gem (Level 20)"));
-  const base: RouteResult = { id: "buy23", label: tr("品質 23% を買って結晶", "Buy 23% quality + Crystallised Corruption"), ok: false, upfront: 0, ev: 0, pFinished: 0, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
+  const base: RouteResult = { id: "buy23", label: routeLabel("buy23"), ok: false, upfront: 0, ev: 0, pFinished: 0, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
   if (missing.length > 0) return base;
   const s23 = s.quality23!;
   const uncut = m.uncut20!;
@@ -236,7 +248,7 @@ function buy23Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
 
 function buyFinishedRoute(s: SalePrices): RouteResult {
   const missing = s.finished == null ? [tr("売値: 完成品", "Sell price: finished")] : [];
-  const base: RouteResult = { id: "buyFinished", label: tr("完成品を買う (基準)", "Buy finished (baseline)"), ok: false, upfront: 0, ev: 0, pFinished: 1, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
+  const base: RouteResult = { id: "buyFinished", label: routeLabel("buyFinished"), ok: false, upfront: 0, ev: 0, pFinished: 1, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
   if (missing.length > 0) return base;
   const stage: StageProbs = {
     pLevel21: 0, pQuality23: 0, pJunk: 0,

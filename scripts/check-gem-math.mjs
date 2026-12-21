@@ -124,5 +124,49 @@ try {
   check("仕入れ値を渡さなければ今まで通り売値で買う (ジェムコラプトの賭けの画面)", legacy.buy21.upfront === s.level21 + m.crystal && legacy.buy23.upfront === s.quality23 + m.crystal, `buy21=${legacy.buy21.upfront} buy23=${legacy.buy23.upfront}`);
 }
 
+// ---------------------------------------------------------------------------
+// A-36 Web の覚える所: お気に入りの札の quickBest は、同じ売値・前提で useGemCorrupt の最も得と同じ道・同じ 100 あたりの損益
+// ---------------------------------------------------------------------------
+try {
+  const { writeFileSync } = await import("node:fs");
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const src = (f) => JSON.stringify(join(process.cwd(), "src", f).replace(/\\/g, "/"));
+  const entry = join(dir, "a36.ts");
+  writeFileSync(entry, [
+    `export * from ${src("views/gem-corrupt/vaal-memory.ts")};`,
+    `export { marketStore } from ${src("state/market-store.ts")};`,
+    `export { useGemCorrupt, GEMS } from ${src("views/gem-corrupt/useGemCorrupt.ts")};`,
+    `export { useGemSaleManual } from ${src("views/gem-corrupt/use-gem-sale-manual.ts")};`,
+    `export { roi } from ${src("views/gem-corrupt/model.ts")};`,
+    `export { displayCurrency } from ${src("state/display-currency.ts")};`,
+  ].join("\n"));
+  const v = await bundle(entry, "a36.mjs");
+  v.marketStore.league.value = { Value: "Check", DivinePrice: 300, ChaosDivinePrice: 30 };
+  const it = (ApiId, CurrentPrice) => ({ ApiId, Text: ApiId, CurrentPrice, ItemId: 1 });
+  v.marketStore.items.value = [it("uncut-skill-gem-16", 2.5), it("uncut-skill-gem-20", 12), it("gcp", 1.2), it("perfect-jewellers-orb", 40), it("vaal", 2), it("crystallised-corruption", 8)];
+  const gem = v.GEMS.find((g) => !g.spirit && !g.buyOnly && g.kind === "skill");
+  check("A-36 売値が無ければ quickBest は null", v.quickBest(gem) === null, gem.en);
+  for (const c of [
+    { sale: { level21: 80, quality23: 60, finished: 300 }, params: { ...DEFAULT_PARAMS } },
+    { sale: { level21: 30, quality23: 25, finished: 500 }, params: { ...DEFAULT_PARAMS, crystalDestroy: 0.3 } },
+    { sale: { level21: 10, quality23: 10, finished: 40 }, params: { ...DEFAULT_PARAMS, vaalNone: 2 } },
+  ]) {
+    v.writeManualSale(gem.en, c.sale);
+    v.saveSetup(gem.en, { attempts: 20, mode: "count", params: c.params });
+    const g = v.useGemCorrupt({ sale: v.useGemSaleManual });
+    g.sale.value = c.sale;
+    g.params.value = c.params;
+    const b = g.best.value;
+    const ui = v.roi(b) * (v.displayCurrency.fromDisplay(100) ?? 100);
+    const q = v.quickBest(gem);
+    check(`A-36 quickBest = useGemCorrupt の最も得 (${JSON.stringify(c.sale)})`, !!q && q.route === b.id && Math.abs(q.per100 - ui) < 1e-9, `best=${b.id} ${ui.toFixed(3)} / quickBest=${q?.route} ${q?.per100.toFixed(3)} 名前=${v.routeLabel(b.id)}`);
+  }
+  const age = v.saleAge(gem.en);
+  check("A-36 打った売値は時刻付きで新しい (3 日の線の内)", age.at != null && age.stale === false, JSON.stringify(age));
+} catch (e) {
+  check("A-36 quickBest の検算 (読み込み)", false, String(e).slice(0, 200));
+}
+
 console.log(ng === 0 ? "\n全部 OK" : `\nNG ${ng} 件`);
 process.exit(ng === 0 ? 0 : 1);

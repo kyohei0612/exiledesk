@@ -7,6 +7,7 @@
  * 選び直すと戻る。「トレードへ」の URL は今ある口 (buildGemQuery・originalGemQuery・trade2QueryUrl) で作るだけで、
  * 取引所へは何も送らない (A-40 の門番を通らない)。返す形はアプリと同じ (GemSaleApi) なので、経路・収支は変わらない。
  * 原石から作れないジェムの「低レベルのジェム本体」の値段も手で打つ口 (setManualBasePrice) を置く。
+ * 2026-12-21 (A-36): 置き場の読み書きは vaal-memory.ts へ (打った時刻・リーグを足し、Web の札の古さ saleAge が読む)。
  */
 import { ref, watch } from "vue";
 import { buildGemQuery } from "../../services/trade2/query";
@@ -17,31 +18,11 @@ import type { SalePrices } from "./model";
 import { SALE_ROWS, type SaleKey } from "./gem-list";
 import type { GemSaleApi, GemSaleDeps } from "./gem-sources";
 import type { PriceResult } from "../../services/trade2/pricing";
+import { cleanPrice, manualSaleOf, writeManualSale } from "./vaal-memory";
 
-/** 手で打った売値 (ジェムの英名 → 3 つの売値、高貴) */
-export const MANUAL_SALE_KEY = "exiledesk.gem.manualSale";
-
-type ManualBook = Record<string, SalePrices>;
-
-function loadBook(): ManualBook {
-  try {
-    const v = JSON.parse(localStorage.getItem(MANUAL_SALE_KEY) ?? "{}") as unknown;
-    return v && typeof v === "object" ? (v as ManualBook) : {};
-  } catch {
-    return {};
-  }
-}
-function saveBook(b: ManualBook): void {
-  try {
-    localStorage.setItem(MANUAL_SALE_KEY, JSON.stringify(b));
-  } catch {
-    /* 保存できなくてもその場では使える */
-  }
-}
-/** 正の数だけ残す (空欄・0 以下・数でない物は null = 売値なし) */
-function clean(v: unknown): number | null {
-  return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;
-}
+// 売値の置き場 (localStorage `exiledesk.gem.manualSale`) の読み書きと打った時刻・リーグは vaal-memory.ts (A-34・A-36)
+export { MANUAL_SALE_KEY } from "./vaal-memory";
+const clean = cleanPrice;
 const EMPTY = (): Record<SaleKey, null> => ({ level21: null, quality23: null, finished: null });
 
 /**
@@ -63,7 +44,7 @@ export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSal
 
   /** 選んだ時: そのジェムで前に打った売値を戻す (useGemCorrupt の select が呼ぶ) */
   function applyRecordedSale(en: string, overwrite: boolean): void {
-    const saved = loadBook()[en];
+    const saved = manualSaleOf(en);
     if (!saved) return;
     const next = { ...sale.value };
     for (const row of SALE_ROWS) {
@@ -72,17 +53,12 @@ export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSal
     }
     sale.value = next;
   }
-  // 打った値をジェムごとに残す (全部空ならそのジェムの行を消す)
+  // 打った値をジェムごとに残す (全部空ならそのジェムの行を消す。値が替わった時だけ打った時刻とリーグを入れる、A-36)
   watch(
     sale,
     (v) => {
       const en = selected.value?.en;
-      if (!en) return;
-      const book = loadBook();
-      const row: SalePrices = { level21: clean(v.level21), quality23: clean(v.quality23), finished: clean(v.finished) };
-      if (row.level21 == null && row.quality23 == null && row.finished == null) delete book[en];
-      else book[en] = row;
-      saveBook(book);
+      if (en) writeManualSale(en, v);
     },
     { deep: true },
   );

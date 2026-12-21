@@ -1,0 +1,384 @@
+/**
+ * vaal-memory.ts — ヴァールの天秤 (Web) の覚える所 (U1T、A-36、形の案 docs/org/gem/notes/2026-12-21-vaal-web-memory.md)
+ *
+ * 画面 (src/web/vaal) は下の口だけを呼び、localStorage を直に読まない。書く関数はここ 1 か所。
+ *   ① お気に入り favs / toggleFav / isFav            `exiledesk.gem.fav`     (英名、足した順、30 まで)
+ *   ② 最近見たジェム recent / touchRecent / clearRecent `exiledesk.gem.recent`  (新しい順、10 まで)
+ *   ③ ジェムごとの設定 loadSetup / saveSetup / forgetGem `exiledesk.gem.setup`   (50 ジェムまで、at の古い物から捨てる)
+ *   ④ 売値と打った時刻 saleAge / SALE_STALE_MS          `exiledesk.gem.manualSale` (use-gem-sale-manual.ts が writeManualSale で書く)
+ *   ⑤ 残した収支 history / pushHistory / removeHistory / clearHistory / summarizeHistory `exiledesk.gem.history` (500 まで)
+ * ジェムは英名 (GemInfo.en) で引く。時刻は Date.now() のミリ秒。リーグ名も覚え、今のリーグと違う物は消さず古い扱い。
+ * 画面は `import { … } from "views/gem-corrupt/vaal-memory"` の 1 本で読む (quickBest・routeLabel も下で出し直す)。
+ * 読みは Vue の ref (同じタブの別の画面がすぐ替わる)、ほかのタブの書きは `storage` の知らせで読み直す。
+ * 読めない JSON・形の違う物は黙って空 (投げない、ledger-book.ts と同じ)。アプリの画面はここを使わない。
+ */
+import { ref, type Ref } from "vue";
+import { marketStore } from "../../state/market-store";
+import { DEFAULT_PARAMS, type CorruptParams, type RouteId, type SalePrices } from "./model";
+
+const VERSION_KEY = "exiledesk.gem.web.v";
+const VERSION = "1";
+export const FAV_KEY = "exiledesk.gem.fav";
+export const RECENT_KEY = "exiledesk.gem.recent";
+export const SETUP_KEY = "exiledesk.gem.setup";
+/** 手で打った売値 (ジェムの英名 → 3 つの売値 + 打った時刻・リーグ、高貴) */
+export const MANUAL_SALE_KEY = "exiledesk.gem.manualSale";
+export const HISTORY_KEY = "exiledesk.gem.history";
+
+export const FAV_MAX = 30;
+export const RECENT_MAX = 10;
+export const SETUP_MAX = 50;
+export const HISTORY_MAX = 500;
+/** 売値が古いの線 (3 日)。画面はこれを読む */
+export const SALE_STALE_MS = 3 * 24 * 60 * 60 * 1000;
+
+const ROUTES: readonly RouteId[] = ["craft", "craftPlain", "buy21", "buy23", "buyFinished"];
+const isRoute = (v: unknown): v is RouteId => typeof v === "string" && (ROUTES as readonly string[]).includes(v);
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
+/** 今のリーグ名 (相場が読めていなければ空) */
+const currentLeague = (): string => marketStore.league.value?.Value ?? "";
+
+// ---- 読み書きの土台 ----
+function readRaw(key: string): unknown {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? null : (JSON.parse(raw) as unknown);
+  } catch {
+    return null;
+  }
+}
+function writeRaw(key: string, v: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* 保存できなくてもその場では使える */
+  }
+}
+try {
+  if (localStorage.getItem(VERSION_KEY) !== VERSION) localStorage.setItem(VERSION_KEY, VERSION);
+} catch {
+  /* localStorage の無い所 (検算の台本) */
+}
+
+/** 鍵 1 つ = ref 1 つ。parse は形の違う物を落として空にする */
+function slot<T>(key: string, parse: (raw: unknown) => T): { data: Ref<T>; set: (v: T) => void; reload: () => void } {
+  const data = ref(parse(readRaw(key))) as Ref<T>;
+  return {
+    data,
+    set: (v) => {
+      data.value = v;
+      writeRaw(key, v);
+    },
+    reload: () => {
+      data.value = parse(readRaw(key));
+    },
+  };
+}
+
+// ---- ① お気に入り ----
+const favSlot = slot<string[]>(FAV_KEY, (v) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && x !== ""))].slice(0, FAV_MAX) : []));
+/** ★ のジェム (英名、足した順) */
+export const favs: Readonly<Ref<string[]>> = favSlot.data;
+export function isFav(en: string): boolean {
+  return favSlot.data.value.includes(en);
+}
+/** ★ を付け外す。30 を超えて足そうとした時は足さずに "full" */
+export function toggleFav(en: string): "added" | "removed" | "full" {
+  const cur = favSlot.data.value;
+  if (cur.includes(en)) {
+    favSlot.set(cur.filter((x) => x !== en));
+    return "removed";
+  }
+  if (cur.length >= FAV_MAX) return "full";
+  favSlot.set([...cur, en]);
+  return "added";
+}
+
+// ---- ② 最近見たジェム ----
+export interface RecentGem {
+  en: string;
+  at: number;
+}
+const recentSlot = slot<RecentGem[]>(RECENT_KEY, (v) => {
+  if (!Array.isArray(v)) return [];
+  const out: RecentGem[] = [];
+  for (const x of v) {
+    if (!isObj(x)) continue;
+    const en = str(x.en);
+    const at = num(x.at);
+    if (en && at != null && !out.some((o) => o.en === en)) out.push({ en, at });
+  }
+  return out.sort((a, b) => b.at - a.at).slice(0, RECENT_MAX);
+});
+/** 最近見たジェム (新しい順) */
+export const recent: Readonly<Ref<RecentGem[]>> = recentSlot.data;
+/** ジェムを選んだ時に呼ぶ (同じジェムは前へ寄せる) */
+export function touchRecent(en: string): void {
+  if (!en) return;
+  recentSlot.set([{ en, at: Date.now() }, ...recentSlot.data.value.filter((r) => r.en !== en)].slice(0, RECENT_MAX));
+}
+export function clearRecent(): void {
+  recentSlot.set([]);
+}
+
+// ---- ③ ジェムごとの設定 ----
+export type CompareBy = "count" | "budget";
+export interface GemSetup {
+  /** 回数 */
+  attempts: number;
+  /** 比べ方 (回数で / 予算で) */
+  mode: CompareBy;
+  /** 予算 (高貴) */
+  budget?: number;
+  /** 前提のうち既定 (DEFAULT_PARAMS) と違う値だけ */
+  params?: Partial<CorruptParams>;
+  /** 選んだ道 (無ければ最も得) */
+  route?: RouteId;
+  at: number;
+}
+type SetupBook = Record<string, GemSetup>;
+const PARAM_KEYS = Object.keys(DEFAULT_PARAMS) as (keyof CorruptParams)[];
+
+/** 前提を既定との違いだけにする (無ければ undefined) */
+function paramDiff(p: Partial<CorruptParams> | undefined): Partial<CorruptParams> | undefined {
+  if (!p) return undefined;
+  const out: Partial<CorruptParams> = {};
+  for (const k of PARAM_KEYS) {
+    const v = num(p[k]);
+    if (v != null && v !== DEFAULT_PARAMS[k]) out[k] = v;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+/** 覚えた前提の違いを既定に重ねた前提 */
+export function setupParams(s: Pick<GemSetup, "params"> | null | undefined): CorruptParams {
+  return { ...DEFAULT_PARAMS, ...(paramDiff(s?.params) ?? {}) };
+}
+function cleanSetup(x: unknown): GemSetup | null {
+  if (!isObj(x)) return null;
+  const attempts = num(x.attempts);
+  const at = num(x.at);
+  if (attempts == null || attempts < 1 || at == null) return null;
+  const s: GemSetup = { attempts: Math.round(attempts), mode: x.mode === "budget" ? "budget" : "count", at };
+  const budget = num(x.budget);
+  if (budget != null && budget > 0) s.budget = budget;
+  const params = paramDiff(isObj(x.params) ? (x.params as Partial<CorruptParams>) : undefined);
+  if (params) s.params = params;
+  if (isRoute(x.route)) s.route = x.route;
+  return s;
+}
+/** 50 ジェムまで。超えたら at の古い物から捨てる */
+function capSetup(book: SetupBook): SetupBook {
+  const rows = Object.entries(book).sort((a, b) => b[1].at - a[1].at).slice(0, SETUP_MAX);
+  return Object.fromEntries(rows);
+}
+const setupSlot = slot<SetupBook>(SETUP_KEY, (v) => {
+  if (!isObj(v)) return {};
+  const out: SetupBook = {};
+  for (const [en, x] of Object.entries(v)) {
+    const s = cleanSetup(x);
+    if (s) out[en] = s;
+  }
+  return capSetup(out);
+});
+/** そのジェムで前に使った回数・比べ方・予算・前提・道 (無ければ null) */
+export function loadSetup(en: string): GemSetup | null {
+  return setupSlot.data.value[en] ?? null;
+}
+const SETUP_DELAY_MS = 400;
+let setupTimer: ReturnType<typeof setTimeout> | null = null;
+function flushSetup(): void {
+  if (setupTimer != null) clearTimeout(setupTimer);
+  setupTimer = null;
+  writeRaw(SETUP_KEY, setupSlot.data.value);
+}
+/**
+ * 選び直し・回数・前提を変えた時に呼ぶ。ref はすぐ替わり、localStorage へは間を置いて書く
+ * (前提は既定との違いだけ残す。全部の前提を渡してよい)
+ */
+export function saveSetup(en: string, s: Omit<GemSetup, "at" | "params"> & { params?: Partial<CorruptParams> }): void {
+  if (!en) return;
+  const row = cleanSetup({ ...s, at: Date.now() });
+  if (!row) return;
+  setupSlot.data.value = capSetup({ ...setupSlot.data.value, [en]: row });
+  if (setupTimer != null) clearTimeout(setupTimer);
+  setupTimer = setTimeout(flushSetup, SETUP_DELAY_MS);
+}
+
+// ---- ④ 売値と打った時刻 ----
+export interface ManualSaleRow extends SalePrices {
+  /** 最後にどれかを打った時刻。無い = 前の形 (いつか分からない、古い扱い) */
+  at?: number;
+  league?: string;
+}
+type ManualBook = Record<string, ManualSaleRow>;
+/** 正の数だけ残す (空欄・0 以下・数でない物は null = 売値なし) */
+export function cleanPrice(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;
+}
+const saleSlot = slot<ManualBook>(MANUAL_SALE_KEY, (v) => {
+  if (!isObj(v)) return {};
+  const out: ManualBook = {};
+  for (const [en, x] of Object.entries(v)) {
+    if (!isObj(x)) continue;
+    const row: ManualSaleRow = { level21: cleanPrice(x.level21), quality23: cleanPrice(x.quality23), finished: cleanPrice(x.finished) };
+    if (row.level21 == null && row.quality23 == null && row.finished == null) continue;
+    const at = num(x.at);
+    if (at != null) row.at = at;
+    const league = str(x.league);
+    if (league) row.league = league;
+    out[en] = row;
+  }
+  return out;
+});
+/** そのジェムで手で打った 3 つの売値 (無ければ null) */
+export function manualSaleOf(en: string): ManualSaleRow | null {
+  return saleSlot.data.value[en] ?? null;
+}
+/**
+ * 打った売値を残す (use-gem-sale-manual.ts だけが呼ぶ)。全部空ならそのジェムの行を消す。
+ * 値が前と同じ (選んで戻しただけ) なら時刻・リーグは前のまま
+ */
+export function writeManualSale(en: string, s: SalePrices): void {
+  if (!en) return;
+  const row: ManualSaleRow = { level21: cleanPrice(s.level21), quality23: cleanPrice(s.quality23), finished: cleanPrice(s.finished) };
+  const book = { ...saleSlot.data.value };
+  const prev = book[en];
+  if (row.level21 == null && row.quality23 == null && row.finished == null) {
+    if (!prev) return;
+    delete book[en];
+  } else {
+    const same = !!prev && prev.level21 === row.level21 && prev.quality23 === row.quality23 && prev.finished === row.finished;
+    if (same) return;
+    row.at = Date.now();
+    const league = currentLeague();
+    if (league) row.league = league;
+    book[en] = row;
+  }
+  saleSlot.set(book);
+}
+/** 売値の古さ。at が無い・3 日を過ぎた・今のリーグと違う物は古い */
+export function saleAge(en: string): { at: number | null; stale: boolean } {
+  const row = saleSlot.data.value[en];
+  const at = row?.at ?? null;
+  if (at == null) return { at: null, stale: true };
+  const league = currentLeague();
+  const otherLeague = !!league && !!row?.league && row.league !== league;
+  return { at, stale: otherLeague || Date.now() - at > SALE_STALE_MS };
+}
+
+/** そのジェムの ③ 設定・④ 売値・② 最近を消す (★ と ⑤ 収支は残す) */
+export function forgetGem(en: string): void {
+  const setup = { ...setupSlot.data.value };
+  if (setup[en]) {
+    delete setup[en];
+    setupSlot.set(setup);
+  }
+  const book = { ...saleSlot.data.value };
+  if (book[en]) {
+    delete book[en];
+    saleSlot.set(book);
+  }
+  if (recentSlot.data.value.some((r) => r.en === en)) recentSlot.set(recentSlot.data.value.filter((r) => r.en !== en));
+}
+
+// ---- ⑤ 残した収支 ----
+export interface HistoryRow {
+  id: string;
+  at: number;
+  league: string;
+  en: string;
+  route: RouteId;
+  attempts: number;
+  /** 収支 (高貴) */
+  profit: number;
+}
+function cleanHistory(x: unknown): HistoryRow | null {
+  if (!isObj(x)) return null;
+  const id = str(x.id);
+  const at = num(x.at);
+  const en = str(x.en);
+  const attempts = num(x.attempts);
+  const profit = num(x.profit);
+  if (!id || at == null || !en || !isRoute(x.route) || attempts == null || profit == null) return null;
+  return { id, at, league: typeof x.league === "string" ? x.league : "", en, route: x.route, attempts, profit };
+}
+const historySlot = slot<HistoryRow[]>(HISTORY_KEY, (v) =>
+  Array.isArray(v)
+    ? v
+        .map(cleanHistory)
+        .filter((r): r is HistoryRow => r != null)
+        .sort((a, b) => b.at - a.at)
+        .slice(0, HISTORY_MAX)
+    : [],
+);
+/** 残した収支 (新しい順) */
+export const history: Readonly<Ref<HistoryRow[]>> = historySlot.data;
+/** 「この収支を履歴に残す」。id・時刻・リーグはここで付ける。500 を超えたら古い物から捨てる */
+export function pushHistory(row: { en: string; route: RouteId; attempts: number; profit: number }): HistoryRow | null {
+  const r = cleanHistory({
+    ...row,
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    at: Date.now(),
+    league: currentLeague(),
+  });
+  if (!r) return null;
+  historySlot.set([r, ...historySlot.data.value].slice(0, HISTORY_MAX));
+  return r;
+}
+export function removeHistory(id: string): void {
+  historySlot.set(historySlot.data.value.filter((r) => r.id !== id));
+}
+export function clearHistory(): void {
+  historySlot.set([]);
+}
+
+export interface HistorySummary {
+  /** 行の数・回数の合計・収支の合計 (高貴) */
+  count: number;
+  attempts: number;
+  profit: number;
+  /** ジェムごと (最後に残した順) */
+  byGem: { en: string; count: number; attempts: number; profit: number; lastAt: number }[];
+}
+/** 収支の合計とジェムごとのまとめ (純な関数) */
+export function summarizeHistory(rows: readonly HistoryRow[]): HistorySummary {
+  const by = new Map<string, HistorySummary["byGem"][number]>();
+  let attempts = 0;
+  let profit = 0;
+  for (const r of rows) {
+    attempts += r.attempts;
+    profit += r.profit;
+    const g = by.get(r.en) ?? { en: r.en, count: 0, attempts: 0, profit: 0, lastAt: 0 };
+    g.count++;
+    g.attempts += r.attempts;
+    g.profit += r.profit;
+    g.lastAt = Math.max(g.lastAt, r.at);
+    by.set(r.en, g);
+  }
+  return { count: rows.length, attempts, profit, byGem: [...by.values()].sort((a, b) => b.lastAt - a.lastAt) };
+}
+
+// ---- 画面はこの 1 本で全部取れる (お気に入りの札の最も得な道・道の名前も) ----
+export { quickBest, type QuickBest } from "./quick-best";
+export { routeLabel, type RouteId } from "./model";
+
+// ---- ほかのタブの書き・閉じる時 ----
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  const reloads: Record<string, () => void> = {
+    [FAV_KEY]: favSlot.reload,
+    [RECENT_KEY]: recentSlot.reload,
+    [SETUP_KEY]: setupSlot.reload,
+    [MANUAL_SALE_KEY]: saleSlot.reload,
+    [HISTORY_KEY]: historySlot.reload,
+  };
+  window.addEventListener("storage", (e) => {
+    if (e.key == null) Object.values(reloads).forEach((f) => f());
+    else reloads[e.key]?.();
+  });
+  // 間を置いて書く設定は、閉じる前に書き切る
+  window.addEventListener("pagehide", () => {
+    if (setupTimer != null) flushSetup();
+  });
+}
