@@ -9,14 +9,15 @@ M.ledger = {
     { label: "低レベルジェム", each: 1.2, qty: 20 },
     { label: "宝石細工師のプリズム", each: 0.9, qty: 60, hint: "1 回 3 個" },
     { label: "ヴァールオーブ", each: 1.6, qty: 20 },
-    { label: "コラプトの結晶", each: 4.8, qty: 2.48, hint: "レベル +1 / 品質 23% の後だけ" },
+    { label: "コラプトの結晶", each: 4.8, qty: 3, hand: true, expQty: 2.48, hint: "レベル +1 / 品質 23% の後だけ" },
     { label: "原石 (レベル 20)", each: 3.5, qty: 20 },
   ],
   sold: [
-    { label: "レベル 21", each: 38, qty: 1.26 },
-    { label: "品質 23%", each: 22, qty: 1.22 },
-    { label: "完成品", each: 160, qty: 1, hand: true, expQty: 0.82 },
-    { label: "その他 (外れの生存品)", each: 1.1, qty: 15.0, hint: "元の値段 × 外れた生存品の価値" },
+    // 売れた数は最初は空 (0)。売れた分だけ自分で打つ (オーナー 12-21「ここ入力クリアで」)。見本は完成品 1 個だけ打った所
+    { label: "レベル 21", each: 38, qty: null },
+    { label: "品質 23%", each: 22, qty: null },
+    { label: "完成品", each: 160, qty: 1, typed: true },
+    { label: "その他 (外れの生存品)", each: 1.1, qty: null, hint: "元の値段 × 外れた生存品の価値" },
   ],
 };
 
@@ -47,16 +48,16 @@ function heroInner(withRuns) {
 function ledgerCard(routeBar) {
   const L = M.ledger, row = (r) => `<tr><td>${r.label}${r.hint ? `<div class="u">${r.hint}</div>` : ""}</td>
     <td><input class="num" value="${f.money(r.each)}"><span class="x off">×</span></td>
-    <td><input class="num ${r.hand ? "hand" : ""}" value="${r.qty}"><span class="x ${r.hand ? "" : "off"}">×</span>${r.hand ? `<div class="u">期待値 ${r.expQty}</div>` : ""}</td>
-    <td>${f.money(r.each * r.qty)}</td></tr>`;
-  const cost = L.mats.reduce((a, r) => a + r.each * r.qty, 0), sales = L.sold.reduce((a, r) => a + r.each * r.qty, 0), fin = L.sold[2].qty;
-  return `<div class="head" style="margin-bottom:8px"><b style="font:700 16px var(--mincho);letter-spacing:.06em">収支</b><span>${M.gem.ja} · 数は経路と回数から期待値で入る。実際と違う欄だけ直す</span></div>
+    <td><input class="num ${r.hand ? "hand" : ""}" value="${r.qty ?? ""}" placeholder="0"><span class="x ${r.hand ? "" : "off"}">×</span>${r.hand ? `<div class="u">期待値 ${r.expQty}</div>` : ""}</td>
+    <td>${r.qty ? f.money(r.each * r.qty) : "0"}</td></tr>`;
+  const cost = L.mats.reduce((a, r) => a + r.each * r.qty, 0), sales = L.sold.reduce((a, r) => a + r.each * (r.qty ?? 0), 0), fin = L.sold[2].qty;
+  return `<div class="head" style="margin-bottom:8px"><b style="font:700 16px var(--mincho);letter-spacing:.06em">収支</b><span>${M.gem.ja} · 使った数は経路と回数から期待値で入る (違う欄だけ直す)。売れた数は売れた分を自分で打つ</span></div>
   ${routeBar ? `<div class="tiny" style="margin:0 0 8px"><span>経路</span><span class="sel">最も得に合わせる (${BEST.label}) ▾</span><span>回数</span><span class="sel">${M.attempts} 回 ▾</span><span class="sel">表示 高貴 ▾</span></div>` : ""}
   <div class="tiny" style="margin:0 0 8px"><button class="lnk">数を期待値に戻す</button><button class="lnk">売値を相場に戻す</button><button class="lnk">全部 0 に</button><span style="margin-left:auto">単価は 12-21 18:40 時点で固定 <button class="lnk">今の相場に更新</button></span></div>
   <table><thead><tr><th>素材</th><th>単価</th><th>使った数</th><th>費用</th></tr></thead><tbody>${L.mats.map((r) => row(r)).join("")}<tr class="tot"><td>費用合計</td><td></td><td></td><td>${f.money(cost)}</td></tr></tbody></table>
   <table style="margin-top:10px"><thead><tr><th>売れた物</th><th>1 個の売値 (① と同じ)</th><th>売れた数</th><th>売上</th></tr></thead><tbody>${L.sold.map((r) => row(r)).join("")}<tr class="tot"><td>売上合計</td><td></td><td></td><td>${f.money(sales)}</td></tr></tbody></table>
   <div class="sum"><div><small>収支</small><b class="${sales - cost >= 0 ? "up" : "down"}">${f.money(sales - cost, true)}</b></div><div><small>完成品 1 個あたりの費用</small><b>${f.money(cost / fin)}</b></div><div><small>1 回あたり</small><b class="${sales - cost >= 0 ? "up" : "down"}">${f.money((sales - cost) / M.attempts, true)}</b></div>
-  <div class="u" style="align-self:end">琥珀の枠 = 手で直した欄 (× で期待値に戻る)</div></div>`;
+  <div class="u" style="align-self:end">琥珀の枠 = 使った数を手で直した欄 (× で期待値に戻る) · 「数を期待値に戻す」は使った数だけ、売れた数は 0 に</div></div>`;
 }
 
 function shell(main) {
