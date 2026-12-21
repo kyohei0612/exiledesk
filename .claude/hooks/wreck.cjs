@@ -28,6 +28,7 @@ const WHY = {
   sw: "本体でブランチを切り替えない (main に直接。作業場 ExileDesk-preview は git -C で。ファイルを戻すなら git checkout -- <ファイル>。G-34)",
   tree: "作業ツリーを丸ごと戻す・消す (checkout -- . ・restore . ・根の直下の置き場ごと・glob・checkout-index -a ・clean -f ・read-tree -u ・apply -R ・git rm -r) はしない (ほかのセッションの書きかけが消える。G-32・B9)。自分のファイルだけパスで",
   wt: "ほかのセッションの作業場を worktree remove --force で消さない (片付けはフック wt-clean が見る。B9)。使い捨ての置き場 (Temp・scratchpad) の物だけ",
+  wtLink: "消す worktree の中に、外を指すリンク (junction / symlink。node_modules など) が残っている。そのまま消すとリンクの先 (本体の node_modules) の中身まで消える (10-24・12-21 の事故)。先に cmd /c rmdir <リンク> でリンクだけ外してから消す (メモ worktree-junction-node-modules、オーナー 12-21「おすすめで進めて」)",
   add: "git add -A / -u / . / :/ / * は使わない。自分のファイルだけパスで add する (G-32・R-08)",
   ct: "本体で commit-tree は打たない (commit の見張りを通らずに commit を作れる、B9)。ふつうの git commit で",
   bisect: "本体で git bisect は打たない (HEAD を動かす = ブランチの切り替えと同じ。G-34)。使い捨ての worktree で",
@@ -117,9 +118,10 @@ function gitWhy(info, g) {
   if (g.sub === "read-tree" && (short("u") || has(/^--reset/))) return WHY.tree;
   if (g.sub === "apply" && (short("R") || has(/^--rev/)) && !pos.length) return WHY.tree;
   if (g.sub === "rm" && pos.some((w) => wide(w, place.base, true))) return WHY.tree;
-  if (g.sub === "worktree" && p0 === "remove" && (short("f") || has(/^--f/))) {
+  if (g.sub === "worktree" && p0 === "remove") {
     const t = pos.slice(1).map((w) => cr.resolveAt(place.base, w.t) || w.t);
-    if (!t.length || !t.every(safeAt)) return WHY.wt;
+    if (t.some(hasLink)) return WHY.wtLink; // 12-21: --force の有無によらず、中のリンクの先まで消える
+    if ((short("f") || has(/^--f/)) && (!t.length || !t.every(safeAt))) return WHY.wt;
   }
   if (/^(add|stage)$/.test(g.sub)) {
     // -A / -u は先を名指ししていれば、その先だけ (1215-A2-24 の add -u docs/org/audit/)
@@ -129,6 +131,21 @@ function gitWhy(info, g) {
   if (g.sub === "commit-tree") return WHY.ct;
   if (g.sub === "bisect" && /^(start|run|reset|replay)$/.test(p0)) return WHY.bisect;
   return null;
+}
+
+// 12-21: 置き場の中 (上 2 段) に外を指すリンク (junction / symlink) が在るか。node_modules・admin/node_modules・server/live/node_modules などを拾う
+function hasLink(dir) {
+  const look = (d, depth) => {
+    let ents; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return false; }
+    for (const e of ents) {
+      const p = path.join(d, e.name);
+      let st; try { st = fs.lstatSync(p); } catch { continue; }
+      if (st.isSymbolicLink()) return true;
+      if (depth > 0 && st.isDirectory() && !/^(\.git|node_modules)$/.test(e.name) && look(p, depth - 1)) return true;
+    }
+    return false;
+  };
+  return typeof dir === "string" && look(dir, 2);
 }
 
 // 区切りを全部集めてから順に見る (先が別の区切りで決まる形を読むため)
