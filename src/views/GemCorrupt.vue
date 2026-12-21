@@ -105,10 +105,10 @@ const ledgerApi = useGemLedger(g, attempts);
 <template>
   <section ref="rootEl" class="@container block px-5 py-2 text-[var(--exile-color-text-primary)]">
     <!-- 画面名は上の帯 (ヴァールの天秤 > ジェムコラプトの賭け) に出しているので title は渡さない (2026-10-03) -->
-    <ScreenHeader :error="g.marketError.value ? `poe2scout 取得失敗: ${g.marketError.value}` : null">
+    <ScreenHeader :error="g.marketError.value ? `相場の取得失敗 (poe.ninja): ${g.marketError.value}` : null">
       レベル 21 · 品質 23% のジェムを手に入れる 4 つの経路 (自作 / レベル 21 を買って賭ける / 品質 23% を買って賭ける / 完成品を買う) を「1 回あたりの期待収支」で比べます。
       <template #source>
-        素材価格: カレンシーランキングの相場{{ g.league.value ? ` (${g.league.value.Value})` : "" }} · {{ g.marketLabel.value }} / 売値: trade2 最安 (取得ボタン) か手入力 / ジェム一覧と素材の説明: ゲームクライアント
+        素材価格: カレンシー相場の値{{ g.league.value ? ` (${g.league.value.Value})` : "" }} · {{ g.marketLabel.value }} / 売値: trade2 最安 (取得ボタン) か手入力 / ジェム一覧と素材の説明: ゲームクライアント
       </template>
       <template #controls><CurrencyPicker /></template>
     </ScreenHeader>
@@ -180,7 +180,7 @@ const ledgerApi = useGemLedger(g, attempts);
 
     <footer class="text-[11px] text-[var(--exile-color-text-tertiary)] flex items-center gap-4 flex-wrap">
       <span>ジェム一覧 / 素材の名前と説明: ゲームクライアント (SkillGems, BaseItemTypes, GemTags, CurrencyItems)</span>
-      <span>素材価格: カレンシーランキングの相場 (poe2scout 由来)</span>
+      <span>素材価格: カレンシー相場の値 (poe.ninja 由来)</span>
       <span>売値: trade2 (取得ボタンは検索 3 回、鑑定は API 不使用)</span>
     </footer>
   </section>
