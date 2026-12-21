@@ -213,3 +213,7 @@
 - 案の流れ: オーナー「雰囲気はヴァールで行こう」→ 3 案 (A・B・C) で「C で」→ 足し「収支もね」「期待値でデフォで入力」「プルダウンや設定は反映」「ややこしいから整理」「このページ全部整理かな一旦」→ 札の 2 案で「C1 で」、ページの 2 案で「P1」→ 売れた数は「ここ入力クリアで」。
 - ブラック 272 の判断: 赤は ?skin= に関わらずいつも。「数を期待値に戻す」で売れた数を消さない (A-35 30c99a11e とそろえる)。
 - 作り: 赤は look-mark ではなくページの中の印 data-vaal-web で札を上書き (上の帯は皮のまま)。モックと撮りは docs/org/design/notes/vaal-gem-1221/。
+
+## 12-21 U-49h Web の相場のタブ (デザイン部長、ブラック 272)
+- オーナー 12-21「進めて」(カレンシーランキングを Web へ)。アプリ部長が中身を views/CurrencyRanking.vue の embedded で用意 (e220fcba3、A-19)。初めは共有の部品 RankingBody.vue の案だったが、components/currency/ に新しいファイルを置けず、アプリの画面をそのまま置く形に。
+- つなぎはデザイン (page.ts・WebApp.vue・ModeTabs・look-mark・スイッチ marketWeb)。page.ts が 500 行に近いので、ほかのページへ移る時に閉じる所を vaal-page.ts の closeExtraPages 1 つにまとめた。上のタブが見えない画面なので、外枠 MarketWebPage.vue に戻るボタンを置いた。

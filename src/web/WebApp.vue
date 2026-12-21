@@ -32,7 +32,7 @@ import { tr } from "../i18n/lang";
 import { loadBoot, type Boot } from "./boot";
 import InstallButton from "./InstallButton.vue";
 import LangSwitch from "../components/LangSwitch.vue";
-import { closeDailyPage, openFeedback, page, skinsPage, treeStep } from "./page"; import { vaalPage } from "./vaal-page";
+import { closeDailyPage, openFeedback, page, skinsPage, treeStep } from "./page"; import { vaalPage } from "./vaal-page"; import { marketPage } from "./market-page";
 import { postPage } from "./post-page";
 import AdSlot from "../components/ui/AdSlot.vue";
 import WebFooter from "./WebFooter.vue";
@@ -43,6 +43,7 @@ import { initSiteSkin } from "../state/site-skin";
 const SideReads = defineAsyncComponent(() => import("./SideReads.vue")); // 右の列の読み物 (新しい記事 = 人の記事、/post/list.json、P-09b)
 const PostPage = defineAsyncComponent(() => import("../views/post/PostPage.vue")); // 人が書く記事のページ ?page=post (post.md。Tiptap はこの塊だけ)
 const VaalWebPage = defineAsyncComponent(() => import("./vaal/VaalWebPage.vue")); // ヴァールの天秤 (Web、U-49g、スイッチ vaalGemWeb)
+const MarketPage = defineAsyncComponent(() => import("./MarketWebPage.vue")); // 相場 (Web、U-49h、スイッチ marketWeb。中身はアプリの物を embedded で、app.md の相場の節)
 const SkinsPage = defineAsyncComponent(() => import("../views/skins/SkinsPage.vue")); // コスメティック = PoE2 で使える PoE1 のスキンの一覧 (2026-10-25、開発版だけ。中身はスキン部長)
 const StageRoutesPage = defineAsyncComponent(() => import("../views/craft-stage/StageRoutesPage.vue"));
 const loadTree = () => import("../views/simulator/tree/SimTreePage.vue");
@@ -96,7 +97,7 @@ const craftPage = computed(() => page.value === "");
 const simStopped = computed(() => pageStopped("sim"));
 const emuStopped = computed(() => pageStopped("emu") && craftStage.mode.value === "hand" && craftStage.play.value !== "lesson");
 /** エミュの画面かスパムシミュを出す所 (ほかのページが上に無い) */
-const emuShown = computed(() => !feedbackPage.value && !recipesPage.value && !treePage.value && !dailyPage.value && !skinsPage.value && !postPage.value && !vaalPage.value);
+const emuShown = computed(() => !feedbackPage.value && !recipesPage.value && !treePage.value && !dailyPage.value && !skinsPage.value && !postPage.value && !vaalPage.value && !marketPage.value);
 /** 広告の枠を置くのは文章のあるページだけ (使い方・コツ、コース、デイリー)。操作の画面 (クラフト台・ベース選び・スパムシミュレーター・要望) には置かない (2026-10-22 AdSense の再申請。デイリーはデイリー部長の頼みで両脇に置く) */
 /** スマホのヘッダーのアイコンのボタン (ブログ・使い方・要望。1 段に収める、2026-10-25)。絵の下に小さな名前 (絵だけだと押すまで分からない、モンキー 10-26 の 14・オーナー「直して」) */
 const PHONE_ICON = "!flex !h-10 !min-h-0 !w-9 max-[374px]:!w-[32px] max-[374px]:![border-inline-width:16px] max-[374px]:![border-image-width:0_16px] !min-w-0 shrink-0 flex-col items-center justify-center !gap-0.5 !p-0"; // 幅は前と同じ決め打ち (g-btn sm の左右の枠 18px ずつで中身の幅は 0、絵と名前は真ん中に寄せてはみ出させる)。375 未満は枠を 16px ずつにして 32px (320 で帯からはみ出した、10-26 夜)
@@ -289,11 +290,12 @@ watch(() => wantPc(), (on) => {
       </template>
       <SkinsPage v-if="skinsPage && !feedbackPage" />
       <VaalWebPage v-if="vaalPage && !feedbackPage" />
+      <MarketPage v-if="marketPage && !feedbackPage" />
       <PostPage v-if="postPage && !skinsPage && !feedbackPage" />
       <!-- 要望の間は作り直さず隠すだけ (閉じると同じ見え方で戻る、U-05c) -->
       <div v-if="treePage && !recipesPage" v-show="!feedbackPage" class="contents"><PageMaint v-if="simStopped" page="sim" active="sim" /><SimTreePage v-else /></div><!-- クラフトの道 (ツリー) のページ (2026-10-22、開発版だけ) -->
       <PageMaint v-if="emuStopped && emuShown" page="emu" active="hand" />
-      <CraftStage v-show="!emuStopped && !feedbackPage && !recipesPage && !treePage && !dailyPage && !skinsPage && !postPage && !vaalPage && !(routesOpen && craftStage.item.value)" class="min-w-0 flex-1 !h-auto !overflow-visible" :class="phone ? 'shrink-0' : ''">
+      <CraftStage v-show="!emuStopped && !feedbackPage && !recipesPage && !treePage && !dailyPage && !skinsPage && !postPage && !vaalPage && !marketPage && !(routesOpen && craftStage.item.value)" class="min-w-0 flex-1 !h-auto !overflow-visible" :class="phone ? 'shrink-0' : ''">
         <template #footer>
           <WebFooter class="-mx-4" />
         </template>
