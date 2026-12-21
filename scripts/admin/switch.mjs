@@ -2,7 +2,7 @@
  * admin/switch.mjs — 止めるスイッチ (設計図 system.md Y-116・shared-ui.md U-37b・daily.md D-104)。
  *   置き場 = 合図だけの別サイトの maint.txt (server/signal/public/maint.txt)。行の形:
  *     1 行目 「メンテ 1 / メンテ 0」 = デイリー (前の版の画面もこの行だけ読む)
- *     「止める シミュ,エミュ」 = ページ   「札 <id,…>」 = カレンシー (id は src/i18n/currency-hover-ja.json の鍵)
+ *     「止める シミュ,エミュ,…」 = ページ (字は src/web/web-tabs.json の word)   「札 <id,…>」 = カレンシー (id は src/i18n/currency-hover-ja.json の鍵)
  *     「再開 18:00」 = 再開の時刻の目安 (日本時間、無くてよい。サイトは有れば「再開は 18:00 頃の予定です」、無ければ「少しお待ちください」)
  *   押すと maint.txt を書いてその 1 ファイルだけ commit (push しない) → 合図のサイトを置き直す (deploy-signal) → サイトから読み直して効いたかを確かめる。
  *   書く前の形を記録 (log.mjs、kind switch) に残し、記録から戻せる (write.mjs の undo)。D1・KV には書かない。
@@ -14,7 +14,9 @@ import { ROOT, logBefore, logDone } from "./log.mjs";
 
 export const MAINT_FILE = join(ROOT, "server", "signal", "public", "maint.txt");
 export const MAINT_URL = "https://signal.exiledesk.com/maint.txt";
-const PAGE_JA = { sim: "シミュ", emu: "エミュ" };
+/** Web のタブの一覧の正 (src/web/web-tabs.json、Y-116)。デイリーは 1 行目「メンテ 1/0」なので「止める」の行の字から外す */
+export const WEB_TABS = JSON.parse(readFileSync(join(ROOT, "src", "web", "web-tabs.json"), "utf8")).tabs;
+const PAGE_JA = Object.fromEntries(WEB_TABS.filter((t) => t.stop !== "daily").map((t) => [t.stop, t.word]));
 const PAGE_OF = Object.fromEntries(Object.entries(PAGE_JA).map(([k, v]) => [v, k]));
 const ID_RE = /^[a-z0-9]{2,60}$/;
 
@@ -35,7 +37,7 @@ export function normUntil(v) {
   return m ? `${m[1].padStart(2, "0")}:${m[2]}` : undefined;
 }
 
-/** maint.txt の文 → { daily, pages: ["sim"|"emu"], cards: [id], until: "HH:MM"|null } (読めない行は飛ばす = 開ける側に倒す) */
+/** maint.txt の文 → { daily, pages: [web-tabs.json の stop], cards: [id], until: "HH:MM"|null } (読めない行は飛ばす = 開ける側に倒す) */
 export function parseMaint(text) {
   const lines = String(text ?? "").split(/\r?\n/).map((l) => l.trim());
   const out = { daily: /^メンテ\s*1$/.test(lines[0] ?? ""), pages: [], cards: [], until: null };
@@ -60,7 +62,7 @@ export async function switchState(src) {
   const local = parseMaint(src.maintLocal());
   let live = null, liveError = null;
   try { live = parseMaint(await src.maintLive()); } catch (e) { liveError = e.message ?? String(e); }
-  return { local, live, liveError, inSync: live ? same(local, live) : null, currencies: currencies() };
+  return { local, live, liveError, inSync: live ? same(local, live) : null, currencies: currencies(), tabs: WEB_TABS.map(({ stop, ja, sub }) => ({ id: stop, ja, sub })) };
 }
 
 /** 書いて置き直す。b = { daily, pages, cards, until } */

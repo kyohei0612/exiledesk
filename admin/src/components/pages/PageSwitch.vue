@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * スイッチ・アナウンスのページ (Y-116・U-37b、下に全体アナウンス Y-118・U-37c = AnnounceBox.vue): ページ (デイリー・シミュ・エミュ) とカレンシー 1 つずつを止める・開ける。
+ * スイッチ・アナウンスのページ (Y-116・U-37b、下に全体アナウンス Y-118・U-37c = AnnounceBox.vue): ページ (Web のタブの数だけ) とカレンシー 1 つずつを止める・開ける。
+ *   ページのスイッチは手で並べない: サーバーが src/web/web-tabs.json (タブの一覧の正) から tabs を返し、その並びで出す (見張り scripts/check-web-tabs.mjs)。
  *   置き場は合図のサイトの maint.txt。押すと管理画面のサーバーが書いて置き直す (本番は 10〜30 秒)。待ち列には置けないので
  *   確かめの窓 (前 → 後) を通して直に送り、進みを出してボタンを止める。400 / 409 / 423 は文をそのまま出す。戻すのは記録のページから。
  *   手元で直した形 (draft) は「本番に出す」まで送らない。上に「サイトの今」(live)、手元と揃っていない・読めない時は黄色の帯。
@@ -9,7 +10,7 @@ import { computed, reactive, ref, watch } from "vue";
 import { useNow } from "@vueuse/core";
 import { Loader2, Power, RefreshCw, Search, Send, Undo2, X } from "lucide-vue-next";
 import { api } from "../../api/client";
-import type { SwitchSetRes, SwPage, SwState } from "../../api/types";
+import type { SwitchSetRes, SwState } from "../../api/types";
 import { canWrite, editing, res } from "../../stores/app";
 import { ask, type DiffLine } from "../../stores/confirm";
 import { useViewKeys } from "../../stores/keys";
@@ -19,7 +20,9 @@ import AnnounceBox from "./AnnounceBox.vue";
 const sw = computed(() => res.sw.data.value);
 const names = computed(() => new Map((sw.value?.currencies ?? []).map((c) => [c.id, c.ja])));
 const nameOf = (id: string) => names.value.get(id) ?? id;
-const PAGE_JA: Record<SwPage, string> = { sim: "シミュ", emu: "エミュ" };
+/** スイッチの並び = Web のタブ (デイリーは daily、ほかは pages) */
+const tabs = computed(() => sw.value?.tabs ?? []);
+const isStop = (s: SwState, id: string) => (id === "daily" ? s.daily : s.pages.includes(id));
 
 const draft = reactive<SwState>({ daily: false, pages: [], cards: [], until: null });
 const copy = (s: SwState) => { draft.daily = s.daily; draft.pages = [...s.pages]; draft.cards = [...s.cards]; draft.until = s.until ?? null; };
@@ -33,15 +36,10 @@ const dirty = computed(() => !!local.value && key(local.value) !== key(draft));
 watch(local, (s, prev) => { if (s && (!prev || key(prev) === key(draft))) copy(s); }, { immediate: true });
 watch(dirty, (d) => { editing.value = d ? "スイッチの変えた所 (まだ本番に出していません)" : editing.value?.startsWith("スイッチ") ? null : editing.value; });
 
-const toggles = computed(() => [
-  { id: "daily", label: "デイリー", sub: "クラフトチャレンジ", stop: draft.daily },
-  { id: "sim", label: "シミュ", sub: "シミュレーターの木", stop: draft.pages.includes("sim") },
-  { id: "emu", label: "エミュ", sub: "エミュの画面・スパムシミュ", stop: draft.pages.includes("emu") },
-]);
+const toggles = computed(() => tabs.value.map((t) => ({ id: t.id, label: t.ja, sub: t.sub, stop: isStop(draft, t.id) })));
 function flip(id: string) {
   if (id === "daily") { draft.daily = !draft.daily; return; }
-  const p = id as SwPage;
-  draft.pages = draft.pages.includes(p) ? draft.pages.filter((x) => x !== p) : [...draft.pages, p];
+  draft.pages = draft.pages.includes(id) ? draft.pages.filter((x) => x !== id) : [...draft.pages, id];
 }
 
 /* ---- カレンシー ---- */
@@ -60,14 +58,13 @@ const changes = computed<DiffLine[]>(() => {
   if (!a) return [];
   const out: DiffLine[] = [];
   const line = (stop: boolean, what: string): DiffLine => ({ sign: stop ? "+" : "-", text: `${stop ? "止める" : "開ける"}: ${what}` });
-  if (a.daily !== draft.daily) out.push(line(draft.daily, "デイリー"));
-  for (const p of ["sim", "emu"] as const) if (a.pages.includes(p) !== draft.pages.includes(p)) out.push(line(draft.pages.includes(p), PAGE_JA[p]));
+  for (const t of tabs.value) if (isStop(a, t.id) !== isStop(draft, t.id)) out.push(line(isStop(draft, t.id), t.ja));
   for (const c of draft.cards) if (!a.cards.includes(c)) out.push(line(true, `${nameOf(c)} (${c})`));
   for (const c of a.cards) if (!draft.cards.includes(c)) out.push(line(false, `${nameOf(c)} (${c})`));
   if ((a.until ?? null) !== (draft.until ?? null)) out.push({ sign: draft.until ? "+" : "-", text: `再開の時刻: ${a.until ?? "なし"} → ${draft.until ?? "なし"} (画面の文「${untilWord(draft.until)}」)` });
   return out;
 });
-const summary = (s: SwState) => [s.daily ? "デイリー 止め" : "デイリー 開", ...(["sim", "emu"] as const).map((p) => `${PAGE_JA[p]} ${s.pages.includes(p) ? "止め" : "開"}`), `札 ${s.cards.length}`, `再開 ${s.until ?? "—"}`].join(" · ");
+const summary = (s: SwState) => [...tabs.value.map((t) => `${t.ja} ${isStop(s, t.id) ? "止め" : "開"}`), `札 ${s.cards.length}`, `再開 ${s.until ?? "—"}`].join(" · ");
 
 const run = reactive({ busy: false, at: 0, error: "" });
 const now = useNow({ interval: 1000 });

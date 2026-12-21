@@ -198,11 +198,14 @@ export interface PlanRow {
 export interface PlanRes { cols: boolean | null; checker: boolean; rows: PlanRow[] }
 
 /** 止めるスイッチ (GET /api/switch、Y-116・U-37b)。local = 手元の maint.txt、live = 合図のサイトから読めた物 */
-export type SwPage = "sim" | "emu";
+/** ページの id (src/web/web-tabs.json の stop。デイリーは daily の方で持つので pages に入らない) */
+export type SwPage = string;
+/** スイッチの 1 つ = Web のタブ 1 つ (サーバーが web-tabs.json から並べて返す。並び = タブの並び) */
+export interface SwTab { id: string; ja: string; sub: string }
 /** until = 再開の時刻の目安 "HH:MM" (日本時間、maint.txt の「再開 18:00」)。null = 書かない (サイトは「少しお待ちください」) */
 export interface SwState { daily: boolean; pages: SwPage[]; cards: string[]; until: string | null }
 export interface Currency { id: string; ja: string }
-export interface SwitchRes { local: SwState; live: SwState | null; liveError: string | null; inSync: boolean | null; currencies: Currency[] }
+export interface SwitchRes { local: SwState; live: SwState | null; liveError: string | null; inSync: boolean | null; currencies: Currency[]; tabs: SwTab[] }
 export interface SwitchSetRes { ok: boolean; logId: string; state: SwState; live: boolean }
 
 /** 全体アナウンス (GET /api/announce、Y-118・U-37c)。null = 下げている。local = 手元の announce.json、live = 合図のサイトから読めた物 */

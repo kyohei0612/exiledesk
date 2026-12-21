@@ -10,6 +10,9 @@ import { fakeRelease } from "./release";
 import type { Ann, Feedback, LogEntry, PlanRow, PostFull, QueueOp, ReplyBg, ReplyStep, SwState, Topic } from "../api/types";
 import { fakeBox, fakeDailyCompare, fakeDailyFiles, fakeFeedback, fakeLog, fakePlan, fakePosts, fakeTopics } from "./data";
 import { FAKE_CURRENCIES } from "./currencies";
+import WEB_TABS from "../../../src/web/web-tabs.json";
+/** スイッチの並び = Web のタブ (本物は scripts/admin/switch.mjs が同じ表から返す、Y-116) */
+const FAKE_TABS = WEB_TABS.tabs.map(({ stop, ja, sub }) => ({ id: stop, ja, sub }));
 
 const q = new URLSearchParams(location.search);
 const topics0 = fakeTopics();
@@ -145,7 +148,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     }
     if (p === "/api/release") return ok(fakeRelease(q));
     if (p === "/api/announce") return ok({ local: db.ann, live: q.has("livebad") ? null : db.ann, liveError: q.has("livebad") ? "サイトの announce.json が読めない (作り物)" : null, inSync: q.has("livebad") ? null : true, jaMax: 400, enMax: 1000 });
-    if (p === "/api/switch") { const live = swLive(); return ok({ local: db.sw, live, liveError: live ? null : "サイトの maint.txt が読めない (作り物)", inSync: live ? true : null, currencies: FAKE_CURRENCIES }); }
+    if (p === "/api/switch") { const live = swLive(); return ok({ local: db.sw, live, liveError: live ? null : "サイトの maint.txt が読めない (作り物)", inSync: live ? true : null, currencies: FAKE_CURRENCIES, tabs: FAKE_TABS }); }
     if (p === "/api/plan") return ok({ cols: !q.has("nocols"), checker: true, rows: db.plan });
     if (p === "/api/daily-compare") {
       const name = url.searchParams.get("name");
@@ -233,7 +236,7 @@ export async function fakeFetch(method: string, path: string, body: unknown): Pr
     return ok({ ok: true, logId, state: next, live: !q.has("livebad") });
   }
   if (p === "/api/switch") {
-    const next: SwState = { daily: !!b.daily, pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).filter((x) => x === "sim" || x === "emu"))].sort() as SwState["pages"], cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].sort(), until: null };
+    const next: SwState = { daily: !!b.daily, pages: [...new Set((Array.isArray(b.pages) ? b.pages : []).map(String).filter((x) => x !== "daily" && FAKE_TABS.some((t) => t.id === x)))].sort(), cards: [...new Set((Array.isArray(b.cards) ? b.cards : []).map(String))].sort(), until: null };
     const um = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(b.until ?? "").trim());
     if (String(b.until ?? "").trim() && !um) return err(400, "再開の時刻は 18:00 の形 (空でもよい)");
     next.until = um ? `${um[1].padStart(2, "0")}:${um[2]}` : null;
