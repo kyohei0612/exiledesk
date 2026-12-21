@@ -99,3 +99,22 @@ C (付け替えの照らし、作る前に必ず):
 
 設計図: E-07 (ジン、1 で)。Y-40 (開いた時に聞くのは /boot.json と /ranking.json の 2 本、どちらも次の取り直しの 7 分後まで覚える)・Y-41 (控えは /ranking-fallback.json)・Y-51 (KV は ranking 1 つ、移りの間だけ market も) はサーバー管理人の紙なので、文の案を 1 の commit に入れるかはブラックが決める。
 別の形 (選ばない): /boot.json の market の欄にランキングの表をそのまま入れる (開いた時の問い合わせは 1 本のまま)。古い JS が欄の形の違いで控えに落ちるので、移りが荒い。
+
+## 9. ほかの部へ渡す差分の案 (8 の段取り 2、ジンの 1 が入った後に入れる)
+**デザイン `src/web/main.ts`** (デザイン部長): 相場を /boot.json から入れる読み口を外す。外すと相場ストアの既定 (/ranking.json → 控え /ranking-fallback.json) で入る。
+- 消す行: `// 相場はサーバーが 1 時間おきに取った物を /boot.json で受け取る …` の注と `setMarketLoader(async () => { const b = await loadBoot(); return b?.market?.items?.length ? … : null; });` の 4 行。
+- 使わなくなる import (`setMarketLoader`・`League`・`CurrencyItem`、`loadBoot` はほかで使っていなければ) を外す。
+
+**デザイン `src/web/boot.ts`** (デザイン部長): 相場を読まない形に。移りの間もサーバーは /boot.json の market を返すが、新しい JS は読まない。
+- 型: `export interface Boot { live: unknown; visitors?: { today: number; at: string; yesterday: number | null } | null }` (market を外す)。
+- `load()`: `return get<Boot>(\`${WEB_API_BASE}/boot.json\`);` だけに (`/market-fallback.json` の控えの読みを外す。相場の控えは services/market/ranking.ts が /ranking-fallback.json を読む = Y-41)。
+- 頭の注の「サーバーの /boot.json = 配信の情報 + 相場」「poe2scout (フォージマークの一部は poe.ninja)」を「配信の情報 + 本日の訪問者。相場は /ranking.json (engine.md E-07)」に。
+- `WebApp.vue:117` の `marketStore.refreshMarket()` はそのままでよい (45 分で戻った時に表を読み直す)。
+
+**デイリー `server/live/src/daily/routes.ts`** (ブラックが入れる):
+- 3 行目の注: 「相場の写し (お題の prices) は KV の "market" (1 時間おきの cron が書く物) をそのまま使う」→「相場の写し (お題の prices) は KV の "ranking" (相場のランキングの表) から今の形を作る (market.ts の marketJsonOf、engine.md E-07)」
+- 27 行目: `const prices = () => env.LIVE.get(marketKey);` → `const prices = () => marketJsonOf(env);` と `import { marketJsonOf } from "../market";` を足す。
+- 引数 `marketKey` は使わなくなる。`dailyRoute(…, marketKey: string)` の引数と `index.ts:146` の呼び出しの `MARKET_KEY` を外すのは、サーバー管理人の index.ts と同じ commit (8 の段取り 3) でよい (今は残しても動く。noUnusedParameters で型が落ちるなら `_marketKey` に)。
+- D1 の過去のお題の写し (prices) は今の形のまま読めるので、`src/views/daily/daily-cost.ts` は触らない (marketJsonOf の返りは /boot.json の market と同じ形)。
+
+**サーバー管理人 `server/live/src/index.ts`** (8 の段取り 3 = 次の出し): /boot.json の `market` の欄を外す (`env.LIVE.get(MARKET_KEY)` と、KV に無い時の `refreshMarket(env)` の呼び出し)。同じ時にジンが market.ts の KV market の書きと、build-market-fallback.mjs の market-fallback.json を止める。

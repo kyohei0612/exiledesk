@@ -1,6 +1,7 @@
 /**
- * 相場ストア — アプリ全体で 1 つ (2026-09-12)。値は poe.ninja の表 (engine.md E-07、12-21 に poe2scout から): Web は /boot.json、アプリは ninja-economy.ts。
- * 読み口 (setMarketLoader) が null の時だけ下の poe2scout の取りに落ちる (中継を止める段 ④ で消す)
+ * 相場ストア — アプリ全体で 1 つ (2026-09-12)。値はランキングの表 1 つから作る (engine.md E-07、12-21 オーナー「ウェブ相場はランキングを参照するから
+ * 参照先がちがうね整理しようか」): 既定はサーバーの /ranking.json (services/market/ranking.ts) を ninjaMarket で今の形に。
+ * アプリは段 3 の後までは読み口 (setMarketLoader、src/main.ts) で poe.ninja の直の取り (ninja-economy.ts) を同じ形で渡す
  *
  * カレンシーランキングと「ヴァールの天秤」の各ツールが同じリーグ一覧 / 価格表を共有する。
  *   - 現行リーグ (IsCurrent かつ非 HC) の全アイテム価格 (高貴建て) を保持
@@ -10,7 +11,9 @@
  * オーナー指示 (2026-09-12): 「カレンシーの管理がそのまま素材に自動反映される」ように、手入力は相場が無い物だけにする。
  */
 import { computed, ref } from "vue";
-import { fetchItems, fetchLeagues, type CurrencyItem, type League } from "../api/poe2scout";
+import type { CurrencyItem, League } from "../api/poe2scout";
+import { fetchRankingTable } from "../services/market/ranking";
+import { ninjaMarket } from "../services/market/ninja-table";
 import type { ExaltedRates } from "../services/trade2/pricing";
 
 export const MARKET_MAX_AGE_MS = 30 * 60 * 1000;
@@ -28,8 +31,8 @@ function pickCurrent(list: League[]): League | null {
 }
 
 /**
- * 相場をよそから受け取る仕組み (Web 版、2026-10-10): サーバーが 1 時間おきに取った物を /boot.json で配るので、ブラウザから poe2scout を引かない。
- * null を返したら今まで通り poe2scout (中継) から取る
+ * 相場をよそから受け取る仕組み (2026-10-10)。null を返したら既定 = ランキングの表 (/ranking.json → 控え /ranking-fallback.json)。
+ * poe2scout へは落ちない (12-21 に消した。取るのはサーバーだけ = Y-42)
  */
 type MarketLoader = () => Promise<{ leagues: League[]; items: CurrencyItem[] } | null>;
 let loader: MarketLoader | null = null;
@@ -47,11 +50,12 @@ async function load(): Promise<void> {
       error.value = null;
       return;
     }
-    const list = await fetchLeagues();
-    leagues.value = list;
-    const cur = pickCurrent(list);
-    league.value = cur;
-    items.value = cur ? await fetchItems(cur.Value) : [];
+    const t = await fetchRankingTable();
+    if (!t) throw new Error("相場の表 (/ranking.json) が取れません");
+    const m = ninjaMarket(t);
+    leagues.value = m.leagues;
+    league.value = pickCurrent(m.leagues);
+    items.value = m.items;
     fetchedAt.value = Date.now();
     error.value = null;
   } catch (e) {

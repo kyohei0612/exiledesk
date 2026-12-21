@@ -16,15 +16,15 @@
 | A-03 | 印 | src/App.vue:useKeyboardShortcuts・src/components/AssetPackToast.vue:<template> |
 | A-04 | 印 | src-tauri/src/app_log.rs:<rust> |
 | A-05 | 印 | src/App.vue:useKeyboardShortcuts・src/components/LeftSidebar.vue:appVersion・tests/app-changelog-off.test.ts:(頭) |
-| A-10 | 印 | src/main.ts:(頭)・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION・src/views/currency/ninja-categories.ts:NINJA_TYPES ほか 5 |
+| A-10 | 印 | src/main.ts:(頭)・src/services/market/ninja-table.ts:ninjaMarket・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION ほか 5 |
 | A-11 | 印 | src/views/CurrencyRanking.vue:hideTip・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:NINJA_TTL_MS ほか 2 |
 | A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:seq |
 | A-13 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/RankingTable.vue:cells・src/components/currency/RankingTable.vue:bp・src/components/currency/RankingTable.vue:<template>・src/views/currency/ninja-economy.ts:(頭) ほか 1 |
 | A-14 | 印 | src/components/currency/RankingTable.vue:unitOf・src/components/currency/RankingTable.vue:<template>・src/components/currency/RateHeader.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/useCurrencyRanking.ts:rates |
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
-| A-16 | 印 | src/views/CurrencyRanking.vue:errorJa・src/views/CurrencyRanking.vue:<template>・src/views/currency/ninja-economy.ts:NinjaEconomy |
+| A-16 | 印 | src/services/market/ninja-table.ts:NinjaEconomy・src/views/CurrencyRanking.vue:errorJa・src/views/CurrencyRanking.vue:<template> |
 | A-17 | 印 | src/api/poe2scout/history.ts:ItemTrend・src/components/currency/RankingTable.vue:props・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:trends |
-| A-18 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/currency-ranking-cache.ts:CategoryDisplay ほか 8 |
+| A-18 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/services/market/ninja-table.ts:NinjaRow・src/views/currency/currency-ranking-cache.ts:(頭) ほか 8 |
 | A-19 | 印 | src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:JA・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:props・src/views/CurrencyRanking.vue:<template> ほか 4 |
 | A-20 | 印 | src-tauri/src/trade_history.rs:<rust> |
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |

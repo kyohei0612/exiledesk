@@ -14,21 +14,16 @@
  * dev では Vite proxy 経由で CORS 回避済なので native fetch を使う。
  *
  * 2026-09-26: 接続設定 / 型 / 整形 / 価格履歴は poe2scout/ 以下に分割 (ここから再 export)。
+ * 2026-12-21: 相場 (リーグ一覧・価格表) は poe.ninja のランキングの表 1 つに移した (engine.md E-07)。残るのはアプリだけが使う
+ *   リーグの始まりの日 (取引履歴) と取引所のペアのレート
  */
 import { BASE, httpFetch, NO_STORE } from "./poe2scout/http";
-import type { CurrencyItem, League } from "./poe2scout/types";
 
 export * from "./poe2scout/types";
 export * from "./poe2scout/rank";
 export * from "./poe2scout/history";
 
 // =================== 取得関数 ===================
-
-export async function fetchLeagues(): Promise<League[]> {
-  const res = await httpFetch(`${BASE}/poe2/Leagues`, NO_STORE);
-  if (!res.ok) throw new Error(`Leagues request failed: ${res.status}`);
-  return res.json();
-}
 
 /**
  * そのリーグで一番古いスナップショットの実時刻(Epoch秒) = リーグ開始 (2026-09-16、取引履歴のグラフ用)。
@@ -57,15 +52,6 @@ export async function fetchLeagueStartEpoch(leagueName: string): Promise<number 
   }
 }
 
-
-export async function fetchItems(
-  leagueName: string,
-): Promise<CurrencyItem[]> {
-  const url = `${BASE}/poe2/Leagues/${encodeURIComponent(leagueName)}/Items`;
-  const res = await httpFetch(url, NO_STORE);
-  if (!res.ok) throw new Error(`Items request failed: ${res.status}`);
-  return res.json();
-}
 
 /**
  * カレンシー取引所のペア 1 組の最新レート (2026-09-16)。

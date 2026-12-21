@@ -36,7 +36,25 @@ export function secondsUntilNextMarket(now: Date): number {
 export interface MarketRow { at: string; leagues: MarketLeague[]; league: string | null; items: MarketItem[] }
 
 /**
- * poe.ninja から取り直して KV の 2 つに置く。一部の種類が取れない時は前の表の行を残して控え (異常) に 1 行、
+ * 今の相場の形 (/boot.json の market と同じ JSON) を KV "ranking" から作る (デイリーのお題の相場の写し = daily/routes.ts が読む)。
+ * 相場の読み先はランキングの表 1 つ (12-21 オーナー「参照先がちがうね整理しようか」)。KV "market" は移りの間 (古い JS の /boot.json) だけ書き、
+ * 次の出しで止める (notes/2026-12-21-market-handover.md の 8)。表が無ければ null
+ */
+export async function marketJsonOf(env: Env): Promise<string | null> {
+  const raw = await env.LIVE.get(RANKING_KEY, { cacheTtl: 300 });
+  if (!raw) return null;
+  try {
+    const e = JSON.parse(raw) as NinjaEconomy;
+    const m = marketOf(e);
+    const row: MarketRow = { at: new Date(e.at).toISOString(), leagues: m.leagues, league: e.league, items: m.items };
+    return JSON.stringify(row);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * poe.ninja から取り直して KV の 2 つに置く (market は移りの間だけ)。一部の種類が取れない時は前の表の行を残して控え (異常) に 1 行、
  * 全部取れない・リーグが無い時は投げる (前の値は残る)
  */
 export async function refreshMarket(env: Env, fetchFn: Fetch = fetch, now = new Date()): Promise<MarketRow> {

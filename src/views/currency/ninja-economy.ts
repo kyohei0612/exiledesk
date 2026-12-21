@@ -15,7 +15,10 @@ import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { invoke } from "@tauri-apps/api/core";
 import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { exchangeSubJaOf } from "../../i18n/currency-exchange";
-import type { BestPay, CurrencyItem, ItemTrend, League, RankedItem } from "../../api/poe2scout";
+import type { BestPay, ItemTrend, RankedItem } from "../../api/poe2scout";
+import type { NinjaEconomy, NinjaRow } from "../../services/market/ninja-table";
+// 表の形と相場ストアの形の関数は services/market/ninja-table.ts (Web と同じ物、E-07)
+export { ninjaMarket, type NinjaEconomy, type NinjaRow } from "../../services/market/ninja-table";
 import { NINJA_TYPES, shownGroupOf } from "./ninja-categories";
 import { fetchRankingTable } from "../../services/market/ranking";
 
@@ -32,32 +35,6 @@ interface Overview {
   items?: OvItem[];
 }
 interface OvItem { id: string; name: string; image?: string }
-
-export interface NinjaRow {
-  id: string;
-  name: string;
-  image: string;
-  /** poe.ninja の種類 (中。見せる分類は ninja-categories の shownGroupOf、A-18) */
-  type: string;
-  /** 1 個 = ? 神 */
-  divine: number;
-  maxCurrency: string | null;
-  maxRate: number | null;
-  /** 7 日の変化 (日ごと、最初の日の前 = 1 の倍率) */
-  spark: number[];
-  change: number;
-}
-export interface NinjaEconomy {
-  league: string;
-  at: number;
-  /** 1 神 = ? 高貴 / カオス */
-  exalted: number;
-  chaos: number;
-  rows: NinjaRow[];
-  /** 取れなかった種類 (帯に出す、A-16) */
-  failed: string[];
-  icons: { divine: string; chaos: string; exalted: string };
-}
 
 /** アプリの記録 (exiledesk.log の [画面] [相場] の行) に 1 行。console は記録に残らないので */
 const logNinja = (msg: string): void => {
@@ -131,7 +108,7 @@ let inFlight: Promise<NinjaEconomy | null> | null = null;
 /** poe.ninja の相場。1 時間以内の結果は使い回す (force で取り直す)。アプリでなければサーバーの表 (無ければ null) */
 export function getNinjaEconomy(force = false): Promise<NinjaEconomy | null> {
   if (!force && last && Date.now() - last.at < NINJA_TTL_MS) return Promise.resolve(last);
-  const get = isTauriRuntime() ? fetchAll : () => fetchRankingTable<NinjaEconomy>();
+  const get = isTauriRuntime() ? fetchAll : fetchRankingTable;
   inFlight ??= get().then((e) => (last = e ?? last)).finally(() => { inFlight = null; });
   return inFlight;
 }
@@ -177,18 +154,4 @@ export function ninjaBaseTrends(e: NinjaEconomy): { dve: ItemTrend | null; dvc: 
     dvc: mk(ch.map((v) => 1 / v)),
     cve: ex.length === ch.length ? mk(ch.map((v, i) => v / ex[i]!)) : null,
   };
-}
-
-/** 相場ストアの形 (今の形 = 品の id と高貴建ての値段、読む側は触らない、A-10) */
-export function ninjaMarket(e: NinjaEconomy): { leagues: League[]; items: CurrencyItem[] } {
-  const league: League = {
-    Value: e.league, IsCurrent: true, DivinePrice: e.exalted, ChaosDivinePrice: e.chaos,
-    BaseCurrencyApiId: "exalted", BaseCurrencyText: "Exalted Orb", BaseCurrencyIconUrl: e.icons.exalted,
-    ExaltedCurrencyText: "Exalted Orb", ExaltedCurrencyIconUrl: e.icons.exalted,
-    DivineCurrencyText: "Divine Orb", DivineCurrencyIconUrl: e.icons.divine,
-    ChaosCurrencyText: "Chaos Orb", ChaosCurrencyIconUrl: e.icons.chaos,
-  };
-  // ItemId は poe2scout の番号でないので 0 (取引所のペアのレートは引かない、services/trade2/exchange)
-  const items: CurrencyItem[] = e.rows.map((r) => ({ ItemId: 0, CategoryApiId: r.type, Text: r.name, Name: null, Type: null, ApiId: r.id, CurrentPrice: r.divine * e.exalted, IconUrl: r.image }));
-  return { leagues: [league], items };
 }
