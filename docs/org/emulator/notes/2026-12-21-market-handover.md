@@ -1,0 +1,54 @@
+# 相場 (カレンシーの値段) をジン部長が引き取る — 段取りと紙の案 (12-21 ジン部長、ブラック 272 の指図)
+
+オーナー 12-21「ならジン部長へ移動管理と、ジェム部長新設で」→「たてて」。出どころを poe.ninja の 1 つにする案 (アプリ部長 `docs/org/app/notes/2026-12-21-web-ranking-plan.md`、オーナー「おすすめで」= 1〜5 全部おすすめ) のうち、B (サーバーの表)・C (Web の読み口と付け替え)・E (見せる分類の表) がジンへ来る。
+この紙は ① の段 (引き取る前) の案。**決まりは変えていない** (engine.md・owners.txt はまだ触っていない。G-48 の印はブラックがオーナーに聞く)。
+
+## 段取り
+1. 今: アプリ部長がアプリのランキングを poe.ninja へ乗せ替え中 (`src/views/currency/ninja-economy.ts` は未 commit、作業ツリーに差分あり)。**ジンはその間 src/views/currency・state/market-store には手を出さない**。
+2. 乗せ替えが commit されたら引き取る: owners.txt の書き換え (下の 2) をブラック経由で入れる → engine.md の相場の節 (下の 1) を入れる (G-20 = 設計図が先)。
+3. 引き取った後: B (サーバーの表) → C (Web の読み口の付け替え) の順。サーバーの入口 (index.ts の道・wrangler の cron) と画面の札はほかの部の物なので、その所はブラックへ。本番のサーバーへ出すのは出しの時 (G-38)。
+
+## 1. engine.md の相場の節 (案)
+置き場: ③ の「データの出どころ」の次に小見出し `### 相場 (カレンシーの値段)`。番号は空いている E-07〜E-09 (E-01〜06 の続き。E-10 から MOD の節)。① の範囲の「データの出どころ」の行を「データの出どころと相場 (E-07〜09)」に。
+
+- **E-07 相場の出どころは poe.ninja の economy (取引所の値) 1 つ。サーバー (server/live) が 1 時間に 1 回 (毎時 15 分) 取って 1 つの表にし、みなが同じ表を読む。** 読むのはアプリのランキング・Web のランキング・エミュ (打った費用・棚)・シミュ (木の費用)・デイリー (挑戦の費用)・ジェムコラプトの素材・エンジンの価格表 (`services/htc/prices.ts`)。画面の側は `state/market-store.ts` (`marketStore`) を通して読み、poe.ninja・poe2scout を直に取らない (取るのはサーバーだけ = Y-42)。配り口は `/boot.json` (今の相場の形 = 品の id・英語名・高貴建ての値段・リーグ) と `/ranking.json` (ランキングの表)。取れない時は前の表を残し、表の時刻が 2 時間より古ければ帯 `MarketNotice`。アプリは段 3 が出来るまで暫定で直に poe.ninja を取る (1 時間空け、A-10・A-11)。 — 予定 (段 3 で有効。今は poe2scout + フォージマークだけ poe.ninja = Y-51) / オーナー 12-21「アプリ版この際忍者で統一」「ウェブ版だと忍者からは1時間に1回がまるい？」・「おすすめで」 / 確かめ: /boot.json の market.at が 1 時間以内・src と server に poe2scout を取る所が無い (見張りの案、下の 4)
+- **E-08 相場のリーグは今のリーグだけ。** 今のリーグ = poe.ninja の `index-state` の economyLeagues で 索引あり (indexed)・HC でない・Standard / Early Access でない物 (② の用語)。前のリーグ・Standard・HC は取らない・出さない。 — 予定 / オーナー 12-21「旧リーグは削除しておk」「ならいらんか　無視で」 / 確かめ: KV `market` のリーグ名と index-state
+- **E-09 値段の形と出さない品。** 1 個の値段 = 神建ての `primaryValue`、高貴・カオスは同じ応答の `core.rates` で換える (高貴建ての値段 = primaryValue × rates.exalted)。取引の本数 (`volumePrimaryValue ÷ primaryValue`) が 10 本未満の品は値段を出さない (null = 画面は「—」、`NINJA_MIN_UNITS`)。7 日の線は `sparkline`、取引の推奨は一番よく取引される通貨 (`maxVolumeCurrency`・`maxVolumeRate`)。値の無い品の費用の数え方 (0 か除外か) は各画面の今のまま (エンジンは null を返すだけ)。品は英語名 (`Text`) で引く (エンジンの価格表 `priceByText`)、id で引く所 (ジェムコラプトの素材) は poe.ninja の品の id。 — 予定 / オーナー 12-21 (案の 1・2 = 推奨は一番よく取引される通貨・10 本未満は出さない) / 確かめ: 表を作る関数のテスト (書くだけ、回すのはオーナーが言った時)
+
+書き方の注 (G-20): E-07 が入る commit で、system.md の Y-51 (「相場の元は poe2scout、poe.ninja は穴埋めだけ」) と Y-42 (「相場 (poe2scout) は 1 時間おき」) を「E-07 の取り方」に言い直す (持ち主はサーバー管理人の紙なのでブラックへ)。app.md の A-10〜A-13 はアプリ部長が今言い直している最中なので、段 3 の後に「値は E-07 の表」と 1 行だけ足してもらう。
+
+## 2. owners.txt の書き換えの一覧 (G-48 の印が要る、ブラックがオーナーに聞く)
+部の名前は「共通」(持ち主はジン部長) にする。訳: 「ジン」は見張り check-engine-entry が **エンジン** として数える (F・H の数え方、G-42 の golden の範囲)。相場はエンジンでなく境目のデータなので、エンジンの外の「共通」が合う。
+
+| パス | 今 | 案 | 訳 |
+|---|---|---|---|
+| `src/state/market-store.ts` | 共通 | 共通 (変えない) | もうジン部長の持ち物。README の地図に 1 行足すだけ |
+| `src/services/market/**` (今は legacy-rune.ts の行だけ) | 共通 | `src/services/market/** 共通` の 1 行に (今の 1 ファイルの行と入れ替え) | B・C で読み口の小さな関数を足す置き場 |
+| `src/api/poe2scout.ts`・`src/api/poe2scout/**` | 共通 | 共通 (変えない) | ④ で消す時もジン |
+| `scripts/build-market-fallback.mjs` | 共通 | 共通 (変えない) | 控え market-fallback.json を poe.ninja の表から作るのはジン |
+| `server/live/src/market.ts` | 分析 (`server/**`) | **共通** (行を足す、`server/** 分析` より下に) | 取り方と表の作りはジン |
+| `server/live/src/market/**` (新しく) | 分析 | **共通** | B で market.ts が 500 行を越えないように取り (ninja の 16 本)・表の作り・ランキングの表を分ける置き場 |
+| `src/views/currency/ninja-economy.ts` | アプリ (`src/views/**`) | **共通** (アプリ部長の乗せ替えの commit の後) | 値・換算・本数の切り・推奨 = 値の側。段 3 でサーバーの表を読む形に替える |
+| `src/views/currency/ninja-categories.ts` | アプリ | **共通** | 品 → 分類の表 (案 E)。Web のランキングも同じ表を読む |
+| `src/views/currency/useCurrencyRanking.ts`・`currency-ranking-cache.ts`・`format.ts` | アプリ | アプリ (変えない) | 画面の状態・前回の保存・見せ方 (説明の文の辞書) は画面の側 |
+| `server/live/src/index.ts`・`server/live/wrangler.jsonc` | 分析 | 分析 (変えない) | 道 (`/boot.json`・新しい `/ranking.json`) と cron の表はサーバー管理人。B で足す道は 1 か所なので、そこはブラック経由でサーバー管理人に頼む |
+| `src/web/boot.ts`・`MarketNotice.vue`・`WebFooter.vue` | デザイン | デザイン (変えない) | 読み口の呼び出しと札 (「poe2scout」→「poe.ninja」) はデザイン部長へ (C の ③) |
+
+合わせて直す紙 (印は要らない): `docs/org/emulator/README.md` の地図に「相場: state/market-store.ts・services/market/・server/live/src/market*・views/currency/ninja-*.ts (値の側)」の 1 行、`docs/ARCHITECTURE.md` の部ごとの持ち場 (あれば)。
+
+## 3. 引き取った後の B・C の中身 (作る時の段取り、今は作らない)
+B (サーバーの表):
+1. `server/live/src/market/` に取り (index-state 1 本 + 種類ごとの overview 約 16 本、間を少し空ける)・表の作り (E-09) を置く。アプリ部長の `ninja-economy.ts` の作り (行の形 NinjaRow) をサーバー側へ移し、アプリと 1 つの作りにする (写しを 2 つ持たない)。
+2. KV `market` に ① 今の形 (`leagues`・`league`・`items` = ApiId / Text / CurrentPrice 高貴建て / CategoryApiId / IconUrl、ItemId は 0) と ② ランキングの表 (品・分類・3 通貨の値・本数・推奨・7 日の線・取った時刻)。① の形を保つので画面の読む所は触らない。
+3. 取れない時は前の値を残し、異常の控え (Y-44) に 1 行。
+4. 道 `/ranking.json` (index.ts、サーバー管理人) と cron は今の毎時 15 分のまま。
+
+C (付け替えの照らし、作る前に必ず):
+- **品の id**: 読む所で id を直に書いているのはジェムコラプトの素材 (`views/gem-corrupt/materials.ts` の MATERIAL_API) と取引所のペア (`services/trade2/exchange.ts` の itemIdOf、poe.ninja の表では ItemId が 0 = ペアは引かない)。poe2scout の ApiId と poe.ninja の id が同じかを、控え `market-fallback.json` と poe.ninja の写し (アプリ部長の scratchpad の物、外へは取りに行かない) で突き合わせる。
+- **英語名**: エンジンの価格表 (`services/htc/prices.ts` → `priceByText`) と price-keys.json の英語名が poe.ninja の `name` に全部あるか。無い物の一覧を作る (費用が「—」になる品)。
+- **品の数**: poe2scout にあって poe.ninja の取引所に無い品 (ユニークなど)。`uniquePriceOf` は今どこからも呼ばれていないので、付け替えの時に消す。
+- **数の動き (G-20)**: エミュ・シミュ・デイリーの費用の数が数 % 動く・「—」が増え得る (確率は変わらない)。各画面の文で「poe2scout」と書いている所 (WebFooter・htc/prices の source の札・アプリの「Powered by poe2scout」) は各部長へ。
+- 順は案の C どおり: ① サーバーの表 → ② Web のランキング (デザイン) → ③ /boot.json の中身を poe.ninja の表に → ④ 中継 `/api/poe2scout` を止める → 消す。
+
+## 4. 見張りの案 (入れるかはブラック・監査へ)
+- src と server/live で `poe2scout.com` を取る所が 0 (④ の後)。E-07 の確かめになる。
