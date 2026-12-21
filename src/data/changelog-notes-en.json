@@ -1,4 +1,7 @@
 {
+  "1.0.35": [
+    "In the simulator tree's hand window, a Normal sample now explains why Alchemy isn't available and how to reach Rare, with a link to the Spam Simulator to see how many Chaos Orbs it takes. The Cosmetics page now matches the new look of Vaal Scales and Currency Market"
+  ],
   "1.0.34": [
     "Added Vaal Scales to the web version: compare 5 routes to a level 21 / 23% gem by profit per 100 at today's prices and track your results. Star gems and use History to reopen them with your last prices"
   ],

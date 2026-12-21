@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.35",
+  "date": "2026-12-21",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "シミュレーターの木の手の窓で、ノーマルの見本のとき「錬金が使えない訳」とレアへの道を案内するようにしました。カオスを打ち続けて何回で当たるかは、ボタン 1 つでスパムシミュレーターへ移れます。コスメのページも天秤・相場と同じ新しい見た目にそろえました",
+    "en": "In the simulator tree's hand window, a Normal sample now explains why Alchemy isn't available and how to reach Rare, with a link to the Spam Simulator to see how many Chaos Orbs it takes. The Cosmetics page now matches the new look of Vaal Scales and Currency Market"
+   }
+  ]
+ },
+ {
   "v": "1.0.34",
   "date": "2026-12-21",
   "items": [
@@ -916,24 +928,6 @@
     "area": "",
     "text": "冒涜専用の MOD は、シミュレーターの始めの品・確率の表・アイテムレベルを下げた時にもアイテムレベルで外れないようにしました。創生の樹の MOD は指輪・アミュレット・ベルトにだけ並びます。品質は洗練されたブリーチリングで 55% まで届くようになりました。",
     "en": "Desecration-only modifiers are no longer filtered by item level in the Simulator's starting item, the odds table, or when you lower item level. Genesis Tree modifiers are listed only for rings, amulets and belts. Quality can now reach 55% on a Refined Breach Ring."
-   }
-  ]
- },
- {
-  "v": "0.1.901",
-  "date": "2026-12-10",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーター: 完成の MOD でエッセンス・合金の MOD を足す時に、上限と同じ系統の断りが効くように直しました。後から打つ発現の MOD の窓には出やすさの % を出さず、手の窓の「この手を消す」は畳んだ兄弟の同じ手も一緒に消すようにしました。",
-    "en": "Simulator: adding an Essence or Alloy modifier to the finished item now correctly blocks picks over the limit or from the same modifier family. The window for a later desecration modifier no longer shows roll percentages, and \"remove this step\" also removes the same step from collapsed sibling boxes."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "チュートリアルの感情・ジュエルの 5 MOD のコースを 1.0 のジュエルに付く MOD に合わせて直し、「触媒」の表記を「カタリスト」に揃えました。",
-    "en": "Fixed the tutorial courses for Liquid Emotions and the 5-modifier jewel to use modifiers jewels can roll in 1.0."
    }
   ]
  }
