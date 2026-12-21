@@ -8,11 +8,19 @@ import { tr } from "../../i18n/lang";
 import { pricesOpen } from "./vaal-tab";
 import { evClass, money, pct, unit } from "../../views/gem-corrupt/ui";
 import { outcomeKind, type RouteView, type VaalWeb } from "./use-vaal-web";
+import { inUnit, unitFor } from "./one-unit";
 
 const props = defineProps<{ v: VaalWeb }>();
 const open = ref<Record<string, boolean>>({});
 const isBase = (x: RouteView): boolean => x.r.id === "buyFinished";
 const per100Text = (x: RouteView): string => (isBase(x) ? tr("0 (基準)", "0 (baseline)") : money(x.per100, true));
+/** 札 1 枚の中の額は 1 つの通貨で (③ UX の 6)。費用・総費用・期待損益で決める */
+const cardUnit = (x: RouteView) => unitFor([x.r.expectedCost, x.run?.cost, x.run?.profit]);
+/** 結果の内訳の表も 1 つの通貨で。額はその結果の 1 回の損益 o.profit (売値 − 費用。外れ・破壊はマイナス、③ UX の 3) */
+const outUnit = (x: RouteView) => unitFor(x.r.outcomes.map((o) => o.profit));
+/** 完成品の期待の個数 (③ UX の 5) */
+const avgFinished = (n: number): string => tr(`平均 ${n.toFixed(1)} 個`, `avg ${n.toFixed(1)}`);
+const LOSS_HELP = tr("赤字の率 = この回数を 1 万回試して赤字で終わった割合。出来た物は全部 ② の値段で売れた前提", "Share of 10,000 simulated runs that ended in a loss, assuming everything made sells at the ② prices");
 const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予算でやると", "With the budget") : `${props.v.attempts.value} ${tr("回やると", "attempts")}`);
 </script>
 
@@ -26,14 +34,15 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
       <h2 class="vw-rn">{{ v.chosen.value.r.label }}</h2>
       <template v-if="v.chosen.value.r.ok">
         <div class="vw-big" :class="evClass(isBase(v.chosen.value) ? null : v.chosen.value.per100)">{{ per100Text(v.chosen.value) }}<small>/ 100 {{ unit }}</small></div>
+        <p v-if="!isBase(v.chosen.value)" class="vw-dim vw-per100">{{ tr(`この道に 100 ${unit} 使うと、平均でこれだけ増える (− は減る)`, `Average gain for every 100 ${unit} spent on this route (− = loss)`) }}</p>
         <div class="vw-kv">
-          <div><small>{{ tr("1 回の費用", "Cost per try") }}</small><b>{{ money(v.chosen.value.r.expectedCost) }}</b></div>
+          <div><small>{{ tr("1 回の費用", "Cost per try") }}</small><b>{{ inUnit(v.chosen.value.r.expectedCost, cardUnit(v.chosen.value)) }}</b></div>
           <div><small>{{ tr("完成の率", "Finish chance") }}</small><b>{{ pct(v.chosen.value.r.pFinished) }}</b></div>
           <template v-if="v.chosen.value.run">
-            <div><small>{{ runLabel() }} · {{ tr("総費用", "total cost") }}</small><b>{{ money(v.chosen.value.run.cost) }}</b></div>
-            <div><small>{{ tr("期待損益", "Expected P/L") }}</small><b :class="evClass(isBase(v.chosen.value) ? null : v.chosen.value.run.profit)">{{ isBase(v.chosen.value) ? tr("0 (基準)", "0") : money(v.chosen.value.run.profit, true) }}</b></div>
-            <div><small>{{ tr("赤字の率", "Loss chance") }}</small><b>{{ isBase(v.chosen.value) ? "—" : pct(v.chosen.value.run.pLoss) }}</b></div>
-            <div><small>{{ tr("完成品 1 個以上", "1+ finished") }}</small><b>{{ pct(v.chosen.value.run.pAnyFinished) }} <span class="vw-dim">({{ v.chosen.value.run.expectedFinished.toFixed(2) }})</span></b></div>
+            <div><small>{{ runLabel() }} · {{ tr("総費用", "total cost") }}</small><b>{{ inUnit(v.chosen.value.run.cost, cardUnit(v.chosen.value)) }}</b></div>
+            <div><small>{{ tr("期待損益", "Expected P/L") }}</small><b :class="evClass(isBase(v.chosen.value) ? null : v.chosen.value.run.profit)">{{ isBase(v.chosen.value) ? tr("0 (基準)", "0") : inUnit(v.chosen.value.run.profit, cardUnit(v.chosen.value), true) }}</b></div>
+            <div><small>{{ tr("赤字の率", "Loss chance") }} <span class="vw-help" tabindex="0" role="note" :title="LOSS_HELP" :aria-label="LOSS_HELP">?</span></small><b>{{ isBase(v.chosen.value) ? "—" : pct(v.chosen.value.run.pLoss) }}</b></div>
+            <div><small>{{ tr("完成品 1 個以上", "1+ finished") }}</small><b>{{ pct(v.chosen.value.run.pAnyFinished) }} <span class="vw-dim">{{ avgFinished(v.chosen.value.run.expectedFinished) }}</span></b></div>
           </template>
           <div v-else-if="v.chosen.value.short" class="vw-dim">{{ tr("予算不足", "Over budget") }}</div>
         </div>
@@ -41,12 +50,13 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
       <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ v.chosen.value.r.missing.join(tr("、", ", ")) }}</p>
     </div>
     <table v-if="v.chosen.value.r.ok" class="vw-out">
+      <thead><tr><th>{{ tr("結果", "Outcome") }}</th><th /><th class="vw-num">{{ tr("率", "Chance") }}</th><th class="vw-num">{{ tr("1 回の損益", "P/L per try") }}</th></tr></thead>
       <tbody>
         <tr v-for="(o, i) in v.chosen.value.r.outcomes" :key="i">
           <td>{{ o.label }}</td>
           <td><span class="vw-pbar"><i :class="'k-' + outcomeKind(o.label, o.net)" :style="{ width: Math.max(o.p * 100, 3) + '%' }" /></span></td>
           <td class="vw-num">{{ pct(o.p) }}</td>
-          <td class="vw-num" :class="evClass(o.net)">{{ money(o.net, true) }}</td>
+          <td class="vw-num" :class="evClass(o.profit)">{{ inUnit(o.profit, outUnit(v.chosen.value), true) }}</td>
         </tr>
       </tbody>
     </table>
@@ -58,13 +68,13 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
       <template v-if="x.r.ok">
         <div class="vw-p" :class="evClass(isBase(x) ? null : x.per100)">{{ per100Text(x) }}<span class="vw-dim"> / 100</span></div>
         <dl class="vw-dl">
-          <dt>{{ tr("1 回の費用", "Cost per try") }}</dt><dd>{{ money(x.r.expectedCost) }}</dd>
+          <dt>{{ tr("1 回の費用", "Cost per try") }}</dt><dd>{{ inUnit(x.r.expectedCost, cardUnit(x)) }}</dd>
           <dt>{{ tr("完成の率", "Finish chance") }}</dt><dd>{{ pct(x.r.pFinished) }}</dd>
           <dt class="vw-dl-h">{{ runLabel() }}</dt>
           <template v-if="x.run">
-            <dt>{{ tr("総費用", "Total cost") }}</dt><dd>{{ money(x.run.cost) }}</dd>
-            <dt>{{ tr("期待損益", "Expected P/L") }}</dt><dd :class="evClass(isBase(x) ? null : x.run.profit)">{{ isBase(x) ? "0" : money(x.run.profit, true) }}</dd>
-            <dt>{{ tr("赤字の率", "Loss chance") }}</dt><dd>{{ isBase(x) ? "—" : pct(x.run.pLoss) }}</dd>
+            <dt>{{ tr("総費用", "Total cost") }}</dt><dd>{{ inUnit(x.run.cost, cardUnit(x)) }}</dd>
+            <dt>{{ tr("期待損益", "Expected P/L") }}</dt><dd :class="evClass(isBase(x) ? null : x.run.profit)">{{ isBase(x) ? "0" : inUnit(x.run.profit, cardUnit(x), true) }}</dd>
+            <dt>{{ tr("赤字の率", "Loss chance") }} <span class="vw-help" tabindex="0" role="note" :title="LOSS_HELP" :aria-label="LOSS_HELP">?</span></dt><dd>{{ isBase(x) ? "—" : pct(x.run.pLoss) }}</dd>
             <dt>{{ tr("完成品 1 個以上", "1+ finished") }}</dt><dd>{{ pct(x.run.pAnyFinished) }}</dd>
           </template>
           <dd v-else class="col-span-2 vw-dim">{{ x.short ? tr("予算不足", "Over budget") : "—" }}</dd>
@@ -77,7 +87,8 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
         <button type="button" class="vw-lnk" @click="v.chooseRoute(x.r.id)">{{ tr("この道にする", "Choose") }}</button>
       </div>
       <table v-if="open[x.r.id]" class="vw-out vw-out-s">
-        <tbody><tr v-for="(o, i) in x.r.outcomes" :key="i"><td>{{ o.label }}</td><td class="vw-num">{{ pct(o.p) }}</td><td class="vw-num" :class="evClass(o.net)">{{ money(o.net, true) }}</td></tr></tbody>
+        <thead><tr><th>{{ tr("結果", "Outcome") }}</th><th class="vw-num">{{ tr("率", "Chance") }}</th><th class="vw-num">{{ tr("1 回の損益", "P/L per try") }}</th></tr></thead>
+        <tbody><tr v-for="(o, i) in x.r.outcomes" :key="i"><td>{{ o.label }}</td><td class="vw-num">{{ pct(o.p) }}</td><td class="vw-num" :class="evClass(o.profit)">{{ inUnit(o.profit, outUnit(x), true) }}</td></tr></tbody>
       </table>
     </section>
   </div>

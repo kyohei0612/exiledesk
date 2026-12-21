@@ -11,10 +11,16 @@ import { cost, evClass, income, money } from "../../views/gem-corrupt/ui";
 const sales = (v: number | null | undefined): string => (v === 0 ? "0" : income(v));
 import { fmtQty } from "../../views/gem-corrupt/ledger";
 import type { VaalWeb } from "./use-vaal-web";
+import { computed } from "vue";
+import { inUnit, unitFor } from "./one-unit";
 
 const props = defineProps<{ v: VaalWeb }>();
 const g = props.v.g;
 const L = props.v.ledger;
+/** 売れた数をまだ 1 つも打っていない (③ UX の 8: 最初から赤い収支を出すと「損した」と読める) */
+const noSales = computed(() => L.ledgerSales.value.every((s) => !s.override));
+/** 下の 3 つ (収支・完成品 1 個あたり・1 回あたり) は 1 つの通貨で (③ UX の 6) */
+const sumUnit = computed(() => unitFor([L.ledgerTotals.value.profit, L.ledgerTotals.value.perFinished, L.ledgerTotals.value.perAttempt]));
 </script>
 
 <template>
@@ -69,10 +75,15 @@ const L = props.v.ledger;
         </table>
       </div>
       <div class="vw-sum">
-        <div><small>{{ tr("収支", "Profit") }}</small><b :class="evClass(L.ledgerTotals.value.profit)">{{ money(L.ledgerTotals.value.profit, true) }}</b></div>
-        <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ money(L.ledgerTotals.value.perFinished) }}</b></div>
-        <div><small>{{ tr("1 回あたり", "Per try") }}</small><b :class="evClass(L.ledgerTotals.value.perAttempt)">{{ money(L.ledgerTotals.value.perAttempt, true) }}</b></div>
-        <span class="vw-dim self-end">{{ tr("琥珀の枠 = 使った数を手で直した欄 (× で期待値へ)。売れた数を消すのは「全部 0 に」だけ", "Amber = edited count (× resets). Only “Reset all” clears sold counts") }}</span>
+        <template v-if="noSales">
+          <div class="vw-nosale"><small>{{ tr("収支", "Profit") }}</small><b>{{ tr("売れた数を打つと出る", "Shows after you type sold counts") }}</b></div>
+        </template>
+        <template v-else>
+          <div><small>{{ tr("収支", "Profit") }}</small><b :class="evClass(L.ledgerTotals.value.profit)">{{ inUnit(L.ledgerTotals.value.profit, sumUnit, true) }}</b></div>
+          <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ inUnit(L.ledgerTotals.value.perFinished, sumUnit) }}</b></div>
+          <div><small>{{ tr("1 回あたり", "Per try") }}</small><b :class="evClass(L.ledgerTotals.value.perAttempt)">{{ inUnit(L.ledgerTotals.value.perAttempt, sumUnit, true) }}</b></div>
+        </template>
+        <span class="vw-dim self-end">{{ tr("琥珀の枠 = 手で打った数 (使った数は × で期待値へ、売れた数は × で 0 へ)。売れた数をまとめて消すのは「全部 0 に」だけ", "Amber = typed count (× puts used counts back to expected, sold counts back to 0). Only “Reset all” clears every sold count") }}<br />{{ tr("単価は切り上げ・売値は切り下げで計算する (費用は多め、売上は少なめ) ので、費用合計は ③ の総費用より少し多く出る", "Costs round up and sale prices round down, so the total cost here runs a little above the total in ③") }}</span>
       </div>
     </template>
   </section>

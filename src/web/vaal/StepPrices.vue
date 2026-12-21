@@ -27,7 +27,7 @@ const MAT_KEYS: RowKey[] = ["baseGem", "gcp", "perfectJeweller", "vaal", "crysta
 const named = (k: RowKey): string | null => (k in MATERIAL_DATA_KEY ? currencyHoverOf(MATERIAL_DATA_KEY[k as NamedMaterial])?.n ?? "…" : null);
 const mats = computed(() =>
   MAT_KEYS.map((key) => {
-    const market = (g.materials.value as unknown as Record<string, number | null>)[key] ?? null;
+    const market = (g.marketMaterials.value as unknown as Record<string, number | null>)[key] ?? null; // 灰色の参考値は相場だけの値 (手で打った上書きを重ねない、ジェム部長の口)
     const pinned = L.ledger.value.prices[key] ?? null;
     const label = key === "baseGem" ? g.baseGemLabel.value : key === "uncut20" ? g.uncutLabel.value : (named(key) ?? key);
     return { key, label, market, pinned, hand: L.ledger.value.unit[key] ?? null };
@@ -38,10 +38,17 @@ const buyBase = computed(() => g.baseSource.value === "buy");
 function setMat(key: RowKey, val: number | null): void {
   // 現物を買う時の本体の値段は、現物の置き場へ (アプリの取引所の値と同じ所)
   if (key === "baseGem" && buyBase.value && g.selected.value) setManualBasePrice(g.selected.value.en, val);
-  else L.setUnit(key, val);
+  else {
+    // 打った単価は ④ の帳簿と ③ の道 (最も得・内訳・お気に入りの札) の両方に使う (③ UX の 1、ジェム部長の口 setMaterialOverride)
+    L.setUnit(key, val);
+    g.setMaterialOverride(key, val);
+  }
 }
 function clearUnits(): void {
-  for (const k of MAT_KEYS) L.setUnit(k, null);
+  for (const k of MAT_KEYS) {
+    L.setUnit(k, null);
+    g.setMaterialOverride(k, null);
+  }
 }
 const sale = (k: SaleKey) => computed({ get: () => g.sale.value[k], set: (x: number | null) => (g.sale.value = { ...g.sale.value, [k]: x }) });
 const saleModel = { level21: sale("level21"), quality23: sale("quality23"), finished: sale("finished") };
@@ -77,7 +84,7 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
           <div class="vw-three">
             <div v-for="row in SALE_ROWS" :key="row.key" class="vw-sale">
               <div>{{ row.label }}<small>{{ row.condition }}</small></div>
-              <div class="vw-sale-in"><MoneyInput v-model="saleModel[row.key].value" width="w-24" /></div>
+              <label class="vw-sale-in"><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><MoneyInput v-model="saleModel[row.key].value" width="w-24" /></label><!-- 欄の名前は label で包んで付ける (③ UX の 12、読み上げで何の欄か分かる) -->
               <a v-if="g.tradeUrl(row.key)" class="vw-trade" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
             </div>
           </div>
@@ -87,11 +94,11 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
           <h4 class="vw-sub">{{ tr("素材の単価", "Material prices") }}</h4>
           <div class="vw-mats">
             <div v-for="m in mats" :key="m.key" class="vw-mat">
-              <span class="min-w-0">{{ m.label }}</span>
-              <span class="whitespace-nowrap">
+              <span class="min-w-0" aria-hidden="true">{{ m.label }}</span>
+              <label class="whitespace-nowrap"><span class="sr-only">{{ m.label }}</span>
                 <MoneyInput :model-value="m.hand" :placeholder-exalted="m.pinned ?? m.market" round="up" width="w-20" :class="{ 'vw-hand': m.hand != null }" @update:model-value="setMat(m.key, $event)" />
                 <button type="button" class="vw-x" :class="{ off: m.hand == null }" :disabled="m.hand == null" @click="setMat(m.key, null)">×</button>
-              </span>
+              </label>
             </div>
           </div>
           <div class="vw-tiny">
@@ -115,9 +122,9 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
           <label>{{ tr("レベル ±1 (半々)", "Level ±1") }}</label><input v-model.number="g.params.value.vaalLevel" type="number" min="0" step="0.05" class="num" />
           <label>{{ tr("品質 −3〜+3 (均等)", "Quality −3 to +3") }}</label><input v-model.number="g.params.value.vaalQuality" type="number" min="0" step="0.05" class="num" />
           <label>{{ tr("ソケット ±1", "Sockets ±1") }}</label><input v-model.number="g.params.value.vaalSockets" type="number" min="0" step="0.05" class="num" />
-          <label>{{ tr("品質の刻みの数", "Quality steps") }}</label><input v-model.number="g.params.value.qualitySteps" type="number" min="2" step="1" class="num" />
+          <label>{{ tr("品質の刻みの数", "Quality steps") }}<small>{{ tr("品質の変化 −3〜+3 を何通りに分けるか。23% になるのは一番上の +3 だけ", "How many outcomes the −3 to +3 quality change has; only the top (+3) reaches 23%") }}</small></label><input v-model.number="g.params.value.qualitySteps" type="number" min="2" step="1" class="num" />
           <label>{{ tr("破壊される確率", "Destroy chance") }}</label><input v-model.number="g.params.value.crystalDestroy" type="number" min="0" max="1" step="0.05" class="num" />
-          <label>{{ tr("外れた生存品の価値", "Leftover value") }}</label><input v-model.number="g.params.value.leftoverFraction" type="number" min="0" max="1" step="0.05" class="num" />
+          <label>{{ tr("外れた生存品の価値", "Leftover value") }}<small>{{ tr("当たりを外して残ったジェム (レベル −1・品質 21〜22% など) を、元の値段の何割で売れるとみるか (0.5 = 半値)", "Share of the original price a missed-but-surviving gem still sells for (0.5 = half)") }}</small></label><input v-model.number="g.params.value.leftoverFraction" type="number" min="0" max="1" step="0.05" class="num" />
           <p class="vw-dim col-span-2">{{ tr("レベル +1", "Level +1") }} {{ pct(g.vaalP.value.levelUp) }} / {{ tr("品質 23%", "23% quality") }} {{ pct(g.vaalP.value.qualityTop) }} / {{ tr("外れ", "Miss") }} {{ pct(g.vaalP.value.junk) }}</p>
           <button type="button" class="vw-lnk col-span-2 justify-self-start" @click="g.resetParams">{{ tr("既定に戻す", "Reset") }}</button>
         </div>

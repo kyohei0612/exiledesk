@@ -5,14 +5,14 @@
 import { ref } from "vue";
 import { tr } from "../../i18n/lang";
 
-/** 時刻の短い字: 今日 09:41 / 昨日 22:10 / 12/17 (値段を打った時・最近見た時・残した収支の日) */
+/** 時刻の短い字: 今日 09:41 / 昨日 22:10 / 12/17 (値段を打った時・最近見た時・残した収支の日)。英語は文の途中に入るので小文字 (today / yesterday) */
 export function fmtWhen(ms: number, withTime = true): string {
   const d = new Date(ms);
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day(new Date()) - day(d)) / 86_400_000);
   const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  if (withTime && diff === 0) return `${tr("今日", "Today")} ${hm}`;
-  if (withTime && diff === 1) return `${tr("昨日", "Yesterday")} ${hm}`;
+  if (withTime && diff === 0) return `${tr("今日", "today")} ${hm}`;
+  if (withTime && diff === 1) return `${tr("昨日", "yesterday")} ${hm}`;
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 

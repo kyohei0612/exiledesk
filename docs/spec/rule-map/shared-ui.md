@@ -117,7 +117,7 @@
 | U-49d | 印 | scripts/check-og-card.mjs:(頭) |
 | U-49e | 印 | scripts/check-forge-motion.mjs:(頭)・src/styles/motion.css:<style>・src/utils/tab-arrive.ts:justArrivedByTab・src/views/craft-stage/StageHomeBar.vue:<template>・src/web/card-motion.ts:on ほか 2 |
 | U-49f | 印 | scripts/build-blog-pages.mjs:FRAME_CSS・scripts/check-emu-frame.mjs:(頭)・src/style.css:<style>・src/styles/emu-frame.css:<style>・src/web/look-mark.ts:EMU_FRAME |
-| U-49g | 印 | scripts/check-vaal-look.mjs:(頭)・src/styles/vaal-web.css:<style>・src/web/MarketWebPage.vue:(頭)・src/web/WebApp.vue:VaalWebPage・src/web/look-mark.ts:FORGE_PAGES ほか 15 |
+| U-49g | 印 | scripts/check-vaal-look.mjs:(頭)・src/styles/vaal-web.css:<style>・src/web/MarketWebPage.vue:(頭)・src/web/WebApp.vue:VaalWebPage・src/web/look-mark.ts:FORGE_PAGES ほか 16 |
 | U-49h | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:pageTs・src/web/MarketWebPage.vue:(頭)・src/web/WebApp.vue:MarketPage・src/web/look-mark.ts:FORGE_PAGES ほか 5 |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭)・src/styles/vaal-web.css:<style> |
 | U-51 | 印 | src/components/for-share/shelf/CurrencyShelf.vue:foldFlip・src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
