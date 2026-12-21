@@ -20,7 +20,7 @@ import { RUNE_PREFIX, runeNameOf } from "../../../services/craft-stage/engine";
 import { shapeSampleWithNote } from "../../../services/simulator/tree/tree-sample-shape"; import { withEleHeld } from "../../../services/simulator/tree/tree-ele-start"; import { eleItemOf, eleShelfBlock } from "./tree-ele-held"; import { holdLazy } from "./tree-hand-lazy";
 import { addsRandomMod, ECHO, isBone, isCatalyst, TREE_CATALYSTS } from "../../../services/simulator/tree/tree-hands";
 import { handIcon as iconOf, handLabel, handName, outNameOf, boxesEn, sureFracNote } from "./tree-names";
-import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./TreeCatPick.vue"; import { shelfCardOff, shelfCardOn } from "./use-shelf-card";
+import TreeVeilCheck from "./TreeVeilCheck.vue"; import TreeCatPick from "./TreeCatPick.vue"; import { shelfCardOff, shelfCardOn } from "./use-shelf-card"; import { noAlchemyNote, noAlchemyNoteOn } from "./tree-no-alchemy";
 import TreeRevealCard from "./TreeRevealCard.vue"; import TreeAimRows from "./TreeAimRows.vue"; import TreeAimOrNote from "./TreeAimOrNote.vue";
 import TreeKeepList from "./TreeKeepList.vue"; import TreeDivinePick from "./TreeDivinePick.vue"; import TreeHeldPick from "./TreeHeldPick.vue"; import { divineStart } from "../../../services/simulator/tree/tree-divine"; import TreeAimLocked from "./TreeAimLocked.vue"; import { lockedAimRows } from "./tree-aim-why";
 import { useHandKeep } from "./use-hand-keep"; import { useHandRune } from "./use-hand-rune"; import { useHandReforge } from "./use-hand-reforge"; import TreeBoxModBtn from "./TreeBoxModBtn.vue"; import TreeHandDoneBtn from "./TreeHandDoneBtn.vue"; import { bothLabel, useEleSecond } from "./use-ele-aims"; import { useEleSingles } from "./use-ele-aims";
@@ -361,6 +361,7 @@ function ok(): void {
         <div class="flex flex-wrap items-center gap-2 self-start"><TreeBoxModBtn :box-id="boxId" /><TreeHandDoneBtn v-if="!current" :box-id="boxId" @done="emit('done')" /></div><!-- 完成は MOD 一覧の右 (end B4) --><p class="text-[12px] opacity-70">{{ tr("棚から持って、カードを押すとこの箱の次の手になる", "Hold a currency from the shelf and click the item to make it this box's next craft") }}</p>
         <slot v-if="!held" name="below-mod" /><!-- MOD 一覧の下 (カオススパムまでスキップ、hand A7)。カレンシーを持ったら消す -->
         <!-- 打たずに分ける (分かれ目) のボタンは 10-25 に外した (オーナー「分かれ道マジでややこしいからボタンいらない」)。分かれ目は見本の木にある物だけ、窓 TreeSplitPick で行を直せる -->
+        <p v-if="noAlchemyNoteOn(shelfItem?.rarity, held)" data-tree-hand-no-alchemy class="text-[12px] text-amber-200/90">{{ noAlchemyNote() }}</p><!-- 錬金を探して迷わない 1 行 (hand A1c) -->
         <p v-if="delirHidden" data-tree-hand-delirium-off class="text-[12px] text-rose-200/90">{{ handName(DELIRIUM) }}: {{ tr("シミュでは使えない (付くノータブルがランダム)", "not usable in the simulator (the notable is random)") }}</p>
         <div v-if="current" class="flex flex-wrap items-center gap-2 self-start"><button data-ui="tree-hand-clear" type="button" class="g-btn sm self-start" @click="emit('clear')">{{ tr("この手を消す (下も消える)", "Remove this craft (and below)") }}</button><TreeBackClear :box-id="boxId" /></div><!-- 戻りを外す (S-142s3、箱の × の代わり) -->
 

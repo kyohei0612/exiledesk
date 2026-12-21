@@ -6,8 +6,9 @@
 | 行 | コード | 直の印 | 古い印の候補 |
 |---|---|---|---|
 | A0 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
-| A1 | ○ | src/views/simulator/use-sim-shelf.ts:putrefyHidden | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) ほか 1 |
+| A1 | ○ | src/views/simulator/tree/tree-no-alchemy.ts:(頭)・src/views/simulator/use-sim-shelf.ts:putrefyHidden | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) ほか 1 |
 | A1b | 後 | src/services/simulator/tree/tree-hands.ts:isFortressHand・src/views/simulator/use-sim-shelf.ts:treeHidden | — |
+| A1c | ○ | src/views/simulator/tree/TreeHandShelf.vue:<template>・src/views/simulator/tree/tree-no-alchemy.ts:(頭)・tests/tree-no-alchemy.test.ts:(頭) | — |
 | A2 | ○ | — | scripts/ai-tree/lib/recipe.mjs:allowedHand (S-20d ほか 1 行)・scripts/ai-tree/lib/solve.mjs:magic (S-20d ほか 1 行)・src/views/simulator/use-sim-shelf.ts:alchemyHidden (S-20d ほか 1 行) |
 | A3 | ○ | — | src/views/simulator/use-sim-shelf.ts:fluxHidden (S-20 ほか 2 行)・src/views/simulator/use-sim-shelf.ts:foreseeShown (S-20 ほか 2 行) |
 | A4 | ○ | — | src/services/simulator/sim-engine.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/sim-engine/reveal-outcomes.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:(頭) (S-200 ほか 14 行)・src/services/simulator/tree/tree-aim-floor.ts:stones (S-200 ほか 14 行) ほか 28 |
