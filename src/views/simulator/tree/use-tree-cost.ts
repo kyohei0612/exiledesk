@@ -18,7 +18,8 @@ if (typeof window !== "undefined") window.addEventListener("resize", () => { wid
 
 export function makeBaseCost(doc: Ref<TreeDoc>, treePrice: (key: string) => number) {
   // 印 (✦) は memoAims にある (10-23 に start から移した)。前は鍵にも渡す木にも入れず、比べがいつも「✦ が無い」で止まり値段が 0 だった (10-24 夜 21 本目)
-  const costKey = computed(() => JSON.stringify({ b: doc.value.base, l: doc.value.itemLevel, s: startOf(doc.value), m: fractureMarks(doc.value) }));
+  // 手入力のベースの値段 (start.price) は比べに使わないので鍵から外す (② の欄・まとめの欄で打つたびに 3〜4 秒の比べを回し直さない、run D17c)
+  const costKey = computed(() => JSON.stringify({ b: doc.value.base, l: doc.value.itemLevel, s: { ...startOf(doc.value), price: undefined }, m: fractureMarks(doc.value) }));
   const costReady = ref(false);
   let costAsked = false;
   /** 始まりの値段の計算を始めてよい (ツリーのページが箱を全部出し終えた時、use-tree-reveal)。描いてから (2 フレーム待って) 計算する */

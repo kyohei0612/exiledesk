@@ -9,7 +9,7 @@
 import { computed } from "vue";
 import NumStep from "../../../components/NumStep.vue";
 import DataNote from "../../../components/ui/DataNote.vue"; import { ODDS_NOTE } from "./use-tree-run";
-import { startOf, startRarity, startsFractured } from "../../../services/simulator/tree/tree-model";
+import { startRarity, startsFractured } from "../../../services/simulator/tree/tree-model";
 import { useTreeSearch, type TreeSearchKind } from "./use-tree-search";
 import type { TreeRunResult } from "../../../services/simulator/tree/tree-run";
 import { redoLine } from "../../../services/simulator/tree/tree-run-swamp";
@@ -76,7 +76,8 @@ const ts = useTreeSearch();
 simOp("report-open");
 // (run D16) ✦ の無いマジック・レアの始まりは、その品のレアリティと ＋ の MOD で探す (前は押せなかった)
 const searchKind = computed((): TreeSearchKind | null => (startsFractured(t.doc.value) ? "fractured" : startRarity(t.doc.value) === "normal" ? "white" : "plus"));
-const priceIn = computed(() => startOf(t.doc.value).price ?? null);
+// 見せる値 = 回す時に使う値 (入れていなければ 0)。② 完成の MOD の欄 (TreeGoalBasePrice) と同じ 1 つの値 (run D17b、オーナー 12-22)
+const priceIn = computed(() => t.startPrice());
 </script>
 
 <template>

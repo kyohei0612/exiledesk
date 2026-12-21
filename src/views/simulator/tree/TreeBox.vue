@@ -199,7 +199,7 @@ const costLine = computed(() => {
   const b = t.baseCost.value?.best, c = t.startChoice.value;
   const name = f === "four" ? tr(`フラクチャー前から ${sureFracText().split(" ")[0]}`, `pre-fracture ${sureFracText().split(" ")[0]}`) : f === "fractured" ? tr("フラクチャー済みから", "fractured") : b?.short ?? "";
   const cost = f ? c?.cost ?? null : b?.cost ?? null;
-  if (cost == null) return name;
+  if (cost == null || cost <= 0) return name; // 0 神は出さない (値段を入れていないのと同じ、run D17c)
   const n = cost >= 100 ? cost.toFixed(0) : cost >= 10 ? cost.toFixed(1) : cost.toFixed(2);
   return tr(`ベース ${n} 神 · ${name}`, `Base ${n} div · ${name}`);
 });

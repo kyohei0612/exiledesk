@@ -45,7 +45,7 @@ import { wayName } from "./tree-attach";
 import { simOp } from "../../../web/track";
 import TreeTierBulk from "./TreeTierBulk.vue";
 import { useEleFold } from "./use-ele-fold";
-import TreeGoalModList from "./TreeGoalModList.vue";
+import TreeGoalModList from "./TreeGoalModList.vue"; import TreeGoalBasePrice from "./TreeGoalBasePrice.vue";
 const tierOpen = ref(false);
 /** 段の行のボタンを「付ける」1 つに (S-10b) */
 
@@ -371,6 +371,8 @@ watch(step, (n) => { if (n === 2 && asPage.value) void nextTick(() => window.scr
         <!-- 自動で嵌めた扱いのルーン (TreeGoalCard と同じ、10-26 オーナー) -->
         <TreeGoalRunes />
         <p v-if="t.goalItem.value?.note" data-tree-goal-problem class="rounded-md border border-rose-400/50 bg-[#2a1416] px-2 py-1 text-[12px] text-rose-100">{{ tr(`付けられない狙いがある: ${t.goalItem.value.note}`, `A target can't be added: ${t.goalItem.value.note}`) }}</p>
+        <!-- (run D17b) ベースの値段 (結果のまとめの欄と同じ 1 つの値、はじめは 0。オーナー 12-22) -->
+        <TreeGoalBasePrice />
         <!-- 次へ (決めた) は使用ルーンの下 = 長い説明の上 (11-08 夜オーナー「このUIならこの長ったらしい説明の上でいいな」。前はカードの上 = S-10d)。スマホは窓の一番下 -->
         <div class="py-1 vo:hidden"><button type="button" data-tree-goal-done class="g-btn-red min-h-11 w-full px-4 text-[14px]" @click="toTree()">{{ tr("決めた (ツリーへ)", "Done (back to the tree)") }}</button></div>
         <!-- 説明は 1 つの事 = 1 行 (10-24 オーナー「・で区切って行で分ける、1 行は折り返して OK」)。PC も既定で畳む (11-08 夜オーナー「畳んでくれ説明文」) -->
