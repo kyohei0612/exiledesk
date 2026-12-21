@@ -31,7 +31,7 @@ async function giveUp(): Promise<void> {
       <p class="text-[13px] opacity-80">{{ twoOn() ? tr("提出せずに終わります。このコースはもう始め直せません。", "This ends without a submission. You can't restart this course.") : tr("提出せずに終わります。今日の挑戦はもう始め直せません。", "This ends without a submission. You can't restart today's challenge.") }}</p>
       <p v-if="failed" class="text-[13px] text-[var(--exile-color-signal-down)]">{{ tr("サーバーにつながらず、終えられませんでした。もう一度押してください。", "Couldn't reach the server, so it didn't end. Press again.") }}</p>
       <div class="flex justify-end gap-2">
-        <button type="button" class="g-btn" @click="emit('close')">{{ tr("続ける", "Keep going") }}</button>
+        <button type="button" class="g-btn" data-ui="daily-giveup-keep" @click="emit('close')">{{ tr("続ける", "Keep going") }}</button>
         <button type="button" class="g-btn-red" data-daily-giveup-ok @click="giveUp">{{ tr("諦める", "Give up") }}</button>
       </div>
     </div>

@@ -28,12 +28,12 @@ const rateOf = (r: PastRow): string => (r.tried ? `${Math.round((r.solved / r.tr
     <button type="button" class="g-btn sm daily-back" data-daily-back @click="goDaily({ view: 'list' })">{{ tr("一覧へ戻る", "Back to the list") }}</button>
     <h2 class="daily-title"><span class="daily-title-plate">{{ tr("過去のお題", "Past challenges") }}</span></h2>
     <p class="daily-sub">{{ tr("締めた日のお題と順位を見られる (挑戦はできない)。押すとその日の完成形・みんなの結果・上位のツリーが見られる。", "Browse closed challenges and their rankings (no new entries). Open a day to see the target, everyone's results, and the top players' trees.") }}</p>
-    <p v-if="!past.list && past.failed" class="daily-note">{{ tr("サーバーにつながらない。少し待ってからもう一度読む。", "Couldn't reach the server. Wait a moment and reload.") }} <button type="button" class="g-btn sm" @click="loadPastList()">{{ tr("もう一度読む", "Reload") }}</button></p>
+    <p v-if="!past.list && past.failed" class="daily-note">{{ tr("サーバーにつながらない。少し待ってからもう一度読む。", "Couldn't reach the server. Wait a moment and reload.") }} <button type="button" class="g-btn sm" data-ui="daily-past-reload" @click="loadPastList()">{{ tr("もう一度読む", "Reload") }}</button></p>
     <p v-else-if="!past.list" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
     <p v-else-if="!past.list.length" class="daily-note">{{ tr("締めた日のお題はまだ無い。", "No closed challenges yet.") }}</p>
     <template v-else>
       <label class="daily-past-filter" data-daily-past-slot>{{ tr("部位:", "Slot:") }}
-        <select v-model="slot" class="g-input sm"><option value="">{{ tr(`全部 (${past.list.length}${past.more ? "+" : ""})`, `All (${past.list.length}${past.more ? "+" : ""})`) }}</option><option v-for="s in slotsIn" :key="s" :value="s">{{ partOf(s) }}</option></select>
+        <select v-model="slot" class="g-input sm" data-ui="daily-past-slot"><option value="">{{ tr(`全部 (${past.list.length}${past.more ? "+" : ""})`, `All (${past.list.length}${past.more ? "+" : ""})`) }}</option><option v-for="s in slotsIn" :key="s" :value="s">{{ partOf(s) }}</option></select>
       </label>
       <ul class="daily-past-list">
         <li v-for="r in rows" :key="r.id">

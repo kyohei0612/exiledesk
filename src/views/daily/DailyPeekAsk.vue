@@ -33,7 +33,7 @@ const courseEn = (c: Course): string => (c === "easy" ? "Beginner" : "Hard");
       <p v-else>{{ tr(`${name} のレシピの中身を見ると、今日の挑戦は諦めた扱いになり、もう挑戦できない。前に出した提出の記録は残る。`, `Viewing ${name}'s recipe counts as giving up today's challenge; you can't take it afterwards. Earlier submissions stay on record.`) }}</p>
       <p v-if="failed" class="text-[var(--exile-color-signal-down)]">{{ tr("諦めの印を置けなかった (つながらない)。もう一度押す。", "Couldn't record giving up (connection). Try again.") }}</p>
       <div class="flex justify-end gap-2">
-        <button type="button" class="g-btn" @click="emit('close')">{{ tr("見ない", "Don't view") }}</button>
+        <button type="button" class="g-btn" data-ui="daily-peek-cancel" @click="emit('close')">{{ tr("見ない", "Don't view") }}</button>
         <button type="button" class="g-btn-red" data-daily-peek-ok @click="peek">{{ rank ? tr("諦めて順位を見る", "Give up and see ranking") : tr("諦めて見る", "Give up and view") }}</button>
       </div>
     </div>

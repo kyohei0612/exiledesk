@@ -41,7 +41,7 @@ async function put(text: string): Promise<void> {
       <div class="flex items-center gap-2">
         <button v-if="had" type="button" class="g-btn" data-daily-note-clear :disabled="busy" @click="put('')">{{ tr("消す", "Remove") }}</button>
         <span class="flex-1" />
-        <button type="button" class="g-btn" :disabled="busy" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
+        <button type="button" class="g-btn" data-ui="daily-note-cancel" :disabled="busy" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
         <button type="button" class="g-btn-red" data-daily-note-ok :disabled="busy || !noteLen" @click="put(note)">{{ tr("置く", "Save") }}</button>
       </div>
     </div>

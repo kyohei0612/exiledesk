@@ -151,7 +151,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
       <template v-else-if="skins">
         <p class="daily-clock">{{ tr(`今の皮: ${skin.ja}。押すと替わる。`, `Current skin: ${skin.en}. Click to switch.`) }} <button type="button" class="underline inline-block py-1 -my-1" data-daily-skin-auto @click="picked = null">{{ tr("日替わりに戻す", "Back to daily rotation") }}</button></p>
         <DailySkins @pick="(id) => (picked = id)" />
-        <button type="button" class="g-btn m-4" @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button>
+        <button type="button" class="g-btn m-4" data-ui="daily-skins-list" @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button>
       </template>
       <DailyPast v-else-if="pastList" />
       <p v-else-if="!daily.remote && daily.failed" data-daily-offline class="daily-note">{{ tr("サーバーにつながらない。少し待ってからもう一度読む。", "Couldn't reach the server. Wait a moment and reload.") }} <button type="button" class="g-btn sm" data-daily-retry @click="refreshDaily()">{{ tr("もう一度読む", "Reload") }}</button></p>
@@ -162,7 +162,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
         <div data-daily-clock class="daily-clock">
           <p><span :title="tr('毎日 16:00 に替わる', 'Changes daily at 16:00 JST')">{{ tr(`次のお題まで ${hm(left.next)}`, `Next challenge in ${hm(left.next)}`) }}</span><span data-daily-close :title="twoOn() ? tr('スタートは毎日 ハード 14:45・初心者 15:00 まで', 'Starts close daily at 14:45 (Hard) / 15:00 (Beginner) JST') : tr('スタートは毎日 14:50 まで', 'Starts close daily at 14:50 JST')">{{ left.close ? tr(`締め切りまで ${hm(left.close)}`, `Start closes in ${hm(left.close)}`) : tr("今日のスタートは締めた", "Today's start is closed") }}</span></p>
           <p><span v-if="nick" data-daily-me>{{ tr("名前:", "Name:") }} <DailyName :name="nick.name" :stamp="stamp" /></span>
-            <label v-if="awards.length" data-daily-title-pick>{{ tr("札:", "Title:") }} <select v-model="pick" class="g-input sm"><option value="">{{ tr("一番格上", "Highest") }}</option><option v-for="a in awards" :key="a.id" :value="a.id">{{ tr(a.ja, a.en) }}{{ a.retired ? tr(" (昔の称号)", " (retired)") : "" }}</option></select></label><button type="button" class="underline inline-block py-1 -my-1" data-daily-skins-open @click="goDaily({ view: 'detail', q: 'skins' })">{{ tr(`今日の色: ${skin.ja}`, `Today's colors: ${skin.en}`) }}</button></p>
+            <label v-if="awards.length" data-daily-title-pick>{{ tr("札:", "Title:") }} <select v-model="pick" class="g-input sm" data-ui="daily-title-pick"><option value="">{{ tr("一番格上", "Highest") }}</option><option v-for="a in awards" :key="a.id" :value="a.id">{{ tr(a.ja, a.en) }}{{ a.retired ? tr(" (昔の称号)", " (retired)") : "" }}</option></select></label><button type="button" class="underline inline-block py-1 -my-1" data-daily-skins-open @click="goDaily({ view: 'detail', q: 'skins' })">{{ tr(`今日の色: ${skin.ja}`, `Today's colors: ${skin.en}`) }}</button></p>
         </div>
         <section data-daily-week data-daily-yesterday>
           <div class="g-sec-head"><h3 class="g-sec-title">{{ tr("昨日の上位", "Yesterday's top 3") }}</h3></div>
@@ -191,7 +191,7 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
             <ul data-daily-pending class="daily-tiles" :data-daily-week-course="weekTabs ? weekCourse : null">
               <li v-for="d in slots" :key="d.id" :data-daily-slot="d.today ? 'today' : d.t ? (solved(d.t) ? 'solved' : 'closed') : 'future'">
                 <!-- 今日の枠は押せない (今日の印だけ、上の今日のお題と同じ物になる。スマホのデイリーの導線 6、11-23) -->
-                <button type="button" class="daily-tile" :disabled="!d.t" :aria-current="d.today ? 'date' : undefined" @click="d.t && !d.today && goDaily({ view: 'detail', q: d.t.id })">
+                <button type="button" class="daily-tile" data-ui="daily-week-tile" :disabled="!d.t" :aria-current="d.today ? 'date' : undefined" @click="d.t && !d.today && goDaily({ view: 'detail', q: d.t.id })">
                   <span class="g-slot daily-tile-art" :class="d.today ? 'on' : ''"><img v-if="d.t" :src="baseArt(d.t.base) ?? undefined" alt="" /><b v-if="d.t && tileOf(d.t).done" class="daily-tile-done">✓</b></span>
                   <span class="daily-tile-name">{{ d.t ? tr(d.t.baseJa, d.t.base) : tr(d.part.ja, d.part.en) }}</span>
                   <small>{{ d.label }}</small><small v-if="d.t && tileOf(d.t).none" data-daily-tile-no-easy>{{ tr("初心者なし", "No Beginner") }}</small><template v-else-if="d.t"><small>{{ tr(`MOD ${tileOf(d.t).mods} つ`, `${tileOf(d.t).mods} mods`) }}</small><small v-if="tileOf(d.t).tried != null" class="daily-tile-tries" data-daily-tile-tries>{{ tr(`${tileOf(d.t).tried} 人挑戦`, `${tileOf(d.t).tried} tried`) }}</small></template>
@@ -215,8 +215,8 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
         <DailyHero :topic="topic" :today="topic.id === todayId()" :now="now" />
       </div>
       <p v-else-if="isDayId(q) && (past.day[q] === 'busy' || (!past.day[q] && !topic))" class="daily-note">{{ tr("読み込み中", "Loading") }}</p>
-      <p v-else-if="isDayId(q) && past.day[q] === 'fail'" class="daily-note">{{ tr("サーバーにつながらない。少し待ってからもう一度読む。", "Couldn't reach the server. Wait a moment and reload.") }} <button type="button" class="g-btn sm" @click="delete past.day[q!]; loadPastDay(q!)">{{ tr("もう一度読む", "Reload") }}</button></p>
-      <p v-else class="daily-note">{{ tr("このお題はまだ無い。お題は毎日 16:00 に出る。", "This challenge isn't out yet. A new one opens every day at 16:00 JST.") }} <button type="button" class="g-btn sm" @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button></p>
+      <p v-else-if="isDayId(q) && past.day[q] === 'fail'" class="daily-note">{{ tr("サーバーにつながらない。少し待ってからもう一度読む。", "Couldn't reach the server. Wait a moment and reload.") }} <button type="button" class="g-btn sm" data-ui="daily-day-reload" @click="delete past.day[q!]; loadPastDay(q!)">{{ tr("もう一度読む", "Reload") }}</button></p>
+      <p v-else class="daily-note">{{ tr("このお題はまだ無い。お題は毎日 16:00 に出る。", "This challenge isn't out yet. A new one opens every day at 16:00 JST.") }} <button type="button" class="g-btn sm" data-ui="daily-day-list" @click="goDaily({ view: 'list' })">{{ tr("一覧へ", "To the list") }}</button></p>
       <!-- 一番下の決まり事 (U-39、スイッチ pageFooter): 読むページなので出す。挑戦 (木を組む) では出さない -->
       <WebFooter v-if="flag('pageFooter' as Flag)" class="mt-10" />
     </template>
