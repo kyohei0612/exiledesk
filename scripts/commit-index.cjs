@@ -116,7 +116,7 @@ const hooksWhy = () => `フック・登録・フックが呼ぶ台本と控え�
 // 表は root の scripts/owner-of.mjs で引き、引けない時は止める (ownersWhy)。srcOwners = [[部, ファイル]…]、引けない時は null
 const srcRel = (files, root) => {
   const pre = String(root).replace(/\\/g, "/").replace(/[.*+?^${}()|[\]]/g, "\\$&");
-  return [...new Set(files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), "").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), "")))].filter((f) => /^src\//.test(f));
+  return [...new Set(files.map((f) => f.replace(/\\/g, "/").replace(new RegExp(`^${pre}/`, "i"), "").replace(new RegExp(`^${REPO}/(\\.claude/worktrees/[^/]+/)?`, "i"), "")))].filter((f) => /^(src|src-tauri)\//.test(f)); // src-tauri = アプリの Rust (12-21、G-35 の範囲)
 };
 const run = (root, args, timeout, env) => spawnSync(process.execPath, args, { cwd: root, encoding: "utf8", windowsHide: true, timeout, maxBuffer: 1 << 26, ...(env ? { env: { ...process.env, ...env } } : {}) });
 const ownerCache = new Map();
@@ -141,7 +141,7 @@ function engineFiles(files, root = REPO) {
   return [...new Set([...stage, ...own.filter(([o]) => o === "ジン").map(([, f]) => f)])];
 }
 // 設計図が先 (G-35) の範囲: 設計図の紙のある部の src
-const SPEC_DEPTS = new Set(["ジン", "エミュ", "シミュ", "チュートリアル", "デイリー", "デザイン"]);
+const SPEC_DEPTS = new Set(["ジン", "エミュ", "シミュ", "チュートリアル", "デイリー", "デザイン", "アプリ"]); // アプリは 12-21 (G-07 の言い直し、app.md)
 
 // 文で縛る物 (G-48): package.json の version の外 (版上げの version の行だけは数えない。scripts は印 hooks = needsHooksMark)・見た目の見張りの表
 function wordedBreaks(msg, root, list) {

@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 27 (印 15・口 12・表 0)。印のある行 19・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 32 (印 20・口 12・表 0)。印のある行 24・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -33,6 +33,11 @@
 | R-18 | 口 | — |
 | R-19 | 口 | — |
 | R-20 | 印 | scripts/admin/reply-bg.mjs:(頭)・scripts/admin/server.mjs:(頭)・scripts/admin/server.mjs:get・scripts/admin/source.mjs:REPLY_TTL・scripts/admin/source.mjs:reply ほか 9 |
+| R-40 | 印 | scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:lock |
+| R-41 | 印 | scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:up |
+| R-42 | 印 | scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:packs |
+| R-43 | 印 | scripts/app-latest-json.mjs:(頭)・scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:m |
+| R-44 | 印 | scripts/app-latest-json.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-app-release.mjs:(頭)・scripts/check-app-release.mjs:ep |
 | R-30 | 印 | src/services/simulator/tree/tree-box-shape.ts:(頭) |
 | R-31 | 口 | — |
 | R-32 | 印 | src/services/simulator/tree/tree-sample-shape.ts:shapeSampleWithNote |

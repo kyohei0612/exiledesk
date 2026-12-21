@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { commentsOf as scriptOrVue, CODE_DIRS, watchOf, watchTouch, MIRROR } from "./sim-rule-map.mjs";
 
-const EXT = /\.(ts|vue|mjs|cjs|js|css)$/;
+const EXT = /\.(ts|vue|mjs|cjs|js|css|rs)$/; // .rs = アプリの Rust (src-tauri/src、紙 app だけが読む置き場。12-21 アプリ部長)
 const SKIP_DIR = /^(node_modules|dist|\.git|\.claude|\.wrangler|progress|public)$/;
 /** コードのファイル (root からの / 区切り)。sim-rule-map の物に .css を足した */
 export function codeFiles(root, dirs = CODE_DIRS) {
@@ -35,7 +35,18 @@ export function codeFiles(root, dirs = CODE_DIRS) {
   return out.sort();
 }
 /** コメントの範囲 [start, end, 置き場]。.css はブロックのコメントだけ、ほかは sim-rule-map の読み方 (字の列・テンプレートの中は数えない) */
-const commentsOf = (root, f, text) => (f.endsWith(".css") ? [...text.matchAll(/\/\*[\s\S]*?\*\//g)].map((m) => [m.index, m.index + m[0].length, "style"]) : scriptOrVue(root, f, text));
+/** Rust のコメント: 行の `//` (URL の `://` は除く) と `/* */`。字の列の中の `//` は数えない (行の頭からの引用符の数が偶数の所だけ) */
+function rustComments(text) {
+  const out = [...text.matchAll(/\/\*[\s\S]*?\*\//g)].map((m) => [m.index, m.index + m[0].length, "rust"]);
+  let at = 0;
+  for (const ln of text.split("\n")) {
+    const m = /(?<!:)\/\//.exec(ln);
+    if (m && ((ln.slice(0, m.index).match(/"/g) || []).length % 2 === 0)) out.push([at + m.index, at + ln.length, "rust"]);
+    at += ln.length + 1;
+  }
+  return out;
+}
+const commentsOf = (root, f, text) => f.endsWith(".rs") ? rustComments(text) : (f.endsWith(".css") ? [...text.matchAll(/\/\*[\s\S]*?\*\//g)].map((m) => [m.index, m.index + m[0].length, "style"]) : scriptOrVue(root, f, text));
 
 const cellsOf = (ln) => ln.split("|").slice(1, -1).map((c) => c.trim());
 const isSep = (cells) => cells.every((c) => /^:?-+:?$/.test(c));
@@ -143,7 +154,7 @@ export function codeMarks(root, prefixes, files) {
 
 /** 地図: 行ごとの印・紙だけ・コードだけ */
 /** 紙ごとのコードの置き場 (無ければ CODE_DIRS)。README の G 行はフック (.claude/hooks) が動かすので足す (12-10 B10 の後半) */
-export const PAPER_DIRS = { README: [...CODE_DIRS, ".claude/hooks"] };
+export const PAPER_DIRS = { README: [...CODE_DIRS, ".claude/hooks"], app: [...CODE_DIRS, "src-tauri/src"] }; // app = アプリの Rust も読む (12-21)
 export function mapOf(root, paper, prefixes, dirs = PAPER_DIRS[paper] || CODE_DIRS) {
   const isWatch = watchOf(root);
   const { rows, dup, fake } = paperRows(root, paper, prefixes, isWatch), ids = new Set(rows.map((r) => r.id));

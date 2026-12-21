@@ -8,8 +8,8 @@ const path = require("path");
 const cp = require("child_process");
 const gp = require(path.join(__dirname, "gitplain.cjs"));
 
-// 12-11: AU-xx (audit.md)・P-xx (post.md) も読む (監査部長の知らせ、「書き足し: AU-11」が効かなかった)
-const NUM = String.raw`(?:AU|[GYEMSURTDP])-\d{2,3}[a-z]?\d*x?`;
+// 12-21: A-xx (app.md、アプリ部長) も読む (AU が先なので AU-xx はそのまま)。12-11: AU-xx (audit.md)・P-xx (post.md) も読む (監査部長の知らせ、「書き足し: AU-11」が効かなかった)
+const NUM = String.raw`(?:AU|[GYEMSURTDPA])-\d{2,3}[a-z]?\d*x?`;
 const numRe = (flags = "") => new RegExp(String.raw`(?<![A-Za-z0-9])${NUM}`, flags);
 // 1215-C-07: 文の番号のうち、設計図 (root の docs/spec/*.md。経緯の紙 history/ は見ない) に項目の行として在る物。項目の行の形は scripts/check-spec-tidy.mjs の DEF と同じ。
 //   字面だけの番号 (どの紙にも無い番号) では「設計図が先」を満たさない。紙の置き場が読めない時は投げる (呼ぶ側が「落ちた」で止める)

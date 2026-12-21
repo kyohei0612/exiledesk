@@ -108,7 +108,8 @@ const prevRelease = (() => {
 })();
 
 // 2. 見張りの一覧 [名前, 引数 (node に渡す), 待ち (秒), 重い (--quick で抜く), when]
-const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"], ["audit", "AU"]]; // audit は commit の見張り (commit-more の MAP_PAPERS) と揃えた (12-10 B11)
+const MAP_PAPERS = [["daily", "D"], ["shared-ui", "U"], ["emu", "M"], ["system", "Y"], ["release", "R"], ["engine", "E"], ["post", "P"], ["tutorial", "T"], ["README", "G"], ["audit", "AU"], ["app", "A"]]; // app は 12-21 アプリ部長 (G-07)
+// audit は commit の見張り (commit-more の MAP_PAPERS) と揃えた (12-10 B11)
 const TABLES = ["scripts/daily-rules-table.mjs", "scripts/daily-rows-table.mjs", "scripts/shared-ui-table.mjs", "scripts/emu-rule-table.mjs", "scripts/emu-case-table.mjs", "server/live/scripts/gates-table.mjs", "scripts/tut-rule-table.mjs", "scripts/engine-num-table.mjs", "scripts/post-num-table.mjs"];
 // held-odds-all の引き金 (この置き場・ファイルが前の回から 1 つでも変わったら回す)。エンジン = src/services/craft-stage (打つ・確率の表)、
 // MOD のデータと置き場 = src/vendor/poe2htc・src/services/htc・src/services/mods、テストの道具 = tests/held-odds-all・tests/helpers、回し方 = vitest.config・package.json・pnpm-lock
@@ -126,9 +127,13 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   ["check-engine-entry (G-40)", [run("scripts/check-engine-entry.mjs")], 180],
   [`check-spec-tidy (前の出し ${prevRelease.slice(0, 9) || "?"} から)`, [run("scripts/check-spec-tidy.mjs"), "--root", tree, ...(prevRelease ? ["--base", prevRelease] : [])], 120],
   // 12-11 テストの片付け (表 ⓪ 3〜6、オーナー「あてて」) で外した物: check-release-tidy・check-spec-guards・count-growth (台本がいつも exit 0 = ここで何も止めない。
-  // 出した後の片付けの数えで回す)・check-gem-math・check-flow (見る先が Web から届かない = アプリだけ)・check-mod-values (tests/mod-values が同じ checkModValues を回す)・
+  // 出した後の片付けの数えで回す)・check-mod-values (tests/mod-values が同じ checkModValues を回す)・
   // golden (vitest 全部が同じ tests/currency-spec-golden を回す。commit の時の check-golden はそのまま)
   ["check-ja-terms", [run("scripts/check-ja-terms.mjs")], 120],
+  // アプリ (G-07 の言い直し 12-21、アプリ部長): ジェムコラプトの計算・捌き速度の検算と、アプリのリリースの形 (R-40〜R-44)
+  ["check-gem-math", [run("scripts/check-gem-math.mjs")], 60],
+  ["check-flow", [run("scripts/check-flow.mjs")], 60],
+  ["check-app-release (R-40〜R-44)", [run("scripts/check-app-release.mjs"), "--root", tree], 30],
   // poe2db の 2 本は写し (git の外、data-cache/poe2db-pages) を取り直した時と 30 日ごとだけ回し、赤は止めずに知らせ (notice)。
   // 外の正解の照らしで、写しが古い間は答えが動かないため (表 ⓪ 7、ブラック 269 の決め「取り直しと月 1」= 既知の赤の札の代わり、12-11)
   // きっかけに git の中の物も (12-15 総点検 1215-D-11): 台本と部品と控え・MOD のデータと置き場が変わった時も回す (前は写しを取り直すまで、データを直しても × が居座った)

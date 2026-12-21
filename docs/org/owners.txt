@@ -1,7 +1,7 @@
 # ファイル → 持ち主の部 (2026-10-20、オーナー OK)。各部の README の地図・docs/ARCHITECTURE.md の「部ごとの持ち場」と食い違ったら、ここが正。
 # 形: <glob> <部>。下の行ほど強い (CODEOWNERS と同じ)。* = / を越えない、** = どこまでも。
 # 引く: node scripts/owner-of.mjs <パス…>  /  書きかけを部ごとに: node scripts/owner-of.mjs --status
-# 部: デザイン (デザイン部長 = 両方の画面で使う部品 for-share・共通の部品・見た目・言語の切り替えと用語集、10-23。i18n のゲームのデータ (名前・MOD の文の JSON) は共通 = ジン部長のまま) / エミュ (エミュ部長 = エミュの画面の UI/UX だけ、10-22 深夜にジン部長から分けた。中身はエンジンの入口) / 共通 (境目・土台・共通の部品・英語、持ち主はジン部長。10-21 に開発部長から移した。見張り check-engine-entry が「ジン」の src/services を入口の外として数えるので名前は分ける) / ジン (エンジン部) / サーバー (サーバー管理人がサーバー管理人を兼任、10-23) / 最終チェック (最終チェック長) / シミュ / チュートリアル (シミュ部長の持ち物) / 解析 / 分析 / 動画 (動画編集長) / 記事 (記事編集長、10-22) / 組織 (docs/org の各部の md は各部) / アプリ (凍結、当分触らない)
+# 部: デザイン (デザイン部長 = 両方の画面で使う部品 for-share・共通の部品・見た目・言語の切り替えと用語集、10-23。i18n のゲームのデータ (名前・MOD の文の JSON) は共通 = ジン部長のまま) / エミュ (エミュ部長 = エミュの画面の UI/UX だけ、10-22 深夜にジン部長から分けた。中身はエンジンの入口) / 共通 (境目・土台・共通の部品・英語、持ち主はジン部長。10-21 に開発部長から移した。見張り check-engine-entry が「ジン」の src/services を入口の外として数えるので名前は分ける) / ジン (エンジン部) / サーバー (サーバー管理人がサーバー管理人を兼任、10-23) / 最終チェック (最終チェック長) / シミュ / チュートリアル (シミュ部長の持ち物) / 解析 / 分析 / 動画 (動画編集長) / 記事 (記事編集長、10-22) / 組織 (docs/org の各部の md は各部) / アプリ (アプリ部長、12-21。決まりは docs/spec/app.md)
 
 # 土台・境目・共通の部品・英語 (ジン部長、部の名前は「共通」)
 **                                   共通
@@ -52,9 +52,9 @@ src/services/trade2/query-cache.ts   共通
 src/services/trade2/query.ts         共通
 src/services/trade2/resist-group.ts  共通
 src/services/trade2/stat-kinds.ts    共通
-src/views/currency/currency-ranking-cache.ts 共通
-src/views/currency/format.ts         共通
-src/views/currency/useCurrencyRanking.ts 共通
+src/views/currency/currency-ranking-cache.ts アプリ
+src/views/currency/format.ts         アプリ
+src/views/currency/useCurrencyRanking.ts アプリ
 src/views/gem-corrupt/gem-list.ts    共通
 src/views/gem-corrupt/materials.ts   共通
 src/views/gem-corrupt/model-counts.ts 共通
@@ -68,7 +68,7 @@ src/views/gem-corrupt/ui.ts          共通
 src/views/unique-trend/unique-trend-data.ts 共通
 src/views/unique-trend/useUniqueTrend.ts 共通
 
-# 共通の場所にあるがアプリからしか届かない物 (アプリ = 凍結。同じ点検の 3-B)
+# 共通の場所にあるがアプリからしか届かない物 (アプリ部長の物。同じ点検の 3-B)
 src/services/trade-history/**        アプリ
 src/state/craft-v2/**                アプリ
 src/App.vue                          アプリ

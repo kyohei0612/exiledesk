@@ -1,6 +1,7 @@
 <!--
   LedgerPanel.vue — 収支 (実績入力)。計算の本体は gem-corrupt/ledger.ts
   2026-09-19 に GemCorrupt.vue から切り出した。中身は変えていない。
+  決まり: A-35 (帳簿)
 -->
 <script setup lang="ts">
 import BaseCard from "../../components/decor/BaseCard.vue";

@@ -102,7 +102,7 @@ Web の画面 (src/web/WebApp.vue → src/views/craft-stage/CraftStage.vue)
 3. `pnpm dev:web` → http://localhost:1440/web.html (`/` はアプリの入口)
 4. 型は `pnpm -s exec vue-tsc --noEmit -p tsconfig.json`
 
-## アプリ (当分触らない)
+## アプリ (オーナーの自分用、アプリ部長)
 
-画面は Vue、裏は Rust (`src-tauri/src`: 取引所 trade2 の門番・捌き速度の巡回・PoB (Lua)・画像パック・更新)。サイドバーにカレンシーランキング・取引履歴・ヴァールの天秤・クラフト計算機 (廃止予定)・火力チェック・スキン。
-配布の自動の流れ (タグで動く出し・Rust のキャッシュ作りと掃除・毎週の辞書) は 11-12 に消した (最後の配布は 10-16 の v0.1.524、元は git の履歴)。取引所の検索は 10 秒間隔・5 分 30 回を守る。手順の詳細は `docs/archive/README-app-2026-10.md` とメモの memory-archive-1029 (INDEX.md)。
+決まりの正は設計図 `docs/spec/app.md` (A-xx)、出し方は release.md の R-40〜R-44 (署名付きの `pnpm tauri build` → 画像の束 → latest.json → GitHub リリース)、持ち主はアプリ部長 (`docs/org/app/`)。12-21 に 4 画面 (カレンシーランキング・取引履歴・ヴァールの天秤・設定) に絞り、poe.ninja に関わる所は消した (G-07)。
+画面は Vue (入口 `src/main.ts` → `src/App.vue`)、裏は Rust (`src-tauri/src`: 取引所 trade2 の門番・取引履歴・捌き速度の巡回・画像の束・更新)。取引所の間隔の守りは A-40。

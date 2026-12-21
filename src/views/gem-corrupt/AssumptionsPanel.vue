@@ -1,6 +1,7 @@
 <!--
   AssumptionsPanel.vue — 前提 (確率は非公開のためコミュニティ推定。ここで変えられる)
   2026-09-19 に GemCorrupt.vue から切り出し。中身は変えていない。
+  決まり: A-32 (確率は前提で変えられる・保存しない)
 -->
 <script setup lang="ts">
 import { ref } from "vue";

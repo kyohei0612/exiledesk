@@ -1,6 +1,6 @@
 # ExileDesk — 作業ごとに読む物 (地図)
 
-PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分触らない = G-07)。毎回読み込まれるので地図だけ・60 行まで。
+PoE2 のクラフトのエミュレーター (Web が本番、アプリはオーナーの自分用で直して配る = G-07)。毎回読み込まれるので地図だけ・60 行まで。
 紙の役目分けは G-28 (ここは地図だけ)。
 メモ = `~/.claude/projects/C--Users-kyohei-ExileDesk/memory/` の <名前>.md (古い物は隣の `../memory-archive-1029/`、一覧はその INDEX.md)。
 
@@ -35,6 +35,7 @@ PoE2 のクラフトのエミュレーター (Web が本番、アプリは当分
 | 人が書く記事 (スイッチ blogPost) | post.md (P-xx)、docs/org/blog/README.md |
 | 管理画面 (admin/、この PC だけ) | system.md K 節 (Y-110〜)、docs/org/analytics/README.md |
 | 監査・見張りの機械管理 | audit.md (AU-xx)、docs/org/audit/README.md |
+| デスクトップアプリ (Tauri の 4 画面・src-tauri)・アプリのリリース | app.md (A-xx)、R-40〜R-44、docs/org/app/README.md |
 
 ## 動かし方
 - 開発: `pnpm dev:web` (port 1440) はサーバー係が Bash の裏で立てる (アプリ内ブラウザは切ってある、G-54 ⑦ (e))。Web 版は http://localhost:1440/web.html (`/` はアプリの入口)。
