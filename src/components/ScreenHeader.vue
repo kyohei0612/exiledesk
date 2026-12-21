@@ -46,7 +46,7 @@ withDefaults(
         <!-- 長い注意書き。出どころの行とは分ける -->
         <!-- 長い注意書きは既定で閉じる (2026-10-10 取引履歴の見直し。オーナー「説明・内訳は既定で閉じ、要る時に開く」) -->
         <details v-if="$slots.note" class="mt-1">
-          <summary class="text-[11px] text-[var(--exile-color-text-tertiary)] cursor-pointer select-none hover:text-[var(--exile-color-text-secondary)]">詳しく</summary>
+          <summary data-ui=".more" class="text-[11px] text-[var(--exile-color-text-tertiary)] cursor-pointer select-none hover:text-[var(--exile-color-text-secondary)]">詳しく</summary>
           <p class="text-[11px] leading-relaxed text-[var(--exile-color-text-tertiary)] mt-1"><slot name="note" /></p>
         </details>
       </div>

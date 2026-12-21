@@ -38,7 +38,7 @@ function stop(): void {
     <span v-if="tradeWaitText" class="whitespace-nowrap rounded-full bg-sky-500/15 px-2 text-sky-200">⏱ {{ tradeWaitText }}</span>
     <span v-if="fetchBusyStopped > 0" class="whitespace-nowrap text-rose-300">レート制限で停止中 {{ fetchBusyStopped }} 秒</span>
     <span class="ml-auto whitespace-nowrap text-[var(--exile-color-text-tertiary)]">終わるまで他の機能の取得は押せません ({{ tradeUserLabel }})</span>
-    <button
+    <button data-ui="fetch-stop"
       type="button"
       class="whitespace-nowrap rounded-lg border border-white/20 px-2 py-0.5 hover:border-rose-400/60 hover:text-rose-300"
       :title="tradeOwner ? '取得を止めます (ボタンから再開できます)' : manualSweeping ? '一括取得を止めます' : '自動巡回を止めます (次の周期でまた回ります)'"

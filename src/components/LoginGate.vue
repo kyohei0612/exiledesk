@@ -51,7 +51,7 @@ async function login(): Promise<void> {
         </ol>
 
         <div class="flex items-center gap-3 mt-4">
-          <button
+          <button data-ui="login-open"
             type="button"
             :disabled="busy"
             class="px-4 py-1.5 rounded-lg border border-amber-400/50 bg-[var(--exile-color-bg-elevated)] text-[var(--exile-color-accent-focus)] hover:brightness-110 disabled:opacity-40"
@@ -65,7 +65,7 @@ async function login(): Promise<void> {
         <p class="text-[11px] text-[var(--exile-color-text-tertiary)] mt-4 leading-relaxed">
           ログインすると取引所の取得枠がおよそ倍になります。ログイン状態は ExileDesk のファイルには書きません (アプリ内のブラウザの保存には残ります)。
           閉じない時は
-          <button type="button" class="underline hover:text-[var(--exile-color-text-secondary)]" @click="refreshSession()">状態を確認</button>
+          <button data-ui="login-recheck" type="button" class="underline hover:text-[var(--exile-color-text-secondary)]" @click="refreshSession()">状態を確認</button>
         </p>
       </div>
     </BaseCard>

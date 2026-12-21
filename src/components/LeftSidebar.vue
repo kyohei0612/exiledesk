@@ -86,7 +86,7 @@ const groups = (["economy", "tools"] as const)
         >
           {{ group.label }}
         </div>
-        <button
+        <button :data-ui="`nav=${item.id}`"
           v-for="item in group.items"
           :key="item.id"
           type="button"
@@ -113,7 +113,7 @@ const groups = (["economy", "tools"] as const)
     <!-- 版。押すと更新履歴 (2026-10-10 オーナー「バージョン押したら更新履歴見れるように」) -->
     <!-- 支援 (投げ銭)。リンクが 1 つも無ければ出さない (2026-10-10) -->
     <div class="mt-auto flex flex-col items-start">
-    <button v-if="SUPPORT_LINKS.length" type="button" class="g-btn sm mx-4" title="ExileDesk を支援する" @click="supportOpen = true">支援する</button>
+    <button data-ui="nav-support" v-if="SUPPORT_LINKS.length" type="button" class="g-btn sm mx-4" title="ExileDesk を支援する" @click="supportOpen = true">支援する</button>
     <span class="self-start px-4 pb-3 pt-2 text-[11px] text-[var(--exile-color-text-tertiary)]">v{{ appVersion }}</span>
     </div>
   </aside>

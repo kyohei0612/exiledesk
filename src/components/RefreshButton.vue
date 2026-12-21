@@ -25,7 +25,7 @@ withDefaults(
 </script>
 
 <template>
-  <button
+  <button data-ui=".refresh"
     type="button"
     :disabled="disabled"
     :title="title"

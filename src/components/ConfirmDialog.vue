@@ -25,14 +25,14 @@ import { answerConfirm, confirmDialog } from "../state/confirm-dialog";
     </p>
     <template #footer>
       <template v-if="confirmDialog.pending.value">
-        <button
+        <button data-ui="confirm-no"
           type="button"
           class="ml-auto text-[12px] underline text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-text-secondary)]"
           @click="answerConfirm(false)"
         >
           {{ confirmDialog.pending.value.cancelLabel ?? "キャンセル" }}
         </button>
-        <button
+        <button data-ui="confirm-yes"
           type="button"
           class="px-3 py-1 rounded-lg border text-[12px] transition-colors"
           :class="

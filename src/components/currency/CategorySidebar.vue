@@ -18,14 +18,16 @@ const searchQuery = defineModel<string>("searchQuery", { required: true });
 const btnBase = "g-side-row w-full text-left py-2 flex items-center gap-2 g-antique text-[14px] transition";
 /** 選んでいる行 (取引所の左の絞り込みの行の絵、src/styles/game-ui.css の .g-side-on。2026-10-09 オーナーが案 2 を選んだ) */
 const btnActive = "g-side-on";
-const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] hover:text-[var(--exile-color-text-primary)]";
+/** 押した数の名札の分類の id (`c:Currency` → `Currency`、英数と - _ だけ、Y-67) */
+const catKey = (id: string) => id.replace(/^c:/, "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24) || "other";
+const btnIdle ="text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] hover:text-[var(--exile-color-text-primary)]";
 </script>
 
 <template>
   <!-- スマホ (Web、A-19): 左の欄の代わりに上に 検索 + 分類の選び を 1 行で -->
   <div class="md:hidden flex w-full gap-2 px-3 pt-3">
     <input v-model="searchQuery" type="text" :placeholder="tr('商品で検索…', 'Search items…')" class="min-w-0 flex-1 px-3 py-2 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm focus:outline-none focus:border-[var(--exile-color-accent-focus)]" />
-    <select v-model="categoryFilter" :aria-label="tr('カテゴリ', 'Category')" class="max-w-[50%] px-2 py-2 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm">
+    <select data-ui="market-cat-pick" v-model="categoryFilter" :aria-label="tr('カテゴリ', 'Category')" class="max-w-[50%] px-2 py-2 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm">
       <option value="all">{{ tr("すべて", "All") }} ({{ totalCount }})</option>
       <template v-for="(cat, i) in categories" :key="cat.id">
         <option v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" disabled>── {{ tr("種類", "Types") }} ──</option>
@@ -45,7 +47,7 @@ const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] 
           :placeholder="tr('商品で検索…', 'Search items…')"
           class="w-full px-3 py-2 pr-8 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm focus:outline-none focus:border-[var(--exile-color-accent-focus)]"
         />
-        <button
+        <button data-ui="market-search-clear"
           v-if="searchQuery"
           @click="searchQuery = ''"
           class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)] text-sm"
@@ -57,7 +59,7 @@ const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] 
     </div>
     <div class="g-brush w-52 px-3.5 py-2 text-[13px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">{{ tr("カテゴリ", "Category") }}</div>
     <nav class="w-52 flex-1 pb-3">
-      <button @click="categoryFilter = 'all'" :class="[btnBase, categoryFilter === 'all' ? btnActive : btnIdle]">
+      <button data-ui="market-cat=all" @click="categoryFilter = 'all'" :class="[btnBase, categoryFilter === 'all' ? btnActive : btnIdle]">
         <span class="w-6 h-6 inline-flex items-center justify-center text-base">★</span>
         <span>{{ tr("すべて", "All") }}</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ totalCount }}</span>
@@ -65,7 +67,7 @@ const btnIdle = "text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] 
       <template v-for="(cat, i) in categories" :key="cat.id">
       <!-- コンテンツの分類の後に「種類」の見出し (コンテンツの無い物、A-18) -->
       <div v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" class="g-brush px-3.5 pt-3 pb-1 text-[12px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">{{ tr("種類", "Types") }}</div>
-      <button
+      <button :data-ui="`market-cat=${catKey(cat.id)}`"
         @click="categoryFilter = cat.id"
         :class="[btnBase, categoryFilter === cat.id ? btnActive : btnIdle]"
       >

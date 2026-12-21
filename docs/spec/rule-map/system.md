@@ -66,7 +66,7 @@
 | Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 2 |
 | Y-65 | 印 | src/state/tutorial/craft-lesson.ts:retryStep・src/state/tutorial/craft-topic.ts:topicNext・src/web/ui-tally.ts:(頭) |
 | Y-66 | 印 | scripts/pull-server-notes.mjs:(頭)・scripts/pull-server-notes.mjs:days・server/live/src/gates.ts:Num・server/live/src/logs-prune.ts:(頭)・server/live/src/logs-prune.ts:LOGS_LIMIT_BYTES |
-| Y-67 | 印 | scripts/check-ui-names.mjs:(頭)・src/views/simulator/tutorial/use-sim-tutorial.ts:tutTick・src/views/skins/SkinCard.vue:<template>・src/web/track.ts:ut・src/web/ui-tally.ts:(頭) |
+| Y-67 | 印 | scripts/check-ui-names.mjs:(頭)・src/components/currency/CategorySidebar.vue:catKey・src/views/simulator/tutorial/use-sim-tutorial.ts:tutTick・src/views/skins/SkinCard.vue:<template>・src/web/track.ts:ut ほか 1 |
 | Y-70 | 口 | — |
 | Y-70b | 印 | scripts/vite-recipe-short.mjs:(頭)・src/views/simulator/recipe-share.ts:SHORT_HOST・src/views/simulator/recipe-share.ts:treeShortUrl・src/views/simulator/recipe-share.ts:shortUrl・src/views/simulator/recipe-share.ts:shortIdOf ほか 2 |
 | Y-70c | 印 | scripts/rule-map.mjs:codeFiles・vite.web.config.ts:OUT |

@@ -55,7 +55,7 @@ const emit = defineEmits<{ "update:modelValue": [id: string] }>();
       <span v-else-if="icon" class="inline-block w-5 text-center text-[var(--exile-color-accent-focus)]" aria-hidden="true">{{ icon }}</span>
       <span class="whitespace-nowrap">{{ title }}</span>
     </h1>
-    <button
+    <button :data-ui="`.tab=${t.id}`"
       v-for="t in tabs"
       :key="t.id"
       type="button"

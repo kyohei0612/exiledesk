@@ -59,6 +59,7 @@ const { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, 
           🆙 新しいバージョンが利用可能
         </h3>
         <button
+          data-ui="update-close"
           @click="dismiss"
           class="text-xs text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)]"
           aria-label="閉じる"
@@ -77,12 +78,14 @@ const { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, 
       </p>
       <div class="flex gap-2">
         <button
+          data-ui="update-apply"
           @click="applyUpdate"
           class="flex-1 px-3 py-1.5 rounded text-xs bg-[var(--exile-color-accent-focus)] text-black hover:bg-[var(--exile-color-accent-focus-hover)] font-semibold transition"
         >
           今すぐ更新
         </button>
         <button
+          data-ui="update-later"
           @click="dismiss"
           class="px-3 py-1.5 rounded text-xs border border-[var(--exile-color-border-subtle)] text-[var(--exile-color-text-secondary)] hover:bg-[var(--exile-color-bg-elevated)] transition"
         >
@@ -129,6 +132,7 @@ const { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, 
       <div class="flex items-baseline justify-between mb-1">
         <h3 class="text-sm font-semibold text-[var(--exile-color-signal-success)]">✓ 最新版です</h3>
         <button
+          data-ui="update-latest-close"
           @click="dismiss"
           class="text-xs text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)]"
           aria-label="閉じる"
@@ -144,6 +148,7 @@ const { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, 
       <div class="flex items-baseline justify-between mb-2">
         <h3 class="text-sm font-semibold text-[var(--exile-color-signal-warn)]">⚠ セーフモード</h3>
         <button
+          data-ui="update-safe-close"
           @click="(clearLaunchSeq(), (phase = 'idle'))"
           class="text-xs text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)]"
           aria-label="閉じる"
@@ -157,6 +162,7 @@ const { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, 
       </p>
       <div class="flex gap-2">
         <button
+          data-ui="update-safe-check"
           @click="(clearLaunchSeq(), runCheck(true))"
           class="flex-1 px-3 py-1.5 rounded text-xs bg-[var(--exile-color-accent-focus)] text-black hover:bg-[var(--exile-color-accent-focus-hover)] font-semibold transition"
         >
@@ -170,6 +176,7 @@ const { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, 
       <div class="flex items-baseline justify-between mb-2">
         <h3 class="text-sm font-semibold text-[var(--exile-color-signal-error)]">✗ 更新エラー</h3>
         <button
+          data-ui="update-error-close"
           @click="dismiss"
           class="text-xs text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)]"
         >
@@ -180,6 +187,7 @@ const { update, phase, errorMsg, downloadedBytes, totalBytes, forced, runCheck, 
         {{ updateErrorJa(errorMsg) }}
       </p>
       <button
+        data-ui="update-retry"
         @click="(phase = 'idle'), runCheck(true)"
         class="mt-2 px-3 py-1 rounded text-xs border border-[var(--exile-color-border-subtle)] hover:bg-[var(--exile-color-bg-elevated)]"
       >
