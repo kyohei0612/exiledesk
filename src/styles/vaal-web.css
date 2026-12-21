@@ -3,6 +3,22 @@
  * 部品の言葉は夜の鍛冶場 (U-48) のまま、差し色だけヴァールの赤 (style.css の [data-vaal-web] の --exile-color-vaal-*)。
  * U1T (12-21): 上のタブ「計算 / お気に入り / 履歴」+ 計算は ① 〜 ④ の段を 1 列に。赤 (U-48 ③ の例外) はこの画面だけ。生の色は書かない (U-46)
  * ============================================================ */
+/* 赤の札 (12-21 に style.css から移した = style.css の 500 行の控えのため。色は同じ値を rgb() で、U-46 の例外はこの画面の札だけ)。U-49g: ヴァールの天秤 (Web、web/vaal/) の中だけ、皮 (?skin=) に関わらず差し色をヴァールの赤に。光は選んだ道の札と「破壊」だけ */
+[data-vaal-web] {
+  --exile-color-vaal-red:      rgb(216, 52, 60);
+  --exile-color-vaal-red-hi:   rgb(255, 107, 98);
+  --exile-color-vaal-red-soft: rgba(216, 52, 60, 0.14);
+  --exile-color-vaal-red-edge: rgba(216, 52, 60, 0.6);
+  --exile-color-vaal-red-deep: rgb(58, 5, 8);
+  --exile-color-vaal-glow:     rgba(150, 20, 28, 0.16);
+  --exile-color-vaal-hero:     rgba(90, 12, 18, 0.35);
+  --exile-color-vaal-hand:     rgb(232, 176, 74); /* 手で直した欄の琥珀の枠 */
+  --exile-color-vaal-mid:      rgb(138, 106, 90); /* 結果の帯: 売れる外れ */
+  --exile-color-vaal-miss:     rgb(74, 62, 56); /* 結果の帯: 外れ */
+  --exile-color-accent-focus:       rgb(255, 107, 98);
+  --exile-color-accent-focus-hover: rgb(255, 138, 128);
+  --exile-color-accent-soft:        rgba(216, 52, 60, 0.16);
+}
 [data-vaal-web].vw { position: relative; width: 100%; max-width: 1320px; margin: 0 auto; padding: 14px 20px 40px; color: var(--exile-color-text-primary); }
 [data-vaal-web].vw::before { content: ""; position: absolute; inset: 0 0 auto; height: 520px; pointer-events: none; background: radial-gradient(closest-side at 65% 35%, var(--exile-color-vaal-glow), transparent); } /* 枠の中で消える (端で切れない) */
 [data-vaal-web] .vw-top { position: relative; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -83,7 +99,8 @@
 [data-vaal-web] .vw-tbl th { padding: 0 0 6px 10px; font-weight: 400; font-size: 11px; text-align: right; color: var(--exile-color-text-tertiary); white-space: nowrap; }
 [data-vaal-web] .vw-tbl th:first-child, [data-vaal-web] .vw-tbl td:first-child { text-align: left; padding-left: 0; }
 [data-vaal-web] .vw-tbl td { padding: 5px 0 5px 10px; }
-[data-vaal-web] .vw-tot td { border-top: 1px solid var(--exile-color-border-brass); font-weight: 700; background: none !important; }
+[data-vaal-web] .vw-tot td { border-top: 1px solid var(--exile-color-border-brass); font-weight: 700; }
+[data-vaal-web] .vw-tbl tbody tr.vw-tot:nth-child(n) td { background: none; } /* 縞 (tr:nth-child(odd) td) より強い選び方で地を消す (!important を使わない、U-54e) */
 [data-vaal-web] .vw-sum { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--exile-color-bg-surface); }
 [data-vaal-web] .vw-sum small { display: block; color: var(--exile-color-text-tertiary); font-size: 11px; }
 [data-vaal-web] .vw-sum b { font-family: var(--exile-font-family-display); font-size: 20px; font-variant-numeric: tabular-nums; }

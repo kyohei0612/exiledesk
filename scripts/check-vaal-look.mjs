@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // check-vaal-look.mjs — U-49g ヴァールの天秤 (Web) の見た目の見張り (2026-12-21、デザイン部長)。
-//   ① 赤の札 --exile-color-vaal-* が style.css の [data-vaal-web] の組にあり、src/web/vaal/*.vue と styles/vaal-web.css に生の色 (hex) が無い (U-46)
+//   ① 赤の札 --exile-color-vaal-* が styles/vaal-web.css の頭の [data-vaal-web] の組にあり (12-21 に style.css から移した、値は rgb())、src/web/vaal/*.vue と styles/vaal-web.css に生の色 (hex) が無い (U-46)
 //   ② styles/vaal-web.css の節がみな [data-vaal-web] の下 (赤をこの画面の外に漏らさない)。look-mark.ts の FORGE_PAGES に page=vaal
 //   ③ ジェムの値段は段 ② の 1 か所 (StepPrices.vue) で SALE_ROWS ごとに手入力と「トレードへ」(g.tradeUrl)。収支・札に売値の入力を置かない
 //   ④ 回数の選び (ATTEMPT_OPTIONS / AttemptsSelect) と道の選びは段 ① (StepGem.vue) の 1 か所だけ (お気に入りの並びの切り替えは選びに数えない)
@@ -22,8 +22,8 @@ const css = read("src/styles/vaal-web.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const style = read("src/style.css");
 
 // ①
-const block = style.match(/\[data-vaal-web\]\s*\{([^}]*)\}/)?.[1] ?? "";
-for (const v of ["--exile-color-vaal-red", "--exile-color-vaal-red-hi", "--exile-color-vaal-hand", "--exile-color-accent-focus"]) if (!block.includes(`${v}:`)) bad.push(`U-49g ① style.css の [data-vaal-web] に ${v} が無い`);
+const block = css.match(/\[data-vaal-web\]\s*\{([^}]*)\}/)?.[1] ?? "";
+for (const v of ["--exile-color-vaal-red", "--exile-color-vaal-red-hi", "--exile-color-vaal-hand", "--exile-color-accent-focus"]) if (!block.includes(`${v}:`)) bad.push(`U-49g ① styles/vaal-web.css の [data-vaal-web] に ${v} が無い`);
 const HEX = /#[0-9a-fA-F]{3,8}\b/;
 for (const [f, t] of Object.entries(src)) {
   const body = f.endsWith(".vue") ? t.replace(/<!--[\s\S]*?-->/g, "") : t.replace(/\/\/.*$/gm, "");
