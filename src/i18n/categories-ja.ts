@@ -1,4 +1,5 @@
 import { jaExchangeGroup } from "./currency-exchange";
+import { jaNinjaGroup } from "../views/currency/ninja-categories";
 /**
  * POE2 アイテムカテゴリ ID の日本語ローカライズ
  * poe2scout の CategoryApiId 値を日本語に変換する
@@ -68,5 +69,6 @@ const categoryJaMap: Record<string, string> = {
 
 export function jaCategory(apiId: string): string {
   // 2026-09-09: ゲーム内取引所の分類 (`x:Currency` 等) はクライアントの公式名で
-  return jaExchangeGroup(apiId) ?? categoryJaMap[apiId] ?? apiId;
+  // 2026-12-21: poe.ninja の 15 分類 (`n:Currency` 等、A-18) が先
+  return jaNinjaGroup(apiId) ?? jaExchangeGroup(apiId) ?? categoryJaMap[apiId] ?? apiId;
 }

@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 32 (印 30・口 2・表 0)。印のある行 31・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 2 か所 1 種類**
+- 紙の行 33 (印 31・口 2・表 0)。印のある行 32・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 2 か所 1 種類**
 
 ## 行
 
@@ -23,6 +23,7 @@
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
 | A-16 | 印 | src/views/CurrencyRanking.vue:WHAT_JA・src/views/CurrencyRanking.vue:<template> |
 | A-17 | 印 | src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/currency-ranking-cache.ts:fetchTrends7dPooled・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:trend7dAt・src/views/currency/useCurrencyRanking.ts:TREND7D_TTL_MS ほか 1 |
+| A-18 | 印 | src/i18n/categories-ja.ts:jaCategory・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/currency-ranking-cache.ts:groupIcon・src/views/currency/format.ts:nj・src/views/currency/ninja-categories.ts:(頭) ほか 2 |
 | A-20 | 印 | src-tauri/src/trade_history.rs:<rust> |
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |
 | A-22 | 印 | src/services/trade-history/store.ts:Game・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:maybeAutoFetch |

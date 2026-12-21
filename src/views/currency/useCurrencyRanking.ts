@@ -35,6 +35,7 @@ import {
   type CategoryDisplay,
 } from "./currency-ranking-cache";
 
+import { regroupNinja } from "./ninja-categories";
 export type { CategoryDisplay } from "./currency-ranking-cache";
 
 export function useCurrencyRanking() {
@@ -73,7 +74,7 @@ export function useCurrencyRanking() {
   const leagueWarning = ref<string | null>(null);
   // 初期表示は「通貨 (currency)」固定 (オーナー指示 2026-05-22: 通貨欄はルーン/ジェム/エッセンスを混ぜない)
   // 2026-09-09: 既定はゲーム内取引所の「カレンシー」(x:Currency)
-  const categoryFilter = ref<string>("x:Currency");
+  const categoryFilter = ref<string>("n:Currency");
   const searchQuery = ref<string>("");
 
   /** 表示中の内容が前回の保存分か (更新が終わるまで true)。画面に「前回のデータ」と出す */
@@ -143,7 +144,7 @@ export function useCurrencyRanking() {
       if (!rates) return;
       divinePrice.value = rates.divine;
       chaosDivinePrice.value = rates.chaosDivine;
-      ranking.value = snap.ranking;
+      ranking.value = regroupNinja(snap.ranking); // 分類は poe.ninja の 15 個 (A-18)
       rankingLeague = snap.league ?? "";
       snapshotEpoch.value = snap.snapshotEpoch ?? null;
       lastUpdated.value = new Date(snap.savedAt);
@@ -283,7 +284,7 @@ export function useCurrencyRanking() {
       }
       divinePrice.value = dp;
       chaosDivinePrice.value = cdp;
-      ranking.value = ranked;
+      ranking.value = regroupNinja(ranked);
       rankingLeague = lg;
       trends.value = trendMap;
       lastUpdated.value = new Date();

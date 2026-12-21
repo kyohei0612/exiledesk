@@ -1,4 +1,5 @@
 import { exchangeGroupOrder } from "../../i18n/currency-exchange";
+import { ninjaGroupOrder } from "./ninja-categories";
 /**
  * カレンシーランキング画面の表示ヘルパー (数値・時刻・スパークライン・カテゴリ順・効果辞書)
  *
@@ -126,8 +127,11 @@ const CATEGORY_ORDER: string[] = [
 ];
 export function categoryOrderIndex(id: string): number {
   // 2026-09-09: ゲーム内取引所の 14 分類 (`x:…`) をゲームと同じ順で先頭に、取引所に無い poe2scout カテゴリを後ろに
+  // 2026-12-21: poe.ninja の 15 分類 (`n:…`、A-18) を poe.ninja と同じ順で先頭に
+  const nj = ninjaGroupOrder(id);
+  if (nj >= 0) return nj;
   const ex = exchangeGroupOrder(id);
-  if (ex >= 0) return ex;
+  if (ex >= 0) return 100 + ex;
   const i = CATEGORY_ORDER.indexOf(id);
   return 1000 + (i === -1 ? CATEGORY_ORDER.length : i);
 }

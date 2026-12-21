@@ -2,12 +2,15 @@
  * カレンシーランキングの前回表示の保存・読み出し、カテゴリ欄の集計、絞り込み、7 日トレンドの並列取得
  *
  * useCurrencyRanking.ts から切り出し (2026-09-26)。
- * 決まり: A-11 (前回の保存)・A-14 (保存分のレート)・A-15 (名前)・A-17 (7 日の並列)
+ * 決まり: A-11 (前回の保存)・A-14 (保存分のレート)・A-15 (名前)・A-17 (7 日の並列)・A-18 (分類の絵)
  */
 import { fetchItemTrend7d, type ItemTrend, type League, type RankedItem } from "../../api/poe2scout";
 import { jaCurrency } from "../../i18n/currencies-ja";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { categoryOrderIndex } from "./format";
+import { ninjaGroupRep } from "./ninja-categories";
+import { baseArt } from "../../components/art/base-art";
+import { runeArt } from "../../components/art/rune-art";
 
 export interface CategoryDisplay {
   id: string;
@@ -108,6 +111,13 @@ export function snapshotRates(snap: Snapshot): { divine: number; chaosDivine: nu
   return chaosEx > 0 ? { divine, chaosDivine: divine / chaosEx } : null;
 }
 
+/** 分類の絵 = 代表の品の絵 (A-18): 画像の束 → 相場の代表の品の絵 → fallback (その分類で一番高い品の絵) */
+function groupIcon(groupId: string, ranking: RankedItem[], fallback: string): string {
+  const rep = ninjaGroupRep(groupId);
+  if (!rep) return fallback;
+  return baseArt(rep) ?? runeArt(rep) ?? ranking.find((r) => r.text === rep)?.icon ?? fallback;
+}
+
 /** カテゴリ別の表示用リスト。ranking は神換算降順なので各カテゴリ最初のアイテム = 最高額を代表アイコンに使う。 */
 export function buildCategoryDisplayList(ranking: RankedItem[]): CategoryDisplay[] {
   const acc = new Map<string, { count: number; icon: string }>();
@@ -117,7 +127,7 @@ export function buildCategoryDisplayList(ranking: RankedItem[]): CategoryDisplay
     else acc.set(r.groupId, { count: 1, icon: r.icon });
   }
   return Array.from(acc.entries())
-    .map(([id, e]) => ({ id, count: e.count, icon: e.icon }))
+    .map(([id, e]) => ({ id, count: e.count, icon: groupIcon(id, ranking, e.icon) }))
     .sort((a, b) => {
       const d = categoryOrderIndex(a.id) - categoryOrderIndex(b.id);
       return d !== 0 ? d : a.id.localeCompare(b.id);
