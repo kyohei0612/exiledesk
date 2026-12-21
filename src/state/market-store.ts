@@ -1,7 +1,7 @@
 /**
  * 相場ストア — アプリ全体で 1 つ (2026-09-12)。値はランキングの表 1 つから作る (engine.md E-07、12-21 オーナー「ウェブ相場はランキングを参照するから
  * 参照先がちがうね整理しようか」): 既定はサーバーの /ranking.json (services/market/ranking.ts) を ninjaMarket で今の形に。
- * アプリは段 3 の後までは読み口 (setMarketLoader、src/main.ts) で poe.ninja の直の取り (ninja-economy.ts) を同じ形で渡す
+ * アプリの読み口 (setMarketLoader、src/main.ts) も同じ表 (ninja-economy.ts の getNinjaEconomy = /ranking.json) を渡す (12-21 に直の取りを消した)
  *
  * カレンシーランキングと「ヴァールの天秤」の各ツールが同じリーグ一覧 / 価格表を共有する。
  *   - 現行リーグ (IsCurrent かつ非 HC) の全アイテム価格 (高貴建て) を保持

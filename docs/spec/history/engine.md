@@ -540,3 +540,4 @@ docs/spec/engine.md から整理で外した文を、そのまま写した物。
 - 前の形: 相場の元は poe2scout、poe.ninja は値段の無いフォージマークの穴埋めだけ (12-17「たてて」「穴埋めだけ」、Y-51)。
 - 照らしと段取り: docs/org/emulator/notes/2026-12-21-market-handover.md (6 = 照らし、7 = サーバーの入口の案)。
 - 12-21 (続き): オーナー「ウェブ相場はランキングを参照するから参照先がちがうね整理しようか」→ 段取りの案 (notes の 8) に「進めて」。相場の読み先を KV ranking (/ranking.json) 1 つにし、相場ストアの形は読む側が ninjaMarket で作る形に E-07 を言い直した。前の形は KV market (/boot.json の相場) と KV ranking の 2 つを読み分けていた。
+- 12-21 (段取り 4、ジン部長): アプリの直の取り (ninja-economy.ts の index-state・種類 15 本) を消し、アプリも /ranking.json を読む形に (E-07 の「アプリは本番に /ranking.json が出た後の版までは直に poe.ninja を取る」を外した、A-10・A-11 も言い直し)。ブラック「段 3〜5 を次の出しに入れられる形まで」(Web 1.0.29 とサーバーが本番に出た後)。
