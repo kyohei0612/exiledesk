@@ -58,6 +58,7 @@ const said = computed(() => lines.value.map((l) => l.replace(/[。.]\s*$/, "")).
       v-else
       :type="detail ? 'button' : undefined"
       data-site-note
+      data-ui=".note"
       class="inline-flex items-center gap-1.5 rounded-md bg-sky-400/15 text-left font-normal text-sky-100 ring-1 ring-sky-300/60"
       :class="small ? 'gap-1 whitespace-nowrap px-1 py-px text-[10px] leading-none' : 'px-2 py-0.5 text-[12px]'"
       :aria-expanded="detail ? open : undefined"

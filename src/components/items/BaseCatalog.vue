@@ -447,7 +447,7 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
       <!-- スマホ: 部位 → 属性 → ベースを 1 段ずつ -->
       <div v-if="phone && family" class="mb-3">
         <div data-base-phone-head class="mb-2 flex items-center gap-2">
-          <button type="button" class="min-h-11 rounded-lg border border-white/20 px-3" @click="backToFamilies">{{ tr("← 部位", "← Item class") }}</button>
+          <button type="button" class="min-h-11 rounded-lg border border-white/20 px-3" data-ui="base-back-families" @click="backToFamilies">{{ tr("← 部位", "← Item class") }}</button>
           <b class="text-[15px] text-amber-100">{{ famLabel(family) }}</b>
         </div>
         <div v-if="family.variants.length > 1 && !joined" class="mb-2 flex flex-wrap gap-2">
@@ -462,7 +462,7 @@ function backToFamilies(): void { family.value = null; cls.value = null; }
     <!-- 名前で探す欄は外した (2026-10-18 オーナー「ここで探すことは無い」)。装備 (ユニークの絵)・エフェクトを切るチェックは一番下 (同)。
          タイルを元のベースの絵にして、光と粒も出さない。このブラウザに覚える (2026-10-13 オーナー) -->
     <label class="mt-3 flex w-fit cursor-pointer items-center gap-1.5 text-[12px] text-[var(--exile-color-text-secondary)] md:text-[13px]" :title="tr('部位のタイルを元のベースの絵にして、光と動きを止める', 'Show the plain base art on the category tiles, without glow or motion')">
-      <input v-model="plainArt" type="checkbox" class="accent-amber-400" />{{ tr("装備・エフェクトオフ", "Plain art, no effects") }}
+      <input v-model="plainArt" type="checkbox" data-ui="base-plain-art" class="accent-amber-400" />{{ tr("装備・エフェクトオフ", "Plain art, no effects") }}
     </label>
   </div>
 </template>

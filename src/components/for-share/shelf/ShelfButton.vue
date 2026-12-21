@@ -177,6 +177,7 @@ onBeforeUnmount(holdCancel);
     :data-maint="stopped ? '' : undefined"
     :aria-label="`${nameOf(k)}${reason ? ` — ${reason}` : ''}`"
     :data-key="k"
+    :data-ui="/^[A-Za-z0-9_.:-]{1,20}$/.test(k) ? undefined : `key=${k.replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 40)}`"
     :data-rec="`shelf:${k}`"
     data-shelf
     @click="leave(); if (!stopped && !(omenNo && !on)) emit('pick', k)"
@@ -215,6 +216,6 @@ onBeforeUnmount(holdCancel);
   <!-- still は StageCurrencyCard の外の枠 (GameItemCard) へそのまま届く (Vue の attrs の受け渡し) -->
   <ModalShell v-if="infoOn" :open="infoOpen" sheet :label="nameOf(k)" panel-class="border-t border-white/15 bg-[var(--exile-color-card-bg)]" body-class="px-3 pt-2 pb-3" @close="infoOpen = false">
     <StageCurrencyCard v-if="infoOpen" :k="k" :reason="reason" :omen="!!omen" :item="shelf.item.value" :x="0" :y="0" :layer-key="-1" :pinned="false" :z="0" still />
-    <template #footer><button type="button" class="g-btn !min-h-11 w-full" @click="infoOpen = false">{{ tr("閉じる", "Close") }}</button></template>
+    <template #footer><button type="button" class="g-btn !min-h-11 w-full" data-ui=".info-close" @click="infoOpen = false">{{ tr("閉じる", "Close") }}</button></template>
   </ModalShell>
 </template>

@@ -143,6 +143,7 @@ const iconOk = computed(() => !!props.icon && !iconBroken.value);
         <div v-if="!passive && !still" class="absolute right-1.5 flex items-center gap-1 z-10" :class="iconOk ? 'top-[60px]' : 'top-1.5'">
           <button
             type="button"
+            data-ui=".pin"
             class="g-plain grid h-6 w-6 place-items-center bg-transparent text-[13px] leading-none transition"
             :class="pinned ? 'text-card-pin-on drop-shadow-[0_0_4px_rgba(255,212,121,0.6)]' : 'text-card-pin-off hover:text-card-pin-hover'"
             :title="pinned ? tr('ピン留めを外す', 'Unpin') : tr('ピン留め (カーソルを外しても消さない)', 'Pin (keeps the card when the cursor leaves)')"
@@ -150,7 +151,7 @@ const iconOk = computed(() => !!props.icon && !iconBroken.value);
           >
             <Icon name="pin" class="size-3.5" />
           </button>
-          <button v-if="pinned" type="button" class="g-plain h-6 w-6 bg-transparent text-[14px] leading-none text-card-close hover:text-white" :title="tr('閉じる', 'Close')" @click.stop="hoverStack.close(layerKey)">×</button>
+          <button v-if="pinned" type="button" class="g-plain h-6 w-6 bg-transparent text-[14px] leading-none text-card-close hover:text-white" :title="tr('閉じる', 'Close')" data-ui=".card-close" @click.stop="hoverStack.close(layerKey)">×</button>
         </div>
         <div
           class="g-ihead select-none"

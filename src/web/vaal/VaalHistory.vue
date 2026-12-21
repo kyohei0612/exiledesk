@@ -41,11 +41,11 @@ function onClear(): void {
       <table v-else class="vw-tbl vw-tbl-h">
         <tbody>
           <tr v-for="r in recentRows" :key="r.en">
-            <td><button type="button" class="vw-gem-btn" @click="props.v.openGem(r.gem!)">{{ nameOf(r.gem!) }}</button></td>
+            <td><button type="button" data-ui="vaal-hist-gem" class="vw-gem-btn" @click="props.v.openGem(r.gem!)">{{ nameOf(r.gem!) }}</button></td>
             <td class="vw-dim">{{ fmtWhen(r.at) }}</td>
             <td class="vw-num">
-              <button type="button" class="vw-lnk" @click="props.v.openGem(r.gem!)">{{ tr("開く", "Open") }}</button>
-              <button type="button" class="vw-star" :class="{ on: isFav(r.en) }" :title="tr('お気に入り', 'Favorite')" @click="toggleFav(r.en)">{{ isFav(r.en) ? "★" : "☆" }}</button>
+              <button type="button" class="vw-lnk" data-ui="vaal-hist-open" @click="props.v.openGem(r.gem!)">{{ tr("開く", "Open") }}</button>
+              <button type="button" class="vw-star" :class="{ on: isFav(r.en) }" :title="tr('お気に入り', 'Favorite')" data-ui="vaal-hist-fav" @click="toggleFav(r.en)">{{ isFav(r.en) ? "★" : "☆" }}</button>
             </td>
           </tr>
         </tbody>
@@ -70,7 +70,7 @@ function onClear(): void {
                 <td>{{ gemOf(r.en) ? nameOf(gemOf(r.en)!) : r.en }}<div class="vw-dim">{{ routeLabel(r.route) }}</div></td>
                 <td class="vw-num">{{ r.attempts }}</td>
                 <td class="vw-num" :class="evClass(r.profit)">{{ pl(r.profit) }}</td>
-                <td class="vw-num"><button type="button" class="vw-x" :title="tr('この行を消す', 'Remove')" @click="removeHistory(r.id)">×</button></td>
+                <td class="vw-num"><button type="button" class="vw-x" :title="tr('この行を消す', 'Remove')" data-ui="vaal-hist-remove" @click="removeHistory(r.id)">×</button></td>
               </tr>
             </tbody>
             <tbody v-else>
@@ -91,8 +91,8 @@ function onClear(): void {
           </table>
         </div>
         <div class="vw-tiny">
-          <button type="button" class="vw-lnk" @click="byGem = !byGem">{{ byGem ? tr("1 行ずつに戻す", "Show each record") : tr("ジェムごとにまとめる", "Group by gem") }}</button>
-          <button type="button" class="vw-lnk" @click="onClear">{{ confirmClear ? tr("本当に全部消す", "Really clear all") : tr("記録を消す", "Clear records") }}</button>
+          <button type="button" class="vw-lnk" data-ui="vaal-hist-group" @click="byGem = !byGem">{{ byGem ? tr("1 行ずつに戻す", "Show each record") : tr("ジェムごとにまとめる", "Group by gem") }}</button>
+          <button type="button" class="vw-lnk" data-ui="vaal-hist-clear" @click="onClear">{{ confirmClear ? tr("本当に全部消す", "Really clear all") : tr("記録を消す", "Clear records") }}</button>
         </div>
       </template>
     </section>

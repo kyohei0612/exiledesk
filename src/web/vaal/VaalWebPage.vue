@@ -66,7 +66,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
         </button>
       </div>
       <nav v-if="vaalTab === 'calc'" class="vw-steps" :aria-label="tr('段', 'Steps')">
-        <button v-for="(s, i) in STEPS" :key="i" type="button" :class="{ on: active === i, off: !v.g.selected.value && i > 0 }" @click="goStep(i)">{{ tr(s[0], s[1]) }}</button>
+        <button v-for="(s, i) in STEPS" :key="i" type="button" :class="{ on: active === i, off: !v.g.selected.value && i > 0 }" :data-ui="`vaal-go=${i + 1}`" @click="goStep(i)">{{ tr(s[0], s[1]) }}</button>
       </nav>
     </div>
     <p v-if="v.g.marketError.value" class="vw-err">{{ tr("相場が取れなかった", "Could not load prices") }}: {{ v.g.marketError.value }}</p>

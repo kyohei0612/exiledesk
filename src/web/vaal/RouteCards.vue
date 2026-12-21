@@ -83,8 +83,8 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
       </template>
       <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ x.r.missing.join(tr("、", ", ")) }}</p>
       <div class="vw-tiny">
-        <button v-if="x.r.ok" type="button" class="vw-lnk" @click="open[x.r.id] = !open[x.r.id]">{{ tr("内訳", "Details") }} {{ open[x.r.id] ? "▴" : "▾" }}</button>
-        <button type="button" class="vw-lnk" @click="v.chooseRoute(x.r.id)">{{ tr("この道にする", "Choose") }}</button>
+        <button v-if="x.r.ok" type="button" class="vw-lnk" data-ui="vaal-route-details" @click="open[x.r.id] = !open[x.r.id]">{{ tr("内訳", "Details") }} {{ open[x.r.id] ? "▴" : "▾" }}</button>
+        <button type="button" class="vw-lnk" data-ui="vaal-route-choose" @click="v.chooseRoute(x.r.id)">{{ tr("この道にする", "Choose") }}</button>
       </div>
       <table v-if="open[x.r.id]" class="vw-out vw-out-s">
         <thead><tr><th>{{ tr("結果", "Outcome") }}</th><th class="vw-num">{{ tr("率", "Chance") }}</th><th class="vw-num">{{ tr("1 回の損益", "P/L per try") }}</th></tr></thead>
@@ -93,7 +93,7 @@ const runLabel = (): string => (props.v.compareMode.value === "budget" ? tr("予
     </section>
   </div>
   <details class="vw-fold vw-fold-s">
-    <summary class="vw-lnk">{{ tr("比べ方と「100 あたりの損益」の意味", "How routes are compared") }}</summary>
+    <summary data-ui="vaal-route-howto" class="vw-lnk">{{ tr("比べ方と「100 あたりの損益」の意味", "How routes are compared") }}</summary>
     <p class="vw-dim">{{ tr("100 あたりの損益 = 1 回の期待収支 ÷ 1 回の費用 × 100。1 回の費用が道ごとに数十倍違うので、投資額あたりで比べ、一番高い道を「最も得」にする。完成品を買う道が 0 の基準。回数で比べる = どの道も同じ回数、予算で比べる = 回数は予算 ÷ 1 回の費用 (切り捨て)。赤字の率は結果ごとの損益を回数ぶん引く試しを 1 万回やった中で赤字に終わった割合 (出来た物は全部その値段で売れた前提)。", "P/L per 100 = expected profit per try ÷ cost per try × 100. Buying the finished gem is the 0 baseline. Loss chance comes from 10,000 simulated runs.") }}</p>
   </details>
   </template>

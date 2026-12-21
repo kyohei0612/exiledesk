@@ -56,7 +56,7 @@ const cards = computed((): Card[] => (state.value?.channels ?? []).map((c) => {
     <div class="mb-2 text-[11px] font-bold text-amber-200">{{ tr("チャンネル", "Channels") }}</div>
     <!-- 読み込み中 / 読めなかった (もう一度) / 空 はエミュレーターと同じ言葉 (2026-10-10 動きの揃え 8) -->
     <p v-if="loading && !state" class="py-2 text-center opacity-50">{{ tr("読み込み中…", "Loading…") }}</p>
-    <p v-else-if="failed && !state" class="flex flex-col items-center gap-1.5 py-2 text-center"><span class="opacity-50">{{ tr("読み込めませんでした", "Could not load") }}</span><button type="button" class="g-btn sm" @click="load(true)">{{ tr("もう一度", "Retry") }}</button></p>
+    <p v-else-if="failed && !state" class="flex flex-col items-center gap-1.5 py-2 text-center"><span class="opacity-50">{{ tr("読み込めませんでした", "Could not load") }}</span><button type="button" class="g-btn sm" data-ui="live-retry" @click="load(true)">{{ tr("もう一度", "Retry") }}</button></p>
     <p v-else-if="state && !cards.length" class="py-2 text-center opacity-50">{{ tr("まだありません", "Nothing yet") }}</p>
     <ul class="flex flex-col gap-1.5">
       <li v-for="c in cards" :key="c.id" class="overflow-hidden rounded-lg border border-white/10 bg-black/25 hover:border-amber-300/50 hover:bg-black/40">

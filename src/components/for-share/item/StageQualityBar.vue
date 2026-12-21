@@ -79,24 +79,24 @@ const typeW = "w-[7rem] pcv:w-[5.75rem]";
 <template>
   <div v-if="shown" class="flex w-full flex-wrap items-center justify-end gap-1 text-[11px] leading-none text-white/60" :class="locked && LOCKED_CLS" :title="locked ? SANCTIFIED_REASON() : undefined" @click.stop>
     {{ tr("品質", "Quality") }}
-    <button type="button" :class="wbtnQ" :disabled="locked || item.quality <= 0" :title="tr('品質を 0% に', 'Set quality to 0%')" @click="emit('quality', 0)">{{ tr("最小", "Min") }}</button>
-    <button type="button" :class="btn" :disabled="locked || item.quality <= 0" :title="tr('品質 −1% (長押しで続けて)', 'Quality −1% (hold to repeat)')" @pointerdown.prevent="hold(-1)" @pointerup="stop" @pointerleave="stop" @pointercancel="stop" @keydown.enter.prevent="step(-1)">−</button>
+    <button type="button" :class="wbtnQ" data-ui="quality-min" :disabled="locked || item.quality <= 0" :title="tr('品質を 0% に', 'Set quality to 0%')" @click="emit('quality', 0)">{{ tr("最小", "Min") }}</button>
+    <button type="button" :class="btn" data-ui="quality-down" :disabled="locked || item.quality <= 0" :title="tr('品質 −1% (長押しで続けて)', 'Quality −1% (hold to repeat)')" @pointerdown.prevent="hold(-1)" @pointerup="stop" @pointerleave="stop" @pointercancel="stop" @keydown.enter.prevent="step(-1)">−</button>
     <span class="text-center tabular-nums" :class="[pctW, item.quality > 0 ? 'text-rarity-magic' : 'text-white/60']">+{{ item.quality }}%</span>
-    <button type="button" :class="btn" :disabled="locked || item.quality >= maxQ" :title="tr(`品質 +1% (上限 ${maxQ}%、長押しで続けて)`, `Quality +1% (max ${maxQ}%, hold to repeat)`)" @pointerdown.prevent="hold(1)" @pointerup="stop" @pointerleave="stop" @pointercancel="stop" @keydown.enter.prevent="step(1)">+</button>
-    <button type="button" :class="wbtnQ" :disabled="locked || item.quality >= maxQ" :title="tr(`品質を上限の ${maxQ}% に`, `Set quality to the max (${maxQ}%)`)" @click="emit('quality', maxQ)">{{ tr("最大", "Max") }}</button>
+    <button type="button" :class="btn" data-ui="quality-up" :disabled="locked || item.quality >= maxQ" :title="tr(`品質 +1% (上限 ${maxQ}%、長押しで続けて)`, `Quality +1% (max ${maxQ}%, hold to repeat)`)" @pointerdown.prevent="hold(1)" @pointerup="stop" @pointerleave="stop" @pointercancel="stop" @keydown.enter.prevent="step(1)">+</button>
+    <button type="button" :class="wbtnQ" data-ui="quality-max" :disabled="locked || item.quality >= maxQ" :title="tr(`品質を上限の ${maxQ}% に`, `Set quality to the max (${maxQ}%)`)" @click="emit('quality', maxQ)">{{ tr("最大", "Max") }}</button>
     <!-- 「上限」は選ぶ欄の中の字に (別の字にすると 1 行に入らず、種類の欄が 2 段目に落ちていた。2026-10-18) -->
-    <select :disabled="locked" :class="[sel, 'tabular-nums']" :value="maxQ" :title="tr(`品質の上限 (今付けられる最大 ${natural}% = ベース + 品質の最大値の MOD。エッセンスを打たずに広げて試すならここで)`, `Max quality (currently ${natural}% = base + max-quality mods; raise it here to skip the essence)`)" @change="emit('cap', Number(($event.target as HTMLSelectElement).value))">
+    <select data-ui="quality-cap" :disabled="locked" :class="[sel, 'tabular-nums']" :value="maxQ" :title="tr(`品質の上限 (今付けられる最大 ${natural}% = ベース + 品質の最大値の MOD。エッセンスを打たずに広げて試すならここで)`, `Max quality (currently ${natural}% = base + max-quality mods; raise it here to skip the essence)`)" @change="emit('cap', Number(($event.target as HTMLSelectElement).value))">
       <option v-for="q in caps" :key="q" :value="q">{{ tr(`上限 ${q}%`, `Cap ${q}%`) }}</option>
     </select>
     <span v-if="extraCat" class="ml-1 inline-flex items-center gap-1 whitespace-nowrap">{{ tr("カタリスト", "Catalyst") }}
-      <select :disabled="locked" :class="[sel, 'w-[8.5rem]']" :value="item.qualityTag ?? ''" :title="tr('カタリストの種類 (この種類の MOD が伸びる。ベースの品質とは別)', 'Catalyst type (boosts mods of this type; separate from base quality)')" @change="emit('catalyst', catMax, ($event.target as HTMLSelectElement).value)">
+      <select data-ui="catalyst-type" :disabled="locked" :class="[sel, 'w-[8.5rem]']" :value="item.qualityTag ?? ''" :title="tr('カタリストの種類 (この種類の MOD が伸びる。ベースの品質とは別)', 'Catalyst type (boosts mods of this type; separate from base quality)')" @change="emit('catalyst', catMax, ($event.target as HTMLSelectElement).value)">
         <option value="" disabled>{{ tr("種類を選ぶ", "Choose type") }}</option>
         <option v-for="c in CATALYSTS" :key="c.tag" :value="c.tag">{{ tr(c.label.ja, c.label.en) }}</option>
       </select>
       <span v-if="item.qualityTag" class="w-10 text-center tabular-nums" :class="catQ > 0 ? 'text-rarity-magic' : 'text-white/60'">+{{ catQ }}%</span>
-      <button v-if="item.qualityTag" type="button" :class="wbtn" :disabled="locked || catQ <= 0" :title="tr('カタリストの品質を 0% に', 'Set Catalyst quality to 0%')" @click="emit('catalyst', 0, item.qualityTag!)">{{ tr("最小", "Min") }}</button>
+      <button v-if="item.qualityTag" type="button" data-ui="catalyst-min" :class="wbtn" :disabled="locked || catQ <= 0" :title="tr('カタリストの品質を 0% に', 'Set Catalyst quality to 0%')" @click="emit('catalyst', 0, item.qualityTag!)">{{ tr("最小", "Min") }}</button>
     </span>
-    <select v-if="jewel" :disabled="locked" :class="[sel, typeW]" :value="item.qualityTag ?? ''" :title="tr('品質の種類 (この種類の MOD が品質で伸びる)', 'Quality type (mods of this type are boosted by quality)')" @change="emit('quality', maxQ, ($event.target as HTMLSelectElement).value)">
+    <select v-if="jewel" data-ui="quality-type" :disabled="locked" :class="[sel, typeW]" :value="item.qualityTag ?? ''" :title="tr('品質の種類 (この種類の MOD が品質で伸びる)', 'Quality type (mods of this type are boosted by quality)')" @change="emit('quality', maxQ, ($event.target as HTMLSelectElement).value)">
       <option value="" disabled>{{ tr("種類を選ぶ", "Choose type") }}</option>
       <option v-for="c in choices" :key="c.tag" :value="c.tag">{{ c.label }}</option>
     </select>

@@ -34,7 +34,7 @@ const HOOKS_MARK = path.join(os.homedir(), ".claude", "exiledesk-hooks-ok");
 //   エンジンの数の入口・監査の台本・commit の当て直し (push-guard・replay-commit・index-mirror)・scripts の控え *.baseline.json 全部・CI・手伝いの型
 const PROTECTED = [
   String.raw`\.claude\/(hooks\/[^/]+|settings(\.local)?\.json|agents\/[^/]+)`,
-  String.raw`scripts\/(check-spec-tidy|check-sim-rules|sim-dict-count|check-golden|check-engine-entry|check-release-tidy|owner-of|check-flag-age|sim-row-table|sim-box-table|check-sim-rows|sim-rule-map|rule-map|daily-rules-table|daily-rows-table|shared-ui-table|emu-rule-table|emu-case-table|tut-rule-table|engine-num-table|_marks|_d1-shim|post-ai-review|tree-shown-guard|post-num-table|precommit-guard|commit-index|index-mirror|check-all|bypass-cases|tree-checks|full-copy-guard|pre-deploy-guard|pre-deploy-table|pre-deploy-scope|visual-guard[\w-]*|recipe-guards|bump-version|deploy-signal|deploy-gate|watch-run-log|audit-run|rule-paper-touch|push-guard|replay-commit|check-data-fixes|count-growth|lint-hex-ratchet|check-g05-names)\.(mjs|cjs)`,
+  String.raw`scripts\/(check-spec-tidy|check-sim-rules|sim-dict-count|check-golden|check-engine-entry|check-release-tidy|owner-of|check-flag-age|sim-row-table|sim-box-table|check-sim-rows|sim-rule-map|rule-map|daily-rules-table|daily-rows-table|shared-ui-table|emu-rule-table|emu-case-table|tut-rule-table|engine-num-table|_marks|_d1-shim|post-ai-review|tree-shown-guard|post-num-table|precommit-guard|commit-index|index-mirror|check-all|bypass-cases|tree-checks|full-copy-guard|pre-deploy-guard|pre-deploy-table|pre-deploy-scope|visual-guard[\w-]*|recipe-guards|bump-version|deploy-signal|deploy-gate|watch-run-log|audit-run|rule-paper-touch|push-guard|replay-commit|check-data-fixes|count-growth|lint-hex-ratchet|check-g05-names|check-ui-names)\.(mjs|cjs)`,
   String.raw`scripts\/(_daily-rows-entry|_emu-case-entry|_engine-num-entry)\.ts`,
   String.raw`scripts\/([^/]+\.baseline\.json|rule-map\/[^/]+\.baseline\.json|check-golden\.drift\.json|tree-count-baseline\.json|bypass-cases\.json)`,
   String.raw`data-cache\/tree-checks-ok\.json`, String.raw`server\/live\/scripts\/gates-table\.mjs`, String.raw`docs\/org\/owners\.txt`, String.raw`docs\/org\/audit\/known-red\.json`,
@@ -70,7 +70,7 @@ const HOOK_NAME = new RegExp([...PROTECTED.map((s) => s.replace(/^scripts\\\//, 
   // 1215-C-01・1215-C-03: .git の中の、見張りを外せる紙 (通った印・worktree ごとの設定・属性)。Edit / Write の道は exiledesk-guard.cjs が同じ名前を見る
   String.raw`(?<![\w-])(exiledesk-passed|config\.worktree|info[\\/]+attributes)(?![\w.-])`].join("|"), "i");
 // 締める向きなら印なしで通す控え (B12): 数が減る・行が減るだけの書き直し (台本が「減った時だけ書き直す」控え = rule-map・sim-rule-map・lint-hex・check-file-lines・check-css-force)
-const TIGHT_ONLY = /(^|\/)scripts\/(rule-map\/[^/]+\.baseline\.json|sim-rule-map\.baseline\.json|lint-hex\.baseline\.json|check-g05-names\.baseline\.json|check-file-lines\.baseline\.json|check-css-force\.baseline\.json)$/i;
+const TIGHT_ONLY = /(^|\/)scripts\/(rule-map\/[^/]+\.baseline\.json|sim-rule-map\.baseline\.json|lint-hex\.baseline\.json|check-g05-names\.baseline\.json|check-ui-names\.baseline\.json|check-file-lines\.baseline\.json|check-css-force\.baseline\.json)$/i;
 /** 控えの JSON が HEAD より緩んでいないか: 数は同じか減る・並びは HEAD の部分・ほかの値は同じ。新しい控え (HEAD に無い) は緩む扱い */
 function tightOnly(before, after) {
   if (typeof after === "number" && typeof before === "number") return after <= before;

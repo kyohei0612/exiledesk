@@ -36,7 +36,7 @@ const sendImage = (id: string): void => { close(); imageAskFor.value = id; };
       <div v-for="r in replies" :key="r.id" class="py-1 text-[12px] leading-relaxed">
         <p class="text-[var(--exile-color-text-tertiary)]">「{{ r.asked }}{{ r.asked.length >= 60 ? "…" : "" }}」</p>
         <p class="text-[var(--exile-color-text-primary)]">{{ tr(...replyThanks(r)) }} <LinkText :text="isEn && r.en ? r.en : r.reply" /><span v-if="r.version" class="ml-1 text-[11px] text-[var(--exile-color-text-tertiary)]">(v{{ r.version }})</span></p>
-        <button v-if="r.askImage" type="button" class="g-btn sm mt-1" @click="sendImage(r.id)">{{ tr("画像を送る", "Send images") }}</button>
+        <button v-if="r.askImage" type="button" class="g-btn sm mt-1" data-ui="changelog-send-image" @click="sendImage(r.id)">{{ tr("画像を送る", "Send images") }}</button>
       </div>
     </section>
     <section v-for="(e, i) in list" :key="e.v" class="pb-2">
@@ -53,8 +53,8 @@ const sendImage = (id: string): void => { close(); imageAskFor.value = id; };
       </ul>
     </section>
     <template #footer>
-      <button v-if="changelogOpen === 'new'" type="button" class="btn-link" @click="changelogOpen = 'all'">{{ tr("これまでの更新履歴", "Full changelog") }}</button>
-      <button type="button" class="g-btn sm ml-auto" @click="close">{{ tr("閉じる", "Close") }}</button>
+      <button v-if="changelogOpen === 'new'" type="button" class="btn-link" data-ui="changelog-all" @click="changelogOpen = 'all'">{{ tr("これまでの更新履歴", "Full changelog") }}</button>
+      <button type="button" class="g-btn sm ml-auto" data-ui=".close" @click="close">{{ tr("閉じる", "Close") }}</button>
     </template>
   </ModalShell>
 </template>

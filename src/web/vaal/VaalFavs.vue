@@ -42,15 +42,15 @@ const isBase = (route: string | undefined) => route === "buyFinished";
       <span class="vw-dim">{{ tr("前回の値段で今の相場から計算し直した最も得な道 · 押すと計算のタブで前回の値段のまま開く · 琥珀 = 値段が 3 日以上前", "Best route recomputed with your last prices and today's market · opens in Calculate · amber = prices 3+ days old") }}</span>
       <span v-if="cards.length > 1" class="vw-sort ml-auto">
         {{ tr("並び", "Sort") }}:
-        <button type="button" class="vw-lnk" :class="{ on: sort === 'per100' }" @click="sort = 'per100'">{{ tr("100 あたりの損益", "P/L per 100") }}</button> ·
-        <button type="button" class="vw-lnk" :class="{ on: sort === 'recent' }" @click="sort = 'recent'">{{ tr("最近", "Recent") }}</button>
+        <button type="button" class="vw-lnk" :class="{ on: sort === 'per100' }" data-ui="vaal-favs-sort=per100" @click="sort = 'per100'">{{ tr("100 あたりの損益", "P/L per 100") }}</button> ·
+        <button type="button" class="vw-lnk" :class="{ on: sort === 'recent' }" data-ui="vaal-favs-sort=recent" @click="sort = 'recent'">{{ tr("最近", "Recent") }}</button>
       </span>
     </div>
     <div class="vw-favs">
-      <article v-for="(c, i) in cards" :key="c.gem.en" class="vw-card vw-fav" :class="{ lead: i === 0 && sort === 'per100' && c.best && c.best.per100 > 0 }" :data-vaal-fav="c.gem.en" @click="props.v.openGem(c.gem)">
+      <article v-for="(c, i) in cards" :key="c.gem.en" class="vw-card vw-fav" :class="{ lead: i === 0 && sort === 'per100' && c.best && c.best.per100 > 0 }" data-ui="vaal-fav-card" :data-vaal-fav="c.gem.en" @click="props.v.openGem(c.gem)">
         <div class="vw-fav-top">
           <div class="font-display vw-gem-name"><GemName :en="c.gem.en" :label="nameOf(c.gem)" /></div>
-          <button type="button" class="vw-star on" :title="tr('お気に入りから外す', 'Unfavorite')" @click.stop="toggleFav(c.gem.en)">★</button>
+          <button type="button" class="vw-star on" :title="tr('お気に入りから外す', 'Unfavorite')" data-ui="vaal-fav-unstar" @click.stop="toggleFav(c.gem.en)">★</button>
         </div>
         <div class="vw-dim">{{ c.gem.en }}</div>
         <div class="vw-fav-rt">{{ c.best ? routeLabel(c.best.route) : tr("値段がまだ", "No prices yet") }}</div>
@@ -62,7 +62,7 @@ const isBase = (route: string | undefined) => route === "buyFinished";
           <span class="vw-lnk">{{ tr("開く", "Open") }}</span>
         </div>
       </article>
-      <button type="button" class="vw-fav vw-fav-add" @click="goCalc">+ {{ tr("計算のタブで ★ を押すと増える", "Star a gem in Calculate to add it") }}</button>
+      <button type="button" class="vw-fav vw-fav-add" data-ui="vaal-favs-go-calc" @click="goCalc">+ {{ tr("計算のタブで ★ を押すと増える", "Star a gem in Calculate to add it") }}</button>
     </div>
   </section>
 </template>

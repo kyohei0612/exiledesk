@@ -306,7 +306,7 @@ const TABS = computed(() => (!props.full ? [] : [
     <div ref="scroller" @scroll="onInnerScroll">
     <div v-if="TABS.length" class="mb-2 flex flex-wrap gap-1 text-[12px]">
       <button
-        v-for="t in TABS"
+        v-for="t in TABS" :data-ui="`shelf-tab=${t.id}`"
         :key="t.id"
         type="button"
         class="g-tab !min-h-[30px] !px-4 !text-[13px] vo:!min-h-10"

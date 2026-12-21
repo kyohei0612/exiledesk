@@ -346,7 +346,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
     <!-- 目次 (押すとその種類までスクロール。スクロールしても上に残る) と検索。スマホは検索を目次の横送りの外 -->
     <input v-model="query" type="search" :placeholder="tr('文面やタグで探す (例: 耐性、ライフ)', 'Search text or tags')" class="mb-2 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-1.5 pcv:hidden" />
     <div ref="tocEl" data-mod-toc :style="stickTop ? { top: `${stickTop}px`, boxShadow: `0 -${stickTop}px 0 0 var(--exile-color-panel-toc)` } : undefined" class="sticky top-0 z-10 -mx-3 mb-4 flex flex-wrap items-center gap-1.5 bg-panel-toc/95 px-3 py-1.5 backdrop-blur vo:static vo:flex-nowrap vo:overflow-x-auto">
-      <button v-if="props.toCraft" type="button" class="tbtn mr-1 vo:shrink-0" :title="tr('アイテムのカードへ戻る', 'Back to the item')" @click="props.toCraft()">{{ tr("↑ クラフトへ", "↑ Craft") }}</button>
+      <button v-if="props.toCraft" type="button" class="tbtn mr-1 vo:shrink-0" :title="tr('アイテムのカードへ戻る', 'Back to the item')" data-ui="modtable-to-craft" @click="props.toCraft()">{{ tr("↑ クラフトへ", "↑ Craft") }}</button>
       <!-- 節の切り替えはほかのタブと同じ .g-tab (2026-10-18 オーナーの UI 点検)。細い帯に合うよう低く -->
       <template v-for="t in tocTabs" :key="t.sid">
         <!--
@@ -354,7 +354,7 @@ defineExpose({ jumpTo, jump, openRow, counts, sections });
           1 つの枠にルーンの絵・名前・数・ON / OFF。ON の間は光る枠と紫の ON。名前の所を押すと節へ、ON / OFF の所を押すと切り替え。1 つの塊なので帯の折り返しで分かれない
         -->
         <span v-if="switchOf(t.rune)" data-toc-tab data-rune-tab :aria-label="t.label" v-bind="tabGlow(t.g, t.rune ? runeEnOf(t.rune) : null)" class="g-tab !min-h-[28px] !gap-1 !pl-1.5 !pr-2 !text-[12px] vo:shrink-0" :class="[switchOf(t.rune)!.on ? 'on' : '', switchOf(t.rune)!.why ? 'opacity-40' : '']">
-          <button type="button" role="tab" :aria-selected="active === t.sid" class="inline-flex min-w-0 items-center gap-1.5" @click="jump(t.go)">
+          <button type="button" role="tab" :aria-selected="active === t.sid" data-ui="modtable-tab" class="inline-flex min-w-0 items-center gap-1.5" @click="jump(t.go)">
             <img v-if="switchOf(t.rune)!.icon" :src="switchOf(t.rune)!.icon!" alt="" class="size-5 shrink-0 object-contain" />
             {{ t.label }} <span class="rounded-full bg-black/25 px-1.5 text-[11px] tabular-nums">{{ t.count }}</span>
           </button>

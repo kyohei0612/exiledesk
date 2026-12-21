@@ -34,9 +34,9 @@ const sumUnit = computed(() => unitFor([L.ledgerTotals.value.profit, L.ledgerTot
         <span class="vw-dim">{{ nameOf(g.selected.value) }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · {{ v.attempts.value }} {{ tr("回 (① の選びのまま)", "tries (from ①)") }}</template></span>
       </div>
       <div class="vw-tiny">
-        <button type="button" class="vw-lnk" @click="L.clearCounts">{{ tr("数を期待値に戻す", "Counts to expected") }}</button>
-        <button type="button" class="vw-lnk" @click="v.clearSale">{{ tr("売値を相場に戻す", "Clear typed prices") }}</button>
-        <button type="button" class="vw-lnk" @click="L.resetLedger">{{ tr("全部 0 に", "Reset all") }}</button>
+        <button type="button" class="vw-lnk" data-ui="vaal-ledger-to-expected" @click="L.clearCounts">{{ tr("数を期待値に戻す", "Counts to expected") }}</button>
+        <button type="button" class="vw-lnk" data-ui="vaal-ledger-sale-clear" @click="v.clearSale">{{ tr("売値を相場に戻す", "Clear typed prices") }}</button>
+        <button type="button" class="vw-lnk" data-ui="vaal-ledger-reset" @click="L.resetLedger">{{ tr("全部 0 に", "Reset all") }}</button>
       </div>
       <div class="overflow-x-auto">
         <table class="vw-tbl">
@@ -50,7 +50,7 @@ const sumUnit = computed(() => unitFor([L.ledgerTotals.value.profit, L.ledgerTot
               <td class="vw-num">{{ r.perAttempt == null ? "—" : fmtQty(r.perAttempt) }}</td>
               <td class="vw-num whitespace-nowrap">
                 <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="{ 'vw-hand': r.override != null }" @update:model-value="L.setQtyValue(r.key, $event)" />
-                <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" @click="L.setQtyValue(r.key, null)">×</button>
+                <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" data-ui="vaal-ledger-qty-clear" @click="L.setQtyValue(r.key, null)">×</button>
               </td>
               <td class="vw-num">{{ cost(r.cost) }}</td>
             </tr>
@@ -66,7 +66,7 @@ const sumUnit = computed(() => unitFor([L.ledgerTotals.value.profit, L.ledgerTot
               <td />
               <td class="vw-num whitespace-nowrap">
                 <CountInput width="w-16" :model-value="s.override ?? null" :placeholder-value="0" placeholder-text="0" @update:model-value="L.setSoldValue(s.qtyKey, $event)" />
-                <button type="button" class="vw-x" :class="{ off: s.override == null }" :disabled="s.override == null" @click="L.setSoldValue(s.qtyKey, null)">×</button>
+                <button type="button" class="vw-x" :class="{ off: s.override == null }" :disabled="s.override == null" data-ui="vaal-ledger-sold-clear" @click="L.setSoldValue(s.qtyKey, null)">×</button>
               </td>
               <td class="vw-num">{{ sales(s.revenue) }}</td>
             </tr>

@@ -18,7 +18,7 @@ function go(url: string): void { void openExternal(url); close(); }
     <p class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("ExileDesk の開発を応援してもらえると嬉しいです。好きな方法を選んでください。", "Your support helps ExileDesk keep growing. Pick whichever way you like.") }}</p>
     <div class="flex flex-col gap-2 py-3">
       <button
-        v-for="l in SUPPORT_LINKS"
+        v-for="l in SUPPORT_LINKS" :data-ui="`support=${l.id}`"
         :key="l.id"
         type="button"
         class="g-plain flex items-center gap-3 rounded-lg border border-[var(--exile-color-border-subtle)] bg-[var(--exile-color-bg-surface)] px-3 py-2 text-left transition-colors hover:border-[var(--exile-color-accent-focus)]"
@@ -32,7 +32,7 @@ function go(url: string): void { void openExternal(url); close(); }
       </button>
     </div>
     <template #footer>
-      <button type="button" class="g-btn sm ml-auto" @click="close">{{ tr("閉じる", "Close") }}</button>
+      <button type="button" class="g-btn sm ml-auto" data-ui=".close" @click="close">{{ tr("閉じる", "Close") }}</button>
     </template>
   </ModalShell>
 </template>

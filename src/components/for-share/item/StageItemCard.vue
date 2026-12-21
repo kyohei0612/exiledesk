@@ -355,8 +355,8 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
           </span>
           <!-- 暗黙はティアが無いので、値を範囲の中で上下するボタン (MOD の行の ↓ の位置。2026-10-12 オーナー) -->
           <span v-if="removable && t.ranges.length" class="flex shrink-0 items-center gap-0.5">
-            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 vo:px-2 vo:py-1" :disabled="!stepImplicit(t, -1)" :title="tr('値を 1 下げる', 'Lower by 1')" @click.stop="emit('implicit', i, stepImplicit(t, -1)!)">▼</button>
-            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 vo:px-2 vo:py-1" :disabled="!stepImplicit(t, 1)" :title="tr('値を 1 上げる', 'Raise by 1')" @click.stop="emit('implicit', i, stepImplicit(t, 1)!)">▲</button>
+            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 vo:px-2 vo:py-1" :disabled="!stepImplicit(t, -1)" :title="tr('値を 1 下げる', 'Lower by 1')" data-ui="implicit-down" @click.stop="emit('implicit', i, stepImplicit(t, -1)!)">▼</button>
+            <button type="button" class="rounded px-1 text-[11px] leading-none text-white/45 hover:bg-white/10 hover:text-white/85 disabled:opacity-20 vo:px-2 vo:py-1" :disabled="!stepImplicit(t, 1)" :title="tr('値を 1 上げる', 'Raise by 1')" data-ui="implicit-up" @click.stop="emit('implicit', i, stepImplicit(t, 1)!)">▲</button>
           </span>
           <span v-else class="shrink-0" :class="tightTier ? 'w-6' : 'w-7'" />
         </p>
@@ -433,7 +433,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
           <span v-if="!modsOnly || removable || chanceOf(r.m) != null" class="flex shrink-0 items-center justify-end gap-1" :class="sideColW">
             <!-- ↓ (MOD 一覧のこの行へ) は外した。行を押すと MOD 一覧のその行を枠で囲んで見せる (2026-10-17 オーナー「この矢印めっちゃ気になる、MOD クリックでその挙動に」) -->
             <span v-if="chanceOf(r.m) != null" data-rec-part="odds" class="w-11 text-right text-[11px] tabular-nums" :class="isRareChance(chanceOf(r.m)!) ? 'font-bold text-amber-300' : 'text-[var(--exile-color-text-tertiary)]'" :title="tr(`付いた瞬間に、この${TIER}が付く確率 (その${TIER}の重み ÷ この手で付きうる全部の重み)`, 'Chance this tier rolled when it was added (tier weight ÷ total weight of everything that step could add)')">{{ fmtChance(chanceOf(r.m)!) }}</span>
-            <button v-if="removable && !r.m.unrevealed" type="button" class="rounded px-1 text-[12px] leading-none text-rose-300/70 hover:bg-rose-500/20 hover:text-rose-200 vo:px-2 vo:py-1 vo:text-[16px]" :title="tr('この MOD を外す (費用 0、1 手戻すで戻る)', 'Remove this mod (free, Undo brings it back)')" @click.stop="emit('remove', r.m.modId)">×</button>
+            <button v-if="removable && !r.m.unrevealed" type="button" data-ui="row-remove" class="rounded px-1 text-[12px] leading-none text-rose-300/70 hover:bg-rose-500/20 hover:text-rose-200 vo:px-2 vo:py-1 vo:text-[16px]" :title="tr('この MOD を外す (費用 0、1 手戻すで戻る)', 'Remove this mod (free, Undo brings it back)')" @click.stop="emit('remove', r.m.modId)">×</button>
           </span>
           <span v-else class="shrink-0" :class="leftColW" />
           <!-- rowRemove の × は右端に重ねる (列の幅・真ん中の文字の位置を変えない) -->

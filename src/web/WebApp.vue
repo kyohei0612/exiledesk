@@ -236,7 +236,7 @@ watch(() => wantPc(), (on) => {
       <a v-if="BLOG_ON && phone" data-rec-part="header-blog" :href="tr('/blog/', '/en/blog/')" class="g-btn sm" :class="phone ? PHONE_ICON : ''" :title="phone ? tr('ブログ', 'Blog') : undefined" :aria-label="phone ? tr('ブログ', 'Blog') : undefined"><template v-if="phone"><Icon name="book" class="size-4" /><span :class="PHONE_LABEL">{{ tr("ブログ", "Blog") }}</span></template><template v-else>{{ tr("ブログ", "Blog") }}</template></a>
       <button type="button" data-rec-part="header-feedback" class="g-btn sm" :class="[phone ? PHONE_ICON : '', feedbackPage ? 'on' : '']" :aria-pressed="feedbackPage" :aria-label="phone ? tr('要望・バグを送る', 'Send feedback') : undefined" :title="tr('要望やバグを送る (今の画面の状態も一緒に届きます)', 'Send feedback or bug reports (the current screen state is sent along)')" @click="imageAskFor = null; openFeedback()"><template v-if="phone"><Icon name="message" class="size-4" /><span :class="[PHONE_LABEL, tr('', '!text-[8px] tracking-tighter')]">{{ tr("要望", "Feedback") }}</span></template><template v-else>{{ tr("要望・バグを送る", "Send feedback") }}</template></button>
       <!-- 支援 (投げ銭)。リンクが 1 つも無ければ出さない (2026-10-10) -->
-      <button v-if="SUPPORT_LINKS.length" type="button" class="g-btn sm" :class="phone ? '!min-h-8 !px-1.5 text-[11px]' : ''" :title="tr('ExileDesk を支援する', 'Support ExileDesk')" @click="supportOpen = true">{{ tr("支援する", "Support") }}</button>
+      <button v-if="SUPPORT_LINKS.length" type="button" class="g-btn sm" :class="phone ? '!min-h-8 !px-1.5 text-[11px]' : ''" :title="tr('ExileDesk を支援する', 'Support ExileDesk')" data-ui="support-open" @click="supportOpen = true">{{ tr("支援する", "Support") }}</button>
       <!-- 前の「アプリ版 近日公開」の所: このサイトをアプリとしてデスクトップに置く (PWA、2026-10-17 オーナー) -->
       <InstallButton v-if="!phone" pc :phone="false" class="max-lg:hidden" />
     </header>
@@ -244,12 +244,12 @@ watch(() => wantPc(), (on) => {
     <!-- レシピの URL が読めなかった時の一言 (黙ってベース選びに着かない、recipe B9) -->
     <p v-if="recipeOpenFailed" data-recipe-open-failed class="flex items-center gap-2 bg-amber-900/40 px-4 py-1.5 text-[12px] text-amber-200">
       {{ tr(...RECIPE_UNREADABLE) }}
-      <button type="button" class="g-plain ml-auto opacity-60 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" @click="recipeOpenFailed = false">×</button>
+      <button type="button" class="g-plain ml-auto opacity-60 hover:opacity-100" :aria-label="tr('閉じる', 'Close')" data-ui="recipe-fail-close" @click="recipeOpenFailed = false">×</button>
     </p>
     <!-- ?nolog=1 で開いた時の結果 (2026-10-10) -->
     <p v-if="forgetResult" class="flex items-center gap-2 px-4 py-1.5 text-[12px]" :class="forgetResult.ok ? 'bg-emerald-900/40 text-emerald-200' : 'bg-amber-900/40 text-amber-200'">
       {{ forgetResult.text }}
-      <button type="button" class="g-plain ml-auto opacity-60 hover:opacity-100" @click="forgetResult = null">×</button>
+      <button type="button" class="g-plain ml-auto opacity-60 hover:opacity-100" data-ui="forget-close" @click="forgetResult = null">×</button>
     </p>
     <!-- ジェム・ベースなどのカードの重なり (アプリの App.vue と同じ部品) -->
     <HoverStack />

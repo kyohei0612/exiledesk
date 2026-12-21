@@ -69,14 +69,14 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
         <span>{{ g.marketLabel.value }}<template v-if="handCount"> · {{ tr("直した", "edited") }} {{ handCount }}</template></span>
         <span :class="{ 'vw-old': age.stale }">{{ tr("値段を打ったのは", "Prices typed") }} {{ age.at ? fmtWhen(age.at) : tr("いつか分からない", "unknown") }}</span>
       </div>
-      <button type="button" class="g-btn sm vw-r" @click="pricesOpen = true">{{ tr("直す ▾", "Edit ▾") }}</button>
+      <button type="button" class="g-btn sm vw-r" data-ui="vaal-prices-edit" @click="pricesOpen = true">{{ tr("直す ▾", "Edit ▾") }}</button>
     </div>
 
     <!-- 開いた形 -->
     <template v-else>
       <div class="vw-head">
         <h3 class="vw-lab vw-lab0"><span class="vw-n vw-n-f">2</span>{{ tr("値段", "Prices") }}<i>{{ tr("ジェムの値段は手で入れる (売値と買う道の買値) · 素材は相場", "Type gem prices (sell and buy) · materials from the market") }}</i></h3>
-        <button v-if="g.sale.value.level21 != null && g.sale.value.quality23 != null && g.sale.value.finished != null" type="button" class="vw-lnk ml-auto" @click="pricesOpen = false">{{ tr("畳む ▴", "Collapse ▴") }}</button>
+        <button v-if="g.sale.value.level21 != null && g.sale.value.quality23 != null && g.sale.value.finished != null" type="button" class="vw-lnk ml-auto" data-ui="vaal-prices-fold" @click="pricesOpen = false">{{ tr("畳む ▴", "Collapse ▴") }}</button>
       </div>
       <div class="vw-prices">
         <div>
@@ -85,7 +85,7 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
             <div v-for="row in SALE_ROWS" :key="row.key" class="vw-sale">
               <div>{{ row.label }}<small>{{ row.condition }}</small></div>
               <label class="vw-sale-in"><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><MoneyInput v-model="saleModel[row.key].value" width="w-24" /></label><!-- 欄の名前は label で包んで付ける (③ UX の 12、読み上げで何の欄か分かる) -->
-              <a v-if="g.tradeUrl(row.key)" class="vw-trade" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
+              <a v-if="g.tradeUrl(row.key)" class="vw-trade" :data-ui="`vaal-trade=${row.key}`" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
             </div>
           </div>
           <p :class="age.stale ? 'vw-old' : 'vw-dim'" class="vw-age">{{ tr("値段を打ったのは", "Prices typed") }} {{ age.at ? fmtWhen(age.at) : "—" }}</p>
@@ -97,26 +97,26 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
               <span class="min-w-0" aria-hidden="true">{{ m.label }}</span>
               <label class="whitespace-nowrap"><span class="sr-only">{{ m.label }}</span>
                 <MoneyInput :model-value="m.hand" :placeholder-exalted="m.pinned ?? m.market" round="up" width="w-20" :class="{ 'vw-hand': m.hand != null }" @update:model-value="setMat(m.key, $event)" />
-                <button type="button" class="vw-x" :class="{ off: m.hand == null }" :disabled="m.hand == null" @click="setMat(m.key, null)">×</button>
+                <button type="button" class="vw-x" :class="{ off: m.hand == null }" :disabled="m.hand == null" data-ui="vaal-mat-clear" @click="setMat(m.key, null)">×</button>
               </label>
             </div>
           </div>
           <div class="vw-tiny">
             <span>{{ g.marketLabel.value }}<template v-if="L.ledger.value.pricesAt"> · {{ tr("単価は", "Prices fixed at") }} {{ fmtStamp(L.ledger.value.pricesAt) }} {{ tr("時点で固定", "") }}</template></span>
-            <button type="button" class="vw-lnk" @click="L.refreshLedgerPrices">{{ tr("今の相場に更新", "Update to market") }}</button>
-            <button type="button" class="vw-lnk" @click="clearUnits">{{ tr("単価を相場に戻す", "Reset to market") }}</button>
+            <button type="button" class="vw-lnk" data-ui="vaal-mat-refresh" @click="L.refreshLedgerPrices">{{ tr("今の相場に更新", "Update to market") }}</button>
+            <button type="button" class="vw-lnk" data-ui="vaal-mat-reset" @click="clearUnits">{{ tr("単価を相場に戻す", "Reset to market") }}</button>
           </div>
           <div class="vw-tiny">
             <span>{{ buyBase ? tr("原石から作れないので、トレードで現物 (コラプト無し) の値段を使う", "Not craftable from uncut: uses a bought plain gem") : tr("低レベルのジェム本体は原石 (レベル 15〜20) の一番安い物", "Base gem: cheapest uncut gem (level 15-20)") }}</span>
-            <button type="button" class="vw-lnk" @click="g.setBaseSource(buyBase ? 'uncut' : 'buy')">{{ buyBase ? tr("原石から作る に切替", "Use uncut gem") : tr("現物を買う に切替", "Buy the gem") }}</button>
-            <a v-if="buyBase && g.baseTradeUrl()" class="vw-trade" :href="g.baseTradeUrl() ?? undefined" target="_blank" rel="noopener">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
+            <button type="button" class="vw-lnk" data-ui="vaal-base-source" @click="g.setBaseSource(buyBase ? 'uncut' : 'buy')">{{ buyBase ? tr("原石から作る に切替", "Use uncut gem") : tr("現物を買う に切替", "Buy the gem") }}</button>
+            <a v-if="buyBase && g.baseTradeUrl()" class="vw-trade" data-ui="vaal-trade=base" :href="g.baseTradeUrl() ?? undefined" target="_blank" rel="noopener">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
           </div>
         </div>
       </div>
 
       <!-- 前提 (確率は推定、ジェムごとに覚える) -->
       <div class="vw-fold">
-        <button type="button" class="vw-lnk vw-fold-btn" @click="premOpen = !premOpen">{{ premOpen ? "▾" : "▸" }} {{ tr("前提 (確率は公開されていないので推定。ここで変えられる、ジェムごとに覚える)", "Assumptions (odds are not public; edit here, kept per gem)") }}</button>
+        <button type="button" class="vw-lnk vw-fold-btn" data-ui="vaal-prem-toggle" @click="premOpen = !premOpen">{{ premOpen ? "▾" : "▸" }} {{ tr("前提 (確率は公開されていないので推定。ここで変えられる、ジェムごとに覚える)", "Assumptions (odds are not public; edit here, kept per gem)") }}</button>
         <div v-if="premOpen" class="vw-prem">
           <label>{{ tr("変化なし", "No change") }}</label><input v-model.number="g.params.value.vaalNone" type="number" min="0" step="0.05" class="num" />
           <label>{{ tr("レベル ±1 (半々)", "Level ±1") }}</label><input v-model.number="g.params.value.vaalLevel" type="number" min="0" step="0.05" class="num" />
@@ -126,7 +126,7 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
           <label>{{ tr("破壊される確率", "Destroy chance") }}</label><input v-model.number="g.params.value.crystalDestroy" type="number" min="0" max="1" step="0.05" class="num" />
           <label>{{ tr("外れた生存品の価値", "Leftover value") }}<small>{{ tr("当たりを外して残ったジェム (レベル −1・品質 21〜22% など) を、元の値段の何割で売れるとみるか (0.5 = 半値)", "Share of the original price a missed-but-surviving gem still sells for (0.5 = half)") }}</small></label><input v-model.number="g.params.value.leftoverFraction" type="number" min="0" max="1" step="0.05" class="num" />
           <p class="vw-dim col-span-2">{{ tr("レベル +1", "Level +1") }} {{ pct(g.vaalP.value.levelUp) }} / {{ tr("品質 23%", "23% quality") }} {{ pct(g.vaalP.value.qualityTop) }} / {{ tr("外れ", "Miss") }} {{ pct(g.vaalP.value.junk) }}</p>
-          <button type="button" class="vw-lnk col-span-2 justify-self-start" @click="g.resetParams">{{ tr("既定に戻す", "Reset") }}</button>
+          <button type="button" class="vw-lnk col-span-2 justify-self-start" data-ui="vaal-prem-reset" @click="g.resetParams">{{ tr("既定に戻す", "Reset") }}</button>
         </div>
       </div>
     </template>

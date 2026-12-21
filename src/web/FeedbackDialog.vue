@@ -120,9 +120,9 @@ async function send(): Promise<void> {
       <div class="mt-2 flex flex-wrap items-center gap-2">
         <div v-for="(im, i) in images" :key="im.url" class="relative">
           <img :src="im.url" alt="" class="h-16 w-16 rounded border border-white/15 object-cover" />
-          <button type="button" class="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-black/80 text-[12px] leading-none text-rose-300 ring-1 ring-white/20 hover:text-rose-100" :title="tr('外す', 'Remove')" @click="removeImage(i)">×</button>
+          <button type="button" class="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-black/80 text-[12px] leading-none text-rose-300 ring-1 ring-white/20 hover:text-rose-100" :title="tr('外す', 'Remove')" data-ui="feedback-image-remove" @click="removeImage(i)">×</button>
         </div>
-        <button v-if="images.length < MAX_IMAGES" type="button" class="g-btn sm" @click="fileEl?.click()">{{ tr("画像を付ける", "Attach image") }}</button>
+        <button v-if="images.length < MAX_IMAGES" type="button" class="g-btn sm" data-ui="feedback-image-add" @click="fileEl?.click()">{{ tr("画像を付ける", "Attach image") }}</button>
         <input ref="fileEl" type="file" accept="image/*" multiple class="hidden" @change="onPick" />
         <span class="min-w-0 text-[11px] opacity-50">{{ imageNote || tr(`貼り付け (Ctrl+V) でも付けられます · ${MAX_IMAGES} 枚まで`, `You can also paste (Ctrl+V) · up to ${MAX_IMAGES}`) }}</span>
       </div>
@@ -131,11 +131,11 @@ async function send(): Promise<void> {
       <p v-if="state === 'error'" class="mt-2 text-rose-300">{{ tr("送れなかった", "Could not send") }}: {{ errorText }}</p>
     </div>
     <template #footer>
-      <button v-if="state === 'sent'" type="button" class="g-btn sm ml-auto" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
+      <button v-if="state === 'sent'" type="button" data-ui="feedback-done" class="g-btn sm ml-auto" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
       <template v-else>
         <span v-if="!forId" class="text-[10px] opacity-40">{{ text.trim().length }} / 4000</span>
-        <button type="button" class="g-btn sm ml-auto" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
-        <button type="button" class="g-btn-red sm" :disabled="!canSend" @click="send">{{ state === "sending" ? tr("送っています…", "Sending…") : tr("送る", "Send") }}</button>
+        <button type="button" class="g-btn sm ml-auto" data-ui="feedback-cancel" @click="emit('close')">{{ tr("やめる", "Cancel") }}</button>
+        <button type="button" class="g-btn-red sm" data-ui="feedback-send" :disabled="!canSend" @click="send">{{ state === "sending" ? tr("送っています…", "Sending…") : tr("送る", "Send") }}</button>
       </template>
     </template>
   </ModalShell>

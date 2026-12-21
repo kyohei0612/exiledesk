@@ -45,11 +45,11 @@ const shown = computed((): PropRow[] => {
 
 <template>
   <label v-if="forms.length" data-runeforged class="mx-auto mt-0.5 flex w-fit cursor-pointer items-center gap-1.5 text-[11px] text-white/60 hover:text-white/85" @click.stop>
-    <input v-model="on" type="checkbox" class="size-3.5 accent-amber-400" />
+    <input v-model="on" type="checkbox" data-ui="runeforged-on" class="size-3.5 accent-amber-400" />
     {{ tr("ルーンフォージ版 (ワード) で表示", "Show as Runeforged (Ward)") }}
   </label>
   <div v-if="on && forms.length > 1" data-runeforged-forms class="flex flex-wrap justify-center gap-1 py-0.5" @click.stop>
-    <button v-for="(f, i) in forms" :key="i" type="button" class="rounded border px-1.5 py-px text-[11px] tabular-nums" :class="i === pick ? 'border-amber-300/70 bg-amber-500/15 text-amber-100' : 'border-white/15 text-white/55 hover:bg-white/5'" :aria-pressed="i === pick" :title="tr(`ルーンフォージ版 ${i + 1} (${f.name})`, `Runeforged version ${i + 1} (${f.name})`)" @click="pick = i">{{ tr(`版 ${i + 1}`, `V${i + 1}`) }}</button>
+    <button v-for="(f, i) in forms" :key="i" type="button" class="rounded border px-1.5 py-px text-[11px] tabular-nums" :class="i === pick ? 'border-amber-300/70 bg-amber-500/15 text-amber-100' : 'border-white/15 text-white/55 hover:bg-white/5'" :aria-pressed="i === pick" :title="tr(`ルーンフォージ版 ${i + 1} (${f.name})`, `Runeforged version ${i + 1} (${f.name})`)" data-ui="runeforged-ver" @click="pick = i">{{ tr(`版 ${i + 1}`, `V${i + 1}`) }}</button>
   </div>
   <p v-for="r in shown" :key="r.key" class="text-[12px] text-white/50">{{ r.label ? `${r.label}: ` : "" }}<span :class="r.key === 'ward' ? 'text-sky-200' : r.up ? 'text-rarity-magic' : 'text-white/85'">{{ r.value }}</span></p>
   <!-- 品質での伸びはゲームでも確かでない (U-18 の青の札。11-09 オーナー「ルーンフォージアイテムの品質での伸びがよくわかってないけどね」) -->

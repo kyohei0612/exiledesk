@@ -15,7 +15,7 @@ const options = computed(() => siteSkinOptions());
   <label data-site-skin-picker class="inline-flex min-w-0 items-center gap-2 whitespace-nowrap text-[11px] text-[var(--exile-color-text-secondary)]">
     <span class="vo:hidden">{{ tr("色", "Colors") }}</span>
     <select
-      :value="siteSkin"
+      :value="siteSkin" data-ui="site-skin"
       :aria-label="tr('サイトの色', 'Site colors')"
       class="min-w-0 max-w-[13rem] text-[12px] px-2 py-0.5 rounded bg-[var(--exile-color-bg-surface)] border border-[var(--exile-color-border-subtle)] focus:outline-none focus:border-[var(--exile-color-accent-focus)]"
       @change="setSiteSkin(($event.target as HTMLSelectElement).value)"

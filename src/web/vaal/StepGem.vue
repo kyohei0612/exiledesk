@@ -66,14 +66,14 @@ function onRoute(e: Event): void {
       <div class="vw-first-in">
         <input ref="inputEl" v-model="g.query.value" type="text" role="combobox" aria-autocomplete="list" aria-controls="vw-gem-list" :aria-expanded="listOpen && g.matches.value.length > 0" :aria-activedescendant="listOpen && g.matches.value.length ? `vw-gem-opt-${hi}` : undefined" spellcheck="false" class="vw-in vw-in-l" :placeholder="tr('ジェムを探す (日本語 / 英語)', 'Search gems')" @input="onInput" @focus="listOpen = true" @blur="listOpen = false" @keydown="onKey" />
         <ul v-if="listOpen && g.matches.value.length > 0" id="vw-gem-list" ref="listEl" class="vw-list" role="listbox" :aria-label="tr('ジェムの候補', 'Gem matches')"><!-- 候補は listbox / option (③ UX の 11、↑↓ と Enter で選べる・読み上げで候補と分かる) -->
-          <li v-for="(m, i) in g.matches.value" :id="`vw-gem-opt-${i}`" :key="m.en" role="option" :aria-selected="i === hi" :class="{ on: i === hi }" @mouseenter="hi = i" @mousedown.prevent="v.openGem(m)">
+          <li v-for="(m, i) in g.matches.value" :id="`vw-gem-opt-${i}`" :key="m.en" role="option" :aria-selected="i === hi" :class="{ on: i === hi }" @mouseenter="hi = i" data-ui="vaal-gem-pick" @mousedown.prevent="v.openGem(m)">
             <span>{{ m.ja }}</span><span class="vw-dim">{{ m.en }}</span>
           </li>
         </ul>
       </div>
       <div v-if="recentGems.length" class="vw-chips">
         <span class="vw-dim">{{ tr("最近見た", "Recent") }}</span>
-        <button v-for="m in recentGems" :key="m.en" type="button" class="vw-chip" @click="v.openGem(m)">{{ nameOf(m) }}</button>
+        <button v-for="m in recentGems" :key="m.en" type="button" class="vw-chip" data-ui="vaal-gem-recent" @click="v.openGem(m)">{{ nameOf(m) }}</button>
       </div>
       <p class="vw-first-p">{{ tr("次に ② ジェムの値段 3 つを入れると、道の比べと収支が出ます (素材の単価は相場で入っています)", "Then type the 3 gem prices in ② to see the routes and the ledger (material prices come from the market)") }}</p>
       <p class="vw-dim">{{ tr("ジェム名の横の ★ でお気に入りに入れると、次からは「お気に入り」のタブから前回の値段のまま開けます", "Star a gem to reopen it later from the Favorites tab with the same prices") }}</p>
@@ -85,28 +85,28 @@ function onRoute(e: Event): void {
       <div class="vw-gem min-w-0">
         <div class="font-display vw-gem-name">
           <GemName :en="g.selected.value.en" :label="nameOf(g.selected.value)" />
-          <button type="button" class="vw-star" :class="{ on: isFav(g.selected.value.en) }" :aria-pressed="isFav(g.selected.value.en)" :title="tr('お気に入り', 'Favorite')" @click="toggleFav(g.selected.value.en)">{{ isFav(g.selected.value.en) ? "★" : "☆" }}</button>
+          <button type="button" class="vw-star" :class="{ on: isFav(g.selected.value.en) }" :aria-pressed="isFav(g.selected.value.en)" :title="tr('お気に入り', 'Favorite')" data-ui="vaal-gem-fav" @click="toggleFav(g.selected.value.en)">{{ isFav(g.selected.value.en) ? "★" : "☆" }}</button>
         </div>
         <div class="vw-dim">
           {{ g.selected.value.en }} · {{ g.selected.value.spirit ? tr("スピリットジェム", "Spirit gem") : tr("スキルジェム", "Skill gem") }}<template v-if="g.selected.value.minLevel > 0"> · {{ tr("必要レベル", "Req. level") }} {{ g.selected.value.minLevel }}</template>
-          · <button type="button" class="vw-lnk" @click="repick">{{ tr("選び直す", "Change gem") }}</button>
+          · <button type="button" class="vw-lnk" data-ui="vaal-gem-repick" @click="repick">{{ tr("選び直す", "Change gem") }}</button>
         </div>
       </div>
       <div class="vw-ctl">
         <CurrencyPicker />
         <span class="vw-k">{{ tr("道", "Route") }}</span>
-        <select class="num vw-sel" :value="routeValue" @change="onRoute">
+        <select class="num vw-sel" data-ui="vaal-route-pick" :value="routeValue" @change="onRoute">
           <option value="">{{ tr("最も得に合わせる", "Follow the best") }}</option>
           <option v-for="r in g.routes.value" :key="r.id" :value="r.id">{{ r.label }}</option>
         </select>
         <div class="vw-seg">
-          <button type="button" :class="{ on: v.compareMode.value === 'attempts' }" @click="v.compareMode.value = 'attempts'">{{ tr("回数で比べる", "By attempts") }}</button>
-          <button type="button" :class="{ on: v.compareMode.value === 'budget' }" @click="v.compareMode.value = 'budget'">{{ tr("予算で比べる", "By budget") }}</button>
+          <button type="button" :class="{ on: v.compareMode.value === 'attempts' }" data-ui="vaal-compare=attempts" @click="v.compareMode.value = 'attempts'">{{ tr("回数で比べる", "By attempts") }}</button>
+          <button type="button" :class="{ on: v.compareMode.value === 'budget' }" data-ui="vaal-compare=budget" @click="v.compareMode.value = 'budget'">{{ tr("予算で比べる", "By budget") }}</button>
         </div>
-        <select v-if="v.compareMode.value === 'attempts'" v-model.number="v.attempts.value" class="num vw-sel-s">
+        <select v-if="v.compareMode.value === 'attempts'" data-ui="vaal-attempts-pick" v-model.number="v.attempts.value" class="num vw-sel-s">
           <option v-for="n in ATTEMPT_OPTIONS" :key="n" :value="n">{{ n }} {{ tr("回", "times") }}</option>
         </select>
-        <select v-else v-model.number="v.budgetDisplay.value" class="num vw-sel-s">
+        <select v-else data-ui="vaal-budget-pick" v-model.number="v.budgetDisplay.value" class="num vw-sel-s">
           <option v-for="b in v.budgetOptions.value" :key="b" :value="b">{{ b }} {{ unit }}</option>
         </select>
       </div>

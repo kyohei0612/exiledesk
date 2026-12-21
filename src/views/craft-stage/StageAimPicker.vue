@@ -111,14 +111,14 @@ function decide(): void {
     </template>
     <template #subheader>
       <p v-if="draft.length" class="mt-1 flex flex-wrap gap-1">
-        <span v-for="a in draft" :key="a.modId" class="inline-flex items-center gap-1 rounded bg-[rgba(136,136,255,0.14)] py-0.5 pl-1.5 text-[12px] text-[var(--color-rarity-magic)]">{{ chipOf(a) }}<button type="button" class="g-plain grid size-7 place-items-center opacity-60 hover:opacity-100" :title="tr('外す', 'Remove')" @click="draft = draft.filter((x) => x !== a)">×</button></span>
+        <span v-for="a in draft" :key="a.modId" class="inline-flex items-center gap-1 rounded bg-[rgba(136,136,255,0.14)] py-0.5 pl-1.5 text-[12px] text-[var(--color-rarity-magic)]">{{ chipOf(a) }}<button type="button" class="g-plain grid size-7 place-items-center opacity-60 hover:opacity-100" :title="tr('外す', 'Remove')" data-ui="aim-chip-remove" @click="draft = draft.filter((x) => x !== a)">×</button></span>
       </p>
       <p v-else class="mt-1 text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr(`狙う MOD にチェック (名前を押すと${TIER}を選べる)`, "Check the mods to target (click a name to pick a tier)") }}</p>
     </template>
     <ModTable ref="table" overlay :data="s.data.value" :item="listItem" :groups="GROUPS" :share="shareRaw" :tier-share="tierShareRaw" :row-dim="rowDim" :tier-dim="tierDim" :row-on="(r) => !!pickedOf(r)" :tier-on="isPickedTier" tier-one-line>
       <template #row-lead="{ row: r }">
         <label class="flex w-8 shrink-0 cursor-pointer items-center justify-center self-stretch">
-          <input type="checkbox" :checked="!!pickedOf(r)" :disabled="!pickedOf(r) && !!whyNot(r)" class="size-5 accent-amber-500" :aria-label="r.text" @change="toggle(r, $event)" />
+          <input type="checkbox" :checked="!!pickedOf(r)" :disabled="!pickedOf(r) && !!whyNot(r)" class="size-5 accent-amber-500" :aria-label="r.text" data-ui="aim-mod-check" @change="toggle(r, $event)" />
         </label>
       </template>
       <template #row-tag="{ row: r }">
@@ -128,13 +128,13 @@ function decide(): void {
       <!-- 幅は決めておく (T12・✓ が付いても列が動かない、1 行のまま) -->
       <template #tier-actions="{ row: r, tier: t }">
         <td class="w-[92px] py-0.5 pl-2 text-right max-md:w-[76px] max-md:shrink-0">
-          <button type="button" class="tbtn w-[84px] max-md:w-[68px] max-md:!px-0" :class="isPickedTier(r, t) ? 'on' : isCoveredTier(r, t) ? '!border-amber-400/70 !text-amber-100' : ''" :disabled="!pickedOf(r) && !!whyNot(r)" @click="pickTier(r, t)">{{ isCoveredTier(r, t) ? "✓ " : "" }}{{ tierRankLabel(t.tier) }}</button>
+          <button type="button" class="tbtn w-[84px] max-md:w-[68px] max-md:!px-0" :class="isPickedTier(r, t) ? 'on' : isCoveredTier(r, t) ? '!border-amber-400/70 !text-amber-100' : ''" :disabled="!pickedOf(r) && !!whyNot(r)" data-ui="aim-tier" @click="pickTier(r, t)">{{ isCoveredTier(r, t) ? "✓ " : "" }}{{ tierRankLabel(t.tier) }}</button>
         </td>
       </template>
     </ModTable>
     <!-- 決める (下に固定。1 つだけでも進める) -->
     <template #footer>
-      <button type="button" class="g-btn" @click="close">{{ tr("やめる", "Cancel") }}</button>
+      <button type="button" class="g-btn" data-ui="aim-cancel" @click="close">{{ tr("やめる", "Cancel") }}</button>
       <button type="button" data-rec="aim-decide" class="g-btn-red min-w-40" :class="'ml-auto'" :disabled="!draft.length" @click="decide">{{ forRoutes ? tr("比べる", "Compare") : tr("確率を見る", "See chances") }}{{ draft.length ? ` (${draft.length})` : "" }}</button>
     </template>
   </ModalShell>

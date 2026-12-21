@@ -42,14 +42,14 @@ const chance = computed(() => (sanctifyK.value != null ? fmtPct(sanctifyChanceAt
         <input type="number" min="0" step="0.05" :value="catalysingPerPct ?? CATALYSING_PER_PCT" class="h-6 w-[4.6em] rounded border border-white/15 bg-black/60 px-1 text-white/80 tabular-nums" @change="onRate" />
       </label>
       <span class="tabular-nums text-amber-200/80">{{ tr("重み", "Weight") }} ×{{ mult.toFixed(1) }}</span>
-      <button v-if="catalysingPerPct != null" type="button" class="g-plain h-6 rounded border border-white/15 px-1 text-white/70 hover:bg-white/10" :title="tr('既定に戻す', 'Reset to default')" @click="setCatalysingPerPct(null)">↺</button>
+      <button v-if="catalysingPerPct != null" type="button" class="g-plain h-6 rounded border border-white/15 px-1 text-white/70 hover:bg-white/10" :title="tr('既定に戻す', 'Reset to default')" data-ui="omen-catalysing-reset" @click="setCatalysingPerPct(null)">↺</button>
     </template>
     <template v-else>
       <label class="flex cursor-pointer items-center gap-1" :title="tr(`入れると付く倍率を決める (外すと ${SANCTIFY_MIN / 100}〜${SANCTIFY_MAX / 100} の中でランダム)`, `Pick the multiplier (off: random in ${SANCTIFY_MIN / 100}-${SANCTIFY_MAX / 100})`)">
-        <input type="checkbox" :checked="sanctifyK != null" @change="setSanctifyK(($event.target as HTMLInputElement).checked ? 100 : null)" />
+        <input type="checkbox" :checked="sanctifyK != null" data-ui="omen-sanctify-on" @change="setSanctifyK(($event.target as HTMLInputElement).checked ? 100 : null)" />
         <span>{{ tr("倍率", "Multiplier") }}</span>
       </label>
-      <select v-if="sanctifyK != null" :class="sel" :value="sanctifyK" @change="setSanctifyK(Number(($event.target as HTMLSelectElement).value))">
+      <select v-if="sanctifyK != null" data-ui="omen-sanctify-k" :class="sel" :value="sanctifyK" @change="setSanctifyK(Number(($event.target as HTMLSelectElement).value))">
         <option v-for="n in steps" :key="n" :value="n">{{ label(n) }}</option>
       </select>
       <span v-if="sanctifyK != null" data-sanctify-chance class="inline-flex items-center gap-1 tabular-nums text-amber-200/80" :title="tr('1 MOD がこの倍率以上になる確率', 'Chance that one mod gets at least this multiplier')">／ {{ chance }}<DataNote mark :hint="[tr('ゲームは聖別の倍率の出方を公表していない', 'The game does not publish how the Sanctify multiplier rolls'), tr(`範囲 ${SANCTIFY_MIN / 100}〜${SANCTIFY_MAX / 100} は Wiki の値`, `The range ${SANCTIFY_MIN / 100}-${SANCTIFY_MAX / 100} is from the wiki`), tr('範囲の中で一様 (0.01 刻み) はサイトの決め', 'Uniform within it (0.01 steps) is the site\'s assumption'), tr('% は目安として見る', 'Treat the % as an estimate')]" /></span>

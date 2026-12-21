@@ -24,6 +24,7 @@ function onChange(v: string): void {
   <label class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[11px] text-[var(--exile-color-text-secondary)]">
     <span class="max-md:hidden">{{ tr("表示通貨", "Currency") }}</span>
     <select
+      data-ui=".currency"
       :value="value"
       class="text-[12px] px-2 py-0.5 rounded bg-[var(--exile-color-bg-surface)] border border-[var(--exile-color-border-subtle)] focus:outline-none focus:border-[var(--exile-color-accent-focus)]"
       @change="onChange(($event.target as HTMLSelectElement).value)"
