@@ -3,7 +3,7 @@
 決まりの正は docs/spec/app.md (A-xx、D 節 = ヴァールの天秤はジェム部長)。12-21 の洗い出しの全部は共有メモ (side-session-notes/local_9865418d…/app-head-currency.md・app-head-history.md・app-head-vaal-settings.md)。
 
 ## やる事
-- v1.0.29 を出す (poe.ninja への乗せ替え 2b183e86c・分類 c689da147 の後)。オーナーがアプリで黄色の帯 (取れなかった分類) が出ないかを見てから (ブラック 12-21)。種類の名前 10 個 (Fragments・UncutGems・LineageSupportGems・Idols・Runes・Ritual・Expedition・Delirium・Breach・Verisium) は推測。
+- 済み: v1.0.29 を出した (版 545d00cb0、ブラックが置いた 12-21)。
 - 取引履歴 #5: `session_value` (src-tauri/src/trade_history.rs) を spawn_blocking にそろえる。呼ぶ所が market_flow (commands.rs・sweep/inner.rs、ジェム部長の持ち物) の async の中にもあるので、ジェム部長と組む。
 - ⑦ の A-60〜A-65 のうちアプリ部長の物 (A-63・A-64 = 取引履歴)。A-60・A-61 はジン部長へ。
 - カレンシーランキングの画面: B13・B14・B17〜B19 (値と分類はジン部長の持ち物、画面の外枠だけ)。
