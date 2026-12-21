@@ -112,10 +112,9 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
       // 外れの生存品は相場が無いので、前提の割合 × 元の値段の平均を空欄時の売値にする
       { slot: "other", qtyKey: "soldOther", eachKey: "eachOther", label: "その他 (外れの生存品など)", market: exp?.other.price ?? null, each: l.eachOther },
     ];
-    const c = counts.value;
     return rows.map((r) => {
-      // 売れた数も期待値の個数 (相場が揃っていない間も前提の確率から)
-      const auto = c[r.slot];
+      // 売れた数は期待値で埋めず 0 (売上はオーナーが自分で打つ。オーナー 12-21「売り上げはこっちでやるからなしでおk」、A-35)
+      const auto = 0;
       const override = l.sold[r.qtyKey] ?? null;
       const qty = override ?? auto;
       const price = r.each ?? r.market;

@@ -89,7 +89,7 @@
 
 ## F. ジェムコラプトの賭けを Web と共有 (足し 15)
 アプリの計算・プルダウン・設定をそのまま Web で使う。違いは売値の入口 (アプリ = 取引所から自動で取る、Web = 手で打つ) だけ。
-1. 分け目: 計算 = `views/gem-corrupt/` の model*.ts・materials.ts・gem-list.ts・search.ts・row-query.ts・ui.ts (持ち主は共通) と、アプリの持ち物の ledger.ts・ledger-book.ts・ledger-rows.ts・ledger-stage.ts (収支の期待値、足し 14)・expected-value.ts・前提 (AssumptionsPanel)・経路と回数と表示通貨のプルダウン。Web はこれを import して同じ値を出す。
+1. 分け目: 計算 = `views/gem-corrupt/` の model*.ts・materials.ts・gem-list.ts・search.ts・row-query.ts・ui.ts (持ち主は共通) と、アプリの持ち物の ledger.ts・ledger-book.ts・ledger-rows.ts・ledger-stage.ts (収支の使った数の期待値、足し 14。売れた数は空から手で、足し 16)・expected-value.ts・前提 (AssumptionsPanel)・経路と回数と表示通貨のプルダウン。Web はこれを import して同じ値を出す。
 2. 差し替える口は 1 つ: useGemCorrupt.ts が今は中で `useGemSale` (取引所の自動取得・門番 trade-lock) を呼んでいる。これを「売値の出どころ」を引数で受ける形にする: アプリ = `useGemSale` (今のまま)、Web = 新しい `use-gem-sale-manual.ts` (3 つの売値を手で打って localStorage、「トレードへ」の URL だけ作る)。返す形 `SalePrices` (level21・quality23・finished) は同じなので、経路・収支は何も変えない。
 3. 素材の値: Web は相場ストア (段 3 の B で poe.ninja の表) だけ。アプリの「取引所のペアのレート」(`services/trade2/exchange`、ボタンで取る) は Web では出さない (expected-value.ts・use-gem-materials.ts がこれを読むので、ペアのレートが無い時は相場ストアの値で計算する分かれ道を入口に 1 つ)。
 4. 持ち物の表: Web が読むアプリの持ち物 (ledger*.ts・expected-value.ts・AssumptionsPanel・CountInput、「トレードへ」の buildGemQuery = `services/trade2/query`) を「共通」へ移すかは owners.txt の書き換え (G-48 の印) なのでブラックへ。

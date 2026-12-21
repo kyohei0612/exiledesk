@@ -80,11 +80,11 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
    */
   function applyAttempts(n: number): void {
     if (!ledgerGem.value) return;
-    // 回数が変わったら、結晶・原石・売れた数の手入力は捨てて期待値の既定に戻す
+    // 回数が変わったら、結晶・原石の手入力は捨てて期待値の既定に戻す。売れた数は手で打つ実績なので残す (A-35、オーナー 12-21)
     // (オーナー指摘 2026-09-20:「今、前の入力が残ってしまってる」)。素材の確定分 (1 回 × N) はそのまま。
     // 下の 2 つの書き込みはどちらもこの l を元にするので、ここで消してから渡す
     const prev = ledger.value;
-    const l: GemLedger = n !== prev.attempts ? { ...prev, qty: dropChained(prev.qty), sold: {} } : prev;
+    const l: GemLedger = n !== prev.attempts ? { ...prev, qty: dropChained(prev.qty) } : prev;
     const route = l.route ?? (n > 0 && g.best.value ? g.best.value.id : null);
     const needPrices = n > 0 && Object.keys(l.prices).length === 0;
     if (route !== l.route || needPrices) {
@@ -156,10 +156,10 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   }
   function setRoute(ev: Event): void {
     const v = (ev.target as HTMLSelectElement).value;
-    // 経路を変えたら、結晶・原石・売れた数の手入力は捨てて、新しい経路の期待値に戻す (オーナー 2026-09-26:「プルダウンで
+    // 経路を変えたら、結晶・原石の手入力は捨てて、新しい経路の期待値に戻す (売れた数は残す、A-35) (オーナー 2026-09-26:「プルダウンで
     // 項目を変えた時、そこだけなぜか固定」。前の経路の数が上書きとして残っていた)
     if (!ledgerGem.value) return;
-    book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, route: v === "" ? null : (v as RouteId), qty: dropChained(ledger.value.qty), sold: {} } };
+    book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, route: v === "" ? null : (v as RouteId), qty: dropChained(ledger.value.qty) } };
   }
   /** 結晶と原石の上書きを外す (連鎖で数える既定に戻す) */
   function dropChained(qty: GemLedger["qty"]): GemLedger["qty"] {
@@ -184,7 +184,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   }
   function clearCounts(): void {
     if (!ledgerGem.value) return;
-    book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, qty: {}, sold: {} } };
+    book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, qty: {} } }; // 売れた数は期待値でないので消さない (消すのは「全部 0 に」)
   }
   function clearEach(): void {
     if (!ledgerGem.value) return;

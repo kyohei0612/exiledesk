@@ -46,7 +46,7 @@ function buyCost(r: { key: string; each: number | null; pinned: number | null; m
           <div class="flex items-center gap-3 flex-wrap text-[11px] text-[var(--exile-color-text-secondary)]">
             <!-- 画面の上と同じ表示通貨のプルダウン (同じ値につながっている。オーナー 2026-10-04「収支のとこにも同期できる同じプルダウン」) -->
             <CurrencyPicker />
-            <span>経路と回数を入れると使った数と売れた数が期待値で埋まる。実際と違う数だけ上書き</span>
+            <span>経路と回数を入れると使った数が期待値で埋まる。実際と違う数だけ上書き。売れた数は自分で入れる</span>
             <button type="button" class="underline hover:text-[var(--exile-color-accent-focus)] disabled:opacity-40" :disabled="!g.selected.value" title="上書きした数を消して、回数から出る期待値に戻します (回数・経路・単価はそのまま)" @click="clearCounts">数を期待値に戻す</button>
             <button type="button" class="underline hover:text-[var(--exile-color-accent-focus)] disabled:opacity-40" :disabled="!g.selected.value" title="手で入れた 1 個の売値を消して、上の売値 (取引所の最安) に戻します" @click="clearEach">売値を相場に戻す</button>
             <button type="button" class="underline hover:text-[var(--exile-color-accent-focus)] disabled:opacity-40" :disabled="!g.selected.value" @click="resetLedger">全部 0 に</button>
@@ -139,8 +139,9 @@ function buyCost(r: { key: string; each: number | null; pinned: number | null; m
                   <button type="button" class="ml-1 w-3 text-[11px] text-amber-300 hover:text-rose-300" :class="r.each != null ? '' : 'invisible'" :disabled="!(r.each != null)" title="手で入れた売値を消して上の売値に戻す" @click="setEach(r.eachKey, null)">×</button>
                 </td>
                 <td class="py-1.5 pl-3 text-right">
-                  <CountInput :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="r.override != null ? 'ring-1 ring-amber-500/70 rounded' : ''" @update:model-value="setSoldValue(r.qtyKey, $event)" />
-                  <button type="button" class="ml-1 w-3 text-[11px] text-amber-300 hover:text-rose-300" :class="r.override != null ? '' : 'invisible'" :disabled="!(r.override != null)" title="手で入れた数を消して期待値に戻す" @click="setSoldValue(r.qtyKey, null)">×</button>
+                  <!-- 売れた数は空 (灰色の 0) から。手で打つ (A-35、オーナー 12-21「ここ入力クリアで」) -->
+                  <CountInput :model-value="r.override ?? null" :placeholder-value="null" placeholder-text="0" :class="r.override != null ? 'ring-1 ring-amber-500/70 rounded' : ''" @update:model-value="setSoldValue(r.qtyKey, $event)" />
+                  <button type="button" class="ml-1 w-3 text-[11px] text-amber-300 hover:text-rose-300" :class="r.override != null ? '' : 'invisible'" :disabled="!(r.override != null)" title="手で入れた数を消す" @click="setSoldValue(r.qtyKey, null)">×</button>
                 </td>
                 <td class="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap">{{ income(r.revenue) }}</td>
               </tr>
