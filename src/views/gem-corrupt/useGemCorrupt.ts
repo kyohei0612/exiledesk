@@ -15,7 +15,7 @@
  * ここは取引所・門番・Tauri を import しない (Web が読むので)。
  */
 import { computed, ref, watch } from "vue";
-import { nameOf } from "../../i18n/lang";
+import { isEn, nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
 import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type RouteResult } from "./model";
@@ -63,7 +63,14 @@ export function useGemCorrupt(sources: GemCorruptSources) {
   // ---- 相場 (poe2scout、アプリ共通の相場ストア。カレンシーランキングが取った物を流用) ----
   const league = marketStore.league;
   const marketError = marketStore.error;
-  const marketLabel = marketStore.fetchedLabel;
+  // 英語の画面だけ英語に (U-61)。日本語の画面とアプリは相場ストアの字のまま
+  const marketLabel = computed<string>(() => {
+    if (!isEn.value) return marketStore.fetchedLabel.value;
+    const t = marketStore.fetchedAt.value;
+    if (!t) return "not fetched";
+    const d = new Date(t);
+    return `fetched ${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}`;
+  });
   const loadMarket = (): Promise<void> => marketStore.ensureMarket();
   const rates = marketStore.rates;
   const tradeLeague = marketStore.tradeLeague;

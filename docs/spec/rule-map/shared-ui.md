@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 140 (印 122・口 18・表 0)。印のある行 130・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 140 (印 122・口 18・表 0)。印のある行 131・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -139,7 +139,7 @@
 | U-54e | 口 | scripts/check-css-force.mjs:(頭) |
 | U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
 | U-60 | 口 | src/views/gem-corrupt/gem-list.ts:SALE_ROWS・src/views/gem-corrupt/ledger-rows.ts:crystal・src/views/gem-corrupt/ledger.ts:ok・src/views/gem-corrupt/material-names.ts:(頭)・src/views/gem-corrupt/use-gem-materials.ts:baseGemLabel ほか 2 |
-| U-61 | 口 | — |
+| U-61 | 口 | src/views/gem-corrupt/useGemCorrupt.ts:marketLabel |
 | U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |
 | U-80 | 印 | src/utils/overflow-guard.ts:MARK |
 | U-81 | 印 | src/utils/use-dismiss.ts:(頭) |
