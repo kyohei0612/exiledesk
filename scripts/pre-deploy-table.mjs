@@ -35,4 +35,9 @@ export const RELEASE_MARKS = [
   { row: "R-30", files: ["src/services/simulator/tree/tree-box-shape.ts"], owner: "シミュ" },
   { row: "R-32", files: ["src/services/simulator/tree/tree-sample.ts", "src/services/simulator/tree/tree-sample-shape.ts"], owner: "シミュ" },
   { row: "R-33", files: ["scripts/check-ja-terms.mjs", "scripts/check-engine-entry.mjs"], owner: "共通 / ジン" },
+  { row: "R-40", files: ["src-tauri/tauri.conf.json", "src-tauri/Cargo.toml", "scripts/check-app-release.mjs"], owner: "アプリ" },
+  { row: "R-41", files: ["scripts/check-app-release.mjs"], owner: "アプリ" },
+  { row: "R-42", files: ["scripts/asset-packs.mjs"], owner: "アプリ" },
+  { row: "R-43", files: ["scripts/app-latest-json.mjs", "scripts/check-app-release.mjs"], owner: "アプリ" },
+  { row: "R-44", files: ["scripts/check-app-release.mjs"], owner: "アプリ" },
 ];
