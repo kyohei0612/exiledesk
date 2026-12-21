@@ -136,6 +136,8 @@
 [data-vaal-web] .vw-sale .vw-trade { align-self: flex-start; }
 [data-vaal-web] .vw-age { margin-top: 8px; font-size: 11px; }
 [data-vaal-web] .vw-mats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+[data-vaal-web] .vw-mats .vw-mat:nth-child(odd) { background: none; } /* 2 列の時は縞にしない (左の列だけ塊になる) */
+[data-vaal-web] .vw-mats .vw-mat { border-bottom: 1px solid var(--exile-color-border-subtle); }
 [data-vaal-web] .vw-fold-s { margin-top: 10px; }
 
 /* お気に入り */

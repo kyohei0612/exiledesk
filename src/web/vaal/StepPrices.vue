@@ -8,7 +8,8 @@ import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import MoneyInput from "../../components/vaal-scales/MoneyInput.vue";
 import { SALE_ROWS, type SaleKey } from "../../views/gem-corrupt/gem-list";
-import { materialName, type NamedMaterial } from "../../views/gem-corrupt/material-names";
+import { MATERIAL_DATA_KEY, type NamedMaterial } from "../../views/gem-corrupt/material-names";
+import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { setManualBasePrice } from "../../views/gem-corrupt/use-gem-sale-manual";
 import { saleAge } from "../../views/gem-corrupt/vaal-memory";
 import { fmtStamp, money, pct } from "../../views/gem-corrupt/ui";
@@ -20,21 +21,16 @@ const props = defineProps<{ v: VaalWeb }>();
 const g = props.v.g;
 const L = props.v.ledger;
 
-// ---- 素材の単価 (相場。手で上書き = 帳簿の単価、時刻で固定)。名前はジンのデータから (G-05) ----
-const MAT_KEYS: { key: RowKey; named?: NamedMaterial; ja?: string }[] = [
-  { key: "baseGem" },
-  { key: "gcp", named: "gcp", ja: "宝石細工師のプリズム" },
-  { key: "perfectJeweller", named: "perfectJeweller", ja: "宝飾職人のオーブ (完全)" },
-  { key: "vaal", named: "vaal", ja: "ヴァールオーブ" },
-  { key: "crystal", named: "crystal", ja: "コラプトの結晶" },
-  { key: "uncut20" },
-];
+// ---- 素材の単価 (相場。手で上書き = 帳簿の単価、時刻で固定) ----
+const MAT_KEYS: RowKey[] = ["baseGem", "gcp", "perfectJeweller", "vaal", "crystal", "uncut20"];
+/** 素材 4 つの名前はジンのデータを鍵で引くだけ (今の言語の名前、読み込み前は …。G-05) */
+const named = (k: RowKey): string | null => (k in MATERIAL_DATA_KEY ? currencyHoverOf(MATERIAL_DATA_KEY[k as NamedMaterial])?.n ?? "…" : null);
 const mats = computed(() =>
-  MAT_KEYS.map((m) => {
-    const market = (g.materials.value as unknown as Record<string, number | null>)[m.key] ?? null;
-    const pinned = L.ledger.value.prices[m.key] ?? null;
-    const label = m.key === "baseGem" ? g.baseGemLabel.value : m.key === "uncut20" ? g.uncutLabel.value : materialName(m.named!, m.ja!);
-    return { key: m.key, label, market, pinned, hand: L.ledger.value.unit[m.key] ?? null };
+  MAT_KEYS.map((key) => {
+    const market = (g.materials.value as unknown as Record<string, number | null>)[key] ?? null;
+    const pinned = L.ledger.value.prices[key] ?? null;
+    const label = key === "baseGem" ? g.baseGemLabel.value : key === "uncut20" ? g.uncutLabel.value : (named(key) ?? key);
+    return { key, label, market, pinned, hand: L.ledger.value.unit[key] ?? null };
   }),
 );
 const handCount = computed(() => mats.value.filter((m) => m.hand != null).length);
@@ -45,7 +41,7 @@ function setMat(key: RowKey, val: number | null): void {
   else L.setUnit(key, val);
 }
 function clearUnits(): void {
-  for (const m of MAT_KEYS) L.setUnit(m.key, null);
+  for (const k of MAT_KEYS) L.setUnit(k, null);
 }
 const sale = (k: SaleKey) => computed({ get: () => g.sale.value[k], set: (x: number | null) => (g.sale.value = { ...g.sale.value, [k]: x }) });
 const saleModel = { level21: sale("level21"), quality23: sale("quality23"), finished: sale("finished") };
