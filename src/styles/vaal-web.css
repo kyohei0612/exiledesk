@@ -35,21 +35,21 @@
 [data-vaal-web] .vw-list li.on { background: var(--exile-color-accent-soft); color: var(--exile-color-accent-focus); }
 [data-vaal-web] .vw-gem { min-width: 0; }
 [data-vaal-web] .vw-gem-name { font-size: 20px; font-weight: 700; letter-spacing: 0.06em; }
-[data-vaal-web] .vw-ctl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-left: auto; }
 [data-vaal-web] .vw-k { color: var(--exile-color-text-tertiary); font-size: 11px; }
 [data-vaal-web] .vw-sel { min-width: 11rem; max-width: 16rem; }
 [data-vaal-web] .vw-seg { display: inline-flex; border: 1px solid var(--exile-color-border-brass); border-radius: 10px; overflow: hidden; }
 [data-vaal-web] .vw-seg button { padding: 3px 12px; font-size: 12px; color: var(--exile-color-text-secondary); }
 [data-vaal-web] .vw-seg button.on { color: var(--exile-color-text-primary); background: var(--exile-color-bg-elevated); box-shadow: inset 0 -2px 0 var(--exile-color-vaal-red); }
-[data-vaal-web] .vw-lab { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 18px 0 8px; font-family: var(--exile-font-family-display); font-weight: 700; font-size: 16px; letter-spacing: 0.06em; }
-[data-vaal-web] .vw-lab i { font: 400 11px var(--exile-font-family-sans); font-style: normal; color: var(--exile-color-text-tertiary); letter-spacing: 0; }
-[data-vaal-web] .vw-n { display: inline-grid; place-items: center; width: 19px; height: 19px; flex: none; border: 1px solid var(--exile-color-vaal-red); border-radius: 50%; color: var(--exile-color-vaal-red-hi); font-size: 11px; }
-[data-vaal-web] .vw-sale { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--exile-color-border-subtle); border-radius: 10px; background: var(--exile-color-bg-surface); font-size: 13px; }
-[data-vaal-web] .vw-sale small { display: block; color: var(--exile-color-text-tertiary); font-size: 11px; line-height: 1.35; }
 [data-vaal-web] .vw-trade { display: inline-block; margin-top: 6px; padding: 1px 9px; border: 1px solid var(--exile-color-border-brass); border-radius: 8px; color: var(--exile-color-text-secondary); font-size: 11px; white-space: nowrap; text-decoration: none; }
 [data-vaal-web] .vw-trade:hover { color: var(--exile-color-text-primary); border-color: var(--exile-color-accent-focus); }
 [data-vaal-web] .vw-mat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 5px 4px; font-size: 13px; color: var(--exile-color-text-secondary); }
 [data-vaal-web] .vw-mat:nth-child(odd) { background: rgba(255, 255, 255, 0.025); }
+/* 素材の行 (12-22): ふだんは字、直すで欄。直した行は琥珀の字と「直した」 */
+[data-vaal-web] .vw-mat-v { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+[data-vaal-web] .vw-mat-n { color: var(--exile-color-text-primary); font-variant-numeric: tabular-nums; }
+[data-vaal-web] .vw-mat-v .vw-lnk { font-size: 12px; }
+[data-vaal-web] .vw-tbl .vw-cellm { justify-content: flex-end; } /* 収支の単価・売値の「直す」(MoneyCell) は右に寄せる */
+[data-vaal-web] .vw-mat-tag { margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; color: var(--exile-color-vaal-hand); font-size: 10px; font-weight: 400; }
 [data-vaal-web] .vw-mat small { grid-column: 1 / -1; color: var(--exile-color-text-tertiary); font-size: 11px; }
 [data-vaal-web] .vw-hand { box-shadow: 0 0 0 1px var(--exile-color-vaal-hand); border-radius: 6px; }
 [data-vaal-web] .vw-x { width: 12px; margin-left: 4px; color: var(--exile-color-vaal-hand); font-size: 11px; }
@@ -58,13 +58,11 @@
 [data-vaal-web] .vw-lnk:hover { color: var(--exile-color-accent-focus); }
 [data-vaal-web] .vw-tiny { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; color: var(--exile-color-text-tertiary); font-size: 11px; }
 [data-vaal-web] .vw-fold { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--exile-color-border-subtle); }
-[data-vaal-web] .vw-fold-btn { display: block; text-align: left; }
 [data-vaal-web] .vw-fold p { margin-top: 6px; line-height: 1.7; }
 [data-vaal-web] .vw-prem { display: grid; grid-template-columns: minmax(0, 28rem) 72px; justify-content: start; gap: 4px 8px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--exile-color-text-secondary); }
 
 /* ③ 道を比べる */
 [data-vaal-web] .vw-card { border: 1px solid var(--exile-color-border-subtle); border-radius: 14px; background: var(--exile-color-bg-solid, var(--exile-color-bg-elevated)); padding: 14px 16px; }
-[data-vaal-web] .vw-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; margin-bottom: 14px; border-color: var(--exile-color-vaal-red-edge); box-shadow: 0 0 0 1px var(--exile-color-vaal-red-soft), 0 0 40px var(--exile-color-vaal-glow); background: linear-gradient(160deg, var(--exile-color-vaal-hero), var(--exile-color-bg-solid, var(--exile-color-bg-elevated)) 55%); }
 [data-vaal-web] .vw-kick { font-family: var(--exile-font-family-display); font-weight: 700; font-size: 11px; letter-spacing: 0.2em; color: var(--exile-color-vaal-red-hi); }
 [data-vaal-web] .vw-rn { margin: 2px 0 4px; font-family: var(--exile-font-family-display); font-weight: 700; font-size: 20px; letter-spacing: 0.05em; }
 [data-vaal-web] .vw-big { font-family: var(--exile-font-family-display); font-weight: 700; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -113,22 +111,35 @@
 [data-vaal-web] .vw-tabs button { padding: 10px 18px; color: var(--exile-color-text-secondary); font-size: 14px; }
 [data-vaal-web] .vw-tabs button.on { color: var(--exile-color-text-primary); box-shadow: inset 0 -2px 0 var(--exile-color-vaal-red); }
 [data-vaal-web] .vw-tabs b { margin-left: 6px; font-weight: 400; font-size: 11px; color: var(--exile-color-text-tertiary); }
-[data-vaal-web] .vw-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-[data-vaal-web] .vw-steps button { padding: 6px 10px; border: 1px solid var(--exile-color-border-subtle); border-radius: 8px; background: var(--exile-color-bg-surface); color: var(--exile-color-text-secondary); font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-vaal-web] .vw-steps button.on { color: var(--exile-color-text-primary); border-color: var(--exile-color-vaal-red-edge); box-shadow: inset 0 -2px 0 var(--exile-color-vaal-red); }
-[data-vaal-web] .vw-steps button.off { color: var(--exile-color-text-tertiary); }
 
 /* 段の枠 (① 〜 ④)。まだの段は薄く */
 [data-vaal-web] .vw-step { position: relative; margin-bottom: 14px; scroll-margin-top: 120px; }
-[data-vaal-web] .vw-step.vw-off { opacity: 0.55; }
-[data-vaal-web] .vw-lab0 { margin: 0 0 10px; }
-[data-vaal-web] .vw-n-f { background: var(--exile-color-vaal-red); color: var(--exile-color-text-primary); }
-[data-vaal-web] .vw-off .vw-lab0 { margin: 0; }
 
 /* ① 選ぶ前 (大きな探し) / 選んだ後 (1 行) */
 [data-vaal-web] .vw-first { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 12px 12px; text-align: center; }
 [data-vaal-web] .vw-first-h { font-family: var(--exile-font-family-display); font-weight: 700; font-size: 24px; letter-spacing: 0.12em; }
 [data-vaal-web] .vw-first-p { color: var(--exile-color-text-secondary); font-size: 12px; }
+/* 作り方 (CraftSteps.vue、オーナー 12-22): アイコン付きの 3 段。最初の画面と「作り方」のポップアップで同じ物 */
+[data-vaal-web] .vw-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(860px, 100%); margin: 6px 0 2px; padding: 0; list-style: none; counter-reset: how; text-align: left; }
+[data-vaal-web] .vw-how li { position: relative; padding: 12px 14px 12px; border: 1px solid var(--exile-color-border-subtle); border-radius: 10px; background: var(--exile-color-bg-surface); counter-increment: how; }
+[data-vaal-web] .vw-how-ic { display: flex; gap: 4px; margin-bottom: 6px; }
+[data-vaal-web] .vw-how-ic img { width: 34px; height: 34px; object-fit: contain; }
+[data-vaal-web] .vw-how b { display: flex; align-items: baseline; gap: 8px; color: var(--exile-color-text-primary); font-size: 13px; }
+[data-vaal-web] .vw-how b::before { color: var(--exile-color-vaal-red-hi); font-family: var(--exile-font-family-display); content: counter(how); }
+[data-vaal-web] .vw-how b small { color: var(--exile-color-text-tertiary); font-size: 11px; font-weight: 400; }
+[data-vaal-web] .vw-how p { margin-top: 4px; color: var(--exile-color-text-secondary); font-size: 12px; line-height: 1.6; }
+[data-vaal-web] .vw-how-s li { padding: 10px 12px; }
+[data-vaal-web] .vw-how-s .vw-how-ic img { width: 28px; height: 28px; }
+/* 見出しの「作り方」とポップアップ */
+[data-vaal-web] .vw-howbtn { margin-left: auto; padding: 3px 12px; border: 1px solid var(--exile-color-vaal-red-edge); border-radius: 999px; color: var(--exile-color-text-primary); font-size: 12px; }
+[data-vaal-web] .vw-howbtn:hover { background: var(--exile-color-vaal-red-soft); }
+[data-vaal-web] .vw-dlg-back { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--exile-color-bg-canvas) 78%, transparent); }
+[data-vaal-web] .vw-dlg { width: min(900px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 18px 20px 20px; border: 1px solid var(--exile-color-vaal-red-edge); border-radius: 14px; background: var(--exile-color-bg-canvas); box-shadow: 0 0 40px var(--exile-color-vaal-glow); outline: none; }
+[data-vaal-web] .vw-dlg-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+[data-vaal-web] .vw-dlg-h h2 { font-family: var(--exile-font-family-display); font-weight: 700; font-size: 18px; letter-spacing: 0.08em; }
+[data-vaal-web] .vw-dlg-x { width: 32px; height: 32px; border-radius: 8px; color: var(--exile-color-text-secondary); font-size: 20px; line-height: 1; }
+[data-vaal-web] .vw-dlg-x:hover { background: var(--exile-color-vaal-red-soft); color: var(--exile-color-text-primary); }
+[data-vaal-web] .vw-dlg .vw-how { width: 100%; }
 [data-vaal-web] .vw-first-in { position: relative; width: min(520px, 100%); text-align: left; }
 [data-vaal-web] .vw-in-l { padding: 12px 14px; font-size: 15px; border-color: var(--exile-color-vaal-red-edge); }
 [data-vaal-web] .vw-chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
@@ -140,22 +151,27 @@
 [data-vaal-web] .vw-star.on { color: var(--exile-color-vaal-hand); }
 [data-vaal-web] .vw-star:hover { color: var(--exile-color-accent-focus); }
 
-/* ② 畳んだ 1 行 / 開いた形 (左 = ジェムの値段 3 つ、右 = 素材の単価) */
-[data-vaal-web] .vw-fold1 { display: flex; align-items: center; gap: 14px; }
-[data-vaal-web] .vw-fsum { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--exile-color-text-secondary); font-size: 12px; }
-[data-vaal-web] .vw-fsum b { color: var(--exile-color-text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* ② (左 = ジェムの値段 3 つ、右 = 素材の単価。12-22 から畳まない) */
 [data-vaal-web] .vw-old { color: var(--exile-color-vaal-hand); }
-[data-vaal-web] .vw-r { margin-left: auto; flex: none; }
-[data-vaal-web] .vw-prices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
 [data-vaal-web] .vw-sub { margin-bottom: 8px; font-family: var(--exile-font-family-display); font-weight: 700; font-size: 14px; letter-spacing: 0.06em; }
-[data-vaal-web] .vw-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-[data-vaal-web] .vw-sale-in { align-self: flex-end; }
-[data-vaal-web] .vw-sale .vw-trade { align-self: flex-start; }
 [data-vaal-web] .vw-age { margin-top: 8px; font-size: 11px; }
 [data-vaal-web] .vw-mats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
 [data-vaal-web] .vw-mats .vw-mat:nth-child(odd) { background: none; } /* 2 列の時は縞にしない (左の列だけ塊になる) */
 [data-vaal-web] .vw-mats .vw-mat { border-bottom: 1px solid var(--exile-color-border-subtle); }
 [data-vaal-web] .vw-fold-s { margin-top: 10px; }
+/* 12-22 オーナー: ② の頭の「比べ方」1 行 (① から移した)・ジェムの値段の単位の切り替え・欄の右の単位・小さな札の「/ 20 回」 */
+[data-vaal-web] .vw-cmp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; background: var(--exile-color-bg-surface); }
+[data-vaal-web] .vw-cmp-i { display: inline-flex; align-items: center; gap: 8px; }
+[data-vaal-web] .vw-cmp .vw-sel { width: 20rem; max-width: 100%; } /* 英語の道の名前 (Self-craft (Vaal → Crystallised Corruption)) が切れない */
+[data-vaal-web] .vw-subrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+[data-vaal-web] .vw-subrow .vw-sub { margin-bottom: 0; }
+[data-vaal-web] .vw-moneyin { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+/* 単位のプルダウン (UnitPick.vue、高貴 / カオス / 神。オーナー 12-22): 欄の右の小さな選び */
+[data-vaal-web] .vw-unit { flex: none; width: auto; min-width: 0; max-width: none; height: 26px; padding: 0 22px 0 8px; border: 1px solid var(--exile-color-border-subtle); border-radius: 6px; background-color: var(--exile-color-bg-sunken, var(--exile-color-bg-surface)); color: var(--exile-color-text-primary); font-size: 12px; }
+[data-vaal-web] .vw-p-per { font: 400 11px var(--exile-font-family-sans); }
+/* 12-22 オーナー「ここも情報過多みずらい」: ③ ははじめ名前と大きな数字だけ (1 列)、「他の結果も見る」で費用・内訳・ほかの道を開く */
+[data-vaal-web] .vw-more { display: inline-block; margin-top: 12px; padding: 3px 12px; border: 1px solid var(--exile-color-border-brass); border-radius: 8px; color: var(--exile-color-text-secondary); font-size: 12px; }
+[data-vaal-web] .vw-more:hover { color: var(--exile-color-text-primary); border-color: var(--exile-color-accent-focus); }
 
 /* お気に入り */
 [data-vaal-web] .vw-sort { display: inline-flex; gap: 6px; align-items: baseline; color: var(--exile-color-text-tertiary); font-size: 11px; }
@@ -180,7 +196,6 @@
 /* 幅ごと (下に置く = 上の物より後に効く) */
 /* 12-21 ジェム部長の確かめ ③ UX の直し (デザイン部長) */
 [data-vaal-web] .vw-prem label small { display: block; color: var(--exile-color-text-tertiary); font-size: 11px; line-height: 1.4; } /* 10: 名前の下に 1 行の意味。欄は名前の横に寄せる (上の 28rem) */
-[data-vaal-web] .vw-per100 { margin: 2px 0 6px; font-size: 11px; } /* 4: 100 あたりの意味 */
 [data-vaal-web] .vw-help { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 2px; border: 1px solid var(--exile-color-border-subtle); border-radius: 50%; font-size: 10px; font-style: normal; line-height: 1; color: var(--exile-color-text-tertiary); cursor: help; vertical-align: 1px; } /* 7: 赤字の率の前提 */
 [data-vaal-web] .vw-help:focus-visible { outline: 1px solid var(--exile-color-accent-focus); }
 [data-vaal-web] .vw-out th { padding: 0 0 4px 10px; font-size: 10px; font-weight: 400; text-align: left; color: var(--exile-color-text-tertiary); } /* 3: 内訳の列の見出し */
@@ -188,25 +203,109 @@
 [data-vaal-web] .vw-out th.vw-num { text-align: right; }
 [data-vaal-web] .vw-nosale b { font-family: inherit; font-size: 14px; font-weight: 400; color: var(--exile-color-text-tertiary); } /* 8: 売れた数が 0 の間の収支は灰色の字 */
 
+/* ============ 12-22 練り直し (オーナー「全体UX強化してバランスよく…自分でいじって調整出来るように…注目する所はしっかり強調で大きく」) ============ */
+/* B-3 進むと畳まれる (オーナー 12-22「これで」): 上から ジェム → 値段 → 答え → 他の結果 → 収支 の 1 本道。済んだ段は 1 行に畳む。
+   段の頭に印 (✓ 済んだ・● 今・○ まだ)。値段はそろったら 1 行の要約 (StepPrices.vue の folded) */
+[data-vaal-web] .vw-flow > .vw-card { position: relative; margin-left: 30px; }
+[data-vaal-web] .vw-flow > .vw-card::before { position: absolute; top: 16px; left: -30px; width: 20px; height: 20px; color: var(--exile-color-text-tertiary); font-size: 13px; line-height: 20px; text-align: center; content: "○"; }
+[data-vaal-web] .vw-flow > .vw-card:first-child::before, [data-vaal-web] .vw-flow > .vw-bench-done::before { color: var(--exile-color-signal-up, var(--exile-color-text-secondary)); content: "✓"; }
+[data-vaal-web] .vw-flow > .vw-res-on::before { color: var(--exile-color-vaal-red-hi); content: "●"; }
+[data-vaal-web] .vw-bench-folded { padding-top: 12px; padding-bottom: 12px; }
+[data-vaal-web] .vw-psum-v { min-width: 0; font-variant-numeric: tabular-nums; }
+[data-vaal-web] .vw-res.vw-res-on { border-color: var(--exile-color-vaal-red-edge); box-shadow: 0 0 0 1px var(--exile-color-vaal-red-soft), 0 0 40px var(--exile-color-vaal-glow); background: linear-gradient(160deg, var(--exile-color-vaal-hero), var(--exile-color-bg-solid, var(--exile-color-bg-elevated)) 60%); }
+[data-vaal-web] .vw-res .vw-kick { margin-bottom: 4px; }
+[data-vaal-web] .vw-res .vw-rn { font-size: 18px; line-height: 1.35; }
+[data-vaal-web] .vw-res .vw-big { margin-top: 6px; font-size: 56px; line-height: 1.05; }
+[data-vaal-web] .vw-per { margin-top: 6px; color: var(--exile-color-text-secondary); font-size: 12px; line-height: 1.6; }
+[data-vaal-web] .vw-res-wait { margin: 4px 0 2px; color: var(--exile-color-text-tertiary); font-size: 13px; line-height: 1.7; }
+/* 他の結果 (開いた時だけ全幅): 左に選んだ道の数、右に結果の内訳 */
+[data-vaal-web] .vw-more-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 22px; align-items: start; }
+[data-vaal-web] .vw-more-top .vw-kv { margin-top: 0; }
+[data-vaal-web] .vw-sub-gap { margin-top: 18px; }
+/* 値段の段の中 (12-22) */
+[data-vaal-web] .vw-sec-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--exile-font-family-display); font-weight: 700; font-size: 16px; letter-spacing: 0.06em; }
+[data-vaal-web] .vw-sec-h i { font: 400 11px var(--exile-font-family-sans); font-style: normal; color: var(--exile-color-text-tertiary); letter-spacing: 0; }
+[data-vaal-web] .vw-subrow { margin-bottom: 10px; }
+/* ジェムの値段 3 つ = 1 行ずつ (名前と条件 | 欄 | トレードへ) */
+[data-vaal-web] .vw-rows { display: grid; gap: 8px; }
+[data-vaal-web] .vw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 10px 12px; border: 1px solid var(--exile-color-border-subtle); border-radius: 10px; background: var(--exile-color-bg-surface); font-size: 14px; }
+[data-vaal-web] .vw-row-l small { display: block; margin-top: 2px; color: var(--exile-color-text-tertiary); font-size: 11px; line-height: 1.35; }
+[data-vaal-web] .vw-row .vw-trade { margin-top: 0; justify-self: start; }
+/* 素材の単価・確率の前提 = 1 行の要約 (✓) → 直す */
+[data-vaal-web] .vw-sumrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12px; }
+[data-vaal-web] .vw-sum-k { min-width: 6.5em; color: var(--exile-color-text-primary); font-weight: 600; font-size: 13px; }
+[data-vaal-web] .vw-ok { color: var(--exile-color-signal-up, var(--exile-color-text-secondary)); }
+[data-vaal-web] .vw-sumrow b { color: var(--exile-color-text-primary); font-weight: 600; }
+[data-vaal-web] .vw-sum-btn { margin-left: auto; font-size: 12px; }
+[data-vaal-web] .vw-fold .vw-mats { margin-top: 8px; }
+/* 答えの札のすぐ下の比べ方 (横に並べる、名前 | 選び) */
+[data-vaal-web] .vw-res .vw-cmp { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--exile-color-border-subtle); border-radius: 0; background: none; }
+[data-vaal-web] .vw-res .vw-cmp-i, [data-vaal-web] .vw-res .vw-cmp > label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
+[data-vaal-web] .vw-res .vw-cmp .vw-sel { width: 20rem; min-width: 0; max-width: none; }
+[data-vaal-web] .vw-res .vw-cmp .vw-sel-s { width: 9rem; min-width: 0; max-width: none; }
+/* 下の畳み (他の結果・収支) = 押せる 1 行 */
+[data-vaal-web] .vw-foldrow { display: flex; width: 100%; align-items: baseline; gap: 12px; flex-wrap: wrap; text-align: left; }
+[data-vaal-web] .vw-foldrow-k { font-family: var(--exile-font-family-display); font-weight: 700; font-size: 15px; letter-spacing: 0.05em; color: var(--exile-color-text-primary); }
+[data-vaal-web] .vw-foldrow i { font-style: normal; font-size: 11px; color: var(--exile-color-text-tertiary); }
+[data-vaal-web] .vw-foldrow:hover .vw-foldrow-k { color: var(--exile-color-accent-focus); }
+[data-vaal-web] .vw-more-cap { margin: 12px 0 8px; }
+/* 前提の畳み: 閉じていても今の確率が見える */
+[data-vaal-web] .vw-prem-sum { margin-left: 10px; color: var(--exile-color-text-tertiary); font-size: 11px; }
+[data-vaal-web] .vw-prem-sum b { color: var(--exile-color-text-primary); font-weight: 600; }
+
 @media (max-width: 1023px) {
-  [data-vaal-web] .vw-hero, [data-vaal-web] .vw-prices { grid-template-columns: minmax(0, 1fr); }
+  [data-vaal-web] .vw-more-top { grid-template-columns: minmax(0, 1fr); }
   [data-vaal-web] .vw-favs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-vaal-web] .vw-hist { grid-template-columns: minmax(0, 1fr); }
 }
 /* スマホ (U-50): 1 列のまま、段の中も縦に。段の札は字を詰める */
 @media (max-width: 767px) {
-  [data-vaal-web] .vw-three, [data-vaal-web] .vw-mats, [data-vaal-web] .vw-favs { grid-template-columns: minmax(0, 1fr); }
-  [data-vaal-web] .vw-ctl { margin-left: 0; }
+  [data-vaal-web] .vw-mats, [data-vaal-web] .vw-favs { grid-template-columns: minmax(0, 1fr); }
   [data-vaal-web] .vw-gemrow { flex-wrap: wrap; }
-  [data-vaal-web] .vw-fold1 { flex-wrap: wrap; }
-  [data-vaal-web] .vw-fsum { flex-direction: column; gap: 6px; }
-  [data-vaal-web] .vw-steps button { padding: 5px 6px; font-size: 11px; }
   [data-vaal-web] .vw-tabs button { padding: 9px 12px; }
   [data-vaal-web] .vw-first { padding: 18px 4px; }
+  [data-vaal-web] .vw-how { grid-template-columns: minmax(0, 1fr); }
+  [data-vaal-web] .vw-how li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+  [data-vaal-web] .vw-how-ic { grid-row: span 2; flex-direction: column; margin: 0; }
+  [data-vaal-web] .vw-howbtn { margin-left: 0; }
   [data-vaal-web].vw { padding: 10px 10px 90px; }
   [data-vaal-web] .vw-tbl { min-width: 0; font-size: 11px; } /* スマホは表を横に送らず詰める */
   [data-vaal-web] .vw-tbl td:first-child { min-width: 6.5em; } /* 行の名前が 1 文字ずつ折れない */
   [data-vaal-web] .vw-tbl th, [data-vaal-web] .vw-tbl td { padding-left: 6px; }
-  [data-vaal-web] .vw-big { font-size: 32px; }
+  [data-vaal-web] .vw-big, [data-vaal-web] .vw-res .vw-big { font-size: 44px; }
   [data-vaal-web] .vw-sticky { margin: 0 -10px 12px; padding: 4px 10px 8px; }
+  [data-vaal-web] .vw-row { grid-template-columns: minmax(0, 1fr) auto; } /* スマホは名前を 1 行目、欄とトレードを 2 行目 */
+  [data-vaal-web] .vw-row-l { grid-column: 1 / -1; }
+  [data-vaal-web] .vw-cmp-i { flex: 1 1 100%; } /* 12-22: 比べ方は 1 行ずつ全幅 (道の名前が切れない) */
+  [data-vaal-web] .vw-cmp-i { min-width: 0; }
+  [data-vaal-web] .vw-cmp .vw-cmp-i select { flex: 1; width: auto; min-width: 0; max-width: none; }
+  [data-vaal-web] .vw-res .vw-cmp .vw-sel, [data-vaal-web] .vw-res .vw-cmp .vw-sel-s { width: auto; }
+  /* 収支の表 (12-22): スマホは横に送らず、1 行を 名前 + 小さな札 (単価・1 回の数・使った数・費用) に組み替える */
+  [data-vaal-web] .vw-tbl, [data-vaal-web] .vw-tbl tbody, [data-vaal-web] .vw-tbl thead { display: block; width: 100%; }
+  [data-vaal-web] .vw-tbl thead tr { display: block; }
+  [data-vaal-web] .vw-tbl thead th { display: none; }
+  [data-vaal-web] .vw-tbl thead th:first-child { display: block; padding: 10px 0 4px; text-align: left; }
+  [data-vaal-web] .vw-tbl tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding: 8px 6px; }
+  [data-vaal-web] .vw-tbl tbody td { display: flex; flex-direction: column; align-items: flex-start; padding: 0; text-align: left; }
+  [data-vaal-web] .vw-tbl .vw-cellm { flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; } /* 直している時は欄と単位の後ろで折り返す */
+  [data-vaal-web] .vw-tbl tbody tr:nth-child(n) td { background: none; } /* 縞はマスでなく行に付ける (マスごとだと箱に見える) */
+  [data-vaal-web] .vw-tbl tbody tr:nth-child(odd):not(.vw-tot) { background: rgba(255, 255, 255, 0.025); }
+  [data-vaal-web] .vw-tbl tbody tr { border-bottom: 1px solid var(--exile-color-border-subtle); }
+  [data-vaal-web] .vw-tbl tbody td:first-child { grid-column: 1 / -1; min-width: 0; }
+  [data-vaal-web] .vw-tbl tbody td:empty { display: none; }
+  [data-vaal-web] .vw-tbl tbody td[data-k]::before { margin-bottom: 2px; color: var(--exile-color-text-tertiary); font-size: 10px; content: attr(data-k); }
+  [data-vaal-web] .vw-tbl .vw-tot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  [data-vaal-web] .vw-tbl .vw-tot td:first-child { grid-column: auto; }
+  [data-vaal-web] .vw-tbl .vw-tot { border-top: 1px solid var(--exile-color-border-brass); }
+  [data-vaal-web] .vw-tbl .vw-tot td { border-top: 0; }
+  [data-vaal-web] .vw-tbl tbody td:has(label.vw-cellm) { grid-column: 1 / -1; } /* 直している単価・売値は札を横いっぱいに (欄と単位が隣の札に重ならない) */
+  [data-vaal-web] .vw-flow > .vw-card { margin-left: 24px; }
+  [data-vaal-web] .vw-flow > .vw-card::before { left: -24px; }
+  /* 単位のプルダウン (12-22): スマホは細く。素材は名前を 1 行目・欄と単位を 2 行目 (名前が細く折れない) */
+  [data-vaal-web] .vw-unit { padding: 0 16px 0 6px; }
+  [data-vaal-web] .vw-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+  [data-vaal-web] .vw-row .vw-row-l { flex: 1 1 100%; }
+  [data-vaal-web] .vw-row .vw-trade { margin-left: auto; }
+  [data-vaal-web] .vw-mats .vw-mat { grid-template-columns: minmax(0, 1fr); }
+  [data-vaal-web] .vw-mats .vw-mat > label { justify-self: end; }
 }

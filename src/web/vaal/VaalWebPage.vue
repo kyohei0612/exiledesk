@@ -1,11 +1,11 @@
 <!--
   VaalWebPage.vue — Web のヴァールの天秤 (ジェムコラプトの賭け) のページ (U-49g、?page=vaal、スイッチ vaalGemWeb の下)
-  U1T (12-21): 上のタブ「計算 / ★ お気に入り / 履歴」。計算 = U1 の手順 (① ジェム → ② 値段 → ③ 道を比べる → ④ 収支)。
-  タブと段の札は付いて来る (sticky)。モックは docs/org/design/notes/vaal-gem-1221/u1t.html と ux/u1t-*.png
+  U1T (12-21): 上のタブ「計算 / ★ お気に入り / 履歴」(付いて来る、sticky)。計算 = 作業台 (案 A、オーナー 12-22「A 作業台」): 左で値段、右に一番得な道と期待値。
+  ① 〜 ④ の段の札は 12-22 に無くした (1 ページを上から読めば済む)。モックは docs/org/design/notes/vaal-gem-1221/u1t.html と ux/u1t-*.png
   差し色はこの画面の中だけいつもヴァールの赤 (印 data-vaal-web、style.css の --exile-color-vaal-*)。計算と覚える所はジェム部長の部品 (app.md A-30〜A-36)
 -->
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import "../../styles/vaal-web.css";
 import { useVaalWeb } from "./use-vaal-web";
@@ -15,7 +15,8 @@ import VaalHistory from "./VaalHistory.vue";
 import { favs, history } from "../../views/gem-corrupt/vaal-memory";
 import { closeVaalPage } from "../vaal-page";
 import ModeTabs from "../../components/for-share/ModeTabs.vue";
-import { goStep, STEP_IDS, vaalTab, type VaalTab } from "./vaal-tab";
+import { vaalTab, type VaalTab } from "./vaal-tab";
+import HowToDialog from "./HowToDialog.vue";
 
 const v = useVaalWeb();
 const TABS: { id: VaalTab; ja: string; en: string }[] = [
@@ -25,29 +26,12 @@ const TABS: { id: VaalTab; ja: string; en: string }[] = [
 ];
 const count = (id: VaalTab): number | null => (id === "fav" ? favs.value.length : id === "hist" ? history.value.length : null);
 const setTab = (t: VaalTab): void => void (vaalTab.value = t);
-const STEPS = [
-  ["① ジェム", "① Gem"],
-  ["② 値段", "② Prices"],
-  ["③ 道を比べる", "③ Routes"],
-  ["④ 収支", "④ Ledger"],
-] as const;
-
-// 今見ている段 (帯の下に頭が来た一番下の段)
-const active = ref(0);
-function onScroll(): void {
-  let a = 0;
-  STEP_IDS.forEach((id, i) => {
-    const top = document.getElementById(id)?.getBoundingClientRect().top;
-    if (top != null && top < 170) a = i;
-  });
-  active.value = a;
-}
+/** 「作り方」のポップアップ (オーナー 12-22「作り方はここの欄でいつでも見れるように」)。どの段でも開ける、ページの中だけ */
+const howOpen = ref(false);
 onMounted(() => {
   void v.g.loadMarket();
   v.openLast();
-  window.addEventListener("scroll", onScroll, { passive: true });
 });
-onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 </script>
 
 <template>
@@ -57,17 +41,16 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
   <div class="vw" data-vaal-web>
     <div class="vw-top">
       <h1 class="vw-h1">{{ tr("ヴァールの天秤", "Vaal Scales") }}</h1>
-      <span class="vw-dim">{{ tr("レベル 21 · 品質 23% のジェムを手に入れる 5 つの道を、1 回あたりの期待収支で比べる", "Compare 5 routes to a level 21 / 23% gem by expected profit per try") }}</span>
+      <span class="vw-dim">{{ tr("レベル 21 · 品質 23% のジェムを、どの道で作る (買う) のが一番得か", "Which route to a level 21 / 23% gem pays best") }}</span>
+      <button type="button" class="vw-howbtn" data-ui="vaal-howto-open" :aria-expanded="howOpen" @click="howOpen = true">{{ tr("作り方", "How to craft") }}</button>
     </div>
+    <HowToDialog v-if="howOpen" @close="howOpen = false" />
     <div class="vw-sticky">
       <div class="vw-tabs" role="tablist">
         <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="vaalTab === t.id" :class="{ on: vaalTab === t.id }" :data-vaal-tab="t.id" @click="setTab(t.id)">
           {{ tr(t.ja, t.en) }}<b v-if="count(t.id) != null">{{ count(t.id) }}</b>
         </button>
       </div>
-      <nav v-if="vaalTab === 'calc'" class="vw-steps" :aria-label="tr('段', 'Steps')">
-        <button v-for="(s, i) in STEPS" :key="i" type="button" :class="{ on: active === i, off: !v.g.selected.value && i > 0 }" :data-ui="`vaal-go=${i + 1}`" @click="goStep(i)">{{ tr(s[0], s[1]) }}</button>
-      </nav>
     </div>
     <p v-if="v.g.marketError.value" class="vw-err">{{ tr("相場が取れなかった", "Could not load prices") }}: {{ v.g.marketError.value }}</p>
     <VaalCalc v-if="vaalTab === 'calc'" :v="v" />

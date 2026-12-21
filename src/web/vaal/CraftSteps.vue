@@ -1,0 +1,45 @@
+<!--
+  CraftSteps.vue — ヴァールの天秤 (Web) の「作り方」= アイコン付きのクラフトの手順 3 段 (U-49g、オーナー 12-22 デザイン部長)
+  オーナー「最初のページにざっとでいいからアイコン付きでクラフト方法を簡潔にかいて分かりやすく」「作り方ってボタンあると便利よねポップアップで」。
+  最初の画面 (StepGem.vue) と見出しの「作り方」のポップアップ (HowToDialog.vue) の両方でこの 1 つを使う。
+  用意 → 1 段目 (ヴァールオーブでコラプト = 道「自作 (ヴァール → 結晶)」の前半) → 2 段目 (成功品にコラプトの結晶で二重コラプト)。
+  カレンシーの名前はジンのデータ (currency-hover-ja / en.json) を鍵で引くだけ、絵は相場の絵 (iconOfEn)。動きの字はデータの説明と照らした (12-22)
+-->
+<script setup lang="ts">
+import { computed } from "vue";
+import { tr } from "../../i18n/lang";
+import { currencyHoverOf } from "../../services/currency/currency-hover";
+import { iconOfEn } from "../../state/for-share/craft-stage-shelf";
+import { withoutLevel } from "../../views/gem-corrupt/material-names";
+
+defineProps<{ compact?: boolean }>();
+/** 鍵 → 今の言語の名前 (読み込み前は …) と絵 */
+const cur = (key: string, en: string) => ({ name: currencyHoverOf(key)?.n ?? "…", icon: iconOfEn(en) });
+const c = computed(() => ({
+  uncut: { ...cur("uncutskillgemlevel18", "Uncut Skill Gem (Level 18)"), name: withoutLevel(currencyHoverOf("uncutskillgemlevel18")?.n ?? "…") },
+  jeweller: cur("perfectjewellersorb", "Perfect Jeweller's Orb"),
+  prism: cur("gemcuttersprism", "Gemcutter's Prism"),
+  vaal: cur("vaalorb", "Vaal Orb"),
+  crystal: cur("crystallisedcorruption", "Crystallised Corruption"),
+}));
+</script>
+
+<template>
+  <ol class="vw-how" :class="{ 'vw-how-s': compact }" data-vaal-howto>
+    <li>
+      <div class="vw-how-ic"><img v-for="k in (['uncut', 'jeweller', 'prism'] as const)" :key="k" :src="c[k].icon || undefined" :alt="c[k].name" :title="c[k].name" /></div>
+      <b>{{ tr("用意", "Prepare") }}</b>
+      <p>{{ c.uncut.name }}{{ tr("で安くジェムを作り、", " makes the gem cheaply, ") }}{{ c.jeweller.name }}{{ tr("で 5 ソケット、", " gives 5 sockets, ") }}{{ c.prism.name }}{{ tr("で品質 20% に", " brings it to 20% quality") }}</p>
+    </li>
+    <li>
+      <div class="vw-how-ic"><img :src="c.vaal.icon || undefined" :alt="c.vaal.name" :title="c.vaal.name" /></div>
+      <b>{{ tr("1 段目", "Step 1") }}</b>
+      <p>{{ c.vaal.name }}{{ tr("でコラプト。レベル 21 か品質 23% になれば成功。それ以外はショップに出すか売る", " corrupts it. Level 21 or 23% quality is a success; anything else goes to a vendor or the market") }}</p>
+    </li>
+    <li>
+      <div class="vw-how-ic"><img :src="c.crystal.icon || undefined" :alt="c.crystal.name" :title="c.crystal.name" /></div>
+      <b>{{ tr("2 段目", "Step 2") }}<small>{{ tr("完成品を狙うなら", "for the finished gem") }}</small></b>
+      <p>{{ tr("成功品に", "On a success, use ") }}{{ c.crystal.name }}{{ tr("を打って二重コラプトを賭ける。当たればレベル 21 · 品質 23% の完成品、壊れることもある", " to gamble a double corruption. A hit is the finished level 21 / 23% gem; it can also be destroyed") }}</p>
+    </li>
+  </ol>
+</template>

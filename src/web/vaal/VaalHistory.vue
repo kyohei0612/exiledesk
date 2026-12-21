@@ -55,9 +55,9 @@ function onClear(): void {
     <section class="vw-card">
       <div class="vw-head">
         <h2 class="vw-ttl">{{ tr("残した収支", "Saved results") }}</h2>
-        <span class="vw-dim">{{ tr("④ の「この収支を履歴に残す」で 1 行", "One row per “Save to history” in ④") }}</span>
+        <span class="vw-dim">{{ tr("「収支をつける」の「この収支を履歴に残す」で 1 行", "One row per “Save to history” in Track results") }}</span>
       </div>
-      <p v-if="!rows.length" class="vw-dim">{{ tr("まだありません。④ 収支をつけたら「この収支を履歴に残す」を押すと、ここに並びます。", "Nothing yet. Press “Save to history” in ④ to keep a result here.") }}</p>
+      <p v-if="!rows.length" class="vw-dim">{{ tr("まだありません。「収支をつける」で「この収支を履歴に残す」を押すと、ここに並びます。", "Nothing yet. Press “Save to history” in Track results to keep a result here.") }}</p>
       <template v-else>
         <div class="overflow-x-auto">
           <table class="vw-tbl vw-tbl-h">

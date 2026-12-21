@@ -3,7 +3,8 @@
 //   ① 赤の札 --exile-color-vaal-* が styles/vaal-web.css の頭の [data-vaal-web] の組にあり (12-21 に style.css から移した、値は rgb())、src/web/vaal/*.vue と styles/vaal-web.css に生の色 (hex) が無い (U-46)
 //   ② styles/vaal-web.css の節がみな [data-vaal-web] の下 (赤をこの画面の外に漏らさない)。look-mark.ts の FORGE_PAGES に page=vaal
 //   ③ ジェムの値段は段 ② の 1 か所 (StepPrices.vue) で SALE_ROWS ごとに手入力と「トレードへ」(g.tradeUrl)。収支・札に売値の入力を置かない
-//   ④ 回数の選び (ATTEMPT_OPTIONS / AttemptsSelect) と道の選びは段 ① (StepGem.vue) の 1 か所だけ (お気に入りの並びの切り替えは選びに数えない)
+//   ④ 回数 / 予算の選び (ATTEMPT_OPTIONS)・道の選び・表示通貨は「比べ方」(CompareRow.vue、答えの札 RouteCards.vue のすぐ下) の 1 か所だけ (12-22 に ① から移した。お気に入りの並びの切り替えは選びに数えない)
+//   ⑩ 12-22: 素材の単価は白の字 (灰色の参考値を使わない)・ジェムの値段は行ごとに 高貴 / カオス / 神 を選ぶ (UnitPick.vue)・収支の単位の付いた所も選ぶ・答えと収支はジェムの値段 3 つがそろうまで閉じる (resultsOpen)
 //   ⑧ U1T (12-21): 上のタブ「計算 / お気に入り / 履歴」(VaalWebPage.vue)・タブと段の札は付いて来る (.vw-sticky が sticky)・覚える所はジェム部長の口 vaal-memory だけ (src/web/vaal に localStorage を書かない)
 //   ⑤ 収支の売れた数は既定 0 (CountInput の placeholder-value が 0)、使った数は期待値 (r.auto)
 //   ⑥ src/web/vaal/ のファイルは 500 行まで
@@ -41,17 +42,31 @@ for (const m of css.matchAll(/(@?)([^{}@]+)\{/g)) {
 if (!/FORGE_PAGES = new Set<string>\(\[[^\]]*"page=vaal"/.test(read("src/web/look-mark.ts"))) bad.push("U-49g ② look-mark.ts の FORGE_PAGES に page=vaal が無い");
 // ③
 const inputs = src["StepPrices.vue"] ?? "";
-const gemStep = src["StepGem.vue"] ?? "";
-if (!/v-for="row in SALE_ROWS"/.test(inputs) || !/g\.tradeUrl\(row\.key\)/.test(inputs) || !/<MoneyInput v-model="saleModel\[row\.key\]/.test(inputs)) bad.push("U-49g ③ StepPrices.vue に 3 つの売値の手入力と「トレードへ」が無い");
-for (const f of ["LedgerCard.vue", "RouteCards.vue"]) if (/g\.sale\.value\[|setEach\(/.test(src[f] ?? "")) bad.push(`U-49g ③ ${f} に売値の入力がある (段 ② の 1 か所だけ)`);
+const cmpRow = src["CompareRow.vue"] ?? "";
+const led0 = src["LedgerCard.vue"] ?? "";
+if (!/v-for="row in SALE_ROWS"/.test(inputs) || !/g\.tradeUrl\(row\.key\)/.test(inputs) || !/<NumStep v-model="saleModel\[row\.key\]/.test(inputs)) bad.push("U-49g ③ StepPrices.vue に 3 つの売値の手入力と「トレードへ」が無い");
+// ② のジェムの値段を直すのは ② だけ。収支の売値の「直す」(setEach) は収支の中だけの上書き (オーナー 12-22「直すボタンで各自直せてそこだけ」)
+for (const f of ["LedgerCard.vue", "RouteCards.vue"]) if (/g\.sale\.value\[/.test(src[f] ?? "")) bad.push(`U-49g ③ ${f} が ② のジェムの値段を直している (段 ② の 1 か所だけ)`);
+if (/setEach\(/.test(src["RouteCards.vue"] ?? "")) bad.push("U-49g ③ RouteCards.vue に売値の入力がある");
 // ④
 for (const [f, t] of Object.entries(src)) {
-  if (f === "StepGem.vue") continue;
-  if (/ATTEMPT_OPTIONS|AttemptsSelect|setAttemptsValue|onRoute|<select/.test(t)) bad.push(`U-49g ④ ${f} に回数・道の選びがある (段 ① の 1 か所だけ)`);
+  if (f === "CompareRow.vue" || f === "UnitPick.vue") continue; // UnitPick は単位 (高貴 / カオス / 神) の選びで、回数・道ではない
+  if (/ATTEMPT_OPTIONS|AttemptsSelect|setAttemptsValue|onRoute|<select/.test(t)) bad.push(`U-49g ④ ${f} に回数・道の選びがある (② の頭の「比べ方」1 か所だけ、12-22)`);
 }
-if (!/ATTEMPT_OPTIONS/.test(gemStep) || !/chooseRoute/.test(gemStep)) bad.push("U-49g ④ StepGem.vue に回数・道の選びが無い");
+if (!/ATTEMPT_OPTIONS/.test(cmpRow) || !/chooseRoute/.test(cmpRow) || !/<CurrencyPicker/.test(cmpRow)) bad.push("U-49g ④ CompareRow.vue に回数・道・表示通貨の選びが無い");
+if (!/<CompareRow /.test(src["RouteCards.vue"] ?? "")) bad.push("U-49g ④ 比べ方 (CompareRow) が答えの札 (RouteCards.vue) のすぐ下に無い (12-22)");
+// ⑩ 12-22: 素材の単価は白の字 (灰色の placeholder-exalted を使わない)・ジェムの値段は行ごとに 高貴 / カオス / 神 を選ぶ・収支の単位の付いた列も選ぶ・答えと収支は値段がそろうまで閉じる
+if (/placeholder-exalted/.test(inputs)) bad.push("U-49g ⑩ StepPrices.vue の素材の単価が灰色の参考値 (白の字で入れる、12-22)");
+if (!/<UnitPick [^>]*vaal-sale-cur=/.test(inputs)) bad.push("U-49g ⑩ StepPrices.vue にジェムの値段の単位 (高貴 / カオス / 神) のプルダウンが無い");
+// 12-22 オーナー「デフォですうち入ってる場所は適正で表示して直すボタンで各自直せてそこだけ、その時にもプルダウンで選べる」:
+// 収支の単価・売値は行ごとの「直す」(MoneyCell)。費用・売上・合計は計算で出る物なので単位のプルダウンを直に置かない
+if ((led0.match(/<MoneyCell /g) ?? []).length < 2) bad.push("U-49g ⑩ LedgerCard.vue の単価・売値に行ごとの「直す」(MoneyCell) が無い");
+if (/<UnitPick /.test(led0)) bad.push("U-49g ⑩ LedgerCard.vue (収支) に単位のプルダウンが直にある (費用・売上・合計は適正の字だけ、単価・売値は MoneyCell の「直す」の中)");
+if (!/editing/.test(src["MoneyCell.vue"] ?? "") || !/<UnitPick /.test(src["MoneyCell.vue"] ?? "")) bad.push("U-49g ⑩ MoneyCell.vue が「直す」で開いた時だけ単位を選ぶ形になっていない");
+if (!/blank|\?\? 0\)/.test(led0)) bad.push("U-49g ⑩ LedgerCard.vue の使った数で、空にした欄を 0 にしていない (オーナー 12-22「空欄は0とする」)");
+for (const f of ["RouteCards.vue", "LedgerCard.vue"]) if (!/resultsOpen/.test(src[f] ?? "")) bad.push(`U-49g ⑩ ${f} がジェムの値段 3 つがそろうまで閉じていない (resultsOpen)`);
 // ⑤
-const led = src["LedgerCard.vue"] ?? "";
+const led = led0;
 if (!/setSoldValue[\s\S]{0,40}|:placeholder-value="0"/.test(led) || !/:placeholder-value="0"/.test(led)) bad.push("U-49g ⑤ 売れた数の既定が 0 でない");
 if (!/:placeholder-value="r\.auto"/.test(led)) bad.push("U-49g ⑤ 使った数の既定が期待値 (r.auto) でない");
 // ⑥
