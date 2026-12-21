@@ -10,6 +10,7 @@
  */
 import exchange from "../../i18n/currency-exchange.json";
 import expeditionRunes from "./expedition-runes.json";
+import shownCategories from "../../services/market/shown-categories.json";
 import type { RankedItem } from "../../api/poe2scout";
 
 const EX = (exchange as { items: Record<string, { category: string; sub: string | null }> }).items;
@@ -32,25 +33,8 @@ interface ShownCategory {
   types: string[];
 }
 
-/** 見せる並び: カレンシー → コンテンツ (ゲームの取引所の並び) → 種類 */
-export const SHOWN_CATEGORIES: readonly ShownCategory[] = [
-  { key: "Currency", ja: "カレンシー", content: true, rep: "Divine Orb", from: ["Currency/*"], types: ["Currency"] },
-  { key: "Essence", ja: "エッセンス", content: true, rep: "Perfect Essence of Haste", from: ["Essences/*"], types: ["Essences"] },
-  { key: "Delirium", ja: "デリリウム", content: true, rep: "Diluted Liquid Ire", from: ["Delirium/*"], types: ["Delirium"] },
-  { key: "Breach", ja: "ブリーチ", content: true, rep: "Flesh Catalyst", from: ["Breach/*"], types: ["Breach"] },
-  { key: "Abyss", ja: "アビス", content: true, rep: "Preserved Cranium", from: ["Abyss/*"], types: ["Abyss"] },
-  { key: "Temple", ja: "アッツィリ神殿", content: true, rep: "Architect's Orb", from: ["Incursion/*"], types: [] },
-  { key: "Ritual", ja: "リチュアル", content: true, rep: "Omen of Whittling", from: ["Ritual/*", "Idol/Ritual"], types: ["Ritual"] },
-  { key: "Expedition", ja: "エクスペディション", content: true, rep: "Expedition Logbook", from: ["Expedition/*"], types: ["Expedition", "Verisium"] },
-  // poe.ninja の「Forgemarks &…」。名前はオーナーの言葉で「城塞カレンシー」(足し 12)
-  { key: "Fortress", ja: "城塞カレンシー", content: true, rep: "Bloodvial of Komaki", from: ["Conquerors/*"], types: ["Forgemarks"] },
-  { key: "UncutGems", ja: "ジェムの原石", content: false, rep: "Uncut Skill Gem (Level 20)", from: ["UncutGems/*"], types: ["UncutGems"] },
-  { key: "Lineage", ja: "リネージュジェム", content: false, rep: "Atalui's Bloodletting", from: ["Gems/*"], types: ["LineageSupportGems"] },
-  { key: "Runes", ja: "ルーン", content: false, rep: "Iron Rune", from: ["Runes/*"], types: ["Runes"] },
-  { key: "SoulCores", ja: "ソウルコア", content: false, rep: "Soul Core of Tacati", from: ["SoulCore/*"], types: ["SoulCores"] },
-  { key: "Idols", ja: "アイドル", content: false, rep: "Idol of the Martyr", from: ["Idol/Idol"], types: ["Idols"] },
-  { key: "Fragments", ja: "フラグメント", content: false, rep: "Cowardly Fate", from: ["Fragments/*"], types: ["Fragments"] },
-];
+/** 見せる並び: カレンシー → コンテンツ (ゲームの取引所の並び) → 種類。表はデータ (services/market/shown-categories.json、代表の品の英名を画面のコードに書かない = G-05) */
+export const SHOWN_CATEGORIES: readonly ShownCategory[] = (shownCategories as { categories: ShownCategory[] }).categories;
 
 const ORDER = new Map(SHOWN_CATEGORIES.map((c, i) => [PREFIX + c.key, i]));
 const BY_ID = new Map(SHOWN_CATEGORIES.map((c) => [PREFIX + c.key, c]));

@@ -286,9 +286,18 @@ describe("問い合わせを減らす (2026-10-10)", () => {
     const kv = fakeKv();
     kv.store.set("state", JSON.stringify({ updatedAt: "x", live: [], upcoming: [], channels: [] }));
     const orig = globalThis.fetch;
-    globalThis.fetch = (async (u: RequestInfo | URL) => String(u).endsWith("/Leagues")
-      ? new Response(JSON.stringify([{ Value: "HC Rites", IsCurrent: true }, { Value: "Rites", IsCurrent: true }]))
-      : new Response(JSON.stringify([{ ApiId: "exalted", CurrentPrice: 1 }]))) as unknown as typeof fetch;
+    // 相場の取り先は poe.ninja (engine.md E-07): index-state で今のリーグ (HC・Standard でない物)、種類ごとの overview は神建て。
+    // 高貴 1 個 = 0.0025 神、取引 1 神分 = 400 個 (10 個以上なので入る)。Currency の種類にだけ品を置き、ほかの種類は空
+    globalThis.fetch = (async (u: RequestInfo | URL) => {
+      const url = String(u);
+      if (url.endsWith("/data/index-state")) return new Response(JSON.stringify({ economyLeagues: [{ name: "HC Rites", indexed: true, hardcore: true }, { name: "Rites", indexed: true }] }));
+      const cur = url.includes("type=Currency&") || url.endsWith("type=Currency");
+      return new Response(JSON.stringify({
+        core: { primary: "divine", rates: { exalted: 400, chaos: 20 }, items: [] },
+        items: cur ? [{ id: "exalted", name: "Exalted Orb" }] : [],
+        lines: cur ? [{ id: "exalted", primaryValue: 0.0025, volumePrimaryValue: 1 }] : [],
+      }));
+    }) as unknown as typeof fetch;
     try {
       const r = await worker.fetch(new Request("https://x.workers.dev/boot.json"), { LIVE: kv } as Env, ctx);
       const j = (await r.json()) as { live: { updatedAt: string }; market: { league: string; items: unknown[] } };
@@ -297,6 +306,7 @@ describe("問い合わせを減らす (2026-10-10)", () => {
       expect(j.market.items).toHaveLength(1);
       expect(r.headers.get("cache-control")).toMatch(/max-age=\d+/);
       expect(kv.store.has("market")).toBe(true);
+      expect(JSON.parse(kv.store.get("ranking")!).rows).toHaveLength(1); // ランキングの表 (KV ranking) も同じ回しで書く
     } finally { globalThis.fetch = orig; }
   });
 });

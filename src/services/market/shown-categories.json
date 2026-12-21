@@ -1,0 +1,185 @@
+{
+ "note": "カレンシーランキングの見せる分類 (A-18)。並び = 見せる並び (カレンシー → コンテンツ → 種類)。rep = 代表の品の英名 (絵を引く鍵で、画面に出す名前ではない。品の名前は G-05 でジンのデータから引く)。from = 取引所の 分類/小分類 (分類/* は分類まるごと)。types = 取引所に無い品を入れる poe.ninja の種類。Fortress の名前「城塞カレンシー」はオーナーの言葉 (足し 12)。読むのは src/views/currency/ninja-categories.ts",
+ "categories": [
+  {
+   "key": "Currency",
+   "ja": "カレンシー",
+   "content": true,
+   "rep": "Divine Orb",
+   "from": [
+    "Currency/*"
+   ],
+   "types": [
+    "Currency"
+   ]
+  },
+  {
+   "key": "Essence",
+   "ja": "エッセンス",
+   "content": true,
+   "rep": "Perfect Essence of Haste",
+   "from": [
+    "Essences/*"
+   ],
+   "types": [
+    "Essences"
+   ]
+  },
+  {
+   "key": "Delirium",
+   "ja": "デリリウム",
+   "content": true,
+   "rep": "Diluted Liquid Ire",
+   "from": [
+    "Delirium/*"
+   ],
+   "types": [
+    "Delirium"
+   ]
+  },
+  {
+   "key": "Breach",
+   "ja": "ブリーチ",
+   "content": true,
+   "rep": "Flesh Catalyst",
+   "from": [
+    "Breach/*"
+   ],
+   "types": [
+    "Breach"
+   ]
+  },
+  {
+   "key": "Abyss",
+   "ja": "アビス",
+   "content": true,
+   "rep": "Preserved Cranium",
+   "from": [
+    "Abyss/*"
+   ],
+   "types": [
+    "Abyss"
+   ]
+  },
+  {
+   "key": "Temple",
+   "ja": "アッツィリ神殿",
+   "content": true,
+   "rep": "Architect's Orb",
+   "from": [
+    "Incursion/*"
+   ],
+   "types": []
+  },
+  {
+   "key": "Ritual",
+   "ja": "リチュアル",
+   "content": true,
+   "rep": "Omen of Whittling",
+   "from": [
+    "Ritual/*",
+    "Idol/Ritual"
+   ],
+   "types": [
+    "Ritual"
+   ]
+  },
+  {
+   "key": "Expedition",
+   "ja": "エクスペディション",
+   "content": true,
+   "rep": "Expedition Logbook",
+   "from": [
+    "Expedition/*"
+   ],
+   "types": [
+    "Expedition",
+    "Verisium"
+   ]
+  },
+  {
+   "key": "Fortress",
+   "ja": "城塞カレンシー",
+   "content": true,
+   "rep": "Bloodvial of Komaki",
+   "from": [
+    "Conquerors/*"
+   ],
+   "types": [
+    "Forgemarks"
+   ]
+  },
+  {
+   "key": "UncutGems",
+   "ja": "ジェムの原石",
+   "content": false,
+   "rep": "Uncut Skill Gem (Level 20)",
+   "from": [
+    "UncutGems/*"
+   ],
+   "types": [
+    "UncutGems"
+   ]
+  },
+  {
+   "key": "Lineage",
+   "ja": "リネージュジェム",
+   "content": false,
+   "rep": "Atalui's Bloodletting",
+   "from": [
+    "Gems/*"
+   ],
+   "types": [
+    "LineageSupportGems"
+   ]
+  },
+  {
+   "key": "Runes",
+   "ja": "ルーン",
+   "content": false,
+   "rep": "Iron Rune",
+   "from": [
+    "Runes/*"
+   ],
+   "types": [
+    "Runes"
+   ]
+  },
+  {
+   "key": "SoulCores",
+   "ja": "ソウルコア",
+   "content": false,
+   "rep": "Soul Core of Tacati",
+   "from": [
+    "SoulCore/*"
+   ],
+   "types": [
+    "SoulCores"
+   ]
+  },
+  {
+   "key": "Idols",
+   "ja": "アイドル",
+   "content": false,
+   "rep": "Idol of the Martyr",
+   "from": [
+    "Idol/Idol"
+   ],
+   "types": [
+    "Idols"
+   ]
+  },
+  {
+   "key": "Fragments",
+   "ja": "フラグメント",
+   "content": false,
+   "rep": "Cowardly Fate",
+   "from": [
+    "Fragments/*"
+   ],
+   "types": [
+    "Fragments"
+   ]
+  }
+ ]
+}
