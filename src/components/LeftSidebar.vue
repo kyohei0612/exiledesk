@@ -35,7 +35,7 @@ interface NavItem {
 // アイコンは NAV_ART のゲームの絵。文字 (☉🜨⚖⚙) は絵が無い時の控え。
 // 経緯: 2026-10-03 にヴァールの天秤の画面をタブにまとめ (views/VaalScales.vue)、2026-12-21 (G-07) に 4 画面に絞った。
 const items: NavItem[] = [
-  { id: "econ-currency", icon: "☉", label: "カレンシーランキング", group: "economy" },
+  { id: "econ-currency", icon: "☉", label: "カレンシー相場", group: "economy" },
   // 2026-09-16: 公式サイトのマーチャント履歴をアプリ内ログインで取り込む
   { id: "trade-history", icon: "🜨", label: "取引履歴", group: "economy" },
   // 2026-09-12: 「ヴァールの天秤」= 賭けクラフトの期待値ツール群 (旧クラフト収支は廃止)。

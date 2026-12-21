@@ -1,5 +1,5 @@
 <!--
-  CurrencyRanking.vue — カレンシーランキング (poe.ninja の economy、2026-12-21 に poe2scout から乗せ替え)
+  CurrencyRanking.vue — カレンシー相場 (前の名前はカレンシーランキング、2026-12-21 オーナー「カレンシー相場って名前のタブにしようか」。poe.ninja の economy)
   ---------------------------------------------------------------------------
   2026-09-07 リファクタ: 735 行あった画面を分割した。この画面は配線とレイアウトだけ持つ。
     views/currency/useCurrencyRanking.ts   取得・状態・絞り込み
@@ -72,7 +72,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
 <template>
   <div class="flex flex-col" :class="embedded ? 'min-w-0 flex-1' : 'h-full overflow-hidden'">
     <!-- タブの帯 (2026-10-03 統合)。帯の見た目は components/ui/TabBar.vue で 4 画面共通。画面名はここに 1 回だけ (本文に h1 は無い)。Web は上のタブが画面名なので出さない -->
-    <TabBar v-if="!embedded" art="currency" title="カレンシーランキング" :tabs="TABS" model-value="currency" />
+    <TabBar v-if="!embedded" art="currency" title="カレンシー相場" :tabs="TABS" model-value="currency" />
 
    <!-- 1 つの枠の中で、左 = 分類 / 右 = 相場 (2026-10-09 オーナー「1 枠でいい、別々で動くんかと思う、1 枠の中で左と右で区別」) -->
    <div class="flex-1 min-h-0 flex p-4 max-md:p-2">

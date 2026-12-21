@@ -132,7 +132,7 @@ export function useTradeSession() {
     const current = marketStore.league.value?.Value ?? "";
     if (!current) {
       league.value = "";
-      leagueWarning.value = "今のリーグを判定できませんでした (相場を読めていません)。カレンシーランキングで相場が読めると選ばれます。";
+      leagueWarning.value = "今のリーグを判定できませんでした (相場を読めていません)。カレンシー相場で相場が読めると選ばれます。";
       reloadStored();
       return;
     }
