@@ -4,7 +4,7 @@
     { "stop": "emu", "tab": "hand", "word": "エミュ", "ja": "エミュレーター", "en": "Emulator", "sub": "エミュの画面・スパムシミュ", "flag": null },
     { "stop": "sim", "tab": "sim", "word": "シミュ", "ja": "シミュレーター", "en": "Simulator", "sub": "シミュレーターの木", "flag": null },
     { "stop": "daily", "tab": "daily", "word": "デイリー", "ja": "デイリー", "en": "Daily", "sub": "クラフトチャレンジ", "flag": null },
-    { "stop": "market", "tab": "market", "word": "相場", "ja": "カレンシー相場", "en": "Market", "sub": "相場のページ", "flag": "marketWeb" },
+    { "stop": "market", "tab": "market", "word": "相場", "ja": "カレンシー相場", "en": "Currency Market", "sub": "相場のページ", "flag": "marketWeb" },
     { "stop": "vaal", "tab": "vaal", "word": "天秤", "ja": "ヴァールの天秤", "en": "Vaal Scales", "sub": "ジェムコラプトの賭け", "flag": "vaalGemWeb" },
     { "stop": "skins", "tab": "skins", "word": "コスメ", "ja": "コスメティック", "en": "Cosmetics", "sub": "PoE1 のスキンの一覧", "flag": null }
   ]
