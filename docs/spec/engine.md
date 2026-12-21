@@ -10,7 +10,7 @@
 - 名前 (日本語・英語) を取る関数。
 - 確率の表と乱数。画面に出す % の式 (E-85〜88)。
 - 遊び (木・デイリー・チュートリアル) がエンジンの答えを変える所の一覧 (E-100〜113。本文は画面の紙)。
-- データの出どころ。
+- データの出どころと相場 (カレンシーの値段、E-07〜09)。
 - 範囲の外: 画面の流れ・見せ方 (エミュ `emu.md`、シミュ `sim-tree.md`、部品 `shared-ui.md`)。シミュの「☑ の無い MOD は外れ」は G-03 / S-xx。
 
 ## ② 状態・用語の表
@@ -50,6 +50,12 @@
 - **E-04 こちらで決めた値には出どころと日付を付ける。** spec の `source` (client / poe2db / poe2wiki / coe / owner / community / assumed) に書く。重みを埋めた・借りた MOD と、自前で作った部位の仮の重み 1000 (`extra-bases.json` の `weightSource: "client-placeholder"`、普通の MOD だけ。冒涜・ルーンは節の札) は `weight-overrides.ts` の `OVERRIDDEN` に入れ、画面は「重みは推定」の札を出す (11-09、重みは変えない)。重みが仮の 1 の一般 MOD は同じ系統の別の MOD から重みを借りる: 部位は同じ部位 → 同じ能力値の組 → どこでも、段は同じ段のレベル → それ以下で一番近い段 → 一番低い段、候補が幾つもあれば一番小さい重み。一部の段だけ 1 の MOD は同じ MOD の本物の段から借りる (`donorsFor`・`weightAt`・`applyWeightOverrides`)。 — 有効 / ADR-004 / 確かめ: spec を読む
 - **E-05 データが poe2db と同じなら、貼り付けで段に収まらない行も直さず読めない行のまま (推し量らない)。** 例: 「パペットマスターの最大スタック数 +6」(poe2db・データとも合金 +(4—5))。 — 有効 〔口〕 / 10-28 の決め
 - **E-06 データの直しは、当てる先 (MOD の id・部位の行・段のレベル) が無ければ飛ばすが、飛ばした物を 1 件ずつ控えに残す。控えに無い外れが出たら見張りが落ちる。** 読み込み (`patch.ts` の `applyExtras`) が重ねる直し = 重みの上書き (`weight-overrides.ts`)・poe2db に合わせる置き場と重み (`poe2db-pool-fixes.json`)・ルーンの重み (`rune-weights.json`)・タグ (`poe2db-tag-fixes.json`)・値 (`poe2db-value-fixes.ts`。兜の憤怒 45 段目の秒・タリスマンのアタックスピード 30 段目の重み 1000)・足すタグ (`spell-tags.json`)・ルーンの手の重み (`rune-weights-hand.json`、E-03b)・エッセンスの系統 (`essence-families.json`、E-11a)・ルーンの特殊 MOD を stat の組ごとに分ける (`rune-split.ts`)・アビサルロードの紋章のサフィックス (`poe2db-abyss-fix.ts`、貼り付けの読みと MOD の一覧用)・指輪とアミュレットのエッセンス / 冒涜の MOD のタグを同じ系統の一般 MOD から借りる (`fillJewelleryTags`)・冒涜の置き場から出どころ normal の MOD を外す (`applyPoe2dbFixes` の最後)・ベースの暗黙の MOD の直し (`poe2db-implicit-fixes.json`)・stat を持たないエッセンス / 冒涜の MOD の stat・文・中身のタグ (`mod-stats.json`。文はクライアントの MOD の文に差し替え、タグは元のタグに足す)・1.0 の表 (`soul-mods-100.ts`・`pools-100.ts`・`implicits-100.ts`、E-10・E-15)。読み込みは止めない (画面の動きは同じ)。置き場の直しは 2 つのファイルを順に重ねる: 台本の出力 `poe2db-pool-fixes.json` (`build-poe2db-fixes.mjs` が毎回 0 から書く) → 手で足した直し `poe2db-pool-fixes-hand.json` (グラスピングメイル = E-13 など。台本を回しても消えない)。手の直しは出力のファイルに書かない。控えは `htc/fix-misses.ts` の `fixMisses()`、見るのは `scripts/check-data-fixes.mjs`。データを作り直した後と出す前に回す。作り直しの順は 1 本道 `scripts/data-all.mjs` (`pnpm data:all` = 一覧、`--run` = 手元の写しで作れる段を順に。ネットに取りに行く段は `--net` を付けた時だけ) で、台本を足したらこの表に 1 行足す。 — 有効 / オーナー 11-12 (データの道具に OK) / 見張り: `pnpm check:data-fixes`
+
+### 相場 (カレンシーの値段)
+
+- **E-07 相場の出どころは poe.ninja の economy (取引所の値) 1 つ。サーバーが 1 時間に 1 回 (毎時 15 分) 取って 1 つの表にし、みなが同じ表を読む。** 取るのは `server/live/src/market/ninja.ts` (cron = Y-42) で、KV に 2 つ置く: `market` (今の相場の形 = リーグ・品の id・英語名・高貴建ての値段) と `ranking` (ランキングの表 = 品・種類・神建ての値・推奨・7 日の線)。配り口は `/boot.json` (相場、Y-40) と `/ranking.json` (ランキング)。読むのはアプリと Web のランキング・エミュ (打った費用・棚)・シミュ (木の費用)・デイリー (挑戦の費用)・ジェムコラプトの素材・エンジンの価格表 (`services/htc/prices.ts`) で、画面の側は `state/market-store.ts` (`marketStore`) か `services/market/ranking.ts` を通して読み、poe.ninja・poe2scout を直に取らない。アプリは段 3 の後までは直に poe.ninja を取る (1 時間空け、A-10・A-11)。一部の種類が取れない時は前の表の行を残して異常の控え (Y-44) に 1 行、全部取れない時は前の表のまま。ビルドの時の控え `market-fallback.json` (Y-41) は `/boot.json` の写し。 — 有効 (サーバーの取りは次の出しで本番へ、G-38。それまで本番は poe2scout) / オーナー 12-21「アプリ版この際忍者で統一」(経緯は history/engine.md) / 確かめ: /boot.json の market.at が 1 時間以内・`/ranking.json` の league と rows
+- **E-08 相場のリーグは今のリーグだけ。** 今のリーグ = poe.ninja の `index-state` の economyLeagues で 索引あり (indexed)・HC でない・Standard / Early Access でない物 (② の用語)。前のリーグ・Standard・HC は取らない・出さない。 — 有効 / オーナー 12-21「旧リーグは削除しておk」 / 確かめ: KV `market` のリーグ名と index-state
+- **E-09 値段の形と出さない品。** 1 個の値段 = 神建ての `primaryValue`、高貴・カオスは同じ応答の `core.rates` で換える (高貴建て = primaryValue × rates.exalted)。取引の本数 (`volumePrimaryValue ÷ primaryValue`) が 10 本未満の品は入れない (画面は「—」、`NINJA_MIN_UNITS`)。7 日の線は `sparkline`、取引の推奨は一番よく取引される通貨 (`maxVolumeCurrency`・`maxVolumeRate`)。値の無い品の費用の数え方 (0 か除外か) は各画面の今のまま (表に無いだけ)。エンジンの価格表は英語名で引き (`priceByText`)、id で引く所 (ジェムコラプトの素材) は poe.ninja の品の id (poe2scout の ApiId と同じ文字、12-21 に 6 つ照らした)。poe.ninja の取引所に無い品 (ユニーク・地図の石板など) は値段が無い。 — 有効 / オーナー 12-21 (案の 1・2 = 推奨は一番よく取引される通貨・10 本未満は出さない) / 確かめ: 照らしの台本の写し (notes/2026-12-21-market-handover.md の 6)
 
 ### MOD の置き場・重み・段
 

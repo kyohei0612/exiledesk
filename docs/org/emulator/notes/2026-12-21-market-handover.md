@@ -68,3 +68,17 @@ C (付け替えの照らし、作る前に必ず):
   「有効。出どころ: 10-07・10-10 (boot.ts・market.ts)、12-17 (フォージマークの穴埋め)、12-21 オーナー「おすすめで」(出どころを poe.ninja の 1 つに、持ち主をジン部長へ)。確かめ: /boot.json の market.at が 1 時間以内。」
 - 置き換えの書き方 (G-20): 「相場の元は poe2scout、poe.ninja は穴埋めだけ (12-17)」を「poe.ninja の 1 つ (12-21)」に言い直した。消した古い道 = poe2scout の取り・フォージマークの穴埋め (fillForgemarks)。
 - 道の表 (system.md の `/api/poe2scout/*` の行) は ④ で消す時に消す。`/ranking.json` の行 (GET・誰でも・端のキャッシュ・ランキングの表・持ち主 分析) を足す。
+
+## 6. 照らし (12-21、② の段。外へは poe.ninja 16 本 + 本番の /boot.json 1 本だけ。写しはジンの scratchpad の ninja-1221/)
+- 種類の名前: アプリ部長が推した 10 個 (Fragments・UncutGems・LineageSupportGems・Idols・Runes・Ritual・Expedition・Delirium・Breach・Verisium) は 10 個とも 200 で取れた。15 種類で 684 品、取引 10 本以上 = 値ありは 601 品。神 = 323.1 高貴・24.32 カオス。
+- 品の id: ジェムコラプトの素材の 6 つ (gcp・perfect-jewellers-orb・vaal・crystallised-corruption・uncut-skill-gem-20・uncut-spirit-gem-20) は poe2scout の ApiId と同じ文字で、6 つとも値あり。Thaumaturgic Flux (Level 20) も英語名で引ける (id thaumaturgic-flux-20)。
+- エンジンの価格表 (price-keys.json): currency 79 個は全部表にある (10 本未満で「—」は Transmutation Shard・Regal Shard の 2 つ)。骨 11 個は全部値あり。お告げ 45 個のうち 12 個は poe.ninja の表に無い (Sinistral / Dextral Alchemy・Sinistral / Dextral Coronation・Corruption・Greater Annulment・Answered Prayers・Secret Compartments・Reinforcements・Homogenising Exaltation / Coronation・Recombination)、5 個は 10 本未満 (the Hunt・Chaotic の 4 つ)。今の poe2scout でも 12 個のうち 10 個は値段 0 で、値段が無くなるのは Secret Compartments (652 高貴) と Reinforcements (56 高貴) の 2 つ。
+- poe2scout で値段があって poe.ninja で無くなる物 (品の種類ごと): ユニーク (装身具 96・防具 249・武器 119・フラスコ 19・ジュエル 14・地図の石板 9・聖域 5)、下位のルーン 37・下位のエッセンス 16・リネージュジェム 6・お告げ 7・鍵 5+1・神殿の論文 3・フラックス 4・Emergent Instinct・Revered Starlit Ore。ユニークの値段を読む所は無い (`uniquePriceOf` は呼ばれていない)。
+- 値段の差 (G-20): 神は poe2scout 351.8 → poe.ninja 323.1 高貴 (約 −8%)。カオス・ヴァール・完璧な宝石細工のオーブ・光のお告げ・原石 Lv20 も同じくらい下がる、エッセンスは上がる物もある。エミュ・シミュ・デイリーの費用の数が数 % 動く (確率は変わらない)。
+- サーバーの表は写しを返す偽の fetch で回した: 601 行・market 145 KB・ranking 187 KB。Essences が落ちた時は前の表の 66 行を残して failed に入る。
+
+## 7. サーバーの入口の案 (index.ts・gates.ts はサーバー管理人の物。ブラックへ、本番は出しの時 = G-38)
+1. `/ranking.json` の道 (index.ts の switch、/boot.json の隣): `const raw = await env.LIVE.get(RANKING_KEY, { cacheTtl: 300 });` → 無ければ 404 (`{"error":"not yet"}`)、あれば `raw` をそのまま `content-type: application/json`・`cache-control: public, max-age=${secondsUntilNextMarket(new Date())}`・CORS で返す。import に `RANKING_KEY` を足す。
+2. gates.ts の表に `"/ranking.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ (次の取り直しの 7 分後まで、Y-40)", what: "相場のランキングの表 (E-07)" }`。system.md の道の表に同じ 1 行 (持ち主 分析)。
+3. index.ts の文: 頭の注の「相場 (poe2scout、値段の無いフォージマークは poe.ninja → KV "market")」→「相場 (poe.ninja → KV "market"・"ranking"、engine.md E-07)」、毎時 15 分の cron の注と alert の文「poe2scout から取れない」→「poe.ninja から取れない」。
+4. 中継 `/api/poe2scout/*` は Web のランキング (デザイン) が出来て、読む所が 0 になってから止める (案 C の ④)。まだ src/api/poe2scout/http.ts が開発版と取引履歴の始まりの日 (fetchLeagueStartEpoch) で使っている。

@@ -7,13 +7,16 @@
  * - 7 日の線: 応答の `sparkline` (日ごとの変化 %) をそのまま使う。1 品ずつ取りに行かない (A-17)
  * - 取引の推奨: 一番よく取引される通貨 (`maxVolumeCurrency`・`maxVolumeRate` = その通貨 1 個で買える数)
  * - 取り直し: 値は 1 時間に 1 回くらいしか動かない (12-21 に 46 分で 0/53)。結果は 1 時間使い回し、ランキングと相場ストアが同じ物を読む (A-11)
- * アプリ (Tauri) だけ。素のブラウザ (開発版 1440・Web) は CORS で取れないので null を返し、相場ストアは今までの取り方のまま。
+ * 直に取るのはアプリ (Tauri) だけ。素のブラウザ (開発版 1440・Web) は CORS で取れないので、サーバーの表 /ranking.json (同じ形、
+ * engine.md E-07) を読む。それも無ければ null で、相場ストアは今までの取り方のまま。
+ * 段 3 の後はアプリもサーバーの表を読む (直の取りを消す、案 A の 6)。表の作りはサーバーの server/live/src/market/ninja.ts と同じ
  */
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { isTauriRuntime } from "../../utils/isTauriRuntime";
 import { exchangeSubJaOf } from "../../i18n/currency-exchange";
 import type { BestPay, CurrencyItem, ItemTrend, League, RankedItem } from "../../api/poe2scout";
 import { NINJA_TYPES, shownGroupOf } from "./ninja-categories";
+import { fetchRankingTable } from "../../services/market/ranking";
 
 const API = "https://poe.ninja/poe2/api";
 /** 取引された本数がこれより少ない品は値段を出さない (サーバーの NINJA_MIN_UNITS と同じ) */
@@ -108,11 +111,11 @@ async function fetchAll(): Promise<NinjaEconomy | null> {
 let last: NinjaEconomy | null = null;
 let inFlight: Promise<NinjaEconomy | null> | null = null;
 
-/** poe.ninja の相場。1 時間以内の結果は使い回す (force で取り直す)。アプリでなければ null */
+/** poe.ninja の相場。1 時間以内の結果は使い回す (force で取り直す)。アプリでなければサーバーの表 (無ければ null) */
 export function getNinjaEconomy(force = false): Promise<NinjaEconomy | null> {
-  if (!isTauriRuntime()) return Promise.resolve(null);
   if (!force && last && Date.now() - last.at < NINJA_TTL_MS) return Promise.resolve(last);
-  inFlight ??= fetchAll().then((e) => (last = e)).finally(() => { inFlight = null; });
+  const get = isTauriRuntime() ? fetchAll : () => fetchRankingTable<NinjaEconomy>();
+  inFlight ??= get().then((e) => (last = e ?? last)).finally(() => { inFlight = null; });
   return inFlight;
 }
 

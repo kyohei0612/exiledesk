@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 132 (印 120・口 12・表 0)。印のある行 122・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 135 (印 123・口 12・表 0)。印のある行 125・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -18,6 +18,9 @@
 | E-04 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-05 | 口 | — |
 | E-06 | 印 | scripts/_data-fixes-entry.ts:(頭)・scripts/build-spell-tags-100.mjs:(頭)・scripts/check-data-fixes.mjs:(頭)・scripts/data-all.mjs:(頭)・scripts/data-backup.mjs:(頭) ほか 10 |
+| E-07 | 印 | scripts/build-market-fallback.mjs:(頭)・server/live/src/market.ts:(頭)・server/live/src/market/ninja.ts:(頭)・src/services/htc/prices.ts:(頭)・src/services/market/ranking.ts:(頭) ほか 3 |
+| E-08 | 印 | server/live/src/market/ninja.ts:(頭)・tests/market-ninja.test.ts:(頭) |
+| E-09 | 印 | server/live/src/market/ninja.ts:(頭)・server/live/src/market/ninja.ts:NINJA_MIN_UNITS・src/services/htc/prices.ts:(頭)・tests/market-ninja.test.ts:(頭) |
 | E-10 | 印 | scripts/_weights-guess-100.mjs:(頭)・scripts/audit-poe2db-mods.mjs:(頭)・scripts/build-client-100-bases.mjs:(頭)・scripts/build-client-100-hover.mjs:(頭)・scripts/build-client-100.mjs:(頭) ほか 17 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |

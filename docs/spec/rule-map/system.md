@@ -42,7 +42,7 @@
 | Y-35b | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-share.js:ID |
 | Y-40 | 印 | server/live/src/index.ts:one |
 | Y-41 | 印 | scripts/build-market-fallback.mjs:(頭) |
-| Y-42 | 印 | server/live/src/index.ts:scheduled |
+| Y-42 | 印 | server/live/src/index.ts:scheduled・src/services/market/ranking.ts:(頭) |
 | Y-43 | 印 | server/live/src/feedback-images.ts:MAX_IMAGES・server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:MAX_CONTEXT・server/live/src/feedback.ts:REPLY_DAYS・server/live/src/gates.ts:Num |
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
 | Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |

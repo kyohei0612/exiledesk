@@ -121,8 +121,8 @@
   - 有効。出どころ: 10-10 (前は開くたびに 3 回)、src/web/boot.ts・server/live/src/index.ts。12-15 に取り直しを 0 分 → 15 分 (オーナー「A」、poe2scout の出る時刻に合わせた)。確かめ: 棚卸しの数え方 (1 人 1 訪問 2〜4 回)。
 - **Y-41 /boot.json が取れなくても画面は動く**: /boot.json が取れない (枠を使い切った・落ちた) 時は、ビルドで画面と一緒に置いた相場の控え `/market-fallback.json` で動く。
   - 有効。出どころ: 10-10 (boot.ts)。確かめ: 1460 (手元の Worker は /boot.json が 404 → 控えで開く)、Y-103。
-- **Y-42 外への問い合わせはサーバーの cron だけ**: 相場 (poe2scout) は 1 時間おきの毎時 15 分 (poe2scout は GGG の currency-exchange の 1 時間の写しを時間の終わり + 5 分ごろに出すので、0 分だと毎回ほぼ 1 時間取り逃す。poe.ninja の economy も元が同じ写しで速くならないので乗り換えない。12-15 オーナー「A」、調べは共有メモ ninjaprice1215-ask.md。相場の元は poe2scout のままで、poe.ninja は poe2scout で 0 の品を埋める時だけ同じ cron の中で取る = 全部の乗り換えはしない、オーナー 12-17「穴埋めだけ」、Y-51)、配信 (YouTube / Twitch) は 8 時間おき (毎時 0 分の cron の中)、アイコンは 1 日 1 回、Discord の読みは毎朝 9:03。見る人の数で外への問い合わせを増やさない。ブラウザは poe2scout を直に叩かず、要る時は `/api/poe2scout/…` の中継 (端のキャッシュ 10 分)。
-  - 今のコードの例外: /boot.json で KV に相場が無い時だけ、その場で poe2scout へ取りに行く (`server/live/src/index.ts` の /boot.json)。本日の訪問者は 1 時間おきの cron が Cloudflare の Analytics API へ聞く (Y-61)。
+- **Y-42 外への問い合わせはサーバーの cron だけ**: 相場 (poe.ninja の economy、取り方は engine.md E-07) は 1 時間おきの毎時 15 分 (元は GGG の取引所の 1 時間の写しなので、時間の頭より少し後に取る。12-15 オーナー「A」、調べは共有メモ ninjaprice1215-ask.md。12-21 に出どころを poe2scout から poe.ninja の 1 つにした = オーナー「アプリ版この際忍者で統一」「ウェブ版だと忍者からは1時間に1回がまるい？」、Y-51)、配信 (YouTube / Twitch) は 8 時間おき (毎時 0 分の cron の中)、アイコンは 1 日 1 回、Discord の読みは毎朝 9:03。見る人の数で外への問い合わせを増やさない。ブラウザは poe.ninja・poe2scout を直に叩かず、/boot.json と /ranking.json を読む (古い中継 `/api/poe2scout/…` (端のキャッシュ 10 分) は Web のランキングが出来た後に止める = 案 C の ④)。
+  - 今のコードの例外: /boot.json で KV に相場が無い時だけ、その場で poe.ninja へ取りに行く (`server/live/src/index.ts` の /boot.json が `refreshMarket` を呼ぶ)。本日の訪問者は 1 時間おきの cron が Cloudflare の Analytics API へ聞く (Y-61)。
   - 有効。出どころ: オーナー 10-10「8 時間に 1 回でええな」「相場も 1 時間に 1 回」、10-24・10-26 (Discord)。確かめ: server/live/wrangler.jsonc の triggers、index.ts の scheduled。
 - **Y-43 要望・バグは KV と D1 に期限付きで置く**: `POST /feedback` は KV `fb:` に 90 日 (同じ IP の数の制限は Y-43b、bot よけの欄、画面の状態の添付は 192 KB まで (木と置いた順の記録のため U-05e)。Discord の本文の終わりの 1 行は送った画面と PC / スマホ =「シミュレーター · PC」「デイリー 11-13 · 挑戦中 · スマホ」、context.scene の無い前の版は今まで通り。送った時の版 `v0.1.x` (context.version) は追加の報告にも出す = 返事への返事 (「↩ 返事」) は要約がある時もその行の頭に、後から足した画像の「🖼 画像が届きました」は id の横に。12-02 オーナー「追加で送ってきてくれた報告にどのバージョンで送ってきたか通知もしてくれ」)、画像は D1 `fb_images` に 90 日 (毎朝の cron が消す、後から足せるのは送った端末だけ)、返事は KV `fbr:` に 180 日 (置き方は R-20)。送った端末は id を覚え、開いた時と 45 分後に `/feedback/replies` で聞く。
   - 有効。出どころ: オーナー 10-11・10-14 (メモ feedback-replies)。確かめ: `https://exiledesk-live.exiledesk.workers.dev/feedback/replies?ids=<id>`。
@@ -279,8 +279,8 @@ web の Worker の書ける口: `/r/new` (数は上の Y-32・Y-35・Y-35b)・`/
 
 - **Y-50 出どころの順は E-01、作り直しは台本で**: 〔口〕 ゲームのデータの出どころの順と食い違いの決め方は E-01〜04。同梱のデータは `scripts/` の作り直しの台本で作り (表は ARCHITECTURE.md「データの出どころ」)、手で直す値は直しのファイルに出どころ付きで置く (E-04)。データの直しの持ち主はジン部長。
   - 有効。出どころ: E-01〜04、ARCHITECTURE.md。確かめ: engine.md の確かめ方。
-- **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe2scout (値段の無いフォージマークの品 = 皮・血の小瓶などだけ poe.ninja で埋める。品は英語名で合わせ、取引の本数が 10 未満・取れない時は「—」のまま。相場の元は poe2scout、poe.ninja は穴埋めだけ) → live の cron (毎時 15 分) → KV `market` → /boot.json → 画面 (表示の通貨は `state/display-currency.ts`)。ビルドの時に控え `market-fallback.json` を作る。
-  - 有効。出どころ: 10-07・10-10 (boot.ts・market.ts)、12-17 オーナー「たてて」(poe.ninja で埋める)・「穴埋めだけ」(全部の乗り換えはしない)。確かめ: /boot.json の market.at が 1 時間以内。
+- **Y-51 相場はサーバーが取って全員に同じ物を配る**: poe.ninja の economy (取り方・リーグ・値段の形・出さない品は engine.md E-07〜09、持ち主はジン部長) → live の cron (毎時 15 分) → KV `market` (今の相場の形) と `ranking` (ランキングの表) → /boot.json (相場) と /ranking.json (ランキング) → 画面とアプリ (表示の通貨は `state/display-currency.ts`)。ビルドの時に控え `market-fallback.json` を /boot.json の写しで作る。
+  - 有効 (本番のサーバーは次の出しから。/ranking.json の道は index.ts に足す前)。出どころ: 10-07・10-10 (boot.ts・market.ts)、12-17 (フォージマークの穴埋め)、12-21 オーナー「おすすめで」(出どころを poe.ninja の 1 つに、持ち主をジン部長へ)。確かめ: /boot.json の market.at が 1 時間以内。
 - **Y-52 外の API を試しに叩かない**: 〔口〕 Claude・部長は調べ物で外の API (poe2scout・poe.ninja) を叩かない。公式の取引所 (トレード) は Y-42b。仕様の確かめで 1〜2 本だけなら先に断ってから。読むだけのページ (poe2db・wiki・ドキュメント) はよい。スキンの poe2db 取り直しは 1 日 1 回まで。
   - 有効。出どころ: 09-16 (メモ api-probing-policy)、docs/org/skins/README.md 2。確かめ: —。
 - **Y-42b 公式トレードはオーナーが見る**: 〔口〕 AI は公式トレードを数えない・API を叩かない。検索の URL (`?q=`) を作って渡すだけ。

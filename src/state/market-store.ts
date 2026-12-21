@@ -1,5 +1,6 @@
 /**
- * 相場ストア (poe2scout) — アプリ全体で 1 つ (2026-09-12)
+ * 相場ストア — アプリ全体で 1 つ (2026-09-12)。値は poe.ninja の表 (engine.md E-07、12-21 に poe2scout から): Web は /boot.json、アプリは ninja-economy.ts。
+ * 読み口 (setMarketLoader) が null の時だけ下の poe2scout の取りに落ちる (中継を止める段 ④ で消す)
  *
  * カレンシーランキングと「ヴァールの天秤」の各ツールが同じリーグ一覧 / 価格表を共有する。
  *   - 現行リーグ (IsCurrent かつ非 HC) の全アイテム価格 (高貴建て) を保持

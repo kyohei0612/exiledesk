@@ -2,7 +2,7 @@
  * prices.ts — クラフトエンジンに**実勢価格**を渡す (2026-09-22)
  *
  * 上流 POE2HTC は静的な `prices.json` を同梱していますが、取り込んでいません。ここが
- * ExileDesk の相場 (poe2scout、高貴建て) をエンジンの価格表の形に組み直す場所です。
+ * ExileDesk の相場 (poe.ninja、高貴建て、engine.md E-07) をエンジンの価格表の形に組み直す場所です。
  * **ここが HTC に無い部分**で、「作れるか」ではなく「儲かるか」を出すための入口になります。
  *
  * ## 突き合わせ方
@@ -13,7 +13,7 @@
  * (アポストロフィの揺れをあちらが吸収してくれる)。
  *
  * ## 単位
- * poe2scout の `CurrentPrice` は**高貴 (Exalted) 建て**で、エンジンの単位も exalt-equivalent。
+ * 相場の `CurrentPrice` (poe.ninja の神建ての値 × 神のレート、E-09) は**高貴 (Exalted) 建て**で、エンジンの単位も exalt-equivalent。
  * そのまま渡せます。`exalt` 自身は 1。
  *
  * ## エッセンスは 1 本ずつ
@@ -133,7 +133,7 @@ export function buildHtcPrices(): { file: PricesFile; coverage: HtcPriceCoverage
     bones,
     updated: new Date().toISOString().slice(0, 10),
     unit: "exalt-equivalent",
-    source: `poe2scout の実勢価格 (${marketStore.league.value?.Value ?? "リーグ不明"}、高貴建て)。対応表は ${KEYS.source}`,
+    source: `poe.ninja の取引所の値 (${marketStore.league.value?.Value ?? "リーグ不明"}、高貴建て)。対応表は ${KEYS.source}`,
     // 実勢なので推定ではない。ただし相場自体は「今の最安」なので、断りは coverage 側で出す
     estimated: false,
     ...(missing.length ? { caveat: `相場に無くて落としたキー ${missing.length} 件。そのキーを使う手順は解に出ません。` } : {}),
