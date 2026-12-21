@@ -21,8 +21,12 @@ try {
   console.log(`相場の控え (ランキング): ${t.league} 品目 ${t.rows.length} (${new Date(t.at).toISOString()})`);
 } catch (e) {
   // public/ から写った開発用の控え (scripts/dev-ranking-fallback.mjs、手元で作った古い値) は本番へ出さない
-  rmSync(join(OUT, "ranking-fallback.json"), { force: true });
-  console.warn("相場の控え (ランキング) は作れなかった (前の版の物は無くなる):", String(e));
+  // 出しの 1 回だけ KEEP_DEV_FALLBACK=1 で、本番の /ranking.json がまだ 404 でも今の値段の控えを残せる (12-21 オーナー「今の値段 1 回だけ反映」、ブラック 272。既定は今のまま消す)
+  if (process.env.KEEP_DEV_FALLBACK === "1") console.warn("相場の控え (ランキング) は作れなかった。KEEP_DEV_FALLBACK=1 なので public/ から写った開発用の控えを残す:", String(e));
+  else {
+    rmSync(join(OUT, "ranking-fallback.json"), { force: true });
+    console.warn("相場の控え (ランキング) は作れなかった (前の版の物は無くなる):", String(e));
+  }
 }
 try {
   const m = (await get("/boot.json"))?.market;
