@@ -31,3 +31,30 @@ describe("run D17c 値段が 0 の時", () => {
     expect(src("use-tree-cost.ts")).toMatch(/s: \{ \.\.\.startOf\(doc\.value\), price: undefined \}/);
   });
 });
+
+// run D18: 取引所で探すのアイテムレベルの下限 (オーナー 12-22「下限を入れる」)。白・＋ = 木で狙う MOD の一番高い段、✦ = ✦ の段、狙いが無ければ下限なし、木の Lv まで
+import { loadPatch } from "./helpers/patch";
+import { newTree } from "../src/services/simulator/tree/tree-model";
+import { searchIlvlMin } from "../src/views/simulator/tree/tree-search-ilvl";
+
+describe("run D18 取引所で探すのアイテムレベルの下限", () => {
+  const d = loadPatch();
+  const LIFE = "Rings/IncreasedLife", RAR = "Rings/ItemFoundRarityIncrease";
+  const lvOf = (id: string, tier: number): number => { const m = d.mods.get(id)!; return m.tiers[m.tiers.length - tier]!.ilvl; };
+  const ring = (lv = 82) => newTree("Gold Ring", lv);
+  it("白: 狙いが無ければ下限なし、狙いがあれば一番高い段を付けられる Lv", () => {
+    expect(searchIlvlMin(d, ring(), "white")).toBe(1);
+    const doc = { ...ring(), memoAims: [{ modId: LIFE, tier: 5 }, { modId: RAR, tier: 1 }] };
+    expect(searchIlvlMin(d, doc, "white")).toBe(Math.max(lvOf(LIFE, 5), lvOf(RAR, 1)));
+  });
+  it("＋: ＋ の狙いも数える", () => {
+    const r0 = ring();
+    const doc = { ...r0, start: { ...r0.start!, rarity: "magic" as const, mods: [{ modId: LIFE, tier: 1 }] } };
+    expect(searchIlvlMin(d, doc, "plus")).toBe(lvOf(LIFE, 1));
+  });
+  it("✦: ✦ の MOD の段だけ (ほかの狙いは数えない)、木の Lv より上にしない", () => {
+    const doc = { ...ring(), memoAims: [{ modId: LIFE, tier: 5, fractured: true as const }, { modId: RAR, tier: 1 }] };
+    expect(searchIlvlMin(d, doc, "fractured")).toBe(lvOf(LIFE, 5));
+    expect(searchIlvlMin(d, { ...ring(20), memoAims: [{ modId: LIFE, tier: 1 }] }, "white")).toBe(20);
+  });
+});

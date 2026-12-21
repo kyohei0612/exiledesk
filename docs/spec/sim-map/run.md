@@ -63,7 +63,7 @@
 | D17 | ○ | src/views/simulator/tree/TreeRunReport.vue:ts | — |
 | D17b | ○ | src/views/simulator/tree/TreeGoalBasePrice.vue:<template>・src/views/simulator/tree/TreeGoalPage.vue:<template>・src/views/simulator/tree/TreeRunReport.vue:priceIn・tests/tree-base-price.test.ts:(頭) | — |
 | D17c | ○ | src/views/simulator/tree/TreeBox.vue:n・src/views/simulator/tree/TreeGoalBasePrice.vue:<template>・src/views/simulator/tree/use-tree-cost.ts:costKey・tests/tree-base-price.test.ts:src | — |
-| D18 | ○ | src/web/release-flags.ts:RELEASED | — |
+| D18 | ○ | src/views/simulator/tree/tree-search-ilvl.ts:(頭)・src/views/simulator/tree/use-tree-search.ts:(頭)・src/views/simulator/tree/use-tree-search.ts:ilvlOf・src/web/release-flags.ts:RELEASED・tests/tree-base-price.test.ts:src | — |
 | E1 | ○ | — | src/views/simulator/tree/tree-hand-plan.ts:relinkByContent (S-193 ほか 2 行)・src/views/simulator/tree/tree-hand-plan.ts:tidyJunk (S-193 ほか 2 行)・src/views/simulator/tree/tree-hand-plan.ts:dropUnplayable (S-193 ほか 2 行)・src/views/simulator/tree/use-tree-link.ts:backChoicesOf (S-193 ほか 2 行) |
 | E2 | ○ | src/views/simulator/tree/tree-hand-plan.ts:blocked | src/views/simulator/tree/tree-hand-plan.ts:relinkByContent (S-193 ほか 2 行)・src/views/simulator/tree/tree-hand-plan.ts:tidyJunk (S-193 ほか 2 行)・src/views/simulator/tree/tree-hand-plan.ts:dropUnplayable (S-193 ほか 2 行)・src/views/simulator/tree/use-tree-link.ts:backChoicesOf (S-193 ほか 2 行) |
 | E3 | ○ | — | src/services/simulator/tree/tree-junk-tidy.ts:(頭) (S-196 ほか 6 行)・src/services/simulator/tree/tree-junk-tidy.ts:guideOn (S-196 ほか 6 行)・src/views/simulator/tree/SimTreePage.vue:<template> (S-196 ほか 6 行)・src/views/simulator/tree/TreeLoadingCover.vue:<template> (S-196 ほか 6 行) ほか 12 |
