@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 34 (印 32・口 2・表 0)。印のある行 33・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 2 か所 1 種類**
+- 紙の行 35 (印 33・口 2・表 0)。印のある行 34・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 2 か所 1 種類**
 
 ## 行
 
@@ -15,6 +15,7 @@
 | A-02 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/settings.rs:<rust>・src/components/useAppUpdater.ts:(頭)・src/components/useAppUpdater.ts:PERIODIC_CHECK_MS・src/components/useAppUpdater.ts:dismiss |
 | A-03 | 印 | src/App.vue:useKeyboardShortcuts・src/components/AssetPackToast.vue:<template> |
 | A-04 | 印 | src-tauri/src/app_log.rs:<rust> |
+| A-05 | 印 | src/App.vue:useKeyboardShortcuts・src/components/LeftSidebar.vue:appVersion・tests/app-changelog-off.test.ts:(頭) |
 | A-10 | 印 | src/main.ts:(頭)・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION・src/views/currency/ninja-categories.ts:NINJA_TYPES ほか 5 |
 | A-11 | 印 | src/views/CurrencyRanking.vue:hideTip・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:NINJA_TTL_MS ほか 2 |
 | A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:seq |
