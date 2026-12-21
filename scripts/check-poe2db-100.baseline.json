@@ -1,6 +1,6 @@
 {
- "saved": "2026-12-20",
- "cache": "data-cache/poe2db-pages-us-2026-12-20",
+ "saved": "2026-12-21",
+ "cache": "data-cache/poe2db-pages-us-2026-12-21",
  "note": "CLIENT100=1 の MOD と poe2db 1.0 の写しの差の数 (部位 置き場 種類)。増えたら check-poe2db-100.mjs が落ちる。減ったら --save で取り直す",
  "counts": {
   "Amulets normal weight": 9,
