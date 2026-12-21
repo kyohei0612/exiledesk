@@ -32,7 +32,7 @@ import { tr } from "../i18n/lang";
 import { loadBoot, type Boot } from "./boot";
 import InstallButton from "./InstallButton.vue";
 import LangSwitch from "../components/LangSwitch.vue";
-import { closeDailyPage, openFeedback, page, skinsPage, treeStep } from "./page"; import { vaalPage } from "./vaal-page"; import { marketPage } from "./market-page";
+import { closeDailyPage, closeSkinsPage, openFeedback, page, skinsPage, treeStep } from "./page"; import ModeTabs from "../components/for-share/ModeTabs.vue"; import { vaalPage } from "./vaal-page"; import { marketPage } from "./market-page";
 import { postPage } from "./post-page";
 import AdSlot from "../components/ui/AdSlot.vue";
 import WebFooter from "./WebFooter.vue";
@@ -290,7 +290,7 @@ watch(() => wantPc(), (on) => {
           <div class="g-panel px-4 py-10 text-center text-[var(--exile-color-text-secondary)]">{{ tr("準備中", "Coming soon") }}</div>
         </section>
       </template>
-      <template v-if="skinsPage && !feedbackPage"><PageMaint v-if="extraStopped.skins" page="skins" :active="null" /><SkinsPage v-else /></template>
+      <template v-if="skinsPage && !feedbackPage"><PageMaint v-if="extraStopped.skins" page="skins" :active="null" /><div v-else class="flex min-w-0 flex-1 flex-col"><div class="px-4 pt-4"><ModeTabs :active="null" @pick="(m) => m === 'hand' && closeSkinsPage()" /></div><SkinsPage /></div></template><!-- コスメティックも上の切り替えタブを出したまま (12-21 オーナー「タブは見えた状態に」、U-49 の帯の行。タブは入口 = Y-12 のデザイン、中身はスキン部長) -->
       <template v-if="vaalPage && !feedbackPage"><PageMaint v-if="extraStopped.vaal" page="vaal" :active="null" /><VaalWebPage v-else /></template>
       <template v-if="marketPage && !feedbackPage"><PageMaint v-if="extraStopped.market" page="market" :active="null" /><MarketPage v-else /></template>
       <PostPage v-if="postPage && !skinsPage && !feedbackPage" />

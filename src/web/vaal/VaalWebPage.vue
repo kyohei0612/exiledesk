@@ -14,6 +14,7 @@ import VaalFavs from "./VaalFavs.vue";
 import VaalHistory from "./VaalHistory.vue";
 import { favs, history } from "../../views/gem-corrupt/vaal-memory";
 import { closeVaalPage } from "../vaal-page";
+import ModeTabs from "../../components/for-share/ModeTabs.vue";
 import { goStep, STEP_IDS, vaalTab, type VaalTab } from "./vaal-tab";
 
 const v = useVaalWeb();
@@ -50,9 +51,11 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 </script>
 
 <template>
+  <div class="flex min-w-0 flex-1 flex-col">
+  <!-- 上の切り替えタブ (12-21 オーナー「タブは見えた状態に」= 戻るボタンをやめた、U-49g)。エミュ・相場と同じ位置 (左端) に置くので真ん中寄せの箱の外、色は皮のまま。エミュはこのページを閉じてクラフトへ -->
+  <div class="px-4 pt-4"><ModeTabs :active="null" @pick="(m) => m === 'hand' && closeVaalPage()" /></div>
   <div class="vw" data-vaal-web>
     <div class="vw-top">
-      <button type="button" class="g-btn sm" @click="closeVaalPage">{{ tr("← クラフトへ戻る", "← Back to crafting") }}</button>
       <h1 class="vw-h1">{{ tr("ヴァールの天秤", "Vaal Scales") }}</h1>
       <span class="vw-dim">{{ tr("レベル 21 · 品質 23% のジェムを手に入れる 5 つの道を、1 回あたりの期待収支で比べる", "Compare 5 routes to a level 21 / 23% gem by expected profit per try") }}</span>
     </div>
@@ -71,5 +74,6 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
     <VaalFavs v-else-if="vaalTab === 'fav'" :v="v" />
     <VaalHistory v-else :v="v" />
     <p class="vw-dim vw-src">{{ tr("ジェム一覧と素材の説明: ゲームクライアント · 素材の値段: 相場 · ジェムの値段: 手入力 (トレードの検索は公式サイトで開く)", "Gem list: game client · Materials: market · Gem prices: typed by you (trade search opens the official site)") }}</p>
+  </div>
   </div>
 </template>
