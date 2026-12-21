@@ -136,3 +136,4 @@ C (付け替えの照らし、作る前に必ず):
 - KV 2 つ (無料枠: 書き 1,000/日・cron の CPU 10ms): `ranking-hourly` = 直近 48 時間の毎時の点、毎時書き直す。`ranking-daily` = 日ごと 1 点 (その日の最後の値)、1 日 1 回足す。どちらも列の形 `{league, t0, step, ids:[…], v:[[…]]}`、値は有効 4 桁。リーグが変わったら作り直す。
 - 配り口: `/ranking-history.json?id=<品の id>` → `{ hourly: {t0, step, v:[…]}, daily: {t0, step, v:[…]} }` (古い → 新しい、神建て、無い点は null)。端のキャッシュ (Cache API) に次の cron の 7 分後まで。道は index.ts (サーバー管理人) なのでブラック経由。
 - 画面の期間の札: 48 時間 (毎時) と 7 日・30 日・リーグ (日ごと)。
+- 12-21 作った: 貯め (server/live/src/market/history.ts・market.ts の recordHistory) と E-07・Y-51 は b89c5e9e9。道 `/ranking-history.json` (index.ts・gates.ts、分析の持ち物) と受け口の表 (system.md、gates-table --write で作った物) と地図 system は差分 `docs/org/emulator/notes/2026-12-21-ranking-history-route.patch` (4 本、HEAD の写しで gates-table --check ずれ 0・server tsc 0)。当てるのはブラック: `git apply` → 4 本を `--only` で 1 つの commit に。本番は次の出し (cron が 1 回回れば hourly・daily とも 1 点目が入る)。

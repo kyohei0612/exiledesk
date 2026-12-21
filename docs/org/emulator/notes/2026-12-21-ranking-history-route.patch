@@ -1,0 +1,84 @@
+diff --git a/docs/spec/rule-map/system.md b/docs/spec/rule-map/system.md
+index 4c647dd..467132e 100644
+--- a/docs/spec/rule-map/system.md
++++ b/docs/spec/rule-map/system.md
+@@ -63,13 +63,13 @@
+ | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
+ | Y-62 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/log.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:prev・scripts/admin/read.mjs:boxList ほか 6 |
+ | Y-63 | 印 | server/live/src/forget.ts:MAX・server/live/src/gates.ts:Num・src/views/daily/daily-api.ts:livePost・src/views/daily/daily-api.ts:viewPost・src/views/daily/paste-log.ts:logPaste ほか 1 |
+-| Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 2 |
++| Y-64 | 印 | scripts/vite-dev-log.mjs:DIR・scripts/vite-dev-log.mjs:configureServer・server/live/src/index.ts:handle・src/views/daily/paste-log.ts:(頭)・src/views/daily/paste-log.ts:logPaste ほか 1 |
+ | Y-65 | 印 | src/state/tutorial/craft-lesson.ts:retryStep・src/state/tutorial/craft-topic.ts:topicNext・src/web/ui-tally.ts:(頭) |
+ | Y-66 | 印 | scripts/pull-server-notes.mjs:(頭)・scripts/pull-server-notes.mjs:days・server/live/src/gates.ts:Num・server/live/src/logs-prune.ts:(頭)・server/live/src/logs-prune.ts:LOGS_LIMIT_BYTES |
+ | Y-67 | 印 | src/views/simulator/tutorial/use-sim-tutorial.ts:tutTick・src/web/track.ts:ut・src/web/ui-tally.ts:(頭) |
+ | Y-70 | 口 | — |
+-| Y-70b | 印 | scripts/vite-recipe-short.mjs:(頭)・src/views/simulator/recipe-share.ts:SHORT_HOST・src/views/simulator/recipe-share.ts:treeShortUrl・src/views/simulator/recipe-share.ts:shortUrl・src/views/simulator/recipe-share.ts:shortIdOf ほか 2 |
+-| Y-70c | 印 | scripts/rule-map.mjs:codeFiles・vite.web.config.ts:OUT |
++| Y-70b | 印 | scripts/vite-recipe-short.mjs:(頭)・src/views/simulator/recipe-share.ts:SHORT_HOST・src/views/simulator/recipe-share.ts:treeShortUrl・src/views/simulator/recipe-share.ts:shortUrl・src/views/simulator/recipe-share.ts:shortIdOf ほか 1 |
++| Y-70c | 印 | scripts/rule-map.mjs:codeFiles |
+ | Y-71 | 印 | scripts/daily-roll.mjs:(頭)・scripts/dev-daily-api.mjs:(頭)・scripts/dev-daily-api.mjs:todayFromProd・scripts/dev-post-servers.mjs:(頭)・scripts/preview-prod.mjs:(頭) |
+ | Y-72 | 印 | src/utils/ads.ts:AD_FRAMES |
+ | Y-73 | 口 | scripts/_blog-ugc-mine.js:(頭)・server/live/src/post/views.ts:(頭)・src/views/post/post-draft.ts:(頭) |
+diff --git a/docs/spec/system.md b/docs/spec/system.md
+index 13b40b3..ea502d8 100644
+--- a/docs/spec/system.md
++++ b/docs/spec/system.md
+@@ -218,6 +218,7 @@
+ |---|---|---|---|---|---|---|
+ | `/boot.json` | GET | 誰でも |  | 端のキャッシュ | 配信 + 相場 + 本日の訪問者 (Y-40) | 分析 |
+ | `/ranking.json` | GET | 誰でも |  | 端のキャッシュ (次の取り直しの 7 分後まで、Y-40) | 相場のランキングの表 (E-07) | 分析 |
++| `/ranking-history.json` | GET | 誰でも |  | 端のキャッシュ (1 品ずつ、次の取り直しの 7 分後まで、E-07) | 1 品の値段の推移 (E-07) | 分析 |
+ | `/live.json` | GET | 誰でも |  | — | 配信の状態 | 分析 |
+ | `/health` | GET | 誰でも |  | — | 動いているか | 分析 |
+ | `/feedback/replies` | GET | 誰でも |  | — | 自分の要望の返事を聞く | 分析 |
+diff --git a/server/live/src/gates.ts b/server/live/src/gates.ts
+index 399bef6..db679d9 100644
+--- a/server/live/src/gates.ts
++++ b/server/live/src/gates.ts
+@@ -78,6 +78,7 @@ export interface Route { method: "GET" | "POST"; access: Access; write: boolean;
+ export const ROUTES = {
+   "/boot.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ", what: "配信 + 相場 + 本日の訪問者 (Y-40)" },
+   "/ranking.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ (次の取り直しの 7 分後まで、Y-40)", what: "相場のランキングの表 (E-07)" },
++  "/ranking-history.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ (1 品ずつ、次の取り直しの 7 分後まで、E-07)", what: "1 品の値段の推移 (E-07)" },
+   "/live.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "配信の状態" },
+   "/health": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "動いているか" },
+   "/feedback/replies": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "自分の要望の返事を聞く" },
+diff --git a/server/live/src/index.ts b/server/live/src/index.ts
+index 88d1c77..eade438 100644
+--- a/server/live/src/index.ts
++++ b/server/live/src/index.ts
+@@ -6,6 +6,7 @@
+  *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
+  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
+  *   GET  /ranking.json     … 相場のランキングの表 (KV "ranking"、次の取り直しの 7 分後まで覚える。Y-51)
++ *   GET  /ranking-history.json?id=… … 1 品の値段の推移 (KV "ranking-hourly"・"ranking-daily"、端のキャッシュ。engine.md E-07)
+  *   POST /feedback         … 要望・バグ (KV に 90 日 + Discord、画像は D1)。返事への返事は replyTo に元の要望の id (U-36)。GET /feedback.json(ヘッダー x-exiledesk-key) で一覧
+  *   POST /feedback/<id>/images … 後から画像を足す (送った端末だけ)。GET /feedback/image/<画像 id>(ヘッダー x-exiledesk-key) で見る
+  *   POST /event            … 操作の印 (Analytics Engine)。日報の「段階と離脱」「どこから」「端末」の元
+@@ -36,6 +37,7 @@ import { pruneLogsDaily } from "./logs-prune";
+ import { alert, reqLog, yesterdayJst } from "./monitor";
+ import { pullDiscord } from "./discord";
+ import { flushAiReview } from "./ai-review";
++import { historyResponse } from "./market/history";
+ import { MARKET_CRON, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
+ import { compare, exportSessions } from "./sim";
+ import { fetchItemsJson } from "./ninja/job";
+@@ -260,6 +262,9 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL):
+       if (!raw) return json({ error: "not yet" }, 404, { "cache-control": "no-store" });
+       return new Response(raw, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${secondsUntilNextMarket(new Date())}`, ...CORS } });
+     }
++    // 1 品の値段の推移 (ランキングの行を押すと横の欄に線、engine.md E-07)。1 品ずつ端のキャッシュに次の取り直しの 7 分後まで
++    case "/ranking-history.json":
++      return historyResponse(url, env, ctx, secondsUntilNextMarket(new Date()), CORS);
+     case "/live.json": {
+       const raw = await env.LIVE.get(STATE_KEY);
+       if (!raw) return json({ updatedAt: null, live: [], upcoming: [], channels: [], errors: ["まだ 1 回も調べていない (cron か /refresh を待つ)"] }, 200, { "cache-control": "no-store" });
+@@ -311,7 +316,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL):
+     case "/health":
+       return json({ ok: true, channels: CHANNELS.length, events: !!env.EVENTS, logs: !!env.LOGS, analytics: !!env.CF_ANALYTICS_TOKEN });
+     default:
+-      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/health", "POST /feedback", "POST /event", "POST /log"] }, 404);
++      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/ranking-history.json?id=", "/health", "POST /feedback", "POST /event", "POST /log"] }, 404);
+   }
+ }
+ 
