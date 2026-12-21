@@ -9,8 +9,11 @@
  *
  * 2026-09-26: ジェム一覧は gem-list.ts、素材は use-gem-materials.ts、売値は use-gem-sale.ts へ分けた。
  * 呼ぶ側は今まで通りここから取れる (返す物の形も同じ)。
+ * 2026-12-21 (案 F、A-31・A-33・A-34): アプリと Web で同じ計算。値の出どころだけ引数 (gem-sources.ts) で受ける:
+ *   アプリ = useGemCorrupt({ sale: useGemSale, exchange: useGemExchange, record: recordHistory }) (GemCorrupt.vue)
+ *   Web    = useGemCorrupt({ sale: useGemSaleManual }) (手で打つ売値・素材は相場ストアだけ・履歴は残さない)
+ * ここは取引所・門番・Tauri を import しない (Web が読むので)。
  */
-import { recordHistory } from "../../services/history";
 import { computed, ref, watch } from "vue";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
@@ -18,11 +21,11 @@ import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type Corr
 import { searchGems } from "./search";
 import type { GemInfo } from "./gem-list";
 import { useGemMaterials } from "./use-gem-materials";
-import { useGemSale } from "./use-gem-sale";
+import type { GemCorruptSources } from "./gem-sources";
 
 export { GEMS, SALE_ROWS, type GemInfo, type SaleKey, type SaleRow } from "./gem-list";
 
-export function useGemCorrupt() {
+export function useGemCorrupt(sources: GemCorruptSources) {
   /**
    * 「N 回やった場合」の N。**素材・経路・収支のどこで変えても全部が動く**
    * (オーナー指示 2026-09-20:「回数はどこ動かしてもどれも一緒に変化させて欲しい、収支も含めて」)。
@@ -85,9 +88,9 @@ export function useGemCorrupt() {
     bestBuy,
     roundCurrencyOf,
     uncutLabel,
-  } = useGemMaterials(selected, tradeLeague, attempts);
+  } = useGemMaterials(selected, tradeLeague, attempts, sources.exchange);
 
-  // ---- 売値 (手入力 or trade2) は use-gem-sale.ts ----
+  // ---- 売値はアプリ = use-gem-sale.ts (取引所から自動)、Web = use-gem-sale-manual.ts (手で打つ) ----
   const {
     sale,
     saleInfo,
@@ -102,7 +105,7 @@ export function useGemCorrupt() {
     abandonFetch,
     measureOriginal,
     fetchSalePrices,
-  } = useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange });
+  } = sources.sale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange });
 
   /** 素材表の切替 (カルグール系は既定で「現物を買う」。手で変えたら覚える) */
   function setBaseSource(v: BaseSource): void {
@@ -127,8 +130,8 @@ export function useGemCorrupt() {
   const divineRate = computed(() => rates.value.divine);
   // 履歴 (2026-09-30): 経路の比べ (素材・売値・前提 → 経路ごとの結果と最も得)。同じ中身は書かない (recordHistory が弾く)
   watch(best, () => {
-    if (!selected.value) return;
-    recordHistory("gem-corrupt", "routes", { gem: selected.value.en, params: params.value, materials: materials.value, sale: sale.value, routes: routes.value, best: best.value });
+    if (!selected.value || !sources.record) return;
+    sources.record("gem-corrupt", "routes", { gem: selected.value.en, params: params.value, materials: materials.value, sale: sale.value, routes: routes.value, best: best.value });
   });
 
   return {

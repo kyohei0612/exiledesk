@@ -9,24 +9,16 @@
  * (画面の最安 1 件ではなく、実売で期待値を出したいため。2026-09-26 に平均 → 中央値)。
  * 仕入れ値 (21 / 23% を買う経路) は売値とは別に「今の最安値」を渡す (2026-09-26 監査)。
  * 素材はジェムコラプトの賭けと同じ materials.ts (相場と取引所の繰り上げ単価の安い方)。
+ * 2026-12-21 (案 F、A-33): 取引所の単価は引数 buyOf で受ける (自動ジェム監視 = use-gem-exchange.ts の cachedPayable)。
+ * 渡さなければ相場ストアの値だけ (Web)。ここは取引所を import しない。
  * 前提確率は既定値 (DEFAULT_PARAMS)。画面で前提を変えても一覧には反映しない。
  */
 import { evaluateRoutes, roi, DEFAULT_PARAMS, type RouteResult, type SalePrices } from "./model";
-import { baseGemSourceFor, materialPricesFor } from "./materials";
-import { bestFor, cachedBuy, payable } from "../../services/trade2/exchange";
-import type { GemInfo } from "./useGemCorrupt";
+import { baseGemSourceFor, materialPricesFor, type BuyOf } from "./materials";
+import type { GemInfo } from "./gem-list";
 
-/**
- * 取引所の繰り上げ単価 (30 分キャッシュ)。画面を開いていなくても localStorage から読める。
- * cachedBuy / cachedBaseBuy は中で版 (exchangeCacheVersion / baseBookVersion) を読むので、
- * これを呼ぶ computed は取り直し・期限切れで計算し直される (2026-09-26 監査)
- */
-function cachedPayable(apiId: string | null | undefined): number | null {
-  if (!apiId) return null;
-  // 表示通貨が最安値なら高貴も (payWithExalted を読むので切り替えで計算し直される)
-  const b = bestFor(cachedBuy(apiId));
-  return b ? payable(b).payExalted : null;
-}
+/** 取引所の単価が無い = 相場ストアの値だけ */
+const marketOnly: BuyOf = () => null;
 
 /**
  * 実売の中央値 (売値) と今の最安値 (仕入れ値) から「1 回あたりの期待収支が一番大きい経路」(高貴建て) を出す。
@@ -41,16 +33,18 @@ function cachedPayable(apiId: string | null | undefined): number | null {
  *
  * @param sale 売値 = 実売の中央値 (売れた実績が無い条件は 0 = 売れない)
  * @param buy  仕入れ値 = 今の最安値。無い条件はその条件を買う経路を計算しない
+ * @param buyOf 素材の取引所の単価 (アプリ = cachedPayable)。既定は相場ストアの値だけ
  */
 export function expectedValueOf(
   gem: Pick<GemInfo, "spirit" | "en">,
   sale: SalePrices,
   buy: SalePrices,
+  buyOf: BuyOf = marketOnly,
 ): { ev: number; roi: number | null; route: RouteResult } | null {
   if (sale.level21 == null && sale.quality23 == null && sale.finished == null) return null;
   // 原石から作れないジェム (カルグール系) は、覚えてある現物の最安を元のジェムの値段にする
   const base = baseGemSourceFor(gem.spirit, gem.en);
-  const routes = evaluateRoutes(materialPricesFor(gem.spirit, cachedPayable, base), sale, DEFAULT_PARAMS, buy);
+  const routes = evaluateRoutes(materialPricesFor(gem.spirit, buyOf, base), sale, DEFAULT_PARAMS, buy);
   let best: RouteResult | null = null;
   for (const r of routes) {
     if (r.id === "buyFinished") continue;

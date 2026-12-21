@@ -31,12 +31,12 @@
 | A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:curLabel |
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
 | A-30 | 印 | src/views/GemCorrupt.vue:<template> |
-| A-31 | 印 | src/views/GemCorrupt.vue:<template> |
+| A-31 | 印 | src/views/GemCorrupt.vue:<template>・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:(頭) |
 | A-32 | 印 | src/views/gem-corrupt/AssumptionsPanel.vue:<template> |
-| A-33 | 印 | src/views/gem-corrupt/use-gem-materials.ts:(頭) |
-| A-34 | 印 | src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:recordedExalted |
+| A-33 | 印 | src/views/gem-corrupt/expected-value.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:marketOnlyExchange・src/views/gem-corrupt/use-gem-exchange.ts:(頭)・src/views/gem-corrupt/use-gem-materials.ts:(頭) ほか 2 |
+| A-34 | 印 | src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:tradeUrl・src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:useGemSale ほか 2 |
 | A-35 | 印 | src/components/CountInput.vue:expected・src/components/CountInput.vue:<template>・src/views/gem-corrupt/LedgerPanel.vue:<template>・src/views/gem-corrupt/MaterialsPanel.vue:counts・src/views/gem-corrupt/ledger-rows.ts:route ほか 4 |
-| A-40 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/trade2/gate.rs:<rust>・src-tauri/src/trade2/pace.rs:<rust>・src/views/gem-corrupt/use-gem-sale.ts:BASE_BUY_FRESH_MS |
+| A-40 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/trade2/gate.rs:<rust>・src-tauri/src/trade2/pace.rs:<rust>・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:BASE_BUY_FRESH_MS |
 | A-41 | 印 | src/components/WatchToggleButton.vue:<template>・src/state/watch-replace.ts:(頭)・src/state/watch-settings-defaults.ts:WatchSettings・src/state/watch-settings.ts:(頭)・src/state/watch-settings.ts:dropWatchGem ほか 4 |
 | A-42 | 印 | src-tauri/src/market_flow/sweep.rs:<rust>・src/App.vue:useKeyboardShortcuts・src/state/gem-watch-auto.ts:(頭)・src/state/watch-settings-defaults.ts:CYCLE_HOUR_OPTIONS・src/views/GemWatch.vue:nowMs ほか 1 |
 | A-43 | 印 | src-tauri/src/market_flow/seed.rs:<rust>・src/App.vue:useKeyboardShortcuts・src/state/gem-watch-auto.ts:(頭)・src/state/gem-watch-auto.ts:currentLeague・src/state/gem-watch-auto.ts:rebuildIfQueryChanged |

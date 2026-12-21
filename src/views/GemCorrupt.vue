@@ -13,6 +13,9 @@ import GemName from "../components/decor/GemName.vue";
 import { nextTick, onMounted, ref, watch } from "vue";
 import BaseCard from "../components/decor/BaseCard.vue";
 import { GEMS, useGemCorrupt } from "./gem-corrupt/useGemCorrupt";
+import { useGemSale } from "./gem-corrupt/use-gem-sale";
+import { useGemExchange } from "./gem-corrupt/use-gem-exchange";
+import { recordHistory } from "../services/history";
 import { pendingGemCorrupt } from "../state/app-nav";
 import CurrencyPicker from "../components/vaal-scales/CurrencyPicker.vue";
 import ScreenHeader from "../components/ScreenHeader.vue";
@@ -24,7 +27,8 @@ import RoutesPanel from "./gem-corrupt/RoutesPanel.vue";
 import LedgerPanel from "./gem-corrupt/LedgerPanel.vue";
 import WatchToggleButton from "../components/WatchToggleButton.vue";
 
-const g = useGemCorrupt();
+// アプリは売値を取引所から自動・素材は取引所のペアのレートも比べる (案 F、Web は use-gem-sale-manual)
+const g = useGemCorrupt({ sale: useGemSale, exchange: useGemExchange, record: recordHistory });
 // 売値と捌き速度 (時計・巡回の読み直しを含む) は SalePanel.vue が自分で面倒を見る
 onMounted(() => {
   void g.loadMarket();

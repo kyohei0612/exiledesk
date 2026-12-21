@@ -10,6 +10,7 @@ import BaseCard from "../../components/decor/BaseCard.vue";
 import { GEMS } from "../gem-corrupt/useGemCorrupt";
 import { SALE_KEYS, SALE_KEY_LABEL, watchKey } from "../gem-corrupt/row-query";
 import { expectedValueOf } from "../gem-corrupt/expected-value";
+import { cachedPayable } from "../gem-corrupt/use-gem-exchange";
 import { jaSkill } from "../../i18n/skills-ja";
 import { flowSentence, fmtSellTime, summarizeFlow, type FlowStore } from "../../services/market-flow";
 import { averageExalted, displayCurrency, medianExalted, MEDIAN_MIN_SALES } from "../../state/display-currency";
@@ -57,7 +58,7 @@ const scoredGems = computed(() => {
     // 売れていない条件を 0 で買えることになり、30 回で +16,000 高貴のような偽の黒字が出ていた (2026-09-26 監査)
     const sale: Record<(typeof SALE_KEYS)[number], number | null> = { level21: null, quality23: null, finished: null };
     for (const c of cs) sale[c.key] = c.soldExalted ?? (c.records > 0 ? 0 : null);
-    const e = expectedValueOf({ spirit: SPIRIT.get(gem.name) ?? false, en: gem.name }, sale, price);
+    const e = expectedValueOf({ spirit: SPIRIT.get(gem.name) ?? false, en: gem.name }, sale, price, cachedPayable);
     // 売値が 1〜2 件の実売から出ている条件 (根拠が薄い)
     const thinKeys = cs.filter((c) => c.soldThin).map((c) => c.label);
     return {

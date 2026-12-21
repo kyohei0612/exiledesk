@@ -9,7 +9,7 @@
  */
 import { recordHistory } from "../../services/history";
 import { tradeLock, tradeTrace } from "../../state/trade-lock";
-import { ref, watch, type ComputedRef, type Ref } from "vue";
+import { ref, watch } from "vue";
 import { marketStore } from "../../state/market-store";
 import { toExalted } from "../../services/money";
 import { buildGemQuery, type GemQueryOptions } from "../../services/trade2/query";
@@ -24,18 +24,10 @@ import { recordGemSample } from "./sample-now";
 import { tradeErrorJa } from "../../utils/trade-error";
 import type { SalePrices } from "./model";
 import { SALE_ROWS, type GemInfo, type SaleKey } from "./gem-list";
+import type { GemSaleApi, GemSaleDeps } from "./gem-sources";
 
-export interface GemSaleDeps {
-  selected: Ref<GemInfo | null>;
-  tradeLeague: ComputedRef<string>;
-  /** スピリット判定の作り直しの目印 (use-gem-materials.ts) */
-  spiritBump: Ref<number>;
-  /** 調達先・現物の値段の作り直しの目印 (use-gem-materials.ts) */
-  baseBump: Ref<number>;
-  fetchExchange: () => Promise<void>;
-}
-
-export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange }: GemSaleDeps) {
+/** 売値の出どころ (アプリ = 取引所から自動)。GemCorrupt.vue が useGemCorrupt に渡す (案 F、A-34) */
+export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange }: GemSaleDeps): GemSaleApi {
   const rates = marketStore.rates;
 
   // ---- 売値 (手入力 or trade2) ----
