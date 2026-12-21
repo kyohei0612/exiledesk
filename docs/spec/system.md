@@ -58,7 +58,7 @@
 - **Y-12 ページの入口は page.ts 1 か所**: ページの URL・題・履歴・離れる時の確かめは `src/web/page.ts` (デザイン部長) だけが持つ。各部 (デイリー・スキン・シミュ) はページの中身だけを持ち、入口・タブはデザイン部長に頼む。移り方の決まりは U-27・U-28。
   - 今のコードの例外 (12-10 に読んだ。page.ts へ寄せるかはデザイン部長の判断): 中身の側が `?page=` の URL・履歴を直に書く所 = シミュの木 `tree-open-first.ts` (sim-base)・`tree-save.ts` (sim-tree) の replaceState、デイリー `daily-open.ts` (?page=daily を置いてから戻る先を pushState)、`PostPage.vue` の replaceState。記事の URL の形と題の一部は `src/web/post-page.ts`。
   - 有効。出どころ: 10-23 の線引き (docs/org/daily/README.md 3・docs/org/skins/README.md)。確かめ: コードを読む。
-- **Y-13 ページを移ったら 3 つ揃えて動かす**: ページを移るたびに ① 広告の枠の出し直し (`utils/ads.ts` の pageTick) ② 記録の screen (`track("page:…")`) ③ 題 を動かす。新しい `?page=` を足す時は 3 つとも足す。クラフト台へ戻ったのも 1 ページ。
+- **Y-13 ページを移ったら 3 つ揃えて動かす**: ページを移るたびに ① 広告の枠の出し直し (`utils/ads.ts` の pageTick) ② 記録の screen (`track("page:…")`) ③ 題 を動かす。新しい `?page=` を足す時は 3 つとも足す。上のタブで開く 1 枚のページ (カレンシー相場・ヴァールの天秤・コスメティック) の ② は、表 `web/web-tabs.json` の page と screen から引く (`track("page:tab", screen)`、タブを足したら表に 1 行で記録も出る)。クラフト台へ戻ったのも 1 ページ。
   - 有効。出どころ: 10-19 の PV の点検 (craft の抜けを足した、page.ts)、メモ analytics-logs。確かめ: 窓なしで `__exiledeskLog` を横取りして screen が出るか (メモ analytics-logs の形)。
 - **Y-14 本番で開いているページの正は RELEASED**: 開発版だけのページ・機能はスイッチの下 (R-02)。どれが本番で開いているかは `src/web/release-flags.ts` の RELEASED が正で、地図・コメントの「開発版だけ」は正にしない。
   - 有効。出どころ: オーナー 10-24「今本番に出てるやつそっくり出す」(release-flags.ts の頭)。確かめ: コードを読む (RELEASED と `flag()`、Y-72)。

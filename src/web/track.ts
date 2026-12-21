@@ -85,7 +85,8 @@ export function track(name: string, extra?: string): void {
   if (name === "page:routes") screen("routes");
   if (name === "page:daily") screen("daily"); // デイリークラフトチャレンジのページ (2026-10-22、開発版だけ)
   if (name === "page:recipes") screen("recipes"); // シミュレーターのレシピのページ (2026-10-21)
-  if (name === "page:skins") screen("skins"); // PoE2 で使える PoE1 のスキンの一覧 (2026-10-25、開発版だけ)
+  // 上のタブの 1 枚のページ (表 web-tabs.json の screen = skins・vaal・market …、page.ts の tabScreenOf。前の page:skins と同じ screen の名前、12-21)
+  if (name === "page:tab" && extra) screen(extra);
   // 人の記事のページ (post:list / new / edit、page.ts の postOf)。page.ts は track を呼んでいたがここに道が無く screen が出ていなかった (Y-105、12-10)
   if (name === "page:post") screen(`post:${extra ?? ""}`);
   if (name === "page:craft") screen("craft");

@@ -31,7 +31,7 @@ import { track } from "./track";
 import { arriveKind, backNav, remember } from "./page-memo";
 import { REC } from "../utils/rec-mode";
 import { holdLeave } from "../state/simulator/tree-room";
-import { postOf, postPage, postQuery, postTitle } from "./post-page"; import { closeExtraPages, vaalPage } from "./vaal-page"; import { marketPage } from "./market-page"; import { flag } from "./release-flags";
+import { postOf, postPage, postQuery, postTitle } from "./post-page"; import { closeExtraPages, tabScreenOf, vaalPage } from "./vaal-page"; import { marketPage } from "./market-page"; import { flag } from "./release-flags";
 
 /** コスメティック = PoE2 で使える PoE1 のスキンの一覧のページ (?page=skins、views/skins/SkinsPage.vue はスキン部長。2026-10-25 オーナー)。開発版だけ (スイッチ skins) */
 export const skinsPage = ref(false);
@@ -461,7 +461,7 @@ export function startPages(): void {
     else if (p === "page=sim-base") track("page:sim-base");
     else if (p === "page=sim-mods") track("page:sim-mods");
     else if (dailyOf(p)) track("page:daily", dailyOf(p)!.view);
-    else if (p === "page=skins") track("page:skins");
+    else if (tabScreenOf(p)) track("page:tab", tabScreenOf(p)!); // 上のタブの 1 枚のページ (相場・天秤・コスメ …) は表 web-tabs.json から
     else if (postOf(p)) track("page:post", postOf(p)!.id ? "edit" : postOf(p)!.isNew ? "new" : "list");
     else if (p === "page=routes") track("page:routes");
     else if (p.startsWith("page=sim-")) track("page:sim", p.slice(9));

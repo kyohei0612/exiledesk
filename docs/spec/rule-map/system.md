@@ -18,7 +18,7 @@
 | Y-10 | 印 | src/web/page.ts:(頭) |
 | Y-11 | 口 | — |
 | Y-12 | 印 | src/web/page.ts:(頭) |
-| Y-13 | 印 | src/web/page.ts:stop |
+| Y-13 | 印 | src/web/page.ts:stop・src/web/vaal-page.ts:tabScreenOf |
 | Y-14 | 印 | src/web/release-flags.ts:RELEASED |
 | Y-15 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-16 | 印 | server/web/recipe-share.js:to |

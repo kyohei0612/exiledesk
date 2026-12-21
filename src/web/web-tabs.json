@@ -1,11 +1,11 @@
 {
   "_": "Web の上のタブの一覧の正 (system.md Y-116・U-37b)。並び = ModeTabs.vue のタブの並び。stop = 止めるスイッチの id (maint.ts・管理画面)、tab = ModeTabs の data-mode-tab、word = maint.txt の「止める」の行の字 (daily は 1 行目「メンテ 1/0」なので word は使わない)、sub = 管理画面の小さい字、flag = 出すかの release-flags の名 (null = いつも)。タブを足したらここに 1 行 (見張り scripts/check-web-tabs.mjs がずれを止める)",
   "tabs": [
-    { "stop": "emu", "tab": "hand", "word": "エミュ", "ja": "エミュレーター", "en": "Emulator", "sub": "エミュの画面・スパムシミュ", "flag": null },
-    { "stop": "sim", "tab": "sim", "word": "シミュ", "ja": "シミュレーター", "en": "Simulator", "sub": "シミュレーターの木", "flag": null },
-    { "stop": "daily", "tab": "daily", "word": "デイリー", "ja": "デイリー", "en": "Daily", "sub": "クラフトチャレンジ", "flag": null },
-    { "stop": "market", "tab": "market", "word": "相場", "ja": "カレンシー相場", "en": "Currency Market", "sub": "相場のページ", "flag": "marketWeb" },
-    { "stop": "vaal", "tab": "vaal", "word": "天秤", "ja": "ヴァールの天秤", "en": "Vaal Scales", "sub": "ジェムコラプトの賭け", "flag": "vaalGemWeb" },
-    { "stop": "skins", "tab": "skins", "word": "コスメ", "ja": "コスメティック", "en": "Cosmetics", "sub": "PoE1 のスキンの一覧", "flag": null }
+    { "stop": "emu", "tab": "hand", "word": "エミュ", "ja": "エミュレーター", "en": "Emulator", "sub": "エミュの画面・スパムシミュ", "flag": null, "page": null, "screen": null },
+    { "stop": "sim", "tab": "sim", "word": "シミュ", "ja": "シミュレーター", "en": "Simulator", "sub": "シミュレーターの木", "flag": null, "page": null, "screen": null },
+    { "stop": "daily", "tab": "daily", "word": "デイリー", "ja": "デイリー", "en": "Daily", "sub": "クラフトチャレンジ", "flag": null, "page": null, "screen": null },
+    { "stop": "market", "tab": "market", "word": "相場", "ja": "カレンシー相場", "en": "Currency Market", "sub": "相場のページ", "flag": "marketWeb", "page": "page=market", "screen": "market" },
+    { "stop": "vaal", "tab": "vaal", "word": "天秤", "ja": "ヴァールの天秤", "en": "Vaal Scales", "sub": "ジェムコラプトの賭け", "flag": "vaalGemWeb", "page": "page=vaal", "screen": "vaal" },
+    { "stop": "skins", "tab": "skins", "word": "コスメ", "ja": "コスメティック", "en": "Cosmetics", "sub": "PoE1 のスキンの一覧", "flag": null, "page": "page=skins", "screen": "skins" }
   ]
 }
