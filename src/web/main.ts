@@ -8,18 +8,15 @@ import { startLogSender } from "../services/telemetry/log-sender";
 import { startPwa, startStaleReload } from "./pwa";
 import { applyNoLogParam, noLog } from "../utils/no-log";
 import { initRecParts } from "../utils/rec-mode";
-import { setMarketLoader } from "../state/market-store";
 import { markFlags } from "./release-flags";
 import { startNoContextMenu } from "../utils/no-context-menu";
 // 入っているスイッチを <html> に印 (CSS だけの直しの出し分け。描く前に)
 markFlags();
-import { loadBoot } from "./boot";
 import { page, pageTitle, startPages } from "./page";
 import { startLookMark } from "./look-mark";
 import { startForceUpdate } from "./force-update";
 import { startMaint } from "./maint";
 import { startDevLog } from "./dev-log";
-import type { CurrencyItem, League } from "../api/poe2scout";
 
 // この端末は記録しない (?nolog=1 / 0 で切り替え、no-log.ts)。印を読んでから記録を始める
 applyNoLogParam();
@@ -32,11 +29,7 @@ startTracking();
 startStageSession();
 // 開発版だけ: 触った物を 1 行ずつ手元のファイルへ (dev-log.ts、U-33)。画面の押下より先に聞く
 if (import.meta.env.DEV) startDevLog(() => page.value);
-// 相場はサーバーが 1 時間おきに取った物を /boot.json で受け取る (ブラウザから poe2scout を引かない。boot.ts)
-setMarketLoader(async () => {
-  const b = await loadBoot();
-  return b?.market?.items?.length ? { leagues: b.market.leagues as League[], items: b.market.items as CurrencyItem[] } : null;
-});
+// 相場は相場ストアの既定の読み口 (/ranking.json → 控え /ranking-fallback.json、engine.md の相場の節) で入る。/boot.json からは読まない (12-21)
 // ブラウザの右クリックのメニューを出さない (文字を打つ欄は残す、U-38)
 startNoContextMenu();
 createApp(WebApp).mount("#app");
