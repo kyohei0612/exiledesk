@@ -11,7 +11,7 @@ defineProps<{ gemEn: string; nameJa: string }>();
 </script>
 
 <template>
-  <button
+  <button data-ui="watch-toggle"
     type="button"
     class="shrink-0 whitespace-nowrap px-1 rounded border transition-colors"
     :class="isManualGem(gemEn)

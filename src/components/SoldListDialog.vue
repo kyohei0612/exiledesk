@@ -106,7 +106,7 @@ async function verify(key: string): Promise<void> {
           <div class="flex justify-between gap-2"><dt>今の出品数 / 最安</dt><dd>{{ s.total ?? "—" }} 件 / {{ fmtAmount(s.cheapest) }} {{ curLabel(s.cheapestCur) }}</dd></div>
           <div class="flex justify-between gap-2"><dt>最後に確認</dt><dd>{{ fmtClock(s.sampledAt) }}</dd></div>
         </dl>
-        <button
+        <button data-ui="sold-verify"
           type="button"
           class="mt-1 text-[10px] underline text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-accent-focus)] disabled:opacity-40"
           :disabled="verifying !== ''"
@@ -235,7 +235,7 @@ async function verify(key: string): Promise<void> {
       </div>
     </div>
     <template #footer>
-      <button type="button" class="g-btn sm ml-auto" @click="emit('close')">閉じる</button>
+      <button data-ui="sold-close" type="button" class="g-btn sm ml-auto" @click="emit('close')">閉じる</button>
     </template>
   </ModalShell>
 </template>

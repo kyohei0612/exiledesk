@@ -25,7 +25,7 @@ const options = computed<number[]>(() => {
 </script>
 
 <template>
-  <select v-model.number="model" class="num w-24">
+  <select data-ui="attempts-pick" v-model.number="model" class="num w-24">
     <option v-for="n in options" :key="n" :value="n">{{ n }} 回</option>
   </select>
 </template>

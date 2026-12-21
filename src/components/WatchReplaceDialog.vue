@@ -24,7 +24,7 @@ import { watchSettings } from "../state/watch-settings";
     </p>
     <ul class="flex flex-col gap-1">
       <li v-for="en in watchReplace.choices.value" :key="en">
-        <button
+        <button data-ui="watch-replace-pick"
           type="button"
           class="w-full text-left px-3 py-1.5 rounded border border-[var(--exile-color-border-subtle)] text-[13px] hover:border-[var(--exile-color-accent-focus)] hover:bg-[var(--exile-color-bg-elevated)]"
           @click="replaceWith(en)"
@@ -36,7 +36,7 @@ import { watchSettings } from "../state/watch-settings";
       </li>
     </ul>
     <template #footer>
-      <button
+      <button data-ui="watch-replace-cancel"
         type="button"
         class="text-[12px] underline text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-text-secondary)]"
         @click="cancelReplace"
