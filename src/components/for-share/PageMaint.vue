@@ -1,6 +1,6 @@
 <!--
   PageMaint.vue — ページを止めた時のメンテナンス中の画面 (止めるスイッチ Y-116・shared-ui.md U-37b ①・daily.md D-104)。
-  デイリー・シミュ・エミュで同じ物 (工具の絵 + 「<ページ>はただいまメンテナンス中です」+ 再開の目安)。目安は maint.txt の「再開 18:00」の行があれば「再開は 18:00 頃の予定です」、無ければ「再開まで少しお待ちください」。
+  止めるページ (Web の上のタブの数だけ、一覧の正は web/web-tabs.json) で同じ物 (工具の絵 + 「<ページ>はただいまメンテナンス中です」+ 再開の目安)。目安は maint.txt の「再開 18:00」の行があれば「再開は 18:00 頃の予定です」、無ければ「再開まで少しお待ちください」。
   上の切り替えタブはそのまま出し、ほかのページへ移れるように (タブを押した後の片付けは使う側が @pick で)。止めの判定は web/maint.ts。
   デイリーは DailyMaint.vue がこれを包む。シミュ・エミュは WebApp.vue が中身の代わりに置く。12-06 デザイン部長 (DailyMaint.vue の絵を移した)
 -->
@@ -9,16 +9,20 @@ import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import ModeTabs from "./ModeTabs.vue";
 import { maint, pageStopped, type MaintPage } from "../../web/maint";
+import WEB_TABS from "../../web/web-tabs.json";
+import { flag, type Flag } from "../../web/release-flags";
 
 const props = defineProps<{ page: MaintPage; active?: "hand" | "sim" | null }>();
 const emit = defineEmits<{ pick: ["hand" | "sim"] }>();
-const NAME: Record<MaintPage, readonly [string, string]> = { daily: ["デイリー", "Daily"], sim: ["シミュレーター", "Simulator"], emu: ["エミュレーター", "Emulator"] };
-const name = computed(() => tr(...NAME[props.page]));
+/** ページの名前 (表の ja・en、並び = タブの並び)。スイッチで出していないタブは「使えます」に入れない */
+const TABS = WEB_TABS.tabs.filter((t) => !t.flag || flag(t.flag as Flag));
+const NAME = Object.fromEntries(WEB_TABS.tabs.map((t) => [t.stop, [t.ja, t.en] as const])) as Record<MaintPage, readonly [string, string]>;
+const name = computed(() => tr(...(NAME[props.page] ?? [props.page, props.page])));
 /** ほかの止めていないページ (「〜はこのまま使えます」。全部止めた時は出さない) */
-const open = computed(() => (["emu", "sim", "daily"] as const).filter((p) => p !== props.page && !pageStopped(p)));
+const open = computed(() => TABS.map((t) => t.stop).filter((p) => p !== props.page && !pageStopped(p)));
 const openLine = computed(() => {
   if (!open.value.length) return null;
-  const names = open.value.map((p) => tr(...NAME[p]));
+  const names = open.value.map((p) => tr(...NAME[p]!));
   return tr(`${names.join("・")}はこのまま使えます。`, `${names.join(" and ")} ${names.length > 1 ? "are" : "is"} still available.`);
 });
 </script>

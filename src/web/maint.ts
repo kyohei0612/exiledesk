@@ -2,13 +2,13 @@
  * maint.ts — 止めるスイッチ (system.md Y-116・shared-ui.md U-37b・daily.md D-104) の読む物と止めの判定の 1 か所。
  * 合図 = 別サイト signal.exiledesk.com/maint.txt (返事の合図 reply.txt と同じ server/signal、Worker を通らない = Y-100 の取り物 0・Y-101)。行の形:
  *   1 行目 「メンテ 1 / メンテ 0」 = デイリー (前の版の画面もこの行だけ読む)
- *   「止める シミュ,エミュ」 = ページ (シミュ = シミュレーターの木、エミュ = エミュの画面とスパムシミュ。チュートリアルは止めない)
+ *   「止める <字,…>」 = デイリーの外のページ (字と id は web-tabs.json の word と stop = Web の上のタブの一覧の正。チュートリアルは止めない。知らない字は飛ばす)
  *   「札 <id,…>」 = カレンシー (id は src/i18n/currency-hover-ja.json の鍵、例 削減のお告げ = omenofwhittling)
  *   「再開 18:00」 = 再開の目安 (任意、日本の時刻 H:MM)。あればメンテの画面に「再開は 18:00 頃の予定です」、無ければ「再開まで少しお待ちください」(D-104・U-37b)
  *   無い行・読めない行は開ける。ファイルが無い (404) 時は全部開ける。読めない (つながらない) 時は前の読みのまま (初めは開ける)。
  * 読む時: ページを開いた時・画面に戻った時 (visibilitychange)・人が押した時 (force-update.ts の押しの見張りに乗せる、U-35)。
  *   どれも前の読みから 1 分以上の時だけ (押していない間・裏のタブは読まない)。デイリーの画面は今までどおり 1 分おき (dailyMaint → pollMaint)。
- * 開発版 (DEV_BUILD) は合図を読まず、URL で見本を出す (写しを撮る用): ?maint = デイリー (前のまま)・?maint=sim,emu,daily・?maintCards=omenofwhittling,…・?maintResume=18:00
+ * 開発版 (DEV_BUILD) は合図を読まず、URL で見本を出す (写しを撮る用): ?maint = デイリー (前のまま)・?maint=sim,emu,daily,market,vaal,skins・?maintCards=omenofwhittling,…・?maintResume=18:00
  * 棚・手の札の鍵 (OmenofWhittling・chaos など) は currency-hover-ja.json の鍵と形が違うので、cardStopped が英語名を潰して照らす (currency-hover.ts と同じ潰し方)。
  * 書いた人: 下書きはサーバー管理人、入れたのはデザイン部長 (12-06、ブラック 264)。
  */
@@ -16,11 +16,14 @@ import { shallowRef } from "vue";
 import { DEV_BUILD } from "./release-flags";
 import { enOf } from "../state/for-share/craft-stage-shelf";
 import type { StageItem } from "../services/craft-stage/engine";
+import WEB_TABS from "./web-tabs.json";
 
-export type MaintPage = "daily" | "sim" | "emu";
+/** web-tabs.json の stop (daily・emu・sim・market・vaal・skins …) */
+export type MaintPage = string;
 export interface MaintState { daily: boolean; pages: MaintPage[]; cards: string[]; /** 再開の目安 (H:MM、無ければ null) */ resume: string | null }
 const OPEN: MaintState = { daily: false, pages: [], cards: [], resume: null };
-const PAGE_OF: Record<string, MaintPage> = { シミュ: "sim", エミュ: "emu", デイリー: "daily", sim: "sim", emu: "emu", daily: "daily" };
+/** maint.txt の字・URL の見本の id → stop (表 web-tabs.json から。デイリーの字は 1 行目の外では使わない) */
+const PAGE_OF: Record<string, MaintPage> = Object.fromEntries(WEB_TABS.tabs.flatMap((t) => [[t.word, t.stop], [t.stop, t.stop]]));
 const ID_RE = /^[a-z0-9]{2,60}$/;
 /** 再開の時刻 (0:00〜23:59)。形が違えば無い扱い (目安を出さない) */
 const TIME_RE = /^([01]?\d|2[0-3]):[0-5]\d$/;

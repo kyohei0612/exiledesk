@@ -91,10 +91,12 @@ watch(feedbackPage, (on) => {
  */
 const craftPage = computed(() => page.value === "");
 /**
- * 止めるスイッチ (Y-116・U-37b ①): シミュ = 木のページ、エミュ = エミュの画面とスパムシミュをメンテの画面 (PageMaint) に替える。上の切り替えタブはそのまま。
+ * 止めるスイッチ (Y-116・U-37b ①): シミュ = 木のページ、エミュ = エミュの画面とスパムシミュ、相場・天秤・コスメ = そのページをメンテの画面 (PageMaint) に替える。上の切り替えタブはそのまま。
+ * 止める物の一覧の正は web/web-tabs.json (タブを足したらここにも 1 つ。見張り scripts/check-web-tabs.mjs)。
  * チュートリアル (使い方のページ = mode tutorial・コースの間 = play lesson) は止めない。デイリーは DailyPage が自分で替える (D-104)
  */
 const simStopped = computed(() => pageStopped("sim"));
+const extraStopped = computed(() => ({ market: pageStopped("market"), vaal: pageStopped("vaal"), skins: pageStopped("skins") }));
 const emuStopped = computed(() => pageStopped("emu") && craftStage.mode.value === "hand" && craftStage.play.value !== "lesson");
 /** エミュの画面かスパムシミュを出す所 (ほかのページが上に無い) */
 const emuShown = computed(() => !feedbackPage.value && !recipesPage.value && !treePage.value && !dailyPage.value && !skinsPage.value && !postPage.value && !vaalPage.value && !marketPage.value);
@@ -288,9 +290,9 @@ watch(() => wantPc(), (on) => {
           <div class="g-panel px-4 py-10 text-center text-[var(--exile-color-text-secondary)]">{{ tr("準備中", "Coming soon") }}</div>
         </section>
       </template>
-      <SkinsPage v-if="skinsPage && !feedbackPage" />
-      <VaalWebPage v-if="vaalPage && !feedbackPage" />
-      <MarketPage v-if="marketPage && !feedbackPage" />
+      <template v-if="skinsPage && !feedbackPage"><PageMaint v-if="extraStopped.skins" page="skins" :active="null" /><SkinsPage v-else /></template>
+      <template v-if="vaalPage && !feedbackPage"><PageMaint v-if="extraStopped.vaal" page="vaal" :active="null" /><VaalWebPage v-else /></template>
+      <template v-if="marketPage && !feedbackPage"><PageMaint v-if="extraStopped.market" page="market" :active="null" /><MarketPage v-else /></template>
       <PostPage v-if="postPage && !skinsPage && !feedbackPage" />
       <!-- 要望の間は作り直さず隠すだけ (閉じると同じ見え方で戻る、U-05c) -->
       <div v-if="treePage && !recipesPage" v-show="!feedbackPage" class="contents"><PageMaint v-if="simStopped" page="sim" active="sim" /><SimTreePage v-else /></div><!-- クラフトの道 (ツリー) のページ (2026-10-22、開発版だけ) -->
