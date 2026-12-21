@@ -6,6 +6,7 @@
  *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
  *   GET  /ranking.json     … 相場のランキングの表 (KV "ranking"、次の取り直しの 7 分後まで覚える。Y-51)
+ *   GET  /ranking-history.json?id=… … 1 品の値段の推移 (KV "ranking-hourly"・"ranking-daily"、端のキャッシュ。engine.md E-07)
  *   POST /feedback         … 要望・バグ (KV に 90 日 + Discord、画像は D1)。返事への返事は replyTo に元の要望の id (U-36)。GET /feedback.json(ヘッダー x-exiledesk-key) で一覧
  *   POST /feedback/<id>/images … 後から画像を足す (送った端末だけ)。GET /feedback/image/<画像 id>(ヘッダー x-exiledesk-key) で見る
  *   POST /event            … 操作の印 (Analytics Engine)。日報の「段階と離脱」「どこから」「端末」の元
@@ -36,6 +37,7 @@ import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
 import { pullDiscord } from "./discord";
 import { flushAiReview } from "./ai-review";
+import { historyResponse } from "./market/history";
 import { MARKET_CRON, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
 import { compare, exportSessions } from "./sim";
 import { fetchItemsJson } from "./ninja/job";
@@ -260,6 +262,9 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
       if (!raw) return json({ error: "not yet" }, 404, { "cache-control": "no-store" });
       return new Response(raw, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${secondsUntilNextMarket(new Date())}`, ...CORS } });
     }
+    // 1 品の値段の推移 (ランキングの行を押すと横の欄に線、engine.md E-07)。1 品ずつ端のキャッシュに次の取り直しの 7 分後まで
+    case "/ranking-history.json":
+      return historyResponse(url, env, ctx, secondsUntilNextMarket(new Date()), CORS);
     case "/live.json": {
       const raw = await env.LIVE.get(STATE_KEY);
       if (!raw) return json({ updatedAt: null, live: [], upcoming: [], channels: [], errors: ["まだ 1 回も調べていない (cron か /refresh を待つ)"] }, 200, { "cache-control": "no-store" });
@@ -311,7 +316,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     case "/health":
       return json({ ok: true, channels: CHANNELS.length, events: !!env.EVENTS, logs: !!env.LOGS, analytics: !!env.CF_ANALYTICS_TOKEN });
     default:
-      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/health", "POST /feedback", "POST /event", "POST /log"] }, 404);
+      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/ranking-history.json?id=", "/health", "POST /feedback", "POST /event", "POST /log"] }, 404);
   }
 }
 

@@ -78,6 +78,7 @@ export interface Route { method: "GET" | "POST"; access: Access; write: boolean;
 export const ROUTES = {
   "/boot.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ", what: "配信 + 相場 + 本日の訪問者 (Y-40)" },
   "/ranking.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ (次の取り直しの 7 分後まで、Y-40)", what: "相場のランキングの表 (E-07)" },
+  "/ranking-history.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "端のキャッシュ (1 品ずつ、次の取り直しの 7 分後まで、E-07)", what: "1 品の値段の推移 (E-07)" },
   "/live.json": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "配信の状態" },
   "/health": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "動いているか" },
   "/feedback/replies": { method: "GET", access: "open", write: false, owner: "分析", limit: "—", what: "自分の要望の返事を聞く" },
