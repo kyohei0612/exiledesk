@@ -2,7 +2,7 @@
  * reforge-outcomes.ts — 城塞の素材のリフォージの手 (素材 + 印 + リフォージを 1 手) の行き先の一覧 (2026-12-17 ジン部長、シミュの頼み J1 = progress/sim-fortress-currency.md の 8)。
  * 打つ処理 (apply-mark.ts) と同じ順でたどる: リフォージ先ごとに applyMark で印を付け (選び方・打てるかはエンジンそのまま)、
  * applyReforge と同じ並び (pendingMarks) で印の MOD を 1 つずつ置き換える。乱数で 1 つ選ぶ代わりに全部の枝に分ける:
- *   フォージマーク・血の小瓶 = fixMark と同じ候補 (markDrawOf → addChoices = 置き場・重み・段の下限・空きのある側・同じ系統は付かない E-11a。ブラッド MOD も同じ表)、
+ *   フォージマーク・血の小瓶 = fixMark と同じ候補 (markDrawOf → addChoices = 置き場・重み・段の下限・印の MOD と同じ側 (12-22)・同じ系統は付かない E-11a。ブラッド MOD も同じ表)、
  *   アップグレード = 決まった 1 枝 (upgradeMark)。
  * リフォージ先が 2 つ以上なら掛け合わせ (前の印で付いた MOD の系統は次の印の候補から外れる = 打つ処理と同じ)。付く MOD の数値は段の下限 (E-99 と同じ)。
  * 答えの約束は stepOutcomes と同じ: 打てない = []、表せない (印が素材を使ってすぐ固定になるスイッチ S5 = use) = null、多すぎ = "tooMany"、

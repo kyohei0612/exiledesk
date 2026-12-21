@@ -92,6 +92,24 @@ describe("1.0 のフォージマーク・ブラッドマーク", () => {
       if (r.applied) expect(isBloodMod(r.added[0]!.modId)).toBe(false);
     }
   });
+  it("フォージマーク: 付く側は印の MOD と同じ側だけ (両方に空きがあっても。印が複数なら印ごと。オーナー 12-22)", () => {
+    const suf = A(spear(60), "mark:Crimson Iron", "LocalIncreasedAttackSpeed");
+    const pre = A(spear(60), "mark:Crimson Iron", "LocalColdDamage");
+    const both = A(pre.item, "mark:Crimson Iron", "LocalIncreasedAttackSpeed");
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = A(suf.item, REFORGE, undefined, seed);
+      expect(s.applied).toBe(true);
+      expect(s.added[0]!.side).toBe("suffix");
+      expect(s.item.prefixes).toHaveLength(2);
+      const p = A(pre.item, REFORGE, undefined, seed);
+      expect(p.applied).toBe(true);
+      expect(p.added[0]!.side).toBe("prefix");
+      expect(p.item.suffixes).toHaveLength(1);
+      const b = A(both.item, REFORGE, undefined, seed);
+      expect(b.applied).toBe(true);
+      expect(b.added.map((x) => x.side).sort()).toEqual(["prefix", "suffix"]);
+    }
+  });
   it("部位が違えば打てない (防具・ベルト用を槍に)", () => {
     expect(markBlock(spear(60), "mark:Scarlet Hide")).not.toBeNull();
   });

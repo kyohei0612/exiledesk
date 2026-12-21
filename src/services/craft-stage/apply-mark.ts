@@ -8,7 +8,7 @@
  * 選ぶ MOD は手のキーに持たせず、カオスの指名と同じ ApplyHint.remove (MOD の id か系統) で受ける (選ぶ操作はエミュの画面)。
  */
 import marksDbRaw from "./marks-db-100.json";
-import { allMods, effectiveCls, replaced, SIDES, skip, skipRandom, withMod, withValues, without } from "./stage-core";
+import { allMods, effectiveCls, replaced, skip, skipRandom, withMod, withValues, without } from "./stage-core";
 import { bloodModIdsFor, withBloodMods } from "./blood-mods";
 import { addOne, type PoolOpts } from "./stage-draw";
 import { modTierWeights } from "../../vendor/poe2htc/engine/pool";
@@ -118,7 +118,7 @@ export function markBlock(item: StageItem, key: string): string | null {
 /**
  * 印の MOD を外してカオスオーブと同じ選び方 (stage-draw.ts の addOne = E-11f の置き場・重み・段の決まり・系統の重なり無し) で
  * ランダムな MOD を 1 つ付け、それを固定 (フラクチャー) にした物 (E-43、オーナー 12-09「ランダムなMODにカオスみたいな感じで変わってフラクチャーになる」)。
- * 付く側: フォージマークは一般の MOD だけ・枠のある側どちらでも (カオスと同じ)。ブラッドマークはその部位の専用のブラッド MOD だけ
+ * 付く側: 印を付けた MOD と同じ側の中だけ (オーナー 12-22「サフィをマークしたら抽選はサフィの中で決まる」)。フォージマークは一般の MOD だけ、ブラッドマークはその部位の専用のブラッド MOD だけ
  * (blood-mods.ts = poe2db の部位ごとの bloodmark の表、重みは仮置き。オーナー 12-14「表に替える」・12-18「ブラッドモッドのなかで確定やでブラッドマークは」)。
  * 引けなければ null
  */
@@ -137,8 +137,9 @@ export function markDrawOf(data: PatchData, item: StageItem, old: StageMod, r: M
   const blood = r.mark === "bloodmark";
   const normal = effectiveCls(item).pools.normal;
   // ブラッドマークはその部位のブラッド MOD の表の中だけ (一般の MOD は混ぜない。オーナー 12-18「ブラッドモッドのなかで確定やでブラッドマークは」)
+  // 付く側は印を付けた MOD と同じ側だけ (サフィックスの印 → サフィックスの中で引く。印が複数なら印ごとにその MOD の側。オーナー 12-22)
   const pools = (side: StageSide): readonly string[] => (blood ? (side === "suffix" ? bloodModIdsFor(item.cls) : []) : side === "prefix" ? normal.prefixes : normal.suffixes);
-  return { data: blood ? withBloodMods(data) : data, base: without(item, old), floor, opts: { sides: r.suffixOnly ? ["suffix"] : SIDES, limitFrom: item, pools } };
+  return { data: blood ? withBloodMods(data) : data, base: without(item, old), floor, opts: { sides: [old.side], limitFrom: item, pools } };
 }
 /** 引いた MOD sm を固定 (フラクチャー) にして印の種類を写し、base に付けた品 */
 export function markFixed(base: StageItem, sm: StageMod, old: StageMod): { item: StageItem; added: StageMod } {
