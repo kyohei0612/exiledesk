@@ -30,6 +30,7 @@ import { useCurrencyRanking } from "./currency/useCurrencyRanking";
 import { tr } from "../i18n/lang";
 import { computed, ref } from "vue";
 import PriceDetail from "./currency/PriceDetail.vue";
+import { rankingCurrency } from "../state/display-currency";
 
 const props = defineProps<{ /** Web のタブ「相場」に置く時 (A-19)。上の帯を出さず、取った値を相場ストアに流さない */ embedded?: boolean }>();
 
@@ -40,8 +41,10 @@ const selected = ref<RankedItem | null>(null);
 function onSelect(p: RankedItem) {
   selected.value = selected.value?.apiId === p.apiId ? null : p;
 }
-/** 表示の通貨 (神 → 1 未満はカオス → 高貴、表の最安値と同じ) と値段 */
+/** 表示の通貨と値段 (表の値段の列と同じ: 表示通貨の選び、最安値なら 神 → 1 未満はカオス → 高貴) */
 function unitOfItem(p: RankedItem): { unit: "divine" | "chaos" | "exalted"; price: number } {
+  const ch = rankingCurrency.choice.value;
+  if (ch !== "cheapest") return { unit: ch, price: ch === "divine" ? p.divinePrice : ch === "chaos" ? p.chaosPrice : p.exaltedPrice };
   if (p.divinePrice >= 1) return { unit: "divine", price: p.divinePrice };
   if (p.chaosPrice >= 1) return { unit: "chaos", price: p.chaosPrice };
   return { unit: "exalted", price: p.exaltedPrice };
