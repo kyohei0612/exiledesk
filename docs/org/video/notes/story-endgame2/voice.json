@@ -1,0 +1,835 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_e23538c8cb69087151c9.wav",
+   "sec": 2.325,
+   "spoken": "エンドゲームのストーリーの後半なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_dfbe474e30b9757afb08.wav",
+   "sec": 6.623,
+   "spoken": "ええ。今日は後半、エンドゲームのお話の最後までを解説するわ。ネタばらしは最後までするから、気をつけてね。"
+  }
+ ],
+ "0-02-recap": [
+  {
+   "wav": "cache/voice/metan_cec08956e54127b8fa6c.wav",
+   "sec": 1.451,
+   "spoken": "まずは前半のおさらいから。"
+  },
+  {
+   "wav": "cache/voice/metan_7976b19c8bb30f28d207.wav",
+   "sec": 5.717,
+   "spoken": "アクト6で魔獣が倒れたあと、主人公はドリヤニに連れられて、ヴァールの神殿ジッグラトの避難所に移ったの。"
+  },
+  {
+   "wav": "cache/voice/metan_06db6e27a0db5847d275.wav",
+   "sec": 5.653,
+   "spoken": "装置ウェイゲートで世界へ出て、大災害の穢れの源をこわしながら、先人の塔を目覚めさせていったわ。"
+  },
+  {
+   "wav": "cache/voice/metan_06f96aaed3113e823c40.wav",
+   "sec": 3.552,
+   "spoken": "先人は、ヴァールよりさらに昔の、誰も知らない文明のことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_a294bc166aea0485cca0.wav",
+   "sec": 6.133,
+   "spoken": "塔をつなぐ地下の網霊脈をたどると、その中心に先人の城塞と、大きな炎の柱燃えるモノリスがあったの。"
+  }
+ ],
+ "0-03-teklod": [
+  {
+   "wav": "cache/voice/metan_e75e74c931f1ff967090.wav",
+   "sec": 4.917,
+   "spoken": "そして城塞の奥で、主人公たちは封じられていたリッチロード、テクロドを解き放ってしまった。"
+  },
+  {
+   "wav": "cache/voice/metan_507f4ea62399d8b4c2a3.wav",
+   "sec": 3.52,
+   "spoken": "テクロドは、先人と戦った死なない軍勢アビサルの王の一人よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_384307e8c2ab6df0a435.wav",
+   "sec": 1.771,
+   "spoken": "大変なことになってきたのだ……。"
+  }
+ ],
+ "0-04-plot": [
+  {
+   "wav": "cache/voice/metan_53265b2e1e69654948f2.wav",
+   "sec": 7.339,
+   "spoken": "後半を一言で言うと、先人が残した四つの切りふだちょくれいの正体が分かって、その一番大事な一つ目をテクロドから守るお話。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8cf997a58ec6b57bc298.wav",
+   "sec": 1.44,
+   "spoken": "ちょくれいってなんなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_9b913f18a2aa7975e4ec.wav",
+   "sec": 4.314,
+   "spoken": "それは順番に話すわ。アクト1からのお話とも、大きくつながってくるのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0ce6dc127ed1a18ab909.wav",
+   "sec": 1.077,
+   "spoken": "わくわくするのだ！"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_aa65bf3ec084f2ca2a42.wav",
+   "sec": 2.133,
+   "spoken": "燃えるモノリスの中には入れるのだ？"
+  }
+ ],
+ "1-01-frag": [
+  {
+   "wav": "cache/voice/metan_4b55135e26667b3752d7.wav",
+   "sec": 5.637,
+   "spoken": "モノリスの扉を開けるには、危機のフラグメントという欠片が三つ要るの。フラグメントは、かけらという意味よ。"
+  },
+  {
+   "wav": "cache/voice/metan_20eb6776f7758134ad50.wav",
+   "sec": 5.961,
+   "spoken": "ドリヤニはこの扉……三つの欠片が必要だ。一つは既に嵌っている。これはどこか……おかしく感じる。"
+  },
+  {
+   "wav": "cache/voice/metan_841234f2d31d6e86ba12.wav",
+   "sec": 3.477,
+   "spoken": "待て、城塞の更に奥で二つ似たような固有信号を検知した。"
+  },
+  {
+   "wav": "cache/voice/zundamon_9787fb20b1b0cf252982.wav",
+   "sec": 1.867,
+   "spoken": "残りの二つを探しに行くのだ！"
+  }
+ ],
+ "1-02-enigma": [
+  {
+   "wav": "cache/voice/metan_05b92d3e0ee91115908e.wav",
+   "sec": 7.22,
+   "spoken": "そう。主人公は城塞の東と西の門をぬけて、奥のエニグマのまで残りの欠片を手に入れるの。エニグマは、なぞという意味ね。"
+  },
+  {
+   "wav": "cache/voice/metan_15dd4bfba911736a1716.wav",
+   "sec": 4.448,
+   "spoken": "ふしぎなことに、そこで倒す相手は、アクト1で倒したジオノール伯爵と、ドリヤニ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_595f4d81b4128a1030f8.wav",
+   "sec": 2.336,
+   "spoken": "えっ、ドリヤニはすぐそばにいるのだ!?"
+  },
+  {
+   "wav": "cache/voice/metan_f6fec380190f04a8158a.wav",
+   "sec": 5.961,
+   "spoken": "そうなの。なぜ二人が現れるのかは、ゲームの中では語られないわ。ここは、なぞのまま覚えておいてね。"
+  }
+ ],
+ "1-03-sum": [
+  {
+   "wav": "cache/voice/metan_bb54baf7efa23b35f1a7.wav",
+   "sec": 7.028,
+   "spoken": "ここまでのまとめ。モノリスの扉には三つの欠片が要った。主人公はエニグマのまで、ふしぎな相手を倒して欠片をそろえたの。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_656cea76f9a7a670d462.wav",
+   "sec": 2.901,
+   "spoken": "欠片がそろったら、いよいよモノリスの中なのだ！"
+  }
+ ],
+ "2-01-in": [
+  {
+   "wav": "cache/voice/metan_9c0d94b58b3830a0bd9f.wav",
+   "sec": 4.075,
+   "spoken": "欠片で扉を開けて、モノリスの奥へ進むと、そこにいたのが灰のアービター。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a3976e05267526ba8fff.wav",
+   "sec": 1.579,
+   "spoken": "アービターってなんなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_0243e2d2e7d76d316668.wav",
+   "sec": 5.082,
+   "spoken": "見張り役やさばく人という意味よ。ここでは、先人が大事な物を守らせた番人のことね。"
+  }
+ ],
+ "2-02-who": [
+  {
+   "wav": "cache/voice/zundamon_68bcfff41c3024cb8ae1.wav",
+   "sec": 0.853,
+   "spoken": "何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_b9277f769772acebd0f6.wav",
+   "sec": 5.69,
+   "spoken": "先人が作った番人よ。ドリヤニは灰のアービターは産まれたのではなく、育てられたのだと考えている。"
+  },
+  {
+   "wav": "cache/voice/metan_3223e91ad26752954983.wav",
+   "sec": 3.904,
+   "spoken": "これらの生き物の多くは……『設計された』というのが最も近い表現か。"
+  },
+  {
+   "wav": "cache/voice/metan_ea9a6baf6f196c106f9d.wav",
+   "sec": 7.269,
+   "spoken": "奴を創造したのは先駆者たちだが、奴はその一員ではない。先人そのものではなく、先人が役目のために作った生き物なのね。"
+  }
+ ],
+ "2-03-why": [
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_3f7e31e04511ea77b11b.wav",
+   "sec": 4.677,
+   "spoken": "モノリスの奥で、大事な物を守っているから。そしてそこへ、テクロドの声がひびくの。"
+  },
+  {
+   "wav": "cache/voice/metan_b812b3c50284c63df0aa.wav",
+   "sec": 3.648,
+   "spoken": "かつて我々の破滅を意味した力が……これからはあるじのものとなるのだ！。"
+  },
+  {
+   "wav": "cache/voice/zundamon_395aa9d1aa1fe5096ca8.wav",
+   "sec": 2.197,
+   "spoken": "テクロドも、それをねらっているのだ!?"
+  },
+  {
+   "wav": "cache/voice/metan_b161b4a5968e5def3107.wav",
+   "sec": 6.388,
+   "spoken": "そうなの。破滅は、ほろびること。昔アビサルをほろぼした力を、今度は自分たちの物にしようとしているのね。"
+  }
+ ],
+ "2-04-win": [
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fae931de01d2cd1f0d2f.wav",
+   "sec": 5.957,
+   "spoken": "アービターは倒れたけど、ドリヤニはこう告げるの。戦いの終盤、何者かが炎の種子を奪ったようだ。"
+  },
+  {
+   "wav": "cache/voice/metan_8135460066caa34b6591.wav",
+   "sec": 4.235,
+   "spoken": "懸念すべき事態だが、詳細が明らかになるまで、我々にできることは少ない。"
+  },
+  {
+   "wav": "cache/voice/metan_079cd2f28bbd4dcdc82a.wav",
+   "sec": 5.797,
+   "spoken": "誰が奪ったかは、はっきり言われないわ。でもテクロドの声と合わせると、奪ったのはテクロドの側だと読めるの。"
+  }
+ ],
+ "2-05-seb": [
+  {
+   "wav": "cache/voice/metan_8f25df24cfccee7553af.wav",
+   "sec": 6.475,
+   "spoken": "トレジャーハンターのセバスチャンはモノリスへ行った？そして生きて帰ってきたのか？きみは私よりも勇敢だなとおどろいていたわ。"
+  }
+ ],
+ "2-06-sum": [
+  {
+   "wav": "cache/voice/metan_d8d555a11b5bb285e127.wav",
+   "sec": 7.817,
+   "spoken": "ここまでのまとめ。モノリスの奥で、先人の番人、灰のアービターを倒した。でもモノリスが守っていた炎の種子は、奪われてしまったの。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_ade835387920a5dc3eb9.wav",
+   "sec": 2.219,
+   "spoken": "炎の種子の正体を教えてほしいのだ！"
+  }
+ ],
+ "3-01-edict": [
+  {
+   "wav": "cache/voice/metan_8c4df6b843b7b0d19360.wav",
+   "sec": 5.248,
+   "spoken": "ドリヤニによると、先人はアビサルとの戦争のために、ちょくれいと呼ぶとんでもない物を作っていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_bce82d9d6943f193977f.wav",
+   "sec": 5.626,
+   "spoken": "ちょくれいは、王様が出す特別な命令のこと。ここでは、先人が残した切りふだだと思えばいいわ。"
+  }
+ ],
+ "3-02-four": [
+  {
+   "wav": "cache/voice/metan_b432da6fdddaa25bd08a.wav",
+   "sec": 9.939,
+   "spoken": "ドリヤニの数え方はこう。これまで見てきたことによれば、ちょくれいは四つあった。二つ目が魔獣だった。三つ目が『武器』だった。四つ目が燃えるモノリスの炎の種子だった。"
+  },
+  {
+   "wav": "cache/voice/zundamon_bc14d60fa7edecf2d56f.wav",
+   "sec": 3.147,
+   "spoken": "えっ!?魔獣も『武器』も、先人が作った物だったのだ!?"
+  }
+ ],
+ "3-03-link": [
+  {
+   "wav": "cache/voice/metan_755f9afab2f05bde2035.wav",
+   "sec": 3.066,
+   "spoken": "そうなの。ここで、アクト1からのお話がつながるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_1fb35fb24debd7d8aa25.wav",
+   "sec": 6.117,
+   "spoken": "二つ目のちょくれいが、魔獣。シンが作った種子から育って、アクト1から6までずっと追いかけてきた、あの魔獣よ。"
+  },
+  {
+   "wav": "cache/voice/metan_d069bb48f5b87e649eae.wav",
+   "sec": 6.213,
+   "spoken": "三つ目のちょくれいが、『武器』。アクト4でカルイの島々の部品を集めて鍛え直した、魔獣をこわすための装具ね。"
+  },
+  {
+   "wav": "cache/voice/metan_4b6fa5597edf4ee44270.wav",
+   "sec": 8.111,
+   "spoken": "ドリヤニはもしも私の手に『武器』があったなら、私はたみを救うことができていた……ともらすの。二せんねん前、ヴァールは大災害でほろんだのよね。"
+  }
+ ],
+ "3-04-first": [
+  {
+   "wav": "cache/voice/metan_f7c28d44d0b536025cb2.wav",
+   "sec": 2.987,
+   "spoken": "そして四つ目が、灰のアービターが守っていた炎の種子。"
+  },
+  {
+   "wav": "cache/voice/metan_eaaf5664f4c9594a0e74.wav",
+   "sec": 5.839,
+   "spoken": "一つ目についてはだが一つ目は……あの中央の塔と関連している。その真の意味は未だ明らかになっていない。"
+  }
+ ],
+ "3-05-purpose": [
+  {
+   "wav": "cache/voice/zundamon_67a7f83d77b7e49b763c.wav",
+   "sec": 2.699,
+   "spoken": "四つ目の炎の種子は、何のための物なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_42f75c4aee1afacdb495.wav",
+   "sec": 5.498,
+   "spoken": "ドリヤニの考えはこう。第四のちょくれいは恐らく先人たちを救うために作られたものではないだろう。"
+  },
+  {
+   "wav": "cache/voice/metan_3cd46d77486c603a20e2.wav",
+   "sec": 5.461,
+   "spoken": "全てを破壊するために作られたのだ、どこかで何人かの人類が生き延びるという僅かな可能性にかけて……。"
+  },
+  {
+   "wav": "cache/voice/metan_6675dad49afdbd37555c.wav",
+   "sec": 5.077,
+   "spoken": "もしもそれがかつて使われたのであれば、その遺産が私たちだ……再建になんぜんねんもかかったがな。"
+  }
+ ],
+ "3-06-ash": [
+  {
+   "wav": "cache/voice/zundamon_13ae2f18670ebd817927.wav",
+   "sec": 2.069,
+   "spoken": "世界を全部焼いちゃう物なのだ!?"
+  },
+  {
+   "wav": "cache/voice/metan_77c3be163b1fd0cb0b65.wav",
+   "sec": 6.409,
+   "spoken": "そう。前半でアルヴァが話していた灰の時代の、大地を焼いた炎。それはこの四つ目のちょくれいだったと読めるわ。"
+  }
+ ],
+ "3-07-why": [
+  {
+   "wav": "cache/voice/zundamon_f52d4f8db61eb39a1779.wav",
+   "sec": 2.741,
+   "spoken": "じゃあ、なんでアビサルはそれをほしがるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_5fb8fde0bda68248832d.wav",
+   "sec": 5.381,
+   "spoken": "アビサルどもは戦争に勝利する寸前だったのだと考えている。せいじゃの世界の敗北は決していた。"
+  },
+  {
+   "wav": "cache/voice/metan_11190d80f90681dead73.wav",
+   "sec": 4.032,
+   "spoken": "そこで、先人たちは唯一打てる手を打った……盤面をはくしに戻したのだ。"
+  }
+ ],
+ "3-08-reset": [
+  {
+   "wav": "cache/voice/metan_3926c3132b94a4d86a3c.wav",
+   "sec": 5.12,
+   "spoken": "アビサルどもは再び勝利を無かったことにされぬよう、その手段を盤上から取り除きたがっているだろう。"
+  },
+  {
+   "wav": "cache/voice/metan_670be428fdd7b6718f85.wav",
+   "sec": 6.394,
+   "spoken": "つまり、アビサルが勝ちそうになった時、先人は世界ごと焼いてやり直した。アビサルは、それを二度とさせたくないのね。"
+  }
+ ],
+ "3-09-sum": [
+  {
+   "wav": "cache/voice/metan_ce9dc59878e1e6d96124.wav",
+   "sec": 8.814,
+   "spoken": "ここまでのまとめ。先人のちょくれいは四つ。二つ目が魔獣、三つ目が『武器』、四つ目が世界を焼く炎の種子。一つ目の正体は、まだ分からないの。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_3a0f5ccb41885dc00a66.wav",
+   "sec": 2.197,
+   "spoken": "一つ目のちょくれいはどこにあるのだ？"
+  }
+ ],
+ "4-01-reactor": [
+  {
+   "wav": "cache/voice/metan_2d06a64b375444399adb.wav",
+   "sec": 6.629,
+   "spoken": "城塞の真ん中の塔の下で、ドリヤニは大きな装置を見つけるの。ふむ……この装置は霊脈と直接繋がっているらしい。"
+  },
+  {
+   "wav": "cache/voice/metan_57587a1e5686ed060d00.wav",
+   "sec": 4.687,
+   "spoken": "この場所に我々の求めるものがあるはずだ……間違いない。これが先人のリアクターよ。"
+  },
+  {
+   "wav": "cache/voice/metan_5be4253532af00336006.wav",
+   "sec": 4.762,
+   "spoken": "ドリヤニは古の科学者たちが何かをやり始めた。我々が終わらせるべきだと言うわ。"
+  }
+ ],
+ "4-02-two": [
+  {
+   "wav": "cache/voice/zundamon_3dc9efff6804b862ed6b.wav",
+   "sec": 1.003,
+   "spoken": "何が要るのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c56c8cbd0576c68a6685.wav",
+   "sec": 5.114,
+   "spoken": "二つあるの。城塞の父祖の広間で、火花の番人フィックスを倒して起源の火花を手に入れる。"
+  },
+  {
+   "wav": "cache/voice/metan_425cb0aefb5b308952dc.wav",
+   "sec": 6.65,
+   "spoken": "ぼそのひろまでは、揺りかごの番人フィアを倒して起源の揺りかごを手に入れるわ。起源は、物事のいちばん最初という意味よ。"
+  }
+ ],
+ "4-03-egg": [
+  {
+   "wav": "cache/voice/metan_76d281e9fa19c76044f2.wav",
+   "sec": 4.511,
+   "spoken": "持ち帰った二つを見て、ドリヤニはふむ。興味深い。種子……そして卵か。"
+  },
+  {
+   "wav": "cache/voice/metan_bb860670be1e70d7342c.wav",
+   "sec": 4.288,
+   "spoken": "恐らく……この種子を使い、卵を受精させるのだ……両方を装置に置いてみろ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_269d953ca5a5b90cc2f6.wav",
+   "sec": 1.173,
+   "spoken": "また実験なのだ……！"
+  },
+  {
+   "wav": "cache/voice/metan_1a2b46009b88bf02952e.wav",
+   "sec": 3.2,
+   "spoken": "主人公もあきれるけど、ドリヤニいわく計算されたリスクだ。"
+  }
+ ],
+ "4-04-embryo": [
+  {
+   "wav": "cache/voice/metan_183c475252bc2487ee98.wav",
+   "sec": 4.843,
+   "spoken": "装置を動かすと素晴らしい！あの瞬間、砦全体がここへ力を集中させたようだった！。"
+  },
+  {
+   "wav": "cache/voice/metan_c6a6d90dcadfab7823d3.wav",
+   "sec": 3.493,
+   "spoken": "できたのは胚、起源のコア。胚は、命のはじまりのことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_04b46ece9051775a9dcd.wav",
+   "sec": 6.767,
+   "spoken": "ドリヤニは、前半で見た壁画の代表戦士と関係があるのでは、と考えるの。あの戦士の絵に関係があるのかもしれない。"
+  },
+  {
+   "wav": "cache/voice/metan_e35aed754dc20c92d882.wav",
+   "sec": 4.026,
+   "spoken": "さあ、塔を登り、その胚の目的を調べるのだ。だが……注意して進め。"
+  }
+ ],
+ "4-05-sum": [
+  {
+   "wav": "cache/voice/metan_9d0fb7fd70ba77c2da02.wav",
+   "sec": 7.06,
+   "spoken": "ここまでのまとめ。中央の塔の下の装置で、種子と卵を合わせて胚を作った。次はそれを持って、塔の天辺へ登るの。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_6ead4df11d6af4056b46.wav",
+   "sec": 2.048,
+   "spoken": "塔のてっぺんには何があるのだ？"
+  }
+ ],
+ "5-01-in": [
+  {
+   "wav": "cache/voice/metan_39dc729eec8ada24b975.wav",
+   "sec": 6.65,
+   "spoken": "主人公は起源の塔を登って、天辺に胚、起源のコアをすえるの。すると、最後の番人神性のアービターが現れるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6bacb43965620fcbe0b5.wav",
+   "sec": 1.429,
+   "spoken": "神性ってなんなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4f8d0ea217702ebb0c30.wav",
+   "sec": 6.661,
+   "spoken": "神様としての力や、神様らしさのことよ。アクト5で、シンのお兄さんイノセンスが、神性をシンにわたしていたわね。"
+  }
+ ],
+ "5-02-who": [
+  {
+   "wav": "cache/voice/zundamon_68bcfff41c3024cb8ae1.wav",
+   "sec": 0.853,
+   "spoken": "何者なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ffc4ba06f83c56fe0055.wav",
+   "sec": 7.333,
+   "spoken": "一つ目のちょくれいを守る、先人の番人よ。追ってきたテクロドの手下をまず打ち倒して、お前たちが第一のちょくれいを定めることはない！。"
+  },
+  {
+   "wav": "cache/voice/zundamon_aa82712e33894e7d499e.wav",
+   "sec": 3.439,
+   "spoken": "テクロドの手下をやっつけてくれたのだ。味方なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7bf5f577a38c1acacf12.wav",
+   "sec": 4.09,
+   "spoken": "それが、そうじゃないの。アービターは主人公に向き直って次は……お前だ。"
+  }
+ ],
+ "5-03-why": [
+  {
+   "wav": "cache/voice/zundamon_24c2cc9ffebfd5eb25fa.wav",
+   "sec": 1.291,
+   "spoken": "どうして戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_a438cdd8402942bfd55e.wav",
+   "sec": 6.778,
+   "spoken": "アービターは、一つ目のちょくれいを目覚めさせる者を、誰であっても許さないの。最初の神性は……決して復活してはならぬ。"
+  },
+  {
+   "wav": "cache/voice/metan_42254558b5b2107fea66.wav",
+   "sec": 3.179,
+   "spoken": "灰のアービターは失敗した……だが……私は……失敗せぬ！。"
+  }
+ ],
+ "5-04-vow": [
+  {
+   "wav": "cache/voice/metan_97df49aa539c246e90f0.wav",
+   "sec": 5.274,
+   "spoken": "戦いの中の声には、先人の覚悟がこもっているわ。我ら世界を守るため苦痛を受け入れた！。"
+  },
+  {
+   "wav": "cache/voice/metan_eb08ad9bf1cc27618590.wav",
+   "sec": 6.799,
+   "spoken": "彼らは第一の布告に力を与えるため命を捧げた……お前はその記憶を侮辱している！。布告は、ちょくれいと同じ意味よ。"
+  },
+  {
+   "wav": "cache/voice/metan_372c8079193de9b771ba.wav",
+   "sec": 3.755,
+   "spoken": "お前は汚物の中で生き……苦痛の中で死ぬ……だが彼らは無限を見た！。"
+  },
+  {
+   "wav": "cache/voice/zundamon_209f0213511145d1916d.wav",
+   "sec": 1.835,
+   "spoken": "先人は、命までかけたのだ……。"
+  }
+ ],
+ "5-05-win": [
+  {
+   "wav": "cache/voice/zundamon_6e830729180afbab0d83.wav",
+   "sec": 1.376,
+   "spoken": "倒すとどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4aecd971692a6084f968.wav",
+   "sec": 5.803,
+   "spoken": "追いつめられると、アービターはくっ！この世は燃えてしまうべきだったくっ！母なる魂は全てだ！と言い残すの。"
+  },
+  {
+   "wav": "cache/voice/metan_234db9bd78bea28b6b74.wav",
+   "sec": 3.781,
+   "spoken": "そしてドリヤニが問うわ。アービターよ！第一のちょくれいとは何だ？。"
+  }
+ ],
+ "5-06-sum": [
+  {
+   "wav": "cache/voice/metan_13db7726a9cf01dd5fca.wav",
+   "sec": 6.857,
+   "spoken": "ここまでのまとめ。塔の天辺で、一つ目のちょくれいを守る神性のアービターを倒した。いよいよ、その正体が分かるの。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_76d2ab0c4512c6df5488.wav",
+   "sec": 2.464,
+   "spoken": "一つ目のちょくれいの正体はなんなのだ!?"
+  }
+ ],
+ "6-01-answer": [
+  {
+   "wav": "cache/voice/metan_a631f0cabec8d02e9dcd.wav",
+   "sec": 3.648,
+   "spoken": "ドリヤニの答えは、第一のちょくれいとは神性の起源そのものなのだ！。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ed8e65f52b8bdc216f35.wav",
+   "sec": 1.419,
+   "spoken": "神性の起源って……？"
+  },
+  {
+   "wav": "cache/voice/metan_361237866ae0f9b4e68a.wav",
+   "sec": 7.61,
+   "spoken": "神様の力の、そもそものはじまりということ。シンやイノセンスのような神々の力も、もとをたどれば先人の発明だった、と読めるわ。"
+  }
+ ],
+ "6-02-cost": [
+  {
+   "wav": "cache/voice/metan_76ae9ecf7efd682d868a.wav",
+   "sec": 7.685,
+   "spoken": "絶望のどん底で先人たちは全ての才と技術をこの発明に注ぎ込んだのだろう。そしてその代償はレイクラスト中を揺るがした……永遠に。"
+  },
+  {
+   "wav": "cache/voice/metan_09b8b5a2e7c6338b0af1.wav",
+   "sec": 4.864,
+   "spoken": "アービターはそれが間違った者の手に落ちるよりは世界が破壊された方がマシと考えたようだが……。"
+  }
+ ],
+ "6-03-praise": [
+  {
+   "wav": "cache/voice/metan_9c22ef40afd0ed128054.wav",
+   "sec": 7.689,
+   "spoken": "そしてドリヤニは、主人公を初めてほめるの。お前のおかげで、レイクラストは完全なる消滅から救われた。お前には……感心したぞ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_6aa3ea5db7afc92f60b4.wav",
+   "sec": 1.643,
+   "spoken": "あのドリヤニがほめたのだ!?"
+  }
+ ],
+ "6-04-god": [
+  {
+   "wav": "cache/voice/zundamon_31f4a04651f2a1641792.wav",
+   "sec": 1.824,
+   "spoken": "最初の神様って、だれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_73771d4c3ffa9fc31eb5.wav",
+   "sec": 5.824,
+   "spoken": "ドリヤニは論理的に考えると、描かれていた戦士が最初の神性を持った存在だった可能性があると言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_fe4cb6137906ed87cbbe.wav",
+   "sec": 7.183,
+   "spoken": "壁画の代表戦士が、最初の神様だったかもしれない、ということね。私の時代では神々は伝説に過ぎなかったとも言っているわ。"
+  }
+ ],
+ "6-05-mother": [
+  {
+   "wav": "cache/voice/metan_cf873af3da0e5def8b20.wav",
+   "sec": 2.581,
+   "spoken": "作った胚を、ドリヤニは母なる魂と呼ぶの。"
+  },
+  {
+   "wav": "cache/voice/metan_2643dfbfb6182549eb93.wav",
+   "sec": 6.447,
+   "spoken": "私が胚を覗き込むと……途轍もない恐怖を感じる。まるで無限を覗き込み、何かが……覗き返してきたかのような。"
+  }
+ ],
+ "6-06-chain": [
+  {
+   "wav": "cache/voice/metan_6445f22bb39e4bee84ee.wav",
+   "sec": 10.111,
+   "spoken": "恐らく先人たちは最初は第一よりも後のちょくれいは作るつもりは無かったのだろう。だが第一が作られた後に、他のちょくれいも作られてしまった……連鎖的に。もしかすると、必死に。"
+  },
+  {
+   "wav": "cache/voice/metan_e91d1e5583ce6f999c8d.wav",
+   "sec": 6.197,
+   "spoken": "一つ目の神の力を作ったことが、魔獣や『武器』や炎の種子まで作ってしまうはじまりになった、ということね。"
+  }
+ ],
+ "6-07-next": [
+  {
+   "wav": "cache/voice/zundamon_d049da20f3a8bf5138db.wav",
+   "sec": 1.397,
+   "spoken": "これからどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_e5b783184435bfebde5c.wav",
+   "sec": 4.634,
+   "spoken": "リッチが探しに来るのは時間の問題だ。我々は何が何でもそれを止めねばならない。"
+  },
+  {
+   "wav": "cache/voice/metan_3b157bb7a2f2e4536459.wav",
+   "sec": 3.861,
+   "spoken": "主人公はリッチが欲しがっているのなら……私たちで使っちゃえばいいんじゃない？。"
+  }
+ ],
+ "6-08-risk": [
+  {
+   "wav": "cache/voice/metan_ccdb25a1c984ffc62267.wav",
+   "sec": 4.175,
+   "spoken": "ドリヤニは興味深い提案だ。そして危険でもあると言って、こう続けるの。"
+  },
+  {
+   "wav": "cache/voice/metan_07aa766f51827c9001cd.wav",
+   "sec": 10.767,
+   "spoken": "もしもリッチが第四のちょくれいを使い再び大いなる炎を引き起こしたら……世界は大いなる苦しみに飲み込まれるだろう。だがアビサルどもが第一のちょくれいを手に入れれば……我々を待つのは確実な破滅だ。"
+  }
+ ],
+ "6-09-end": [
+  {
+   "wav": "cache/voice/metan_22425b7a3d2926cc0b4f.wav",
+   "sec": 6.533,
+   "spoken": "クエストの最後の文はレイクラストは第一のちょくれいの脅威から守られた。お話はここで、続きを残して止まっているの。"
+  }
+ ],
+ "6-10-sum": [
+  {
+   "wav": "cache/voice/metan_8ae1189f20a5f082cb16.wav",
+   "sec": 8.724,
+   "spoken": "ここまでのまとめ。一つ目のちょくれいは、神々の力のはじまりだった。主人公たちはそれを守ったけど、テクロドは世界を焼く炎の種子を持っていると読めるの。"
+  }
+ ],
+ "7-01-sum": [
+  {
+   "wav": "cache/voice/metan_65f3cd0f12ed86341408.wav",
+   "sec": 2.496,
+   "spoken": "じゃあエンドゲームのお話の、全体のまとめ。"
+  },
+  {
+   "wav": "cache/voice/metan_f76fd6a80c104c7a8aec.wav",
+   "sec": 4.181,
+   "spoken": "魔獣が倒れたあと、主人公はジッグラトのウェイゲートで世界を浄めて回った。"
+  },
+  {
+   "wav": "cache/voice/metan_1a256e961c3cfbe98782.wav",
+   "sec": 6.091,
+   "spoken": "霊脈の中心の城塞で、アビサルのリッチロード、テクロドを解き放ってしまい、世界を焼く炎の種子を奪われた。"
+  },
+  {
+   "wav": "cache/voice/metan_d98d9afed5f8f5a92c67.wav",
+   "sec": 3.435,
+   "spoken": "魔獣も『武器』も炎の種子も、先人の四つのちょくれいだった。"
+  },
+  {
+   "wav": "cache/voice/metan_f3cb8f5b5290c664d279.wav",
+   "sec": 4.523,
+   "spoken": "そして神性のアービターを倒して、神々のはじまりである一つ目のちょくれいを守ったの。"
+  }
+ ],
+ "7-02-myst": [
+  {
+   "wav": "cache/voice/zundamon_630d192792e30f98955b.wav",
+   "sec": 2.123,
+   "spoken": "まだ分かっていないことも多いのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1468dafd768fc2e19710.wav",
+   "sec": 1.807,
+   "spoken": "ええ。残った謎は五つあるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_45ef90b4984d4b424735.wav",
+   "sec": 3.855,
+   "spoken": "一つ目、テクロドと炎の種子のゆくえ。二つ目、母なる魂の正体。"
+  },
+  {
+   "wav": "cache/voice/metan_26d680756dc5ca57b4ac.wav",
+   "sec": 8.741,
+   "spoken": "三つ目、ほかの二つのちょくれいにもアービターはいたのか。ドリヤニも他の二つのちょくれいにもアービターはいたのか？もしいたなら、それらはどうなったのだ？と言っているわ。"
+  }
+ ],
+ "7-03-myst2": [
+  {
+   "wav": "cache/voice/metan_414a87b5872e16b08a8c.wav",
+   "sec": 6.245,
+   "spoken": "主人公はどこにいるのか知らないけど、いつか私たちの邪魔をすることを夢見ているに違いないわ。大体いっつもそう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7ac3537dcaaeaa8ffd47.wav",
+   "sec": 1.493,
+   "spoken": "主人公、なれっこなのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_dcd5937a238b22594c86.wav",
+   "sec": 6.298,
+   "spoken": "四つ目、ドリヤニの支援者とやつの正体。五つ目、エニグマのまに、ジオノール伯爵とドリヤニが現れた訳。"
+  },
+  {
+   "wav": "cache/voice/metan_1382a676e94b0c718e1f.wav",
+   "sec": 4.922,
+   "spoken": "どれもゲームの中では答えが出ていないの。これからの話で明かされるのを楽しみに待ちましょう。"
+  }
+ ],
+ "7-04-talk": [
+  {
+   "wav": "cache/voice/zundamon_429957eb48e3818b606a.wav",
+   "sec": 5.039,
+   "spoken": "ここで感想を話すのだ。魔獣も『武器』も先人の物だったなんて、びっくりしたのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_3fa4ebebcbb41dcaab67.wav",
+   "sec": 5.909,
+   "spoken": "個人的には、アクト1から追ってきたお話が、もっと大きな物語の一部だったと分かる所が一番おどろいたわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8db0a681bd05fbed2479.wav",
+   "sec": 4.757,
+   "spoken": "ぼくは、あのドリヤニが最後に感心したぞってほめてくれた所がうれしかったのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_6771910e0d7c30a6db4c.wav",
+   "sec": 5.594,
+   "spoken": "お話はマップの合間に、町の人に話しかけると聞けるわ。気になった所は、自分でも聞いてみてね。"
+  }
+ ],
+ "7-05-ad": [
+  {
+   "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
+   "sec": 5.018,
+   "spoken": "それと宣伝を少しだけ。私たちはエグザイルデスクというクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_084c12a76db17e330e3a.wav",
+   "sec": 4.587,
+   "spoken": "装備づくりのクラフトを無料で試せるから、気になったら概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e4997434b85e66cec6fe.wav",
+   "sec": 2.667,
+   "spoken": "初心者さん向けの記事もいま準備中なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_bd66d46dae88182c2760.wav",
+   "sec": 0.821,
+   "spoken": "それじゃあまたね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_609eb3a5d6b321243d20.wav",
+   "sec": 0.768,
+   "spoken": "またなのだ！"
+  }
+ ]
+}
