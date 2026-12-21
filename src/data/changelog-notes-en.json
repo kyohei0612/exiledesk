@@ -1,4 +1,7 @@
 {
+  "1.0.33": [
+    "The top tabs now stay visible on the Currency Market and Cosmetics pages, so you can switch back without a Back to Craft button"
+  ],
   "1.0.32": [
     "Click an item in the Currency Market tab to see its price history (48 hours / 7 days) in a side panel, with the currency on the axis"
   ],
