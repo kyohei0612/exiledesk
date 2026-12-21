@@ -122,8 +122,10 @@ const openParts = computed(() => (openSet.value ? openSet.value.parts.map(itemCa
 
 <template>
   <section data-skins-page class="min-w-0 flex-1 p-4 max-md:px-2">
-    <div class="mb-3 flex flex-wrap items-center gap-3">
-      <h1 class="g-tabbar g-brush flex min-w-0 flex-1 items-center px-8 text-[22px] max-md:!min-h-[40px] max-md:px-6 max-md:text-[15px] tracking-[0.18em] max-md:tracking-[0.04em] text-[var(--exile-color-text-title)] [text-shadow:0_2px_2px_#000,0_0_16px_rgba(255,200,110,0.3)]"><span class="g-plate g-plate-long">{{ tr("PoE2 で使える PoE1 のスキン", "PoE1 skins usable in PoE2") }}</span></h1>
+    <!-- 見出しは天秤・相場と同じ平らな左寄せ (大きい字の題 + 小さい説明。12-21 オーナー「コスメだけページが新UIじゃないよ」、前は飾りの帯 g-tabbar) -->
+    <div data-skins-head class="mb-3.5 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+      <h1 class="m-0 font-[family-name:var(--exile-font-family-display)] text-[22px] font-bold tracking-[var(--exile-head-tracking,0.06em)] text-[var(--exile-color-text-primary)] max-md:text-[18px]">{{ tr("コスメティック", "Cosmetics") }}</h1>
+      <span class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr("PoE2 で使える PoE1 のスキン (公式ショップで買える物)", "PoE1 skins usable in PoE2 (sold in the official shop)") }}</span>
     </div>
 
     <div class="g-panel px-4 py-3 text-[13px] max-md:px-3">
