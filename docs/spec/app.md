@@ -4,8 +4,8 @@
 持ち主: アプリ部長 (12-21 に置いた)。出どころ: オーナー 12-21「アプリも設計からなにまで機械チェックで設計開発監視しよう」「バグ等あればこっちも更新したい」(ブラック 272)。
 
 ## ① この紙の範囲
-- 12-21 に残した 4 画面 (カレンシーランキング・取引履歴・ヴァールの天秤・設定) と外枠 (左の一覧・ログイン・更新・画像の束)、それらが呼ぶ Rust のコマンド。D 節 (ヴァールの天秤) はジェム部長。
-- 範囲の外: Web の画面 (各部の紙)。Web と共有のファイル (owners.txt で「共通」の `views/currency/*.ts`・`views/gem-corrupt/*.ts`・`services/trade2/` の一部・`state/market-store.ts`・`state/display-currency.ts`) の中身の決まりは、その持ち主の紙が正で、ここは「アプリでどう使うか」だけ書く。
+- 12-21 に残した 4 画面 (カレンシーランキング・取引履歴・ヴァールの天秤・設定) と外枠 (左の一覧・ログイン・更新・画像の束)、それらが呼ぶ Rust のコマンド。D 節 (ヴァールの天秤) はジェム部長で、その計算 `views/gem-corrupt/**` (owners.txt で「ジェム」) は Web も呼ぶが、決まりの正は D 節。
+- 範囲の外: Web の画面 (各部の紙)。Web と共有のファイル (owners.txt で「共通」の `views/currency/*.ts`・`services/trade2/` の一部・`state/market-store.ts`・`state/display-currency.ts`) の中身の決まりは、その持ち主の紙が正で、ここは「アプリでどう使うか」だけ書く。
 - 外の API (poe.ninja・poe2scout・pathofexile.com の取引所) を調べ物で叩かない (Y-52)。
 
 ## ② 用語

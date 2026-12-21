@@ -4,8 +4,7 @@
 
 ## やる事
 - U-49g が shared-ui.md に入ったら、app.md の D 節の持ち主の行の「Web の見た目はデザイン部長 (案は …)」を U-49g の番号に替える。
-- 素材の id (materials.ts の MATERIAL_API、uncut-skill-gem-15〜20 など) が poe.ninja の id と同じか。取引所の写しとは一致、poe.ninja の写しが手元に無い。アプリで素材が「相場なし」ならここ。
-- app.md ① の「views/gem-corrupt/*.ts は共通」が owners.txt (gem-corrupt/** = ジェム) と食い違い。紙を owners に合わせる (ブラックに判断を返した)。
+- 素材の id (materials.ts の MATERIAL_API) が poe.ninja の id と同じか → ジンへ回した (ブラック)。答えで違えば MATERIAL_API を直す。
 - 下調べの残り (アプリ部長から): 6 原石から作れない 601 中 310 (ジンへ、Web は現物の値段の手入力が多く出る)・7 持てないスキルが混ざる (ジンへ)・8 取引所の検索の鍵が 1.0 でも同じか・9 コラプトの確率の既定 (A-32 ⑦)・31 スピリットの表示 (GLOSSARY)。27 trade-lock の TradeUser の残り・28 pob-check・29 使われない build*Query・30 pickCurrent の HC は持ち主がアプリ / 共通。
 - `views/gem-watch/ja-gem-name.ts` が名前を自前で組んでいないか (G-05)。組んでいたらジンの関数に寄せる。
 
