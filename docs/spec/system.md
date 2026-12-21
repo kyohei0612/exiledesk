@@ -66,7 +66,7 @@
   - 有効。出どころ: オーナー 10-13 (ベースのページ)・10-22 (ブログ)・10-25 (コスメ)、各台本の頭。確かめ: `pnpm build:web` 後の dist-web。
 - **Y-16 外から来る URL の形は変えない**: 外に出た URL の形 (`/?base=<英語名>`・`?lang=`・`?nolog=`・`#recipe=`・`/r/<id>`・`/s/<id>`・`web.exiledesk.workers.dev`) は約束として残す。古い長い `#recipe=` もそのまま開く。`workers_dev: true` を消さない。
   - 有効。出どころ: 10-11 (workers.dev を切って 404 になった、server/web/wrangler.jsonc)、10-26 (recipe-share.js)。確かめ: 本番で古い形の URL を開く。
-- **Y-17 ジェムコラプトは Web に出さない**: 〔口〕 (外した入口は無い物なので札を付ける所が無い) Web 版からジェムコラプトの入口 (スイッチ gemCorrupt・`?page=gem-corrupt`・track の `mode:gem-corrupt`・Web 専用の `GemCorruptWebPanel.vue`・`web-materials.ts`) を外す。開発版にも出さない。アプリと共有のコード (`views/gem-corrupt/` のアプリが使う物・gem-watch) は消さずに残し、Web から読まれないだけにする (Y-03)。
+- **Y-17 Web のジェムコラプトは手入力のヴァールの天秤だけ** (12-21 に言い直し、経緯は history/system.md): Web に出すのは手で値段を入れるヴァールの天秤 (U-49g・A-30〜A-36、スイッチ vaalGemWeb) だけ。取引所の自動の値段・自動ジェム監視は Web に出さない。下は前の入口の扱い: 〔口〕 (外した入口は無い物なので札を付ける所が無い) Web 版からジェムコラプトの入口 (スイッチ gemCorrupt・`?page=gem-corrupt`・track の `mode:gem-corrupt`・Web 専用の `GemCorruptWebPanel.vue`・`web-materials.ts`) を外す。開発版にも出さない。アプリと共有のコード (`views/gem-corrupt/` のアプリが使う物・gem-watch) は消さずに残し、Web から読まれないだけにする (Y-03)。
   - 有効。出どころ: オーナー 10-28「ジェムコラ一旦コードからも非表示でおｋかなり先になる」(経緯は記録の紙)。確かめ: `grep -rn "gem-corrupt\|gemCorrupt" src/web src/views/craft-stage` が 0、Web の入口から `views/gem-corrupt/` への import が無い。
 
 ### C. 広告の枠

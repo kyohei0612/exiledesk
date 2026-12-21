@@ -290,7 +290,7 @@ export function openSkinsPage(): void {
 export function closeSkinsPage(): void { skinsPage.value = false; }
 /** ヴァールの天秤 (Web) のページを開く (上のタブの「ヴァールの天秤」、スイッチ vaalGemWeb。U-49g)。閉じるのは vaal-page.ts */
 export function openVaalPage(): void { leaveThen("page=vaal", () => { s.hold(null); leaveSubPages(); vaalPage.value = true; }); }
-/** 相場のページを開く (上のタブの「相場」、スイッチ marketWeb。U-49h)。閉じるのは market-page.ts */
+/** 相場のページを開く (上のタブの「カレンシー相場」、スイッチ marketWeb。U-49h)。閉じるのは market-page.ts */
 export function openMarketPage(): void { leaveThen("page=market", () => { s.hold(null); leaveSubPages(); marketPage.value = true; }); }
 /** デイリーのページを閉じてクラフトへ戻る (クラフト画面は隠していただけなので、前の状態のまま) */
 export function closeDailyPage(): void { dailyPage.value = null; }
@@ -353,7 +353,7 @@ export const pageTitle = computed((): string => {
   if (p === "page=recipes") return tr("レシピ — シミュレーター — ExileDesk", "Recipes — Simulator — ExileDesk");
   if (p === "page=sim-tree") return tr("クラフトの道 (ツリー) — ExileDesk", "Craft route tree — ExileDesk");
   if (p === "page=skins") return tr("コスメティック (PoE1 の MTX・スキン) — ExileDesk", "Cosmetics (PoE1 MTX & skins) — ExileDesk"); // 検索で「PoE2 MTX」と探す人向け (ブラック 10 代目の呼び名の決め)
-  if (p === "page=vaal") return tr("ヴァールの天秤 (ジェムコラプトの賭け) — ExileDesk", "Vaal Scales (gem corruption) — ExileDesk"); if (p === "page=market") return tr("相場 (カレンシーランキング) — ExileDesk", "Market (currency ranking) — ExileDesk");
+  if (p === "page=vaal") return tr("ヴァールの天秤 (ジェムコラプトの賭け) — ExileDesk", "Vaal Scales (gem corruption) — ExileDesk"); if (p === "page=market") return tr("カレンシー相場 — ExileDesk", "Currency Market — ExileDesk");
   if (p === "page=sim-base") return tr("ベースを選ぶ — シミュレーター — ExileDesk", "Choose a base — Simulator — ExileDesk");
   if (p === "page=sim-mods") return tr("完成の MOD — シミュレーター — ExileDesk", "Target mods — Simulator — ExileDesk");
   const d = dailyOf(p), pt = postTitle(p);

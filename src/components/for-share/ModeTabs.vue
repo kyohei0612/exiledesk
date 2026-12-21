@@ -64,7 +64,7 @@ const TAB = "g-tab min-w-[170px] gap-1.5 !inline-flex vo:min-w-0 vo:flex-1 vo:!p
       </button>
       <button v-if="EXTRA" type="button" role="tab" data-mode-tab="daily" :aria-selected="dailyOn" :class="[TAB_S, dailyOn ? 'on' : '']" @click="openDailyPage(); topOfPage()">{{ tr("デイリー", "Daily") }}</button>
       <slot />
-      <button v-if="EXTRA && flag('marketWeb')" type="button" role="tab" data-mode-tab="market" :aria-selected="marketPage" :class="[TAB_S, marketPage ? 'on' : '']" @click="openMarketPage(); topOfPage()">{{ tr("相場", "Market") }}</button>
+      <button v-if="EXTRA && flag('marketWeb')" type="button" role="tab" data-mode-tab="market" :aria-selected="marketPage" :class="[TAB_S, marketPage ? 'on' : '']" @click="openMarketPage(); topOfPage()">{{ tr("カレンシー相場", "Currency Market") }}</button>
       <button v-if="EXTRA && flag('vaalGemWeb')" type="button" role="tab" data-mode-tab="vaal" :aria-selected="vaalPage" :class="[TAB_S, vaalPage ? 'on' : '']" @click="openVaalPage(); topOfPage()">{{ tr("ヴァールの天秤", "Vaal Scales") }}</button>
       <button v-if="EXTRA" type="button" role="tab" data-mode-tab="skins" :aria-selected="false" :class="TAB_S" @click="openSkinsPage(); topOfPage()">{{ tr("コスメティック", "Cosmetics") }}</button>
     </div>
