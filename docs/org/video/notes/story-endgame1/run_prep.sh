@@ -7,7 +7,7 @@ S=C:/Users/kyohei/AppData/Local/Temp/claude/s/936365555189/scratchpad/eg1
 log() { echo "$(date +%H:%M) [eg1] $*" >> $L; }
 $PY -I $T/voice.py > /dev/null 2> "$S/voice.err" || { log "エラー: 声"; exit 1; }
 $PY -I $T/reading_check.py > /dev/null 2> "$S/rc.log"; log "済み: 読みの整合 $(tail -1 $S/rc.log)"
-for n in 0 1 2 3 4 5 6 7; do
+for n in 0 1 2 3 4 5 6; do
   $PY -I /c/Users/kyohei/ExileDesk/video/scripts/check_overlap.py $T "$n-" --out "$S/ov$n.md" > /dev/null 2> "$S/ov$n.err"
   log "済み: 章 $n 見張り $(tail -1 $S/ov$n.md)"
 done

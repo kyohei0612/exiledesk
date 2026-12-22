@@ -1,55 +1,47 @@
-"""章 3 テクロドの封 (script-ch3.md、12 行、12-22 本筋 1 本・ざっと版)。棺を開ける → テクロド (影絵の札) → リッチ・ロード → アビサル・クーラマク →
-手下 (と読める) → 最終防衛線 → 壁画の代表戦士 → まとめ。テクロドは戦うボスではないので 3 段は付けず影絵の札 (who_box、h 150 以上)。"""
+"""章 3 炎の種子をうばわれる (script-ch3.md、9 行、12-22 本筋 1 本・易しい版)。言う事は 1 つ: 砦の炎の切り札を、テクロドの側にうばわれる。
+キーのボス = 灰のアービター (README 13): 誰？・なぜ戦う？・倒すと の 3 段とボスの絵。札の言葉は「番人」「切り札」。"""
 
-from kit import BLUE, GOLD, GREEN, PINK, RED, box, chdoor, chip, quote, recap, scene, slides_of, stamp, who_box
+from kit import BLUE, GOLD, GREEN, PINK, RED, box, chdoor, chip, face, game, quote, recap, row, scene, slides_of, stamp, who_box
 
 S = slides_of("3")
 PURP = "#9a6ad0"
+ASH = "video-endgame/bosses/eg_ArbiterAsh.jpg"  # DaOpa のボスの頁の絵 (story-endgame2/boss-images.md)
 TEK = "城塞で封を解いてしまう、<br>死の騎手の姿の<br>リッチ・ロード"
 
-S3_DOOR = S("3-00-door", "", 1, 1, lambda w: chdoor("3", "テクロドの封", "封じられていた死霊の王", GREEN))
 
-S3_OPEN = S("3-01-open", "中央の台で", 2, 4, lambda w: [
-    scene("abyssalloadingscreen"),
-    box("棺のような物を開けてしまう", 160, 220, 1000, color=GREEN, size=44, L=0, o=1.0, se="plaque"),
-    chip("「ついに……自由だ！」「アビサルだ！」", 160, 345, RED, fg="#fff", size=42, L=0, o=w(0, "ついに", -0.4)),
-    who_box("テクロド", TEK, 1380, 220, w=400, h=150, color=GREEN, L=0, o=w(0, "死霊の王", -0.3)),
-    chip("名前はテクロド", 160, 460, GREEN, size=44, L=1, o=w(1, "名前は", -0.3)),
-    quote("先人たちは奴の体だけでなく魂をも囚えていたようだ……<br>そして我々が奴を解放してしまった", "ドリヤニ", 160, 630, 1600, size=32,
-          L=1, o=w(1, "先人たちは", -0.4), fx="fade"),
-    stamp("出しちゃった！", 820, 478, size=48, L=2, o=0.2)])
+def card(L: int = 0, o: float = 1.0) -> str:
+    """左の小さいボスの札 (3 段の画面で同じ所に置く)。"""
+    return face("", "灰のアービター", "ボス", 160, 220, w=340, h=360, file=ASH, color=RED, L=L, o=o)
 
-S3_LICH = S("3-02-lich", "リッチ・ロード", 5, 5, lambda w: [
-    scene("abyssalloadingscreen", dim=0.75),
-    who_box("テクロド", TEK, 160, 270, w=360, h=150, color=GREEN, L=0, o=1.0),
-    box("リッチ・ロード", 580, 220, 1200, color=GREEN, size=56, sub="リッチ ＝ 魔法で死なない体になった死霊の魔術師", L=0, o=w(0, "リッチ・ロード", -0.3),
-        se="plaque"),
-    chip("ロード ＝ そのかしら", 580, 450, GOLD, size=42, L=0, o=w(0, "かしら", -0.3)),
-    chip("映像では、死の騎手のような姿", 580, 570, PURP, fg="#fff", size=42, L=0, o=w(0, "死の騎手", -0.3))])
 
-S3_ABYSS = S("3-03-abyss", "アビサルとクーラマク", 6, 7, lambda w: [
-    scene("abyssalloadingscreen", dim=0.75),
-    box("アビサル", 160, 220, 900, color=GREEN, size=60, sub="先人と戦った、死なない軍勢", L=0, o=w(0, "アビサル", -0.3), se="plaque"),
-    box("クーラマク", 1100, 220, 680, color=RED, size=60, sub="何度倒れてもよみがえらせる", L=0, o=w(0, "クーラマク", -0.3)),
-    quote("クーラマクは手下を取り戻したくなかったのかしら？", "主人公", 160, 470, 1600, size=40, L=1, o=w(1, "クーラマクは", -0.4)),
-    box("テクロド ＝ クーラマクの手下の一人", 160, 670, 1160, color=GREEN, size=44, L=1, o=w(1, "手下の一人", -0.3)),
-    stamp("と読める", 1420, 690, size=50, color=GOLD, L=1, o=w(1, "読める", -0.2))])
+S3_DOOR = S("3-00-door", "", 1, 1, lambda w: chdoor("3", "炎の種子をうばわれる", "炎の柱の番人", RED))
 
-S3_LAST = S("3-04-last", "最終防衛線", 8, 10, lambda w: [
-    scene("monolith", dim=0.72),
-    chip("先人はアビサルを一度、歴史から追いはらった", 160, 220, GOLD, size=42, L=0, o=1.0),
-    quote("燃えるモノリスは最終防衛線のようだ……我々にとって良くないことにな", "ドリヤニ", 160, 330, 1600, size=38, L=0, o=w(0, "燃えるモノリス", -0.4)),
-    chip("最終防衛線って？", 1300, 540, PINK, size=44, L=1, o=0.2),
-    box("最終防衛線", 160, 560, 900, color=RED, size=64, sub="負けそうな時の、最後の守り", L=2, o=w(2, "最後の守り", -0.3), se="plaque"),
-    chip("テクロドもねらっている", 1120, 680, GREEN, size=44, L=2, o=w(2, "テクロドも", -0.3))])
+S3_FIRE = S("3-01-fire", "炎の柱", 2, 3, lambda w: [
+    scene("monolith"),
+    box("テクロドのねらい ＝ 先人の切り札をうばうこと", 160, 220, 1400, color=GREEN, size=44, L=0, o=1.0),
+    box("空までとどく炎の柱", 160, 400, 900, color=RED, size=56, sub="その中に切り札が守られていた", L=0, o=w(0, "炎の柱", -0.3), se="plaque"),
+    game("欠片を三つ集めて、炎の柱の扉を開ける", 160, 650, 1300, size=42, L=1, o=w(1, "ゲームでは", -0.3))])
 
-S3_MURAL = S("3-05-mural", "先人の壁画", 11, 11, lambda w: [
-    scene("castleloadingscreen", dim=0.75),
-    box("先人の壁画", 160, 220, 680, color=GOLD, size=60, sub="先人とアビサルの戦争", L=0, o=max(1.0, w(0, "壁画", -0.3)), se="plaque"),
-    chip("指導者たちが代表の戦士を選ぶ場面", 900, 260, BLUE, size=40, L=0, o=w(0, "代表の戦士", -0.3)),
-    quote("彼らのために戦う代表戦士のようなものを選んでいたのかもしれない", "ドリヤニ", 160, 470, 1600, size=38, L=0, o=w(0, "彼らのために", -0.4)),
-    chip("この戦士は、最後にまた出てくる", 160, 700, RED, fg="#fff", size=42, L=0, o=w(0, "最後に", -0.3))])
+S3_IN = S("3-02-in", "誰？", 4, 4, lambda w: [
+    scene("monolith"),
+    face("", "灰のアービター", "ボス", 160, 230, w=440, h=440, file=ASH, color=RED, L=0, o=max(1.0, w(0, "灰のアービター", -0.3)), se="plaque"),
+    row("誰？", "先人が作った、切り札の番人", 240, GOLD, x=700, w=1080, L=0, o=max(1.0, w(0, "先人が作った", -0.3))),
+    chip("アービター ＝ 番人という意味", 700, 400, BLUE, size=44, L=0, o=w(0, "番人という", -0.3))])
 
-S3_SUM = S("3-06-sum", "", 12, 12, lambda w: [recap("城塞で、先人が封じていたテクロドを解き放った<br>ここから先人の守りをめぐる取り合いに", L=0, o=0.6)])
+S3_WHY = S("3-03-why", "なぜ戦う？", 5, 6, lambda w: [
+    card(),
+    row("なぜ戦う？", "炎の柱の切り札を守っているから", 220, RED, x=560, w=1220, L=0, o=0.3, se="plaque"),
+    who_box("テクロド", TEK, 560, 380, w=340, h=150, color=GREEN, L=0, o=w(0, "テクロドの声", -0.3)),
+    quote("かつて我々の破滅を意味した力が……<br>これからは主のものとなるのだ！", "テクロド (声)", 940, 380, 840, size=32, L=0, o=w(0, "かつて", -0.4)),
+    chip("テクロドもねらっている！", 940, 650, GREEN, size=40, L=1, o=0.2)])
 
-SLIDES = [S3_DOOR, S3_OPEN, S3_LICH, S3_ABYSS, S3_LAST, S3_MURAL, S3_SUM]
+S3_WIN = S("3-04-win", "倒すと", 7, 8, lambda w: [
+    card(),
+    row("倒すと", "切り札「炎の種子」をうばわれた", 220, GREEN, x=560, w=1220, L=0, o=0.3, se="plaque"),
+    quote("戦いの終盤、何者かが炎の種子を奪ったようだ", "ドリヤニ", 560, 350, 1220, size=38, L=0, o=w(0, "戦いの終盤", -0.4)),
+    chip("うばったのはテクロドの側", 560, 560, RED, fg="#fff", size=44, L=1, o=w(1, "うばったのは", -0.3)),
+    stamp("と読める", 1220, 570, size=52, color=GOLD, L=1, o=w(1, "読める", -0.2))])
+
+S3_SUM = S("3-05-sum", "", 9, 9, lambda w: [recap("炎の柱の切り札「炎の種子」は<br>テクロドの側にうばわれてしまった", L=0, o=0.6)])
+
+SLIDES = [S3_DOOR, S3_FIRE, S3_IN, S3_WHY, S3_WIN, S3_SUM]
