@@ -50,7 +50,7 @@
 | E-20a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/key.ts:SET_PREFIX・src/services/craft-stage/spec/action-class.ts:(頭)・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/run-spec.ts:k ほか 5 |
 | E-21 | 印 | src/services/craft-stage/apply-mark.ts:markBlock・src/services/craft-stage/spec/judge.ts:limitBlock |
 | E-22 | 印 | src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/spec/parts.ts:Remove |
-| E-22a | 印 | src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/stage-draw.ts:rem・src/services/simulator/tree/tree-goal-flux.ts:ids・src/state/for-share/craft-stage-help-mods.ts:essence100Lines・src/views/simulator/tree/use-flux-pick.ts:blockNow |
+| E-22a | 印 | src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/spec/essence-specs.ts:resolveEssence・src/services/craft-stage/stage-draw.ts:rem・src/services/simulator/tree/tree-goal-flux.ts:ids・src/state/for-share/craft-stage-help-mods.ts:essence100Lines ほか 1 |
 | E-23 | 印 | src/services/craft-stage/stage-core.ts:skip |
 | E-24 | 印 | scripts/analysis/absent-amulet-ev.mjs:capOf・scripts/analysis/pariah-mask-ev.mjs:capOf・scripts/analysis/runic-fork-ev.mjs:capOf・scripts/analysis/sacred-focus-ev.mjs:capOf・scripts/analysis/split-amulet-ev.mjs:capOf ほか 1 |
 | E-25 | 印 | src/services/craft-stage/held-odds.ts:sides・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/basis.ts:Removal・src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/spec/basis.ts:BoneSlot ほか 9 |
@@ -74,10 +74,10 @@
 | E-37 | 印 | src/services/craft-stage/spec/orb-specs.ts:ORBS |
 | E-38 | 印 | src/services/craft-stage/spec/orb-specs.ts:ORBS |
 | E-39 | 印 | src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS・src/services/craft-stage/spec/parts.ts:reroll・src/services/craft-stage/stage-core.ts:rerollableMods |
-| E-40 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/apply-currency.ts:forceReason・src/services/craft-stage/apply-force.ts:(頭)・src/services/craft-stage/spec/essence-specs.ts:BREACH_ESSENCE_SPEC・src/services/craft-stage/spec/judge.ts:limitBlock ほか 11 |
+| E-40 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/apply-currency.ts:forceReason・src/services/craft-stage/apply-force.ts:(頭)・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS ほか 11 |
 | E-41 | 印 | scripts/check-spec-guards.mjs:(頭)・src/services/craft-stage/spec/types.ts:Limit・src/services/craft-stage/stage-core.ts:unfracturable・src/services/craft-stage/stage-core.ts:fractureCandidates・src/services/craft-stage/tier-rank.ts:isDesecratedSource ほか 4 |
 | E-42 | 印 | scripts/analysis/absent-amulet-ev.mjs:FRAC_KEEP・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS・src/services/craft-stage/spec/types.ts:Limit・src/services/simulator/sim-odds.ts:PATH_CAP ほか 2 |
-| E-43 | 印 | scripts/build-base-art-from-client.mjs:rmSync・scripts/build-blood-mods-100.mjs:(頭)・scripts/build-marks-db-100.mjs:(頭)・src/components/for-share/mod-list/stage-mod-list-look.ts:bloodWeightNote・src/services/craft-stage/apply-currency.ts:applyInner ほか 23 |
+| E-43 | 印 | scripts/build-base-art-from-client.mjs:rmSync・scripts/build-blood-mods-100.mjs:(頭)・scripts/build-marks-db-100.mjs:(頭)・src/components/for-share/mod-list/stage-mod-list-look.ts:bloodWeightNote・src/services/craft-stage/apply-currency.ts:applyInner ほか 22 |
 | E-43a | 印 | src/services/craft-stage/apply-mark.ts:(頭)・src/services/craft-stage/apply-mark.ts:MarkRow・src/services/craft-stage/apply-mark.ts:MarkRules・src/services/craft-stage/apply-mark.ts:markRules・src/services/craft-stage/mark-help.ts:(頭) ほか 5 |
 | E-50 | 印 | src/services/craft-stage/apply-essence.ts:infiniteChoices・src/services/craft-stage/apply-essence.ts:essenceTierVerdict・src/services/craft-stage/spec/judge.ts:free・src/state/for-share/craft-stage-help-mods.ts:sp |
 | E-51 | 印 | scripts/analysis/runic-fork-ev.mjs:(頭)・scripts/analysis/sacred-focus-ev.mjs:(頭)・src/services/craft-stage/apply-essence.ts:essenceMods・src/services/craft-stage/spec/basis.ts:Removal・src/services/craft-stage/spec/basis.ts:removalOf ほか 8 |
@@ -99,7 +99,7 @@
 | E-69 | 印 | src/services/craft-stage/aim-odds.ts:same・src/services/craft-stage/apply-desecrate.ts:offeredMods・src/services/craft-stage/spec/desecrate-specs.ts:REVEAL_SPEC・src/services/craft-stage/spec/desecrate-specs.ts:faction・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY |
 | E-69a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:PUTREFY |
 | E-70 | 印 | scripts/analysis/pariah-mask-ev.mjs:scraps・scripts/analysis/sacred-focus-ev.mjs:scraps・src/services/craft-stage/apply-act.ts:QUALITY_STEP_ITEM_ROLLS |
-| E-70a | 印 | src/services/craft-stage/apply-extra.ts:cap・src/services/craft-stage/spec/essence-specs.ts:BREACH_ESSENCE_SPEC・src/services/craft-stage/spec/essence-specs.ts:fractured・src/services/htc/quality.ts:ABSOLUTE_MAX_QUALITY・src/state/for-share/craft-stage-help-mods.ts:essence100Lines ほか 3 |
+| E-70a | 印 | src/services/craft-stage/apply-extra.ts:cap・src/services/craft-stage/spec/essence-specs.ts:resolveEssence・src/services/craft-stage/spec/essence-specs.ts:fractured・src/services/htc/quality.ts:ABSOLUTE_MAX_QUALITY・src/state/for-share/craft-stage-help-mods.ts:essence100Lines ほか 4 |
 | E-71 | 印 | src/services/craft-stage/apply-essence.ts:isQualityCapMod・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/other-specs.ts:CATALYST_SPECS・src/services/craft-stage/stage-core.ts:catalystQualityApplies・src/services/tutorial/quiz-tutorials.ts:rule ほか 2 |
 | E-71a | 印 | src/services/craft-stage/spec/parts.ts:CATALYST_ROLLS |
 | E-72 | 印 | src/services/htc/quality.ts:displayedValue・src/services/tutorial/topic-courses-adv.ts:SPELL_RAW・src/services/tutorial/topic-courses-guide.ts:RAW・tests/engine-rules.test.ts:(頭) |
@@ -151,9 +151,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 94
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 93
 
-E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11d・E-11e・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-17・E-18・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-40・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-99・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-104・E-105・E-106・E-107・E-109・E-110・E-111・E-112・E-113・E-96・E-96b・E-97・E-98a
+E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11d・E-11e・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-17・E-18・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-99・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-104・E-105・E-106・E-107・E-109・E-110・E-111・E-112・E-113・E-96・E-96b・E-97・E-98a
 
 ## コードだけ (紙に無い行の名前)
 

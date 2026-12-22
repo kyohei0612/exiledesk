@@ -103,13 +103,10 @@ export function resolveEssence(data: PatchData, item: StageItem, key: string): E
   const t = essenceTarget(data, item, key);
   if (!t) return { spec, reason: tr("このベースには使えないエッセンス", "This Essence can't be used on this base") };
   if (tierIndexOf(t.level, t.mod) < 0) return { spec, reason: tr("このエッセンスのティアが無い", "No tier for this Essence") };
-  return { spec: hasFamily(t.mod, ABYSS_FAMILY) ? ABYSS_ESSENCE_SPEC : spec === PERFECT_ESSENCE_SPEC && hasFamily(t.mod, BREACH_FAMILY) ? BREACH_ESSENCE_SPEC : spec };
+  // ブリーチのエッセンス (E-70a の 1.0 の行) はパーフェクトと同じ限り。固定 (フラクチャー) がもうある品にも打てる (固定が 2 つになる。
+  // 取り除くランダムの MOD に固定は入らない = E-22a)。オーナー 12-22「フラクチャーMODとしてつけるって話だからフラクチャーの後も別につけれるよ」
+  return { spec: hasFamily(t.mod, ABYSS_FAMILY) ? ABYSS_ESSENCE_SPEC : spec };
 }
-/**
- * ブリーチのエッセンス (E-70a の 1.0 の行): 付く MOD がフラクチャーなので、固定 (フラクチャー) がもうある品には打てない (E-40 の 1 つまでと同じ)。
- * 印 (E-43) はリフォージまで固定でないので、印を付けた後でも打てる (猫ごたつさん 12-14 のゲームでの確かめ、オーナー 12-14 の貼り付け)
- */
-export const BREACH_ESSENCE_SPEC: CurrencySpec = { ...PERFECT_ESSENCE_SPEC, limits: [...PERFECT_ESSENCE_SPEC.limits!, { kind: "noFractured" }] };
 
 /**
  * 付く MOD を作る (打つ直前。乱数は今の関数と同じ順: 無限のエッセンスの能力値 → 値)。

@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | カレンシー相場の値段の推移 (アプリ、次のアプリの版 R-40、A-17b、12-21、アプリ部長。オーナー 12-21「おけ」。Web と同じ画面。道 /ranking-history.json はサーバーの出しの後に効く (それまでは 7 日を表の線で埋める)) | e53b3d4a4・d3d4a6409・9f6c8fafa | カレンシー相場で品の行を押すと、右の欄に値段の推移 (48 時間・7 日) が出るようにしました | Click an item in Currency Market to see its price history (48 hours / 7 days) in a side panel |
+| ブリーチのエッセンスは固定のある品にも打てる (スイッチ無し、E-70a、12-22、ジン部長。オーナー 12-22「フラクチャーの後も別につけれるよ」「たてて」、ブラック 272) | (この行の commit) | ブリーチのエッセンスを、もうフラクチャー (固定) の MOD がある品にも使えるようにしました (固定が 2 つになります。エミュ・シミュとも) | Essence of the Breach can now be used on items that already have a Fractured modifier (the item ends up with two Fractured modifiers; Emulator and Simulator) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
