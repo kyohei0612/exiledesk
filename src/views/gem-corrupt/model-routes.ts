@@ -18,6 +18,9 @@ import { clamp01, crystalHitLevel, crystalHitQuality, normalizedVaal } from "./m
 // 文言は日英 (Web の英語版、2026-10-16)。アプリは常に日本語なので今まで通り
 import { tr } from "../../i18n/lang";
 
+/** 材料の値段が無い時の札 (3 か所で同じ字を使う) */
+const crystalMissingLabel = (): string => tr("コラプトの結晶", "Crystallised Corruption");
+
 /** 道の名前 (経路の結果の label と同じ字、英語の画面は英語)。Web の履歴・お気に入りの札も使う (A-36) */
 export function routeLabel(id: RouteId): string {
   switch (id) {
@@ -103,7 +106,7 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
   if (s.level21 == null) missing.push(tr("売値: レベル 21", "Sell price: Level 21"));
   if (s.quality23 == null) missing.push(tr("売値: 品質 23%", "Sell price: 23% quality"));
   if (s.finished == null) missing.push(tr("売値: 完成品", "Sell price: finished"));
-  if (!plain && m.crystal == null) missing.push(tr("コラプトの結晶", "Crystallised Corruption"));
+  if (!plain && m.crystal == null) missing.push(crystalMissingLabel());
   const base: RouteResult = {
     id: plain ? "craftPlain" : "craft",
     label: routeLabel(plain ? "craftPlain" : "craft"),
@@ -198,7 +201,7 @@ function buy21Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
   if (s.level21 == null) missing.push(tr("売値: レベル 21", "Sell price: Level 21"));
   if (cost21 == null) missing.push(tr("買値: レベル 21", "Buy price: Level 21"));
   if (s.finished == null) missing.push(tr("売値: 完成品", "Sell price: finished"));
-  if (m.crystal == null) missing.push(tr("コラプトの結晶", "Crystallised Corruption"));
+  if (m.crystal == null) missing.push(crystalMissingLabel());
   const base: RouteResult = { id: "buy21", label: routeLabel("buy21"), ok: false, upfront: 0, ev: 0, pFinished: 0, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
   if (missing.length > 0) return base;
   const s21 = s.level21!;
@@ -230,7 +233,7 @@ function buy23Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
   if (s.quality23 == null) missing.push(tr("売値: 品質 23%", "Sell price: 23% quality"));
   if (cost23 == null) missing.push(tr("買値: 品質 23%", "Buy price: 23% quality"));
   if (s.finished == null) missing.push(tr("売値: 完成品", "Sell price: finished"));
-  if (m.crystal == null) missing.push(tr("コラプトの結晶", "Crystallised Corruption"));
+  if (m.crystal == null) missing.push(crystalMissingLabel());
   if (m.uncut20 == null) missing.push(tr("原石 (レベル 20)", "Uncut Gem (Level 20)"));
   const base: RouteResult = { id: "buy23", label: routeLabel("buy23"), ok: false, upfront: 0, ev: 0, pFinished: 0, costPerFinished: null, expectedCost: 0, outcomes: [], missing };
   if (missing.length > 0) return base;
