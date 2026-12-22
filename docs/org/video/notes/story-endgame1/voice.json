@@ -11,6 +11,11 @@
    "spoken": "ええ。今日はエンドゲームの本筋のお話を、むずかしい言葉はなるべく使わずに、流れだけで話すわ。"
   },
   {
+   "wav": "cache/voice/metan_0be3e79e43759a80752e.wav",
+   "sec": 6.149,
+   "spoken": "エンドゲームは、キャンペーンを終えたあとに、マップを回って遊ぶところ。その中でも、お話はちゃんと進んでいくの。"
+  },
+  {
    "wav": "cache/voice/metan_801f900c8843afdebc1e.wav",
    "sec": 3.328,
    "spoken": "最後までネタばらしするから、自分の目で見たい人は気をつけてね。"
@@ -33,16 +38,45 @@
    "spoken": "主人公は、大昔から連れてきた魔術師ドリヤニと『武器』で戦って、アクト6で、シンが命と引きかえに魔獣をこわしたの。"
   }
  ],
- "0-03-plot": [
+ "0-03-sacrifice": [
   {
-   "wav": "cache/voice/metan_4695e34c4943b6071c60.wav",
-   "sec": 3.669,
-   "spoken": "でも、魔獣はいなくなったけど、こわれた世界は、まだ危ないままなの。"
+   "wav": "cache/voice/metan_cc3160cea1c41333cb70.wav",
+   "sec": 6.069,
+   "spoken": "戦いのあと、ドリヤニはフードの者の犠牲を無駄にしてはならん……彼はレイクラストにチャンスを与えてくれたのだと言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_541ce8d0ccd9d3ac8c18.wav",
+   "sec": 3.61,
+   "spoken": "フードの者は、シンのこと。レイクラストは、この世界の名前よ。"
+  }
+ ],
+ "0-04-plot": [
+  {
+   "wav": "cache/voice/zundamon_c20eb48574b33e5a61d1.wav",
+   "sec": 1.931,
+   "spoken": "じゃあ、もう平和になったのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_647bfc3f07fe2085a9ec.wav",
+   "sec": 3.765,
+   "spoken": "それが、魔獣はいなくなったけど、こわれた世界は、まだ危ないままなの。"
   },
   {
    "wav": "cache/voice/metan_18b76b2c83404020a9c3.wav",
    "sec": 5.589,
    "spoken": "今日のお話を一言で言うと、大昔の人たちが残した切りふだを、死霊の王テクロドと取り合うお話よ。"
+  }
+ ],
+ "0-05-two": [
+  {
+   "wav": "cache/voice/zundamon_00287e1b6005ee8b2d43.wav",
+   "sec": 3.285,
+   "spoken": "切りふだとテクロド、この二つを覚えておけばいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8909f7d557fdeea095b5.wav",
+   "sec": 3.183,
+   "spoken": "そう。この二つさえ分かれば、最後までついてこられるわ。"
   }
  ],
  "1-00-door": [
@@ -52,40 +86,117 @@
    "spoken": "魔獣が倒れたあと、主人公はどうしたのだ？"
   }
  ],
- "1-01-zig": [
+ "1-01-wake": [
   {
-   "wav": "cache/voice/metan_8e0d573e4a2ea1910301.wav",
-   "sec": 4.693,
-   "spoken": "ドリヤニに連れられて、こわれずに残った古い神殿ジッグラトを、自分たちの拠点にしたの。"
+   "wav": "cache/voice/metan_11137f270ee68bb24af5.wav",
+   "sec": 3.232,
+   "spoken": "大きな戦いのあと、主人公はしばらく気を失っていたの。"
   },
+  {
+   "wav": "cache/voice/metan_5b0c6ad3c4ce862e1bef.wav",
+   "sec": 4.992,
+   "spoken": "目を覚ますと、アルヴァという冒険家が目が覚めたのね！もう駄目かと思ったわ……と声をかけてくれるわ。"
+  }
+ ],
+ "1-02-zig": [
+  {
+   "wav": "cache/voice/metan_321a6a6412a4c3724ab8.wav",
+   "sec": 5.85,
+   "spoken": "そこは、こわれずに残った古い神殿ジッグラト。ドリヤニの呼びかけで、生き残った仲間が集まった場所よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_9af717391f1e1607ec36.wav",
+   "sec": 1.557,
+   "spoken": "どうしてジッグラトなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ee7944906441b2bd6168.wav",
+   "sec": 5.637,
+   "spoken": "ドリヤニいわくレイクラストで唯一の本当に安全な場所だ。だからここが、主人公たちの拠点になるの。"
+  }
+ ],
+ "1-03-dory": [
   {
    "wav": "cache/voice/metan_cc7e9d5026441d280bf8.wav",
    "sec": 4.73,
    "spoken": "ドリヤニは、大昔から連れてきた魔術師。頭はいいけど、言い方がきつい人よ。"
   }
  ],
- "1-02-gate": [
+ "1-04-out": [
+  {
+   "wav": "cache/voice/metan_e63d8cb0e36686ac7c88.wav",
+   "sec": 4.997,
+   "spoken": "外はひどいありさま。でもドリヤニはこの魔獣が……幼体だったのがせめてもの救いだと言うの。"
+  },
+  {
+   "wav": "cache/voice/metan_41609089c78be5958ef9.wav",
+   "sec": 4.378,
+   "spoken": "幼体は、まだ子どもということ。大人の魔獣だったら、世界ごと消えていたのね。"
+  }
+ ],
+ "1-05-danger": [
+  {
+   "wav": "cache/voice/zundamon_45ba60cb1bcfb003b99b.wav",
+   "sec": 1.675,
+   "spoken": "それでも、まだ危ないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4406e7f0f21b1ac33bcf.wav",
+   "sec": 6.719,
+   "spoken": "ええ。獣も人も、こわれた世界の力で変わり果てて、うろついているの。ドリヤニいわくそこでお前の出番というわけだ。"
+  }
+ ],
+ "1-06-gate": [
+  {
+   "wav": "cache/voice/zundamon_bc65df7446a9a64a2860.wav",
+   "sec": 1.568,
+   "spoken": "どうやって外へ出るのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_9f11cd21e6bebe852165.wav",
+   "sec": 5.519,
+   "spoken": "ジッグラトにある大きな装置、ウェイゲートという門を使うの。ゲームで言うと、マップデバイスのことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_92fa1919d22b0d382fcb.wav",
+   "sec": 5.685,
+   "spoken": "地下には霊脈という大昔の道がはりめぐらされていて、門は、その道のとどく所ならどこへでも行けるの。"
+  }
+ ],
+ "1-07-glow": [
+  {
+   "wav": "cache/voice/metan_75b6e5f3371c7996ef30.wav",
+   "sec": 6.714,
+   "spoken": "ドリヤニが門を動かすと、遠くにある古い塔が光ったの。信じられん！塔が……ウェイゲートのエネルギーに反応したのだろう！。"
+  },
+  {
+   "wav": "cache/voice/metan_9f427a4c3cb01b69f0ea.wav",
+   "sec": 3.253,
+   "spoken": "でも塔へ行く前に、ドリヤニはまずはウェイゲートの試運転だ。"
+  }
+ ],
+ "1-08-test": [
   {
    "wav": "cache/voice/metan_5580652a9620353c0d64.wav",
    "sec": 4.928,
    "spoken": "ゲームでは、ここでクエスト先人の遺産が始まって、マップデバイスで初めてのマップに入るわ。"
   },
   {
-   "wav": "cache/voice/metan_c540db7637a31053e686.wav",
-   "sec": 4.719,
-   "spoken": "マップデバイスは、物語の中ではウェイゲートという門。世界のあちこちへ行ける門よ。"
+   "wav": "cache/voice/zundamon_12a60ae076ee2f446ca8.wav",
+   "sec": 1.835,
+   "spoken": "試運転って、だれで試すのだ？"
   },
   {
-   "wav": "cache/voice/zundamon_63015f7e026721a18a11.wav",
-   "sec": 2.539,
-   "spoken": "最初のマップには、何の意味があるのだ？"
+   "wav": "cache/voice/metan_95f505b608f32655389b.wav",
+   "sec": 5.413,
+   "spoken": "主人公よ。戻ると、ドリヤニは一段階目は成功だ！ウェイゲートは確かに機能するようだ。"
   }
  ],
- "1-03-test": [
+ "1-09-lab": [
   {
-   "wav": "cache/voice/metan_803fdf550af5f368bba4.wav",
-   "sec": 6.853,
-   "spoken": "実は、門がちゃんと動くかの試しなの。主人公が今私で実験した？と聞くと、ドリヤニは科学とは段階的なものだ。"
+   "wav": "cache/voice/metan_2d829a06afc8591fd044.wav",
+   "sec": 4.437,
+   "spoken": "主人公が今私で実験した？と聞くと、ドリヤニは科学とは段階的なものだ。"
   },
   {
    "wav": "cache/voice/zundamon_df5622790895a950a025.wav",
@@ -93,14 +204,7 @@
    "spoken": "ひどいのだ！主人公は実験台だったのだ！"
   }
  ],
- "1-04-glow": [
-  {
-   "wav": "cache/voice/metan_a2039a31d8d38459f864.wav",
-   "sec": 2.88,
-   "spoken": "そして門を動かすと、遠くにある古い塔が光ったの。"
-  }
- ],
- "1-05-sum": [
+ "1-10-sum": [
   {
    "wav": "cache/voice/metan_727e6dd2be846be7737d.wav",
    "sec": 4.485,
@@ -121,23 +225,86 @@
    "spoken": "先人という、ずっと大昔の人たちが建てた塔よ。魔獣よりも古い時代の人たちなの。"
   },
   {
+   "wav": "cache/voice/metan_a5a741f31a884ca1e533.wav",
+   "sec": 6.554,
+   "spoken": "ドリヤニいわく、塔は我々が見たことのある他のどんなものよりも古い。大昔から来たドリヤニにとってさえ、古いのね。"
+  }
+ ],
+ "2-02-start": [
+  {
+   "wav": "cache/voice/zundamon_0e0e1f5c3bcf29eaa40c.wav",
+   "sec": 1.835,
+   "spoken": "塔に着いたら、どうするのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_58b87b5558fac158ae56.wav",
+   "sec": 5.434,
+   "spoken": "ドリヤニは起動し、その結果を研究してみるべきだ。何の塔かも分からないのに、動かしちゃうの。"
+  }
+ ],
+ "2-03-touch": [
+  {
+   "wav": "cache/voice/metan_5467bb7e4115d2d7b690.wav",
+   "sec": 4.768,
+   "spoken": "主人公も何をするのかわからないまま見つけたもの全てを触っていくのかしら？とあきれるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_d7b1f582dcfd003a5ee8.wav",
+   "sec": 3.349,
+   "spoken": "でもドリヤニはこれは……現場の判断だの一言で、押し切るの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_5426afe4dabd832452ec.wav",
+   "sec": 2.208,
+   "spoken": "やっぱり、ドリヤニは無茶をするのだ……。"
+  }
+ ],
+ "2-04-fort": [
+  {
    "wav": "cache/voice/metan_3ca2f0175c47a07cda31.wav",
    "sec": 3.563,
    "spoken": "ゲームでは、マップを回りながら、この塔を一つずつ動かしていくわ。"
+  },
+  {
+   "wav": "cache/voice/metan_76a5fb24579193593490.wav",
+   "sec": 5.594,
+   "spoken": "そして二つ目の塔を動かした時、何もなかった所に、巨大な砦が姿を現したの。先人の城塞よ。"
   }
  ],
- "2-02-fort": [
+ "2-05-ley": [
   {
-   "wav": "cache/voice/metan_e233072e54bd048c4ffc.wav",
-   "sec": 4.858,
-   "spoken": "塔をたどっていくと、全部が一つの大きな砦につながっていたの。先人の城塞よ。"
+   "wav": "cache/voice/metan_5d5cea7c15216e3bda7d.wav",
+   "sec": 5.935,
+   "spoken": "ドリヤニいわく全ての霊脈は城塞に繋がっている。塔も地下の道も、全部この砦につながっていたのね。"
+  },
+  {
+   "wav": "cache/voice/metan_a0ee6331be12f94da93c.wav",
+   "sec": 4.715,
+   "spoken": "ドリヤニは想像してみろ、あの城塞にどれほどの知識があるだろうか！と、大はしゃぎよ。"
   }
  ],
- "2-03-open": [
+ "2-06-mural": [
   {
-   "wav": "cache/voice/metan_35bb6536ede3b2136eb1.wav",
-   "sec": 3.989,
-   "spoken": "主人公とドリヤニは、砦の真ん中で、ひつぎのような物を開けてしまうの。"
+   "wav": "cache/voice/zundamon_72dfb28f9134a8f26b2a.wav",
+   "sec": 1.568,
+   "spoken": "中には何があったのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_a38cfccee84ad981605f.wav",
+   "sec": 6.356,
+   "spoken": "中の床には、大きな絵がえがかれていたの。主人公はこの絵、美しく死で飾られているわ。何だと思う？。"
+  },
+  {
+   "wav": "cache/voice/metan_eed7b82182fedc8e8c1b.wav",
+   "sec": 5.231,
+   "spoken": "ドリヤニの答えは城塞が包囲されているな。大昔、この砦は敵に取り囲まれていたのね。"
+  }
+ ],
+ "2-07-open": [
+  {
+   "wav": "cache/voice/metan_128601ce66cb612fba4a.wav",
+   "sec": 4.256,
+   "spoken": "そして砦の真ん中で、主人公とドリヤニは、ひつぎのような物を開けてしまうの。"
   },
   {
    "wav": "cache/voice/metan_8f434dacc61cafc3b66a.wav",
@@ -150,19 +317,43 @@
    "spoken": "出しちゃいけない物を出しちゃったのだ!?"
   }
  ],
- "2-04-free": [
+ "2-08-lich": [
   {
-   "wav": "cache/voice/metan_90856b9c2380eae17c94.wav",
-   "sec": 6.821,
-   "spoken": "そうなの。ドリヤニいわく先人たちはやつの体だけでなく魂をも囚えていたようだ……そして我々が奴を解放してしまった。"
+   "wav": "cache/voice/metan_4dda4223739c99a4399b.wav",
+   "sec": 5.189,
+   "spoken": "そうなの。テクロドはそのまま去っていって、主人公もリッチだわ！もう、どうして逃げちゃうのよ？。"
   },
   {
-   "wav": "cache/voice/metan_2f10f567d83a0a55c51c.wav",
-   "sec": 5.914,
-   "spoken": "テクロドは、大昔に先人と戦争をしていた、死なない軍勢の一人。それで先人が閉じこめていたのね。"
+   "wav": "cache/voice/metan_3e98ab1033daa392f6f8.wav",
+   "sec": 4.378,
+   "spoken": "リッチは、死んだあとも動き続ける魔術師のこと。テクロドは、その王様なの。"
   }
  ],
- "2-05-sum": [
+ "2-09-free": [
+  {
+   "wav": "cache/voice/metan_3ea2fd28c7998361a0d3.wav",
+   "sec": 6.027,
+   "spoken": "ドリヤニいわく先人たちはやつの体だけでなく魂をも囚えていたようだ……そして我々が奴を解放してしまった。"
+  },
+  {
+   "wav": "cache/voice/zundamon_391a77a2c151ca055c4d.wav",
+   "sec": 2.592,
+   "spoken": "テクロドは、なんで閉じこめられていたのだ？"
+  }
+ ],
+ "2-10-army": [
+  {
+   "wav": "cache/voice/metan_ee7a28ee2cf94483763a.wav",
+   "sec": 6.735,
+   "spoken": "テクロドは、大昔に先人と戦争をしていた、アビサルという死なない軍勢の一人。床の絵の敵は、この軍勢だったの。"
+  },
+  {
+   "wav": "cache/voice/metan_ffa9fc5e37af5af7c3cd.wav",
+   "sec": 6.415,
+   "spoken": "だから先人は、テクロドをひつぎに閉じこめていたのね。ドリヤニいわく何世代もの間、かんおけに封印されていたからだ。"
+  }
+ ],
+ "2-11-sum": [
   {
    "wav": "cache/voice/metan_1c265da328bc39c6f91f.wav",
    "sec": 4.911,
@@ -176,54 +367,155 @@
    "spoken": "テクロドは、何をしようとしているのだ？"
   }
  ],
- "3-01-fire": [
+ "3-01-aim": [
   {
-   "wav": "cache/voice/metan_437f2c5999ec2dcfb319.wav",
-   "sec": 6.383,
-   "spoken": "先人の切りふだをうばうこと。砦の真ん中には空までとどく炎の柱があって、その中に切りふだが守られていたの。"
+   "wav": "cache/voice/metan_577419632adcde8d32c9.wav",
+   "sec": 6.33,
+   "spoken": "テクロドのねらいは、先人の切りふだ。切りふだは、先人が大昔の戦争のために作った、とっておきの力よ。"
   },
   {
-   "wav": "cache/voice/metan_c82835b1b4b8258059b4.wav",
-   "sec": 3.349,
-   "spoken": "ゲームでは、欠片を三つ集めて、炎の柱の扉を開けるわ。"
+   "wav": "cache/voice/zundamon_8d47cdbd4c6e443ff81e.wav",
+   "sec": 2.08,
+   "spoken": "その切りふだは、どこにあるのだ？"
   }
  ],
- "3-02-in": [
+ "3-02-monolith": [
   {
-   "wav": "cache/voice/metan_7be0263a2842daf871c5.wav",
-   "sec": 5.242,
-   "spoken": "中で待っていたのは、先人が作った番人灰のアービター。アービターは、番人という意味よ。"
-  }
- ],
- "3-03-why": [
-  {
-   "wav": "cache/voice/metan_607a11f007407b6fe7bd.wav",
-   "sec": 6.959,
-   "spoken": "主人公がそこで戦っていると、テクロドの声がひびくの。かつて我々の破滅を意味した力が……これからはあるじのものとなるのだ！。"
+   "wav": "cache/voice/metan_789884b655d332ca9f1d.wav",
+   "sec": 5.146,
+   "spoken": "砦の真ん中よ。そこには燃えるモノリスという、空までとどく大きな炎の柱が立っているの。"
   },
   {
-   "wav": "cache/voice/zundamon_395aa9d1aa1fe5096ca8.wav",
-   "sec": 2.197,
-   "spoken": "テクロドも、それをねらっているのだ!?"
+   "wav": "cache/voice/metan_9c05a301cd5cf55031b7.wav",
+   "sec": 5.504,
+   "spoken": "ドリヤニは、この柱についてわれの直感が、そこに到達すべき最初の者は貴様だと告げていると言うわ。"
   }
  ],
- "3-04-win": [
+ "3-03-alva": [
   {
-   "wav": "cache/voice/metan_dfaa3bca26ef2c0dfe9d.wav",
-   "sec": 5.579,
-   "spoken": "主人公は番人を倒したけど、ドリヤニいわく戦いの終盤、何者かがほのおのしゅしを奪ったようだ。"
+   "wav": "cache/voice/metan_055abecef9c4e1cead17.wav",
+   "sec": 5.547,
+   "spoken": "町のアルヴァという学者も他にも見た者がいれば、私たちより先に辿り着こうとしているでしょうと急がせるの。"
   },
   {
-   "wav": "cache/voice/metan_b91094ad2f7b327d8183.wav",
-   "sec": 3.909,
-   "spoken": "守られていたのはほのおのしゅし。うばったのは、テクロドの側だと読めるわ。"
+   "wav": "cache/voice/zundamon_3cbecddfad40ea4b4d5b.wav",
+   "sec": 1.685,
+   "spoken": "先をこされたら大変なのだ！"
   }
  ],
- "3-05-sum": [
+ "3-04-glyph": [
   {
-   "wav": "cache/voice/metan_82d6bd0a5207ddb869b7.wav",
-   "sec": 4.474,
-   "spoken": "まとめ。炎の柱の切りふだほのおのしゅしは、テクロドの側にうばわれてしまったの。"
+   "wav": "cache/voice/metan_ef8599091caf4d343eef.wav",
+   "sec": 3.072,
+   "spoken": "柱の入口の石には、ふしぎな記号がきざまれていたの。"
+  },
+  {
+   "wav": "cache/voice/metan_f1744f5a3af33ef187bd.wav",
+   "sec": 4.715,
+   "spoken": "いくつかの記号は象形文字のようで、門、焼死、そして重要な物を表しているようだ。"
+  },
+  {
+   "wav": "cache/voice/metan_c242605ef66614966128.wav",
+   "sec": 5.893,
+   "spoken": "門と、焼け死ぬことと、大事な物。この柱の中に、こわいほど大事な物が眠っている、というしるしね。"
+  }
+ ],
+ "3-05-game": [
+  {
+   "wav": "cache/voice/metan_a2c5896b173e88b40686.wav",
+   "sec": 4.939,
+   "spoken": "ゲームでは、マップで危機のフラグメントという欠片を三つ集めて、炎の柱の扉を開けるわ。"
+  }
+ ],
+ "3-06-who": [
+  {
+   "wav": "cache/voice/metan_d9a014b21f1b9df52a89.wav",
+   "sec": 3.866,
+   "spoken": "奥で待っていたのが灰のアービター。アービターは、番人という意味よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8b7ec673cafdb293292c.wav",
+   "sec": 1.813,
+   "spoken": "番人って、だれが作ったのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_66049ecd867c1d4a0491.wav",
+   "sec": 5.029,
+   "spoken": "先人よ。ドリヤニいわく灰のアービターは産まれたのではなく、育てられたのだと考えている。"
+  }
+ ],
+ "3-07-seed": [
+  {
+   "wav": "cache/voice/metan_5aa67e7dcf2e501a4530.wav",
+   "sec": 4.015,
+   "spoken": "番人が守っていたのはほのおのしゅしという切りふだ。燃える玉のような物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_ee5e7f73393fabf489e0.wav",
+   "sec": 5.679,
+   "spoken": "ほのおのしゅしの守護者はその任務のために意図的に作り出されたようだな。守るためだけに作られた番人なの。"
+  }
+ ],
+ "3-08-why": [
+  {
+   "wav": "cache/voice/zundamon_09a1ce5c98e3d47fdfe6.wav",
+   "sec": 2.507,
+   "spoken": "どうして主人公は、その番人と戦うのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fed531e13ff5f1e477d3.wav",
+   "sec": 5.925,
+   "spoken": "番人は、切りふだに近づく者を通さないの。でも主人公は、テクロドより先に切りふだへたどり着きたいから。"
+  }
+ ],
+ "3-09-voice": [
+  {
+   "wav": "cache/voice/metan_f6a6c9f14a5e0b7f158d.wav",
+   "sec": 6.255,
+   "spoken": "戦いの最中、テクロドの声がひびくわ。かつて我々の破滅を意味した力が……これからはあるじのものとなるのだ！。"
+  },
+  {
+   "wav": "cache/voice/zundamon_eb72e6e9972143b99fc7.wav",
+   "sec": 2.368,
+   "spoken": "我々の破滅って、どういうことなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7925da66a16831af02ee.wav",
+   "sec": 6.554,
+   "spoken": "我々は死なない軍勢、主はテクロドが仕える親玉のこと。この炎は、昔テクロドたちをほろぼしかけた力なの。"
+  }
+ ],
+ "3-10-win": [
+  {
+   "wav": "cache/voice/metan_9dc74ea90dbfc7c45d50.wav",
+   "sec": 6.095,
+   "spoken": "主人公は番人を倒したわ。でも、ドリヤニいわく戦いの終盤、何者かがほのおのしゅしを奪ったようだ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0bea2d785923b7eeca21.wav",
+   "sec": 1.643,
+   "spoken": "えっ、横取りされたのだ!?"
+  }
+ ],
+ "3-11-took": [
+  {
+   "wav": "cache/voice/metan_1a75c68c4d72bf35c909.wav",
+   "sec": 5.018,
+   "spoken": "うばったのはだれか。ドリヤニいわくリッチの王が持っていってしまったのは控えめにいって不運だったな。"
+  }
+ ],
+ "3-12-boss": [
+  {
+   "wav": "cache/voice/metan_eecdc1614b2c07938c1b.wav",
+   "sec": 2.091,
+   "spoken": "リッチの王は、死霊の王テクロドのこと。"
+  }
+ ],
+ "3-13-sum": [
+  {
+   "wav": "cache/voice/metan_96923bf1f31aa4a98074.wav",
+   "sec": 5.53,
+   "spoken": "まとめ。炎の柱の切りふだほのおのしゅしは、番人を倒したすきに、テクロドにうばわれてしまったの。"
   }
  ],
  "4-00-door": [
@@ -235,9 +527,9 @@
  ],
  "4-01-four": [
   {
-   "wav": "cache/voice/metan_2735c7479e00c9a2a265.wav",
-   "sec": 4.864,
-   "spoken": "ドリヤニによると、先人は死なない軍勢との戦争のために、切りふだを四つ作っていたの。"
+   "wav": "cache/voice/metan_3400fe09de3862df0d9a.wav",
+   "sec": 5.301,
+   "spoken": "ドリヤニの調べでは、先人は死なない軍勢との戦争のために、切りふだを全部で四つ作っていたの。"
   },
   {
    "wav": "cache/voice/zundamon_cfe114909ca62cb8517d.wav",
@@ -257,37 +549,103 @@
    "spoken": "えっ!?魔獣も『武器』も、先人が作った物だったのだ!?"
   }
  ],
- "4-03-fire": [
+ "4-03-beast": [
   {
-   "wav": "cache/voice/metan_3fb180430225158dbe87.wav",
-   "sec": 6.601,
-   "spoken": "そして四つ目が、ほのおのしゅし。世界を丸ごと焼きはらう炎よ。ドリヤニいわく全てを破壊するために作られたのだ。"
-  }
- ],
- "4-04-reset": [
-  {
-   "wav": "cache/voice/metan_0b69698a6c0a638def5a.wav",
-   "sec": 5.76,
-   "spoken": "大昔、死なない軍勢に負けそうになった時、先人はこの炎で世界ごと焼いて、やり直したと読めるわ。"
+   "wav": "cache/voice/metan_28bfae4f77eda5729b84.wav",
+   "sec": 6.33,
+   "spoken": "魔獣は、アクト1から5で世界をこわした、シンが生んだ怪物。『武器』は、その魔獣をこわすのに使った物よ。"
   },
   {
-   "wav": "cache/voice/metan_b2fd61a86116930e031a.wav",
-   "sec": 3.563,
-   "spoken": "だからテクロドたちは、二度と使わせないように、この炎をうばったのね。"
+   "wav": "cache/voice/metan_299b67fc4cd6ab2da2e8.wav",
+   "sec": 5.344,
+   "spoken": "ドリヤニは『武器』を調べて魔獣を破壊するという唯一の目的のために設計されたようだと言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_12eda66049fc1761a8c6.wav",
+   "sec": 4.715,
+   "spoken": "先人は、魔獣という危ない物を作って、それを止める安全装置まで用意していたのね。"
   }
  ],
- "4-05-first": [
+ "4-04-fire": [
   {
-   "wav": "cache/voice/metan_ad19a39ba83ce6b5eea9.wav",
-   "sec": 3.264,
-   "spoken": "残る一つ目の切りふだは、砦の真ん中の塔に眠っているの。"
+   "wav": "cache/voice/zundamon_3d5eddf783d90250fb16.wav",
+   "sec": 2.741,
+   "spoken": "じゃあ、四つ目のほのおのしゅしは何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_de38a992c58e945e5ee4.wav",
+   "sec": 7.237,
+   "spoken": "世界を丸ごと焼く炎よ。全てを破壊するために作られたのだ、どこかで何人かの人類が生き延びるという僅かな可能性にかけて。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d11474bf1688317c359a.wav",
+   "sec": 2.987,
+   "spoken": "全部こわすのだ!?自分たちまで焼けちゃうのだ!?"
   }
  ],
- "4-06-sum": [
+ "4-05-lose": [
   {
-   "wav": "cache/voice/metan_e26e91c02244e1026903.wav",
-   "sec": 5.844,
-   "spoken": "まとめ。先人の切りふだは四つ。魔獣、『武器』、世界を焼く炎、そしてまだ分からない一つ目よ。"
+   "wav": "cache/voice/metan_4624b242fb62c36b48d3.wav",
+   "sec": 6.633,
+   "spoken": "そうなの。大昔、先人は死なない軍勢に負ける寸前だった。ドリヤニいわくせいじゃの世界の敗北は決していた。"
+  },
+  {
+   "wav": "cache/voice/metan_d002067be18b07ad213a.wav",
+   "sec": 3.776,
+   "spoken": "そこで先人たちは唯一打てる手を打った……盤面をはくしに戻したのだ。"
+  }
+ ],
+ "4-06-reset": [
+  {
+   "wav": "cache/voice/zundamon_a20a197aaa1461eac0de.wav",
+   "sec": 2.507,
+   "spoken": "盤面をはくしって、どういうことなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_412b1962aebccbfe0f58.wav",
+   "sec": 6.394,
+   "spoken": "将棋の盤から駒を全部どけて、何もない所からやり直すこと。世界ごと焼いて、勝ち負けを無かったことにしたのね。"
+  },
+  {
+   "wav": "cache/voice/metan_485291d2d6696516ff4f.wav",
+   "sec": 6.607,
+   "spoken": "ドリヤニは、今の人たちはその生き残りだと考えているわ。もしもそれがかつて使われたのであれば、その遺産が私たちだ。"
+  }
+ ],
+ "4-07-why": [
+  {
+   "wav": "cache/voice/zundamon_1d4f1c168babb13df9f5.wav",
+   "sec": 3.168,
+   "spoken": "だからテクロドたちは、ほのおのしゅしをほしがったのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_62ec4bbb7c0e5959e9cc.wav",
+   "sec": 6.187,
+   "spoken": "ドリヤニいわく、死なない軍勢は再び勝利を無かったことにされぬよう、その手段を盤上から取り除きたがっているだろう。"
+  },
+  {
+   "wav": "cache/voice/metan_2fdbcf65013915d1ccf5.wav",
+   "sec": 6.138,
+   "spoken": "二度と焼かれないように、炎を自分たちの手にしたの。その炎を自分たちで使うかもしれない、とも考えているわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_64e418ef7be09fce56bb.wav",
+   "sec": 2.549,
+   "spoken": "テクロドがあの炎を使ったら、大変なのだ！"
+  }
+ ],
+ "4-08-first": [
+  {
+   "wav": "cache/voice/metan_0075644171401d3560a9.wav",
+   "sec": 6.719,
+   "spoken": "残る一つ目は、まだなぞ。だが一つ目は……あの中央の塔と関連している。その真の意味は未だ明らかになっていない。"
+  }
+ ],
+ "4-09-sum": [
+  {
+   "wav": "cache/voice/metan_b716c4047eb999893961.wav",
+   "sec": 6.281,
+   "spoken": "まとめ。先人の切りふだは四つ。魔獣、『武器』、世界を焼くほのおのしゅし、そして塔とつながる一つ目よ。"
   }
  ],
  "5-00-door": [
@@ -297,37 +655,105 @@
    "spoken": "一つ目の切りふだを見に行くのだ！"
   }
  ],
- "5-01-game": [
+ "5-01-tower": [
   {
-   "wav": "cache/voice/metan_293b638e60f576bc72f4.wav",
-   "sec": 4.555,
-   "spoken": "ゲームでは、塔の下の装置で胚という命のもとを作って、塔の天辺へ持っていくわ。"
-  }
- ],
- "5-02-in": [
-  {
-   "wav": "cache/voice/metan_abd4c150fd2e4a420d23.wav",
-   "sec": 5.743,
-   "spoken": "天辺に胚を置くと、最後の番人神性のアービターが現れるの。一つ目の切りふだを守る番人よ。"
-  }
- ],
- "5-03-stomp": [
-  {
-   "wav": "cache/voice/metan_7cf7bb212e9e4a988d8e.wav",
-   "sec": 4.111,
-   "spoken": "そこにはテクロドも来ていたわ。これがあれば……主は無限の力を得るだろう。"
+   "wav": "cache/voice/metan_9c79ad2dc44da135495f.wav",
+   "sec": 4.043,
+   "spoken": "一つ目の切りふだが眠るのは、砦の真ん中にそびえる起源の塔という塔よ。"
   },
   {
-   "wav": "cache/voice/metan_4586baa2475dd2537b4a.wav",
-   "sec": 3.147,
-   "spoken": "でも番人は、そのテクロドを踏みつけて、はねのけてしまうの。"
+   "wav": "cache/voice/zundamon_4250742cf53ae01d0be0.wav",
+   "sec": 2.101,
+   "spoken": "塔に入れば、すぐに手に入るのだ？"
   }
  ],
- "5-04-next": [
+ "5-02-device": [
   {
-   "wav": "cache/voice/zundamon_2b44c35a16297f6a635a.wav",
-   "sec": 2.944,
-   "spoken": "番人がテクロドをやっつけたのだ！味方なのだ？"
+   "wav": "cache/voice/metan_48d8c8e780e33ba9def8.wav",
+   "sec": 7.301,
+   "spoken": "それが、塔の下には先人の大きな装置があるだけなの。ドリヤニもこの装置の規模……一体何に使うものなのだ？と首をかしげるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_41715301d0f6a78d8811.wav",
+   "sec": 5.973,
+   "spoken": "ゲームでは、二つの広間のマップで番人を倒して、起源の火花と起源の揺りかごという二つの品を拾ってくるわ。"
+  }
+ ],
+ "5-03-seed": [
+  {
+   "wav": "cache/voice/metan_5cddcfe99dd94eb4c42a.wav",
+   "sec": 5.125,
+   "spoken": "二つを見たドリヤニは種子……そして卵か。火花が種で、揺りかごが卵、ということね。"
+  },
+  {
+   "wav": "cache/voice/metan_c490b1f29296503ff6b2.wav",
+   "sec": 4.021,
+   "spoken": "そしてこの種子を使い、卵を受精させるのだ……両方を装置に置いてみろ。"
+  }
+ ],
+ "5-04-embryo": [
+  {
+   "wav": "cache/voice/metan_2fa4ecd587440640afc4.wav",
+   "sec": 5.775,
+   "spoken": "装置に二つを置くと、胚という命のもとができるの。生き物が育つ前の、小さなもとのような物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_1382a311a0f802ed5bd6.wav",
+   "sec": 4.64,
+   "spoken": "ドリヤニはさあ、塔を登り、その胚の目的を調べるのだと、主人公を送り出すわ。"
+  },
+  {
+   "wav": "cache/voice/metan_75e3b4ad627ea829805e.wav",
+   "sec": 4.192,
+   "spoken": "ゲームでは、胚は起源のコアという品になっていて、塔を登って天辺に置くわ。"
+  }
+ ],
+ "5-05-who": [
+  {
+   "wav": "cache/voice/zundamon_e27013b0508f77856c9d.wav",
+   "sec": 1.547,
+   "spoken": "天辺には何があるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_39569f70154fd9156273.wav",
+   "sec": 3.211,
+   "spoken": "胚を置くと、最後の番人神性のアービターが現れるの。"
+  },
+  {
+   "wav": "cache/voice/metan_b5347c14f54dda54151b.wav",
+   "sec": 6.106,
+   "spoken": "灰のアービターと同じで、先人が切りふだを守るために作った番人よ。こっちは一つ目の切りふだの番人ね。"
+  }
+ ],
+ "5-06-stomp": [
+  {
+   "wav": "cache/voice/metan_4c276c918ec274a86e80.wav",
+   "sec": 4.581,
+   "spoken": "でも、その場にはテクロドも来ていたわ。これがあれば……主は無限の力を得るだろう。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a1c770bbb775689542ba.wav",
+   "sec": 2.976,
+   "spoken": "テクロドも、一つ目の切りふだをねらっていたのだ!?"
+  },
+  {
+   "wav": "cache/voice/metan_8ef0dbe0d48dc3469c73.wav",
+   "sec": 3.738,
+   "spoken": "そう。でも番人は、そのテクロドを踏みつけて、はねのけてしまうの。"
+  }
+ ],
+ "5-07-fail": [
+  {
+   "wav": "cache/voice/metan_25aa0cac5323e2b5d50c.wav",
+   "sec": 4.192,
+   "spoken": "番人は灰のアービターは失敗した……だが……私は……失敗せぬ！と言うわ。"
+  }
+ ],
+ "5-08-next": [
+  {
+   "wav": "cache/voice/zundamon_edbda9732f4a94c60f2b.wav",
+   "sec": 2.987,
+   "spoken": "番人がテクロドをはねのけたのだ！味方なのだ？"
   },
   {
    "wav": "cache/voice/metan_eef5fa73e07e022d693b.wav",
@@ -335,19 +761,36 @@
    "spoken": "それが、そうじゃないの。番人は主人公に向き直って次は……お前だ。"
   }
  ],
- "5-05-why": [
+ "5-09-why": [
   {
-   "wav": "cache/voice/metan_6b7715151dd070759145.wav",
-   "sec": 3.509,
-   "spoken": "この番人は、切りふだに近づく者を、だれであっても許さないの。"
+   "wav": "cache/voice/zundamon_8ac1411c7800b904ed42.wav",
+   "sec": 1.941,
+   "spoken": "どうして主人公とも戦うのだ？"
   },
+  {
+   "wav": "cache/voice/metan_bcdb81b974ce2c597c1c.wav",
+   "sec": 6.031,
+   "spoken": "番人は、切りふだに近づく者を、だれであっても許さないの。最初の神性は……決して復活してはならぬ。"
+  },
+  {
+   "wav": "cache/voice/metan_b48a3e2f43550cd4fe72.wav",
+   "sec": 4.933,
+   "spoken": "神性は、神様の力のこと。それを二度と目覚めさせないのが、番人の役目なのね。"
+  }
+ ],
+ "5-10-win": [
   {
    "wav": "cache/voice/metan_96cf86c282a85b2f4619.wav",
    "sec": 2.144,
    "spoken": "主人公は、この最後の番人を倒すわ。"
+  },
+  {
+   "wav": "cache/voice/metan_2800455124b40f27d2a7.wav",
+   "sec": 5.771,
+   "spoken": "番人は最後に守らねばならん……どんな代償を支払おうとも……あれは……神性……そのものだからだと言い残すの。"
   }
  ],
- "5-06-sum": [
+ "5-11-sum": [
   {
    "wav": "cache/voice/metan_5f325532a527d8becd2d.wav",
    "sec": 5.897,
@@ -363,9 +806,21 @@
  ],
  "6-01-answer": [
   {
+   "wav": "cache/voice/metan_653fa3957d5a2466b543.wav",
+   "sec": 4.032,
+   "spoken": "番人を倒すと、ドリヤニが天辺にやって来て、残された切りふだを調べるの。"
+  },
+  {
    "wav": "cache/voice/metan_6ac7e4923d34332e52e0.wav",
    "sec": 5.466,
    "spoken": "ドリヤニの答えは神性の起源そのものなのだ！。つまり、神様の力の、そもそものはじまりよ。"
+  }
+ ],
+ "6-02-god": [
+  {
+   "wav": "cache/voice/zundamon_4e250c30bb44d9bdf290.wav",
+   "sec": 2.912,
+   "spoken": "神様の力のはじまりって、どういうことなのだ？"
   },
   {
    "wav": "cache/voice/metan_e8639d677a25c68dc867.wav",
@@ -373,7 +828,19 @@
    "spoken": "シンのような神様の力も、もとをたどれば先人が作った物だった、と読めるわ。"
   }
  ],
- "6-02-praise": [
+ "6-03-make": [
+  {
+   "wav": "cache/voice/metan_5c33a0ae9d1d83eaef57.wav",
+   "sec": 5.024,
+   "spoken": "ドリヤニいわく絶望のどん底で先人たちは全ての才と技術をこの発明に注ぎ込んだのだろう。"
+  },
+  {
+   "wav": "cache/voice/metan_9ddd57410052d3ffd8a0.wav",
+   "sec": 4.917,
+   "spoken": "死なない軍勢に負けそうになった先人が、最後の望みをかけて作ったのが、この一つ目なのね。"
+  }
+ ],
+ "6-04-praise": [
   {
    "wav": "cache/voice/metan_68055a2f021867aa0d74.wav",
    "sec": 4.143,
@@ -385,33 +852,52 @@
    "spoken": "あのドリヤニがほめたのだ!?"
   }
  ],
- "6-03-done": [
+ "6-05-done": [
   {
    "wav": "cache/voice/metan_a8f4dc0bb12eb3356dd9.wav",
    "sec": 5.775,
    "spoken": "番人がいなくなって、一つ目の切りふだは、ドリヤニが塔から持ち帰ったわ。今は主人公たちの手にあるの。"
-  }
- ],
- "6-04-alive": [
+  },
   {
-   "wav": "cache/voice/metan_a2765c88dde12ec8cd0c.wav",
-   "sec": 6.505,
-   "spoken": "でも、テクロドは死んでいなかったの。ドリヤニいわくリッチが探しに来るのは時間の問題だ。リッチは、テクロドのことよ。"
+   "wav": "cache/voice/zundamon_dc492f4b84a5e64d42b8.wav",
+   "sec": 2.144,
+   "spoken": "やったのだ！これで一安心なのだ？"
   }
  ],
- "6-05-seed": [
+ "6-06-fate": [
+  {
+   "wav": "cache/voice/metan_5a87c1770e98beda8b02.wav",
+   "sec": 3.872,
+   "spoken": "でも、番人に踏みつけられたテクロドが、そのあと死んだのかは、分からないの。"
+  },
+  {
+   "wav": "cache/voice/metan_afe35f10f5ce18ffb908.wav",
+   "sec": 4.815,
+   "spoken": "ドリヤニはリッチが探しに来るのは時間の問題だと見ているわ。リッチは、テクロドのことよ。"
+  }
+ ],
+ "6-07-ask": [
+  {
+   "wav": "cache/voice/metan_c7852fcb7a08f8d353d1.wav",
+   "sec": 3.962,
+   "spoken": "ここはゲームの中でもはっきりしないの。わかる人は、コメントで教えてね。"
+  }
+ ],
+ "6-08-seed": [
   {
    "wav": "cache/voice/metan_4fea07883c3fadde833f.wav",
    "sec": 7.845,
    "spoken": "ほのおのしゅしも、取り返せていないわ。ドリヤニは再び大いなる炎を引き起こしたら……世界は大いなる苦しみに飲み込まれるだろうと心配しているの。"
-  },
+  }
+ ],
+ "6-09-stop": [
   {
    "wav": "cache/voice/metan_b248c37fb5083bc4ee79.wav",
    "sec": 3.877,
    "spoken": "だからドリヤニは決めるの。我々は何が何でもそれを止めねばならない。"
   }
  ],
- "6-06-all": [
+ "6-10-all": [
   {
    "wav": "cache/voice/metan_dd0456469c911125dcf2.wav",
    "sec": 1.099,
@@ -421,6 +907,11 @@
    "wav": "cache/voice/metan_2a053e6473d4a99a66d9.wav",
    "sec": 4.363,
    "spoken": "主人公は門で世界へ出て、先人の砦で、死霊の王テクロドを出してしまった。"
+  },
+  {
+   "wav": "cache/voice/metan_9214781900a6144742b9.wav",
+   "sec": 3.968,
+   "spoken": "先人の切りふだは四つあって、魔獣も『武器』もその仲間だと分かった。"
   },
   {
    "wav": "cache/voice/metan_86fd03d974f60960565a.wav",
@@ -433,14 +924,19 @@
    "spoken": "そして主人公がその番人を倒して、一つ目の切りふだ、神様の力のはじまりを守ったの。"
   }
  ],
- "6-07-now": [
+ "6-11-now": [
   {
-   "wav": "cache/voice/metan_00c49d527276d064d407.wav",
-   "sec": 9.641,
-   "spoken": "今、一つ目の切りふだは主人公たちが持ち、世界を焼く炎は生きのびたテクロドが持っている。ドリヤニは、テクロドから切りふだを守りぬくと決めた。ここまでが本筋のお話よ。"
+   "wav": "cache/voice/metan_94d739e5707136cf0f38.wav",
+   "sec": 4.64,
+   "spoken": "今、一つ目の切りふだは主人公たちが持ち、世界を焼く炎はテクロドの側にあるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_35d50c26c0ff9359cf0d.wav",
+   "sec": 5.263,
+   "spoken": "ドリヤニは、テクロドがまた来ると見て、切りふだを守りぬくと決めた。ここまでが本筋のお話よ。"
   }
  ],
- "6-08-talk": [
+ "6-12-talk": [
   {
    "wav": "cache/voice/zundamon_3e2ecb4a2c0c222abb97.wav",
    "sec": 4.73,
@@ -452,7 +948,7 @@
    "spoken": "私は、テクロドが番人に踏みつけられる場面が、一番印象に残ったわ。"
   }
  ],
- "6-09-ad": [
+ "6-13-ad": [
   {
    "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
    "sec": 5.018,
