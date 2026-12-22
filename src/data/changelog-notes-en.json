@@ -1,4 +1,7 @@
 {
+  "1.0.36": [
+    "Reworked the Vaal Scales page: the heading is now \"Become a Gem Crafter!\", a 3-step guide and pop-up explain how to use it, and every amount field now has an Edit button and a Divine / Chaos / Exalted dropdown. In the simulator, the finished-mods page has a new base price field, and Search on Trade now includes a minimum item level. Reforging with a Forge Mark now only adds modifiers on the same side (prefix / suffix) as the marked one"
+  ],
   "1.0.35": [
     "In the simulator tree's hand window, a Normal sample now explains why Alchemy isn't available and how to reach Rare, with a link to the Spam Simulator to see how many Chaos Orbs it takes. The Cosmetics page now matches the new look of Vaal Scales and Currency Market"
   ],
