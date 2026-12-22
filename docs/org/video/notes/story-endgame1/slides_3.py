@@ -11,7 +11,7 @@ TEK = "城塞で封を解いてしまう、<br>死の騎手の姿の<br>リッ�
 
 def card(L: int = 0, o: float = 1.0) -> str:
     """左の小さいボスの札 (3 段の画面で同じ所に置く)。"""
-    return face("", "灰のアービター", "ボス", 160, 220, w=340, h=360, file=ASH, color=RED, L=L, o=o)
+    return face("", "番人", "灰のアービター", 160, 220, w=340, h=360, file=ASH, color=RED, L=L, o=o)
 
 
 S3_DOOR = S("3-00-door", "", 1, 1, lambda w: chdoor("3", "炎の種子をうばわれる", "炎の柱の番人", RED))
@@ -24,7 +24,7 @@ S3_FIRE = S("3-01-fire", "炎の柱", 2, 3, lambda w: [
 
 S3_IN = S("3-02-in", "誰？", 4, 4, lambda w: [
     scene("monolith"),
-    face("", "灰のアービター", "ボス", 160, 230, w=440, h=440, file=ASH, color=RED, L=0, o=max(1.0, w(0, "灰のアービター", -0.3)), se="plaque"),
+    face("", "番人", "灰のアービター", 160, 230, w=440, h=440, file=ASH, color=RED, L=0, o=max(1.0, w(0, "灰のアービター", -0.3)), se="plaque"),
     row("誰？", "先人が作った、切り札の番人", 240, GOLD, x=700, w=1080, L=0, o=max(1.0, w(0, "先人が作った", -0.3))),
     chip("アービター ＝ 番人という意味", 700, 400, BLUE, size=44, L=0, o=w(0, "番人という", -0.3))])
 
