@@ -23,6 +23,7 @@ import { tradeSkill } from "../../state/emulator/trade-skill";
 import type { ModGroup } from "../../services/craft-stage/trade-search";
 import { flag } from "../../web/release-flags";
 import { stageModText } from "../../components/for-share/item/base-values";
+import HomeAppTradeNote from "../../components/for-share/trade/HomeAppTradeNote.vue";
 
 defineProps<{ phone: boolean }>();
 const s = craftStage;
@@ -146,6 +147,7 @@ function armReset(): void {
       <!-- 検索の仕組みのヒント (2026-10-14 要望 0ce15a82 の返事と同じ中身。オーナー「? でヒント出しておくか取引所の横とかに」) -->
       <HelpTip :text="tr('同じ MOD なら普通・冒涜・フラクチャーどの付き方でも引っかかります。全部の MOD が揃った物はほぼ無いので、取引所で MOD の行のチェックを外して似た物を探すと相場が見やすいです', 'Each mod matches whether it is normal, desecrated or fractured. Items with every mod rarely exist, so untick some mod lines on the trade site to find similar items and see prices')" />
     </span>
+    <HomeAppTradeNote />
     </template>
   </section>
 </template>

@@ -21,6 +21,7 @@ import { driveHead } from "./hole-check";
 import { simOp } from "../../../web/track";
 import TreeGoalStop from "./TreeGoalStop.vue";
 import TreeRunWhy from "./TreeRunWhy.vue";
+import HomeAppTradeNote from "../../../components/for-share/trade/HomeAppTradeNote.vue";
 import { luckBandOf } from "../../../services/simulator/tree/tree-luck-band";
 
 /** test = 穴チェックの走行の結果 (10-27 オーナー: 足りない所があっても回し、どの箱で何人止まった・どこでループしたか。費用の欄は出さない) */
@@ -139,6 +140,7 @@ const priceIn = computed(() => t.startPrice());
           <NumStep data-tree-run-report-price :model-value="priceIn" width="w-24" placeholder-text="—" @update:model-value="t.setStartPrice" /><span>{{ tr("神", "div") }}</span>
           <button type="button" data-tree-run-report-search class="g-btn sm ml-auto" :disabled="!searchKind || !ts.can(searchKind)" :title="searchKind ? tr('取引所で探す (開くだけ。値段は手で入れる)', 'Search the trade site (opens it; type the price yourself)') : tr('ノーマル・フラクチャー済みの始め方で探せる', 'Available for normal and fractured starts')" @click="searchKind && ts.search(searchKind)">{{ tr("取引所で探す", "Search trade") }}</button>
         </div>
+        <HomeAppTradeNote class="mt-1" />
       </div>
       <!-- 費用の幅 (完成した人) -->
       <div>

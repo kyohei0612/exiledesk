@@ -11,6 +11,7 @@ import { tr } from "../../../i18n/lang";
 import { useTree } from "./use-tree";
 import { useTreeSearch, type TreeSearchKind } from "./use-tree-search";
 import { startName } from "./tree-names";
+import HomeAppTradeNote from "../../../components/for-share/trade/HomeAppTradeNote.vue";
 
 const t = useTree();
 const ts = useTreeSearch();
@@ -27,6 +28,7 @@ const searchKind = computed((): TreeSearchKind => (startsFractured(t.doc.value) 
       <NumStep data-ui="tree-goal-base-price" :model-value="priceIn" width="w-24" @update:model-value="t.setStartPrice" /><span>{{ tr("神", "div") }}</span>
       <button type="button" data-ui="tree-goal-base-search" class="g-btn sm ml-auto" :disabled="!ts.can(searchKind)" :title="tr('取引所で探す (開くだけ。値段は手で入れる)', 'Search the trade site (opens it; type the price yourself)')" @click="ts.search(searchKind)">{{ tr("取引所で探す", "Search trade") }}</button>
     </div>
+    <HomeAppTradeNote class="mt-1" />
     <!-- (run D17c) 0 の間の 1 行 --><p v-if="priceIn <= 0" data-tree-goal-base-price-zero class="mt-1 break-words text-[12px] leading-snug text-amber-200/80">{{ tr("ベースの値段を入れると、作り直し (やり直しのクラフト) の分も費用に入ります", "Enter the base price to include restarts (re-crafting from a new base) in the cost") }}</p>
   </div>
 </template>
