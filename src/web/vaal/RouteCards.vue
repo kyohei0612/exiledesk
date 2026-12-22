@@ -1,7 +1,8 @@
 <!--
   RouteCards.vue — ヴァールの天秤 (Web) の段 ③ の結果の札 (U-49g、C1 の札、U1T 12-21・練り直し 12-22)
   B-3 (オーナー 12-22「これで」) の ● 答えの段。値段の段のすぐ下で、値段・回数・前提を触るとすぐ数字が変わる。中は 選んだ道 (既定は最も得) の名前と大きな数字だけ
-  (オーナー 12-22「ここも情報過多みずらい」「注目する所はしっかり強調で大きく」)。大きな数字は ② で選んだ回数 (か予算) でやった時の期待損益。
+  (オーナー 12-22「ここも情報過多みずらい」「注目する所はしっかり強調で大きく」)。大きな数字は ② で選んだ回数 (か予算) でやった時の収支の期待値 (経費を引いた後)、
+  下の 1 行にその回数で完成品が何個できる見込みか (12-22「10回やって完成１つなのか２つなのかもわからんし」)。
   答えのすぐ下に 比べる量 (回数 / 予算)・道・表示通貨 (CompareRow.vue、答えを見ながら触れる)。
   費用・率・結果の内訳・ほかの道の札は下の「▸ 他の結果も見る」(RouteMore.vue)。ジェムの値段 3 つがそろうまで答えは待ちの字 (v.resultsOpen)
 -->
@@ -9,7 +10,7 @@
 import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import { evClass } from "../../views/gem-corrupt/ui";
-import { expLabel, isBase } from "./route-text";
+import { expLabel, isBase, overBudget, shortReason } from "./route-text";
 import { inUnit, unitFor } from "./one-unit";
 import type { VaalWeb } from "./use-vaal-web";
 import CompareRow from "./CompareRow.vue";
@@ -21,8 +22,9 @@ const open = computed(() => !!props.v.g.selected.value && props.v.resultsOpen.va
 const big = computed(() => {
   const x = c.value;
   if (!x || !x.r.ok) return "—";
-  if (isBase(x)) return tr("0 (基準)", "0 (baseline)");
-  if (!x.run) return x.short ? tr("予算不足", "Over budget") : "—";
+  // 予算が完成品 1 個の値段に届かない時は「0 (基準)・0 回」でなく予算不足 (12-22 2 回目の総当たり)
+  if (isBase(x)) return x.short ? overBudget() : tr("0 (基準)", "0 (baseline)");
+  if (!x.run) return x.short ? overBudget() : "—";
   return inUnit(x.run.profit, unitFor([x.r.expectedCost, x.run.cost, x.run.profit]), true);
 });
 const bigClass = computed(() => {
@@ -33,7 +35,13 @@ const bigClass = computed(() => {
 const note = computed(() => {
   const x = c.value;
   if (!x || !x.r.ok) return "";
-  if (isBase(x)) return tr("どの道も、完成品を買うより損になる", "Every route loses against buying the finished gem");
+  // 最も得が基準の時だけ「どの道も損」。手で基準を選んだ時は、ほかの道が得でもそう読めないように基準の意味だけ (12-22 総当たり A)
+  // 予算不足はどの道でも理由の 1 行 (買う道は買う物、12-22 3 回目の確かめ)
+  if (x.short) return shortReason(props.v, x, inUnit(x.r.expectedCost, unitFor([x.r.expectedCost])));
+  if (isBase(x))
+    return x.best
+      ? tr("どの道も、完成品を買うより損になる", "Every route loses against buying the finished gem")
+      : tr("比べる基準 (0)。ほかの道の収支はこの道との差", "The 0 baseline other routes are compared against");
   if (!x.run) return "";
   return `${expLabel(props.v, x)} ${tr("(− は損)", "(− = loss)")}`;
 });

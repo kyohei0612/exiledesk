@@ -10,6 +10,7 @@ import BaseCard from "../../components/decor/BaseCard.vue";
 import { GEMS } from "../gem-corrupt/useGemCorrupt";
 import { SALE_KEYS, SALE_KEY_LABEL, watchKey } from "../gem-corrupt/row-query";
 import { expectedValueOf } from "../gem-corrupt/expected-value";
+import { finishedCountText } from "../gem-corrupt/run-amount";
 import { cachedPayable } from "../gem-corrupt/use-gem-exchange";
 import { jaSkill } from "../../i18n/skills-ja";
 import { flowSentence, fmtSellTime, summarizeFlow, type FlowStore } from "../../services/market-flow";
@@ -68,11 +69,10 @@ const scoredGems = computed(() => {
       thinKeys,
       /** 30 回回した時の期待収支 */
       ev: e ? e.ev * EV_ATTEMPTS.value : null,
-      /** 1 回あたりの期待収支 */
-      evPer1: e?.ev ?? null,
       evRoute: e?.route.label ?? "",
-      evRoi: e?.roi ?? null,
-      evUpfront: e?.route.upfront ?? null,
+      /** N 回の費用 (1 回の費用の見込み × N) と完成品の見込みの個数。1 回あたり・利回りは出さない (12-22 オーナー「アプリも合わせてくれ」、Web と同じ n 回の物差し) */
+      evCostN: e ? e.route.expectedCost * EV_ATTEMPTS.value : null,
+      evFinishedN: e ? e.route.pFinished * EV_ATTEMPTS.value : null,
     };
   });
 });
@@ -213,8 +213,8 @@ function toneClass(tone: string): string {
                     v-if="gem.ev != null"
                     class="text-[12px]"
                     :class="gem.ev > 0 ? 'text-emerald-300' : gem.ev < 0 ? 'text-rose-300' : 'text-[var(--exile-color-text-tertiary)]'"
-                    :title="`${EV_ATTEMPTS} 回回した時の期待収支 ${displayCurrency.money(gem.ev, { signed: true, round: 'down' })} (1 回あたり ${displayCurrency.money(gem.evPer1, { signed: true })})
-入り方: ${gem.evRoute}${gem.evRoi != null ? ` · 利回り ${(gem.evRoi * 100).toFixed(0)}%` : ''}${gem.evUpfront ? ` · 1 回の元手 ${displayCurrency.money(gem.evUpfront, { round: 'up' })} (${EV_ATTEMPTS} 回で ${displayCurrency.money(gem.evUpfront * EV_ATTEMPTS, { round: 'up' })})` : ''}
+                    :title="`${EV_ATTEMPTS} 回やった時の収支の期待値 ${displayCurrency.money(gem.ev, { signed: true, round: 'down' })}
+入り方: ${gem.evRoute}${gem.evCostN != null ? ` · ${EV_ATTEMPTS} 回の費用 ${displayCurrency.money(gem.evCostN, { round: 'up' })}` : ''}${gem.evFinishedN != null ? ` · ${finishedCountText(gem.evFinishedN)}` : ''}
 売値は実際に売れた値段の中央値、21 / 23% の仕入れ値は今の最安値を使っています${gem.thinKeys.length ? `
 根拠が薄い売値 (売れたのが ${MEDIAN_MIN_SALES} 件未満): ${gem.thinKeys.join(' / ')}` : ''}`"
                   >

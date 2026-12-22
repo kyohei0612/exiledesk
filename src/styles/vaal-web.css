@@ -49,7 +49,7 @@
 [data-vaal-web] .vw-mat-n { color: var(--exile-color-text-primary); font-variant-numeric: tabular-nums; }
 [data-vaal-web] .vw-mat-v .vw-lnk { font-size: 12px; }
 [data-vaal-web] .vw-tbl .vw-cellm { justify-content: flex-end; } /* 収支の単価・売値の「直す」(MoneyCell) は右に寄せる */
-[data-vaal-web] .vw-mat-tag { margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; color: var(--exile-color-vaal-hand); font-size: 10px; font-weight: 400; }
+[data-vaal-web] .vw-mat-tag { margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; color: var(--exile-color-vaal-hand); font-size: 12px; font-weight: 400; } /* 12-22 オーナーの確かめ: 10px は小さい */
 [data-vaal-web] .vw-mat small { grid-column: 1 / -1; color: var(--exile-color-text-tertiary); font-size: 11px; }
 [data-vaal-web] .vw-hand { box-shadow: 0 0 0 1px var(--exile-color-vaal-hand); border-radius: 6px; }
 [data-vaal-web] .vw-x { width: 12px; margin-left: 4px; color: var(--exile-color-vaal-hand); font-size: 11px; }
@@ -59,7 +59,7 @@
 [data-vaal-web] .vw-tiny { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; color: var(--exile-color-text-tertiary); font-size: 11px; }
 [data-vaal-web] .vw-fold { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--exile-color-border-subtle); }
 [data-vaal-web] .vw-fold p { margin-top: 6px; line-height: 1.7; }
-[data-vaal-web] .vw-prem { display: grid; grid-template-columns: minmax(0, 28rem) 72px; justify-content: start; gap: 4px 8px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--exile-color-text-secondary); }
+[data-vaal-web] .vw-prem { display: grid; grid-template-columns: minmax(0, 28rem) 88px; justify-content: start; gap: 4px 8px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--exile-color-text-secondary); }
 
 /* ③ 道を比べる */
 [data-vaal-web] .vw-card { border: 1px solid var(--exile-color-border-subtle); border-radius: 14px; background: var(--exile-color-bg-solid, var(--exile-color-bg-elevated)); padding: 14px 16px; }
@@ -83,7 +83,7 @@
 [data-vaal-web] .k-lost { background: repeating-linear-gradient(135deg, var(--exile-color-vaal-red) 0 3px, var(--exile-color-vaal-red-deep) 3px 6px); }
 [data-vaal-web] .vw-four { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
 [data-vaal-web] .vw-rn-s { min-height: 42px; font-family: var(--exile-font-family-display); font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
-[data-vaal-web] .vw-tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--exile-color-vaal-red-soft); color: var(--exile-color-vaal-red-hi); font: 400 10px var(--exile-font-family-sans); }
+[data-vaal-web] .vw-tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--exile-color-vaal-red-soft); color: var(--exile-color-vaal-red-hi); font: 400 12px var(--exile-font-family-sans); } /* 最も得の札、12-22 に 10 → 12px */
 [data-vaal-web] .vw-p { font-family: var(--exile-font-family-display); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; }
 [data-vaal-web] .vw-dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; margin: 8px 0 0; font-size: 11px; color: var(--exile-color-text-tertiary); }
 [data-vaal-web] .vw-dl dd { margin: 0; text-align: right; color: var(--exile-color-text-secondary); font-variant-numeric: tabular-nums; }
@@ -196,9 +196,9 @@
 /* 幅ごと (下に置く = 上の物より後に効く) */
 /* 12-21 ジェム部長の確かめ ③ UX の直し (デザイン部長) */
 [data-vaal-web] .vw-prem label small { display: block; color: var(--exile-color-text-tertiary); font-size: 11px; line-height: 1.4; } /* 10: 名前の下に 1 行の意味。欄は名前の横に寄せる (上の 28rem) */
-[data-vaal-web] .vw-help { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: 2px; border: 1px solid var(--exile-color-border-subtle); border-radius: 50%; font-size: 10px; font-style: normal; line-height: 1; color: var(--exile-color-text-tertiary); cursor: help; vertical-align: 1px; } /* 7: 赤字の率の前提 */
+[data-vaal-web] .vw-help { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 2px; border: 1px solid var(--exile-color-border-subtle); border-radius: 50%; font-size: 11px; font-style: normal; line-height: 1; color: var(--exile-color-text-tertiary); cursor: help; vertical-align: 1px; } /* 7: 赤字の率の前提 */
 [data-vaal-web] .vw-help:focus-visible { outline: 1px solid var(--exile-color-accent-focus); }
-[data-vaal-web] .vw-out th { padding: 0 0 4px 10px; font-size: 10px; font-weight: 400; text-align: left; color: var(--exile-color-text-tertiary); } /* 3: 内訳の列の見出し */
+[data-vaal-web] .vw-out th { padding: 0 0 4px 10px; font-size: 12px; font-weight: 400; text-align: left; color: var(--exile-color-text-tertiary); } /* 3: 内訳の列の見出し */
 [data-vaal-web] .vw-out th:first-child { padding-left: 0; }
 [data-vaal-web] .vw-out th.vw-num { text-align: right; }
 [data-vaal-web] .vw-nosale b { font-family: inherit; font-size: 14px; font-weight: 400; color: var(--exile-color-text-tertiary); } /* 8: 売れた数が 0 の間の収支は灰色の字 */
@@ -293,7 +293,7 @@
   [data-vaal-web] .vw-tbl tbody tr { border-bottom: 1px solid var(--exile-color-border-subtle); }
   [data-vaal-web] .vw-tbl tbody td:first-child { grid-column: 1 / -1; min-width: 0; }
   [data-vaal-web] .vw-tbl tbody td:empty { display: none; }
-  [data-vaal-web] .vw-tbl tbody td[data-k]::before { margin-bottom: 2px; color: var(--exile-color-text-tertiary); font-size: 10px; content: attr(data-k); }
+  [data-vaal-web] .vw-tbl tbody td[data-k]::before { margin-bottom: 2px; color: var(--exile-color-text-tertiary); font-size: 11px; content: attr(data-k); } /* スマホの札の小見出し、12-22 に 10 → 11px */
   [data-vaal-web] .vw-tbl .vw-tot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   [data-vaal-web] .vw-tbl .vw-tot td:first-child { grid-column: auto; }
   [data-vaal-web] .vw-tbl .vw-tot { border-top: 1px solid var(--exile-color-border-brass); }

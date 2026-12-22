@@ -12,6 +12,7 @@ import { computed, ref, type ComputedRef, type Ref } from "vue";
 import type { PriceResult } from "../../services/trade2/pricing";
 import type { PayCurrency } from "../../services/trade2/exchange";
 import type { SalePrices } from "./model";
+import type { TypedSale } from "./vaal-memory";
 import type { GemInfo, SaleKey } from "./gem-list";
 
 /** 売値の出どころに渡す物 (useGemCorrupt が持つ状態) */
@@ -29,6 +30,11 @@ export interface GemSaleDeps {
 export interface GemSaleApi {
   /** 3 つの売値 (高貴)。経路・収支はこれだけを読む */
   sale: Ref<SalePrices>;
+  /**
+   * Web だけ: 打った数と単位 (行ごと)。sale はこれを今のレートで高貴にした物で、読み直しでも打った数のまま戻る
+   * (前は高貴に直して小数 2 桁で残し、0.37 神が 0.369993412 神に化けていた。12-22 2 回目の総当たり)。アプリは無し
+   */
+  typedSale?: Ref<Record<SaleKey, TypedSale | null>>;
   /** 取引所の検索の結果 (手入力では全部 null) */
   saleInfo: Ref<Record<SaleKey, PriceResult | null>>;
   /** 記録由来の売値の時刻 (unix 秒、手入力では全部 null) */

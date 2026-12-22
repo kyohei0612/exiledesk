@@ -31,7 +31,8 @@ export { fmtQty, type EachKey, type GemLedger, type GemLedgerApi, type LedgerRow
  *   (オーナー指示 2026-09-20:「回数はどこ動かしてもどれも一緒に変化させて欲しい、収支も含めて」)。
  *   ジェムごとに保存もするので、開き直すとそのジェムで入れた回数に戻る。
  */
-export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<number>): GemLedgerApi {
+/** @param bestId 道を選んでいない時の既定の道 (Web = n 回の収支の最も得)。渡さなければ useGemCorrupt の最も得 (アプリ) */
+export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<number>, bestId?: Readonly<Ref<RouteId | null>>): GemLedgerApi {
   const book: Ref<LedgerBook> = ref(loadBook());
   const ledgerGem = computed(() => g.selected.value?.en ?? "");
 
@@ -65,7 +66,8 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, [key]: v } };
   }
 
-  const ledgerRouteId = computed<RouteId>(() => ledger.value.route ?? g.best.value?.id ?? "craft");
+  // 道は保存した物を直に読む (ledger は回数も読むので、Web の「予算の時は選んだ道の回数」を回数に渡すと輪になる。12-22 総当たり C)
+  const ledgerRouteId = computed<RouteId>(() => book.value[ledgerGem.value]?.route ?? bestId?.value ?? g.best.value?.id ?? "craft");
 
   /** 今の単価を写し取る (行ごと、相場 or 取引所の安い方) */
   function snapshotPrices(routeId: RouteId): Partial<Record<RowKey, number>> {
@@ -86,7 +88,8 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     // 下の 2 つの書き込みはどちらもこの l を元にするので、ここで消してから渡す
     const prev = ledger.value;
     const l: GemLedger = n !== prev.attempts ? { ...prev, qty: dropChained(prev.qty) } : prev;
-    const route = l.route ?? (n > 0 && g.best.value ? g.best.value.id : null);
+    const bestNow = bestId?.value ?? g.best.value?.id ?? null;
+    const route = l.route ?? (n > 0 && bestNow ? bestNow : null);
     const needPrices = n > 0 && Object.keys(l.prices).length === 0;
     if (route !== l.route || needPrices) {
       book.value = {
@@ -146,14 +149,17 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   );
 
   /** 単価の手入力 (空欄なら固定値 → 相場) */
-  function setUnit(key: RowKey, v: number | null): void {
+  /** 0 以下の額は使えない (相場・値段に戻す)。答えの側 (useGemCorrupt の素材の上書き・売値) も 0 を使わないので、収支だけ 0 が入って食い違わないように (12-22 総当たり D) */
+  const usable = (v: number | null): number | null => (v != null && Number.isFinite(v) && v > 0 ? v : null);
+  function setUnit(key: RowKey, raw: number | null): void {
+    const v = usable(raw);
     const unit = { ...ledger.value.unit };
     if (v == null) delete unit[key];
     else unit[key] = v;
     setLedger("unit", unit);
   }
   function setEach(key: EachKey, v: number | null): void {
-    setLedger(key, v);
+    setLedger(key, usable(v));
   }
   function setRoute(ev: Event): void {
     const v = (ev.target as HTMLSelectElement).value;
@@ -204,7 +210,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
         `${g.selected.value?.ja ?? en} の帳簿を全部消します。\n回数・経路・固定した単価・使った数・売れた数が消えて、元に戻せません。`,
         `This clears the whole ledger for ${en}.\nTries, route, locked prices, used counts and sold counts are deleted. This can't be undone.`,
       ),
-      { title: tr("帳簿を全部 0 に", "Reset all"), okLabel: tr("全部消す", "Delete all"), danger: true },
+      { title: tr("帳簿を全部 0 に", "Reset all"), okLabel: tr("全部消す", "Delete all"), cancelLabel: tr("キャンセル", "Cancel"), danger: true },
     );
     if (!ok) return;
     const next = { ...book.value };

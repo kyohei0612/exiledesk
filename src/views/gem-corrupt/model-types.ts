@@ -78,6 +78,13 @@ export interface OutcomeLine {
   crystal: number;
   /** この結果になった 1 回の損益 = 売値 − 確定費用 − 結晶 − 原石。finish() で埋める */
   profit: number;
+  /**
+   * 出来上がる物 (売るかどうかに関わらず)。原石代の方が高くて売らない完成品も "finished" (12-22 総当たり H: 完成品の見込みが
+   * 売る物しか数えず、内訳の「完成品 約 2.5 回」と食い違っていた)。破壊は無し
+   */
+  made?: SaleSlot;
+  /** 出来上がった物の 1 個の値打ち (売らない時も、売るならこの値。収支の「その他」の既定の売値に使う、総当たり G) */
+  worth?: number;
 }
 
 export interface RouteResult {
@@ -147,4 +154,12 @@ export interface StageProbs {
    * 今までのも含めて全部」。買った 23% (buy23 経路) は元から持っている物なので要らない。
    */
   uncutForQuality23: boolean;
+  /**
+   * 結晶で外れて残った物 (21 から / 23% から) を原石でレベル 20 にして売るか (外れの値が原石代より高い時だけ)。
+   * 期待値 (OutcomeLine.uncut) と同じ数え方にするため、個数の連鎖 (expectedCounts) でも原石を数える (12-22 照らし)。無い時は売らない扱い
+   */
+  uncutForMiss21?: boolean;
+  uncutForMiss23?: boolean;
+  /** ヴァールで外れた物 (自作の pJunk) を原石でレベル 20 にして売るか (本体の値 × 外れの値の割合が原石代より高い時だけ) */
+  uncutForJunk?: boolean;
 }

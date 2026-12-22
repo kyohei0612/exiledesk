@@ -128,12 +128,12 @@ const baseBuyTitle = computed(() => {
             </label>
           </div>
           <table class="w-full text-[12px]">
-            <thead class="text-[10px] tracking-wider text-[var(--exile-color-text-tertiary)]">
+            <thead class="text-[11px] tracking-wider text-[var(--exile-color-text-tertiary)]">
               <tr>
                 <th class="text-left font-normal pb-1">素材</th>
                 <th class="text-right font-normal pb-1 pl-2 whitespace-nowrap">単価 (取引所)</th>
                 <th class="text-right font-normal pb-1 pl-2 whitespace-nowrap">1 回の数</th>
-                <th class="text-right font-normal pb-1 pl-2 whitespace-nowrap">1 回の費用</th>
+                <!-- 「1 回の費用」の列は出さない (Web と同じ n 回の物差し、オーナー 12-22「アプリも合わせてくれ」。「1 回の数」は Web の収支と同じく残す) -->
                 <th class="text-right font-normal pb-1 pl-2 whitespace-nowrap">{{ attempts }} 回の数</th>
                 <th class="text-right font-normal pb-1 pl-2 whitespace-nowrap">{{ attempts }} 回の費用</th>
               </tr>
@@ -200,10 +200,6 @@ const baseBuyTitle = computed(() => {
                   <template v-else>相場なし</template>
                 </td>
                 <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">{{ fmtQty(m.perAttempt) }}<span v-if="m.expected && m.perAttempt != null" class="text-[10px] text-[var(--exile-color-text-tertiary)]"> (期待)</span></td>
-                <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">
-                  <template v-if="m.buyCostPerAttempt != null">{{ fmtBuy(m.buyCostPerAttempt) }} {{ currencyJa(m.unitCurrency) }}</template>
-                  <template v-else>{{ cost(m.costPerAttempt) }}</template>
-                </td>
                 <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">{{ fmtQty(m.qtyN) }}</td>
                 <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">
                   <!-- 現物を買う素材は最安から N 件を積んだ合計 (1 件 × N ではない。2026-09-19) -->
@@ -218,7 +214,6 @@ const baseBuyTitle = computed(() => {
                 <td class="py-1.5 pr-2">合計 (期待)</td>
                 <td></td>
                 <td></td>
-                <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">{{ craft?.ok ? moneyFixed(craft.expectedCost) : "—" }}</td>
                 <!-- 完成の個数と N 回の費用は上の行と同じ連鎖 (切り下げ) と丸めた単価から (収支と一致させる。2026-09-20) -->
                 <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap text-[10px] text-[var(--exile-color-text-tertiary)]" :title="craft?.ok ? `確率のまま掛けると ${(attempts * craft.pFinished).toFixed(2)} 個。個数は工程ごとに切り下げて数えています` : ''">{{ counts ? `完成 ${fmtFinished(counts.finished)} 個` : "" }}</td>
                 <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap" :title="craft?.ok ? `確率のまま掛けると ${moneyFixed(attempts * craft.expectedCost)}` : ''">{{ totalN == null ? "—" : moneyFixed(totalN) }}</td>
@@ -236,7 +231,7 @@ const baseBuyTitle = computed(() => {
             単価は<span class="text-[var(--exile-color-text-secondary)]">実際に払う額に繰り上げ</span>ています (3.2 神 → 4 神)。通貨は 1 個単位でしか渡せないためで、費用も期待値もこの繰り上げ後の値で計算します (1 未満の単価は束で買う物なのでそのまま)。繰り上げた結果より相場の方が安い素材は相場のまま使います (その行は相場の値を出します)。
             仕上げ (レベル 20 に上げる) は「売る物」にだけ掛かります。壊れた物や売らない物には掛かりません。仕上げは調達先と揃えます: <span class="text-[var(--exile-color-text-secondary)]">原石から作るジェムは原石 (レベル 20)</span>、<span class="text-[var(--exile-color-text-secondary)]">現物を買うジェムは ソーマタージ・フラックス (レベル 20)</span> (原石ではレベルを上げられないため)。
             低レベルのジェム本体は、原石 (レベル 15〜20) のうち一番安い物の相場です。<span class="text-[var(--exile-color-text-secondary)]">原石から作れないジェム (カルグール系) は、トレードで現物 (コラプト無し・二重コラプト無し) の最安</span>を使います (行の切替で手で変えられます)。スキルの原石かスピリットの原石かは、<span class="text-[var(--exile-color-text-secondary)]">素のスキル (コラプト無し) の出品にスピリットのリザーブが出ているか</span>で決めます (一度見たら覚えます。まだ見ていないジェムはクライアントのタグから推定)。
-            結晶は「片方当たった時に賭ける」と決めた場合だけ使うので、1 回の数は期待値 (賭けない判断なら 0)。売値が揃うまでは「—」。
+            結晶は「自作して完成品を売る」の道で、レベル +1 か品質 23% が出た時に必ず 1 本使うので、1 回の数は期待値 (「自作して品質 23% かレベル +1 を売る」の道では使わない)。売値が揃うまでは「—」。
           </p>
           </details>
         </div>

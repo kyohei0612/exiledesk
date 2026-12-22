@@ -51,7 +51,11 @@ function onInput(ev: Event): void {
     return;
   }
   const v = Number(raw);
-  if (!Number.isFinite(v) || v < 0) return;
+  // 使えない字 (負の数など) は捨て、欄の字も今の値に戻す (前は「-5」が欄に残り、値と食い違って見えた。12-22 総当たり E)
+  if (!Number.isFinite(v) || v < 0) {
+    (ev.target as HTMLInputElement).value = model.value == null ? "" : String(model.value);
+    return;
+  }
   model.value = props.integer ? Math.floor(v) : v;
 }
 </script>

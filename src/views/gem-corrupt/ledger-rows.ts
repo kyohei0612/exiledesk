@@ -18,7 +18,7 @@ type Gem = ReturnType<typeof useGemCorrupt>;
 /** その経路で使う物の行 (名前・相場・1 回の数) */
 export function routeRows(g: Gem, id: RouteId): LedgerRowDef[] {
   const m = g.materials.value;
-  const s = g.sale.value;
+  const s = g.calcSale.value; // 0 は未入力 (useGemCorrupt の calcSale)
   const r = g.routes.value.find((x) => x.id === id);
   // 名前と説明は英語の画面で英語に (U-60)。素材の名前はジンのデータから (material-names.ts、G-05)
   const crystal: LedgerRowDef = { key: "crystal", label: materialName("crystal", "コラプトの結晶"), market: m.crystal, buy: null, perAttempt: 1, hint: "" };
@@ -108,7 +108,7 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
 
   const ledgerSales = computed(() => {
     const l = ledger.value;
-    const s = g.sale.value;
+    const s = g.calcSale.value; // 0 は未入力 (useGemCorrupt の calcSale)
     const route = g.routes.value.find((x) => x.id === ledgerRouteId.value);
     // 経路の内訳から 1 回あたりの売れた数の期待値 (相場が揃うまでは自動で埋めない)
     const exp = route?.ok ? expectedSales(route) : null;

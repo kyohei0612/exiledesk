@@ -6,30 +6,33 @@
   12-22 オーナー「デフォですうち入ってる場所は適正で表示して直すボタンで各自直せてそこだけ、その時にもプルダウンで選べる」:
   単価・売値は適正の字 + 行ごとの「直す」(MoneyCell、② の素材と同じ形)。単価は ② の素材と同じ値 (setMaterial)、売値は収支の中だけの上書き (setEach)。
   費用・売上・合計は計算で出る物なので適正の字だけ。「数を期待値に戻す」は売れた数を消さない
+  単価・売値の字は丸める前の値 (pinned・market) を渡す。丸めた後の値 (unit・price は表示通貨で切り上げ・切り下げ済み) を MoneyCell がもう一度神で丸めて、
+  表示通貨が高貴の時に 5 神 が「6 神」、9 神 が「8 神」と出ていた (12-22 UX の総当たり)。費用・売上の計算は丸めた値のまま
 -->
 <script setup lang="ts">
 import { nameOf, tr } from "../../i18n/lang";
 import CountInput from "../../components/CountInput.vue";
 import MoneyCell from "./MoneyCell.vue";
-import { cost, evClass, income } from "../../views/gem-corrupt/ui";
+import { cost, evClass, income, tidyMoney } from "../../views/gem-corrupt/ui";
 import { fmtQty } from "../../views/gem-corrupt/ledger";
 import type { VaalWeb } from "./use-vaal-web";
 import { computed } from "vue";
 import { inUnit, unitFor } from "./one-unit";
+import { triesEn } from "./route-text";
 
 const props = defineProps<{ v: VaalWeb }>();
 const g = props.v.g;
 const L = props.v.ledger;
 /** 売れた数をまだ 1 つも打っていない (③ UX の 8: 最初から赤い収支を出すと「損した」と読める) */
 const noSales = computed(() => L.ledgerSales.value.every((s) => !s.override));
-/** 下の 3 つ (収支・完成品 1 個あたり・1 回あたり) は 1 つの通貨で (③ UX の 6) */
+/** 下の 2 つ (収支・完成品 1 個あたり) は 1 つの通貨で (③ UX の 6)。「1 回あたり」は出さない (オーナー 12-22「おすすめで」、n 回の物差し 1 つ) */
 /** ③ と同じく、ジェムを選び ② のジェムの値段 3 つがそろうまで閉じる (オーナー 12-22) */
 const open = computed(() => !!g.selected.value && props.v.resultsOpen.value);
 /** 費用・売上・合計は計算で出るので適正 (1 以上の一番大きい単位) の字だけ。費用は切り上げ・売上は切り下げ (今までの書き方) */
 /** 0 の時は単位を付けない (0 は一番下の通貨 = 高貴に落ちて、列の中で単位がばらつくため) */
 const sales = (v: number | null | undefined): string => (v === 0 ? "0" : income(v));
 const spent = (v: number | null | undefined): string => (v === 0 ? "0" : cost(v));
-const sumUnit = computed(() => unitFor([L.ledgerTotals.value.profit, L.ledgerTotals.value.perFinished, L.ledgerTotals.value.perAttempt]));
+const sumUnit = computed(() => unitFor([L.ledgerTotals.value.profit, L.ledgerTotals.value.perFinished]));
 /** 使った数の欄を空にしたら 0 (オーナー 12-22「空欄は0とする」)。期待値に戻すのは × だけ */
 /** 行の注の「空欄は期待 … × 回数」は Web では成り立たない (空欄は 0) ので落とす。期待の数は「1 回の数」の列に出ている (注の文はアプリと一緒の ledger-rows.ts) */
 const hintOf = (h: string | null | undefined): string => (h ?? "").replace(/。空欄は期待.*$/, "").replace(/\. Blank = expected.*$/, "");
@@ -49,7 +52,7 @@ function onUsedOut(key: QtyKey, ev: FocusEvent): void {
     </button>
     <template v-if="v.ledgerOpen.value && g.selected.value">
       <div class="vw-head vw-more-cap">
-        <span class="vw-dim">{{ nameOf(g.selected.value) }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · {{ v.attempts.value }} {{ tr("回", "tries") }}</template></span>
+        <span class="vw-dim">{{ nameOf(g.selected.value) }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · <template v-if="v.chosen.value.short">{{ tr("予算不足 (1 回も回せない)", "Not enough budget (not even 1 try)") }}</template><template v-else>{{ tidyMoney(String(v.ledgerAttempts.value)) }} {{ tr("回", triesEn(v.ledgerAttempts.value)) }}</template></template></span>
         <button v-if="v.chosen.value" type="button" class="g-btn sm ml-auto" data-vaal-keep @click="v.keepRecord">{{ v.kept.value ? tr("履歴に残した ✓", "Saved to history ✓") : tr("この収支を履歴に残す", "Save to history") }}</button>
       </div>
       <div class="vw-tiny">
@@ -65,7 +68,7 @@ function onUsedOut(key: QtyKey, ev: FocusEvent): void {
           <tbody>
             <tr v-for="r in L.ledgerRows.value" :key="r.key">
               <td>{{ r.label }}<div v-if="r.hint" class="vw-dim">{{ hintOf(r.hint) }}</div></td>
-              <td class="vw-num" :data-k="tr('単価', 'Each')"><MoneyCell :value="r.each ?? r.unit" :hand="r.each != null" :label="r.label" :ui="`vaal-ledger-each=${r.key}`" dir="up" :reset-text="tr('相場に戻す', 'Reset')" @set="v.setMaterial(r.key, $event)" @reset="v.setMaterial(r.key, null)" /></td>
+              <td class="vw-num" :data-k="tr('単価', 'Each')"><MoneyCell :value="r.each ?? r.pinned ?? r.market" :hand="r.each != null" :label="r.label" :ui="`vaal-ledger-each=${r.key}`" dir="up" :reset-text="tr('相場に戻す', 'Reset')" @set="v.setMaterial(r.key, $event)" @reset="v.setMaterial(r.key, null)" /></td>
               <td class="vw-num" :data-k="tr('1 回の数', 'Per try')">{{ r.perAttempt == null ? "—" : fmtQty(r.perAttempt) }}</td>
               <td class="vw-num whitespace-nowrap" :data-k="tr('使った数', 'Used')" @focusout="onUsedOut(r.key, $event)">
                 <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="{ 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
@@ -81,7 +84,7 @@ function onUsedOut(key: QtyKey, ev: FocusEvent): void {
           <tbody>
             <tr v-for="s in L.ledgerSales.value" :key="s.qtyKey">
               <td>{{ s.label }}</td>
-              <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell :value="s.each ?? s.price" :hand="s.each != null" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" dir="down" :reset-text="tr('値段に戻す', 'Reset')" @set="L.setEach(s.eachKey, $event)" @reset="L.setEach(s.eachKey, null)" /></td>
+              <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell :value="s.each ?? s.market" :hand="s.each != null" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" dir="down" :reset-text="tr('値段に戻す', 'Reset')" @set="L.setEach(s.eachKey, $event)" @reset="L.setEach(s.eachKey, null)" /></td>
               <td />
               <td class="vw-num whitespace-nowrap" :data-k="tr('売れた数', 'Sold')">
                 <CountInput width="w-16" :model-value="s.override ?? null" :placeholder-value="0" placeholder-text="0" @update:model-value="L.setSoldValue(s.qtyKey, $event)" />
@@ -100,9 +103,8 @@ function onUsedOut(key: QtyKey, ev: FocusEvent): void {
         <template v-else>
           <div><small>{{ tr("収支", "Profit") }}</small><b :class="evClass(L.ledgerTotals.value.profit)">{{ inUnit(L.ledgerTotals.value.profit, sumUnit, true) }}</b></div>
           <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ inUnit(L.ledgerTotals.value.perFinished, sumUnit) }}</b></div>
-          <div><small>{{ tr("1 回あたり", "Per try") }}</small><b :class="evClass(L.ledgerTotals.value.perAttempt)">{{ inUnit(L.ledgerTotals.value.perAttempt, sumUnit, true) }}</b></div>
         </template>
-        <span class="vw-dim self-end">{{ tr("琥珀の枠 = 手で打った数 (空にした欄は 0。使った数は × で期待値へ、売れた数は × で 0 へ)。売れた数をまとめて消すのは「全部 0 に」だけ", "Amber = typed count (an emptied box counts as 0; × puts used counts back to expected, sold counts back to 0). Only “Reset all” clears every sold count") }}<br />{{ tr("単価は切り上げ・売値は切り下げで計算する (費用は多め、売上は少なめ) ので、費用合計は「他の結果」の総費用より少し多く出る", "Costs round up and sale prices round down, so the total cost here runs a little above the one in “Other results”") }}</span>
+        <span class="vw-dim self-end">{{ tr("琥珀の枠 = 手で打った数 (空にした欄は 0。使った数は × で期待値へ、売れた数は × で 0 へ)。売れた数をまとめて消すのは「全部 0 に」だけ", "Amber = typed count (an emptied box counts as 0; × puts used counts back to expected, sold counts back to 0). Only “Reset all” clears every sold count") }}<br />{{ tr("単価は切り上げ・売値は切り下げで計算する (費用は多め、売上は少なめ) ので、費用合計は「他の結果」の n 回の費用より少し多く出る", "Costs round up and sale prices round down, so the total cost here runs a little above the cost in “Other results”") }}</span>
       </div>
     </template>
   </section>

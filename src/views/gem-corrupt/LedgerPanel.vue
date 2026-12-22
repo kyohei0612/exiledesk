@@ -13,8 +13,9 @@ import { fmtQty, type GemLedgerApi } from "./ledger";
 import { cost, evClass, fmtBuy, fmtStamp, income } from "./ui";
 import { currencyJa } from "../../state/display-currency";
 import type { useGemCorrupt } from "./useGemCorrupt";
+import type { RunAmountApi } from "./run-amount";
 
-const props = defineProps<{ g: ReturnType<typeof useGemCorrupt>; api: GemLedgerApi }>();
+const props = defineProps<{ g: ReturnType<typeof useGemCorrupt>; api: GemLedgerApi; run: RunAmountApi }>();
 const g = props.g;
 const {
   ledger, ledgerRows, ledgerSales, ledgerTotals,
@@ -58,7 +59,7 @@ function buyCost(r: { key: string; each: number | null; pinned: number | null; m
             <label class="inline-flex items-center gap-2 min-w-0 max-w-full">
               経路
               <select :value="ledger.route ?? ''" class="num w-72 max-w-full min-w-0" @change="setRoute">
-                <option value="">最も得に合わせる{{ g.best.value ? ` (${g.best.value.label})` : "" }}</option>
+                <option value="">最も得に合わせる{{ run.best.value ? ` (${run.best.value.label})` : "" }}</option><!-- 最も得は経路の比較で選んだ物差し (回数 / 予算) の収支の期待値で決める (run-amount.ts、12-22) -->
                 <option v-for="r in g.routes.value" :key="r.id" :value="r.id">{{ r.label }}</option>
               </select>
             </label>
@@ -153,12 +154,11 @@ function buyCost(r: { key: string; each: number | null; pinned: number | null; m
               </tr>
               <tr class="border-t border-[var(--exile-color-border-brass)]">
                 <td class="py-1.5 pr-2 font-bold">収支</td>
-                <td class="py-1.5 pl-3 text-right tabular-nums text-[10px] text-[var(--exile-color-text-tertiary)] whitespace-nowrap">
+                <td class="py-1.5 pl-3 text-right tabular-nums text-[11px] text-[var(--exile-color-text-tertiary)] whitespace-nowrap">
                   {{ ledgerTotals.perFinished != null ? `完成 1 個あたり ${cost(ledgerTotals.perFinished)}` : "" }}
                 </td>
-                <td class="py-1.5 pl-3 text-right tabular-nums text-[10px] text-[var(--exile-color-text-tertiary)] whitespace-nowrap">
-                  {{ ledgerTotals.perAttempt != null ? `1 回あたり ${income(ledgerTotals.perAttempt, true)}` : "" }}
-                </td>
+                <!-- 「1 回あたり」は出さない (Web と同じ、オーナー 12-22「おすすめで」「アプリも合わせてくれ」) -->
+                <td class="py-1.5 pl-3" />
                 <td class="py-1.5 pl-3 text-right tabular-nums text-[14px] whitespace-nowrap" :class="evClass(ledgerTotals.profit)">{{ income(ledgerTotals.profit, true) }}</td>
               </tr>
             </tbody>

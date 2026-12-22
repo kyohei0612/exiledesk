@@ -4,6 +4,7 @@
  * 札の中で一番大きい額に合う通貨を 1 つ選び、札の中の額はみなその通貨で書く (神・カオス・高貴を選んでいる時はその通貨のまま)
  */
 import { currencyJa, displayCurrency, fmtNum, rateOf, type DisplayCurrency } from "../../state/display-currency";
+import { tidyMoney } from "../../views/gem-corrupt/ui";
 
 /** 額の並びに合う通貨 1 つ (一番大きい額で決める。額が無ければ表示通貨) */
 export function unitFor(vals: readonly (number | null | undefined)[]): DisplayCurrency {
@@ -15,5 +16,6 @@ export function unitFor(vals: readonly (number | null | undefined)[]): DisplayCu
 export function inUnit(n: number | null | undefined, c: DisplayCurrency, signed = false): string {
   if (n == null || !Number.isFinite(n)) return "—";
   const v = n / rateOf(c);
-  return `${signed && v > 0 ? "+" : ""}${fmtNum(v)} ${currencyJa(c)}`;
+  // 千の区切り・末尾の 0・全角の「−」はジェム部長の tidyMoney にそろえる (12-22 総当たり I)
+  return tidyMoney(`${signed && v > 0 ? "+" : ""}${fmtNum(v)} ${currencyJa(c)}`);
 }

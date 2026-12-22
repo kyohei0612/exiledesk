@@ -8,15 +8,26 @@ export { evClass } from "../../utils/ev-class";
 import { fmtPct } from "../../utils/format-pct";
 import { displayCurrency } from "../../state/display-currency";
 
+/**
+ * 額の数の部分を読みやすく (12-22 総当たり I): 千の区切り (137,755)・末尾の 0 を落とす (37.0 → 37、1.50 → 1.5)・
+ * マイナスは全角の「−」(画面の「(− は損)」とそろえる)。単位や「—」はそのまま。天秤の額はみなこれを通す (アプリと Web)
+ */
+export function tidyMoney(s: string): string {
+  return s.replace(/^([+-]?)(\d+)(?:\.(\d+))?/, (_m, sign: string, int: string, dec?: string) => {
+    const d = dec ? dec.replace(/0+$/, "") : "";
+    return `${sign === "-" ? "−" : sign}${int.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${d ? `.${d}` : ""}`;
+  });
+}
+
 /** 表示通貨で書く (符号付きにもできる) */
-export const money = (n: number | null | undefined, signed = false): string => displayCurrency.money(n, { signed });
+export const money = (n: number | null | undefined, signed = false): string => tidyMoney(displayCurrency.money(n, { signed }));
 
 /**
  * 費用は切り上げ / 収入は切り下げで書く (オーナー指示 2026-09-20:
  * 「基本経費は多く、収入は厳しくのスタンス」)。1 未満は 1 つ下の通貨に落としてから丸める。
  */
-export const cost = (n: number | null | undefined, signed = false): string => displayCurrency.money(n, { signed, round: "up" });
-export const income = (n: number | null | undefined, signed = false): string => displayCurrency.money(n, { signed, round: "down" });
+export const cost = (n: number | null | undefined, signed = false): string => tidyMoney(displayCurrency.money(n, { signed, round: "up" }));
+export const income = (n: number | null | undefined, signed = false): string => tidyMoney(displayCurrency.money(n, { signed, round: "down" }));
 /** 今の表示通貨の名前 (神 / カオス / 高貴) */
 export const unit = displayCurrency.label;
 
@@ -24,7 +35,7 @@ export const unit = displayCurrency.label;
  * 合計用の書式。**選んだ表示通貨で固定**して出す (1 未満でも 1 つ下の通貨に落とさない)。
  * オーナー指示 2026-09-20:「素材の行は取引所の 神 / カオス で見るけど、最終の合計だけは指定カレンシーで」。
  */
-export const moneyFixed = (n: number | null | undefined, signed = false): string => displayCurrency.money(n, { signed, fixed: true });
+export const moneyFixed = (n: number | null | undefined, signed = false): string => tidyMoney(displayCurrency.money(n, { signed, fixed: true }));
 
 /** 確率を % で (2026-10-10 動きの揃え 5: エミュレーターと同じ書き方。utils/format-pct.ts) */
 export const pct = (p: number): string => fmtPct(p);

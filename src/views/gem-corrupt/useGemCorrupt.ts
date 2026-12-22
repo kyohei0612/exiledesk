@@ -21,7 +21,7 @@ import { computed, ref, watch } from "vue";
 import { isEn, nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
-import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult } from "./model";
+import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices } from "./model";
 import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides } from "./vaal-memory";
 import { searchGems } from "./search";
 import type { GemInfo } from "./gem-list";
@@ -107,6 +107,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
   // ---- 売値はアプリ = use-gem-sale.ts (取引所から自動)、Web = use-gem-sale-manual.ts (手で打つ) ----
   const {
     sale,
+    typedSale,
     saleInfo,
     saleRecordedAt,
     pricing,
@@ -157,7 +158,16 @@ export function useGemCorrupt(sources: GemCorruptSources) {
   const vaalP = computed(() => vaalProbabilities(params.value));
 
   // ---- 評価 ----
-  const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, sale.value, params.value));
+  /**
+   * 計算に使う売値。0 以下は空と同じ未入力 (画面の「0 は使えません」と同じ。前は 0 を「売れない」として使い、
+   * 23% を空にすると基準が最も得なのに 0 を打つと賭けない自作が得に出ていた。12-22 2 回目の総当たり)
+   */
+  const calcSale = computed<SalePrices>(() => {
+    const u = (v: number | null): number | null => (v != null && Number.isFinite(v) && v > 0 ? v : null);
+    const s = sale.value;
+    return { level21: u(s.level21), quality23: u(s.quality23), finished: u(s.finished) };
+  });
+  const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, calcSale.value, params.value));
   const best = computed<RouteResult | null>(() => bestRoute(routes.value));
   const divineRate = computed(() => rates.value.divine);
   // 履歴 (2026-09-30): 経路の比べ (素材・売値・前提 → 経路ごとの結果と最も得)。同じ中身は書かない (recordHistory が弾く)
@@ -198,6 +208,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     isSpirit,
     spiritMeasured,
     sale,
+    calcSale,
+    typedSale,
     saleInfo,
     saleRecordedAt,
     pricing,

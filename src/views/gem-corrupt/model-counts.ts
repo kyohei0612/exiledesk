@@ -31,7 +31,7 @@ export interface ExpectedCounts {
  *   1. できた レベル 21 の素体 = floor(N × pLevel21)
  *   2. できた 品質 23%        = floor(N × pQuality23)
  *   3. 賭ける方に結晶を 1 本ずつ  → 当たりは floor(個数 × 当たり確率)
- *   4. 原石は **完成品 + レベル 21** の個数だけ (23% と外れには使わない)
+ *   4. 原石は売る物 (完成品・21・23%・原石代より高く売れる外れ) の個数だけ (12-22 に外れを足した)
  *
  * 切り下げは「収入は厳しく」の方針どおり (オーナー:「ジェムの期待値も切り下げ」)。
  */
@@ -47,29 +47,36 @@ export function expectedCounts(r: RouteResult, attempts: number, opts: { exact?:
   // 1-2. 賭ける前に出来上がった個数
   const made21 = fl(n * st.pLevel21);
   const made23 = fl(n * st.pQuality23);
-  let other = fl(n * st.pJunk);
+  const junk = fl(n * st.pJunk);
+  let other = junk;
 
   // 3. 結晶を使う方は、できた個数ぶん 1 本ずつ賭ける
   let crystals = 0;
   let finished = 0;
   let level21 = made21;
   let quality23 = made23;
+  let miss21 = 0;
+  let miss23 = 0;
   if (st.gambleLevel21 && made21 > 0) {
     crystals += made21;
     finished += fl(made21 * st.hitFromLevel21);
-    other += fl(made21 * (st.survive - st.hitFromLevel21));
+    miss21 = fl(made21 * (st.survive - st.hitFromLevel21));
+    other += miss21;
     level21 = 0; // 全部賭けたので 21 のままでは残らない
   }
   if (st.gambleQuality23 && made23 > 0) {
     crystals += made23;
     finished += fl(made23 * st.hitFromQuality23);
-    other += fl(made23 * (st.survive - st.hitFromQuality23));
+    miss23 = fl(made23 * (st.survive - st.hitFromQuality23));
+    other += miss23;
     quality23 = 0;
   }
 
-  // 4. 原石は完成品とレベル 21 にだけ (経路によっては要らない)
+  // 4. 原石は売る物にだけ (完成品・21・23%・原石代より高く売れる外れ。経路によっては要らない)。
+  // 外れの分は期待値 (model-routes の leveledSaleLine) と同じ (12-22 照らし: 前は外れの原石を数えず、収支の原石の数が期待値より少なかった)
   const uncut20 =
-    (st.uncutForFinished ? finished : 0) + (st.uncutForLevel21 ? level21 : 0) + (st.uncutForQuality23 ? quality23 : 0);
+    (st.uncutForFinished ? finished : 0) + (st.uncutForLevel21 ? level21 : 0) + (st.uncutForQuality23 ? quality23 : 0) +
+    (st.uncutForMiss21 ? miss21 : 0) + (st.uncutForMiss23 ? miss23 : 0) + (st.uncutForJunk ? junk : 0);
   return { level21, quality23, finished, other, crystals, uncut20 };
 }
 
@@ -80,14 +87,28 @@ export function expectedSales(r: RouteResult): Record<SaleSlot, { qty: number; p
     finished: { qty: 0, value: 0 },
     other: { qty: 0, value: 0 },
   };
+  // 売らない (原石代の方が高い) けれど出来上がる物の値打ち。売る物が 1 つも無い行の既定の売値に使う
+  // (12-22 総当たり G: 23% を買う道などで「その他」の売値が「—」になり、売れた数を打っても売上が出なかった)
+  const made: Record<SaleSlot, { qty: number; value: number }> = {
+    level21: { qty: 0, value: 0 },
+    quality23: { qty: 0, value: 0 },
+    finished: { qty: 0, value: 0 },
+    other: { qty: 0, value: 0 },
+  };
   for (const o of r.outcomes) {
-    if (!o.sale || o.p <= 0) continue;
+    if (o.p <= 0) continue;
+    if (o.made && o.worth != null && o.worth > 0) {
+      made[o.made].qty += o.p;
+      made[o.made].value += o.p * o.worth;
+    }
+    if (!o.sale) continue;
     acc[o.sale].qty += o.p;
     acc[o.sale].value += o.p * o.gross;
   }
   const out = {} as Record<SaleSlot, { qty: number; price: number | null }>;
   for (const k of Object.keys(acc) as SaleSlot[]) {
-    out[k] = { qty: acc[k].qty, price: acc[k].qty > 0 ? acc[k].value / acc[k].qty : null };
+    const price = acc[k].qty > 0 ? acc[k].value / acc[k].qty : made[k].qty > 0 ? made[k].value / made[k].qty : null;
+    out[k] = { qty: acc[k].qty, price };
   }
   return out;
 }
@@ -111,6 +132,34 @@ export function bestRoute(routes: RouteResult[]): RouteResult | null {
     if (v != null && v > bestRoi) {
       best = r;
       bestRoi = v;
+    }
+  }
+  return best;
+}
+
+/** 比べる量: 回数か予算 (高貴) */
+export type RunAmount = { attempts: number } | { budget: number };
+/** その量で回す回数。予算は 1 回の費用で割って切り捨て、1 回分に届かなければ null (予算不足) */
+export function runsOf(r: RouteResult, amount: RunAmount): number | null {
+  if ("attempts" in amount) return Math.max(1, Math.round(amount.attempts));
+  if (!(r.expectedCost > 0) || r.expectedCost > amount.budget) return null;
+  return Math.max(1, Math.floor(amount.budget / r.expectedCost + 1e-9));
+}
+/**
+ * Web の「最も得」: 選んだ回数 (か予算) でやった時の収支の期待値 (回数 × 1 回の期待収支) が一番大きい道 (オーナー 12-22「全体的に収支期待値でやらんと」「おすすめで」)。
+ * 完成品を買う道は収支 0 の基準として候補に入る (どの道も損なら基準になる = bestRoute と同じ扱い)。アプリも同じ (run-amount.ts、12-22「アプリも合わせてくれ」)。bestRoute (費用あたり) が残るのは useGemCorrupt.best (使った記録と、物差しを渡さない時の帳簿の道の既定) だけ
+ */
+export function bestByRun(routes: RouteResult[], amount: RunAmount): RouteResult | null {
+  let best: RouteResult | null = null;
+  let bestProfit = Number.NEGATIVE_INFINITY;
+  for (const r of routes) {
+    if (!r.ok || !Number.isFinite(r.ev)) continue;
+    const n = runsOf(r, amount);
+    if (n == null) continue;
+    const profit = n * r.ev;
+    if (profit > bestProfit) {
+      best = r;
+      bestProfit = profit;
     }
   }
   return best;

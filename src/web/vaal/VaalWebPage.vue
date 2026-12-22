@@ -17,6 +17,8 @@ import { closeVaalPage } from "../vaal-page";
 import ModeTabs from "../../components/for-share/ModeTabs.vue";
 import { vaalTab, type VaalTab } from "./vaal-tab";
 import HowToDialog from "./HowToDialog.vue";
+/** 「全部 0 に」の確かめ (askConfirm) の窓。窓は App.vue (アプリ) にしか無く、Web では押しても答えを待ったまま何も起きなかった (12-22 UX の総当たり) */
+import ConfirmDialog from "../../components/ConfirmDialog.vue";
 
 const v = useVaalWeb();
 const TABS: { id: VaalTab; ja: string; en: string }[] = [
@@ -45,6 +47,7 @@ onMounted(() => {
       <button type="button" class="vw-howbtn" data-ui="vaal-howto-open" :aria-expanded="howOpen" @click="howOpen = true">{{ tr("作り方", "How to craft") }}</button>
     </div>
     <HowToDialog v-if="howOpen" @close="howOpen = false" />
+    <ConfirmDialog />
     <div class="vw-sticky">
       <div class="vw-tabs" role="tablist">
         <button v-for="t in TABS" :key="t.id" type="button" role="tab" :aria-selected="vaalTab === t.id" :class="{ on: vaalTab === t.id }" :data-vaal-tab="t.id" @click="setTab(t.id)">

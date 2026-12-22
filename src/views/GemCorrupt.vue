@@ -20,6 +20,7 @@ import { pendingGemCorrupt } from "../state/app-nav";
 import CurrencyPicker from "../components/vaal-scales/CurrencyPicker.vue";
 import ScreenHeader from "../components/ScreenHeader.vue";
 import { useGemLedger } from "./gem-corrupt/ledger";
+import { useRunAmount } from "./gem-corrupt/run-amount";
 import SalePanel from "./gem-corrupt/SalePanel.vue";
 import MaterialsPanel from "./gem-corrupt/MaterialsPanel.vue";
 import AssumptionsPanel from "./gem-corrupt/AssumptionsPanel.vue";
@@ -98,7 +99,9 @@ function onQueryKeydown(e: KeyboardEvent): void {
  * ジェムごとに収支へ保存されるので、開き直すとそのジェムで入れた回数に戻る。
  */
 const attempts = g.attempts;
-const ledgerApi = useGemLedger(g, attempts);
+/** 比べる量 (回数 / 予算) と、それで決める最も得。経路の比較と収支 (帳簿の道の既定) が同じ物を見る (12-22 オーナー「アプリも合わせてくれ」) */
+const run = useRunAmount(g, attempts);
+const ledgerApi = useGemLedger(g, attempts, run.bestId);
 
 </script>
 
@@ -171,9 +174,9 @@ const ledgerApi = useGemLedger(g, attempts);
       <MaterialsPanel v-model:attempts="attempts" :g="g" />
     </div>
 
-    <RoutesPanel v-model:attempts="attempts" :g="g" />
+    <RoutesPanel v-model:attempts="attempts" :g="g" :run="run" />
 
-    <LedgerPanel :g="g" :api="ledgerApi" />
+    <LedgerPanel :g="g" :api="ledgerApi" :run="run" />
 
     <!-- 前提 -->
     <AssumptionsPanel :g="g" />

@@ -8,6 +8,7 @@
  *      ② で手で打った素材の単価 (高貴) も同じ行の materials に (saveMaterialOverrides、useGemCorrupt の Web が書く、A-33・A-36)
  *   ④ 売値と打った時刻 saleAge / SALE_STALE_MS          `exiledesk.gem.manualSale` (use-gem-sale-manual.ts が writeManualSale で書く)
  *   ⑤ 残した収支 history / pushHistory / removeHistory / clearHistory / summarizeHistory `exiledesk.gem.history` (500 まで)
+ *   ⑥ ジェムの値段を打つ単位 saleCurPref / saveSaleCurPref `exiledesk.gem.saleCur` (行ごと、全ジェムで 1 つ)
  * ジェムは英名 (GemInfo.en) で引く。時刻は Date.now() のミリ秒。リーグ名も覚え、今のリーグと違う物は消さず古い扱い。
  * 画面は `import { … } from "views/gem-corrupt/vaal-memory"` の 1 本で読む (quickBest・routeLabel も下で出し直す)。
  * 読みは Vue の ref (同じタブの別の画面がすぐ替わる)、ほかのタブの書きは `storage` の知らせで読み直す。
@@ -15,6 +16,7 @@
  */
 import { ref, type Ref } from "vue";
 import { marketStore } from "../../state/market-store";
+import { rateOf } from "../../state/display-currency";
 import { DEFAULT_PARAMS, type CorruptParams, type MaterialPrices, type RouteId, type SalePrices } from "./model";
 
 const VERSION_KEY = "exiledesk.gem.web.v";
@@ -25,6 +27,8 @@ export const SETUP_KEY = "exiledesk.gem.setup";
 /** 手で打った売値 (ジェムの英名 → 3 つの売値 + 打った時刻・リーグ、高貴) */
 export const MANUAL_SALE_KEY = "exiledesk.gem.manualSale";
 export const HISTORY_KEY = "exiledesk.gem.history";
+/** ジェムの値段 3 つを打つ単位 (行 → 高貴 / カオス / 神) */
+export const SALE_CUR_KEY = "exiledesk.gem.saleCur";
 
 export const FAV_MAX = 30;
 export const RECENT_MAX = 10;
@@ -244,7 +248,21 @@ export function saveMaterialOverrides(en: string, m: MaterialOverrides): void {
 }
 
 // ---- ④ 売値と打った時刻 ----
+/** 打った数と単位 (Web のジェムの値段。高貴に直さずそのまま覚える、12-22 2 回目の総当たり) */
+export interface TypedSale {
+  v: number;
+  c: "exalted" | "chaos" | "divine";
+}
+type TypedRow = Partial<Record<keyof SalePrices, TypedSale>>;
+const cleanTyped = (x: unknown): TypedSale | null => {
+  if (!isObj(x)) return null;
+  const v = num(x.v);
+  const c = x.c;
+  return v != null && v > 0 && (c === "exalted" || c === "chaos" || c === "divine") ? { v, c } : null;
+};
 export interface ManualSaleRow extends SalePrices {
+  /** 打った数と単位 (あればこちらが正、高貴の 3 つは前の形と古い読み手のため)。無い行は前の形 = 高貴で打った扱い */
+  typed?: TypedRow;
   /** 最後にどれかを打った時刻。無い = 前の形 (いつか分からない、古い扱い) */
   at?: number;
   league?: string;
@@ -260,7 +278,15 @@ const saleSlot = slot<ManualBook>(MANUAL_SALE_KEY, (v) => {
   for (const [en, x] of Object.entries(v)) {
     if (!isObj(x)) continue;
     const row: ManualSaleRow = { level21: cleanPrice(x.level21), quality23: cleanPrice(x.quality23), finished: cleanPrice(x.finished) };
-    if (row.level21 == null && row.quality23 == null && row.finished == null) continue;
+    if (isObj(x.typed)) {
+      const t: TypedRow = {};
+      for (const k of ["level21", "quality23", "finished"] as const) {
+        const tv = cleanTyped(x.typed[k]);
+        if (tv) t[k] = tv;
+      }
+      if (Object.keys(t).length) row.typed = t;
+    }
+    if (row.level21 == null && row.quality23 == null && row.finished == null && !row.typed) continue;
     const at = num(x.at);
     if (at != null) row.at = at;
     const league = str(x.league);
@@ -269,6 +295,16 @@ const saleSlot = slot<ManualBook>(MANUAL_SALE_KEY, (v) => {
   }
   return out;
 });
+/** そのジェムの 3 つの売値を高貴で (打った数と単位があれば今のレートで直す。quickBest が読む) */
+export function savedSaleOf(en: string): SalePrices | null {
+  const row = saleSlot.data.value[en];
+  if (!row) return null;
+  const of = (k: keyof SalePrices): number | null => {
+    const t = row.typed?.[k];
+    return t ? t.v * rateOf(t.c) : row[k];
+  };
+  return { level21: of("level21"), quality23: of("quality23"), finished: of("finished") };
+}
 /** そのジェムで手で打った 3 つの売値 (無ければ null) */
 export function manualSaleOf(en: string): ManualSaleRow | null {
   return saleSlot.data.value[en] ?? null;
@@ -277,16 +313,26 @@ export function manualSaleOf(en: string): ManualSaleRow | null {
  * 打った売値を残す (use-gem-sale-manual.ts だけが呼ぶ)。全部空ならそのジェムの行を消す。
  * 値が前と同じ (選んで戻しただけ) なら時刻・リーグは前のまま
  */
-export function writeManualSale(en: string, s: SalePrices): void {
+export function writeManualSale(en: string, s: SalePrices, typed?: Partial<Record<keyof SalePrices, TypedSale | null>>): void {
   if (!en) return;
   const row: ManualSaleRow = { level21: cleanPrice(s.level21), quality23: cleanPrice(s.quality23), finished: cleanPrice(s.finished) };
+  if (typed) {
+    const t: TypedRow = {};
+    for (const k of ["level21", "quality23", "finished"] as const) {
+      const tv = cleanTyped(typed[k]);
+      if (tv) t[k] = tv;
+    }
+    if (Object.keys(t).length) row.typed = t;
+  }
   const book = { ...saleSlot.data.value };
   const prev = book[en];
-  if (row.level21 == null && row.quality23 == null && row.finished == null) {
+  if (row.level21 == null && row.quality23 == null && row.finished == null && !row.typed) {
     if (!prev) return;
     delete book[en];
   } else {
-    const same = !!prev && prev.level21 === row.level21 && prev.quality23 === row.quality23 && prev.finished === row.finished;
+    // 打った数と単位が同じなら (レートが動いて高貴の値だけ替わった時も) 時刻・リーグは前のまま
+    const sameTyped = JSON.stringify(prev?.typed ?? null) === JSON.stringify(row.typed ?? null);
+    const same = !!prev && (row.typed ? sameTyped : prev.level21 === row.level21 && prev.quality23 === row.quality23 && prev.finished === row.finished);
     if (same) return;
     row.at = Date.now();
     const league = currentLeague();
@@ -303,6 +349,24 @@ export function saleAge(en: string): { at: number | null; stale: boolean } {
   const league = currentLeague();
   const otherLeague = !!league && !!row?.league && row.league !== league;
   return { at, stale: otherLeague || Date.now() - at > SALE_STALE_MS };
+}
+
+// ---- ⑥ ジェムの値段 3 つを打つ単位 (全ジェムで 1 つ。読み直すと表示通貨の既定に戻っていた、12-22 総当たり J) ----
+export type SaleCurPref = Partial<Record<keyof SalePrices, "exalted" | "chaos" | "divine">>;
+const CURS = ["exalted", "chaos", "divine"] as const;
+const saleCurSlot = slot<SaleCurPref>(SALE_CUR_KEY, (raw) => {
+  const out: SaleCurPref = {};
+  if (!isObj(raw)) return out;
+  for (const k of ["level21", "quality23", "finished"] as const) {
+    const v = raw[k];
+    if (typeof v === "string" && (CURS as readonly string[]).includes(v)) out[k] = v as (typeof CURS)[number];
+  }
+  return out;
+});
+/** 覚えた単位 (無い行は画面の既定) */
+export const saleCurPref = (): SaleCurPref => ({ ...saleCurSlot.data.value });
+export function saveSaleCurPref(p: SaleCurPref): void {
+  saleCurSlot.set({ ...p });
 }
 
 /** そのジェムの ③ 設定・④ 売値・② 最近を消す (★ と ⑤ 収支は残す) */
@@ -409,6 +473,7 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
     [SETUP_KEY]: setupSlot.reload,
     [MANUAL_SALE_KEY]: saleSlot.reload,
     [HISTORY_KEY]: historySlot.reload,
+    [SALE_CUR_KEY]: saleCurSlot.reload,
   };
   window.addEventListener("storage", (e) => {
     if (e.key == null) Object.values(reloads).forEach((f) => f());

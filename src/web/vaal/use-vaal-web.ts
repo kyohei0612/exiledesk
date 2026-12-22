@@ -13,14 +13,14 @@ import { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
 import { setManualBasePrice, useGemSaleManual } from "../../views/gem-corrupt/use-gem-sale-manual";
 import type { RowKey } from "../../views/gem-corrupt/ledger-book";
 import { useGemLedger } from "../../views/gem-corrupt/ledger";
-import { budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
+import { bestByRun, runsOf, budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
 import type { GemInfo, SaleKey } from "../../views/gem-corrupt/gem-list";
-import { loadSetup, pushHistory, recent, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
+import { loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
 import { GEMS } from "../../views/gem-corrupt/gem-list";
 import { vaalTab } from "./vaal-tab";
 import { displayCurrency, type DisplayCurrency } from "../../state/display-currency";
 
-/** ジェムの値段 3 つを打つ単位 = 1 つずつ 高貴 / カオス / 神 (オーナー 12-22「高貴カオス神で選ばせてそれぞれ反映させてくれ」)。ページの中だけ (覚える所はジェム部長の口だけ、U-49g ⑧) */
+/** ジェムの値段 3 つを打つ単位 = 1 つずつ 高貴 / カオス / 神 (オーナー 12-22「高貴カオス神で選ばせてそれぞれ反映させてくれ」)。選んだ単位はブラウザに覚える (覚える所はジェム部長の口 vaal-memory の ⑥ だけ、U-49g ⑧) */
 export type SaleCurs = Record<SaleKey, DisplayCurrency>;
 
 export type CompareMode = "attempts" | "budget";
@@ -49,12 +49,30 @@ export interface RouteView {
   chosen: boolean;
 }
 
+/** 回数のプルダウンにある数か (5〜100 の 5 刻み = ui.ts の回数の組。選びは CompareRow の 1 か所なので名前は持ち込まない、check-vaal-look ④) */
+const inPick = (n: number): boolean => Number.isInteger(n) && n >= 5 && n <= 100 && n % 5 === 0;
+
 export function useVaalWeb() {
   const g = useGemCorrupt({ sale: useGemSaleManual });
   const attempts = g.attempts;
-  const ledger = useGemLedger(g, attempts);
-
+  /** Web の最も得 (n 回の収支の期待値が一番大きい道)。下の webBest を写す。帳簿の道の既定にも使う */
+  const webBestId = ref<RouteId | null>(null);
   const compareMode = ref<CompareMode>("attempts");
+  /**
+   * 収支 (帳簿) と「履歴に残す」の回数。回数で比べる時は回数のまま、予算で比べる時は選んだ道が予算でできる回数
+   * (前は予算 50000 高貴で約 26 回なのに、収支は前の 100 回のままだった。12-22 総当たり C)。
+   * 書く時 (帳簿がジェムの保存した回数を戻す・収支の回数欄) は回数の方へ。
+   * ただし回数のプルダウンにある数 (5〜100) だけ。予算の時に帳簿へ残った「予算で回せる回数」(299 など) を
+   * ジェムを開き直した時に回数へ戻すと「a299」になり、比べる量のプルダウンが空になっていた (12-22 総当たり2)
+   */
+  const ledgerAttempts = computed<number>({
+    get: () => (compareMode.value === "budget" ? (chosen.value?.run?.attempts ?? 0) : attempts.value),
+    set: (n) => {
+      if (compareMode.value !== "budget" && inPick(n)) attempts.value = n;
+    },
+  });
+  const ledger = useGemLedger(g, ledgerAttempts, webBestId);
+
   const budgetOptions = computed(() => BUDGET_OPTIONS[displayCurrency.cur.value]);
   const budgetChosenEx = ref<number | null>(null);
   /** 選んだ予算 (表示通貨)。未選択は 20 神相当、通貨を替えたら一番近い選択肢へ */
@@ -88,10 +106,12 @@ export function useVaalWeb() {
   });
   /** ジェムの値段の単位 (行ごと)。既定は表示通貨が 高貴 / カオス ならそれ、ほかは神 */
   const c0: DisplayCurrency = displayCurrency.choice.value === "chaos" || displayCurrency.choice.value === "exalted" ? displayCurrency.choice.value : "divine";
-  const saleCurs = ref<SaleCurs>({ level21: c0, quality23: c0, finished: c0 });
+  // 選んだ単位はブラウザに覚える (読み直しで既定に戻っていた、12-22 総当たり J。覚える所はジェム部長の口 vaal-memory)
+  const saleCurs = ref<SaleCurs>({ level21: c0, quality23: c0, finished: c0, ...saleCurPref() });
+  watch(saleCurs, (c) => saveSaleCurPref(c));
   /** ジェムの値段が 3 つそろったか */
   const salesReady = computed(() => {
-    const sv = g.sale.value;
+    const sv = g.calcSale.value; // 0 は未入力 (計算と同じ、12-22 2 回目の総当たり)
     return sv.level21 != null && sv.quality23 != null && sv.finished != null;
   });
   /** ③ ④ を開いているか。そろうまで閉じ、そろったらそのジェムの間は開いたまま (1 つ消しても畳まない。オーナー 12-22「設定したらたたまずにそのまま開かせてて」) */
@@ -103,15 +123,24 @@ export function useVaalWeb() {
     if (r) resultsOpen.value = true;
   });
 
+  /** 最も得 = 選んだ回数 (か予算) の収支の期待値が一番大きい道 (オーナー 12-22「おすすめで」。計算・アプリの最も得は変えない) */
+  const amount = computed(() => (compareMode.value === "budget" ? { budget: budgetExalted.value } : { attempts: attempts.value }));
+  const webBest = computed(() => bestByRun(g.routes.value, amount.value));
+  watch(() => webBest.value?.id ?? null, (id) => (webBestId.value = id), { immediate: true });
+  /** 並びも n 回の収支の期待値の大きい順 (計算できない・予算不足は後ろ) */
+  const runProfit = (r: RouteResult): number => {
+    const n = r.ok ? runsOf(r, amount.value) : null;
+    return n == null ? Number.NEGATIVE_INFINITY : n * r.ev;
+  };
   const views = computed<RouteView[]>(() =>
     [...g.routes.value]
-      .sort((a, b) => (roi(b) ?? Number.NEGATIVE_INFINITY) - (roi(a) ?? Number.NEGATIVE_INFINITY))
+      .sort((a, b) => runProfit(b) - runProfit(a))
       .map((r) => {
         const v = roi(r);
         const byBudget = compareMode.value === "budget";
         const short = byBudget && r.ok && r.expectedCost > budgetExalted.value;
         const run = !r.ok || short ? null : budgetRisk(r, byBudget ? budgetExalted.value : attempts.value * r.expectedCost);
-        return { r, per100: v == null ? null : v * hundredEx.value, run, short, best: g.best.value?.id === r.id, chosen: ledger.ledgerRouteId.value === r.id };
+        return { r, per100: v == null ? null : v * hundredEx.value, run, short, best: webBest.value?.id === r.id, chosen: ledger.ledgerRouteId.value === r.id };
       }),
   );
   const chosen = computed(() => views.value.find((v) => v.chosen) ?? views.value[0] ?? null);
@@ -119,15 +148,27 @@ export function useVaalWeb() {
 
   /** 道を選ぶ (空 = 最も得に合わせる)。帳簿の道と同じ物 (A-35) */
   function chooseRoute(id: RouteId | ""): void {
+    followBest.value = id === "";
     ledger.setRoute({ target: { value: id } } as unknown as Event);
   }
+  /**
+   * 「最も得に合わせる」を選んでいる間は、比べる量を替えても道を固定しない。帳簿は回数が変わるとその時の最も得で道を固定する
+   * (ledger.ts の applyAttempts、アプリの帳簿の決まり) ので、Web では 回数を 1 度替えるだけで道が「選んだ道」に変わり、
+   * 予算に替えて最も得が変わっても前の道のまま (完成品を買う道が残ると「どの道も損」と出る) だった (12-22 UX の総当たり)。帳簿の後に道の固定だけ外す
+   */
+  const followBest = ref(true);
+  watch([attempts, compareMode, budgetChosenEx, ledgerAttempts], () => {
+    if (followBest.value && ledger.ledger.value.route != null) ledger.setRoute({ target: { value: "" } } as unknown as Event);
+  }, { flush: "post" }); // 比べ方 → 回数の順に変わると帳簿の固定より先に走るので、帳簿の後 (post) で見る
 
   /**
    * 素材の単価を手で入れる (② の素材の「直す」と、収支の単価の「直す」の 1 つの口。高貴で、null = 相場に戻す)。
    * 打った単価は ④ の帳簿と ③ の道 (最も得・内訳・お気に入りの札) の両方に使う (③ UX の 1、ジェム部長の口 setMaterialOverride)。
    * 現物を買う時の本体の値段は、現物の置き場へ (アプリの取引所の値と同じ所)。買うジェムの行 (buy…) は帳簿の単価だけ
    */
-  function setMaterial(key: RowKey, val: number | null): void {
+  function setMaterial(key: RowKey, raw: number | null): void {
+    // 0 以下は使えない = 相場に戻す (答えの側も 0 を使わない。収支だけ 0 が入って食い違っていた、12-22 総当たり D)
+    const val = raw != null && raw > 0 ? raw : null;
     if (key === "baseGem" && g.baseSource.value === "buy" && g.selected.value) setManualBasePrice(g.selected.value.en, val);
     else {
       ledger.setUnit(key, val);
@@ -150,7 +191,9 @@ export function useVaalWeb() {
     touchRecent(gem.en);
     const s = loadSetup(gem.en);
     g.params.value = { ...DEFAULT_PARAMS, ...(s?.params ?? {}) };
-    attempts.value = s?.attempts ?? attempts.value;
+    // 回数はプルダウンにある数だけ (前の版が残した 299 などは 10 回へ。12-22 総当たり2)
+    const n = s?.attempts ?? attempts.value;
+    attempts.value = inPick(n) ? n : 10;
     compareMode.value = s?.mode === "budget" ? "budget" : "attempts";
     budgetChosenEx.value = s?.budget ?? null;
     chooseRoute(s?.route ?? "");
@@ -185,11 +228,11 @@ export function useVaalWeb() {
     const gem = g.selected.value;
     const c = chosen.value;
     if (!gem || !c) return;
-    pushHistory({ en: gem.en, route: c.r.id, attempts: attempts.value, profit: ledger.ledgerTotals.value.profit ?? 0 });
+    pushHistory({ en: gem.en, route: c.r.id, attempts: ledgerAttempts.value, profit: ledger.ledgerTotals.value.profit ?? 0 });
     kept.value = true;
   }
-  watch([attempts, () => ledger.ledgerTotals.value.profit], () => (kept.value = false));
+  watch([ledgerAttempts, () => ledger.ledgerTotals.value.profit], () => (kept.value = false));
 
-  return { g, ledger, attempts, compareMode, budgetOptions, budgetDisplay, amountKey, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, openGem, openLast, keepRecord, kept };
+  return { g, ledger, attempts, ledgerAttempts, compareMode, budgetOptions, budgetDisplay, amountKey, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, openGem, openLast, keepRecord, kept };
 }
 export type VaalWeb = ReturnType<typeof useVaalWeb>;

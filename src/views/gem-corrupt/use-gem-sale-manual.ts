@@ -11,7 +11,8 @@
  * 2026-12-21 (A-34): 英語の画面 (isEn) では「トレードへ」を英語のサイト (www) と英名で開く (webTradeUrl)。
  *   日本語の画面は今まで通り trade2QueryUrl (サイトは localStorage `exiledesk.trade2.site` の設定)。
  */
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
+import { rateOf } from "../../state/display-currency";
 import { isEn } from "../../i18n/lang";
 import { buildGemQuery } from "../../services/trade2/query";
 import { trade2QueryUrl } from "../../services/trade2/league";
@@ -21,7 +22,7 @@ import type { SalePrices } from "./model";
 import { SALE_ROWS, type SaleKey } from "./gem-list";
 import type { GemSaleApi, GemSaleDeps } from "./gem-sources";
 import type { PriceResult } from "../../services/trade2/pricing";
-import { cleanPrice, manualSaleOf, writeManualSale } from "./vaal-memory";
+import { cleanPrice, manualSaleOf, writeManualSale, type TypedSale } from "./vaal-memory";
 
 // 売値の置き場 (localStorage `exiledesk.gem.manualSale`) の読み書きと打った時刻・リーグは vaal-memory.ts (A-34・A-36)
 export { MANUAL_SALE_KEY } from "./vaal-memory";
@@ -55,7 +56,26 @@ export function setManualBasePrice(nameEn: string, exalted: number | null): void
 }
 
 export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSaleApi {
-  const sale = ref<SalePrices>({ level21: null, quality23: null, finished: null });
+  /**
+   * 打った数と単位が正 (12-22 2 回目の総当たり: 高貴に直して小数 2 桁で残すと、0.37 神が読み直しで 0.369993412 神になっていた)。
+   * sale (高貴) はこれを今のレートで直した物。画面は typedSale を書き、ほかの口 (消す・戻す) が sale に高貴で書いた時は高貴で打った扱い
+   */
+  const typedSale = ref<Record<SaleKey, TypedSale | null>>(EMPTY());
+  const toEx = (t: TypedSale | null): number | null => (t == null ? null : t.v * rateOf(t.c));
+  const sale = computed<SalePrices>({
+    get: () => ({ level21: toEx(typedSale.value.level21), quality23: toEx(typedSale.value.quality23), finished: toEx(typedSale.value.finished) }),
+    set: (s) => {
+      const next = { ...typedSale.value };
+      for (const row of SALE_ROWS) {
+        const v = s[row.key];
+        const cur = next[row.key];
+        if (v == null || !Number.isFinite(v)) next[row.key] = null;
+        else if (cur && Math.abs(toEx(cur)! - v) < 1e-9) continue;
+        else next[row.key] = { v, c: "exalted" };
+      }
+      typedSale.value = next;
+    },
+  });
   const saleInfo = ref<Record<SaleKey, PriceResult | null>>(EMPTY());
   const saleRecordedAt = ref<Record<SaleKey, number | null>>(EMPTY());
   const pricing = ref(false);
@@ -66,19 +86,22 @@ export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSal
   function applyRecordedSale(en: string, overwrite: boolean): void {
     const saved = manualSaleOf(en);
     if (!saved) return;
-    const next = { ...sale.value };
+    const next = { ...typedSale.value };
     for (const row of SALE_ROWS) {
       if (!overwrite && next[row.key] != null) continue;
-      next[row.key] = clean(saved[row.key]);
+      const t = saved.typed?.[row.key];
+      const ex = clean(saved[row.key]);
+      // 打った数と単位があればそのまま。前の形 (高貴だけ) は高貴で打った扱い
+      next[row.key] = t ? { ...t } : ex == null ? null : { v: ex, c: "exalted" };
     }
-    sale.value = next;
+    typedSale.value = next;
   }
   // 打った値をジェムごとに残す (全部空ならそのジェムの行を消す。値が替わった時だけ打った時刻とリーグを入れる、A-36)
   watch(
-    sale,
-    (v) => {
+    typedSale,
+    () => {
       const en = selected.value?.en;
-      if (en) writeManualSale(en, v);
+      if (en) writeManualSale(en, sale.value, typedSale.value);
     },
     { deep: true },
   );
@@ -98,6 +121,7 @@ export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSal
 
   return {
     sale,
+    typedSale,
     saleInfo,
     saleRecordedAt,
     pricing,

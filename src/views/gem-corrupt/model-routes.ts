@@ -21,8 +21,9 @@ import { tr } from "../../i18n/lang";
 /** 道の名前 (経路の結果の label と同じ字、英語の画面は英語)。Web の履歴・お気に入りの札も使う (A-36) */
 export function routeLabel(id: RouteId): string {
   switch (id) {
-    case "craft": return tr("自作 (ヴァール → 結晶)", "Self-craft (Vaal → Crystallised Corruption)");
-    case "craftPlain": return tr("自作 (賭けずにそのまま売る)", "Self-craft (sell without gambling)");
+    // 12-22 オーナー「自作して完成品を売る と 自作して品質23％orレベル+1を売る にそれぞれ変えてくれ」
+    case "craft": return tr("自作して完成品を売る", "Self-craft and sell finished gems");
+    case "craftPlain": return tr("自作して品質 23% かレベル +1 を売る", "Self-craft and sell 23% quality or level +1");
     case "buy21": return tr("レベル 21 を買って結晶", "Buy level 21 + Crystallised Corruption");
     case "buy23": return tr("品質 23% を買って結晶", "Buy 23% quality + Crystallised Corruption");
     case "buyFinished": return tr("完成品を買う (基準)", "Buy finished (baseline)");
@@ -35,11 +36,14 @@ function lostLine(label: string, p: number, crystal = 0): OutcomeLine {
 }
 /** 原石でレベル 20 にしてから売る結果。原石代の方が高ければ売らない (原石も使わない) */
 function leveledSaleLine(label: string, p: number, price: number, sale: SaleSlot, uncut: number, crystal = 0): OutcomeLine {
-  return price > uncut ? { label, p, net: price - uncut, gross: price, sale, uncut: 1, crystal, profit: 0 } : lostLine(label, p, crystal);
+  // made / worth は売らない時も付ける (出来上がった物の数と値打ち。総当たり G・H)
+  return price > uncut
+    ? { label, p, net: price - uncut, gross: price, sale, uncut: 1, crystal, profit: 0, made: sale, worth: price }
+    : { ...lostLine(label, p, crystal), made: sale, worth: price };
 }
 /** そのまま売る結果 (原石なし) */
 function saleLine(label: string, p: number, price: number, sale: SaleSlot): OutcomeLine {
-  return price > 0 ? { label, p, net: price, gross: price, sale, uncut: 0, crystal: 0, profit: 0 } : lostLine(label, p);
+  return price > 0 ? { label, p, net: price, gross: price, sale, uncut: 0, crystal: 0, profit: 0, made: sale, worth: price } : { ...lostLine(label, p), made: sale, worth: price };
 }
 
 /**
@@ -63,7 +67,8 @@ function finish(
     revenue += o.p * o.gross;
     expectedUncut += o.p * o.uncut;
     expectedCrystals += o.p * o.crystal;
-    if (o.sale === "finished") pFinished += o.p;
+    // 完成の率は「出来上がる」完成品 (原石代より安くて売らない物も入れる)。内訳の「完成品 約 n 回」と同じ数 (12-22 総当たり H)
+    if ((o.made ?? o.sale) === "finished") pFinished += o.p;
     else salvage += o.p * o.gross;
   }
   const expectedCost = upfront + expectedCrystals * crystalPrice + expectedUncut * uncutPrice;
@@ -83,7 +88,9 @@ function finish(
 }
 
 /**
- * 自作経路。ヴァールの結果ごとに「止める / 結晶で賭ける」の良い方を採る。
+ * 自作経路。`plain` = false は「自作して完成品を売る」: ヴァールでレベル +1 か品質 23% が出たら**必ず**結晶で賭ける
+ * (12-22 オーナー。前は「止めて売る / 賭ける」の良い方を採っていたので、賭けない時は plain と同じ数になり道の違いが見えなかった)。
+ * `plain` = true は「自作して品質 23% かレベル +1 を売る」: 賭けずにそのまま売る。
  * 原石代は「売る物」にだけ掛かる (壊れた物・売らない物には掛からない)。
  */
 function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = false): RouteResult {
@@ -96,6 +103,7 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
   if (s.level21 == null) missing.push(tr("売値: レベル 21", "Sell price: Level 21"));
   if (s.quality23 == null) missing.push(tr("売値: 品質 23%", "Sell price: 23% quality"));
   if (s.finished == null) missing.push(tr("売値: 完成品", "Sell price: finished"));
+  if (!plain && m.crystal == null) missing.push(tr("コラプトの結晶", "Crystallised Corruption"));
   const base: RouteResult = {
     id: plain ? "craftPlain" : "craft",
     label: routeLabel(plain ? "craftPlain" : "craft"),
@@ -124,18 +132,12 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
   const survive = 1 - clamp01(p.crystalDestroy);
 
   const upfront = baseGem + 4 * gcp + pj + vaal;
-  /** 原石でレベルを上げて売った時の純額 (原石代の方が高ければ売らないので 0) */
-  const sell = (price: number): number => Math.max(0, price - uncut);
 
-  // レベル +1 が出た後: 止める (21 として売る) か、結晶で品質を賭けるか
+  // レベル +1 / 品質 23% が出た後: 完成品を売る道は必ず結晶で賭ける、売る道は賭けずにそのまま売る (12-22 オーナー)
   const hitQ = crystalHitQuality(p);
-  const gambleAfterLevel =
-    !plain && crystal != null && -crystal + hitQ * sell(sF) + (survive - hitQ) * sell(lf * s21) > sell(s21);
-
-  // 品質 +3 が出た後: 止める (23% として売る) か、結晶でレベルを賭けるか
   const hitL = crystalHitLevel(p);
-  const gambleAfterQuality =
-    !plain && crystal != null && -crystal + hitL * sell(sF) + (survive - hitL) * sell(lf * s23) > sell(s23);
+  const gambleAfterLevel = !plain;
+  const gambleAfterQuality = !plain;
 
   const pLevelUp = v.level / 2;
   const pQualityTop = v.quality / steps;
@@ -167,9 +169,14 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
     gambleQuality23: !!gambleAfterQuality,
     hitFromQuality23: hitL,
     survive,
-    uncutForFinished: true,
-    uncutForLevel21: true,
-    uncutForQuality23: true,
+    // 原石は売る物にだけ (原石代より安い物は売らない = 期待値の leveledSaleLine と同じ線、12-22 総当たり H)
+    uncutForFinished: sF > uncut,
+    uncutForLevel21: s21 > uncut,
+    uncutForQuality23: s23 > uncut,
+    // 外れを売る時の原石 (期待値の leveledSaleLine と同じ線 = 外れの値が原石代より高い時だけ)
+    uncutForMiss21: lf * s21 > uncut,
+    uncutForMiss23: lf * s23 > uncut,
+    uncutForJunk: lf * baseGem > uncut,
   };
   return finish(base, upfront, crystal ?? 0, uncut, outcomes, { gambleAfterLevel, gambleAfterQuality, stage });
 }
@@ -241,7 +248,8 @@ function buy23Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
     pLevel21: 0, pQuality23: 1, pJunk: 0,
     gambleLevel21: false, hitFromLevel21: 0,
     gambleQuality23: true, hitFromQuality23: hit,
-    survive, uncutForFinished: true, uncutForLevel21: false, uncutForQuality23: false,
+    survive, uncutForFinished: s.finished! > uncut, uncutForLevel21: false, uncutForQuality23: false,
+    uncutForMiss23: lf * s23 > uncut, // 外れも原石代より高く売れる時は原石でレベル 20 にして売る (期待値と同じ)
   };
   return finish(base, cost23! + m.crystal!, 0, uncut, outcomes, { expectedCrystals: 1, stage });
 }

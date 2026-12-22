@@ -8,7 +8,7 @@
 import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import CurrencyPicker from "../../components/vaal-scales/CurrencyPicker.vue";
-import { ATTEMPT_OPTIONS, unit } from "../../views/gem-corrupt/ui";
+import { ATTEMPT_OPTIONS, tidyMoney, unit } from "../../views/gem-corrupt/ui";
 import type { RouteId } from "../../views/gem-corrupt/model";
 import type { VaalWeb } from "./use-vaal-web";
 
@@ -29,7 +29,7 @@ function onRoute(e: Event): void {
           <option v-for="n in ATTEMPT_OPTIONS" :key="'a' + n" :value="'a' + n">{{ n }} {{ tr("回", "times") }}</option>
         </optgroup>
         <optgroup :label="tr('予算で比べる', 'By budget')">
-          <option v-for="b in v.budgetOptions.value" :key="'b' + b" :value="'b' + b">{{ tr("予算", "Budget") }} {{ b }} {{ unit }}</option>
+          <option v-for="b in v.budgetOptions.value" :key="'b' + b" :value="'b' + b">{{ tr("予算", "Budget") }} {{ tidyMoney(String(b)) }} {{ unit }}</option>
         </optgroup>
       </select>
     </label>

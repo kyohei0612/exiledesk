@@ -34,7 +34,7 @@
 | A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:curLabel |
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
 | A-30 | 印 | src/views/GemCorrupt.vue:<template>・src/web/release-flags.ts:RELEASED・src/web/vaal/VaalWebPage.vue:<template>・src/web/vaal/use-vaal-web.ts:(頭) |
-| A-31 | 印 | src/views/GemCorrupt.vue:<template>・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:(頭) |
+| A-31 | 印 | scripts/check-gem-math.mjs:byId・src/views/GemCorrupt.vue:<template>・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/run-amount.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:(頭) |
 | A-32 | 印 | src/views/gem-corrupt/AssumptionsPanel.vue:<template>・src/web/vaal/StepPrices.vue:<template> |
 | A-33 | 印 | scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/expected-value.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:marketOnlyExchange・src/views/gem-corrupt/quick-best.ts:(頭) ほか 8 |
 | A-34 | 印 | src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:tradeUrl・src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:useGemSale ほか 4 |
@@ -53,9 +53,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 29
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 28
 
-A-01・A-02・A-03・A-04・A-11・A-12・A-13・A-14・A-15・A-16・A-17・A-20・A-21・A-22・A-23・A-24・A-25・A-30・A-31・A-32・A-34・A-35・A-41・A-42・A-43・A-44・A-45・A-50・A-90
+A-01・A-02・A-03・A-04・A-11・A-12・A-13・A-14・A-15・A-16・A-17・A-20・A-21・A-22・A-23・A-24・A-25・A-30・A-32・A-34・A-35・A-41・A-42・A-43・A-44・A-45・A-50・A-90
 
 ## コードだけ (紙に無い行の名前)
 

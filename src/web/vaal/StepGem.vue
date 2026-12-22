@@ -62,6 +62,10 @@ const recentGems = computed(() => recent.value.map((r) => GEMS.find((x) => x.en 
             <span>{{ m.ja }}</span><span class="vw-dim">{{ m.en }}</span>
           </li>
         </ul>
+        <!-- 探しても無い時は黙らず一言 (12-22 総当たり I) -->
+        <ul v-else-if="listOpen && g.query.value.trim() !== ''" class="vw-list" data-ui="vaal-gem-none" aria-live="polite">
+          <li class="vw-dim">{{ tr("見つかりません。名前の一部 (日本語か英語) で探せます", "No match. Try part of the name (English or Japanese)") }}</li>
+        </ul>
       </div>
       <div v-if="recentGems.length" class="vw-chips">
         <span class="vw-dim">{{ tr("最近見た", "Recent") }}</span>
