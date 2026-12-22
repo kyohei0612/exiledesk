@@ -54,7 +54,7 @@
 | Y-50 | 口 | — |
 | Y-51 | 印 | server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market.ts:(頭) |
 | Y-52 | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:urls・scripts/daily-fetch-home.mjs:fetched・scripts/dev-ranking-fallback.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) ほか 1 |
-| Y-42b | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
+| Y-42b | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・src/utils/home-app-trade.ts:(頭) |
 | Y-53 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/_daily-roll-entry.ts:roll・scripts/_marks.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭) ほか 5 |
 | Y-53b | 印 | scripts/check-all.mjs:NOTICE・scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:bad・scripts/check-poe2db-daily.mjs:urls・scripts/check-poe2db-daily.mjs:outside ほか 1 |
 | Y-53c | 印 | scripts/check-all.mjs:NOTICE・scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:skill |

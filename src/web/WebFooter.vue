@@ -3,6 +3,11 @@
 -->
 <script setup lang="ts">
 import { tr } from "../i18n/lang";
+import { isTouchOnly } from "../utils/use-phone";
+import { homeGuideOpen } from "../utils/home-app-trade";
+
+/** 指の端末 (スマホ・タブレット) だけ「ホーム画面に追加する時の注意」(U-56b) */
+const touch = isTouchOnly();
 </script>
 
 <template>
@@ -14,6 +19,7 @@ import { tr } from "../i18n/lang";
       <span class="ml-auto">{{ tr("協賛の枠には PR と表示します", "Sponsored slots are marked PR") }}</span>
       <!-- よくある一番下のリンク (2026-10-12 広告の審査の前に。中身は public/about.html・privacy.html の単独のページ)。
            スマホは押せる高さを 40px に (字の大きさはそのまま、上下の余白で。10-26 夜 AdSense の点検、Lighthouse の target-size は 24px 以上) -->
+      <button v-if="touch" type="button" data-ui="home-add-guide-open" class="g-plain underline max-md:inline-block max-md:py-[13px]" @click="homeGuideOpen = true">{{ tr("ホーム画面に追加する時の注意", "Adding to Home Screen") }}</button>
       <a href="/guide" class="underline max-md:inline-block max-md:py-[13px]">{{ tr("使い方", "Guide") }}</a>
       <a :href="tr('/craft-basics', '/en/craft-basics')" class="underline max-md:inline-block max-md:py-[13px]">{{ tr("クラフト入門", "Crafting basics") }}</a>
       <a :href="tr('/about', '/en/about')" class="underline max-md:inline-block max-md:py-[13px]">{{ tr("ExileDesk について", "About") }}</a>

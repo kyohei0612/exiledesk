@@ -19,6 +19,8 @@ import { fmtWhen } from "./vaal-tab";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import { ceilMoney } from "../../services/money";
 import type { VaalWeb } from "./use-vaal-web";
+import HomeAppTradeNote from "../../components/for-share/trade/HomeAppTradeNote.vue";
+import { onTradeLinkClick } from "../../utils/home-app-trade";
 
 const props = defineProps<{ v: VaalWeb }>();
 const g = props.v.g;
@@ -125,9 +127,10 @@ const sumText = computed(() =>
       <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row">
         <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }}</small></div>
         <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin"><NumStep v-model="saleModel[row.key].value" width="w-24" placeholder-text="—" /><UnitPick :model-value="saleCurs[row.key]" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /></span></label><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
-        <a v-if="g.tradeUrl(row.key)" class="vw-trade" :data-ui="`vaal-trade=${row.key}`" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
+        <a v-if="g.tradeUrl(row.key)" class="vw-trade" :data-ui="`vaal-trade=${row.key}`" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener" @click="onTradeLinkClick($event, g.tradeUrl(row.key))">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
       </div>
     </div>
+    <HomeAppTradeNote class="mt-1" />
     <p :class="age.stale ? 'vw-old' : 'vw-dim'" class="vw-age">{{ tr("値段を打ったのは", "Prices typed") }} {{ age.at ? fmtWhen(age.at) : "—" }}</p>
 
     <!-- 素材の単価 (1 行の要約 → 開く) -->

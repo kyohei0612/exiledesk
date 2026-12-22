@@ -13,6 +13,7 @@
 // 使い方: node scripts/check-vaal-look.mjs   (落ちたら exit 1)
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 
 const R = process.cwd();
 const bad = [];
@@ -88,6 +89,10 @@ if (!mw.includes("<CurrencyRanking embedded />") || !mw.includes("closeMarketPag
 // ⑨ U-49i
 if (!/FORGE_PAGES = new Set<string>\(\[[^\]]*"page=skins"/.test(read("src/web/look-mark.ts"))) bad.push("U-49i ⑨ look-mark.ts の FORGE_PAGES に page=skins が無い");
 if (readdirSync(path.join(R, "src/views/skins")).some((f) => f.endsWith(".vue") && read(`src/views/skins/${f}`).includes("data-vaal-web"))) bad.push("U-49i ⑨ コスメのページに赤の差し色の印 data-vaal-web がある");
+
+// U-56・U-56b (12-22): 天秤の「トレードへ」を含む、ホームに追加したアプリの窓と取引所の見張りを一緒に回す (check-all の 1 行を増やさない)
+const home = spawnSync(process.execPath, [path.join(R, "scripts/check-home-app-trade.mjs")], { cwd: R, encoding: "utf8" });
+if (home.status !== 0) bad.push(`U-56 check-home-app-trade.mjs が落ちた: ${(home.stderr || home.stdout || "").trim()}`);
 
 if (bad.length) {
   console.error(`check-vaal-look: 落ち ${bad.length}\n  ` + bad.join("\n  "));

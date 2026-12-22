@@ -13,6 +13,7 @@ import LivePanel from "./LivePanel.vue";
 import FeedbackDialog from "./FeedbackDialog.vue";
 import ChangelogDialog from "../components/ChangelogDialog.vue";
 import SupportDialog from "../components/SupportDialog.vue";
+import HomeAddGuide from "./HomeAddGuide.vue";
 import LeaveConfirm from "./LeaveConfirm.vue";
 import PressPopups from "./PressPopups.vue";
 import { FORCE_ON, forceReady, forceReload } from "./force-update";
@@ -255,6 +256,7 @@ watch(() => wantPc(), (on) => {
     <HoverStack />
     <ChangelogDialog />
     <SupportDialog />
+    <HomeAddGuide /><!-- ホーム画面に追加する時の注意 (U-56b、フッターと取引所の知らせから) -->
     <PressPopups /><!-- 次に押した時に出すポップアップ: 強制更新 (U-35)・要望への返事 (U-36)。web/force-update.ts -->
     <LeaveConfirm /><!-- ツリーの作りかけで外へ移る前の確かめ (web/page.ts の setLeaveGuard) -->
     <ToTop /><!-- スマホの「上へ戻る」(全部の画面の右下) -->
