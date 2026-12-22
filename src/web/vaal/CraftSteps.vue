@@ -9,18 +9,21 @@
 import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
-import { iconOfEn } from "../../state/for-share/craft-stage-shelf";
+import { marketStore } from "../../state/market-store";
 import { withoutLevel } from "../../views/gem-corrupt/material-names";
 
 defineProps<{ compact?: boolean }>();
+/** データの鍵 (英語名を潰した形) で相場の行を引いて絵を取る。名前は画面に直書きしない (G-05) */
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const iconOfDataKey = (key: string): string => marketStore.items.value.find((x) => norm(x.Text) === key)?.IconUrl ?? "";
 /** 鍵 → 今の言語の名前 (読み込み前は …) と絵 */
-const cur = (key: string, en: string) => ({ name: currencyHoverOf(key)?.n ?? "…", icon: iconOfEn(en) });
+const cur = (key: string) => ({ name: currencyHoverOf(key)?.n ?? "…", icon: iconOfDataKey(key) });
 const c = computed(() => ({
-  uncut: { ...cur("uncutskillgemlevel18", "Uncut Skill Gem (Level 18)"), name: withoutLevel(currencyHoverOf("uncutskillgemlevel18")?.n ?? "…") },
-  jeweller: cur("perfectjewellersorb", "Perfect Jeweller's Orb"),
-  prism: cur("gemcuttersprism", "Gemcutter's Prism"),
-  vaal: cur("vaalorb", "Vaal Orb"),
-  crystal: cur("crystallisedcorruption", "Crystallised Corruption"),
+  uncut: { ...cur("uncutskillgemlevel18"), name: withoutLevel(currencyHoverOf("uncutskillgemlevel18")?.n ?? "…") },
+  jeweller: cur("perfectjewellersorb"),
+  prism: cur("gemcuttersprism"),
+  vaal: cur("vaalorb"),
+  crystal: cur("crystallisedcorruption"),
 }));
 </script>
 
