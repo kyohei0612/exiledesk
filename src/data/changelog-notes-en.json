@@ -1,4 +1,7 @@
 {
+  "1.0.37": [
+    "Essence of the Breach can now be used on items that already have a Fractured modifier (the item ends up with two Fractured modifiers; Emulator and Simulator). In an app window added to the phone home screen the trade site cannot be opened, so a note now appears under the trade button and the URL can be copied. A guide with pictures on the home-screen setup (turn off \"Open as web app\") is also added"
+  ],
   "1.0.36": [
     "Reworked the Vaal Scales page: the heading is now \"Become a Gem Crafter!\", a 3-step guide and pop-up explain how to use it, and every amount field now has an Edit button and a Divine / Chaos / Exalted dropdown. In the simulator, the finished-mods page has a new base price field, and Search on Trade now includes a minimum item level. Reforging with a Forge Mark now only adds modifiers on the same side (prefix / suffix) as the marked one"
   ],
