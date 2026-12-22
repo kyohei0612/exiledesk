@@ -1,21 +1,21 @@
 {
  "0-01-title": [
   {
-   "wav": "cache/voice/zundamon_e23538c8cb69087151c9.wav",
-   "sec": 2.325,
-   "spoken": "エンドゲームのストーリーの後半なのだ！"
+   "wav": "cache/voice/zundamon_78c43cb3624ca4206389.wav",
+   "sec": 2.859,
+   "spoken": "エンドゲームのストーリー、本筋のその2なのだ！"
   },
   {
-   "wav": "cache/voice/metan_dfbe474e30b9757afb08.wav",
-   "sec": 6.623,
-   "spoken": "ええ。今日は後半、エンドゲームのお話の最後までを解説するわ。ネタばらしは最後までするから、気をつけてね。"
+   "wav": "cache/voice/metan_5d9ca7ab675365bcbe0b.wav",
+   "sec": 7.135,
+   "spoken": "ええ。今日は本筋のその2、クエスト先人の遺産の最後までを解説するわ。ネタばらしは最後までするから、気をつけてね。"
   }
  ],
  "0-02-recap": [
   {
-   "wav": "cache/voice/metan_cec08956e54127b8fa6c.wav",
-   "sec": 1.451,
-   "spoken": "まずは前半のおさらいから。"
+   "wav": "cache/voice/metan_90eec2a670be767f010c.wav",
+   "sec": 1.429,
+   "spoken": "まずはその1のおさらいから。"
   },
   {
    "wav": "cache/voice/metan_7976b19c8bb30f28d207.wav",
@@ -23,9 +23,9 @@
    "spoken": "アクト6で魔獣が倒れたあと、主人公はドリヤニに連れられて、ヴァールの神殿ジッグラトの避難所に移ったの。"
   },
   {
-   "wav": "cache/voice/metan_06db6e27a0db5847d275.wav",
-   "sec": 5.653,
-   "spoken": "装置ウェイゲートで世界へ出て、大災害の穢れの源をこわしながら、先人の塔を目覚めさせていったわ。"
+   "wav": "cache/voice/metan_1def215b7050489cd3f7.wav",
+   "sec": 4.501,
+   "spoken": "装置ウェイゲートで世界へ出て、マップを回りながら、先人の塔を目覚めさせていったわ。"
   },
   {
    "wav": "cache/voice/metan_06f96aaed3113e823c40.wav",
@@ -57,9 +57,9 @@
  ],
  "0-04-plot": [
   {
-   "wav": "cache/voice/metan_53265b2e1e69654948f2.wav",
-   "sec": 7.339,
-   "spoken": "後半を一言で言うと、先人が残した四つの切りふだちょくれいの正体が分かって、その一番大事な一つ目をテクロドから守るお話。"
+   "wav": "cache/voice/metan_05141b5c889b0ee4b70b.wav",
+   "sec": 7.275,
+   "spoken": "その2を一言で言うと、先人が残した四つの切りふだちょくれいの正体が分かって、その一番大事な一つ目をテクロドから守るお話。"
   },
   {
    "wav": "cache/voice/zundamon_8cf997a58ec6b57bc298.wav",
@@ -338,9 +338,9 @@
    "spoken": "世界を全部焼いちゃう物なのだ!?"
   },
   {
-   "wav": "cache/voice/metan_77c3be163b1fd0cb0b65.wav",
+   "wav": "cache/voice/metan_3e1747c608d6b04f4dda.wav",
    "sec": 6.409,
-   "spoken": "そう。前半でアルヴァが話していた灰の時代の、大地を焼いた炎。それはこの四つ目のちょくれいだったと読めるわ。"
+   "spoken": "そう。その1でアルヴァが話していた灰の時代の、大地を焼いた炎。それはこの四つ目のちょくれいだったと読めるわ。"
   }
  ],
  "3-07-why": [
@@ -454,9 +454,9 @@
    "spoken": "できたのは胚、起源のコア。胚は、命のはじまりのことよ。"
   },
   {
-   "wav": "cache/voice/metan_04b46ece9051775a9dcd.wav",
+   "wav": "cache/voice/metan_028c3f6ade33184839a7.wav",
    "sec": 6.767,
-   "spoken": "ドリヤニは、前半で見た壁画の代表戦士と関係があるのでは、と考えるの。あの戦士の絵に関係があるのかもしれない。"
+   "spoken": "ドリヤニは、その1で見た壁画の代表戦士と関係があるのでは、と考えるの。あの戦士の絵に関係があるのかもしれない。"
   },
   {
    "wav": "cache/voice/metan_e35aed754dc20c92d882.wav",
@@ -502,14 +502,21 @@
    "spoken": "何者なのだ？"
   },
   {
-   "wav": "cache/voice/metan_ffc4ba06f83c56fe0055.wav",
-   "sec": 7.333,
-   "spoken": "一つ目のちょくれいを守る、先人の番人よ。追ってきたテクロドの手下をまず打ち倒して、お前たちが第一のちょくれいを定めることはない！。"
+   "wav": "cache/voice/metan_1737c8bac245d2bd275c.wav",
+   "sec": 7.711,
+   "spoken": "一つ目のちょくれいを守る、先人の番人よ。現れた時、そこにはテクロドも来ていたの。これがあれば……主は無限の力を得るだろう。"
   },
   {
-   "wav": "cache/voice/zundamon_aa82712e33894e7d499e.wav",
-   "sec": 3.439,
-   "spoken": "テクロドの手下をやっつけてくれたのだ。味方なのだ？"
+   "wav": "cache/voice/metan_f143d6588a45c283dd7a.wav",
+   "sec": 4.928,
+   "spoken": "アービターは、そのテクロドを踏みつけて打ち倒し、お前たちが第一のちょくれいを定めることはない！。"
+  }
+ ],
+ "5-02-who2": [
+  {
+   "wav": "cache/voice/zundamon_9452588a0652411a79fe.wav",
+   "sec": 3.023,
+   "spoken": "テクロドをやっつけてくれたのだ。味方なのだ？"
   },
   {
    "wav": "cache/voice/metan_7bf5f577a38c1acacf12.wav",
@@ -719,9 +726,9 @@
    "spoken": "じゃあエンドゲームのお話の、全体のまとめ。"
   },
   {
-   "wav": "cache/voice/metan_f76fd6a80c104c7a8aec.wav",
-   "sec": 4.181,
-   "spoken": "魔獣が倒れたあと、主人公はジッグラトのウェイゲートで世界を浄めて回った。"
+   "wav": "cache/voice/metan_3f5eebd00a78a05bbbdc.wav",
+   "sec": 3.808,
+   "spoken": "魔獣が倒れたあと、主人公はジッグラトのウェイゲートで世界へ出ていった。"
   },
   {
    "wav": "cache/voice/metan_1a256e961c3cfbe98782.wav",
@@ -746,9 +753,9 @@
    "spoken": "まだ分かっていないことも多いのだ？"
   },
   {
-   "wav": "cache/voice/metan_1468dafd768fc2e19710.wav",
-   "sec": 1.807,
-   "spoken": "ええ。残った謎は五つあるわ。"
+   "wav": "cache/voice/metan_53a3a5d2cac561373252.wav",
+   "sec": 1.818,
+   "spoken": "ええ。残った謎は四つあるわ。"
   },
   {
    "wav": "cache/voice/metan_45ef90b4984d4b424735.wav",
@@ -773,9 +780,9 @@
    "spoken": "主人公、なれっこなのだ！"
   },
   {
-   "wav": "cache/voice/metan_dcd5937a238b22594c86.wav",
-   "sec": 6.298,
-   "spoken": "四つ目、ドリヤニの支援者とやつの正体。五つ目、エニグマのまに、ジオノール伯爵とドリヤニが現れた訳。"
+   "wav": "cache/voice/metan_55d96738b0a5519bd052.wav",
+   "sec": 3.701,
+   "spoken": "四つ目、エニグマのまに、ジオノール伯爵とドリヤニが現れた訳。"
   },
   {
    "wav": "cache/voice/metan_1382a676e94b0c718e1f.wav",

@@ -46,7 +46,7 @@ def work(sid: str) -> str:
 
 
 def write_script(slides) -> None:
-    lines = ["# 台本 全章 — 中学生でも分かる PoE2 ストーリー解説 エンドゲーム 前半「先人の城塞」 (story_endgame1)", "",
+    lines = ["# 台本 全章 — 中学生でも分かる PoE2 ストーリー解説 エンドゲーム 本筋「先人の遺産」 (story_endgame1)", "",
              "ずんだもん (質問役) × 四国めたん (解説役)。秒は声 (voice.json) の長さから。",
              "絵 = `img/<id>.mp4` (止めた 1 枚 = `<id>-still.png`)。「この行で出る物・動き」= 台詞の行ごとに出る部品。", ""]
     total = 0.0
