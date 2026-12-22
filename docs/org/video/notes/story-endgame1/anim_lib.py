@@ -51,13 +51,15 @@ class Slide:
     lines: list[tuple[str, str, str]]  # (話す人, 台詞, この行で出る物・動き)
     parts: list[str] = field(default_factory=list)
     tail: float = 0.1  # 最後の台詞の後の余白 (秒)
+    pre: float = 0.0  # 前の絵の最後の台詞の途中から、この絵を先に出す秒 (声の置き場は変えない。kit.fit が決める)
+    cut: float = 0.0  # 次の絵が pre で先に出るぶん、この絵の終わりを切る秒 (= 次の絵の pre)
     still_at: float | None = None
     still_line: tuple[int, float] | None = None  # 止めた 1 枚 = (行, 秒後)
 
     def starts(self) -> list[float]:
         """行の始まりの秒。voice.json があれば声の長さ + 間、無ければ文字数 ÷ 6.7。
         部品の出切りは待たない (声より長い行は scales で部品の動きを速める)。"""
-        t, out = HEAD, []
+        t, out = HEAD + self.pre, []
         for i in range(len(self.lines)):
             out.append(t)
             t += self.talk(i)
@@ -84,7 +86,7 @@ class Slide:
         return max(ends, default=0.0)
 
     def dur(self) -> float:
-        return self.starts()[-1] - GAP + self.tail
+        return self.starts()[-1] - GAP + self.tail - self.cut
 
 
 CSS = """

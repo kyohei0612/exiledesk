@@ -74,8 +74,8 @@ S1_SUM = S("1-10-sum", "", 22, 22, lambda w: [recap("主人公は神殿を拠点
 
 SLIDES = [S1_DOOR, S1_WAKE, S1_ZIG, S1_DORY, S1_OUT, S1_DANGER, S1_GATE, S1_GLOW, S1_TEST, S1_LAB, S1_SUM]
 
-# 札を読み切れるよう、最後の台詞の後に絵を止める秒 (オーナー 12-22「スライドが速すぎるところがある」)。
-# 目安: 字の多い札は出てから max(3 秒, 字数/7 秒)、章の扉は 3.5 秒、上限 2 秒 (3 段の絵は 3.5 秒)。
-TAILS = {"1-00-door": 0.8, "1-02-zig": 1.9, "1-03-dory": 1.4, "1-05-danger": 0.7, "1-06-gate": 1.6, "1-07-glow": 1.0, "1-08-test": 0.7, "1-10-sum": 0.4}
-for _s in SLIDES:
-    _s.tail = TAILS.get(_s.id, _s.tail)
+# 札を読み切れる秒は、無音の止めでなく札を早く出して取る (fit.py。オーナー 12-22「空白多くない？」)。
+# 章の扉だけは止めを残す (扉は 3.5 秒)。
+from fit import fit  # noqa: E402
+
+fit(SLIDES, {'1-00-door': 0.8})

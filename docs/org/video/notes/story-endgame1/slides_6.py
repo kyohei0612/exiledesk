@@ -100,8 +100,8 @@ S6_AD = S("6-13-ad", "", 26, 30, lambda w: [
 SLIDES = [S6_DOOR, S6_ANS, S6_GOD, S6_MAKE, S6_PRAISE, S6_DONE, S6_FATE, S6_ASK, S6_SEED, S6_STOP, S6_ALL, S6_NOW,
           S6_TALK, S6_AD]
 
-# 札を読み切れるよう、最後の台詞の後に絵を止める秒 (オーナー 12-22「スライドが速すぎるところがある」)。
-# 目安: 字の多い札は出てから max(3 秒, 字数/7 秒)、章の扉は 3.5 秒、上限 2 秒 (3 段の絵は 3.5 秒)。
-TAILS = {"6-00-door": 0.9, "6-01-answer": 0.6, "6-02-god": 0.5, "6-03-make": 1.7, "6-04-praise": 1.6, "6-06-fate": 1.2, "6-07-ask": 1.4, "6-08-seed": 0.4, "6-09-stop": 0.9, "6-10-all": 0.5}
-for _s in SLIDES:
-    _s.tail = TAILS.get(_s.id, _s.tail)
+# 札を読み切れる秒は、無音の止めでなく札を早く出して取る (fit.py。オーナー 12-22「空白多くない？」)。
+# 章の扉だけは止めを残す (扉は 3.5 秒)。
+from fit import fit  # noqa: E402
+
+fit(SLIDES, {'6-00-door': 0.9})

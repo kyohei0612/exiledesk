@@ -158,19 +158,18 @@ def telop_parts(text: str) -> list[str]:
     return [text]
 
 
-def slide_audio(sid: str, starts: list[float], n: int) -> tuple[np.ndarray, list[tuple[int, ...]]]:
-    """絵 1 枚ぶんの声 (各行を starts の秒に置く) と、行ごとの口の段。"""
-    from anim_lib import voice  # noqa: PLC0415
+def slide_audio(rows: list[tuple[str, float]], n: int) -> tuple[np.ndarray, list[tuple[int, ...]]]:
+    """絵 1 枚ぶんの声 (rows = [(wav, 置く秒)]。秒が負 = 前の絵から続く台詞の残り) と、行ごとの口の段。"""
     from poe2tube.video.timeline import mouth_levels, read_wav  # noqa: PLC0415
 
     buf = np.zeros(int(round(n / FPS * SR)), dtype=np.float32)
     mouths = []
-    for i, row in enumerate(voice()[sid]):
-        s, sr = read_wav(ROOT / "video" / str(row["wav"]))
-        assert sr == SR, f"{row['wav']} の sample rate {sr}"
-        at = int(round(starts[i] * SR))
-        seg = s[: max(0, len(buf) - at)]
-        buf[at : at + len(seg)] += seg
+    for wav, sec in rows:
+        s, sr = read_wav(ROOT / "video" / wav)
+        assert sr == SR, f"{wav} の sample rate {sr}"
+        at = int(round(sec * SR))
+        seg = s[max(0, -at):][: max(0, len(buf) - max(0, at))]
+        buf[max(0, at) : max(0, at) + len(seg)] += seg
         mouths.append(mouth_levels(s, sr, FPS, 0))
     return buf, mouths
 
@@ -180,13 +179,23 @@ def work(sid: str) -> str:
     from poe2tube.video.timeline import write_wav  # noqa: PLC0415
 
     t0 = time.time()
-    sl = next(s for s in load() if s.id == sid)
+    slides = load()
+    k = next(i for i, s in enumerate(slides) if s.id == sid)
+    sl = slides[k]
     starts = sl.starts()
-    from anim_lib import OUT  # noqa: PLC0415
+    from anim_lib import OUT, voice  # noqa: PLC0415
 
     src = OUT / f"{sid}.mp4"
     n = int(FPS * sl.dur())
-    audio, mouths = slide_audio(sid, starts, n)
+    # 台詞の行 = (話す人, 字, 始まりの秒)。先出しの絵 (pre) は、頭に前の絵の最後の台詞の残りを持つ (声と字幕と口を続ける)
+    lines = [(who, text, starts[i]) for i, (who, text, _) in enumerate(sl.lines)]
+    rows = [(str(r["wav"]), starts[i]) for i, r in enumerate(voice()[sid])]
+    if sl.pre > 0 and k > 0:
+        pv = slides[k - 1]
+        back = pv.starts()[-2] - int(FPS * pv.dur()) / FPS  # 前の絵の最後の台詞の始まり (この絵の頭から、負の秒。前の絵のコマ数で切った所から)
+        lines.insert(0, (pv.lines[-1][0], pv.lines[-1][1], back))
+        rows.insert(0, (str(voice()[pv.id][-1]["wav"]), back))
+    audio, mouths = slide_audio(rows, n)
     write_wav(WORK / f"{sid}.wav", audio, SR)
     from sfx import events  # noqa: PLC0415
 
@@ -211,12 +220,12 @@ def work(sid: str) -> str:
         if last is None:
             raise RuntimeError(f"{sid}: 絵が読めない")
         t = k / FPS
-        li = max(0, sum(1 for s in starts[:-1] if s <= t) - 1)
-        mk = int(round((t - starts[li]) * FPS))
+        li = max(0, sum(1 for ln in lines if ln[2] <= t) - 1)
+        who, text, t_li = lines[li]
+        mk = int(round((t - t_li) * FPS))
         mouth = mouths[li][mk] if 0 <= mk < len(mouths[li]) else 0
-        who, text, _ = sl.lines[li]
         tp = telop_parts(text)
-        prog = (t - starts[li]) / max(0.1, len(mouths[li]) / FPS)  # 声の進み (0〜1)
+        prog = (t - t_li) / max(0.1, len(mouths[li]) / FPS)  # 声の進み (0〜1)
         pi, done = 0, len(tp[0])  # 声の進みで何番目の字幕か
         while pi < len(tp) - 1 and prog * len(text) >= done:
             pi += 1

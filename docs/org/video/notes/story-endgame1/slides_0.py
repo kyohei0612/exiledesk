@@ -55,8 +55,8 @@ S0_TWO = S("0-05-two", "覚えておく物は 2 つ", 13, 14, lambda w: [
 
 SLIDES = [S0_TITLE, S0_RECAP, S0_SAC, S0_PLOT, S0_TWO]
 
-# 札を読み切れるよう、最後の台詞の後に絵を止める秒 (オーナー 12-22「スライドが速すぎるところがある」)。
-# 目安: 字の多い札は出てから max(3 秒, 字数/7 秒)、章の扉は 3.5 秒、上限 2 秒 (3 段の絵は 3.5 秒)。
-TAILS = {"0-03-sacrifice": 1.6, "0-04-plot": 2.0, "0-05-two": 1.2}
-for _s in SLIDES:
-    _s.tail = TAILS.get(_s.id, _s.tail)
+# 札を読み切れる秒は、無音の止めでなく札を早く出して取る (fit.py。オーナー 12-22「空白多くない？」)。
+# 章の扉だけは止めを残す (扉は 3.5 秒)。
+from fit import fit  # noqa: E402
+
+fit(SLIDES, {})

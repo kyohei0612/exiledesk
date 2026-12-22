@@ -83,8 +83,8 @@ S2_SUM = S("2-11-sum", "", 25, 25, lambda w: [recap("先人の砦で、閉じこ
 
 SLIDES = [S2_DOOR, S2_TOWER, S2_START, S2_TOUCH, S2_FORT, S2_LEY, S2_MURAL, S2_OPEN, S2_LICH, S2_FREE, S2_ARMY, S2_SUM]
 
-# 札を読み切れるよう、最後の台詞の後に絵を止める秒 (オーナー 12-22「スライドが速すぎるところがある」)。
-# 目安: 字の多い札は出てから max(3 秒, 字数/7 秒)、章の扉は 3.5 秒、上限 2 秒 (3 段の絵は 3.5 秒)。
-TAILS = {"2-00-door": 1.7, "2-01-tower": 1.8, "2-04-fort": 2.0, "2-06-mural": 1.4, "2-09-free": 0.6, "2-10-army": 0.8, "2-11-sum": 2.0}
-for _s in SLIDES:
-    _s.tail = TAILS.get(_s.id, _s.tail)
+# 札を読み切れる秒は、無音の止めでなく札を早く出して取る (fit.py。オーナー 12-22「空白多くない？」)。
+# 章の扉だけは止めを残す (扉は 3.5 秒)。
+from fit import fit  # noqa: E402
+
+fit(SLIDES, {'2-00-door': 1.7})
