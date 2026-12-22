@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.38",
+  "date": "2026-12-22",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤の収支の見せ方を作り直しました。「100 あたり」「1 回あたり」をやめて、n 回 (予算で選んだときは約 n 回) 回したときの費用・完成品の見込みの個数・損益の期待値と赤字になる率に 1 つの物差しでそろえました。自作の道は「完成品を売る」と「品質 23% かレベル +1 を売る」の 2 つに分け、予算と回数のどちらでも比べられます。単位 (高貴 / カオス / 神) を替えても打った数はそのままで、値段は打った数と単位のまま覚えます。完成の率が 0% でも黒字と出ていた表示、最も得の選びちがい、完成品の見込みと内訳のずれ、千の区切りなど、総当たりで見つけた不具合も直しました",
+    "en": "Reworked how the Vaal Scales page shows profit. \"Per 100\" and \"per attempt\" are gone: everything now uses one yardstick, the result of running n times (about n times when you pick a budget) - the cost, the expected number of finished gems, the expected profit and the chance of ending at a loss. The self-made route is split in two (sell the finished gem / sell quality 23% or level +1), and you can compare by either budget or number of runs. Changing the unit (Divine / Chaos / Exalted) keeps the numbers you typed, and prices are remembered as typed with their unit. Also fixed bugs found by exhaustive testing: a profit shown even at a 0% finish rate, a wrong \"best\" pick, mismatches between the expected finished gems and the breakdown, thousands separators, and more"
+   }
+  ]
+ },
+ {
   "v": "1.0.37",
   "date": "2026-12-22",
   "items": [
@@ -856,18 +868,6 @@
     "area": "",
     "text": "一部のアイテムの日本語名を、ゲーム 1.0 の表記に合わせました (例: 神秘の装束 → アーケインの装束、大弓 → グレートボウ)。",
     "en": "Updated some Japanese item names to match the game's 1.0 text."
-   }
-  ]
- },
- {
-  "v": "0.1.904",
-  "date": "2026-12-11",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターのベース選びの画面で、タブとベースの一覧が表示されなくなっていたのを直しました。",
-    "en": "Fixed the Simulator base picker showing only its title, with the tabs and base list pushed off-screen."
    }
   ]
  }

@@ -1,4 +1,7 @@
 {
+  "1.0.38": [
+    "Reworked how the Vaal Scales page shows profit. \"Per 100\" and \"per attempt\" are gone: everything now uses one yardstick, the result of running n times (about n times when you pick a budget) - the cost, the expected number of finished gems, the expected profit and the chance of ending at a loss. The self-made route is split in two (sell the finished gem / sell quality 23% or level +1), and you can compare by either budget or number of runs. Changing the unit (Divine / Chaos / Exalted) keeps the numbers you typed, and prices are remembered as typed with their unit. Also fixed bugs found by exhaustive testing: a profit shown even at a 0% finish rate, a wrong \"best\" pick, mismatches between the expected finished gems and the breakdown, thousands separators, and more"
+  ],
   "1.0.37": [
     "Essence of the Breach can now be used on items that already have a Fractured modifier (the item ends up with two Fractured modifiers; Emulator and Simulator). In an app window added to the phone home screen the trade site cannot be opened, so a note now appears under the trade button and the URL can be copied. A guide with pictures on the home-screen setup (turn off \"Open as web app\") is also added"
   ],
