@@ -101,3 +101,9 @@ S5_WIN = S("5-10-win", "倒すと", 23, 24, lambda w: [
 S5_SUM = S("5-11-sum", "", 25, 25, lambda w: [recap("番人はテクロドを踏みつけ、主人公にも向かってきた<br>その番人を主人公が倒した", L=0, o=0.6)])
 
 SLIDES = [S5_DOOR, S5_TOWER, S5_DEVICE, S5_SEED, S5_EMBRYO, S5_WHO, S5_STOMP, S5_FAIL, S5_NEXT, S5_WHY, S5_WIN, S5_SUM]
+
+# 札を読み切れるよう、最後の台詞の後に絵を止める秒 (オーナー 12-22「スライドが速すぎるところがある」)。
+# 目安: 字の多い札は出てから max(3 秒, 字数/7 秒)、章の扉は 3.5 秒、上限 2 秒 (3 段の絵は 3.5 秒)。
+TAILS = {"5-00-door": 1.5, "5-01-tower": 1.1, "5-03-seed": 1.2, "5-04-embryo": 0.4, "5-06-stomp": 0.9, "5-07-fail": 2.0, "5-08-next": 1.6, "5-10-win": 2.0, "5-11-sum": 1.0}
+for _s in SLIDES:
+    _s.tail = TAILS.get(_s.id, _s.tail)

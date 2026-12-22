@@ -70,3 +70,9 @@ S4_FIRST = S("4-08-first", "一つ目", 21, 21, lambda w: [
 S4_SUM = S("4-09-sum", "", 22, 22, lambda w: [recap("先人の切り札は四つ<br>魔獣・『武器』・炎の種子・塔とつながる一つ目", L=0, o=0.6)])
 
 SLIDES = [S4_DOOR, S4_FOUR, S4_TABLE, S4_BEAST, S4_FIRE, S4_LOSE, S4_RESET, S4_WHY, S4_FIRST, S4_SUM]
+
+# 札を読み切れるよう、最後の台詞の後に絵を止める秒 (オーナー 12-22「スライドが速すぎるところがある」)。
+# 目安: 字の多い札は出てから max(3 秒, 字数/7 秒)、章の扉は 3.5 秒、上限 2 秒 (3 段の絵は 3.5 秒)。
+TAILS = {"4-00-door": 1.1, "4-03-beast": 0.9, "4-05-lose": 1.1, "4-06-reset": 1.0, "4-08-first": 1.2}
+for _s in SLIDES:
+    _s.tail = TAILS.get(_s.id, _s.tail)

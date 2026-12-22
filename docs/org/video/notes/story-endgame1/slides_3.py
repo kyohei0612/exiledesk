@@ -98,3 +98,9 @@ S3_BOSS = S("3-12-boss", "灰のアービター", 25, 25, lambda w: [
 S3_SUM = S("3-13-sum", "", 26, 26, lambda w: [recap("炎の柱の切り札「炎の種子」は<br>番人を倒したすきに、テクロドにうばわれた", L=0, o=0.6)])
 
 SLIDES = [S3_DOOR, S3_AIM, S3_MONO, S3_ALVA, S3_GLYPH, S3_GAME, S3_WHO, S3_SEED, S3_WHY, S3_VOICE, S3_WIN, S3_TOOK, S3_BOSS, S3_SUM]
+
+# 札を読み切れるよう、最後の台詞の後に絵を止める秒 (オーナー 12-22「スライドが速すぎるところがある」)。
+# 目安: 字の多い札は出てから max(3 秒, 字数/7 秒)、章の扉は 3.5 秒、上限 2 秒 (3 段の絵は 3.5 秒)。
+TAILS = {"3-00-door": 1.0, "3-01-aim": 1.1, "3-02-monolith": 0.6, "3-05-game": 2.0, "3-06-who": 1.2, "3-07-seed": 0.9, "3-09-voice": 1.3, "3-11-took": 2.0, "3-12-boss": 3.5, "3-13-sum": 1.1}
+for _s in SLIDES:
+    _s.tail = TAILS.get(_s.id, _s.tail)

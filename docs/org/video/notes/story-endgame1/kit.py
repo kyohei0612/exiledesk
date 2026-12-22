@@ -153,7 +153,7 @@ def face(key: str, name: str, desc: str, x: int, y: int, w: int = 360, h: int = 
     d = f'<div style="font-size:28px;color:#d8c8a4;font-weight:700;line-height:1.35;margin-top:6px">{desc}</div>' if desc else ""
     return P(f'<div style="width:{w}px;text-align:center;border:4px solid {color};border-radius:18px;background:rgba(14,11,8,.92);'
              f'box-shadow:0 0 26px {color}55;padding:0 0 16px;overflow:hidden">'
-             f'<div style="height:{h}px;background:url({src}) center 20%/cover no-repeat,radial-gradient(circle at 50% 40%,#3a2c1c,#0e0a08)"></div>'
+             f'<div style="height:{h}px;background:url({src}) center top/cover no-repeat,radial-gradient(circle at 50% 40%,#3a2c1c,#0e0a08)"></div>'
              f'<div class=serif style="font-size:40px;font-weight:900;color:#ffe27a;padding:10px 10px 0;line-height:1.2">{name}</div>{d}</div>', x, y, **kw)
 
 
