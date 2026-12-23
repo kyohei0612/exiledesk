@@ -34,6 +34,7 @@ export const LIMITS = {
   logsLimitBytes: { v: 4e8, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: これを超えたら" },
   logsTargetBytes: { v: 3.6e8, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: ここまで下げる" },
   logsPruneBatch: { v: 5000, unit: "行", rule: "Y-66", what: "D1 の記録の整理: 1 回に消す" },
+  logsOverhead: { v: 1.35, unit: "倍", rule: "Y-66", what: "D1 の記録の整理: 中身に掛ける入れ物の倍 (索引・ページの余り。12-23 の実測)" },
   // 外への問い合わせ (discord.ts)
   discordMaxCalls: { v: 45, unit: "回", rule: "Y-46", what: "Discord を読む Bot: 1 回の起動で叩く" },
   // 人の記事 (post/、設計図 post.md P-37・P-40・P-41。12-05 オーナー「一旦おすすめで」の仮の数)
