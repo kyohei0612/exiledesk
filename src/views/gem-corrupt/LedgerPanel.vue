@@ -140,8 +140,8 @@ function buyCost(r: { key: string; each: number | null; pinned: number | null; m
                   <button type="button" class="ml-1 w-3 text-[11px] text-amber-300 hover:text-rose-300" :class="r.each != null ? '' : 'invisible'" :disabled="!(r.each != null)" title="手で入れた売値を消して上の売値に戻す" @click="setEach(r.eachKey, null)">×</button>
                 </td>
                 <td class="py-1.5 pl-3 text-right">
-                  <!-- 売れた数は空 (灰色の 0) から。手で打つ (A-35、オーナー 12-21「ここ入力クリアで」) -->
-                  <CountInput :model-value="r.override ?? null" :placeholder-value="null" placeholder-text="0" :class="r.override != null ? 'ring-1 ring-amber-500/70 rounded' : ''" @update:model-value="setSoldValue(r.qtyKey, $event)" />
+                  <!-- 売れた数は空 (灰色の 0) から。手で打つ (A-35、オーナー 12-21「ここ入力クリアで」)。打つまでは欄を目立たせる (12-23「デフォで入力ないものは目立たせる必要ある」) -->
+                  <CountInput :model-value="r.override ?? null" :placeholder-value="null" placeholder-text="0" :class="r.override != null ? 'ring-1 ring-amber-500/70 rounded' : 'ring-2 ring-rose-400/80 rounded'" data-ui="vaal-app-sold" @update:model-value="setSoldValue(r.qtyKey, $event)" />
                   <button type="button" class="ml-1 w-3 text-[11px] text-amber-300 hover:text-rose-300" :class="r.override != null ? '' : 'invisible'" :disabled="!(r.override != null)" title="手で入れた数を消す" @click="setSoldValue(r.qtyKey, null)">×</button>
                 </td>
                 <td class="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap">{{ income(r.revenue) }}</td>

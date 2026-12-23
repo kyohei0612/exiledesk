@@ -28,6 +28,8 @@ const expanded = ref<Record<string, boolean>>({});
 const isBest = (r: RouteResult): boolean => run.best.value?.id === r.id;
 const isBase = (r: RouteResult): boolean => r.id === "buyFinished";
 const byBudget = computed(() => run.byBudget.value);
+/** 予算をまだ一度も打っていないか空・0 (欄を目立たせる) */
+const needBudget = computed(() => byBudget.value && (run.budgetUntyped.value || !(run.budgetExalted.value > 0)));
 /** 道ごとの選んだ物差しの数 (並びは収支の期待値の大きい順) */
 const rows = computed(() => run.sorted.value.map((r) => ({ r, risk: run.runOf(r), short: run.short(r) })));
 /** 「10 回やると」「100 神 入れると 約 6 回」 */
@@ -68,15 +70,16 @@ const summary = computed(() => {
             </label>
             <label v-else class="inline-flex items-center gap-2 text-[var(--exile-color-text-secondary)]">
               予算
-              <!-- 数を打つ欄 + 単位 (12-23 オーナー「予算は入力と単位さってできるようにかな」、Web と同じ = A-31)。単位を替えても数はそのまま -->
-              <NumStep v-model="run.budgetTyped.value.v" width="w-24" />
+              <!-- 数を打つ欄 + 単位 (12-23 オーナー「予算は入力と単位さってできるようにかな」、Web と同じ = A-31)。単位を替えても数はそのまま。
+                   打った数と単位は覚える。一度も打っていない間は欄を目立たせる (12-23「デフォで入力ないものは目立たせる必要ある」) -->
+              <span :class="needBudget ? 'rounded ring-2 ring-rose-400/80' : ''" data-ui="vaal-app-budget"><NumStep v-model="run.budgetTyped.value.v" width="w-24" /></span>
               <select v-model="run.budgetTyped.value.c" class="num w-20" aria-label="予算の単位">
                 <option value="exalted">高貴</option>
                 <option value="chaos">カオス</option>
                 <option value="divine">神</option>
               </select>
             </label>
-            <span v-if="byBudget && !(run.budgetExalted.value > 0)" class="text-[12px] text-[var(--exile-color-text-secondary)]">予算を入れてください</span>
+            <span v-if="needBudget" class="text-[12px] font-bold text-rose-300">{{ run.budgetExalted.value > 0 ? "予算を打ってください (いまは仮の 100 神)" : "予算を入れてください" }}</span>
           </div>
         </div>
         <p v-if="summary" class="text-[14px] mb-3 leading-relaxed">

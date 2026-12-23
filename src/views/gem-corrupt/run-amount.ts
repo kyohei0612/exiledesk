@@ -8,12 +8,34 @@
  * 選び (bestByRun)・回数 (runsOf)・n 回の数 (budgetRisk) はジェムの計算の口をそのまま呼ぶだけ。
  * 経路の比較 (RoutesPanel)・収支 (LedgerPanel と帳簿の道の既定) が同じ物を見るよう、親 (GemCorrupt.vue) で 1 つ作って渡す
  */
-import { computed, ref, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
 import { rateOf, type DisplayCurrency } from "../../state/display-currency";
 import { bestByRun, budgetRisk, runProfit, runsOf, type BudgetRisk, type RouteResult } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
 
 export type CompareMode = "attempts" | "budget";
+
+/** アプリの予算の覚え (打った数と単位、全ジェムで 1 つ。12-23 オーナー「前のやつ覚えておくよーにな」)。Web はジェムごとに vaal-memory の setup */
+const APP_BUDGET_KEY = "exiledesk.gem.appBudget";
+type TypedBudget = { v: number; c: DisplayCurrency };
+export function loadAppBudget(): TypedBudget | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(APP_BUDGET_KEY) ?? "null") as Partial<TypedBudget> | null;
+    return x && typeof x.v === "number" && Number.isFinite(x.v) && x.v > 0 && (x.c === "exalted" || x.c === "chaos" || x.c === "divine") ? { v: x.v, c: x.c } : null;
+  } catch {
+    return null;
+  }
+}
+/** 打った予算を覚える (空・0 は覚えず前の値のまま) */
+export function saveAppBudget(t: { v: number | null; c: DisplayCurrency }): boolean {
+  if (t.v == null || !Number.isFinite(t.v) || !(t.v > 0)) return false;
+  try {
+    localStorage.setItem(APP_BUDGET_KEY, JSON.stringify({ v: t.v, c: t.c }));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<number>) {
   // 既定は「予算で比べる」(オーナー 12-23「デフォは予算だろうな」。09-20 の「デフォは回数で」から替えた、Web と同じ)
@@ -21,9 +43,15 @@ export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   /**
    * 予算は数を打つ欄 + 単位 (高貴 / カオス / 神)。打った数と単位のまま持ち、計算は今のレートで高貴に直す
    * (12-23 オーナー「予算は入力と単位さってできるようにかな」。前の決まった組から選ぶ形 BUDGET_OPTIONS はやめた。Web と同じ、A-31)。
-   * 既定は 100 神 (Web の覚えの無いジェムと同じ)。空・0 は予算なし (どの道も予算不足、画面は「予算を入れてください」)
+   * 前に打った数と単位を覚えて入れる (loadAppBudget)。一度も打っていない時は既定の 100 神 (Web の覚えの無いジェムと同じ) で、
+   * 欄を目立たせる (budgetUntyped。12-23 オーナー「デフォで入力ないものは目立たせる必要ある」)。空・0 は予算なし (どの道も予算不足、画面は「予算を入れてください」)
    */
-  const budgetTyped = ref<{ v: number | null; c: DisplayCurrency }>({ v: 100, c: "divine" });
+  const saved = loadAppBudget();
+  const budgetTyped = ref<{ v: number | null; c: DisplayCurrency }>(saved ?? { v: 100, c: "divine" });
+  const budgetUntyped = ref(saved == null);
+  watch(budgetTyped, (t) => {
+    if (saveAppBudget(t)) budgetUntyped.value = false;
+  }, { deep: true });
   const budgetExalted = computed(() => {
     const t = budgetTyped.value;
     return t.v != null && Number.isFinite(t.v) && t.v > 0 ? t.v * rateOf(t.c) : 0;
@@ -46,7 +74,7 @@ export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   };
   const sorted = computed(() => [...g.routes.value].sort((a, b) => profitOf(b) - profitOf(a)));
 
-  return { compareMode, budgetTyped, budgetExalted, byBudget, amount, best, bestId, short, runOf, sorted };
+  return { compareMode, budgetTyped, budgetUntyped, budgetExalted, byBudget, amount, best, bestId, short, runOf, sorted };
 }
 export type RunAmountApi = ReturnType<typeof useRunAmount>;
 
