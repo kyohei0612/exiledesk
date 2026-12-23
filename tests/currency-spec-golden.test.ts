@@ -10,7 +10,7 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { BASES, canon, data, moreStatesOf, statesOf } from "./helpers/spec-parity";
 import { applyCurrency } from "../src/services/craft-stage/apply-currency";
 import { mulberry32 } from "../src/services/htc/rng";
@@ -59,6 +59,9 @@ function hashGroup(name: string): { hash: string; n: number } {
   }
   return { hash: h.digest("hex"), n };
 }
+
+// 6 件で続けて 60 秒ほど動くので、1 件ごとに一度手を離す (step-outcomes-all の sweep.ts と同じく vitest の連絡が時間切れにならないように、2026-12-24)
+afterEach(() => new Promise<void>((r) => { setImmediate(r); }));
 
 describe("カレンシーの結果の控え", () => {
   const saved: Record<string, { hash: string; n: number }> = (() => { try { return JSON.parse(readFileSync(FILE, "utf8")); } catch { return {}; } })();
