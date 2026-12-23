@@ -446,6 +446,8 @@ try {
 
 // A-35 上が変わったら収支の数を既定へ (12-23) は隣の台本 (500 行の決まり、G-26d)。同じ bundle と check で回す
 await (await import("./check-gem-math-reset.mjs")).run({ bundle, check, dir });
+// A-36 お気に入りの札 = 押して開いた計算のタブ (12-23) も隣の台本。軽い件数・種固定 (全部は node scripts/check-gem-fav.mjs all)
+await (await import("./check-gem-fav.mjs")).run({ bundle, check, dir });
 
 console.log(ng === 0 ? "\n全部 OK" : `\nNG ${ng} 件`);
 process.exit(ng === 0 ? 0 : 1);
