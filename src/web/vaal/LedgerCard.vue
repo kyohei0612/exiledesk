@@ -49,7 +49,15 @@ const hintOf = (h: string | null | undefined): string => (h ?? "").replace(/。�
  */
 const perTry = (n: number | null | undefined): string => (n == null ? "—" : Number.isInteger(n) ? String(n) : tr("一部だけ", "Some only"));
 type QtyKey = Parameters<typeof L.setQtyValue>[0];
-const setUsed = (key: QtyKey, v: number | null): void => L.setQtyValue(key, v ?? 0);
+const setUsed = (key: QtyKey, v: number | null): void => {
+  E.touch(key);
+  L.setQtyValue(key, v ?? 0);
+};
+/** 売れた数を打つ (打ったら入れる印を外す、U-31) */
+const setSold = (key: SoldKey, v: number | null): void => {
+  E.touch(key);
+  L.setSoldValue(key, v);
+};
 /** 期待値のままの欄を消した時は値が null のまま変わらず親へ届かないので、欄を抜けた時に空なら 0 にする */
 function onUsedOut(key: QtyKey, ev: FocusEvent): void {
   const el = ev.target as HTMLInputElement | null;
@@ -78,6 +86,8 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
         <button type="button" class="vw-lnk" data-ui="vaal-ledger-sale-clear" @click="v.clearSale">{{ tr("売値を相場に戻す", "Clear typed prices") }}</button>
         <button type="button" class="vw-lnk" data-ui="vaal-ledger-reset" @click="E.zeroCounts">{{ tr("全部 0 に", "Reset all") }}</button>
       </div>
+      <!-- 売れた数は打つまで期待値が薄く出ているだけ (覚えはジェムごとの帳簿)。打っていない欄は入れる印 (U-31) -->
+      <p v-if="E.pending.value.size || E.sales.value.some((x) => x.override == null)" class="vw-need-note" data-vaal-need>{{ tr("破線の欄に、実際の数を入れる (空のままなら期待値で数える)", "Type your real counts into the dashed boxes (blank = expected)") }}</p>
       <div class="overflow-x-auto">
         <table class="vw-tbl">
           <thead>
@@ -89,8 +99,8 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
               <td class="vw-num" :data-k="tr('単価', 'Each')"><MoneyCell :value="r.unit" :hand="r.hand" :label="r.label" :ui="`vaal-ledger-each=${r.key}`" :reset-text="tr('相場に戻す', 'Reset')" @set="(ex, t) => v.setMaterial(r.key, ex, t)" @reset="v.setMaterial(r.key, null)" /></td>
               <td class="vw-num" :data-k="tr('1 回の数', 'Per try')">{{ perTry(r.perAttempt) }}</td>
               <td class="vw-num whitespace-nowrap" :data-k="tr('使った数', 'Used')" @focusout="onUsedOut(r.key, $event)">
-                <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="{ 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
-                <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" data-ui="vaal-ledger-qty-clear" @click="L.setQtyValue(r.key, null)">×</button>
+                <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="E.pending.value.has(r.key) ? 'vw-need' : { 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
+                <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" data-ui="vaal-ledger-qty-clear" @click="E.touch(r.key); L.setQtyValue(r.key, null)">×</button>
               </td>
               <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(r.cost) }}</td>
             </tr>
@@ -105,8 +115,8 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
               <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell :value="s.price" :hand="s.hand" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" :reset-text="tr('値段に戻す', 'Reset')" @set="(ex, t) => v.setSale(s.eachKey, ex, t)" @reset="L.setEach(s.eachKey, null)" /></td>
               <td />
               <td class="vw-num whitespace-nowrap" :data-k="tr('売れた数', 'Sold')" @focusout="onSoldOut(s.qtyKey, $event)">
-                <CountInput width="w-16" :model-value="s.override ?? null" :placeholder-value="s.auto" :placeholder-text="fmtQty(s.auto)" :class="{ 'vw-hand': s.override != null }" @update:model-value="L.setSoldValue(s.qtyKey, $event ?? 0)" />
-                <button type="button" class="vw-x" :class="{ off: s.override == null }" :disabled="s.override == null" data-ui="vaal-ledger-sold-clear" @click="L.setSoldValue(s.qtyKey, null)">×</button>
+                <CountInput width="w-16" :model-value="s.override ?? null" :placeholder-value="s.auto" :placeholder-text="fmtQty(s.auto)" :class="E.pending.value.has(s.qtyKey) || s.override == null ? 'vw-need' : 'vw-hand'" @update:model-value="setSold(s.qtyKey, $event ?? 0)" />
+                <button type="button" class="vw-x" :class="{ off: s.override == null }" :disabled="s.override == null" data-ui="vaal-ledger-sold-clear" @click="setSold(s.qtyKey, null)">×</button>
               </td>
               <td class="vw-num" :data-k="tr('売上', 'Revenue')">{{ amt(s.revenue) }}</td>
             </tr>

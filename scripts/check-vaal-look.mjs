@@ -9,6 +9,7 @@
 //   ⑤ 収支の使った数も売れた数も既定は期待値 (r.auto・s.auto、12-23 オーナー「デフォで期待値通りの結果を表示」)、数え方は ledger-exact.ts (帳簿の切り上げた単価 L.ledgerRows の unit・L.ledgerTotals を使わない)。答えの前はジェムの値段だけ (素材・前提は StepInputs.vue、12-23)
 //   ⑥ src/web/vaal/ のファイルは 500 行まで
 // U-49h 相場のタブ (Web) のつなぎ: ⑦ スイッチ marketWeb の下で ?page=market・上のタブ「相場」(ヴァールの天秤の左)・中身はアプリの CurrencyRanking を embedded で (app.md の相場の節)
+// U-31 入れる印: ⑪ まだ打っていない欄は破線の縁 + 「ここに入れる」、触る前の既定の予算は覚えない
 // U-49i コスメのページも印: ⑨ look-mark.ts の FORGE_PAGES に page=skins (天秤・相場と同じ。赤の差し色 data-vaal-web は付けない)
 // 使い方: node scripts/check-vaal-look.mjs   (落ちたら exit 1)
 import { readFileSync, readdirSync } from "node:fs";
@@ -92,6 +93,12 @@ if (!mw.includes("<CurrencyRanking embedded />") || !mw.includes("closeMarketPag
 // ⑨ U-49i
 if (!/FORGE_PAGES = new Set<string>\(\[[^\]]*"page=skins"/.test(read("src/web/look-mark.ts"))) bad.push("U-49i ⑨ look-mark.ts の FORGE_PAGES に page=skins が無い");
 if (readdirSync(path.join(R, "src/views/skins")).some((f) => f.endsWith(".vue") && read(`src/views/skins/${f}`).includes("data-vaal-web"))) bad.push("U-49i ⑨ コスメのページに赤の差し色の印 data-vaal-web がある");
+
+// ⑪ U-31 (12-23): まだ一度も打っていない欄は入れる印 (破線の縁 + 「ここに入れる」)。予算 (CompareRow)・ジェムの値段 (StepPrices)・全部 0 の後の数 (LedgerCard)
+if (!/\.vw-need[^{]*\{[^}]*outline: 2px dashed var\(--exile-color-accent-focus\)/.test(css)) bad.push("U-31 ⑪ styles/vaal-web.css の .vw-need が破線の差し色でない");
+for (const f of ["CompareRow.vue", "StepPrices.vue", "LedgerCard.vue"]) if (!/vw-need/.test(src[f] ?? "")) bad.push(`U-31 ⑪ ${f} に入れる印 (vw-need) が無い`);
+for (const f of ["CompareRow.vue", "StepPrices.vue"]) if (!/ここに入れる/.test(src[f] ?? "")) bad.push(`U-31 ⑪ ${f} に「ここに入れる」が無い`);
+if (!/budgetTouched\.value && budgetTyped/.test(read("src/web/vaal/use-vaal-web.ts"))) bad.push("U-31 ⑪ use-vaal-web.ts が触る前の既定の予算を覚えている (打った時だけ budgetTyped)");
 
 // U-56・U-56b (12-22): 天秤の「トレードへ」を含む、ホームに追加したアプリの窓と取引所の見張りを一緒に回す (check-all の 1 行を増やさない)
 const home = spawnSync(process.execPath, [path.join(R, "scripts/check-home-app-trade.mjs")], { cwd: R, encoding: "utf8" });

@@ -29,10 +29,15 @@ const MODES: { id: CompareMode; ja: string; en: string }[] = [
 /** 予算の数 (空・0 は未入力のまま欄に残す。負の数は NumStep が入れない) */
 const budgetNum = computed<number | null>({
   get: () => props.v.budgetTyped.value.v,
-  set: (x) => (props.v.budgetTyped.value = { ...props.v.budgetTyped.value, v: x }),
+  set: (x) => {
+    props.v.budgetTouched.value = true;
+    props.v.budgetTyped.value = { ...props.v.budgetTyped.value, v: x };
+  },
 });
 function setBudgetCur(c: UnitChoice): void {
-  if (c !== "auto") props.v.budgetTyped.value = { ...props.v.budgetTyped.value, c: c as DisplayCurrency };
+  if (c === "auto") return;
+  props.v.budgetTouched.value = true;
+  props.v.budgetTyped.value = { ...props.v.budgetTyped.value, c: c as DisplayCurrency };
 }
 </script>
 
@@ -46,9 +51,11 @@ function setBudgetCur(c: UnitChoice): void {
         <select v-if="v.compareMode.value === 'attempts'" v-model.number="v.attempts.value" class="num vw-sel-s" data-ui="vaal-amount-pick" :aria-label="tr('回数', 'Tries')">
           <option v-for="n in ATTEMPT_OPTIONS" :key="n" :value="n">{{ n }} {{ tr("回", "times") }}</option>
         </select>
-        <span v-else class="vw-moneyin" data-vaal-budget>
+        <!-- まだ一度も打っていない予算は入れる印 (U-31: 破線の縁 + 光 + 「ここに入れる」、既定の額は入れたまま) -->
+        <span v-else class="vw-moneyin" :class="{ 'vw-need': v.budgetNeed.value }" data-vaal-budget>
           <NumStep v-model="budgetNum" width="w-24" placeholder-text="—" />
           <UnitPick :model-value="v.budgetTyped.value.c" ui="vaal-budget-cur" :label="tr('予算の単位', 'Budget currency')" @update:model-value="setBudgetCur" />
+          <b v-if="v.budgetNeed.value" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b>
         </span>
       </span>
     </div>

@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 144 (印 126・口 18・表 0)。印のある行 135・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 145 (印 127・口 18・表 0)。印のある行 136・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -88,6 +88,7 @@
 | U-28 | 印 | src/components/for-share/TurnSideways.vue:turn・src/utils/tab-arrive.ts:TabName・src/views/craft-stage/use-tab-fresh.ts:(頭)・src/views/simulator/tree/use-sim-tab-fresh.ts:(頭)・src/web/LeaveConfirm.vue:<template> ほか 2 |
 | U-29 | 口 | — |
 | U-30 | 印 | src/components/ui/Disclosure.vue:<template> |
+| U-31 | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:iM・src/styles/vaal-web.css:<style>・src/web/vaal/CompareRow.vue:<template>・src/web/vaal/LedgerCard.vue:setSold ほか 5 |
 | U-32 | 印 | src/utils/keep-place.ts:scrollSectionTop |
 | U-33 | 印 | src/views/daily/paste-log.ts:(頭)・src/views/simulator/tree/tree-dev-log.ts:(頭)・src/web/dev-log.ts:(頭)・src/web/main.ts:(頭) |
 | U-35 | 印 | scripts/visual-guard-scope.mjs:IGNORE・src/web/ForceUpdateAsk.vue:<template>・src/web/PressPopups.vue:<template>・src/web/WebApp.vue:<template>・src/web/force-update.ts:(頭) ほか 2 |

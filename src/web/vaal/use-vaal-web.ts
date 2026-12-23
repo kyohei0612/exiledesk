@@ -17,7 +17,7 @@ import { useGemLedger } from "../../views/gem-corrupt/ledger";
 import { useExactLedger } from "./ledger-exact";
 import { bestByRun, runProfit, runsOf, budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
 import type { GemInfo, SaleKey } from "../../views/gem-corrupt/gem-list";
-import { loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
+import { lastBudgetTyped, loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
 import { GEMS } from "../../views/gem-corrupt/gem-list";
 import { vaalTab } from "./vaal-tab";
 import { displayCurrency, rateOf, type DisplayCurrency } from "../../state/display-currency";
@@ -67,6 +67,9 @@ const inPick = (n: number): boolean => Number.isInteger(n) && n >= 5 && n <= 100
 function budgetOfSetup(s: ReturnType<typeof loadSetup>): BudgetTyped {
   if (s?.budgetTyped && s.budgetTyped.v > 0) return { v: s.budgetTyped.v, c: s.budgetTyped.c };
   if (s?.budget != null && s.budget > 0) return { v: Math.round((s.budget / rateOf("divine")) * 100) / 100, c: "divine" };
+  // 覚えの無いジェムは、前に別のジェムで打った予算 (いちばん新しい物) を既定に (ジェム部長の lastBudgetTyped、無ければ 100 神)
+  const last = lastBudgetTyped();
+  if (last && last.v > 0) return { v: last.v, c: last.c };
   return defaultBudget();
 }
 
@@ -107,6 +110,12 @@ export function useVaalWeb() {
   });
   /** 予算が空・0 (計算は呼ばず「予算を入れてください」) */
   const budgetEmpty = computed(() => !(budgetExalted.value > 0));
+  /**
+   * 予算を自分で打った (欄か単位を触った) か、前に打った覚えがあるか。まだなら欄に入れる印 (U-31、既定の 100 神は入れたまま)。
+   * 覚えるのは打った後だけ (触る前の既定は残さない = 次に開いても印が出る。オーナー 12-23「前のやつ覚えておくよーにな」)
+   */
+  const budgetTouched = ref(false);
+  const budgetNeed = computed(() => compareMode.value === "budget" && (!budgetTouched.value || budgetEmpty.value));
   /** 表示通貨 100 を高貴にした額 (100 あたりの損益) */
   const hundredEx = computed(() => displayCurrency.fromDisplay(100) ?? 100);
   /** ジェムの値段の単位 (行ごと)。既定は表示通貨が 高貴 / カオス ならそれ、ほかは神 */
@@ -215,6 +224,7 @@ export function useVaalWeb() {
     attempts.value = inPick(n) ? n : 10;
     compareMode.value = !s || s.mode === "budget" ? "budget" : "attempts";
     budgetTyped.value = budgetOfSetup(s);
+    budgetTouched.value = !!s?.budgetTyped || !!lastBudgetTyped(); // 前に打った予算を入れた時も打った扱い (印は出さない、U-31)
     chooseRoute(s?.route ?? "");
     kept.value = false;
     resultsOpen.value = salesReady.value;
@@ -232,12 +242,12 @@ export function useVaalWeb() {
   }
   // 回数・比べ方・予算・前提・道を変えたら、間を置いてジェムごとに覚える
   let timer: ReturnType<typeof setTimeout> | null = null;
-  watch([attempts, compareMode, budgetTyped, g.params, () => ledger.ledger.value.route], () => {
+  watch([attempts, compareMode, budgetTyped, budgetTouched, g.params, () => ledger.ledger.value.route], () => {
     const gem = g.selected.value;
     if (!gem || restoring) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
-      saveSetup(gem.en, { attempts: attempts.value, mode: compareMode.value === "budget" ? "budget" : "count", budget: budgetExalted.value > 0 ? budgetExalted.value : undefined, budgetTyped: budgetTyped.value.v != null && budgetTyped.value.v > 0 ? { v: budgetTyped.value.v, c: budgetTyped.value.c } : undefined, params: g.params.value, route: ledger.ledger.value.route ?? undefined });
+      saveSetup(gem.en, { attempts: attempts.value, mode: compareMode.value === "budget" ? "budget" : "count", budget: budgetExalted.value > 0 ? budgetExalted.value : undefined, budgetTyped: budgetTouched.value && budgetTyped.value.v != null && budgetTyped.value.v > 0 ? { v: budgetTyped.value.v, c: budgetTyped.value.c } : undefined, params: g.params.value, route: ledger.ledger.value.route ?? undefined });
     }, 400);
   }, { deep: true });
 
@@ -252,6 +262,6 @@ export function useVaalWeb() {
   }
   watch([ledgerAttempts, () => exact.totals.value.profit], () => (kept.value = false));
 
-  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetTyped, budgetExalted, budgetEmpty, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, setSale, openGem, openLast, keepRecord, kept };
+  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetTyped, budgetExalted, budgetEmpty, budgetTouched, budgetNeed, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, setSale, openGem, openLast, keepRecord, kept };
 }
 export type VaalWeb = ReturnType<typeof useVaalWeb>;

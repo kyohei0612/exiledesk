@@ -315,3 +315,7 @@
 }
 /* 12-23 この答えに使った値 (StepInputs.vue、素材の単価・確率の前提を答えの下へ): 札の頭の 1 つ目の畳みは上の線を引かない */
 [data-vaal-web] .vw-inputs > .vw-subrow + .vw-fold { margin-top: 6px; padding-top: 0; border-top: 0; }
+/* U-31 自分で打つ欄の入れる印 (まだ一度も打っていない欄だけ): 破線の縁 + 薄い光 + 「ここに入れる」。琥珀の実線 (手で直した) とは破線と色で分ける */
+[data-vaal-web] .vw-need input, [data-vaal-web] input.vw-need, [data-vaal-web] .vw-need > input { outline: 2px dashed var(--exile-color-accent-focus); outline-offset: 1px; box-shadow: 0 0 0 4px var(--exile-color-accent-soft); }
+[data-vaal-web] .vw-need-tag { align-self: center; font-size: 11px; font-weight: 700; color: var(--exile-color-accent-focus); white-space: nowrap; }
+[data-vaal-web] .vw-need-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--exile-color-accent-focus); }

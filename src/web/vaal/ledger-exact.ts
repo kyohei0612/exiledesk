@@ -13,7 +13,7 @@
  *   - 買うジェムの単価: ② のジェムの値段 (答えの買値と同じ)。直すと ② に書く (12-23 オーナー「期待値の計算と収支の期待値が合わんから抜けてそう」)
  * 何も触らなければ 収支 = 答えの大きな数字 (runProfit = 売る数を切り捨てた n 回の収支)。確かめは scripts/check-gem-math.mjs
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { floorSales } from "../../views/gem-corrupt/model";
 import type { GemLedgerApi } from "../../views/gem-corrupt/ledger-book";
 import type { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
@@ -56,8 +56,20 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
     return { cost, revenue, profit: revenue - cost, perFinished: finished > 0 ? cost / finished : null };
   });
 
+  /**
+   * 「全部 0 に」の後、まだ実際の数を打っていない欄 (行の鍵)。入れる印を付け、打つか × で外す (U-31、オーナー 12-23「記載しないといけないデフォで入力ないものは目立たせる」)。
+   * 期待値で入っている欄は付けない。ページの中だけ (読み直すと打った数は覚えていて普通の見た目)
+   */
+  const pending = ref<Set<string>>(new Set());
+  function touch(key: string): void {
+    if (!pending.value.has(key)) return;
+    const next = new Set(pending.value);
+    next.delete(key);
+    pending.value = next;
+  }
   /** 使った数も売れた数も期待値へ (手で直した欄を消す) */
   function toExpected(): void {
+    pending.value = new Set();
     L.clearCounts();
     for (const s of L.ledgerSales.value) if (s.override != null) L.setSoldValue(s.qtyKey, null);
   }
@@ -65,7 +77,8 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
   function zeroCounts(): void {
     for (const r of L.ledgerRows.value) L.setQtyValue(r.key, 0);
     for (const s of L.ledgerSales.value) L.setSoldValue(s.qtyKey, 0);
+    pending.value = new Set([...L.ledgerRows.value.map((r) => r.key as string), ...L.ledgerSales.value.map((s) => s.qtyKey as string)]);
   }
 
-  return { rows, sales, totals, toExpected, zeroCounts };
+  return { rows, sales, totals, toExpected, zeroCounts, pending, touch };
 }
