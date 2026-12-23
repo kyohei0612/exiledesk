@@ -311,6 +311,7 @@ try {
     check("A-36 覚えの無いジェムの既定は予算 100 神で比べる (素材の単価を打った時に作る設定)", fs0?.mode === "budget" && fs0?.budgetTyped?.v === 100 && fs0?.budgetTyped?.c === "divine" && v.setupBudget(fs0) === 30000,
       JSON.stringify(fs0));
     // 12-23 デザイン部長: 前に別のジェムで打った予算 (いちばん新しい budgetTyped) があれば、覚えの無いジェムの既定はそれ (lastBudgetTyped)
+    await new Promise((r) => setTimeout(r, 5)); // 上の 100 神の設定と同じミリ秒の時刻 (at) になると、どちらが新しいか決まらず揺れた (12-23 出し 1.0.42)
     v.saveSetup(gem.en, { attempts: 10, mode: "budget", budgetTyped: { v: 35, c: "divine" } });
     const fresh2 = v.GEMS.find((x) => x.en !== gem.en && x.en !== fresh.en && !x.spirit && !x.buyOnly && !v.loadSetup(x.en));
     v.saveMaterialOverrides(fresh2.en, { uncut20: 9 });

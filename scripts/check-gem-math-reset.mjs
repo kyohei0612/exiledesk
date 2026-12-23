@@ -106,6 +106,7 @@ export async function run({ bundle, check, dir }) {
     check("A-35 Web 同じジェムを開き直しても打った数は残る", L().qty.buyQuality23 === 7 && L().sold.soldFinished === 9, `qty=${JSON.stringify(L().qty)} sold=${JSON.stringify(L().sold)}`);
 
     // ---- アプリ (同じ ledger.ts) ----
+    await new Promise((r) => setTimeout(r, 500)); // 開き直しで立った覚えの 400 ms の時計を、アプリの部の前に走らせ切る (混んだ時に途中で走って帳簿に書き、揺れた。12-23 出し 1.0.42)
     mem.clear();
     const g = w.useGemCorrupt({ sale: w.useGemSaleManual }); // 帳簿は同じ ledger.ts (売値の入口だけ Web の物)
     const A = w.useGemLedger(g, g.attempts);
