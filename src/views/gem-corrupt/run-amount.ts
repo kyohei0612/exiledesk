@@ -3,7 +3,8 @@
  *
  * オーナー 12-22「アプリも合わせてくれ」「予算と回数どっちもいけるようにしてくれ」: Web (web/vaal/use-vaal-web.ts) と同じ物差し。
  *   - 回数を選んだ時: n 回の収支の期待値が一番大きい道
- *   - 予算を選んだ時: その予算を入れた時の収支の期待値が一番大きい道 (費用の大きい道は回数が減る)
+ *   - 予算を選んだ時: 道ごとに予算で回せる一番多い回数 (n 回の費用 ≤ 予算、runsOf) でやった時の収支の期待値が一番大きい道 (費用の大きい道は回数が減る。
+ *     オーナー 12-23「期待値にはマックス回せる回数での期待値」「30神だと一番期待値のいいやつが表示」)
  * 選び (bestByRun)・回数 (runsOf)・n 回の数 (budgetRisk) はジェムの計算の口をそのまま呼ぶだけ。
  * 経路の比較 (RoutesPanel)・収支 (LedgerPanel と帳簿の道の既定) が同じ物を見るよう、親 (GemCorrupt.vue) で 1 つ作って渡す
  */
@@ -15,14 +16,14 @@ import type { useGemCorrupt } from "./useGemCorrupt";
 export type CompareMode = "attempts" | "budget";
 
 export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<number>) {
-  // 既定は「回数で比べる」(オーナー指示 2026-09-20:「デフォで期待値計算の選択は予算じゃなくて回数で」)
-  const compareMode = ref<CompareMode>("attempts");
+  // 既定は「予算で比べる」(オーナー 12-23「デフォは予算だろうな」。09-20 の「デフォは回数で」から替えた、Web と同じ)
+  const compareMode = ref<CompareMode>("budget");
   /**
    * 予算は数を打つ欄 + 単位 (高貴 / カオス / 神)。打った数と単位のまま持ち、計算は今のレートで高貴に直す
    * (12-23 オーナー「予算は入力と単位さってできるようにかな」。前の決まった組から選ぶ形 BUDGET_OPTIONS はやめた。Web と同じ、A-31)。
-   * 既定は 20 神。空・0 は予算なし (どの道も予算不足、画面は「予算を入れてください」)
+   * 既定は 100 神 (Web の覚えの無いジェムと同じ)。空・0 は予算なし (どの道も予算不足、画面は「予算を入れてください」)
    */
-  const budgetTyped = ref<{ v: number | null; c: DisplayCurrency }>({ v: 20, c: "divine" });
+  const budgetTyped = ref<{ v: number | null; c: DisplayCurrency }>({ v: 100, c: "divine" });
   const budgetExalted = computed(() => {
     const t = budgetTyped.value;
     return t.v != null && Number.isFinite(t.v) && t.v > 0 ? t.v * rateOf(t.c) : 0;
@@ -33,11 +34,11 @@ export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   /** 選んだ物差しで一番得な道 (どの道も損なら 完成品を買う = 0 の基準) */
   const best = computed<RouteResult | null>(() => bestByRun(g.routes.value, amount.value));
   const bestId = computed(() => best.value?.id ?? null);
-  /** 予算が 1 回分の費用に届かない */
+  /** 予算で 1 回も回せない (1 回の費用が予算を超える) */
   const short = (r: RouteResult): boolean => byBudget.value && r.ok && runsOf(r, amount.value) == null;
   /** その道を選んだ物差しでやった時 (null = 計算できない・予算不足) */
   const runOf = (r: RouteResult): BudgetRisk | null =>
-    !r.ok || short(r) ? null : budgetRisk(r, byBudget.value ? budgetExalted.value : attempts.value * r.expectedCost);
+    !r.ok || short(r) ? null : budgetRisk(r, amount.value);
   /** n 回の収支 (売る物の数を切り捨てた runProfit = 答えの数。並べ替え用。計算できない・予算不足は一番後ろ) */
   const profitOf = (r: RouteResult): number => {
     const n = r.ok ? runsOf(r, amount.value) : null;

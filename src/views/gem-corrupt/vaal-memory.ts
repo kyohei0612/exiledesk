@@ -246,14 +246,14 @@ export function materialOverridesOf(en: string): MaterialOverrides {
 }
 /**
  * 手で打った素材の単価を覚える (useGemCorrupt の setMaterialOverride が呼ぶ)。空なら消す。
- * そのジェムの設定がまだ無ければ回数 10・回数で比べる、で作る (画面が saveSetup で上書きしても単価は残る)
+ * そのジェムの設定がまだ無ければ予算 100 神で比べる (回数は 10)、で作る (12-23 オーナー「デフォは予算だろうな」) (画面が saveSetup で上書きしても単価は残る)
  */
 export function saveMaterialOverrides(en: string, m: MaterialOverrides): void {
   if (!en) return;
   const prev = setupSlot.data.value[en];
   const materials = cleanMaterialOverrides(m);
   if (!prev && !materials) return;
-  const row = cleanSetup({ ...(prev ?? { attempts: 10, mode: "count" }), materials, at: Date.now() });
+  const row = cleanSetup({ ...(prev ?? { attempts: 10, mode: "budget", budgetTyped: { v: 100, c: "divine" } }), materials, at: Date.now() });
   if (row) putSetup(en, row);
 }
 

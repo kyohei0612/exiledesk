@@ -252,11 +252,21 @@ export function bestRoute(routes: RouteResult[]): RouteResult | null {
 
 /** 比べる量: 回数か予算 (高貴) */
 export type RunAmount = { attempts: number } | { budget: number };
-/** その量で回す回数。予算は 1 回の費用で割って切り捨て、1 回分に届かなければ null (予算不足) */
+/**
+ * その量で回す回数。予算は n 回の費用 (runCost = 原石を売る数の切り捨てで数えた本当の費用) が予算に収まる一番大きい整数 n
+ * (オーナー 12-23「期待値にはマックス回せる回数での期待値」)。1 回分に届かなければ null (予算不足)。
+ * 予算 ÷ 1 回の期待費用 の切り捨てから上下に 1 ずつ動かして探す (runCost は期待費用 × n から原石の端数ぶんしかずれない)
+ */
 export function runsOf(r: RouteResult, amount: RunAmount): number | null {
   if ("attempts" in amount) return Math.max(1, Math.round(amount.attempts));
-  if (!(r.expectedCost > 0) || r.expectedCost > amount.budget) return null;
-  return Math.max(1, Math.floor(amount.budget / r.expectedCost + 1e-9));
+  const b = amount.budget;
+  if (!r.ok || !(r.expectedCost > 0) || !(b > 0)) return null;
+  const fits = (n: number): boolean => runCost(r, n) <= b + 1e-9;
+  let n = Math.max(1, Math.floor(b / r.expectedCost + 1e-9));
+  const cap = n * 2 + 64;
+  while (n < cap && fits(n + 1)) n++;
+  while (n >= 1 && !fits(n)) n--;
+  return n >= 1 ? n : null;
 }
 /**
  * Web の「最も得」: 選んだ回数 (か予算) でやった時の収支 (runProfit = 売る物の数を切り捨てて数えた n 回の収支) が一番大きい道 (オーナー 12-22「全体的に収支期待値でやらんと」「おすすめで」)。
@@ -279,9 +289,9 @@ export function bestByRun(routes: RouteResult[], amount: RunAmount): RouteResult
 }
 
 export interface BudgetRisk {
-  /** 予算でできる回数 (予算 ÷ 1 回の期待費用を丸め、最低 1 回) */
+  /** 回す回数 (予算の時は runsOf = n 回の費用が予算に収まる一番大きい回数、回数の時はその回数) */
   attempts: number;
-  /** n 回の費用 (原石は売る数を切り捨てた数 = runCost、収支の費用合計と同じ)。予算で回せる回数は 1 回の期待費用で割ったまま */
+  /** n 回の費用 (原石は売る数を切り捨てた数 = runCost、収支の費用合計と同じ)。予算の時は予算以下 */
   cost: number;
   /** n 回の収支 = 売る物の数を切り捨てて数えた物 (runProfit、答えの大きな数字、12-23)。切り捨てない期待値は回数 × r.ev */
   profit: number;
@@ -305,10 +315,17 @@ export interface BudgetRisk {
  * 結果ごとの 1 回の損益 (OutcomeLine.profit) を回数ぶん引く試行を `trials` 回やって集計する。
  * 乱数は種を固定しているので、同じ入力なら同じ数字が出る (表示がちらつかない)。
  */
-export function budgetRisk(r: RouteResult, budget: number, trials = 10000): BudgetRisk | null {
-  if (!r.ok || !(r.expectedCost > 0) || !(budget > 0)) return null;
-  // 予算を超えないよう切り捨て (1 回分に届かない予算は呼び出し側で「予算不足」にする)。+1e-9 は n × 費用 ÷ 費用 の丸め誤差よけ
-  const n = Math.max(1, Math.floor(budget / r.expectedCost + 1e-9));
+export function budgetRisk(r: RouteResult, amount: number | RunAmount, trials = 10000): BudgetRisk | null {
+  if (!r.ok || !(r.expectedCost > 0)) return null;
+  // 比べる量 (RunAmount) なら runsOf の回数 (予算は n 回の費用が予算に収まる一番大きい回数、12-23)。
+  // 数だけ渡すのは前の形 (回数 × 1 回の期待費用 を渡して回数を戻す呼び方の互換): 1 回の期待費用で割って切り捨て
+  const n =
+    typeof amount === "number"
+      ? amount > 0
+        ? Math.max(1, Math.floor(amount / r.expectedCost + 1e-9))
+        : null
+      : runsOf(r, amount);
+  if (n == null) return null;
   const lines = r.outcomes.filter((o) => o.p > 0);
   const total = lines.reduce((s, o) => s + o.p, 0);
   if (lines.length === 0 || !(total > 0)) return null;
