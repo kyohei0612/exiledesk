@@ -1,4 +1,7 @@
 {
+  "1.0.42": [
+    "Fixed the Vaal Scales profit section. Changing the budget, runs, route, assumptions or prices above now resets the manually typed used/sold counts back to the expected values, profit prices show \"Edit above\", and when no answer can be calculated the profit section stops with the same message"
+  ],
   "1.0.41": [
     "On the Vaal Scales page, number fields you still have to fill in yourself (budget, gem price, units sold) now show a dashed outline and a \"Type here\" marker until you type something. Typed values are remembered, and a gem with no saved budget now starts with the budget you typed most recently"
   ],

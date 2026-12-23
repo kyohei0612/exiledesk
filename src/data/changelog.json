@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.42",
+  "date": "2026-12-23",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤の収支を直しました。上の予算・回数・道・前提・値段を変えると、収支の使った数・売れた数の手入力を消して期待値に戻ります。収支の値段は「上で直す」の表示になり、答えが出ないときは収支も同じ字で止まります",
+    "en": "Fixed the Vaal Scales profit section. Changing the budget, runs, route, assumptions or prices above now resets the manually typed used/sold counts back to the expected values, profit prices show \"Edit above\", and when no answer can be calculated the profit section stops with the same message"
+   }
+  ]
+ },
+ {
   "v": "1.0.41",
   "date": "2026-12-23",
   "items": [
@@ -790,18 +802,6 @@
     "area": "",
     "text": "記事を書くページの名前の窓を開いた直後に、窓の外に細い金の線が出ていたのを直しました",
     "en": "Fixed a thin gold line appearing around the nickname window right after opening the post page"
-   }
-  ]
- },
- {
-  "v": "1.0.2",
-  "date": "2026-12-12",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "要望・記事を書く画面の窓の枠が二重に見えていたのを直しました",
-    "en": "Fixed the doubled frame on the feedback and post-writing dialogs"
    }
   ]
  }
