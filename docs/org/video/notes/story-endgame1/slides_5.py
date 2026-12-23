@@ -9,12 +9,13 @@ PURP = "#9a6ad0"
 DORY = "act_4_doryani"
 DIV = "video-endgame/bosses/eg_ArbiterDivinity.jpg"  # DaOpa のボスの頁の絵 (story-endgame2/boss-images.md)
 ASH = "video-endgame/bosses/eg_ArbiterAsh.jpg"
+BUST = "video-endgame/bosses/eg_ArbiterDivinity_bust.png"  # DIV の上半身だけ (x 220〜470・y 0〜240 を切り 2 倍)。翼が腰から生えて見える形と、細い札で翼の先が切れるのを避ける (オーナー 12-23「ボスの画像見切れてる」「翼の位置キモすぎない」)
 TEK = "城塞で封を解いてしまう、<br>死の騎手の姿の<br>リッチ・ロード"
 
 
 def card(L: int = 0, o: float = 1.0) -> str:
     """左の小さいボスの札 (3 段の画面で同じ所に置く)。"""
-    return face("", "最後の番人", "神性のアービター", 160, 220, w=340, h=360, file=DIV, color=BLUE, L=L, o=o)
+    return face("", "最後の番人", "神性のアービター", 160, 220, w=340, h=360, file=BUST, color=BLUE, L=L, o=o)
 
 
 def dory(y: int = 220, L: int = 0, o: float = 1.0, desc: str = "大昔の魔術師") -> str:
@@ -57,7 +58,7 @@ S5_WHO = S("5-05-who", "誰？", 11, 13, lambda w: [
     scene("divinity", dim=0.72),
     chip("天辺には何がある？", 160, 230, PINK, size=40, L=0, o=1.0),
     box("天辺に胚を置くと……", 160, 330, 960, color=GREEN, size=44, L=1, o=0.2),
-    face("", "最後の番人", "神性のアービター", 1180, 220, w=600, h=400, file=DIV, color=BLUE, L=1, o=w(1, "神性のアービター", -0.3), se="plaque"),
+    face("", "最後の番人", "神性のアービター", 1180, 220, w=600, h=400, file=BUST, color=BLUE, L=1, o=w(1, "神性のアービター", -0.3), se="plaque"),
     row("誰？", "先人が切り札を守るために作った番人<br>一つ目の切り札の番人", 490, GOLD, x=160, w=960, L=2, o=w(2, "先人が", -0.3)),
     chip("灰のアービターと同じ", 160, 680, RED, fg="#fff", size=38, L=2, o=w(2, "灰のアービター", -0.3))])
 
@@ -65,7 +66,7 @@ S5_STOMP = S("5-06-stomp", "テクロドも来ていた", 14, 16, lambda w: [
     scene("divinity", dim=0.78),
     who_box("テクロド", TEK, 160, 270, w=380, h=150, color=GREEN, L=0, o=max(1.0, w(0, "テクロドも", -0.3))),
     quote("これがあれば……<br>主は無限の力を得るだろう", "テクロド", 580, 230, 700, size=38, L=0, o=w(0, "これがあれば", -0.4)),
-    face("", "最後の番人", "", 1340, 230, w=440, h=330, file=DIV, color=BLUE, L=0, o=1.0),
+    face("", "最後の番人", "", 1340, 230, w=440, h=330, file=BUST, color=BLUE, L=0, o=1.0),
     chip("テクロドも、一つ目をねらっていた!?", 580, 490, PINK, size=38, L=1, o=0.2),
     chip("◀ 踏みつけて、はねのける", 580, 600, RED, fg="#fff", size=42, L=2, o=w(2, "踏みつけ", -0.3), se="plaque")])
 
