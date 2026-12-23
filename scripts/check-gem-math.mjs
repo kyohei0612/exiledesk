@@ -297,6 +297,10 @@ try {
   const hand = 3 * (17 - 3.33) - 15 * (2 + 13.9 / 55); // 15 × 25% = 3.75 → 3 個
   check("A-31 オーナーの例 15 回: 完成品 3 個 (切り捨て)・n 回の収支 = 手計算", finishedFloor(own, 15) === 3 && floorSales(own, 15).finished.qty === 3 && Math.abs(runProfit(own, 15) - hand) < 1e-9,
     `収支 ${runProfit(own, 15).toFixed(4)} / 手 ${hand.toFixed(4)} 神 (切り捨てない期待値 ${(15 * own.ev).toFixed(4)})`);
+  const ownRisk = budgetRisk(own, 15 * own.expectedCost);
+  const ownCost = 15 * (2 + 13.9 / 55) + 3 * 3.33; // 原石は完成品 3 個 (切り捨て) の分だけ
+  check("A-31 n 回の費用も原石は切り捨てた数 (15 回 = 43.78 神、3.75 個で数えない)", !!ownRisk && Math.abs(ownRisk.cost - ownCost) < 1e-9 && Math.abs(ownRisk.profit - hand) < 1e-9,
+    `費用 ${ownRisk?.cost.toFixed(4)} / 手 ${ownCost.toFixed(4)} 神 (前の n × 1 回の費用 ${(15 * own.expectedCost).toFixed(4)})`);
   check("A-31 1 回は完成品 0 個で費用だけ (1 個になるのは 4 回から)", finishedFloor(own, 1) === 0 && Math.abs(runProfit(own, 1) + (2 + 13.9 / 55)) < 1e-9 && runsForOneFinished(own) === 4 && finishedFloor(own, 4) === 1,
     `1 回 ${runProfit(own, 1).toFixed(4)} / 1 個になる回数 ${runsForOneFinished(own)}`);
   for (const x of routes.filter((y) => y.ok)) {
@@ -346,6 +350,8 @@ try {
   const same = (msg) => check(`A-35 ${msg}: 収支 = 答え`, Math.abs(v.exact.totals.value.profit - ans()) < 1e-6, `収支 ${(v.exact.totals.value.profit / D).toFixed(4)} 神 / 答え ${(ans() / D).toFixed(4)} 神`);
   check("A-35 品質 23% を買う道 15 回 (完成品 17 神) の答え = 手計算", v.ledger.ledgerRouteId.value === "buy23" && v.chosen.value.r.id === "buy23" && Math.abs(ans() / D - hand(17, 2)) < 1e-6, `答え ${(ans() / D).toFixed(4)} / 手 ${hand(17, 2).toFixed(4)} 神`);
   same("何も触らない");
+  check("A-35 他の結果の n 回の費用 = 収支の費用合計 (原石は切り捨てた数)", Math.abs(v.chosen.value.run.cost - v.exact.totals.value.cost) < 1e-6,
+    `費用 ${(v.chosen.value.run.cost / D).toFixed(4)} 神 / 収支の費用合計 ${(v.exact.totals.value.cost / D).toFixed(4)} 神`);
   const fin = v.exact.sales.value.find((s) => s.slot === "finished");
   const unc = v.exact.rows.value.find((r) => r.key === "uncut20");
   check("A-35 収支の既定の数 = 切り捨て (完成品 3・原石 3)", fin?.qty === 3 && Math.abs((unc?.qty ?? 0) - 3) < 1e-9, `完成品 ${fin?.qty} 原石 ${unc?.qty}`);

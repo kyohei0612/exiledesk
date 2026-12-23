@@ -164,6 +164,20 @@ export function runProfit(r: RouteResult, attempts: number): number {
   for (const s of Object.values(sales)) revenue += s.qty * s.net;
   return revenue - n * costNoUncut;
 }
+/**
+ * n 回の費用 = 原石を除く費用の n 回分の期待値 + 原石 (売る数を切り捨てた数 × 1 個の原石、runProfit と同じ数)。
+ * 収支の費用合計と同じ数 (12-23 デザイン部長: 他の結果の「15 回の費用」が原石を 3.75 個で数え、収支の 3 個とずれた)
+ */
+export function runCost(r: RouteResult, attempts: number): number {
+  if (!r.ok) return Number.NaN;
+  const n = Math.max(0, Math.floor(attempts));
+  let expectedNet = 0;
+  for (const o of r.outcomes) if (o.sale && o.p > 0) expectedNet += o.p * o.net;
+  // 原石を除く 1 回の費用 = Σ p·net − ev (runProfit と同じ)。原石 1 個の代は 売値 − (売値 − 原石) で売る物の行ごとに出す
+  let uncut = 0;
+  for (const s of Object.values(floorSales(r, n))) if (s.price != null) uncut += s.qty * (s.price - s.net);
+  return n * (expectedNet - r.ev) + uncut;
+}
 /** n 回で出来上がる完成品の数 (売らない完成品も数える = 完成の率 × 回数 を切り捨て)。答えの下の「完成品 3 個 (切り捨て)」 */
 export function finishedFloor(r: RouteResult, attempts: number): number {
   return r.ok ? floorCount(Math.max(0, Math.floor(attempts)) * r.pFinished) : 0;
@@ -228,7 +242,7 @@ export function bestByRun(routes: RouteResult[], amount: RunAmount): RouteResult
 export interface BudgetRisk {
   /** 予算でできる回数 (予算 ÷ 1 回の期待費用を丸め、最低 1 回) */
   attempts: number;
-  /** 期待総費用 */
+  /** n 回の費用 (原石は売る数を切り捨てた数 = runCost、収支の費用合計と同じ)。予算で回せる回数は 1 回の期待費用で割ったまま */
   cost: number;
   /** n 回の収支 = 売る物の数を切り捨てて数えた物 (runProfit、答えの大きな数字、12-23)。切り捨てない期待値は回数 × r.ev */
   profit: number;
@@ -287,7 +301,7 @@ export function budgetRisk(r: RouteResult, budget: number, trials = 10000): Budg
   const q = (x: number): number => results[Math.min(trials - 1, Math.floor(x * trials))];
   return {
     attempts: n,
-    cost: n * r.expectedCost,
+    cost: runCost(r, n), // 原石は売る数を切り捨てた数で (収支の費用合計と同じ、12-23)
     profit: runProfit(r, n),
     pLoss: losses / trials,
     p05: q(0.05),
