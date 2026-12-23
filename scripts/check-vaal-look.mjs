@@ -6,7 +6,7 @@
 //   ④ 回数 / 予算の選び (ATTEMPT_OPTIONS)・道の選び・表示通貨は「比べ方」(CompareRow.vue、答えの札 RouteCards.vue のすぐ下) の 1 か所だけ (12-22 に ① から移した。お気に入りの並びの切り替えは選びに数えない)
 //   ⑩ 12-22: 素材の単価は白の字 (灰色の参考値を使わない)・ジェムの値段は行ごとに 高貴 / カオス / 神 を選ぶ (UnitPick.vue)・収支の単位の付いた所も選ぶ・答えと収支はジェムの値段 3 つがそろうまで閉じる (resultsOpen)
 //   ⑧ U1T (12-21): 上のタブ「計算 / お気に入り / 履歴」(VaalWebPage.vue)・タブと段の札は付いて来る (.vw-sticky が sticky)・覚える所はジェム部長の口 vaal-memory だけ (src/web/vaal に localStorage を書かない)
-//   ⑤ 収支の売れた数は既定 0 (CountInput の placeholder-value が 0)、使った数は期待値 (r.auto)
+//   ⑤ 収支の使った数も売れた数も既定は期待値 (r.auto・s.auto、12-23 オーナー「デフォで期待値通りの結果を表示」)、数え方は ledger-exact.ts (帳簿の切り上げた単価 L.ledgerRows の unit・L.ledgerTotals を使わない)。答えの前はジェムの値段だけ (素材・前提は StepInputs.vue、12-23)
 //   ⑥ src/web/vaal/ のファイルは 500 行まで
 // U-49h 相場のタブ (Web) のつなぎ: ⑦ スイッチ marketWeb の下で ?page=market・上のタブ「相場」(ヴァールの天秤の左)・中身はアプリの CurrencyRanking を embedded で (app.md の相場の節)
 // U-49i コスメのページも印: ⑨ look-mark.ts の FORGE_PAGES に page=skins (天秤・相場と同じ。赤の差し色 data-vaal-web は付けない)
@@ -68,7 +68,9 @@ if (!/blank|\?\? 0\)/.test(led0)) bad.push("U-49g ⑩ LedgerCard.vue の使っ�
 for (const f of ["RouteCards.vue", "LedgerCard.vue"]) if (!/resultsOpen/.test(src[f] ?? "")) bad.push(`U-49g ⑩ ${f} がジェムの値段 3 つがそろうまで閉じていない (resultsOpen)`);
 // ⑤
 const led = led0;
-if (!/setSoldValue[\s\S]{0,40}|:placeholder-value="0"/.test(led) || !/:placeholder-value="0"/.test(led)) bad.push("U-49g ⑤ 売れた数の既定が 0 でない");
+if (!/:placeholder-value="s\.auto"/.test(led)) bad.push("U-49g ⑤ 売れた数の既定が期待値 (s.auto) でない (12-23)");
+if (!/props\.v\.exact/.test(led) || /L\.ledgerTotals|L\.ledgerRows\.value|L\.ledgerSales\.value/.test(led)) bad.push("U-49g ⑤ LedgerCard.vue の表・合計が答えと同じ数え方 (ledger-exact.ts の v.exact) でない (12-23)");
+if (/vaal-mats|vaal-prem/.test(inputs) || !/vaal-mats/.test(src["StepInputs.vue"] ?? "")) bad.push("U-49g ⑤ 素材の単価・確率の前提が答えの前 (StepPrices.vue) にある。答えの下の StepInputs.vue へ (12-23)");
 if (!/:placeholder-value="r\.auto"/.test(led)) bad.push("U-49g ⑤ 使った数の既定が期待値 (r.auto) でない");
 // ⑥
 for (const [f, t] of Object.entries(src)) { const n = t.split("\n").length; if (n > 500) bad.push(`U-49g ⑥ ${DIR}/${f} が ${n} 行 (500 まで)`); }
