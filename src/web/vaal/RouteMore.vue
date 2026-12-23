@@ -37,7 +37,7 @@ const timesText = (t: number): string => {
   const s = tidyMoney(String(t));
   return tr(`${s} 回`, `${s}`);
 };
-const bigText = (x: RouteView): string => (x.run ? inUnit(x.run.profit, cardUnit(x), true) : x.short ? overBudget() : "—");
+const bigText = (x: RouteView): string => (x.run ? inUnit(x.run.profit, cardUnit(x), true) : x.short ? overBudget(props.v) : "—");
 /** 言語を替えても追う (定数にしていたので、英語に替えても赤字の率の (?) が日本語のままだった。12-22 UX の総当たり) */
 const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試して赤字で終わった割合。出来た物は全部 入れた値段で売れた前提", "Share of 10,000 simulated runs that ended in a loss, assuming everything made sells at the prices you typed"));
 </script>
@@ -100,8 +100,8 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
       </section>
     </div>
     <details class="vw-fold vw-fold-s">
-      <summary data-ui="vaal-route-howto" class="vw-lnk">{{ tr("比べ方と大きな数字の意味", "How routes are compared") }}</summary>
-      <p class="vw-dim">{{ tr("大きな数字 = 選んだ回数 (か予算) でその道をやった時の収支の期待値。売れた額の見込みから、買値・素材・結晶・原石 (売る物の分) を全部引いた後の数。結果の内訳は、その回数のうち各結果になる見込みの回数と、収支の期待値への分 (足すと大きな数字)。n 回の費用 = 1 回の費用の見込み × 回数 (原石は売る物の分だけ)。完成品の見込み = 回数 × 完成の率。「最も得」と並びは、選んだ回数 (か予算) での収支の期待値が大きい順。完成品を買う道が 0 の基準 (札は出さない。完成品の値段はほかの道の収支に入っている)。回数で比べる = どの道も同じ回数、予算で比べる = 回数は予算で回せる回数 (切り捨て)。赤字の率は、その回数を 1 万回試して赤字に終わった割合 (出来た物は全部その値段で売れた前提)。", "Big number = expected profit for the chosen attempts (or budget), after every cost (purchase, materials, crystal, uncut gem for what you sell). Cost = expected cost per try × tries. The breakdown shows how many of those tries end in each outcome and its share of the expected profit (they add up to the big number). Finished gems = tries × finish chance. \"Best\" and the order use the expected profit for the chosen attempts (or budget). Buying the finished gem is the 0 baseline (its card is hidden). Loss chance comes from 10,000 simulated runs.") }}</p>
+      <summary data-ui="vaal-route-howto" class="vw-lnk">{{ tr("計算のしかたと大きな数字の意味", "How the numbers are worked out") }}</summary>
+      <p class="vw-dim">{{ tr("大きな数字 = その道を、予算で計算なら予算で回せる最大の回数 (道ごとに 1 回の費用が違うので回数も道ごと、切り捨て)、回数で計算なら選んだ回数だけやった時の収支の期待値。売れた額から、買値・素材・結晶・原石 (売る物の分) を全部引いた後の数。個数・回数はみな小数点を切り捨てた整数で数える: 結果の内訳は、その回数のうち各結果になる回数 (売る物は切り捨て、残りは外れ・破壊へ) と収支への分で、足すと大きな数字。n 回の費用・完成品の数も同じ回数で数える。「一番得な道」と並びは、その回数での収支の期待値が大きい順 (1 回も回せない道は予算不足で外す)。完成品を買う道が 0 の基準 (札は出さない。完成品の値段はほかの道の収支に入っている)。赤字の率は、その回数を 1 万回試して赤字に終わった割合 (出来た物は全部その値段で売れた前提)。", "Big number = expected profit for the route when you run it as many times as the budget allows (each route costs differently per try, so the count differs; rounded down), or the number of tries you picked. It is after every cost (purchase, materials, crystal, uncut gem for what you sell). All counts are whole numbers, rounded down: the breakdown shows how many of those tries end in each outcome (gems you sell rounded down, the rest go to misses and destroyed) and its share of the profit; they add up to the big number. The cost and finished gems use the same counts. \"Best\" and the order use that expected profit (routes the budget can't run once are left out). Buying the finished gem is the 0 baseline (its card is hidden). Loss chance comes from 10,000 simulated runs.") }}</p>
     </details>
     </template>
   </section>

@@ -43,8 +43,9 @@ onMounted(() => {
   <div class="vw" data-vaal-web>
     <div class="vw-top">
       <h1 class="vw-h1">{{ tr("ヴァールの天秤", "Vaal Scales") }}</h1>
-      <span class="vw-dim">{{ tr("レベル 21 · 品質 23% のジェムを、どの道で作る (買う) のが一番得か", "Which route to a level 21 / 23% gem pays best") }}</span>
-      <button type="button" class="vw-howbtn" data-ui="vaal-howto-open" :aria-expanded="howOpen" @click="howOpen = true">{{ tr("作り方", "How to craft") }}</button>
+      <!-- 見出しのすぐ横の赤い塗りのボタン + ? の丸。ページを開いた時に 2 回だけ軽く光る (オーナー 12-23「作り方もっと目立たせておけ」) -->
+      <button type="button" class="vw-howbtn" data-ui="vaal-howto-open" :aria-expanded="howOpen" @click="howOpen = true"><i class="vw-howbtn-q" aria-hidden="true">?</i>{{ tr("作り方", "How to craft") }}</button>
+      <span class="vw-dim vw-top-sub">{{ tr("レベル 21 · 品質 23% のジェムを、どの道で作る (買う) のが一番得か", "Which route to a level 21 / 23% gem pays best") }}</span>
     </div>
     <HowToDialog v-if="howOpen" @close="howOpen = false" />
     <ConfirmDialog />

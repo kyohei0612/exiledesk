@@ -70,7 +70,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
     </button>
     <template v-if="v.ledgerOpen.value && g.selected.value">
       <div class="vw-head vw-more-cap">
-        <span class="vw-dim">{{ nameOf(g.selected.value) }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · <template v-if="v.chosen.value.short">{{ tr("予算不足 (1 回も回せない)", "Not enough budget (not even 1 try)") }}</template><template v-else>{{ tidyMoney(String(v.ledgerAttempts.value)) }} {{ tr("回", triesEn(v.ledgerAttempts.value)) }}</template></template></span>
+        <span class="vw-dim">{{ nameOf(g.selected.value) }}<template v-if="v.chosen.value"> · {{ v.chosen.value.r.label }} · <template v-if="v.chosen.value.short">{{ v.budgetEmpty.value ? tr("予算を入れてください", "Enter a budget") : tr("予算不足 (1 回も回せない)", "Not enough budget (not even 1 try)") }}</template><template v-else>{{ tidyMoney(String(v.ledgerAttempts.value)) }} {{ tr("回", triesEn(v.ledgerAttempts.value)) }}</template></template></span>
         <button v-if="v.chosen.value" type="button" class="g-btn sm ml-auto" data-vaal-keep @click="v.keepRecord">{{ v.kept.value ? tr("履歴に残した ✓", "Saved to history ✓") : tr("この収支を履歴に残す", "Save to history") }}</button>
       </div>
       <div class="vw-tiny">

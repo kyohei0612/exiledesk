@@ -23,8 +23,8 @@ const big = computed(() => {
   const x = c.value;
   if (!x || !x.r.ok) return "—";
   // 予算が完成品 1 個の値段に届かない時は「0 (基準)・0 回」でなく予算不足 (12-22 2 回目の総当たり)
-  if (isBase(x)) return x.short ? overBudget() : tr("0 (基準)", "0 (baseline)");
-  if (!x.run) return x.short ? overBudget() : "—";
+  if (isBase(x)) return x.short ? overBudget(props.v) : tr("0 (基準)", "0 (baseline)");
+  if (!x.run) return x.short ? overBudget(props.v) : "—";
   return inUnit(x.run.profit, unitFor([x.r.expectedCost, x.run.cost, x.run.profit]), true);
 });
 const bigClass = computed(() => {
