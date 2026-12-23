@@ -75,4 +75,4 @@ SLIDES = [S4_DOOR, S4_FOUR, S4_TABLE, S4_BEAST, S4_FIRE, S4_LOSE, S4_RESET, S4_W
 # 章の扉だけは止めを残す (扉は 3.5 秒)。
 from fit import fit  # noqa: E402
 
-fit(SLIDES, {'4-00-door': 1.1})
+fit(SLIDES, {'4-00-door': 0.3})  # 扉の止めも 0.3 秒まで (オーナー 12-23「1分7秒のとこ」= 扉の 1 秒の無音)
