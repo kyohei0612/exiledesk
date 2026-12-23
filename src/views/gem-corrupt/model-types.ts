@@ -26,7 +26,8 @@ export const DEFAULT_PARAMS: CorruptParams = {
   vaalSockets: 1,
   qualitySteps: 7,
   crystalDestroy: 0.5,
-  leftoverFraction: 0.5,
+  // 外れ (レベル −1・品質 22% 以下などの生存品) は捨てる前提 = 売らず原石も使わない (オーナー 12-23「ハズレは捨てる前提で計算してくれまず」。前は 0.5)
+  leftoverFraction: 0,
 };
 
 /** 素材の単価 (高貴)。null は相場不明 (その経路は計算不可) */

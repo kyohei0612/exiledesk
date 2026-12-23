@@ -97,7 +97,8 @@ export function expectedSales(r: RouteResult): Record<SaleSlot, { qty: number; p
   };
   for (const o of r.outcomes) {
     if (o.p <= 0) continue;
-    if (o.made && o.worth != null && o.worth > 0) {
+    // 値打ち 0 (外れを捨てる既定、12-23) も数え、「その他」の売値を「—」でなく 0 にする
+    if (o.made && o.worth != null && o.worth >= 0) {
       made[o.made].qty += o.p;
       made[o.made].value += o.p * o.worth;
     }
