@@ -26,6 +26,9 @@ export function dataName(key: string, ja: string): string {
 /** 素材 (プリズム・宝飾職人 (完全)・ヴァール・結晶) の名前 */
 export const materialName = (k: NamedMaterial, ja: string): string => dataName(MATERIAL_DATA_KEY[k], ja);
 
+/** 素材の名前をデータだけから (日英とも。読み込み前は …)。文の中に名前を入れる時に使う (G-05) */
+export const materialDataName = (k: NamedMaterial): string => currencyHoverOf(MATERIAL_DATA_KEY[k])?.n ?? "…";
+
 /** 原石 (スキル / スピリット) のレベル付きの鍵 */
 export const uncutKey = (spirit: boolean, level: number): string => `uncut${spirit ? "spirit" : "skill"}gemlevel${level}`;
 /** 仕上げのソーマタージ・フラックス (レベル 20) の鍵 */

@@ -10,6 +10,7 @@ import { tr } from "../../i18n/lang";
 import NumStep from "../../components/NumStep.vue";
 import { currencyJa, fmtNum, rateOf, type DisplayCurrency } from "../../state/display-currency";
 import { SALE_ROWS, SOCKET_PLANS, socketCondition, type SaleKey } from "../../views/gem-corrupt/gem-list";
+import { materialDataName } from "../../views/gem-corrupt/material-names";
 import { saleAge } from "../../views/gem-corrupt/vaal-memory";
 import { tidyMoney } from "../../views/gem-corrupt/ui";
 import { fmtWhen } from "./vaal-tab";
@@ -103,7 +104,7 @@ const sumText = computed(() =>
       <span class="vw-seg" role="group" :aria-label="tr('売るソケットの数', 'Sockets to sell with')">
         <button v-for="s in SOCKET_PLANS" :key="s" type="button" :class="{ on: g.sockets.value === s }" :aria-pressed="g.sockets.value === s" :data-ui="`vaal-sockets=${s}`" @click="g.setSocketPlan(s)">{{ tr(`${s} ソケット`, `${s} sockets`) }}</button>
       </span>
-      <small class="vw-dim">{{ g.sockets.value === 2 ? tr("値段は 2 ソケット以上の物 · 宝飾職人のオーブ (完全) は使わない", "Prices for 2+ sockets · no Perfect Jeweller's Orb") : tr("値段は 5 ソケット以上の物", "Prices for 5+ sockets") }}</small>
+      <small class="vw-dim">{{ g.sockets.value === 2 ? tr(`値段は 2 ソケット以上の物 · ${materialDataName('perfectJeweller')} は使わない`, `Prices for 2+ sockets · no ${materialDataName('perfectJeweller')}`) : tr("値段は 5 ソケット以上の物", "Prices for 5+ sockets") }}</small>
     </div>
     <div class="vw-rows">
       <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row" :class="{ 'vw-jumped': jumped === row.key }" :data-vaal-sale-row="row.key">

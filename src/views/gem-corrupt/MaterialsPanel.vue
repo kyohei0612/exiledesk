@@ -79,7 +79,7 @@ const materialRows = computed(() => {
   const rows: { key: string; label: string; price: number | null; editable: boolean; perAttempt: number | null; expected: boolean }[] = [
     { key: "baseGem", label: g.baseGemLabel.value, price: m.baseGem, editable: false, perAttempt: 1, expected: false },
     { key: "gcp", label: "宝石細工師のプリズム", price: m.gcp, editable: false, perAttempt: 4, expected: false },
-    { key: "perfectJeweller", label: g.sockets.value === 2 ? "宝飾職人のオーブ (完全) — 2 ソケットでは使わない" : "宝飾職人のオーブ (完全)", price: m.perfectJeweller, editable: false, perAttempt: g.sockets.value === 2 ? 0 : 1, expected: false }, // 2 ソケットで売る時は使わない (A-31s)
+    { key: "perfectJeweller", label: "宝飾職人のオーブ (完全)" + (g.sockets.value === 2 ? " — 2 ソケットでは使わない" : ""), price: m.perfectJeweller, editable: false, perAttempt: g.sockets.value === 2 ? 0 : 1, expected: false }, // 2 ソケットで売る時は使わない (A-31s)
     { key: "vaal", label: "ヴァールオーブ", price: m.vaal, editable: false, perAttempt: 1, expected: false },
     { key: "crystal", label: "コラプトの結晶", price: m.crystal, editable: false, perAttempt: c?.ok ? (c.expectedCrystals ?? 0) : null, expected: true },
     { key: "uncut20", label: g.uncutLabel.value, price: m.uncut20, editable: false, perAttempt: c?.ok ? (c.expectedUncut ?? 0) : null, expected: true },

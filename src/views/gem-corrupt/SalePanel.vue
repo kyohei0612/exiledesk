@@ -16,6 +16,7 @@ import { SALE_KEYS, SALE_KEY_LABEL, watchKey, type SaleKey } from "./row-query";
 import { money, unit } from "./ui";
 import { SALE_ROWS, type useGemCorrupt } from "./useGemCorrupt";
 import { SOCKET_PLANS, socketCondition } from "./gem-list";
+import { materialDataName } from "./material-names";
 import MoneyInput from "../../components/vaal-scales/MoneyInput.vue";
 import { JUMPED_CLASS, useJumpMark, type EditAboveApi } from "./edit-above";
 
@@ -225,7 +226,7 @@ const fmtFlowAt = (t: number | null): string => {
                 class="rounded px-2 py-0.5 border"
                 :class="g.sockets.value === s ? 'border-amber-400 bg-amber-500/30 text-amber-50 font-bold ring-2 ring-amber-400/70' : 'border-[var(--exile-color-border-subtle)] text-[var(--exile-color-text-tertiary)] opacity-50 hover:opacity-100'"
                 :aria-pressed="g.sockets.value === s"
-                :title="s === 5 ? '5 ソケット以上で売る (宝飾職人のオーブ (完全) を使う)' : '2 ソケット以上で売る (宝飾職人のオーブ (完全) を使わない)'"
+                :title="s === 5 ? `5 ソケット以上で売る (${materialDataName('perfectJeweller')} を使う)` : `2 ソケット以上で売る (${materialDataName('perfectJeweller')} を使わない)`"
                 :data-ui="`vaal-app-sockets=${s}`"
                 @click="g.setSocketPlan(s)"
               >
