@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.44",
+  "date": "2026-12-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤で、自作して売る物のソケットを 5 (既定) か 2 から選べるように。2 は宝飾職人のオーブ (完全) を使わない計算で、値段は 5 と別にジェムごとに覚えます。何もしなければ今までどおり 5 ソケットです",
+    "en": "Vaal Scales: you can now choose whether the gem you craft and sell has 5 sockets (default) or 2. The 2-socket option is calculated without Perfect Jeweller's Orbs, and its prices are remembered separately from the 5-socket ones for each gem. If you change nothing, it stays at 5 sockets as before"
+   }
+  ]
+ },
+ {
   "v": "1.0.43",
   "date": "2026-12-24",
   "items": [
@@ -790,24 +802,6 @@
     "area": "",
     "text": "ブリーチのエッセンスを、もうフラクチャーの MOD がある品には使えないようにしました (ゲームの動きに合わせました。リフォージ前の印は固定ではないので、印を付けた後なら使えます)",
     "en": "Essence of the Breach can no longer be used on items that already have a Fractured modifier, matching the game (pending Forgemarks are not Fractured yet, so it can still be used after marking)"
-   }
-  ]
- },
- {
-  "v": "1.0.4",
-  "date": "2026-12-12",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "カレンシーの棚のその他のルーン・遺産・ソウルコアなどの欄を、スマホでも PC でも最初は閉じた形にしました",
-    "en": "The currency shelf's folding sections (other runes, legacies, soul cores, etc.) now start collapsed on both mobile and PC"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "1.0 で手に入らなくなった先見のパーフェクトルーンとキングスガードの遺産を、カレンシーの棚から外しました",
-    "en": "Removed Perfect Vision Rune and Legacy of Kingsguard, which can no longer be obtained in 1.0, from the currency shelf"
    }
   ]
  }

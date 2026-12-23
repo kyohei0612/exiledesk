@@ -1,4 +1,7 @@
 {
+  "1.0.44": [
+    "Vaal Scales: you can now choose whether the gem you craft and sell has 5 sockets (default) or 2. The 2-socket option is calculated without Perfect Jeweller's Orbs, and its prices are remembered separately from the 5-socket ones for each gem. If you change nothing, it stays at 5 sockets as before"
+  ],
   "1.0.43": [
     "The numbers on Vaal Scales favorite cards now match the calculation tab you open from them, and material rows also show the total quantity and cost",
     "Added ★ favorites to Currency prices. Click the ☆ left of a row's name to save it, and the top category on the left, \"★ Favorites\", shows a table of only your starred items"
