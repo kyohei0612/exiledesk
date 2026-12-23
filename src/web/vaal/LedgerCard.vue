@@ -43,6 +43,11 @@ const sumUnit = computed(() => unitFor([E.totals.value.profit, E.totals.value.pe
 /** 使った数の欄を空にしたら 0 (オーナー 12-22「空欄は0とする」)。期待値に戻すのは × だけ */
 /** 行の注の「空欄は期待 … × 回数」は Web では成り立たない (空欄は 0) ので落とす。期待の数は「1 回の数」の列に出ている (注の文はアプリと一緒の ledger-rows.ts) */
 const hintOf = (h: string | null | undefined): string => (h ?? "").replace(/。空欄は期待.*$/, "").replace(/\. Blank = expected.*$/, "");
+/**
+ * 1 回の数は整数だけ出す。結果次第で使う物 (原石 0.25 個・自作の結晶など) は「一部だけ」で、どれに使うかは行の下の字
+ * (オーナー 12-23「個数に小数点入らないって話やなデフォルトで」。使った数は整数 = runMaterialCounts)
+ */
+const perTry = (n: number | null | undefined): string => (n == null ? "—" : Number.isInteger(n) ? String(n) : tr("一部だけ", "Some only"));
 type QtyKey = Parameters<typeof L.setQtyValue>[0];
 const setUsed = (key: QtyKey, v: number | null): void => L.setQtyValue(key, v ?? 0);
 /** 期待値のままの欄を消した時は値が null のまま変わらず親へ届かないので、欄を抜けた時に空なら 0 にする */
@@ -82,7 +87,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
             <tr v-for="r in E.rows.value" :key="r.key">
               <td>{{ r.label }}<div v-if="r.hint" class="vw-dim">{{ hintOf(r.hint) }}</div></td>
               <td class="vw-num" :data-k="tr('単価', 'Each')"><MoneyCell :value="r.unit" :hand="r.hand" :label="r.label" :ui="`vaal-ledger-each=${r.key}`" :reset-text="tr('相場に戻す', 'Reset')" @set="(ex, t) => v.setMaterial(r.key, ex, t)" @reset="v.setMaterial(r.key, null)" /></td>
-              <td class="vw-num" :data-k="tr('1 回の数', 'Per try')">{{ r.perAttempt == null ? "—" : fmtQty(r.perAttempt) }}</td>
+              <td class="vw-num" :data-k="tr('1 回の数', 'Per try')">{{ perTry(r.perAttempt) }}</td>
               <td class="vw-num whitespace-nowrap" :data-k="tr('使った数', 'Used')" @focusout="onUsedOut(r.key, $event)">
                 <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="{ 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
                 <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" data-ui="vaal-ledger-qty-clear" @click="L.setQtyValue(r.key, null)">×</button>
@@ -112,7 +117,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
       <div class="vw-sum">
         <div><small>{{ tr("収支", "Profit") }}</small><b :class="evClass(E.totals.value.profit)" data-vaal-ledger-profit>{{ inUnit(E.totals.value.profit, sumUnit, true) }}</b></div>
         <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ inUnit(E.totals.value.perFinished, sumUnit) }}</b></div>
-        <span class="vw-dim self-end">{{ tr("数は期待値で入っているので (売れた数と原石は小数点で切り捨て)、何も直さなければ収支は上の答えと同じ。琥珀の枠 = 手で打った数 (空にした欄は 0、× で期待値へ)。「全部 0 に」で全部の数を 0 にして実際の数を打てる", "Counts start at the expected value (sold gems and uncut gems rounded down), so left as is the profit equals the estimate above. Amber = typed count (an emptied box counts as 0; × puts it back to expected). “Reset all” sets every count to 0 so you can type your real counts") }}<br />{{ tr("単価・売値は上の答えと同じ値で計算する (切り上げ・切り下げない)", "Prices are the same values the estimate uses (no rounding)") }}</span>
+        <span class="vw-dim self-end">{{ tr("数は期待値を整数に切り捨てて入れているので、何も直さなければ収支は上の答えと同じ。琥珀の枠 = 手で打った数 (空にした欄は 0、× で期待値へ)。「全部 0 に」で全部の数を 0 にして実際の数を打てる", "Counts start at the expected value rounded down to whole numbers, so left as is the profit equals the estimate above. Amber = typed count (an emptied box counts as 0; × puts it back to expected). “Reset all” sets every count to 0 so you can type your real counts") }}<br />{{ tr("単価・売値は上の答えと同じ値で計算する (切り上げ・切り下げない)", "Prices are the same values the estimate uses (no rounding)") }}</span>
       </div>
     </template>
   </section>

@@ -10,6 +10,7 @@ import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import { evClass, pct, tidyMoney } from "../../views/gem-corrupt/ui";
 import { outcomeKind, type RouteView, type VaalWeb } from "./use-vaal-web";
+import { outcomeCounts } from "../../views/gem-corrupt/model";
 import { inUnit, unitFor } from "./one-unit";
 import { costLabel, finishedText, isBase, overBudget, perLabel, runLabel, shortReason, triesEn } from "./route-text";
 
@@ -22,19 +23,19 @@ const others = computed(() => props.v.others.value.filter((x) => !isBase(x)));
 const cardUnit = (x: RouteView) => unitFor([x.r.expectedCost, x.run?.cost, x.run?.profit]);
 /** 回数 n (予算の時は予算で回せる回数) */
 const runs = (x: RouteView): number => x.run?.attempts ?? 0;
-/** 結果の内訳の 1 行 = n 回のうちその結果になる見込みの回数と、収支の期待値への分 (n × 率 × その結果の損益)。足すと大きな数字 */
-const outRows = (x: RouteView) => x.r.outcomes.map((o) => ({ o, times: runs(x) * o.p, share: runs(x) * o.p * o.profit }));
 /**
- * 売る数の切り捨ての分 = 合計 (runProfit、売る数を整数に切り捨てた答え) − 行の和 (n × 1 回の期待収支)。0 か − (12-23 A-31、オーナー「なら切り捨てで小数点」)。
- * 行は見込みの回数のまま出し、差を 1 行で見せて合計を大きな数字にそろえる
+ * 結果の内訳の 1 行 = n 回のうちその結果になる回数 (整数、ジェム部長の outcomeCounts。売る物は切り捨て、残りは売らない結果へ、和は n) と、
+ * 収支の期待値への分 (回数 × その結果の損益)。足すと大きな数字 (runProfit)。オーナー 12-23「個数に小数点入らないって話やなデフォルトで」
  */
-const floorShare = (x: RouteView): number => (x.run ? x.run.profit - runs(x) * x.r.ev : 0);
+const outRows = (x: RouteView) => {
+  const k = outcomeCounts(x.r, runs(x));
+  return x.r.outcomes.map((o, i) => ({ o, times: k[i] ?? 0, share: (k[i] ?? 0) * o.profit }));
+};
 const outUnit = (x: RouteView) => unitFor([...outRows(x).map((r) => r.share), x.run?.profit]);
-// 千の区切りは付けるが末尾の 0 は残す (列の桁をそろえる「約 40.0 回」。12-22 総当たり2)
+/** 回数は整数 (千の区切り) */
 const timesText = (t: number): string => {
-  const [i, d] = t.toFixed(1).split(".");
-  const s = `${tidyMoney(i)}.${d}`;
-  return tr(`約 ${s} 回`, `~${s}`);
+  const s = tidyMoney(String(t));
+  return tr(`${s} 回`, `${s}`);
 };
 const bigText = (x: RouteView): string => (x.run ? inUnit(x.run.profit, cardUnit(x), true) : x.short ? overBudget() : "—");
 /** 言語を替えても追う (定数にしていたので、英語に替えても赤字の率の (?) が日本語のままだった。12-22 UX の総当たり) */
@@ -66,7 +67,6 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
             <td class="vw-num">{{ timesText(row.times) }}</td>
             <td class="vw-num" :class="evClass(row.share)">{{ inUnit(row.share, outUnit(c), true) }}</td>
           </tr>
-          <tr v-if="Math.abs(floorShare(c)) > 1e-6" data-vaal-floor-row><td>{{ tr("売る数の切り捨て", "Rounded down to whole gems") }}<div class="vw-dim">{{ tr("売れる見込みの数を整数にした分", "Expected sales cut to whole gems") }}</div></td><td /><td /><td class="vw-num" :class="evClass(floorShare(c))">{{ inUnit(floorShare(c), outUnit(c), true) }}</td></tr>
           <tr><td>{{ tr("合計 (収支の期待値)", "Total (expected profit)") }}</td><td /><td class="vw-num">{{ timesText(runs(c)) }}</td><td class="vw-num" :class="evClass(c.run.profit)"><b>{{ inUnit(c.run.profit, outUnit(c), true) }}</b></td></tr>
         </tbody>
       </table></div>
