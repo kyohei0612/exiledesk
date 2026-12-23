@@ -15,8 +15,8 @@
  *
  * 1. 取る: scripts/poe2db-crawl-all.mjs をそのまま呼ぶ (1 頁 1.2 秒おき。40 分ほど。既にある頁は取らない)
  * 2. 読む: data-cache/poe2db-crawl-<日付>/diff.json の tot (部位の頁 jp・us・一覧の札・品の頁) と manifest.json の取れなかった頁
- * 3. 相場: うちのサーバーの /boot.json だけを読む (poe2scout・poe.ninja・公式トレードは叩かない、Y-52・Y-42b)。
- *    market.league が前の回と変わった・market.at が 3 時間より古い・IsCurrent の HC でないリーグが 2 つ以上・品 0 を拾う
+ * 3. 相場: うちのサーバーの /ranking.json だけを読む (poe2scout・poe.ninja・公式トレードは叩かない、Y-52・Y-42b。12-21 までは /boot.json の market)。
+ *    league が前の回と変わった・at が 3 時間より古い・品 0・poe.ninja から取れなかった種類 (failed) を拾う。404 = 表が空
  * 4. 知らせ: 差 0 かつ相場に何も無ければ progress/poe2db-daily.log に 1 行だけ。何かあれば同じ 1 行 + progress/poe2db-daily-notice-<日付>.md に要約。
  * 5. 控え: 毎回 (--dry 以外) progress/poe2db-daily-last.json を書く (形は下の writeLast)。始めに running を足し、終わり・落ちた時に書き直す
  *    (途中で殺されて書けなかった時は running が残る = 日報は ×)。
@@ -169,34 +169,35 @@ export function summarizeDiff(dir) {
   return { total, cantCompare, failed, prevDates: [...prevDates].map((p) => p.match(/\d{4}-\d{2}-\d{2}/)?.[0]).filter(Boolean), lines };
 }
 
-// ---- 3. 相場のリーグ (/boot.json だけ) ----
+// ---- 3. 相場のリーグ (/ranking.json だけ) ----
+// 12-21 に /boot.json の market の欄を外し、相場は /ranking.json (KV ranking、poe.ninja から毎時 15 分) だけになった (Y-40・Y-51)。
+// 表に leagues (IsCurrent) は無いので、見るのはリーグ・時刻・品の数・取れなかった品の数・リーグの替わり。
 async function checkMarket(prevState) {
   const out = { alerts: [], line: "", league: null, at: null, ageH: null, items: 0 };
-  let b;
+  let m;
   try {
-    const r = await fetch(`${BASE}/boot.json`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+    const r = await fetch(`${BASE}/ranking.json`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+    if (r.status === 404) { out.alerts.push("/ranking.json が 404 (サーバーの相場の表 KV ranking が空)"); out.line = "相場: 無い"; return out; }
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    b = await r.json();
+    m = await r.json();
   } catch (e) {
-    out.alerts.push(`/boot.json が読めない (${String(e).slice(0, 120)})`);
+    out.alerts.push(`/ranking.json が読めない (${String(e).slice(0, 120)})`);
     out.line = "相場: 読めない";
     return out;
   }
-  const m = b?.market;
-  if (!m) { out.alerts.push("/boot.json に market が無い (サーバーの相場が空)"); out.line = "相場: 無い"; return out; }
-  out.league = m.league ?? null;
-  out.at = m.at ?? null;
-  out.items = m.items?.length ?? 0;
-  const ageH = m.at ? (Date.now() - Date.parse(m.at)) / 3600e3 : Infinity;
+  out.league = m?.league ?? null;
+  const atMs = typeof m?.at === "number" ? m.at : Date.parse(m?.at ?? "");
+  out.at = Number.isFinite(atMs) ? new Date(atMs).toISOString() : null;
+  out.items = Array.isArray(m?.rows) ? m.rows.length : 0;
+  const failed = Array.isArray(m?.failed) ? m.failed.length : 0;
+  const ageH = Number.isFinite(atMs) ? (Date.now() - atMs) / 3600e3 : Infinity;
   out.ageH = Number.isFinite(ageH) ? Math.round(ageH * 10) / 10 : null;
-  const cur = (m.leagues ?? []).filter((l) => l.IsCurrent && !String(l.Value).startsWith("HC")).map((l) => l.Value);
-  out.line = `相場: ${m.league ?? "null"}・${m.at ?? "-"} (${Number.isFinite(ageH) ? ageH.toFixed(1) : "-"} 時間前)・品 ${out.items}・IsCurrent ${cur.join(" / ") || "無し"}`;
-  if (!m.league) out.alerts.push("market.league が null (画面の取引所のリーグが Standard になる)");
+  out.line = `相場: ${out.league ?? "null"}・${out.at ?? "-"} (${Number.isFinite(ageH) ? ageH.toFixed(1) : "-"} 時間前)・品 ${out.items}・取れなかった種類 ${failed}`;
+  if (!out.league) out.alerts.push("ranking.league が null (画面の取引所のリーグが Standard になる)");
   if (!(out.items > 0)) out.alerts.push("相場の品が 0 (値段が 0 のまま計算される)");
-  if (ageH > STALE_H) out.alerts.push(`market.at が ${ageH.toFixed(1)} 時間前 (毎時の cron が止まっている?)`);
-  if (cur.length !== 1) out.alerts.push(`poe2scout の IsCurrent の (HC でない) リーグが ${cur.length} 個 (${cur.join(" / ") || "無し"}) — pickCurrent は一覧の順の先頭を選ぶ`);
-  if (m.league && !cur.includes(m.league)) out.alerts.push(`market.league (${m.league}) が IsCurrent でない`);
-  if (prevState?.league && m.league && prevState.league !== m.league) out.alerts.push(`相場のリーグが変わった: ${prevState.league} → ${m.league} (シミュの値段・取引所のリーグが切り替わった)`);
+  if (ageH > STALE_H) out.alerts.push(`ranking.at が ${ageH.toFixed(1)} 時間前 (毎時 15 分の cron が止まっている?)`);
+  if (failed > 0) out.alerts.push(`poe.ninja から取れなかった種類が ${failed} (${JSON.stringify(m.failed).slice(0, 120)})`);
+  if (prevState?.league && out.league && prevState.league !== out.league) out.alerts.push(`相場のリーグが変わった: ${prevState.league} → ${out.league} (シミュの値段・取引所のリーグが切り替わった)`);
   return out;
 }
 
@@ -294,7 +295,7 @@ async function main() {
       "## poe2db",
       ...(sum?.lines ?? ["- diff.json が無い"]),
       "",
-      "## 相場のリーグ (/boot.json)",
+      "## 相場のリーグ (/ranking.json)",
       `- ${market ? market.line : "見ていない (--no-market)"}`,
       ...(market?.alerts ?? []).map((a) => `- ⚠ ${a}`),
       ...(alerts.length ? ["", "## 気になる所", ...alerts.map((a) => `- ${a}`)] : []),

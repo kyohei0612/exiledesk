@@ -40,7 +40,7 @@
 | Y-34 | 印 | src/web/pwa.ts:(頭) |
 | Y-35 | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-card.js:(頭)・server/web/recipe-card.js:MAX_MODS・server/web/recipe-share.js:(頭)・server/web/recipe-share.js:ID ほか 2 |
 | Y-35b | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-share.js:ID |
-| Y-40 | 印 | server/live/src/index.ts:one |
+| Y-40 | 印 | scripts/poe2db-daily.mjs:checkMarket・server/live/src/index.ts:one |
 | Y-41 | 印 | scripts/build-market-fallback.mjs:(頭)・scripts/dev-ranking-fallback.mjs:(頭)・src/services/market/ranking.ts:(頭) |
 | Y-42 | 印 | server/live/src/index.ts:scheduled・server/live/src/market/history.ts:(頭)・src/state/market-store.ts:MarketLoader |
 | Y-43 | 印 | server/live/src/feedback-images.ts:MAX_IMAGES・server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:MAX_CONTEXT・server/live/src/feedback.ts:REPLY_DAYS・server/live/src/gates.ts:Num |
@@ -52,7 +52,7 @@
 | Y-46 | 印 | server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num |
 | Y-47 | 口 | — |
 | Y-50 | 口 | — |
-| Y-51 | 印 | server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market.ts:(頭) |
+| Y-51 | 印 | scripts/poe2db-daily.mjs:checkMarket・server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market.ts:(頭) |
 | Y-52 | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:urls・scripts/daily-fetch-home.mjs:fetched・scripts/dev-ranking-fallback.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) ほか 1 |
 | Y-42b | 口 | scripts/check-poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・src/utils/home-app-trade.ts:(頭) |
 | Y-53 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/_daily-roll-entry.ts:roll・scripts/_marks.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-roll.mjs:(頭) ほか 5 |
