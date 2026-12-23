@@ -32,15 +32,17 @@ export function runLabel(v: VaalWeb, x?: RouteView | null): string {
   return tr(`${budgetText(v)} 入れると${n}`, `Putting in ${budgetText(v)}${n}`);
 }
 /**
- * n 回 (か予算の回数) でできる完成品の見込みの個数 = 回数 × 完成の率 (budgetRisk の expectedFinished)。
- * 10 以上は整数・1 以上は小数 1 桁・0.01 以上は小数 2 桁 (約 0.09 個)・それより少なければ「0.01 個未満」・できない道は「0 個」
+ * n 回 (か予算の回数) でできる完成品の数 = 回数 × 完成の率 を小数点で切り捨てた整数 (budgetRisk の finishedFloor、A-31)。
+ * オーナー 12-23「なら切り捨てで小数点。そしたら最低限の期待値出るやん」。0 個の時は 1 個になる回数を添える (回数が少ないと必ず赤字に出るので)。
+ * 日本語はジェム部長の finishedFloorText (アプリ) と同じ字
  */
 export function finishedText(x: RouteView): string {
-  const n = x.run?.expectedFinished ?? 0;
-  if (!(n > 0)) return tr("完成品 0 個", "0 finished");
-  if (n < 0.01) return tr("完成品 0.01 個未満", "<0.01 finished");
-  const s = n >= 10 ? cnt(Math.round(n)) : n >= 1 ? n.toFixed(1) : n.toFixed(2);
-  return tr(`完成品 約 ${s} 個`, `~${s} finished`);
+  const k = x.run?.finishedFloor ?? 0;
+  if (k > 0) return tr(`完成品 ${cnt(k)} 個 (切り捨て)`, `${cnt(k)} finished (rounded down)`);
+  const one = x.run?.runsForOne;
+  return one != null
+    ? tr(`完成品 0 個 (切り捨て。1 個になるのは ${cnt(one)} 回から)`, `0 finished (rounded down; 1 from ${cnt(one)} ${triesEn(one)})`)
+    : tr("完成品 0 個 (切り捨て)", "0 finished (rounded down)");
 }
 /** 「10 回の費用」(予算の時は予算で回せる回数 = 「約 6 回の費用」) */
 export function costLabel(x: RouteView, v?: VaalWeb): string {

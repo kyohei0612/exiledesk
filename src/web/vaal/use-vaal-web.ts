@@ -11,10 +11,11 @@
 import { computed, nextTick, ref, watch } from "vue";
 import { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
 import { setManualBasePrice, useGemSaleManual } from "../../views/gem-corrupt/use-gem-sale-manual";
-import type { RowKey } from "../../views/gem-corrupt/ledger-book";
+import { saleKeyOf, type EachKey, type RowKey } from "../../views/gem-corrupt/ledger-book";
+import type { TypedSale } from "../../views/gem-corrupt/vaal-memory";
 import { useGemLedger } from "../../views/gem-corrupt/ledger";
 import { useExactLedger } from "./ledger-exact";
-import { bestByRun, runsOf, budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
+import { bestByRun, runProfit, runsOf, budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
 import type { GemInfo, SaleKey } from "../../views/gem-corrupt/gem-list";
 import { loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
 import { GEMS } from "../../views/gem-corrupt/gem-list";
@@ -130,14 +131,14 @@ export function useVaalWeb() {
   const amount = computed(() => (compareMode.value === "budget" ? { budget: budgetExalted.value } : { attempts: attempts.value }));
   const webBest = computed(() => bestByRun(g.routes.value, amount.value));
   watch(() => webBest.value?.id ?? null, (id) => (webBestId.value = id), { immediate: true });
-  /** 並びも n 回の収支の期待値の大きい順 (計算できない・予算不足は後ろ) */
-  const runProfit = (r: RouteResult): number => {
+  /** 並びも n 回の収支 (売る数を切り捨てた runProfit = 答えの大きな数字、12-23) の大きい順 (計算できない・予算不足は後ろ) */
+  const profitOf = (r: RouteResult): number => {
     const n = r.ok ? runsOf(r, amount.value) : null;
-    return n == null ? Number.NEGATIVE_INFINITY : n * r.ev;
+    return n == null ? Number.NEGATIVE_INFINITY : runProfit(r, n);
   };
   const views = computed<RouteView[]>(() =>
     [...g.routes.value]
-      .sort((a, b) => runProfit(b) - runProfit(a))
+      .sort((a, b) => profitOf(b) - profitOf(a))
       .map((r) => {
         const v = roi(r);
         const byBudget = compareMode.value === "budget";
@@ -167,16 +168,29 @@ export function useVaalWeb() {
   /**
    * 素材の単価を手で入れる (② の素材の「直す」と、収支の単価の「直す」の 1 つの口。高貴で、null = 相場に戻す)。
    * 打った単価は ④ の帳簿と ③ の道 (最も得・内訳・お気に入りの札) の両方に使う (③ UX の 1、ジェム部長の口 setMaterialOverride)。
-   * 現物を買う時の本体の値段は、現物の置き場へ (アプリの取引所の値と同じ所)。買うジェムの行 (buy…) は帳簿の単価だけ
+   * 現物を買う時の本体の値段は、現物の置き場へ (アプリの取引所の値と同じ所)。買うジェムの行 (buy…) は ② のジェムの値段へ
+   * (答えの買値と同じ 1 か所。前は帳簿の単価だけで答えに効かず、収支とずれた。12-23 オーナー 品質 23% を買う道)
    */
-  function setMaterial(key: RowKey, raw: number | null): void {
+  function setMaterial(key: RowKey, raw: number | null, typed?: TypedSale): void {
     // 0 以下は使えない = 相場に戻す (答えの側も 0 を使わない。収支だけ 0 が入って食い違っていた、12-22 総当たり D)
     const val = raw != null && raw > 0 ? raw : null;
-    if (key === "baseGem" && g.baseSource.value === "buy" && g.selected.value) setManualBasePrice(g.selected.value.en, val);
+    const sk = saleKeyOf(key);
+    if (sk) {
+      g.setSalePrice(sk, val, typed);
+      ledger.setUnit(key, null); // 前の収支の中の上書きは使わない (残すと帳簿の部品の側にだけ残る)
+    } else if (key === "baseGem" && g.baseSource.value === "buy" && g.selected.value) setManualBasePrice(g.selected.value.en, val);
     else {
       ledger.setUnit(key, val);
-      if (!key.startsWith("buy")) g.setMaterialOverride(key, val);
+      g.setMaterialOverride(key, val);
     }
+  }
+  /** 収支の売値を直す: レベル 21・品質 23%・完成品は ② のジェムの値段へ (答えも動く)、「その他」だけ収支の中の上書き (A-35 12-23) */
+  function setSale(key: EachKey, raw: number | null, typed?: TypedSale): void {
+    const sk = saleKeyOf(key);
+    if (sk) {
+      g.setSalePrice(sk, raw, typed);
+      ledger.setEach(key, null);
+    } else ledger.setEach(key, raw);
   }
 
   /** 「売値を相場に戻す」(Web): 左で打った 3 つの売値を消す (A-35 の Web の意味) と、帳簿の売値の上書きも消す */
@@ -236,6 +250,6 @@ export function useVaalWeb() {
   }
   watch([ledgerAttempts, () => exact.totals.value.profit], () => (kept.value = false));
 
-  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetOptions, budgetDisplay, amountKey, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, openGem, openLast, keepRecord, kept };
+  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetOptions, budgetDisplay, amountKey, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, setSale, openGem, openLast, keepRecord, kept };
 }
 export type VaalWeb = ReturnType<typeof useVaalWeb>;

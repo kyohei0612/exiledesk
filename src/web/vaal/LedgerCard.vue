@@ -3,9 +3,9 @@
   道と回数は ② の頭の「比べ方」1 か所に従う (12-22 に ① から移した。② のジェムの値段 3 つがそろうまで閉じる) (ここに選びを置かない)。単価・売値は ② の値を字で出すだけ (Web は収支の中だけの上書きが無い)。
   12-22 B-3 (オーナー「これで」): 1 本道の一番下の「▸ 収支をつける」の行で、使う時だけ開く (はじめ閉じる、v.ledgerOpen)。ジェムの値段 3 つがそろうまで出さない (「なるべく情報量減らして」)。
   使った数も売れた数も期待値が入った値 (手で直した欄だけ琥珀の枠と ×、空にした欄は 0)。12-23 オーナー「収支と下の、期待値が一緒にならないとおかしくないか デフォで期待値通りの結果を表示」:
-  何も触らなければ 収支 = 答えの大きな数字 (n 回の収支の期待値)。単価・売値は切り上げ・切り下げず答えと同じ値 (数え方は ledger-exact.ts、アプリの帳簿は今のまま)。
+  何も触らなければ 収支 = 答えの大きな数字 (n 回の収支。売れた数と原石は小数点で切り捨て、12-23 オーナー「なら切り捨てで小数点」)。単価・売値は切り上げ・切り下げず答えと同じ値 (数え方は ledger-exact.ts、アプリの帳簿は今のまま)。
   12-22 オーナー「デフォですうち入ってる場所は適正で表示して直すボタンで各自直せてそこだけ、その時にもプルダウンで選べる」:
-  単価・売値は適正の字 + 行ごとの「直す」(MoneyCell、② の素材と同じ形)。単価は ② の素材と同じ値 (setMaterial)、売値は収支の中だけの上書き (setEach)。
+  単価・売値は適正の字 + 行ごとの「直す」(MoneyCell、② の素材と同じ形)。単価は ② の素材と同じ値 (setMaterial)、売値・買うジェムの単価は ② のジェムの値段へ書く (setSale・setMaterial → setSalePrice、答えと 1 か所。12-23)、「その他」だけ収支の中の上書き (setEach)。
   費用・売上・合計は計算で出る物なので適正の字だけ。「数を期待値に戻す」は売れた数を消さない
   単価・売値・費用・売上は丸めない (12-23)。単価は ② の今の値 (固定した単価は使わない = 答えの道と同じ)
 -->
@@ -81,7 +81,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
           <tbody>
             <tr v-for="r in E.rows.value" :key="r.key">
               <td>{{ r.label }}<div v-if="r.hint" class="vw-dim">{{ hintOf(r.hint) }}</div></td>
-              <td class="vw-num" :data-k="tr('単価', 'Each')"><MoneyCell :value="r.unit" :hand="r.hand" :label="r.label" :ui="`vaal-ledger-each=${r.key}`" :reset-text="tr('相場に戻す', 'Reset')" @set="v.setMaterial(r.key, $event)" @reset="v.setMaterial(r.key, null)" /></td>
+              <td class="vw-num" :data-k="tr('単価', 'Each')"><MoneyCell :value="r.unit" :hand="r.hand" :label="r.label" :ui="`vaal-ledger-each=${r.key}`" :reset-text="tr('相場に戻す', 'Reset')" @set="(ex, t) => v.setMaterial(r.key, ex, t)" @reset="v.setMaterial(r.key, null)" /></td>
               <td class="vw-num" :data-k="tr('1 回の数', 'Per try')">{{ r.perAttempt == null ? "—" : fmtQty(r.perAttempt) }}</td>
               <td class="vw-num whitespace-nowrap" :data-k="tr('使った数', 'Used')" @focusout="onUsedOut(r.key, $event)">
                 <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="{ 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
@@ -97,7 +97,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
           <tbody>
             <tr v-for="s in E.sales.value" :key="s.qtyKey">
               <td>{{ s.label }}</td>
-              <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell :value="s.price" :hand="s.each != null" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" :reset-text="tr('値段に戻す', 'Reset')" @set="L.setEach(s.eachKey, $event)" @reset="L.setEach(s.eachKey, null)" /></td>
+              <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell :value="s.price" :hand="s.hand" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" :reset-text="tr('値段に戻す', 'Reset')" @set="(ex, t) => v.setSale(s.eachKey, ex, t)" @reset="L.setEach(s.eachKey, null)" /></td>
               <td />
               <td class="vw-num whitespace-nowrap" :data-k="tr('売れた数', 'Sold')" @focusout="onSoldOut(s.qtyKey, $event)">
                 <CountInput width="w-16" :model-value="s.override ?? null" :placeholder-value="s.auto" :placeholder-text="fmtQty(s.auto)" :class="{ 'vw-hand': s.override != null }" @update:model-value="L.setSoldValue(s.qtyKey, $event ?? 0)" />
@@ -112,7 +112,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
       <div class="vw-sum">
         <div><small>{{ tr("収支", "Profit") }}</small><b :class="evClass(E.totals.value.profit)" data-vaal-ledger-profit>{{ inUnit(E.totals.value.profit, sumUnit, true) }}</b></div>
         <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ inUnit(E.totals.value.perFinished, sumUnit) }}</b></div>
-        <span class="vw-dim self-end">{{ tr("数は期待値で入っているので、何も直さなければ収支は上の答えの期待値と同じ。琥珀の枠 = 手で打った数 (空にした欄は 0、× で期待値へ)。「全部 0 に」で全部の数を 0 にして実際の数を打てる", "Counts start at the expected value, so left as is the profit equals the estimate above. Amber = typed count (an emptied box counts as 0; × puts it back to expected). “Reset all” sets every count to 0 so you can type your real counts") }}<br />{{ tr("単価・売値は上の答えと同じ値で計算する (切り上げ・切り下げない)", "Prices are the same values the estimate uses (no rounding)") }}</span>
+        <span class="vw-dim self-end">{{ tr("数は期待値で入っているので (売れた数と原石は小数点で切り捨て)、何も直さなければ収支は上の答えと同じ。琥珀の枠 = 手で打った数 (空にした欄は 0、× で期待値へ)。「全部 0 に」で全部の数を 0 にして実際の数を打てる", "Counts start at the expected value (sold gems and uncut gems rounded down), so left as is the profit equals the estimate above. Amber = typed count (an emptied box counts as 0; × puts it back to expected). “Reset all” sets every count to 0 so you can type your real counts") }}<br />{{ tr("単価・売値は上の答えと同じ値で計算する (切り上げ・切り下げない)", "Prices are the same values the estimate uses (no rounding)") }}</span>
       </div>
     </template>
   </section>

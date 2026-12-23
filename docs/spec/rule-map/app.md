@@ -34,11 +34,11 @@
 | A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:curLabel |
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
 | A-30 | 印 | src/views/GemCorrupt.vue:<template>・src/web/release-flags.ts:RELEASED・src/web/vaal/VaalWebPage.vue:<template>・src/web/vaal/use-vaal-web.ts:(頭) |
-| A-31 | 印 | scripts/check-gem-math.mjs:byId・scripts/check-gem-math.mjs:most・src/views/GemCorrupt.vue:<template>・src/views/gem-corrupt/RoutesPanel.vue:<template>・src/views/gem-corrupt/gem-sources.ts:(頭) ほか 6 |
+| A-31 | 印 | scripts/check-gem-math.mjs:byId・scripts/check-gem-math.mjs:most・src/views/GemCorrupt.vue:<template>・src/views/gem-corrupt/RoutesPanel.vue:<template>・src/views/gem-corrupt/gem-sources.ts:(頭) ほか 9 |
 | A-32 | 印 | scripts/check-gem-math.mjs:P5・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/AssumptionsPanel.vue:<template>・src/web/vaal/StepInputs.vue:<template>・src/web/vaal/StepPrices.vue:<template> |
 | A-33 | 印 | scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/expected-value.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:marketOnlyExchange・src/views/gem-corrupt/quick-best.ts:(頭) ほか 9 |
-| A-34 | 印 | src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:tradeUrl・src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:useGemSale ほか 5 |
-| A-35 | 印 | scripts/check-gem-math.mjs:byId・src/components/CountInput.vue:expected・src/components/CountInput.vue:<template>・src/views/gem-corrupt/LedgerPanel.vue:<template>・src/views/gem-corrupt/MaterialsPanel.vue:counts ほか 13 |
+| A-34 | 印 | src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:tradeUrl・src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:useGemSale ほか 6 |
+| A-35 | 印 | scripts/check-gem-math.mjs:byId・scripts/check-vaal-look.mjs:led0・src/components/CountInput.vue:expected・src/components/CountInput.vue:<template>・src/views/gem-corrupt/LedgerPanel.vue:<template> ほか 16 |
 | A-36 | 印 | scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/model-routes.ts:routeLabel・src/views/gem-corrupt/quick-best.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:watch ほか 5 |
 | A-40 | 印 | scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-cargo-test.mjs:(頭)・src-tauri/src/lib.rs:<rust>・src-tauri/src/trade2/gate.rs:<rust>・src-tauri/src/trade2/pace.rs:<rust> ほか 2 |
 | A-41 | 印 | src/components/WatchToggleButton.vue:<template>・src/state/watch-replace.ts:(頭)・src/state/watch-settings-defaults.ts:WatchSettings・src/state/watch-settings.ts:(頭)・src/state/watch-settings.ts:dropWatchGem ほか 4 |

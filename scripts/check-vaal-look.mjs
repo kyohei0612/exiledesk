@@ -46,7 +46,8 @@ const inputs = src["StepPrices.vue"] ?? "";
 const cmpRow = src["CompareRow.vue"] ?? "";
 const led0 = src["LedgerCard.vue"] ?? "";
 if (!/v-for="row in SALE_ROWS"/.test(inputs) || !/g\.tradeUrl\(row\.key\)/.test(inputs) || !/<NumStep v-model="saleModel\[row\.key\]/.test(inputs)) bad.push("U-49g ③ StepPrices.vue に 3 つの売値の手入力と「トレードへ」が無い");
-// ② のジェムの値段を直すのは ② だけ。収支の売値の「直す」(setEach) は収支の中だけの上書き (オーナー 12-22「直すボタンで各自直せてそこだけ」)
+// ② のジェムの値段を直す欄は ② だけ。収支の買うジェムの単価・3 つの売値の「直す」は ② のジェムの値段へ書く口 (setSale・setMaterial → setSalePrice) を通し、
+// 答えも動く (「その他」だけ収支の中の上書き setEach、app.md A-35 12-23 オーナー「期待値の計算と収支の期待値が合わんから抜けてそう」)。g.sale を直に書かない
 for (const f of ["LedgerCard.vue", "RouteCards.vue"]) if (/g\.sale\.value\[/.test(src[f] ?? "")) bad.push(`U-49g ③ ${f} が ② のジェムの値段を直している (段 ② の 1 か所だけ)`);
 if (/setEach\(/.test(src["RouteCards.vue"] ?? "")) bad.push("U-49g ③ RouteCards.vue に売値の入力がある");
 // ④

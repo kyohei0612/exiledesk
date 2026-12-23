@@ -24,6 +24,11 @@ const cardUnit = (x: RouteView) => unitFor([x.r.expectedCost, x.run?.cost, x.run
 const runs = (x: RouteView): number => x.run?.attempts ?? 0;
 /** 結果の内訳の 1 行 = n 回のうちその結果になる見込みの回数と、収支の期待値への分 (n × 率 × その結果の損益)。足すと大きな数字 */
 const outRows = (x: RouteView) => x.r.outcomes.map((o) => ({ o, times: runs(x) * o.p, share: runs(x) * o.p * o.profit }));
+/**
+ * 売る数の切り捨ての分 = 合計 (runProfit、売る数を整数に切り捨てた答え) − 行の和 (n × 1 回の期待収支)。0 か − (12-23 A-31、オーナー「なら切り捨てで小数点」)。
+ * 行は見込みの回数のまま出し、差を 1 行で見せて合計を大きな数字にそろえる
+ */
+const floorShare = (x: RouteView): number => (x.run ? x.run.profit - runs(x) * x.r.ev : 0);
 const outUnit = (x: RouteView) => unitFor([...outRows(x).map((r) => r.share), x.run?.profit]);
 // 千の区切りは付けるが末尾の 0 は残す (列の桁をそろえる「約 40.0 回」。12-22 総当たり2)
 const timesText = (t: number): string => {
@@ -61,6 +66,7 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
             <td class="vw-num">{{ timesText(row.times) }}</td>
             <td class="vw-num" :class="evClass(row.share)">{{ inUnit(row.share, outUnit(c), true) }}</td>
           </tr>
+          <tr v-if="Math.abs(floorShare(c)) > 1e-6" data-vaal-floor-row><td>{{ tr("売る数の切り捨て", "Rounded down to whole gems") }}<div class="vw-dim">{{ tr("売れる見込みの数を整数にした分", "Expected sales cut to whole gems") }}</div></td><td /><td /><td class="vw-num" :class="evClass(floorShare(c))">{{ inUnit(floorShare(c), outUnit(c), true) }}</td></tr>
           <tr><td>{{ tr("合計 (収支の期待値)", "Total (expected profit)") }}</td><td /><td class="vw-num">{{ timesText(runs(c)) }}</td><td class="vw-num" :class="evClass(c.run.profit)"><b>{{ inUnit(c.run.profit, outUnit(c), true) }}</b></td></tr>
         </tbody>
       </table></div>

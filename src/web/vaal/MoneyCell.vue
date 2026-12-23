@@ -26,7 +26,8 @@ const props = defineProps<{
   /** 「戻す」の字 */
   resetText: string;
 }>();
-const emit = defineEmits<{ set: [ex: number | null]; reset: [] }>();
+/** set の 2 つ目 = 打った数と単位 (収支の売値・買値を ② のジェムの値段へ書く時に、打った単位のまま残す。A-34・A-35) */
+const emit = defineEmits<{ set: [ex: number | null, typed?: { v: number; c: DisplayCurrency }]; reset: [] }>();
 
 const editing = ref(false);
 /** 選んだ単位 (空 = 適正)。ページの中で行ごとに覚える (畳む・タブを替えるで部品が作り直されても消えない、12-22) */
@@ -45,12 +46,12 @@ const shown = computed<number | null>(() => {
 function pick(c: UnitChoice): void {
   const typed = shown.value;
   picked.value = c === "auto" ? null : c;
-  if (c !== "auto" && typed != null) emit("set", typed * rateOf(c));
+  if (c !== "auto" && typed != null) emit("set", typed * rateOf(c), { v: typed, c });
 }
 /** 欄に打った時は、その時の単位も覚える (適正の単位で打った後に開き直しても同じ単位で出す) */
 function typed(x: number | null): void {
   if (x != null) picked.value = cur.value;
-  emit("set", x == null ? null : x * rateOf(cur.value));
+  emit("set", x == null ? null : x * rateOf(cur.value), x == null ? undefined : { v: x, c: cur.value });
 }
 function reset(): void {
   emit("reset");
