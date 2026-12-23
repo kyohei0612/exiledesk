@@ -12,7 +12,7 @@ import BaseCard from "../../components/decor/BaseCard.vue";
 import type { BudgetRisk, RouteResult } from "./model";
 import { evClass, money, pct, unit } from "./ui";
 import type { useGemCorrupt } from "./useGemCorrupt";
-import { finishedCountText, type RunAmountApi } from "./run-amount";
+import { finishedFloorText, type RunAmountApi } from "./run-amount";
 
 const props = defineProps<{ g: ReturnType<typeof useGemCorrupt>; run: RunAmountApi }>();
 const run = props.run;
@@ -71,7 +71,7 @@ const summary = computed(() => {
           <template v-if="summary.buyFinished">今の相場では、どの経路も<span class="font-display text-[var(--exile-color-accent-focus)]">完成品を買う</span>より損です。</template>
           <template v-else>
             今の相場なら <span class="font-display text-[var(--exile-color-accent-focus)]">{{ summary.label }}</span> が一番得:
-            {{ runText(summary.risk) }} {{ finishedCountText(summary.risk.expectedFinished) }} · 収支の期待値
+            {{ runText(summary.risk) }} {{ finishedFloorText(summary.risk.finishedFloor, summary.risk.runsForOne) }} · 収支の期待値
             <span class="font-display tabular-nums text-[16px]" :class="evClass(summary.risk.profit)">{{ money(summary.risk.profit, true) }}</span>
             <span class="text-[12px] text-[var(--exile-color-text-secondary)]">(赤字になる確率 {{ pct(summary.risk.pLoss) }})</span>
           </template>
@@ -101,7 +101,7 @@ const summary = computed(() => {
                     <td class="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap">{{ byBudget ? "約 " : "" }}{{ x.risk.attempts }} 回</td>
                     <td class="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap">{{ money(x.risk.cost) }}</td>
                     <td class="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap text-[14px]" :class="evClass(isBase(x.r) ? null : x.risk.profit)">{{ isBase(x.r) ? "0 (基準)" : money(x.risk.profit, true) }}</td>
-                    <td class="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap">{{ finishedCountText(x.risk.expectedFinished) }}</td>
+                    <td class="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap">{{ finishedFloorText(x.risk.finishedFloor, x.risk.runsForOne) }}</td>
                     <td class="py-1.5 pl-3 text-right tabular-nums">{{ isBase(x.r) ? "—" : pct(x.risk.pLoss) }}</td>
                     <td class="py-1.5 pl-3 text-right tabular-nums">{{ pct(x.risk.pAnyFinished) }}</td>
                     <td class="py-1.5 pl-3 text-right whitespace-nowrap">
@@ -129,6 +129,12 @@ const summary = computed(() => {
                           <td class="py-0.5 pr-1">{{ row.o.label }}</td>
                           <td class="py-0.5 text-right tabular-nums w-20">約 {{ row.times.toFixed(1) }} 回</td>
                           <td class="py-0.5 text-right tabular-nums w-28" :class="evClass(row.share)">{{ money(row.share, true) }}</td>
+                        </tr>
+                        <!-- 答えは売る物の数を切り捨てて数える (A-31 12-23)。行の分 (回数 × 率) との差をここに出し、合計を大きな数字と合わせる -->
+                        <tr v-if="Math.abs(x.risk.profit - x.risk.attempts * x.r.ev) > 1e-9" class="border-t border-[var(--exile-color-border-subtle)]">
+                          <td class="py-0.5 pr-1">個数の切り捨て (完成品などを整数に)</td>
+                          <td />
+                          <td class="py-0.5 text-right tabular-nums w-28" :class="evClass(x.risk.profit - x.risk.attempts * x.r.ev)">{{ money(x.risk.profit - x.risk.attempts * x.r.ev, true) }}</td>
                         </tr>
                         <tr class="border-t border-[var(--exile-color-border-subtle)]">
                           <td class="py-0.5 pr-1">合計 (収支の期待値)</td>

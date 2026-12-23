@@ -37,11 +37,13 @@ const check = (name, ok, detail) => { console.log(`${ok ? "[OK]  " : "[NG]  "} $
 // ---------------------------------------------------------------------------
 // 個数の連鎖 (model.ts は純粋関数なのでそのまま読める)
 // ---------------------------------------------------------------------------
-const { evaluateRoutes, expectedCounts, expectedSales, DEFAULT_PARAMS, bestByRun, budgetRisk } = await bundle("src/views/gem-corrupt/model.ts", "model.mjs");
+const { evaluateRoutes, expectedCounts, expectedSales, DEFAULT_PARAMS, bestByRun, budgetRisk, runProfit: floorProfit } = await bundle("src/views/gem-corrupt/model.ts", "model.mjs");
 // 素材 (高貴): 完成品が高く、23% に結晶を賭ける価値がある相場にする
 const m = { baseGem: 3, gcp: 10, perfectJeweller: 5, vaal: 6, crystal: 12, uncut20: 4 };
 const s = { level21: 500, quality23: 400, finished: 3000 };
-const routes = evaluateRoutes(m, s, DEFAULT_PARAMS);
+// 外れを売る仕組み (前提で外れの値打ちを入れた時) の照らしは外れ 0.5 で。既定 (0 = 捨てる、12-23) は下の A-32 の節
+const P5 = { ...DEFAULT_PARAMS, leftoverFraction: 0.5 };
+const routes = evaluateRoutes(m, s, P5);
 const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
 {
   const r = byId.craft;
@@ -84,10 +86,10 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
   const ok = routes.filter((r) => r.ok);
   for (const amount of [{ attempts: 10 }, { attempts: 100 }, { budget: 2000 }, { budget: 20000 }]) {
     const nOf = (r) => ("attempts" in amount ? amount.attempts : r.expectedCost > amount.budget ? null : Math.floor(amount.budget / r.expectedCost + 1e-9));
-    const most = ok.filter((r) => nOf(r) != null).reduce((a, r) => (a == null || nOf(r) * r.ev > nOf(a) * a.ev ? r : a), null);
+    const most = ok.filter((r) => nOf(r) != null).reduce((a, r) => (a == null || floorProfit(r, nOf(r)) > floorProfit(a, nOf(a)) ? r : a), null); // n 回の収支は売る物の数を切り捨て (A-31 12-23)
     const b = bestByRun(routes, amount);
     const risk = b ? budgetRisk(b, "attempts" in amount ? amount.attempts * b.expectedCost : amount.budget) : null;
-    check(`最も得 = ${JSON.stringify(amount)} の収支の期待値が一番大きい道`, !!b && b.id === most?.id && !!risk && Math.abs(risk.profit - nOf(b) * b.ev) < 1e-6,
+    check(`最も得 = ${JSON.stringify(amount)} の収支の期待値が一番大きい道`, !!b && b.id === most?.id && !!risk && Math.abs(risk.profit - floorProfit(b, nOf(b))) < 1e-6,
       `best=${b?.id} 一番大きい=${most?.id} n=${b ? nOf(b) : "—"} 収支=${risk?.profit.toFixed(1)}`);
   }
 }
@@ -114,7 +116,7 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
 // 12-22 総当たり H: 完成品が原石より安い (3 < 原石 4) 時も、出来た完成品は完成の率と見込みに数える (内訳の「完成品 約 n 回」とそろえる)。
 // 原石は売る物だけ: 23% を買って 40 回 = 当たり 25% → 完成品 10 (売らない、原石 0)・外れ 25% → 10 (200 > 4 で売る、原石 10)・破壊 50%
 {
-  const cheap = Object.fromEntries(evaluateRoutes(m, { level21: 500, quality23: 400, finished: 3 }, DEFAULT_PARAMS).map((r) => [r.id, r]));
+  const cheap = Object.fromEntries(evaluateRoutes(m, { level21: 500, quality23: 400, finished: 3 }, P5).map((r) => [r.id, r]));
   const r = cheap.buy23;
   const c = expectedCounts(r, 40);
   check("H 完成品が原石より安い: 完成の率 25% (売らない完成品も数える)", r.ok && Math.abs(r.pFinished - 0.25) < 1e-9, `pFinished=${r.pFinished}`);
@@ -128,7 +130,7 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
 }
 // 12-22 総当たり G: 外れが原石代より安く売らない時も、収支の「その他」の既定の売値は外れの値打ち (23% 400 × 0.5 = 200、原石 300)
 {
-  const g = Object.fromEntries(evaluateRoutes({ ...m, uncut20: 300 }, s, DEFAULT_PARAMS).map((r) => [r.id, r]));
+  const g = Object.fromEntries(evaluateRoutes({ ...m, uncut20: 300 }, s, P5).map((r) => [r.id, r]));
   const e = expectedSales(g.buy23);
   check("G 売らない外れの売値 = 200 (「—」にしない)、売る数は 0", e.other.qty === 0 && e.other.price === 200, JSON.stringify(e.other));
 }
@@ -137,6 +139,24 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
   const r = byId.craftPlain;
   const q23 = r.outcomes.find((o) => o.sale === "quality23");
   check("自作の 23% 行は原石を 1 使う", !!q23 && q23.uncut === 1, `uncut=${q23?.uncut}`);
+}
+// A-32 既定は外れを捨てる (オーナー 12-23「ハズレは捨てる前提で計算してくれまず」): どの道も外れを売らず、外れに原石を使わない。収支の「その他」の売値は 0
+{
+  check("A-32 既定の外れの値打ち = 0 (捨てる)", DEFAULT_PARAMS.leftoverFraction === 0, `leftoverFraction=${DEFAULT_PARAMS.leftoverFraction}`);
+  const d = Object.fromEntries(evaluateRoutes(m, s, DEFAULT_PARAMS).map((r) => [r.id, r]));
+  for (const x of Object.values(d).filter((y) => y.ok)) {
+    const sold = x.outcomes.filter((o) => (o.made ?? o.sale) === "other" && o.gross > 0);
+    const e = expectedSales(x);
+    check(`A-32 既定で外れを売らない (${x.id})`, sold.length === 0 && e.other.qty === 0 && (e.other.price === 0 || e.other.price === null), `売る外れ ${sold.length} / その他 ${JSON.stringify(e.other)}`);
+  }
+  const c = expectedCounts(d.buy23, 40);
+  check("A-32 既定の 23% を買う道 40 回: 原石は完成品の 10 だけ (外れ 10 に使わない)", c.finished === 10 && c.uncut20 === 10, JSON.stringify(c));
+  const c2 = expectedCounts(d.craft, 200);
+  check("A-32 既定の自作 200 回: 原石は完成品の 3 だけ", c2.finished === 3 && c2.uncut20 === 3, JSON.stringify(c2));
+  // オーナーの例 (ヘラルドオブアイス・品質 23% を買って結晶・15 回、神で: 買値 2・結晶 13.9 カオス (1 神 = 55 カオス)・原石 3.33・完成品 17)
+  const own = evaluateRoutes({ ...m, crystal: 13.9 / 55, uncut20: 3.33 }, { level21: 5, quality23: 2, finished: 17 }, DEFAULT_PARAMS).find((r) => r.id === "buy23");
+  const hand = 15 * (0.25 * (17 - 3.33) - 2 - 13.9 / 55);
+  check("A-32 オーナーの例 15 回 = 手計算 (外れは捨てる)", Math.abs(own.ev * 15 - hand) < 1e-9, `答え ${(own.ev * 15).toFixed(3)} 神 / 手 ${hand.toFixed(3)} 神`);
 }
 
 // ---------------------------------------------------------------------------
@@ -211,10 +231,10 @@ try {
     g.sale.value = c.sale;
     g.params.value = c.params;
     const b = v.bestByRun(g.routes.value, { attempts: 20 });
-    const ui = b.ev * 20;
+    const ui = floorProfit(b, 20);
     const q = v.quickBest(gem);
     check(`A-36 quickBest = Web の最も得 (20 回の収支の期待値、${JSON.stringify(c.sale)})`, !!q && q.route === b.id && q.attempts === 20 && Math.abs(q.expected - ui) < 1e-9, `best=${b.id} ${ui.toFixed(3)} / quickBest=${q?.route} ${q?.expected.toFixed(3)} 名前=${v.routeLabel(b.id)}`);
-    const most = Math.max(...g.routes.value.filter((r) => r.ok).map((r) => r.ev * 20));
+    const most = Math.max(...g.routes.value.filter((r) => r.ok).map((r) => floorProfit(r, 20)));
     check(`A-36 Web の最も得は 20 回の収支の期待値が一番大きい道 (${JSON.stringify(c.sale)})`, Math.abs(ui - most) < 1e-9, `best=${ui.toFixed(3)} 一番大きい=${most.toFixed(3)}`);
   }
   // A-33 Web の ② で打った素材の単価は ③ の道にも入り、ジェムごとに覚えて quickBest も使う
@@ -230,7 +250,7 @@ try {
       `ev ${before.toFixed(2)} → ${after.ev.toFixed(2)}`);
     const q = v.quickBest(gem);
     const wb = v.bestByRun(g.routes.value, { attempts: 10 });
-    const ui = wb.ev * 10;
+    const ui = floorProfit(wb, 10);
     check("A-33 quickBest も覚えた上書きを使う", !!q && q.route === wb.id && Math.abs(q.expected - ui) < 1e-9, `best=${wb.id} ${ui.toFixed(3)} / quickBest=${q?.route} ${q?.expected.toFixed(3)}`);
     v.saveSetup(gem.en, { attempts: 5, mode: "count" });
     const g2 = v.useGemCorrupt({ sale: v.useGemSaleManual });
@@ -264,6 +284,86 @@ try {
   check("A-36 打った売値は時刻付きで新しい (3 日の線の内)", age.at != null && age.stale === false, JSON.stringify(age));
 } catch (e) {
   check("A-36 quickBest の検算 (読み込み)", false, String(e).slice(0, 200));
+}
+
+// ---------------------------------------------------------------------------
+// A-31 答えの n 回の収支は売る物の数を切り捨てた整数で数える (オーナー 12-23「3.8個できたら17神くらいプラスよねって話ね」
+// 「なら切り捨てで小数点。そしたら最低限の期待値出るやん」)。費用 (本体・素材・結晶) は n 回分の期待値のまま、原石は売る数だけ
+// ---------------------------------------------------------------------------
+{
+  const { runProfit, floorSales, finishedFloor, runsForOneFinished } = await bundle("src/views/gem-corrupt/model.ts", "model31.mjs");
+  const mm = { ...m, crystal: 13.9 / 55, uncut20: 3.33 };
+  const own = evaluateRoutes(mm, { level21: 5, quality23: 2, finished: 17 }, DEFAULT_PARAMS).find((r) => r.id === "buy23");
+  const hand = 3 * (17 - 3.33) - 15 * (2 + 13.9 / 55); // 15 × 25% = 3.75 → 3 個
+  check("A-31 オーナーの例 15 回: 完成品 3 個 (切り捨て)・n 回の収支 = 手計算", finishedFloor(own, 15) === 3 && floorSales(own, 15).finished.qty === 3 && Math.abs(runProfit(own, 15) - hand) < 1e-9,
+    `収支 ${runProfit(own, 15).toFixed(4)} / 手 ${hand.toFixed(4)} 神 (切り捨てない期待値 ${(15 * own.ev).toFixed(4)})`);
+  check("A-31 1 回は完成品 0 個で費用だけ (1 個になるのは 4 回から)", finishedFloor(own, 1) === 0 && Math.abs(runProfit(own, 1) + (2 + 13.9 / 55)) < 1e-9 && runsForOneFinished(own) === 4 && finishedFloor(own, 4) === 1,
+    `1 回 ${runProfit(own, 1).toFixed(4)} / 1 個になる回数 ${runsForOneFinished(own)}`);
+  for (const x of routes.filter((y) => y.ok)) {
+    const fs = Object.values(floorSales(x, 2800));
+    const gap = runProfit(x, 2800) - 2800 * x.ev;
+    const room = fs.reduce((t, s) => t + Math.abs(s.net), 0); // 切り捨てで減るのは売る物の行ごとに 1 個分の net まで
+    check(`A-31 切り捨ての差は売る物の行ごとに 1 個分まで (${x.id}、2800 回)`, gap <= 1e-9 && gap >= -room - 1e-9, `差 ${gap.toFixed(3)} / 幅 ${room.toFixed(3)}`);
+    check(`A-31 切り捨ては期待値より大きくならない (${x.id}、15 回)`, runProfit(x, 15) <= 15 * x.ev + 1e-9, `${runProfit(x, 15).toFixed(3)} ≤ ${(15 * x.ev).toFixed(3)}`);
+    const risk = budgetRisk(x, 15 * x.expectedCost);
+    check(`A-31 budgetRisk の profit = runProfit (${x.id})`, !!risk && Math.abs(risk.profit - runProfit(x, 15)) < 1e-9, `${risk?.profit} / ${runProfit(x, 15)}`);
+  }
+  const b = bestByRun(routes, { attempts: 15 });
+  const most = routes.filter((y) => y.ok).reduce((a, r) => (a == null || runProfit(r, 15) > runProfit(a, 15) ? r : a), null);
+  check("A-31 最も得は切り捨てた n 回の収支が一番大きい道", b?.id === most?.id, `best=${b?.id} 一番大きい=${most?.id}`);
+}
+
+// ---------------------------------------------------------------------------
+// A-35 Web の収支 = 答え (12-23): 何も触らない時も、収支で売値・買値を直した時も (直すと ② のジェムの値段に入る)。
+// 売れた数・原石の既定は答えと同じ切り捨てた数 (A-31)
+// ---------------------------------------------------------------------------
+try {
+  const { writeFileSync } = await import("node:fs");
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const src = (f) => JSON.stringify(join(process.cwd(), "src", f).replace(/\\/g, "/"));
+  const entry = join(dir, "a35.ts");
+  writeFileSync(entry, [
+    `export { marketStore } from ${src("state/market-store.ts")};`,
+    `export { useVaalWeb } from ${src("web/vaal/use-vaal-web.ts")};`,
+    `export { GEMS } from ${src("views/gem-corrupt/gem-list.ts")};`,
+  ].join("\n"));
+  const w = await bundle(entry, "a35.mjs");
+  const D = 300, C = D / 55; // 1 神 = 300 高貴 = 55 カオス
+  w.marketStore.league.value = { Value: "Check35", DivinePrice: D, ChaosDivinePrice: 55 };
+  const it = (ApiId, CurrentPrice) => ({ ApiId, Text: ApiId, CurrentPrice, ItemId: 1 });
+  w.marketStore.items.value = [it("uncut-skill-gem-16", 2.5), it("uncut-skill-gem-20", 3.33 * D), it("gcp", 1.2), it("perfect-jewellers-orb", 40), it("vaal", 2), it("crystallised-corruption", 13.9 * C)];
+  const gem = w.GEMS.find((x) => !x.spirit && !x.buyOnly && x.kind === "skill");
+  const v = w.useVaalWeb();
+  v.openGem(gem);
+  v.g.typedSale.value = { level21: { v: 5, c: "divine" }, quality23: { v: 2, c: "divine" }, finished: { v: 17, c: "divine" } };
+  v.attempts.value = 15;
+  v.chooseRoute("buy23");
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  await tick();
+  const ans = () => v.chosen.value.run.profit; // 答えの大きな数字
+  const hand = (F, B) => 3 * (F - 3.33) - 15 * (B + 13.9 / 55); // 神。完成品 3 個 (切り捨て)・外れは捨てる
+  const same = (msg) => check(`A-35 ${msg}: 収支 = 答え`, Math.abs(v.exact.totals.value.profit - ans()) < 1e-6, `収支 ${(v.exact.totals.value.profit / D).toFixed(4)} 神 / 答え ${(ans() / D).toFixed(4)} 神`);
+  check("A-35 品質 23% を買う道 15 回 (完成品 17 神) の答え = 手計算", v.ledger.ledgerRouteId.value === "buy23" && v.chosen.value.r.id === "buy23" && Math.abs(ans() / D - hand(17, 2)) < 1e-6, `答え ${(ans() / D).toFixed(4)} / 手 ${hand(17, 2).toFixed(4)} 神`);
+  same("何も触らない");
+  const fin = v.exact.sales.value.find((s) => s.slot === "finished");
+  const unc = v.exact.rows.value.find((r) => r.key === "uncut20");
+  check("A-35 収支の既定の数 = 切り捨て (完成品 3・原石 3)", fin?.qty === 3 && Math.abs((unc?.qty ?? 0) - 3) < 1e-9, `完成品 ${fin?.qty} 原石 ${unc?.qty}`);
+  v.setSale("eachFinished", 17.654 * D, { v: 17.654, c: "divine" });
+  await tick();
+  const t = v.g.typedSale.value.finished;
+  check("A-35 収支の完成品の売値を直すと ② の値段に打った数と単位で入る", !!t && t.v === 17.654 && t.c === "divine" && v.ledger.ledger.value.eachFinished == null, JSON.stringify(t));
+  check("A-35 直した後の答え = 手計算 (17.654 神)", Math.abs(ans() / D - hand(17.654, 2)) < 1e-6, `答え ${(ans() / D).toFixed(4)} / 手 ${hand(17.654, 2).toFixed(4)} 神`);
+  same("完成品の売値を直した");
+  v.setMaterial("buyQuality23", 2.5 * D, { v: 2.5, c: "divine" });
+  await tick();
+  check("A-35 収支の買うジェムの単価を直すと ② の品質 23% に入る", Math.abs(v.g.calcSale.value.quality23 - 2.5 * D) < 1e-9 && v.ledger.ledger.value.unit.buyQuality23 == null, `${v.g.calcSale.value.quality23}`);
+  same("買値を直した");
+  v.setSale("eachOther", 0.5 * D);
+  await tick();
+  check("A-35 「その他」は収支の中の上書き (② に置き場が無い)", v.ledger.ledger.value.eachOther === 0.5 * D && v.g.calcSale.value.finished === 17.654 * D, `eachOther=${v.ledger.ledger.value.eachOther}`);
+} catch (e) {
+  check("A-35 Web の収支の上書き (読み込み)", false, String(e).slice(0, 300));
 }
 
 console.log(ng === 0 ? "\n全部 OK" : `\nNG ${ng} 件`);

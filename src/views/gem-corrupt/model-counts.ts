@@ -114,6 +114,65 @@ export function expectedSales(r: RouteResult): Record<SaleSlot, { qty: number; p
   return out;
 }
 
+/** 個数の切り捨て (+1e-9 は 15 × 0.2 = 2.9999… の誤差よけ) */
+const floorCount = (x: number): number => (Number.isFinite(x) && x > 0 ? Math.floor(x + 1e-9) : 0);
+
+export interface FloorSale {
+  /** n 回で売る数 (回数 × 1 回の期待の数 を切り捨てた整数) */
+  qty: number;
+  /** 1 個の売値 (売る物の平均、原石代を引く前) */
+  price: number | null;
+  /** 1 個に使う原石の数 (売る物の平均。原石で上げて売る物は 1、そのまま売る物は 0) */
+  uncut: number;
+  /** 1 個の売値 − 原石代 (売る物の平均) */
+  net: number;
+}
+/**
+ * n 回で売る物の数を切り捨てた整数で (A-31、オーナー 12-23「3.8個できたら17神くらいプラスよねって話ね」
+ * 「なら切り捨てで小数点。そしたら最低限の期待値出るやん」)。売る物の行ごと (レベル 21・品質 23%・完成品・その他) に切り捨てる
+ */
+export function floorSales(r: RouteResult, attempts: number): Record<SaleSlot, FloorSale> {
+  const n = Math.max(0, Math.floor(attempts));
+  const acc: Record<SaleSlot, { p: number; gross: number; uncut: number; net: number }> = {
+    level21: { p: 0, gross: 0, uncut: 0, net: 0 }, quality23: { p: 0, gross: 0, uncut: 0, net: 0 },
+    finished: { p: 0, gross: 0, uncut: 0, net: 0 }, other: { p: 0, gross: 0, uncut: 0, net: 0 },
+  };
+  for (const o of r.ok ? r.outcomes : []) {
+    if (!o.sale || !(o.p > 0)) continue;
+    const a = acc[o.sale];
+    a.p += o.p; a.gross += o.p * o.gross; a.uncut += o.p * o.uncut; a.net += o.p * o.net;
+  }
+  const out = {} as Record<SaleSlot, FloorSale>;
+  for (const k of Object.keys(acc) as SaleSlot[]) {
+    const a = acc[k];
+    out[k] = a.p > 0 ? { qty: floorCount(n * a.p), price: a.gross / a.p, uncut: a.uncut / a.p, net: a.net / a.p } : { qty: 0, price: null, uncut: 0, net: 0 };
+  }
+  return out;
+}
+/**
+ * n 回の収支 = 答えの大きな数字 (A-31)。売る物の数だけ切り捨てた整数で数え (原石も売る物の数だけ)、ほかの費用 (本体・素材・結晶) は n 回分の期待値のまま。
+ * 切り捨てなければ n × ev と同じ (ev = Σ p·net − 原石を除く 1 回の費用)
+ */
+export function runProfit(r: RouteResult, attempts: number): number {
+  if (!r.ok || !Number.isFinite(r.ev)) return Number.NaN;
+  const n = Math.max(0, Math.floor(attempts));
+  const sales = floorSales(r, n);
+  let expectedNet = 0;
+  for (const o of r.outcomes) if (o.sale && o.p > 0) expectedNet += o.p * o.net;
+  const costNoUncut = expectedNet - r.ev; // 1 回の費用のうち原石を除いた物
+  let revenue = 0;
+  for (const s of Object.values(sales)) revenue += s.qty * s.net;
+  return revenue - n * costNoUncut;
+}
+/** n 回で出来上がる完成品の数 (売らない完成品も数える = 完成の率 × 回数 を切り捨て)。答えの下の「完成品 3 個 (切り捨て)」 */
+export function finishedFloor(r: RouteResult, attempts: number): number {
+  return r.ok ? floorCount(Math.max(0, Math.floor(attempts)) * r.pFinished) : 0;
+}
+/** 完成品が切り捨てで 1 個になる一番少ない回数 (完成品が出ない道は null)。回数が少なく 0 個の時の案内に */
+export function runsForOneFinished(r: RouteResult): number | null {
+  return r.ok && r.pFinished > 0 ? Math.max(1, Math.ceil(1 / r.pFinished - 1e-9)) : null;
+}
+
 /** 利回り = 1 回の期待収支 ÷ 1 回の期待費用 (計算できない経路は null) */
 export function roi(r: RouteResult): number | null {
   return r.ok && r.expectedCost > 0 && Number.isFinite(r.ev) ? r.ev / r.expectedCost : null;
@@ -147,7 +206,7 @@ export function runsOf(r: RouteResult, amount: RunAmount): number | null {
   return Math.max(1, Math.floor(amount.budget / r.expectedCost + 1e-9));
 }
 /**
- * Web の「最も得」: 選んだ回数 (か予算) でやった時の収支の期待値 (回数 × 1 回の期待収支) が一番大きい道 (オーナー 12-22「全体的に収支期待値でやらんと」「おすすめで」)。
+ * Web の「最も得」: 選んだ回数 (か予算) でやった時の収支 (runProfit = 売る物の数を切り捨てて数えた n 回の収支) が一番大きい道 (オーナー 12-22「全体的に収支期待値でやらんと」「おすすめで」)。
  * 完成品を買う道は収支 0 の基準として候補に入る (どの道も損なら基準になる = bestRoute と同じ扱い)。アプリも同じ (run-amount.ts、12-22「アプリも合わせてくれ」)。bestRoute (費用あたり) が残るのは useGemCorrupt.best (使った記録と、物差しを渡さない時の帳簿の道の既定) だけ
  */
 export function bestByRun(routes: RouteResult[], amount: RunAmount): RouteResult | null {
@@ -157,7 +216,7 @@ export function bestByRun(routes: RouteResult[], amount: RunAmount): RouteResult
     if (!r.ok || !Number.isFinite(r.ev)) continue;
     const n = runsOf(r, amount);
     if (n == null) continue;
-    const profit = n * r.ev;
+    const profit = runProfit(r, n); // 売る物の数を切り捨てた n 回の収支 (答えの大きな数字と同じ、12-23)
     if (profit > bestProfit) {
       best = r;
       bestProfit = profit;
@@ -171,7 +230,7 @@ export interface BudgetRisk {
   attempts: number;
   /** 期待総費用 */
   cost: number;
-  /** 期待損益 = 回数 × 1 回の期待収支 */
+  /** n 回の収支 = 売る物の数を切り捨てて数えた物 (runProfit、答えの大きな数字、12-23)。切り捨てない期待値は回数 × r.ev */
   profit: number;
   /** 赤字で終わる確率 */
   pLoss: number;
@@ -182,6 +241,10 @@ export interface BudgetRisk {
   /** 完成品が 1 個以上できる確率と期待数 */
   pAnyFinished: number;
   expectedFinished: number;
+  /** 完成品の数を切り捨てた整数 (答えの下の「完成品 3 個 (切り捨て)」) */
+  finishedFloor: number;
+  /** 完成品が切り捨てで 1 個になる一番少ない回数 (0 個の時の案内、完成品の出ない道は null) */
+  runsForOne: number | null;
 }
 
 /**
@@ -225,13 +288,15 @@ export function budgetRisk(r: RouteResult, budget: number, trials = 10000): Budg
   return {
     attempts: n,
     cost: n * r.expectedCost,
-    profit: n * r.ev,
+    profit: runProfit(r, n),
     pLoss: losses / trials,
     p05: q(0.05),
     median: q(0.5),
     p95: q(0.95),
     pAnyFinished: r.pFinished > 0 ? 1 - Math.pow(1 - r.pFinished, n) : 0,
     expectedFinished: n * r.pFinished,
+    finishedFloor: finishedFloor(r, n),
+    runsForOne: runsForOneFinished(r),
   };
 }
 

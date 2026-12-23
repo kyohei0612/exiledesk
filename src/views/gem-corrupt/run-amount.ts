@@ -9,7 +9,7 @@
  */
 import { computed, ref, type Ref } from "vue";
 import { displayCurrency, type DisplayCurrency } from "../../state/display-currency";
-import { bestByRun, budgetRisk, runsOf, type BudgetRisk, type RouteResult } from "./model";
+import { bestByRun, budgetRisk, runProfit, runsOf, type BudgetRisk, type RouteResult } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
 
 export type CompareMode = "attempts" | "budget";
@@ -48,10 +48,10 @@ export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   /** その道を選んだ物差しでやった時 (null = 計算できない・予算不足) */
   const runOf = (r: RouteResult): BudgetRisk | null =>
     !r.ok || short(r) ? null : budgetRisk(r, byBudget.value ? budgetExalted.value : attempts.value * r.expectedCost);
-  /** n 回の収支の期待値 (並べ替え用。計算できない・予算不足は一番後ろ) */
+  /** n 回の収支 (売る物の数を切り捨てた runProfit = 答えの数。並べ替え用。計算できない・予算不足は一番後ろ) */
   const profitOf = (r: RouteResult): number => {
     const n = r.ok ? runsOf(r, amount.value) : null;
-    return n == null ? Number.NEGATIVE_INFINITY : n * r.ev;
+    return n == null ? Number.NEGATIVE_INFINITY : runProfit(r, n);
   };
   const sorted = computed(() => [...g.routes.value].sort((a, b) => profitOf(b) - profitOf(a)));
 
@@ -59,7 +59,16 @@ export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
 }
 export type RunAmountApi = ReturnType<typeof useRunAmount>;
 
-/** 完成品の見込みの個数の字 (Web の route-text.ts finishedText と同じ線: 10 以上は整数・1 以上は小数 1 桁・1 未満は小数 2 桁・0.01 未満) */
+/**
+ * 答えの下の完成品の数の字 = 切り捨てた整数 (A-31 12-23、オーナー「なら切り捨てで小数点」)。0 個の時は 1 個になる回数を添える
+ * (回数が少ないと完成品 0 個で必ず赤字に出るので、読み違えないように)
+ */
+export function finishedFloorText(k: number, runsForOne?: number | null): string {
+  if (k > 0) return `完成品 ${k} 個 (切り捨て)`;
+  return runsForOne != null ? `完成品 0 個 (切り捨て。1 個になるのは ${runsForOne} 回から)` : "完成品 0 個 (切り捨て)";
+}
+
+/** 自動ジェム監視のホバーの完成品の見込みの個数の字 (Web の route-text.ts finishedText と同じ線: 10 以上は整数・1 以上は小数 1 桁・1 未満は小数 2 桁・0.01 未満) */
 export function finishedCountText(n: number): string {
   if (!(n > 0)) return "完成品 0 個";
   if (n < 0.01) return "完成品 0.01 個未満";

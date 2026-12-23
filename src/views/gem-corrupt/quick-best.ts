@@ -8,7 +8,7 @@
  */
 import { isSpiritGem } from "../../state/gem-spirit";
 import { displayCurrency } from "../../state/display-currency";
-import { bestByRun, evaluateRoutes, roi, runsOf, type RouteId, type RunAmount } from "./model";
+import { bestByRun, evaluateRoutes, roi, runProfit, runsOf, type RouteId, type RunAmount } from "./model";
 import { baseGemSourceFor, materialPricesFor } from "./materials";
 import { loadSetup, savedSaleOf, setupParams } from "./vaal-memory";
 import type { GemInfo } from "./gem-list";
@@ -43,5 +43,5 @@ export function quickBest(gem: GemInfo, opts?: { attempts?: number }): QuickBest
   const v = best ? roi(best) : null;
   const n = best ? runsOf(best, amount) : null;
   if (!best || v == null || n == null) return null;
-  return { route: best.id, per100: v * (displayCurrency.fromDisplay(100) ?? 100), expected: best.ev * n, attempts: n, budget: byBudget ? setup!.budget! : null };
+  return { route: best.id, per100: v * (displayCurrency.fromDisplay(100) ?? 100), expected: runProfit(best, n), attempts: n, budget: byBudget ? setup!.budget! : null };
 }
