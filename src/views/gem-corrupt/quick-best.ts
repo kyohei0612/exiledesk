@@ -10,7 +10,7 @@ import { isSpiritGem } from "../../state/gem-spirit";
 import { displayCurrency } from "../../state/display-currency";
 import { bestByRun, evaluateRoutes, roi, runProfit, runsOf, type RouteId, type RunAmount } from "./model";
 import { baseGemSourceFor, materialPricesFor } from "./materials";
-import { loadSetup, savedSaleOf, setupParams } from "./vaal-memory";
+import { loadSetup, savedSaleOf, setupBudget, setupParams } from "./vaal-memory";
 import type { GemInfo } from "./gem-list";
 
 export interface QuickBest {
@@ -37,11 +37,12 @@ export function quickBest(gem: GemInfo, opts?: { attempts?: number }): QuickBest
   const materials = { ...materialPricesFor(spirit, () => null, baseGemSourceFor(spirit, gem.en)), ...(setup?.materials ?? {}) };
   if (Object.values(materials).some((v) => v == null)) return null;
   // 最も得は Web の計算のタブと同じ = 覚えた回数 (か予算) の収支の期待値が一番大きい道 (bestByRun、オーナー 12-22「おすすめで」)
-  const byBudget = !opts?.attempts && setup?.mode === "budget" && setup.budget != null && setup.budget > 0;
-  const amount: RunAmount = byBudget ? { budget: setup!.budget! } : { attempts: Math.max(1, Math.round(opts?.attempts ?? setup?.attempts ?? 10)) };
+  const budget = setupBudget(setup); // 打った数と単位を今のレートで (12-23)
+  const byBudget = !opts?.attempts && setup?.mode === "budget" && budget != null && budget > 0;
+  const amount: RunAmount = byBudget ? { budget: budget! } : { attempts: Math.max(1, Math.round(opts?.attempts ?? setup?.attempts ?? 10)) };
   const best = bestByRun(evaluateRoutes(materials, sale, setupParams(setup)), amount);
   const v = best ? roi(best) : null;
   const n = best ? runsOf(best, amount) : null;
   if (!best || v == null || n == null) return null;
-  return { route: best.id, per100: v * (displayCurrency.fromDisplay(100) ?? 100), expected: runProfit(best, n), attempts: n, budget: byBudget ? setup!.budget! : null };
+  return { route: best.id, per100: v * (displayCurrency.fromDisplay(100) ?? 100), expected: runProfit(best, n), attempts: n, budget: byBudget ? budget : null };
 }

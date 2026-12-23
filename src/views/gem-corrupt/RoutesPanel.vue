@@ -7,10 +7,12 @@
 <script setup lang="ts">
 import Disclosure from "../../components/ui/Disclosure.vue";
 import AttemptsSelect from "../../components/AttemptsSelect.vue";
+import NumStep from "../../components/NumStep.vue";
+import { currencyJa } from "../../state/display-currency";
 import { computed, ref } from "vue";
 import BaseCard from "../../components/decor/BaseCard.vue";
 import { outcomeCounts, type BudgetRisk, type RouteResult } from "./model";
-import { evClass, money, pct, unit } from "./ui";
+import { evClass, money, pct } from "./ui";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { finishedFloorText, type RunAmountApi } from "./run-amount";
 
@@ -31,7 +33,8 @@ const rows = computed(() => run.sorted.value.map((r) => ({ r, risk: run.runOf(r)
 /** 「10 回やると」「100 神 入れると 約 6 回」 */
 function runText(risk: BudgetRisk | null): string {
   if (!byBudget.value) return `${attempts.value} 回やると`;
-  return `${run.budgetDisplay.value} ${unit.value} 入れると${risk ? ` 約 ${risk.attempts} 回` : ""}`;
+  const t = run.budgetTyped.value;
+  return `${t.v ?? 0} ${currencyJa(t.c)} 入れると${risk ? ` 約 ${risk.attempts} 回` : ""}`;
 }
 /** 結果の内訳 = n 回のうちその結果になる見込みの回数と、収支の期待値への分 (足すと収支の期待値) */
 /** 内訳の行 = 結果ごとの整数の回数 (outcomeCounts) とその分 (回数 × 1 回の損益)。足すと大きな数字 (A-31 12-23「個数に小数点入らない」) */
@@ -65,10 +68,15 @@ const summary = computed(() => {
             </label>
             <label v-else class="inline-flex items-center gap-2 text-[var(--exile-color-text-secondary)]">
               予算
-              <select v-model.number="run.budgetDisplay.value" class="num w-28">
-                <option v-for="v in run.budgetOptions.value" :key="v" :value="v">{{ v }} {{ unit }}</option>
+              <!-- 数を打つ欄 + 単位 (12-23 オーナー「予算は入力と単位さってできるようにかな」、Web と同じ = A-31)。単位を替えても数はそのまま -->
+              <NumStep v-model="run.budgetTyped.value.v" width="w-24" />
+              <select v-model="run.budgetTyped.value.c" class="num w-20" aria-label="予算の単位">
+                <option value="exalted">高貴</option>
+                <option value="chaos">カオス</option>
+                <option value="divine">神</option>
               </select>
             </label>
+            <span v-if="byBudget && !(run.budgetExalted.value > 0)" class="text-[12px] text-[var(--exile-color-text-secondary)]">予算を入れてください</span>
           </div>
         </div>
         <p v-if="summary" class="text-[14px] mb-3 leading-relaxed">

@@ -135,8 +135,10 @@ export interface GemSetup {
   attempts: number;
   /** 比べ方 (回数で / 予算で) */
   mode: CompareBy;
-  /** 予算 (高貴) */
+  /** 予算 (高貴、打った時のレート)。budgetTyped がある時はそちらが正 */
   budget?: number;
+  /** 打った予算の数と単位 (高貴に直さず覚え、読む時に今のレートで直す = setupBudget。12-23 オーナー「予算は入力と単位さってできるようにかな」) */
+  budgetTyped?: TypedSale;
   /** 前提のうち既定 (DEFAULT_PARAMS) と違う値だけ */
   params?: Partial<CorruptParams>;
   /** 選んだ道 (無ければ最も得) */
@@ -184,6 +186,9 @@ function cleanSetup(x: unknown): GemSetup | null {
   const s: GemSetup = { attempts: Math.round(attempts), mode: x.mode === "budget" ? "budget" : "count", at };
   const budget = num(x.budget);
   if (budget != null && budget > 0) s.budget = budget;
+  const bt = isObj(x.budgetTyped) ? x.budgetTyped : null;
+  const bv = bt ? num(bt.v) : null;
+  if (bt && bv != null && bv > 0 && (bt.c === "exalted" || bt.c === "chaos" || bt.c === "divine")) s.budgetTyped = { v: bv, c: bt.c };
   const params = paramDiff(isObj(x.params) ? (x.params as Partial<CorruptParams>) : undefined);
   if (params) s.params = params;
   if (isRoute(x.route)) s.route = x.route;
@@ -205,6 +210,11 @@ const setupSlot = slot<SetupBook>(SETUP_KEY, (v) => {
   }
   return capSetup(out);
 });
+/** 覚えた予算 (高貴)。打った数と単位があれば今のレートで直す、無ければ前の高貴の値 (無ければ null) */
+export function setupBudget(s: Pick<GemSetup, "budget" | "budgetTyped"> | null | undefined): number | null {
+  if (s?.budgetTyped) return s.budgetTyped.v * rateOf(s.budgetTyped.c);
+  return s?.budget != null && s.budget > 0 ? s.budget : null;
+}
 /** そのジェムで前に使った回数・比べ方・予算・前提・道 (無ければ null) */
 export function loadSetup(en: string): GemSetup | null {
   return setupSlot.data.value[en] ?? null;

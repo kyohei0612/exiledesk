@@ -8,35 +8,25 @@
  * 経路の比較 (RoutesPanel)・収支 (LedgerPanel と帳簿の道の既定) が同じ物を見るよう、親 (GemCorrupt.vue) で 1 つ作って渡す
  */
 import { computed, ref, type Ref } from "vue";
-import { displayCurrency, type DisplayCurrency } from "../../state/display-currency";
+import { rateOf, type DisplayCurrency } from "../../state/display-currency";
 import { bestByRun, budgetRisk, runProfit, runsOf, type BudgetRisk, type RouteResult } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
 
 export type CompareMode = "attempts" | "budget";
-/** 予算の選択肢 (表示通貨ごと)。Web の天秤と同じ */
-const BUDGET_OPTIONS: Record<DisplayCurrency, number[]> = {
-  exalted: [1000, 2000, 5000, 10000, 20000, 50000],
-  chaos: [50, 100, 200, 500, 1000, 2000],
-  divine: [5, 10, 20, 50, 100],
-};
 
 export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<number>) {
   // 既定は「回数で比べる」(オーナー指示 2026-09-20:「デフォで期待値計算の選択は予算じゃなくて回数で」)
   const compareMode = ref<CompareMode>("attempts");
-  const budgetOptions = computed(() => BUDGET_OPTIONS[displayCurrency.cur.value]);
-  /** 選んだ予算 (高貴建て)。未選択は 20 神相当。通貨を切り替えたら一番近い選択肢に寄せる */
-  const budgetChosenEx = ref<number | null>(null);
-  const budgetDisplay = computed<number>({
-    get: () => {
-      const ex = budgetChosenEx.value ?? 20 * (g.divineRate.value > 0 ? g.divineRate.value : 1);
-      const d = displayCurrency.toDisplay(ex) ?? 0;
-      return budgetOptions.value.reduce((a, b) => (Math.abs(b - d) < Math.abs(a - d) ? b : a));
-    },
-    set: (v) => {
-      budgetChosenEx.value = displayCurrency.fromDisplay(v);
-    },
+  /**
+   * 予算は数を打つ欄 + 単位 (高貴 / カオス / 神)。打った数と単位のまま持ち、計算は今のレートで高貴に直す
+   * (12-23 オーナー「予算は入力と単位さってできるようにかな」。前の決まった組から選ぶ形 BUDGET_OPTIONS はやめた。Web と同じ、A-31)。
+   * 既定は 20 神。空・0 は予算なし (どの道も予算不足、画面は「予算を入れてください」)
+   */
+  const budgetTyped = ref<{ v: number | null; c: DisplayCurrency }>({ v: 20, c: "divine" });
+  const budgetExalted = computed(() => {
+    const t = budgetTyped.value;
+    return t.v != null && Number.isFinite(t.v) && t.v > 0 ? t.v * rateOf(t.c) : 0;
   });
-  const budgetExalted = computed(() => displayCurrency.fromDisplay(budgetDisplay.value) ?? 0);
   const byBudget = computed(() => compareMode.value === "budget");
   const amount = computed(() => (byBudget.value ? { budget: budgetExalted.value } : { attempts: attempts.value }));
 
@@ -55,7 +45,7 @@ export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   };
   const sorted = computed(() => [...g.routes.value].sort((a, b) => profitOf(b) - profitOf(a)));
 
-  return { compareMode, budgetOptions, budgetDisplay, budgetExalted, byBudget, amount, best, bestId, short, runOf, sorted };
+  return { compareMode, budgetTyped, budgetExalted, byBudget, amount, best, bestId, short, runOf, sorted };
 }
 export type RunAmountApi = ReturnType<typeof useRunAmount>;
 
