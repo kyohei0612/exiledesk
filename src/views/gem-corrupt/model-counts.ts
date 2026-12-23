@@ -117,8 +117,51 @@ export function expectedSales(r: RouteResult): Record<SaleSlot, { qty: number; p
 /** 個数の切り捨て (+1e-9 は 15 × 0.2 = 2.9999… の誤差よけ) */
 const floorCount = (x: number): number => (Number.isFinite(x) && x > 0 ? Math.floor(x + 1e-9) : 0);
 
+/**
+ * 回数 x_i を切り捨て、和が total になるまで 1 ずつ足す (足りなければ同じ順で回す)。p が 0 の行には足さない。
+ * 足す順は worst があれば 1 回の損益の低い順 (損の大きい結果から、「最低限の期待値」)、同じなら端数の大きい順
+ */
+function spread(idx: number[], x: number[], total: number, out: number[], worst?: number[]): void {
+  let left = total;
+  for (const i of idx) { out[i] = floorCount(x[i]); left -= out[i]; }
+  const frac = (i: number): number => x[i] - floorCount(x[i]);
+  const order = idx.filter((i) => x[i] > 0).sort((a, b) => (worst ? worst[a] - worst[b] : 0) || frac(b) - frac(a) || x[b] - x[a]);
+  for (let t = 0; left > 0 && order.length > 0; t++, left--) out[order[t % order.length]]++;
+}
+
+/**
+ * n 回のうち結果ごとに何回になるかの整数 (r.outcomes と同じ並び、和は n)。答え・費用・内訳・収支の既定の数はみなこれで数える
+ * (A-31、オーナー 12-23「なら切り捨てで小数点。そしたら最低限の期待値出るやん」「個数に小数点入らないって話やなデフォルトで」)。
+ *   - 売る物は行ごと (レベル 21・品質 23%・完成品・その他) に 回数 × 率 を切り捨てる。行の中に結果が 2 つ以上あれば端数の大きい方へ
+ *   - 残りの回数は売らない結果 (破壊・捨てる外れ) へ、1 回の損益の低い順 (同じなら端数の大きい順) に寄せる (売らない結果が無い道だけ、売る結果へ)
+ */
+export function outcomeCounts(r: RouteResult, attempts: number): number[] {
+  const n = Math.max(0, Math.floor(attempts));
+  const os = r.ok ? r.outcomes : [];
+  const out = os.map(() => 0);
+  const x = os.map((o) => (o.p > 0 ? n * o.p : 0));
+  const slots = new Map<SaleSlot, number[]>();
+  const unsold: number[] = [];
+  os.forEach((o, i) => { if (o.sale) slots.set(o.sale, [...(slots.get(o.sale) ?? []), i]); else unsold.push(i); });
+  let sold = 0;
+  for (const idx of slots.values()) {
+    const t = floorCount(idx.reduce((a, i) => a + x[i], 0));
+    spread(idx, x, t, out);
+    sold += t;
+  }
+  const rest = n - sold;
+  if (unsold.some((i) => x[i] > 0)) spread(unsold, x, rest, out, os.map((o) => o.profit));
+  else {
+    // 売らない結果が無い道 (前提で外れの値打ちを入れ、壊れる率も 0 の時など): 残りは売る結果へ端数の大きい順に
+    const all = os.map((_, i) => i).filter((i) => x[i] > 0);
+    const order = all.sort((a, b) => (x[b] - out[b]) - (x[a] - out[a]));
+    for (let t = 0, left = rest; left > 0 && order.length > 0; t++, left--) out[order[t % order.length]]++;
+  }
+  return out;
+}
+
 export interface FloorSale {
-  /** n 回で売る数 (回数 × 1 回の期待の数 を切り捨てた整数) */
+  /** n 回で売る数 (outcomeCounts の売る結果の和 = 回数 × 1 回の期待の数 を切り捨てた整数) */
   qty: number;
   /** 1 個の売値 (売る物の平均、原石代を引く前) */
   price: number | null;
@@ -127,60 +170,56 @@ export interface FloorSale {
   /** 1 個の売値 − 原石代 (売る物の平均) */
   net: number;
 }
-/**
- * n 回で売る物の数を切り捨てた整数で (A-31、オーナー 12-23「3.8個できたら17神くらいプラスよねって話ね」
- * 「なら切り捨てで小数点。そしたら最低限の期待値出るやん」)。売る物の行ごと (レベル 21・品質 23%・完成品・その他) に切り捨てる
- */
+/** n 回で売る物の数 (売る物の行ごと、outcomeCounts の和)。平均は整数の回数の重み (無ければ率の重み) で、qty × net = 売上 − 原石代 になる */
 export function floorSales(r: RouteResult, attempts: number): Record<SaleSlot, FloorSale> {
-  const n = Math.max(0, Math.floor(attempts));
-  const acc: Record<SaleSlot, { p: number; gross: number; uncut: number; net: number }> = {
-    level21: { p: 0, gross: 0, uncut: 0, net: 0 }, quality23: { p: 0, gross: 0, uncut: 0, net: 0 },
-    finished: { p: 0, gross: 0, uncut: 0, net: 0 }, other: { p: 0, gross: 0, uncut: 0, net: 0 },
+  const k = outcomeCounts(r, attempts);
+  const acc: Record<SaleSlot, { q: number; w: number; gross: number; uncut: number; net: number }> = {
+    level21: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 }, quality23: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 },
+    finished: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 }, other: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 },
   };
-  for (const o of r.ok ? r.outcomes : []) {
-    if (!o.sale || !(o.p > 0)) continue;
-    const a = acc[o.sale];
-    a.p += o.p; a.gross += o.p * o.gross; a.uncut += o.p * o.uncut; a.net += o.p * o.net;
+  const has = (r.ok ? r.outcomes : []).map((o, i) => ({ o, k: k[i] })).filter((x) => x.o.sale && x.o.p > 0);
+  for (const { o, k: c } of has) acc[o.sale!].q += c;
+  for (const { o, k: c } of has) {
+    const a = acc[o.sale!];
+    const w = a.q > 0 ? c : o.p;
+    a.w += w; a.gross += w * o.gross; a.uncut += w * o.uncut; a.net += w * o.net;
   }
   const out = {} as Record<SaleSlot, FloorSale>;
-  for (const k of Object.keys(acc) as SaleSlot[]) {
-    const a = acc[k];
-    out[k] = a.p > 0 ? { qty: floorCount(n * a.p), price: a.gross / a.p, uncut: a.uncut / a.p, net: a.net / a.p } : { qty: 0, price: null, uncut: 0, net: 0 };
+  for (const s of Object.keys(acc) as SaleSlot[]) {
+    const a = acc[s];
+    out[s] = a.w > 0 ? { qty: a.q, price: a.gross / a.w, uncut: a.uncut / a.w, net: a.net / a.w } : { qty: 0, price: null, uncut: 0, net: 0 };
   }
   return out;
 }
-/**
- * n 回の収支 = 答えの大きな数字 (A-31)。売る物の数だけ切り捨てた整数で数え (原石も売る物の数だけ)、ほかの費用 (本体・素材・結晶) は n 回分の期待値のまま。
- * 切り捨てなければ n × ev と同じ (ev = Σ p·net − 原石を除く 1 回の費用)
- */
+/** n 回の収支 = 答えの大きな数字 (A-31) = Σ 結果ごとの整数の回数 × その結果の 1 回の損益。内訳の表の行を足すとこの数 */
 export function runProfit(r: RouteResult, attempts: number): number {
   if (!r.ok || !Number.isFinite(r.ev)) return Number.NaN;
-  const n = Math.max(0, Math.floor(attempts));
-  const sales = floorSales(r, n);
-  let expectedNet = 0;
-  for (const o of r.outcomes) if (o.sale && o.p > 0) expectedNet += o.p * o.net;
-  const costNoUncut = expectedNet - r.ev; // 1 回の費用のうち原石を除いた物
-  let revenue = 0;
-  for (const s of Object.values(sales)) revenue += s.qty * s.net;
-  return revenue - n * costNoUncut;
+  const k = outcomeCounts(r, attempts);
+  return r.outcomes.reduce((t, o, i) => t + k[i] * o.profit, 0);
 }
-/**
- * n 回の費用 = 原石を除く費用の n 回分の期待値 + 原石 (売る数を切り捨てた数 × 1 個の原石、runProfit と同じ数)。
- * 収支の費用合計と同じ数 (12-23 デザイン部長: 他の結果の「15 回の費用」が原石を 3.75 個で数え、収支の 3 個とずれた)
- */
+/** n 回の費用 = Σ 結果ごとの整数の回数 × その結果の 1 回の費用 (売上 − 損益)。収支の費用合計と同じ数 */
 export function runCost(r: RouteResult, attempts: number): number {
   if (!r.ok) return Number.NaN;
-  const n = Math.max(0, Math.floor(attempts));
-  let expectedNet = 0;
-  for (const o of r.outcomes) if (o.sale && o.p > 0) expectedNet += o.p * o.net;
-  // 原石を除く 1 回の費用 = Σ p·net − ev (runProfit と同じ)。原石 1 個の代は 売値 − (売値 − 原石) で売る物の行ごとに出す
-  let uncut = 0;
-  for (const s of Object.values(floorSales(r, n))) if (s.price != null) uncut += s.qty * (s.price - s.net);
-  return n * (expectedNet - r.ev) + uncut;
+  const k = outcomeCounts(r, attempts);
+  return r.outcomes.reduce((t, o, i) => t + k[i] * (o.gross - o.profit), 0);
 }
-/** n 回で出来上がる完成品の数 (売らない完成品も数える = 完成の率 × 回数 を切り捨て)。答えの下の「完成品 3 個 (切り捨て)」 */
+/** n 回で使う結晶と原石の数 (整数の回数で数える。買って賭ける道の結晶は 1 回に 1 本 = n)。収支・素材の表の既定 */
+export function runMaterialCounts(r: RouteResult, attempts: number): { crystals: number; uncut20: number } {
+  const n = Math.max(0, Math.floor(attempts));
+  if (!r.ok) return { crystals: 0, uncut20: 0 };
+  const k = outcomeCounts(r, n);
+  const inLines = r.outcomes.reduce((t, o) => t + o.p * o.crystal, 0);
+  const upfrontCrystals = Math.max(0, (r.expectedCrystals ?? inLines) - inLines); // 確定費用に入っている結晶 (買って賭ける道)
+  return {
+    crystals: r.outcomes.reduce((t, o, i) => t + k[i] * o.crystal, 0) + Math.round(n * upfrontCrystals),
+    uncut20: r.outcomes.reduce((t, o, i) => t + k[i] * o.uncut, 0),
+  };
+}
+/** n 回で出来上がる完成品の数 (売らない完成品も数える、outcomeCounts の和)。答えの下の「完成品 3 個 (切り捨て)」 */
 export function finishedFloor(r: RouteResult, attempts: number): number {
-  return r.ok ? floorCount(Math.max(0, Math.floor(attempts)) * r.pFinished) : 0;
+  if (!r.ok) return 0;
+  const k = outcomeCounts(r, attempts);
+  return r.outcomes.reduce((t, o, i) => t + ((o.made ?? o.sale) === "finished" ? k[i] : 0), 0);
 }
 /** 完成品が切り捨てで 1 個になる一番少ない回数 (完成品が出ない道は null)。回数が少なく 0 個の時の案内に */
 export function runsForOneFinished(r: RouteResult): number | null {

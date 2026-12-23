@@ -9,7 +9,7 @@ import Disclosure from "../../components/ui/Disclosure.vue";
 import AttemptsSelect from "../../components/AttemptsSelect.vue";
 import { computed, ref } from "vue";
 import BaseCard from "../../components/decor/BaseCard.vue";
-import type { BudgetRisk, RouteResult } from "./model";
+import { outcomeCounts, type BudgetRisk, type RouteResult } from "./model";
 import { evClass, money, pct, unit } from "./ui";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { finishedFloorText, type RunAmountApi } from "./run-amount";
@@ -34,7 +34,11 @@ function runText(risk: BudgetRisk | null): string {
   return `${run.budgetDisplay.value} ${unit.value} 入れると${risk ? ` 約 ${risk.attempts} 回` : ""}`;
 }
 /** 結果の内訳 = n 回のうちその結果になる見込みの回数と、収支の期待値への分 (足すと収支の期待値) */
-const outRows = (r: RouteResult, risk: BudgetRisk) => r.outcomes.map((o) => ({ o, times: risk.attempts * o.p, share: risk.attempts * o.p * o.profit }));
+/** 内訳の行 = 結果ごとの整数の回数 (outcomeCounts) とその分 (回数 × 1 回の損益)。足すと大きな数字 (A-31 12-23「個数に小数点入らない」) */
+const outRows = (r: RouteResult, risk: BudgetRisk) => {
+  const k = outcomeCounts(r, risk.attempts);
+  return r.outcomes.map((o, i) => ({ o, times: k[i], share: k[i] * o.profit }));
+};
 /** 結論の 1 行 */
 const summary = computed(() => {
   const b = run.best.value;
@@ -127,14 +131,8 @@ const summary = computed(() => {
                       <tbody>
                         <tr v-for="(row, i) in outRows(x.r, x.risk)" :key="i" class="border-t border-[var(--exile-color-border-subtle)]">
                           <td class="py-0.5 pr-1">{{ row.o.label }}</td>
-                          <td class="py-0.5 text-right tabular-nums w-20">約 {{ row.times.toFixed(1) }} 回</td>
+                          <td class="py-0.5 text-right tabular-nums w-20">{{ row.times }} 回</td>
                           <td class="py-0.5 text-right tabular-nums w-28" :class="evClass(row.share)">{{ money(row.share, true) }}</td>
-                        </tr>
-                        <!-- 答えは売る物の数を切り捨てて数える (A-31 12-23)。行の分 (回数 × 率) との差をここに出し、合計を大きな数字と合わせる -->
-                        <tr v-if="Math.abs(x.risk.profit - x.risk.attempts * x.r.ev) > 1e-9" class="border-t border-[var(--exile-color-border-subtle)]">
-                          <td class="py-0.5 pr-1">個数の切り捨て (完成品などを整数に)</td>
-                          <td />
-                          <td class="py-0.5 text-right tabular-nums w-28" :class="evClass(x.risk.profit - x.risk.attempts * x.r.ev)">{{ money(x.risk.profit - x.risk.attempts * x.r.ev, true) }}</td>
                         </tr>
                         <tr class="border-t border-[var(--exile-color-border-subtle)]">
                           <td class="py-0.5 pr-1">合計 (収支の期待値)</td>

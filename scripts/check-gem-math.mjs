@@ -291,7 +291,7 @@ try {
 // 「なら切り捨てで小数点。そしたら最低限の期待値出るやん」)。費用 (本体・素材・結晶) は n 回分の期待値のまま、原石は売る数だけ
 // ---------------------------------------------------------------------------
 {
-  const { runProfit, floorSales, finishedFloor, runsForOneFinished } = await bundle("src/views/gem-corrupt/model.ts", "model31.mjs");
+  const { runProfit, runCost, floorSales, finishedFloor, runsForOneFinished, outcomeCounts, runMaterialCounts } = await bundle("src/views/gem-corrupt/model.ts", "model31.mjs");
   const mm = { ...m, crystal: 13.9 / 55, uncut20: 3.33 };
   const own = evaluateRoutes(mm, { level21: 5, quality23: 2, finished: 17 }, DEFAULT_PARAMS).find((r) => r.id === "buy23");
   const hand = 3 * (17 - 3.33) - 15 * (2 + 13.9 / 55); // 15 × 25% = 3.75 → 3 個
@@ -304,10 +304,21 @@ try {
   check("A-31 1 回は完成品 0 個で費用だけ (1 個になるのは 4 回から)", finishedFloor(own, 1) === 0 && Math.abs(runProfit(own, 1) + (2 + 13.9 / 55)) < 1e-9 && runsForOneFinished(own) === 4 && finishedFloor(own, 4) === 1,
     `1 回 ${runProfit(own, 1).toFixed(4)} / 1 個になる回数 ${runsForOneFinished(own)}`);
   for (const x of routes.filter((y) => y.ok)) {
-    const fs = Object.values(floorSales(x, 2800));
-    const gap = runProfit(x, 2800) - 2800 * x.ev;
-    const room = fs.reduce((t, s) => t + Math.abs(s.net), 0); // 切り捨てで減るのは売る物の行ごとに 1 個分の net まで
-    check(`A-31 切り捨ての差は売る物の行ごとに 1 個分まで (${x.id}、2800 回)`, gap <= 1e-9 && gap >= -room - 1e-9, `差 ${gap.toFixed(3)} / 幅 ${room.toFixed(3)}`);
+    // 結果ごとの整数の回数 (12-23「個数に小数点入らないって話やなデフォルトで」): 和は n・売る行は 回数 × 率 の切り捨て・内訳の行の和 = 答え・費用
+    for (const n of [1, 7, 15, 100]) {
+      const k = outcomeCounts(x, n);
+      const sumK = k.reduce((a, b) => a + b, 0);
+      const slotOk = ["level21", "quality23", "finished"].every((sl) => {
+        const p = x.outcomes.reduce((t, o) => t + (o.sale === sl ? o.p : 0), 0);
+        return floorSales(x, n)[sl].qty === Math.floor(n * p + 1e-9);
+      });
+      const prof = x.outcomes.reduce((t, o, i) => t + k[i] * o.profit, 0);
+      const cost = x.outcomes.reduce((t, o, i) => t + k[i] * (o.gross - o.profit), 0);
+      const mc = runMaterialCounts(x, n);
+      check(`A-31 整数の回数 (${x.id}、${n} 回): 和 = n・売る数 = 切り捨て・内訳の和 = 答え・費用・結晶と原石が整数`,
+        k.every((c) => Number.isInteger(c) && c >= 0) && sumK === n && slotOk && Math.abs(prof - runProfit(x, n)) < 1e-9 && Math.abs(cost - runCost(x, n)) < 1e-9 && Number.isInteger(mc.crystals) && Number.isInteger(mc.uncut20),
+        `回数 ${k.join("/")} 和 ${sumK} 結晶 ${mc.crystals} 原石 ${mc.uncut20}`);
+    }
     check(`A-31 切り捨ては期待値より大きくならない (${x.id}、15 回)`, runProfit(x, 15) <= 15 * x.ev + 1e-9, `${runProfit(x, 15).toFixed(3)} ≤ ${(15 * x.ev).toFixed(3)}`);
     const risk = budgetRisk(x, 15 * x.expectedCost);
     check(`A-31 budgetRisk の profit = runProfit (${x.id})`, !!risk && Math.abs(risk.profit - runProfit(x, 15)) < 1e-9, `${risk?.profit} / ${runProfit(x, 15)}`);
