@@ -31,7 +31,14 @@ const E = props.v.exact;
 const open = computed(() => !!g.selected.value && props.v.resultsOpen.value);
 /** 費用・売上・合計は計算で出るので適正 (1 以上の一番大きい単位) の字だけ。丸めない (答えと同じ値、オーナー 12-23) */
 /** 0 の時は単位を付けない (0 は一番下の通貨 = 高貴に落ちて、列の中で単位がばらつくため) */
-const amt = (v: number | null | undefined): string => (v === 0 ? "0" : tidyMoney(displayCurrency.money(v)));
+/** 1000 未満は小数 2 桁まで (1 桁だと 売上合計 − 費用合計 が下の収支と字の上で合わない、12-23 の画面で 11.6 − 9.22 ≠ 2.41) */
+function amt(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return "—";
+  if (v === 0) return "0";
+  const u = displayCurrency.unit(v);
+  const n = Math.abs(u.value) >= 1000 ? Math.round(u.value) : Number(u.value.toFixed(Math.abs(u.value) >= 1 ? 2 : 3));
+  return tidyMoney(`${n} ${u.label}`);
+}
 const sumUnit = computed(() => unitFor([E.totals.value.profit, E.totals.value.perFinished]));
 /** 使った数の欄を空にしたら 0 (オーナー 12-22「空欄は0とする」)。期待値に戻すのは × だけ */
 /** 行の注の「空欄は期待 … × 回数」は Web では成り立たない (空欄は 0) ので落とす。期待の数は「1 回の数」の列に出ている (注の文はアプリと一緒の ledger-rows.ts) */
