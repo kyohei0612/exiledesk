@@ -14,7 +14,7 @@ for n in 0 1 2 3 4 5 6; do
   grep -q "重なり 0 か所" "$S/full$n.md" || bad=1
 done
 [ $bad = 0 ] || { log "中止: 見張りが 0 でない章がある (本番は撮らない)"; exit 1; }
-$PY -I $T/build_all.py --jobs 3 > /dev/null 2>&1 || { log "エラー: 本番の撮り"; exit 1; }
+$PY -I $T/build_all.py --jobs 2 > /dev/null 2>&1 || { log "エラー: 本番の撮り"; exit 1; }
 log "済み: 本番の撮り (1920x1080)"
 $PY -I $T/compose.py --jobs 2 > /dev/null 2>&1 || { log "エラー: 本番の重ね"; exit 1; }
 log "済み: 本番 1 本 (video/output/story_endgame3.mp4・story_endgame3_phone.mp4)"

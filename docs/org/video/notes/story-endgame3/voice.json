@@ -6,24 +6,58 @@
    "spoken": "エンドゲームのストーリー、今日は本筋とは別の筋なのだ！"
   },
   {
-   "wav": "cache/voice/metan_1ec16edd1c26193f16b3.wav",
-   "sec": 7.711,
-   "spoken": "ええ。本筋のお話は、もう一本の動画で話したわね。今日はそのほかのお話を五つ、むずかしい言葉はなるべく使わずに話すわ。"
+   "wav": "cache/voice/metan_09bf59c6f8a1b0b678ce.wav",
+   "sec": 5.599,
+   "spoken": "ええ。本筋のお話は、もう一本の動画で話したわね。今日はそのほかのお話を五つ話すわ。"
   },
   {
-   "wav": "cache/voice/metan_473dd367d9505b5f40f1.wav",
-   "sec": 3.051,
-   "spoken": "どれも、マップを回りながら、いつ進めてもいいお話よ。"
+   "wav": "cache/voice/metan_6d7734e96313c4823ed2.wav",
+   "sec": 2.891,
+   "spoken": "どれもマップを回りながら、いつ進めてもいいお話よ。"
   }
  ],
- "0-02-cast": [
+ "0-02-branch": [
   {
-   "wav": "cache/voice/metan_2453642695367a9c1070.wav",
-   "sec": 5.547,
-   "spoken": "ドリヤニのお話が二つ、なぞの結社の人ジャド、狩人ヒルダ、そしてアクトから続く地の底のお話。"
+   "wav": "cache/voice/zundamon_1045715cc0f95a50218c.wav",
+   "sec": 1.739,
+   "spoken": "本筋とは、どうちがうのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fc96467449fb87abd086.wav",
+   "sec": 5.359,
+   "spoken": "本筋は、順番どおりに進む一本の道。今日のお話は、その横に生えた枝みたいなものね。"
+  },
+  {
+   "wav": "cache/voice/metan_020544ebfa89de24da52.wav",
+   "sec": 3.349,
+   "spoken": "だから、ゲームで見た順とこの動画の順がちがっても大丈夫よ。"
   }
  ],
- "0-03-spoil": [
+ "0-03-cast": [
+  {
+   "wav": "cache/voice/metan_a9a69318384b84a2f683.wav",
+   "sec": 4.986,
+   "spoken": "お話の顔ぶれはこう。ドリヤニのお話が二つ、なぞの結社の人ジャド、狩人ヒルダ。"
+  },
+  {
+   "wav": "cache/voice/metan_b1cd19488209bb315368.wav",
+   "sec": 2.4,
+   "spoken": "そしてアクトから続く、地の底のお話よ。"
+  }
+ ],
+ "0-04-dory": [
+  {
+   "wav": "cache/voice/zundamon_59cdb27ecbbba780a19d.wav",
+   "sec": 1.931,
+   "spoken": "ドリヤニって、だれだったのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_644dd3e3ec6dcbcad265.wav",
+   "sec": 5.551,
+   "spoken": "大昔から連れてきた魔術師よ。ジッグラトという古い神殿で、世界へ出る門を動かしている人ね。"
+  }
+ ],
+ "0-05-spoil": [
   {
    "wav": "cache/voice/metan_009a325d5912c7f90869.wav",
    "sec": 3.456,
@@ -37,61 +71,168 @@
  ],
  "1-00-door": [
   {
-   "wav": "cache/voice/zundamon_372926d2608b06ad274a.wav",
-   "sec": 3.898,
-   "spoken": "まずはドリヤニなのだ。ドリヤニは、何をたのんでくるのだ？"
+   "wav": "cache/voice/zundamon_fb4f911b3951bdd46fb3.wav",
+   "sec": 4.346,
+   "spoken": "まずはドリヤニのお話なのだ。ドリヤニは、何をたのんでくるのだ？"
   }
  ],
  "1-01-kegare": [
   {
-   "wav": "cache/voice/metan_3eb54a77cb92e7b737a0.wav",
-   "sec": 5.402,
-   "spoken": "世界に広がった穢れを浄めること。穢れは、大災害のあとに残った、土地をむしばむ物よ。"
+   "wav": "cache/voice/metan_3396c413b8a5c45850f3.wav",
+   "sec": 5.167,
+   "spoken": "世界に広がった穢れを浄める、つまりきれいにすることよ。クエストの名前はドリヤニの科学。"
   },
   {
-   "wav": "cache/voice/metan_b8fa6fbe12ac24342aec.wav",
-   "sec": 2.219,
-   "spoken": "ドリヤニいわく穢れの源を見つけるのだ。"
+   "wav": "cache/voice/metan_81bc6f4821ca52d83b94.wav",
+   "sec": 3.723,
+   "spoken": "穢れは、大災害のあとに残った、土地をむしばむ毒のような物ね。"
   }
  ],
- "1-02-nexus": [
+ "1-02-start": [
   {
-   "wav": "cache/voice/metan_001bcbd52d207a99f6f7.wav",
-   "sec": 3.84,
-   "spoken": "ゲームでは、穢れのこいマップコラプトネクサスに行って、奥のボスを倒すわ。"
+   "wav": "cache/voice/zundamon_2fce29ab557f104606e6.wav",
+   "sec": 1.483,
+   "spoken": "どうやって浄めるのだ？"
   },
   {
-   "wav": "cache/voice/metan_b25bc1a80d274bf9d7fa.wav",
-   "sec": 4.869,
-   "spoken": "その源は、なんと生き物。ドリヤニも穢れの源が生き物だった？とおどろくの。"
+   "wav": "cache/voice/metan_6ef42c5e36998556a194.wav",
+   "sec": 4.399,
+   "spoken": "まずは穢れのうすい所から。ドリヤニいわく穢れの少ない地域から始めるのだ。"
   }
  ],
- "1-03-clean": [
+ "1-03-foot": [
   {
-   "wav": "cache/voice/metan_95831641a635e509de62.wav",
-   "sec": 7.156,
-   "spoken": "源を倒すと、ドリヤニが残りを浄めて、土地は元にもどるわ。よくやった。あの地域は浄化され、大地は元通りになる。"
-  }
- ],
- "1-04-last": [
+   "wav": "cache/voice/metan_dbed4eed1174961bd7c2.wav",
+   "sec": 5.029,
+   "spoken": "必要な範囲を浄化し、外部に足場を築くのだ。足場は、安全に動ける場所のことね。"
+  },
   {
-   "wav": "cache/voice/metan_3e6037d257f7661bccad.wav",
-   "sec": 6.543,
-   "spoken": "これを三回くり返すと、最後に、穢れとはちがう大きな力の主が出てくるの。それも倒して、クエストは完了よ。"
+   "wav": "cache/voice/metan_765819c4207c5088bfbd.wav",
+   "sec": 4.949,
+   "spoken": "ゲームでは、ふつうのマップを回って、アトラスという地図の上で、行ける所を広げていくことよ。"
   }
  ],
- "1-05-safe": [
+ "1-04-nexus": [
+  {
+   "wav": "cache/voice/metan_409776707f156357bade.wav",
+   "sec": 4.762,
+   "spoken": "やがて、穢れのとてもこい所が見つかるの。ドリヤニいわく穢れの源を見つけるのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_bb6f04638da48af88726.wav",
+   "sec": 4.495,
+   "spoken": "ゲームでは、穢れのこいマップコラプトネクサスへ行くの。コラプトは、穢れのことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_8dbf06806e857c9df846.wav",
+   "sec": 4.815,
+   "spoken": "クエストの文は蔓延するコラプトの発生源を探せ。蔓延は、広がっていることね。"
+  }
+ ],
+ "1-05-live": [
+  {
+   "wav": "cache/voice/zundamon_0d86c2158a2f167df4aa.wav",
+   "sec": 1.28,
+   "spoken": "源って、何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_eaa53810f987fec6dbab.wav",
+   "sec": 5.359,
+   "spoken": "マップの奥にいるボスよ。なんと生き物で、ドリヤニも穢れの源が生き物だった？とおどろくの。"
+  },
+  {
+   "wav": "cache/voice/metan_8eb420b6d6b736ab257c.wav",
+   "sec": 5.935,
+   "spoken": "我々の遭遇した他の生き物よりも遥かに変異が進んでいるようだ。変異は、体が変わってしまうことね。"
+  }
+ ],
+ "1-06-rest": [
+  {
+   "wav": "cache/voice/zundamon_fb26fcb91eb7d3bc8c23.wav",
+   "sec": 2.421,
+   "spoken": "じゃあ、主人公が倒せばおしまいなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_92b6192c636de046d8ca.wav",
+   "sec": 3.951,
+   "spoken": "倒すだけじゃ終わらないの。ドリヤニいわく残ったものは私が浄化しよう。"
+  }
+ ],
+ "1-07-share": [
+  {
+   "wav": "cache/voice/metan_6cc1bb272eba5e67f877.wav",
+   "sec": 6.213,
+   "spoken": "ドリヤニの手には、大昔の人が残した『武器』の部品が一つだけ。それだけでは、暴れる穢れは消せないの。"
+  },
+  {
+   "wav": "cache/voice/metan_de04d66218b84eeea33c.wav",
+   "sec": 4.491,
+   "spoken": "だから危険な地域では先にお前が活動状態の源を破壊しなければならないのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_6921efe08a16cd7442a9.wav",
+   "sec": 5.455,
+   "spoken": "つまり、暴れる源は主人公が倒して、静かになった残りはドリヤニが浄める。二人の分担ね。"
+  }
+ ],
+ "1-08-clean": [
+  {
+   "wav": "cache/voice/metan_bbea210fd3b59f6344f1.wav",
+   "sec": 5.684,
+   "spoken": "源を倒すと、土地は元にもどるわ。よくやった。あの地域は浄化され、大地は元通りになる。"
+  },
+  {
+   "wav": "cache/voice/metan_78158a6594e0eae82197.wav",
+   "sec": 5.626,
+   "spoken": "浄めた穢れは、動かない結晶になるの。ドリヤニいわく穢れは根本的にはエネルギーの一種なのだ。"
+  }
+ ],
+ "1-09-power": [
+  {
+   "wav": "cache/voice/metan_8aae0de539de963889ca.wav",
+   "sec": 6.383,
+   "spoken": "エネルギーは、物を動かす力。だから結晶は害のない力になって、ドリヤニはそれで門の装置を改造するの。"
+  },
+  {
+   "wav": "cache/voice/metan_bddf0e422c3ff954295a.wav",
+   "sec": 4.608,
+   "spoken": "ゲームでは、アトラスパッシブという、マップを強くする強化が振れるようになる、と読めるわ。"
+  }
+ ],
+ "1-10-three": [
+  {
+   "wav": "cache/voice/metan_e58582dc4494076fad3e.wav",
+   "sec": 4.474,
+   "spoken": "ネクサスは一つじゃないの。ゲームでは、行って源を倒すのを三回くり返すわ。"
+  },
+  {
+   "wav": "cache/voice/metan_766dd152ac3ae0518a74.wav",
+   "sec": 4.837,
+   "spoken": "ドリヤニは検体が増えるほど、研究は進む。検体は、調べるための見本のことね。"
+  },
+  {
+   "wav": "cache/voice/metan_10b8737bb60c08bd8fa5.wav",
+   "sec": 4.969,
+   "spoken": "でも三つ目で様子が変わるの。この位置からのエネルギーは……膨大だ。だが穢れではない。"
+  }
+ ],
+ "1-11-last": [
+  {
+   "wav": "cache/voice/metan_98505370cb44fafae373.wav",
+   "sec": 5.626,
+   "spoken": "その先には、とても大きな、穢れとはちがう力の主がいるの。それも倒して、クエストは完了よ。"
+  },
   {
    "wav": "cache/voice/metan_50875c9a76810cdda430.wav",
    "sec": 4.154,
    "spoken": "ドリヤニはついに状況が安定した。これで人類の存続は保証された。"
   }
  ],
- "1-06-sum": [
+ "1-12-sum": [
   {
-   "wav": "cache/voice/metan_0585450af35d8dc76493.wav",
-   "sec": 4.645,
-   "spoken": "まとめ。主人公はドリヤニと穢れの源を倒して回り、世界を落ち着かせたの。"
+   "wav": "cache/voice/metan_400674db93eaf70fae89.wav",
+   "sec": 4.879,
+   "spoken": "まとめ。主人公はドリヤニと組んで穢れの源を倒して回り、世界を落ち着かせたの。"
   }
  ],
  "2-00-door": [
@@ -103,50 +244,137 @@
  ],
  "2-01-secret": [
   {
-   "wav": "cache/voice/metan_c74dff45a93416c302bc.wav",
-   "sec": 2.624,
-   "spoken": "実はドリヤニには、人に話さない秘密があるの。"
+   "wav": "cache/voice/metan_472acbb830fd2edda032.wav",
+   "sec": 5.327,
+   "spoken": "実はドリヤニには、人に話さない秘密があるの。このしょうは、クエストではなく会話のお話よ。"
   },
   {
-   "wav": "cache/voice/metan_9cee29f5d3d7f7e2ad2d.wav",
-   "sec": 5.594,
-   "spoken": "あの門は、ドリヤニ一人で作れた物じゃなかった。あの装置は、特別な支援者によって成し得たものだ。"
-  },
-  {
-   "wav": "cache/voice/metan_3910ea373c6a93198fa0.wav",
-   "sec": 3.616,
-   "spoken": "主人公が聞いても、ドリヤニは今は言うべきではないとしか答えないの。"
+   "wav": "cache/voice/metan_2d49f2dc9a9fcfe4127a.wav",
+   "sec": 4.459,
+   "spoken": "ゲームでは、町でドリヤニに話しかけると、選べる話の中でこの秘密が聞けるわ。"
   }
  ],
- "2-02-price": [
+ "2-02-gate": [
   {
-   "wav": "cache/voice/metan_4b2d1a142c05661e0bd6.wav",
-   "sec": 4.299,
-   "spoken": "それに、大災害を止めるために、ドリヤニは恐ろしい代償を払ったとも言うの。"
+   "wav": "cache/voice/metan_b61cc89d4476a778d650.wav",
+   "sec": 4.933,
+   "spoken": "一つ目の秘密は、門のこと。ジッグラトの門は、ドリヤニ一人で作れた物じゃなかったの。"
   },
   {
-   "wav": "cache/voice/metan_3031549207174cfa2d5c.wav",
-   "sec": 5.05,
-   "spoken": "その代償は、今もどこかにいる、危ない何か。奴に出会ったら、躊躇わずに完全に消せ。"
+   "wav": "cache/voice/metan_7aa6cba0699f2518e18b.wav",
+   "sec": 5.626,
+   "spoken": "あの装置は、特別な支援者によって成し得たものだ。支援者は、力を貸してくれた人たちのことね。"
+  }
+ ],
+ "2-03-laugh": [
+  {
+   "wav": "cache/voice/zundamon_1433ed68bae30919ae96.wav",
+   "sec": 1.259,
+   "spoken": "いい人たちなのだ？"
   },
   {
-   "wav": "cache/voice/zundamon_68cf6729c4016bfe6467.wav",
-   "sec": 0.747,
-   "spoken": "こわいのだ……。"
+   "wav": "cache/voice/metan_2e9f2933a5619d322a9a.wav",
+   "sec": 4.538,
+   "spoken": "それが、こう続くの。彼らは今、私たちを見守り、苦しみに笑っているだろう。"
   }
  ],
- "2-03-fear": [
+ "2-04-patron": [
   {
-   "wav": "cache/voice/metan_f1653c4c17a307436228.wav",
-   "sec": 3.68,
-   "spoken": "あのドリヤニも生まれて初めて、私は知ることをも恐れていると言うのよ。"
+   "wav": "cache/voice/metan_e6c24479abdd660493fd.wav",
+   "sec": 5.375,
+   "spoken": "パトロンという話もあるの。パトロンは、後ろだての人のこと。支援者の話、と読めるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_be0138d111a6c9bfd6e0.wav",
+   "sec": 4.41,
+   "spoken": "多くの謎めいた言葉を聞かされた。何かを求められたが、今は言うべきではない。"
+  },
+  {
+   "wav": "cache/voice/metan_5a5464d69678e667b7d6.wav",
+   "sec": 4.997,
+   "spoken": "何かをたのまれたのに、中身は話さない。理解する時が来るまで、ただ待つべきだと言うの。"
   }
  ],
- "2-04-sum": [
+ "2-05-path": [
   {
-   "wav": "cache/voice/metan_084c443d8e473e1ced36.wav",
-   "sec": 7.258,
-   "spoken": "まとめ。ドリヤニは、門づくりに力を貸した何者かと、災害を止めた代償をかかえていて、それを恐れて今も口を閉ざしているの。"
+   "wav": "cache/voice/metan_ca45d69ae34bf4931c24.wav",
+   "sec": 5.018,
+   "spoken": "唯一の道だと言われたが、それでも他の道を探し続けた。でも結局、ここにいるの。"
+  },
+  {
+   "wav": "cache/voice/metan_16b7c19ab929f01d18c2.wav",
+   "sec": 3.968,
+   "spoken": "言われた道をさけようとしたのに、結局その道に来てしまった、と読めるわ。"
+  }
+ ],
+ "2-06-price": [
+  {
+   "wav": "cache/voice/zundamon_7f0a3d87919e4bf141b5.wav",
+   "sec": 1.568,
+   "spoken": "秘密は、それだけなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_022a1092549810b69430.wav",
+   "sec": 5.85,
+   "spoken": "もう一つあるの。警告の言葉という話で、ドリヤニは大災害を止めるために恐ろしい代償を払った。"
+  },
+  {
+   "wav": "cache/voice/metan_d10f0134ee5e0cce30e0.wav",
+   "sec": 4.826,
+   "spoken": "代償は、何かと引きかえに出した物のこと。その代償は今もどこかで存在している。"
+  }
+ ],
+ "2-07-yatsu": [
+  {
+   "wav": "cache/voice/metan_b65a44906c04b3c7130f.wav",
+   "sec": 4.314,
+   "spoken": "しかもそれは、やつと呼ばれる何か。そして、奴は私より狡猾で危険だ。"
+  },
+  {
+   "wav": "cache/voice/metan_7d2c3da86500bfb62089.wav",
+   "sec": 4.709,
+   "spoken": "狡猾は、ずるがしこいということ。だから奴に出会ったら、躊躇わずに完全に消せ。"
+  }
+ ],
+ "2-08-who": [
+  {
+   "wav": "cache/voice/zundamon_a897a32657a507b0fe44.wav",
+   "sec": 1.28,
+   "spoken": "奴って、だれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_bfda09c3ef9810e38b8c.wav",
+   "sec": 4.325,
+   "spoken": "ゲームの文では、はっきり言われないの。支援者と同じなのかも、分からないわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_45439b12805fc99e947a.wav",
+   "sec": 2.56,
+   "spoken": "わかる人は、コメントで教えてほしいのだ！"
+  }
+ ],
+ "2-09-fear": [
+  {
+   "wav": "cache/voice/metan_600002449fa33f80769a.wav",
+   "sec": 6.617,
+   "spoken": "最後は恐怖という話。ドリヤニは認めよう。恐怖は健全だと言うの。健全は、おかしくないということね。"
+  },
+  {
+   "wav": "cache/voice/metan_a4034c6ffdea0cfd0d90.wav",
+   "sec": 3.104,
+   "spoken": "でも続けて生まれて初めて、私は知ることをも恐れている。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7164dc725976a2938d91.wav",
+   "sec": 3.275,
+   "spoken": "何でも知りたがるドリヤニが、知るのをこわがっているのだ……。"
+  }
+ ],
+ "2-10-sum": [
+  {
+   "wav": "cache/voice/metan_5106fd1d3104265eb966.wav",
+   "sec": 5.893,
+   "spoken": "まとめ。ドリヤニは、門の支援者と、代償のやつという秘密をかかえて、自分でもそれをこわがっているの。"
   }
  ],
  "3-00-door": [
@@ -158,126 +386,344 @@
  ],
  "3-01-who": [
   {
-   "wav": "cache/voice/metan_4018e8c5bb7c4ba18f17.wav",
-   "sec": 6.138,
-   "spoken": "ジンの結社という、なぞの集まりの人よ。マップで出会うとお前は私を知らぬが、私はお前のことを知っている。"
-  }
- ],
- "3-02-art": [
-  {
-   "wav": "cache/voice/metan_0348bb850248445e64e0.wav",
-   "sec": 5.221,
-   "spoken": "頼みは、昔ぬすまれた、とても危ない道具を取り戻すこと。この道具をアーティファクトと呼ぶわ。"
+   "wav": "cache/voice/metan_c89b1880e1ae16fd39eb.wav",
+   "sec": 4.224,
+   "spoken": "マップで出会うと、いきなりお前は私を知らぬが、私はお前のことを知っている。"
   },
   {
-   "wav": "cache/voice/metan_d6a2d57bb48b097fd3b7.wav",
-   "sec": 5.658,
-   "spoken": "たとえば死という概念を排除する角笛。このような品は封印しておかねば、世界が崩壊しかねない。"
+   "wav": "cache/voice/metan_f9a4a7c1b3e9e08d1cfb.wav",
+   "sec": 3.877,
+   "spoken": "そして私はジンの結社の者だ。結社＝ひみつの仲間の集まりよ。"
   }
  ],
- "3-03-past": [
+ "3-02-order": [
   {
-   "wav": "cache/voice/metan_1b5d38564bfd9a6f41f7.wav",
-   "sec": 3.941,
-   "spoken": "ぬすまれたのは二十年前。結社の仲間の一人に裏切られたらしいの。"
+   "wav": "cache/voice/zundamon_a88ba05802f173c0c737.wav",
+   "sec": 2.443,
+   "spoken": "ジンの結社って、どんなひとたちなのだ？"
   },
   {
-   "wav": "cache/voice/metan_2cfc4e803b46ad963c67.wav",
-   "sec": 3.616,
-   "spoken": "ゲームでは、四つのマップをめぐって、道具を一つずつ見つけていくわ。"
-  }
- ],
- "3-04-done": [
-  {
-   "wav": "cache/voice/metan_29a50de53cb7b995fc47.wav",
-   "sec": 3.994,
-   "spoken": "四つそろうと、ジャドは今のところの危険は去った。クエストも完了よ。"
-  }
- ],
- "3-05-roa": [
-  {
-   "wav": "cache/voice/zundamon_6d6dd10998a9f45720a2.wav",
-   "sec": 2.059,
-   "spoken": "ジャド自身は、どんなひとなのだ？"
+   "wav": "cache/voice/metan_eb5a1759fbf57e0720b0.wav",
+   "sec": 3.418,
+   "spoken": "ジャドいわく全員が孤児だ。孤児＝親のいない子どものことよ。"
   },
   {
-   "wav": "cache/voice/metan_9ddb2592037c8183484d.wav",
-   "sec": 6.479,
-   "spoken": "自分のことは、ほとんど話さないの。でも子どものころ、砂漠に捨てられて、ロアという獣に助けられた話を一つだけ。"
+   "wav": "cache/voice/metan_6ded4e66e7e0d22351a8.wav",
+   "sec": 5.247,
+   "spoken": "レイクラストの全ての文化から一人ずつ。レイクラスト＝この世界。世界中から一人ずつなの。"
+  }
+ ],
+ "3-03-ask": [
+  {
+   "wav": "cache/voice/zundamon_74c5672305a2cfb24e87.wav",
+   "sec": 1.824,
+   "spoken": "その結社が、なんの用なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_08ad36aaa9b8e57735c5.wav",
+   "sec": 5.029,
+   "spoken": "頼みはこう。我々はいくつかの非常に強力なアーティファクトの在処がわからなくなってしまった。"
+  },
+  {
+   "wav": "cache/voice/metan_bfc45eed7604c40f2b6d.wav",
+   "sec": 5.225,
+   "spoken": "アーティファクト＝特別な力を持つ昔の道具。在処＝ある場所。つまり、行方不明なの。"
+  }
+ ],
+ "3-04-danger": [
+  {
+   "wav": "cache/voice/zundamon_7f139a13cd1b0c5d0c67.wav",
+   "sec": 1.888,
+   "spoken": "どれくらい危ない道具なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_da17cd3620a13dcf9116.wav",
+   "sec": 5.349,
+   "spoken": "たとえば忘れることのできぬ像や死という概念を排除する角笛。角笛＝つので作った笛よ。"
+  },
+  {
+   "wav": "cache/voice/metan_5cfea0fad105798ae59c.wav",
+   "sec": 4.911,
+   "spoken": "死というものを消す笛。だからこのような品は封印しておかねば、世界が崩壊しかねない。"
+  }
+ ],
+ "3-05-past": [
+  {
+   "wav": "cache/voice/zundamon_9e62cd0b5b50b73144b6.wav",
+   "sec": 2.208,
+   "spoken": "そんな物が、なんでなくなったのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_01178fd3b937a11e6d1f.wav",
+   "sec": 4.751,
+   "spoken": "もとは二十年前に盗まれたアーティファクトなの。ジャドは、取り戻す長い任務の途中よ。"
+  }
+ ],
+ "3-06-betray": [
+  {
+   "wav": "cache/voice/metan_97bdb1776bb4dfddf7e5.wav",
+   "sec": 4.346,
+   "spoken": "二十年前のことで、ジャドが知っているのは一つだけ。我々は裏切られたのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_897f5a25861b0e1aa432.wav",
+   "sec": 4.783,
+   "spoken": "どうやら、我々は仲間の一人に裏切られたらしい。だれが裏切ったかは、語られないの。"
+  }
+ ],
+ "3-07-vault": [
+  {
+   "wav": "cache/voice/zundamon_494df9569c0c8127dbe1.wav",
+   "sec": 2.421,
+   "spoken": "取り戻した道具は、どこにしまうのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_09cc8a7b344cc96b4744.wav",
+   "sec": 4.645,
+   "spoken": "禁断の保管庫よ。でも場所を聞くと待て、本当に私が教えると思ったのか？。"
+  }
+ ],
+ "3-08-game": [
+  {
+   "wav": "cache/voice/metan_0a5d1c06733fabb3b39b.wav",
+   "sec": 5.466,
+   "spoken": "ゲームでは、四つのマップを完了するわ。最初の一つは決まっていて、残りの三つは好きな順よ。"
+  },
+  {
+   "wav": "cache/voice/metan_7834a6081a322195b562.wav",
+   "sec": 4.645,
+   "spoken": "一つ終えるたびに、ジャドと話すの。隠れ家＝自分の拠点でも、もう一度話すわ。"
+  }
+ ],
+ "3-09-found": [
+  {
+   "wav": "cache/voice/metan_06b33c941d3015a8e92f.wav",
+   "sec": 5.317,
+   "spoken": "一つ目の品は古の宝石。ジャドは我々の保管庫よりもお前が持っていた方が安全だろう。"
+  },
+  {
+   "wav": "cache/voice/metan_23dc11f062eb58fca7df.wav",
+   "sec": 3.125,
+   "spoken": "二つ目でこれで私が追っている四つのアーティファクトの二つ目だ。"
+  }
+ ],
+ "3-10-name": [
+  {
+   "wav": "cache/voice/metan_a801a29497c6e10a90b3.wav",
+   "sec": 3.819,
+   "spoken": "このとき正体を聞くとジャドは名に過ぎず、その裏には、ただ……何も無い。"
+  },
+  {
+   "wav": "cache/voice/zundamon_2c5dd360de008db50dcf.wav",
+   "sec": 2.432,
+   "spoken": "名前しか無いなんて、ふしぎな人なのだ……。"
+  }
+ ],
+ "3-11-done": [
+  {
+   "wav": "cache/voice/metan_7642be2dfe7cab69bd63.wav",
+   "sec": 4.16,
+   "spoken": "三つ目のあとは最後のアーティファクトを見つけることには恐らく大きな危険が伴う。"
+  },
+  {
+   "wav": "cache/voice/metan_4448a026d86ec1148e85.wav",
+   "sec": 4.341,
+   "spoken": "四つそろうと他にも必要なアーティファクトは出てくるだろうが、今のところの危険は去った。"
+  },
+  {
+   "wav": "cache/voice/metan_53347407d70cf8104ec7.wav",
+   "sec": 4.32,
+   "spoken": "クエストもジャドを手助けし強力なアーティファクトの位置を突き止め回収したで完了よ。"
+  }
+ ],
+ "3-12-roa": [
+  {
+   "wav": "cache/voice/zundamon_a821b6bf56a333b32478.wav",
+   "sec": 2.144,
+   "spoken": "ジャド自身の話は、聞けないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8cb9b094ff20f002f733.wav",
+   "sec": 4.623,
+   "spoken": "一つだけ。子どものころ砂漠に捨てられて、ロアという若い獣が友になってくれたの。"
+  },
+  {
+   "wav": "cache/voice/metan_fcc60fb1023a6e8695c9.wav",
+   "sec": 4.378,
+   "spoken": "結社が私を見つけるまで、みつきも私を生かしてくれた。三月＝三か月よ。"
   },
   {
    "wav": "cache/voice/metan_f8afeda0c4e9f41c4937.wav",
    "sec": 2.496,
    "spoken": "そのロアがどうなったかを聞くと、ひとこと死んだよ。"
-  },
-  {
-   "wav": "cache/voice/zundamon_69051490288a0dda1282.wav",
-   "sec": 1.312,
-   "spoken": "さみしい話なのだ……。"
   }
  ],
- "3-06-sum": [
+ "3-13-sum": [
   {
-   "wav": "cache/voice/metan_b3e116499211984d8498.wav",
-   "sec": 4.602,
-   "spoken": "まとめ。ジャドと一緒に、ぬすまれた危ない道具を四つ取り戻して、危険は去ったの。"
+   "wav": "cache/voice/metan_e3ef9fe8a369b3381320.wav",
+   "sec": 5.349,
+   "spoken": "まとめ。ジャドと一緒に、二十年前にぬすまれた危ない道具を四つ取り戻して、危険は去ったの。"
   }
  ],
  "4-00-door": [
   {
-   "wav": "cache/voice/zundamon_5b289c5231eca5d09f60.wav",
-   "sec": 1.184,
-   "spoken": "次はヒルダなのだ！"
+   "wav": "cache/voice/zundamon_2d2a3b304857b0885950.wav",
+   "sec": 2.347,
+   "spoken": "次はヒルダなのだ！どんなひとなのだ？"
   }
  ],
  "4-01-who": [
   {
-   "wav": "cache/voice/metan_54fc848c71f8e0d16f75.wav",
-   "sec": 5.413,
-   "spoken": "世界中を旅して、大きな獣を狩る狩人よ。色んな獣を狩るために世界中を旅してるんだ。"
+   "wav": "cache/voice/metan_c4563bf4da7a289370b3.wav",
+   "sec": 4.965,
+   "spoken": "大きな獣を狩る狩人よ。マップで会うと色んな獣を狩るために世界中を旅してるんだ。"
   },
   {
-   "wav": "cache/voice/metan_3b41e5b0bea32fda298c.wav",
-   "sec": 4.858,
-   "spoken": "頼みは、四匹の偉大なる獣を狩ること。偉大なる獣は、特別に大きくて強い獣よ。"
+   "wav": "cache/voice/metan_957ac920e30c5449f0ce.wav",
+   "sec": 5.263,
+   "spoken": "横には大きな獣。この巨大な獣はあたしの前回の獲物だった……今はあたしのトロフィーさ。"
   }
  ],
- "4-02-hunt": [
+ "4-02-trophy": [
+  {
+   "wav": "cache/voice/zundamon_8215dbb4815ff7c954ed.wav",
+   "sec": 1.739,
+   "spoken": "トロフィーって、なんなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_81d2dd2aef5f6b06c354.wav",
+   "sec": 4.943,
+   "spoken": "トロフィー＝狩りの記念にのこす、獲物の体よ。獲物＝ねらってつかまえる獣のこと。"
+  },
+  {
+   "wav": "cache/voice/metan_57771102a31eca5aaa23.wav",
+   "sec": 3.717,
+   "spoken": "しかも金になるだけじゃないんだ……凄いんだよ！。狩りが大好きなのね。"
+  }
+ ],
+ "4-03-job": [
+  {
+   "wav": "cache/voice/zundamon_3f45db00403fc4dcb5ab.wav",
+   "sec": 2.304,
+   "spoken": "ヒルダの仕事は、どんな仕事なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_0b0cb2a2adfb312c74c3.wav",
+   "sec": 3.973,
+   "spoken": "本人いわく簡単さ。獲物を指定されて……それを狩り……それを殺す。"
+  },
+  {
+   "wav": "cache/voice/metan_489c4105690a77d30b41.wav",
+   "sec": 4.09,
+   "spoken": "ただしこの獣どもは簡単には倒れないよ。だから、全力で狩るのよ。"
+  }
+ ],
+ "4-04-game": [
+  {
+   "wav": "cache/voice/metan_6cd6e9d88252c886e755.wav",
+   "sec": 4.171,
+   "spoken": "ゲームでは、マップでヒルダを見つけて話すと第一の偉大なる獣を倒せと出るわ。"
+  },
+  {
+   "wav": "cache/voice/metan_63191899722abfb1ad4e.wav",
+   "sec": 5.669,
+   "spoken": "偉大なる獣＝特別に大きくて強い獣。一匹倒すたびに、隠れ家かヒルダのキャンプ地で話すの。"
+  }
+ ],
+ "4-05-first": [
+  {
+   "wav": "cache/voice/zundamon_9d681a2a68aea497ab66.wav",
+   "sec": 1.163,
+   "spoken": "四匹とも倒すのだ！"
+  },
   {
    "wav": "cache/voice/metan_c4956ed4fde009bd5d56.wav",
    "sec": 5.035,
    "spoken": "一匹目のあと、ヒルダはどうやらこの獣、あたしが以前見た時よりも強くなっているように見える。"
+  }
+ ],
+ "4-06-why": [
+  {
+   "wav": "cache/voice/metan_0688c175b5efa1340647.wav",
+   "sec": 4.474,
+   "spoken": "前より強い獣。世界がおかしくなったせいで、獣も強くなったと読めるわ。"
   },
   {
-   "wav": "cache/voice/metan_60113d30b97d1ad8150f.wav",
-   "sec": 4.933,
-   "spoken": "獣は、だんだん強くなっていくの。三匹目のあとは次の最後の獣は極めて凶暴だ。"
+   "wav": "cache/voice/metan_d404b566209422ec6913.wav",
+   "sec": 4.399,
+   "spoken": "そしてこれであんたもトロフィーハンターだってことだ。大物をねらう狩人の仲間入りね。"
   }
  ],
- "4-03-done": [
+ "4-07-hunt": [
   {
-   "wav": "cache/voice/metan_64584449a9003ccf90ee.wav",
-   "sec": 4.154,
-   "spoken": "四匹とも倒すとあんたはもう立派なトロフィーハンターだ！。クエストも完了よ。"
+   "wav": "cache/voice/metan_15d55f836f09f29cdf32.wav",
+   "sec": 5.567,
+   "spoken": "二匹目のあとは難易度を上げよう。次のは腕試しになるかもな。腕試し＝力をためすことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_9aade08f4d125f21b264.wav",
+   "sec": 4.783,
+   "spoken": "三匹目のあとは次の最後の獣は極めて凶暴だ。凶暴＝とてもあらっぽいこと。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4d6c3b89c66e5c07613d.wav",
+   "sec": 1.685,
+   "spoken": "だんだん強くなっていくのだ……！"
   }
  ],
- "4-04-spirit": [
+ "4-08-done": [
+  {
+   "wav": "cache/voice/metan_936f031ebcdb9a3a106e.wav",
+   "sec": 3.637,
+   "spoken": "四匹目のあとはあたしに言わせりゃ、あんたはもう立派なトロフィーハンターだ！。"
+  },
+  {
+   "wav": "cache/voice/metan_92d3188d13201714bcc0.wav",
+   "sec": 4.997,
+   "spoken": "クエストも偉大なる獣を追跡し倒したで完了。最後に狩りで学んだことを忘れるなよ。"
+  }
+ ],
+ "4-09-spirit": [
   {
    "wav": "cache/voice/zundamon_383bb894701bc8301cc7.wav",
    "sec": 2.219,
    "spoken": "ヒルダは、精霊様を信じているのだ？"
   },
   {
-   "wav": "cache/voice/metan_c91b3949027990b900d9.wav",
-   "sec": 5.449,
-   "spoken": "ぜんぜん。あたしに言わせりゃ『精霊様』なんて出鱈目さ。自分の腕だけを信じる人なのね。"
+   "wav": "cache/voice/metan_d89bc1609a7d0b0e6181.wav",
+   "sec": 4.852,
+   "spoken": "ぜんぜん。あたしに言わせりゃ『精霊様』なんて出鱈目さ。出鱈目＝うそっぱちよ。"
+  },
+  {
+   "wav": "cache/voice/metan_3089a46aa06a33af4c6e.wav",
+   "sec": 5.541,
+   "spoken": "精霊様＝声や光でみちびく守り神。でもあたしは一度だって声や光に導かれたことはない。"
   }
  ],
- "4-05-sum": [
+ "4-10-self": [
   {
-   "wav": "cache/voice/metan_ade904ba822865130047.wav",
-   "sec": 4.175,
-   "spoken": "まとめ。ヒルダと一緒に、強くなった大きな獣を四匹とも狩りきったの。"
+   "wav": "cache/voice/metan_69db371a585217e7b048.wav",
+   "sec": 5.157,
+   "spoken": "精霊様はあたしの弟が飢え死にしそうな時も何も言わなかった。つらい目にあってきたのね。"
+  },
+  {
+   "wav": "cache/voice/metan_3b5f14228d1d5944a20a.wav",
+   "sec": 5.157,
+   "spoken": "だから信じるのは自分の腕だけ。あたしが一番幸せなのは斧を持って獲物を見ている時なの。"
+  }
+ ],
+ "4-10b-dream": [
+  {
+   "wav": "cache/voice/metan_31e735ab1a2dfcbe75e7.wav",
+   "sec": 5.626,
+   "spoken": "夢は、強い戦士たちが世界で最も危険な獣たちを探し出すこと。狩人の仲間をふやしたいのね。"
+  }
+ ],
+ "4-11-sum": [
+  {
+   "wav": "cache/voice/metan_749517da75c223f42d63.wav",
+   "sec": 5.626,
+   "spoken": "まとめ。ヒルダと、だんだん強くなる大きな獣を四匹狩りきって、立派なトロフィーハンターになったの。"
   }
  ],
  "5-00-door": [
@@ -287,107 +733,266 @@
    "spoken": "最後はアビスなのだ。なんなのだ？"
   }
  ],
- "5-01-abyss": [
+ "5-01-abyss2": [
   {
-   "wav": "cache/voice/metan_49d6fd929c319e5b2b47.wav",
-   "sec": 5.903,
-   "spoken": "地の底の世界のことよ。アクト2で見つけた魂の井戸という深い穴から、死なない化け物たちが生まれてくるの。"
+   "wav": "cache/voice/metan_c5ae8c7ae4febd07a0d3.wav",
+   "sec": 5.317,
+   "spoken": "アビス＝地の底の世界のこと。このお話は本筋とは別で、アクトのうちから始まっているの。"
+  },
+  {
+   "wav": "cache/voice/metan_84e32ff2b82b19e4e986.wav",
+   "sec": 4.875,
+   "spoken": "アクト1から地面に裂け目が出て、アクト2でその元をたどると、深い穴魂の井戸に着くわ。"
   }
  ],
- "5-02-abyssal": [
+ "5-02-sin": [
   {
-   "wav": "cache/voice/metan_e6ba7f87023e69a4fd76.wav",
-   "sec": 3.706,
-   "spoken": "その化け物たちはアビサル。本筋のテクロドも、アビサルの一人よ。"
+   "wav": "cache/voice/metan_6dd6a7f776409a4953ca.wav",
+   "sec": 4.57,
+   "spoken": "井戸にいたのは、フードをかぶった者。アクト1から出てくる、なぞの人シンのことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_86c865776604c606f9b4.wav",
+   "sec": 5.125,
+   "spoken": "そこへ化け物が出てきて、シンは古の敵が戻ってきたか！。でも化け物は、おそってこないの。"
   }
  ],
- "5-03-lurk": [
+ "5-03-thief": [
   {
-   "wav": "cache/voice/metan_dbe8ba470d9d6ba48b7f.wav",
-   "sec": 6.873,
-   "spoken": "でも、井戸にはおとなしい化け物もいて、害意はない。われは見て待つ。われは仕えると言うの。名前はさまよう化け物。"
+   "wav": "cache/voice/metan_bd0912e8a3644cad7e17.wav",
+   "sec": 4.533,
+   "spoken": "化け物はシンを見て、美徳の盗人！クーラマクの火花をぬすみしもの！とさけぶわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_2459a651914d36cf7d0a.wav",
+   "sec": 3.637,
+   "spoken": "盗人なのだ!?シンは、クーラマクから何かを盗んだのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f3bfc64330e7b44c6985.wav",
+   "sec": 3.317,
+   "spoken": "シンはそれには答えずに、化け物たちのことを話し始めるの。"
   }
  ],
- "5-04-tekrod": [
+ "5-04-abyssal2": [
+  {
+   "wav": "cache/voice/metan_733b5d350b388a0e26b5.wav",
+   "sec": 4.351,
+   "spoken": "シンいわく彼らは光なきもの。アビサル。魂の井戸からうまれしものだ。"
+  },
+  {
+   "wav": "cache/voice/metan_5714912afe029fd25641.wav",
+   "sec": 4.645,
+   "spoken": "アビサル＝井戸から生まれる、死なない軍勢。本筋のテクロドも、アビサルの一人よ。"
+  }
+ ],
+ "5-05-king2": [
+  {
+   "wav": "cache/voice/metan_804e38aca9141161ccef.wav",
+   "sec": 5.018,
+   "spoken": "そしてシンは、化け物の言葉が分かるようにしてくれる。これでそなたは彼らの言語を理解できる。"
+  },
+  {
+   "wav": "cache/voice/metan_925e13c94b62f9b84930.wav",
+   "sec": 4.527,
+   "spoken": "親玉の名前も教えてくれるわ。リッチの王、不死をきわめしもの、クーラマクだ。"
+  },
+  {
+   "wav": "cache/voice/metan_bbc0d2841a0cd12fb094.wav",
+   "sec": 4.901,
+   "spoken": "リッチ＝死んだあとも動く魔術師。クーラマクは、そのリッチの王たちを従える王よ。"
+  }
+ ],
+ "5-06-lurk2": [
+  {
+   "wav": "cache/voice/zundamon_764b4e79d5c6501a5165.wav",
+   "sec": 1.995,
+   "spoken": "その化け物は、敵じゃないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_cc1de510c90037e80713.wav",
+   "sec": 5.07,
+   "spoken": "化け物は害意はない。われは見て待つ。われは仕える。名前はさまよう化け物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_dcd0d2c39c7d5674e594.wav",
+   "sec": 5.023,
+   "spoken": "害意＝悪さをする気持ち。化け物は主人公にお前が主。いなくなるまでと言うの。"
+  }
+ ],
+ "5-07-tekrod2": [
   {
    "wav": "cache/voice/zundamon_949ae06b631510450c23.wav",
    "sec": 1.995,
    "spoken": "その化け物が、テクロドなのだ？"
   },
   {
-   "wav": "cache/voice/metan_732ae14681841fb8e826.wav",
-   "sec": 5.332,
-   "spoken": "ちがうわ。この化け物は、テクロドを裏切り者と呼ぶの。同じアビサルでも、仲間じゃないのね。"
+   "wav": "cache/voice/metan_900d443ed25fd9e201c3.wav",
+   "sec": 5.039,
+   "spoken": "ちがうわ。化け物はテクロドをテクロド……裏切り者と呼んで、テクロドは……主ではないと言うの。"
   }
  ],
- "5-05-king": [
+ "5-08-apart": [
   {
-   "wav": "cache/voice/metan_cff21cf6df98a8bb16ac.wav",
-   "sec": 2.773,
-   "spoken": "アビサルの一番上には、クーラマクという王がいるわ。"
-  }
- ],
- "5-06-quest": [
-  {
-   "wav": "cache/voice/metan_828daf10175530956e85.wav",
-   "sec": 5.269,
-   "spoken": "ゲームでは、化け物の頼みで地面の大きな裂け目を閉じて回り、最後に井戸の底でボスと戦うの。"
-  }
- ],
- "5-07-boss": [
-  {
-   "wav": "cache/voice/metan_0a8ba3e080bf9068b18b.wav",
-   "sec": 3.749,
-   "spoken": "ボスはクーラマクの器。クーラマク本人じゃなくて、その入れ物よ。"
+   "wav": "cache/voice/metan_e27ef06c8c91cf13fdf7.wav",
+   "sec": 4.933,
+   "spoken": "テクロドは彼に……認められるために全てを殺す、とも。彼はクーラマクのことと読めるわ。"
   },
   {
-   "wav": "cache/voice/metan_904c28695689d5f799cd.wav",
-   "sec": 3.733,
-   "spoken": "倒すと、化け物はクーラマクが目覚めつつある再び対峙することになる。"
+   "wav": "cache/voice/metan_d60dbe92eb85f2a8525d.wav",
+   "sec": 3.125,
+   "spoken": "同じアビサルでも、井戸の化け物はテクロドの仲間じゃないのね。"
   }
  ],
- "5-08-sum": [
+ "5-09-quest2": [
   {
-   "wav": "cache/voice/metan_2944de1f81bb5f8e5f3c.wav",
-   "sec": 6.559,
-   "spoken": "まとめ。主人公は井戸の底でクーラマクの器を倒した。でも王のクーラマク本人は、井戸の下で目覚めつつあるの。"
+   "wav": "cache/voice/metan_4401041703799d1bc212.wav",
+   "sec": 4.858,
+   "spoken": "ゲームでは、エンドゲームのクエストアビサルパワー。井戸の化け物に話しかけると始まるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_99bca7c957ec1a295de5.wav",
+   "sec": 4.725,
+   "spoken": "化け物は光なきものは震える地を使い……上に大きな傷を開いた傷を……閉じるのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_5c122e791149618d039a.wav",
+   "sec": 4.815,
+   "spoken": "傷＝地面の大きな裂け目。そこから魂があふれて、井戸がどんどん育ってしまうの。"
   }
  ],
- "6-01-done": [
+ "5-10-cracks": [
   {
-   "wav": "cache/voice/metan_dd0456469c911125dcf2.wav",
-   "sec": 1.099,
-   "spoken": "じゃあ全体のまとめ。"
+   "wav": "cache/voice/metan_7b5e103001e0d7499b50.wav",
+   "sec": 4.331,
+   "spoken": "ゲームでは、北南東の三つの裂け目を閉じに行って、その奥のボスを二人倒すの。"
   },
   {
-   "wav": "cache/voice/metan_8dd31313259569176bbb.wav",
-   "sec": 3.019,
-   "spoken": "ドリヤニとは穢れの源を倒して、世界を落ち着かせた。"
+   "wav": "cache/voice/metan_73e8293404d7466720be.wav",
+   "sec": 5.108,
+   "spoken": "するとクーラマクの招待状が手に入るわ。化け物はクーラマクが呼んでいる。聞こえるか？。"
   },
   {
-   "wav": "cache/voice/metan_b4ef395588036ed7a833.wav",
-   "sec": 2.453,
-   "spoken": "ジャドとは、ぬすまれた危ない道具を取り戻した。"
-  },
-  {
-   "wav": "cache/voice/metan_88485f2080192d63dac7.wav",
-   "sec": 2.347,
-   "spoken": "ヒルダとは、大きな獣を四匹狩りきった。"
-  },
-  {
-   "wav": "cache/voice/zundamon_6f12c6597dd72ac55ef9.wav",
-   "sec": 2.155,
-   "spoken": "三つとも、ちゃんと片がついたのだ！"
+   "wav": "cache/voice/metan_9585b66b262f9cbcb334.wav",
+   "sec": 4.277,
+   "spoken": "ゲームでは、招待状を持って井戸の底へ行き、ボスクーラマクの器と戦うの。"
   }
  ],
- "6-02-left": [
+ "5-11-boss2": [
   {
-   "wav": "cache/voice/metan_6436affcafb74f2b0dc8.wav",
-   "sec": 6.089,
-   "spoken": "ええ。残っているのは二つ。ドリヤニがかかえる秘密と、井戸の下で目覚めつつあるアビサルの王クーラマクよ。"
+   "wav": "cache/voice/metan_5c9dad7907f61f2282af.wav",
+   "sec": 3.386,
+   "spoken": "器＝入れ物。クーラマク本人じゃなくて、その入れ物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_4c53bee51eb9df01faa0.wav",
+   "sec": 4.89,
+   "spoken": "化け物は長く、こなたらは苦しみすぎた。クーラマクの終わらない戦いを止めてほしいのね。"
+  },
+  {
+   "wav": "cache/voice/metan_6322db7ceef6207f6094.wav",
+   "sec": 6.67,
+   "spoken": "倒すと化け物は器……そう。彼には火花がない。クーラマクは力を必要としている。これでクエスト完了よ。"
   }
  ],
- "6-03-talk": [
+ "5-12-spark": [
+  {
+   "wav": "cache/voice/zundamon_a1d5833bcb257a93dc4b.wav",
+   "sec": 2.24,
+   "spoken": "火花って、シンが盗んだ火花なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7e5c9d2737b74866747c.wav",
+   "sec": 5.285,
+   "spoken": "つながっていそうと読めるけど、ゲームの文ではそこまで分からないの。わかる人はコメントで教えてね。"
+  }
+ ],
+ "5-13-wake": [
+  {
+   "wav": "cache/voice/zundamon_422b467cabd6ebe16e31.wav",
+   "sec": 2.304,
+   "spoken": "クーラマクは、まだどこかにいるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4f49fc2d33efb97b1a02.wav",
+   "sec": 5.199,
+   "spoken": "化け物はクーラマクが目覚めつつある再び対峙することになる。本人は井戸の下にいると読めるわ。"
+  }
+ ],
+ "5-14-sum2": [
+  {
+   "wav": "cache/voice/metan_b62866201df7bc9a3942.wav",
+   "sec": 5.189,
+   "spoken": "まとめ。クーラマクの器は倒したけど、王のクーラマク本人は、井戸の下で目覚めつつあるの。"
+  }
+ ],
+ "6-01-five": [
+  {
+   "wav": "cache/voice/metan_5934b0777fef0b2586bb.wav",
+   "sec": 4.186,
+   "spoken": "じゃあ全体のまとめ。今日は、本筋とは別の五つのお話を見てきたわ。"
+  },
+  {
+   "wav": "cache/voice/metan_5da176192071ea00b4dd.wav",
+   "sec": 4.495,
+   "spoken": "一つ目、ドリヤニの穢れ。穢れの源を倒して回って、世界を落ち着かせた。"
+  },
+  {
+   "wav": "cache/voice/metan_4dea231581ac9bca667b.wav",
+   "sec": 4.047,
+   "spoken": "二つ目、ドリヤニの秘密。人に話さない秘密を、今もかかえたまま。"
+  },
+  {
+   "wav": "cache/voice/metan_24079faf3a612bb856c9.wav",
+   "sec": 4.015,
+   "spoken": "三つ目、ジャドの道具。ぬすまれた危ない道具を、四つとも取り戻した。"
+  },
+  {
+   "wav": "cache/voice/metan_1a81bffa31d3b2849f97.wav",
+   "sec": 3.962,
+   "spoken": "四つ目、ヒルダの獣。強くなった大きな獣を、四匹とも狩りきった。"
+  },
+  {
+   "wav": "cache/voice/metan_96760bec617f153b639e.wav",
+   "sec": 3.269,
+   "spoken": "五つ目、アビス。井戸の底で、クーラマクの器を倒した。"
+  }
+ ],
+ "6-02-done": [
+  {
+   "wav": "cache/voice/zundamon_4ed03dcaae5a3a6e7c4a.wav",
+   "sec": 2.517,
+   "spoken": "どれが片づいて、どれが残っているのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_03b287c9c531de8f7991.wav",
+   "sec": 2.581,
+   "spoken": "穢れ道具獣の三つは、すっかり片がついたわ。"
+  }
+ ],
+ "6-03-left2": [
+  {
+   "wav": "cache/voice/metan_239ddb8afe151c99b557.wav",
+   "sec": 3.418,
+   "spoken": "残っているのは二つ。一つ目は、ドリヤニがかかえる秘密。"
+  },
+  {
+   "wav": "cache/voice/metan_5bfbd6b4889784fb5b34.wav",
+   "sec": 5.103,
+   "spoken": "二つ目は、王のクーラマク。クエストは完了したけど、本人は井戸の下で目覚めつつあるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_cb3c56e7836ce759386a.wav",
+   "sec": 4.011,
+   "spoken": "シンが盗んだと言われた、クーラマクの火花のなぞも残っているのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_c60bf573208f459be059.wav",
+   "sec": 3.77,
+   "spoken": "そうね。どれも、これからのお話で明かされるのを楽しみに待ちましょう。"
+  }
+ ],
+ "6-04-talk2": [
   {
    "wav": "cache/voice/zundamon_b339d2920aeea5b57164.wav",
    "sec": 4.837,
@@ -399,7 +1004,7 @@
    "spoken": "私は、テクロドと井戸の化け物が、同じアビサルなのに仲間じゃない所がおもしろかったわ。"
   }
  ],
- "6-04-ad": [
+ "6-05-ad2": [
   {
    "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
    "sec": 5.018,

@@ -148,14 +148,15 @@ def scene(name: str, dim: float = 0.62) -> str:
             f'box-shadow:inset 0 0 0 2000px rgba(8,6,5,{dim})"></div><div class=frame></div>')  # 枠は絵の上に描き直す
 
 
-def face(key: str, name: str, desc: str, x: int, y: int, w: int = 360, h: int = 380, color: str = GOLD, file: str = "", **kw) -> str:
-    """人物の札: 肖像 + 名前 + 一言 (小説の人物紹介の頁の形)。key = png/poe2_<key>.png (例 act_2_zarka)、file で別の絵。"""
+def face(key: str, name: str, desc: str, x: int, y: int, w: int = 360, h: int = 380, color: str = GOLD, file: str = "", fit: str = "center top/cover", **kw) -> str:
+    """人物の札: 肖像 + 名前 + 一言 (小説の人物紹介の頁の形)。key = png/poe2_<key>.png (例 act_2_zarka)、file で別の絵。
+    fit = 絵の置き方。肖像は枠の上にそろえて頭を切らない (本筋 12-22「画像が見切れてる」と同じ)。"""
     kw.setdefault("fx", "up")  # 後編: 大きくなる pop は隣の札・見出しに一瞬かぶるので下から出す
     src = img_uri(file or f"png/poe2_{key}.png")
     d = f'<div style="font-size:28px;color:#d8c8a4;font-weight:700;line-height:1.35;margin-top:6px">{desc}</div>' if desc else ""
     return P(f'<div style="width:{w}px;text-align:center;border:4px solid {color};border-radius:18px;background:rgba(14,11,8,.92);'
              f'box-shadow:0 0 26px {color}55;padding:0 0 16px;overflow:hidden">'
-             f'<div style="height:{h}px;background:url({src}) center 20%/cover no-repeat,radial-gradient(circle at 50% 40%,#3a2c1c,#0e0a08)"></div>'
+             f'<div style="height:{h}px;background:url({src}) {fit} no-repeat,radial-gradient(circle at 50% 40%,#3a2c1c,#0e0a08)"></div>'
              f'<div class=serif style="font-size:40px;font-weight:900;color:#ffe27a;padding:10px 10px 0;line-height:1.2">{name}</div>{d}</div>', x, y, **kw)
 
 

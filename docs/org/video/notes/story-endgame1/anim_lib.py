@@ -68,6 +68,8 @@ class Slide:
 
     def talk(self, i: int) -> float:
         v = voice().get(self.id)
+        if v and len(v) != len(self.lines):  # 台本の行が変わった後の古い声 (作り直すまで字数で見積もる)
+            v = None
         text = self.lines[i][1]
         return float(v[i]["sec"]) + GAP if v else max(1.8, len(text) / 6.7 + 0.4)
 
