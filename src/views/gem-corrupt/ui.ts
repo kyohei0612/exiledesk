@@ -68,3 +68,10 @@ export const MATERIAL_DESC: Record<string, string> = {
   uncut20: "ジェムを生成するか既存のジェムのレベルをレベル20に上げる",
   baseGem: "そのジェムを作る原石。レベル 15〜20 のうち一番安い物を使う",
 };
+
+/**
+ * 自分で打つ欄の入れる印 (Web と同じ見せ方、12-23 デザイン部長): 既定で値が入らず、まだ一度も打っていない欄だけに付ける。
+ * 2px の破線の縁 + 外に 4px の薄い光 + 横に「ここに入れる」(11px 太字)。アプリの差し色は琥珀に近い金 (手で直した印の琥珀と紛れる) なので sky-400
+ */
+export const TYPE_HERE_CLASS = "rounded outline-2 outline-dashed outline-offset-1 outline-sky-400 shadow-[0_0_0_4px_rgba(56,189,248,0.2)]";
+export const TYPE_HERE_TEXT_CLASS = "ml-2 text-[11px] font-bold text-sky-300 whitespace-nowrap";

@@ -12,7 +12,7 @@ import { currencyJa } from "../../state/display-currency";
 import { computed, ref } from "vue";
 import BaseCard from "../../components/decor/BaseCard.vue";
 import { outcomeCounts, type BudgetRisk, type RouteResult } from "./model";
-import { evClass, money, pct } from "./ui";
+import { evClass, money, pct, TYPE_HERE_CLASS, TYPE_HERE_TEXT_CLASS } from "./ui";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { finishedFloorText, type RunAmountApi } from "./run-amount";
 
@@ -72,14 +72,14 @@ const summary = computed(() => {
               予算
               <!-- 数を打つ欄 + 単位 (12-23 オーナー「予算は入力と単位さってできるようにかな」、Web と同じ = A-31)。単位を替えても数はそのまま。
                    打った数と単位は覚える。一度も打っていない間は欄を目立たせる (12-23「デフォで入力ないものは目立たせる必要ある」) -->
-              <span :class="needBudget ? 'rounded ring-2 ring-rose-400/80' : ''" data-ui="vaal-app-budget"><NumStep v-model="run.budgetTyped.value.v" width="w-24" /></span>
+              <span :class="needBudget ? TYPE_HERE_CLASS : ''" data-ui="vaal-app-budget"><NumStep v-model="run.budgetTyped.value.v" width="w-24" /></span>
               <select v-model="run.budgetTyped.value.c" class="num w-20" aria-label="予算の単位">
                 <option value="exalted">高貴</option>
                 <option value="chaos">カオス</option>
                 <option value="divine">神</option>
               </select>
             </label>
-            <span v-if="needBudget" class="text-[12px] font-bold text-rose-300">{{ run.budgetExalted.value > 0 ? "予算を打ってください (いまは仮の 100 神)" : "予算を入れてください" }}</span>
+            <span v-if="needBudget" :class="TYPE_HERE_TEXT_CLASS">ここに入れる{{ run.budgetExalted.value > 0 ? " (いまは仮の 100 神)" : "" }}</span>
           </div>
         </div>
         <p v-if="summary" class="text-[14px] mb-3 leading-relaxed">

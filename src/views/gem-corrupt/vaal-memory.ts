@@ -29,7 +29,6 @@ export const MANUAL_SALE_KEY = "exiledesk.gem.manualSale";
 export const HISTORY_KEY = "exiledesk.gem.history";
 /** ジェムの値段 3 つを打つ単位 (行 → 高貴 / カオス / 神) */
 export const SALE_CUR_KEY = "exiledesk.gem.saleCur";
-
 export const FAV_MAX = 30;
 export const RECENT_MAX = 10;
 export const SETUP_MAX = 50;
@@ -215,6 +214,11 @@ export function setupBudget(s: Pick<GemSetup, "budget" | "budgetTyped"> | null |
   if (s?.budgetTyped) return s.budgetTyped.v * rateOf(s.budgetTyped.c);
   return s?.budget != null && s.budget > 0 ? s.budget : null;
 }
+/** いちばん新しく打った予算 (どのジェムでも、at の新しい順。覚えの無いジェムの既定に。12-23 デザイン部長、無ければ null) */
+export function lastBudgetTyped(): TypedSale | null {
+  const rows = Object.values(setupSlot.data.value).filter((r) => r.budgetTyped).sort((a, b) => b.at - a.at);
+  return rows[0]?.budgetTyped ? { ...rows[0].budgetTyped } : null;
+}
 /** そのジェムで前に使った回数・比べ方・予算・前提・道 (無ければ null) */
 export function loadSetup(en: string): GemSetup | null {
   return setupSlot.data.value[en] ?? null;
@@ -246,14 +250,14 @@ export function materialOverridesOf(en: string): MaterialOverrides {
 }
 /**
  * 手で打った素材の単価を覚える (useGemCorrupt の setMaterialOverride が呼ぶ)。空なら消す。
- * そのジェムの設定がまだ無ければ予算 100 神で比べる (回数は 10)、で作る (12-23 オーナー「デフォは予算だろうな」) (画面が saveSetup で上書きしても単価は残る)
+ * そのジェムの設定がまだ無ければ予算で比べる (いちばん新しく打った予算、無ければ 100 神。回数は 10)、で作る (12-23 オーナー「デフォは予算だろうな」) (画面が saveSetup で上書きしても単価は残る)
  */
 export function saveMaterialOverrides(en: string, m: MaterialOverrides): void {
   if (!en) return;
   const prev = setupSlot.data.value[en];
   const materials = cleanMaterialOverrides(m);
   if (!prev && !materials) return;
-  const row = cleanSetup({ ...(prev ?? { attempts: 10, mode: "budget", budgetTyped: { v: 100, c: "divine" } }), materials, at: Date.now() });
+  const row = cleanSetup({ ...(prev ?? { attempts: 10, mode: "budget", budgetTyped: lastBudgetTyped() ?? { v: 100, c: "divine" } }), materials, at: Date.now() });
   if (row) putSetup(en, row);
 }
 
