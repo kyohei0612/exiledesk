@@ -1,4 +1,8 @@
 {
+  "1.0.43": [
+    "The numbers on Vaal Scales favorite cards now match the calculation tab you open from them, and material rows also show the total quantity and cost",
+    "Added ★ favorites to Currency prices. Click the ☆ left of a row's name to save it, and the top category on the left, \"★ Favorites\", shows a table of only your starred items"
+  ],
   "1.0.42": [
     "Fixed the Vaal Scales profit section. Changing the budget, runs, route, assumptions or prices above now resets the manually typed used/sold counts back to the expected values, profit prices show \"Edit above\", and when no answer can be calculated the profit section stops with the same message"
   ],

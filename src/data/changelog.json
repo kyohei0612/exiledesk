@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.43",
+  "date": "2026-12-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤のお気に入りの札の数字を、開いた計算のタブと同じにしました。素材の行には合計の数と費用も出ます",
+    "en": "The numbers on Vaal Scales favorite cards now match the calculation tab you open from them, and material rows also show the total quantity and cost"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "カレンシー相場に ★ お気に入りを追加。行の名前の左の ☆ で覚え、左のカテゴリの一番上「★ お気に入り」で ★ の物だけの表が見られます",
+    "en": "Added ★ favorites to Currency prices. Click the ☆ left of a row's name to save it, and the top category on the left, \"★ Favorites\", shows a table of only your starred items"
+   }
+  ]
+ },
+ {
   "v": "1.0.42",
   "date": "2026-12-23",
   "items": [
@@ -790,18 +808,6 @@
     "area": "",
     "text": "1.0 で手に入らなくなった先見のパーフェクトルーンとキングスガードの遺産を、カレンシーの棚から外しました",
     "en": "Removed Perfect Vision Rune and Legacy of Kingsguard, which can no longer be obtained in 1.0, from the currency shelf"
-   }
-  ]
- },
- {
-  "v": "1.0.3",
-  "date": "2026-12-12",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "記事を書くページの名前の窓を開いた直後に、窓の外に細い金の線が出ていたのを直しました",
-    "en": "Fixed a thin gold line appearing around the nickname window right after opening the post page"
    }
   ]
  }
