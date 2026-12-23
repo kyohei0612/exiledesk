@@ -33,22 +33,22 @@ def scene(name: str, dark: float) -> Image.Image:
     return ImageEnhance.Brightness(im).enhance(dark).convert("RGBA")
 
 
-def cand_p() -> Image.Image:
+def cand_p(**kw) -> Image.Image:
     who = person(EG / "bosses/eg_ArbiterDivinity_bust.png", 980, bright=1.8)
     return build(scene("divinity", 0.3), who, 1420, ("魔獣も『武器』も", "先人の切り札!?"), "神性のアービター", "実は神様の力の○○↑",
-                 "キャンペーンの後も物語は続く！", "エンドゲーム本筋を解説!!")
+                 "キャンペーンの後も物語は続く！", "エンドゲーム本筋を解説!!", **kw)
 
 
-def cand_q() -> Image.Image:
+def cand_q(**kw) -> Image.Image:
     who = person(EG / "bosses/eg_ArbiterAsh.png", 1000, bright=1.8)
     return build(scene("townfire", 0.3), who, 1420, ("炎の種子", "をうばわれる!?"), "灰のアービター", "実は○○を丸ごと焼く炎…↑",
-                 "死霊の王テクロドが目覚める！", "エンドゲーム本筋を解説!!")
+                 "死霊の王テクロドが目覚める！", "エンドゲーム本筋を解説!!", **kw)
 
 
-def cand_r() -> Image.Image:
+def cand_r(**kw) -> Image.Image:
     who = person(EG / "bosses/eg_ArbiterDivinity_bust.png", 980, bright=1.8)
     return build(scene("wellofsouls", 0.3), who, 1420, ("死霊の王", "テクロドは死んだ!?"), "踏みつけた番人", "実は○○が見つかっていない↑",
-                 "先人の四つの切り札をめぐる戦い！", "エンドゲーム本筋を解説!!")
+                 "先人の四つの切り札をめぐる戦い！", "エンドゲーム本筋を解説!!", **kw)
 
 
 def main() -> None:
@@ -67,5 +67,17 @@ def main() -> None:
     sheet.save(OUT / "sheet_owner.jpg", quality=88)
 
 
+def materials() -> None:
+    """オーナーが自分で字を入れる素材 (12-23「字なしで背景だけもらおうかメタンなしで　ハイのあービターも単独で貰おうか」)。
+    3 案の背景とボスだけ (字・めたん・名札・枠なし) を 1280x720、灰のアービターの切り抜き (元の大きさ) を PNG。"""
+    OUT.mkdir(parents=True, exist_ok=True)
+    for k, f in [("P", cand_p), ("Q", cand_q), ("R", cand_r)]:
+        f(text=False, frame=False, use_metan=False).convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS).save(OUT / f"{k}_背景だけ_1280x720.jpg", quality=94)
+    im = Image.open(EG / "bosses/eg_ArbiterAsh.png").convert("RGBA")
+    im.crop(im.getbbox()).save(OUT / "透過_灰のアービター.png")
+
+
 if __name__ == "__main__":
     main()
+    if "--materials" in sys.argv:
+        materials()
