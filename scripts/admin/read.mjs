@@ -1,6 +1,6 @@
 /**
  * admin/read.mjs — 管理画面の読みの口 (Y-111: 読むは並べて、控えて ?refresh=1 で取り直し)。
- *   要望 = KV fb:<時刻>:<id> (pull-server-notes.mjs と同じ読み方) + 返事 fbr:、画像 = D1 fb_images。箱 = D1 daily_box (D-20d)。記事 = D1 exiledesk-posts (P-34・P-35b)。
+ *   要望 = KV fb:<時刻>:<id> (pull-server-notes.mjs と同じ読み方) + 返事 fbr:、画像 = D1 fb_images。Discord に直に書かれた物 = D1 discord_daily (discord-req.mjs、Y-46b)。箱 = D1 daily_box (D-20d)。記事 = D1 exiledesk-posts (P-34・P-35b)。
  *   利用者の連絡先・IP・端末の印は画面へ出さない (Y-62)。利用者の文は文字のまま返す (画面が文字だけで出す Y-112 ⑥)。
  */
 import { createHash } from "node:crypto";
@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { ADMIN_DIR, ROOT } from "./log.mjs";
 import { cached, cachedAt } from "./wr.mjs";
+import { discordRows, discordThreads, guildId, staffNames } from "./discord-req.mjs";
 
 const q = (v) => `'${String(v).replace(/'/g, "''")}'`;
 const parse = (s, d = null) => { try { return typeof s === "string" ? JSON.parse(s) : s ?? d; } catch { return d; } };
@@ -70,7 +71,7 @@ export function openOf(c) {
 /** 要望の読み。watch = 見張りの読み直し (新しく増えた鍵だけ bulk get、返事 fbr: は読み直さない = 返事は画面から置いた時に控えを捨てる)。KV の枠 (Y-76) を食わないため */
 export async function feedbackList(src, refresh, { watch = false } = {}) {
   const prev = watch && cachedAt("feedback") ? await cached("feedback", false, async () => []) : null;
-  const [raw, rep] = await Promise.all([
+  const [raw, rep, dc] = await Promise.all([
     cached("feedback", refresh, async () => {
       const keys = (await src.kvList("fb:")).filter((k) => /^fb:\d{13}:/.test(k));
       const have = new Map((prev?.data ?? []).filter((f) => f._k).map((f) => [f._k, f]));
@@ -80,6 +81,7 @@ export async function feedbackList(src, refresh, { watch = false } = {}) {
       return keys.map((k) => have.get(k) ?? ((f) => f && { _k: k, id: f.id, at: f.at, kind: f.kind, text: String(f.text ?? ""), context: { version: f.context?.version, lang: f.context?.lang, base: f.context?.base, mode: f.context?.mode, itemLevel: f.context?.itemLevel, summaryJa: f.context?.summaryJa, viewport: f.context?.viewport }, screens: openOf(f.context), images: Array.isArray(f.images) ? f.images : [], replyTo: f.replyTo ?? null })(parse(vals[k]))).filter(Boolean);
     }, { disk: !src.fake }),
     replies(src, refresh && !watch),
+    discordRows(src, refresh && !watch), // 見張りの間は 5 分より古い時だけ読み直す (Bot が置くのは毎時 3 分)
   ]);
   const holds = readHolds(), dones = readDone(), opens = readOpen();
   const flat = raw.data.map((f) => ({
@@ -87,7 +89,9 @@ export async function feedbackList(src, refresh, { watch = false } = {}) {
     version: f.context?.version ?? null, lang: f.context?.lang ?? null, base: f.context?.base ?? null, summary: summaryOf(f.context), screens: f.screens ?? [],
     images: f.images, replyTo: f.replyTo, reply: rep.data[f.id] ?? null, hold: holdOn(f, raw.data, holds), done: !!dones[f.id], open: !!opens[f.id],
   }));
-  return threads(flat);
+  // Discord に直に書かれた物は「Discord」の札で同じ受け箱へ (Y-46b)。済み・保留は同じ印のファイル
+  const fromDc = discordThreads(dc, { staff: staffNames(), guild: guildId(), dones, holds });
+  return [...threads(flat), ...fromDc].sort((a, b) => (a.at < b.at ? 1 : -1));
 }
 
 /**

@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 97 (印 77・口 20・表 0)。印のある行 85・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 98 (印 78・口 20・表 0)。印のある行 86・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -49,7 +49,8 @@
 | Y-44 | 印 | server/live/src/gates.ts:Num・server/live/src/monitor.ts:ALERT_TTL |
 | Y-45 | 印 | scripts/daily-roll.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:dailyLine・server/live/src/ai-review.ts:(頭) |
 | Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT・scripts/report-inflow.mjs:(頭) |
-| Y-46 | 印 | server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num |
+| Y-46 | 印 | scripts/admin/discord-req.mjs:(頭)・server/live/src/discord.ts:(頭)・server/live/src/discord.ts:DISCORD_CRON・server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num ほか 2 |
+| Y-46b | 印 | scripts/admin/discord-req.mjs:(頭)・scripts/admin/fake.mjs:sf・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:fromDc・server/live/src/discord.ts:(頭) ほか 1 |
 | Y-47 | 口 | — |
 | Y-50 | 口 | — |
 | Y-51 | 印 | scripts/poe2db-daily.mjs:checkMarket・server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market.ts:(頭) |
@@ -99,8 +100,8 @@
 | Y-117 | 印 | scripts/admin/release-copy.mjs:(頭)・scripts/admin/release-format.mjs:VER_RE・scripts/admin/release-log.mjs:(頭)・scripts/admin/release-pct.mjs:OK・scripts/admin/release-pre.mjs:NOT ほか 4 |
 | Y-118 | 印 | scripts/admin/announce.mjs:(頭)・scripts/admin/fake.mjs:arrive・scripts/admin/server.mjs:post・scripts/admin/source.mjs:realSource・scripts/admin/write.mjs:tag ほか 8 |
 | Y-119 | 印 | scripts/admin/log.mjs:(頭)・scripts/admin/log.mjs:logResolve・scripts/admin/log.mjs:byId・scripts/admin/server.mjs:post |
-| Y-120 | 印 | scripts/admin/read.mjs:readHolds・scripts/admin/req-shipped.mjs:(頭)・scripts/admin/req-state.mjs:(頭)・scripts/admin/server.mjs:LOCAL_ONLY・scripts/admin/server.mjs:post ほか 6 |
-| Y-120b | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:threads・scripts/admin/req-shipped.mjs:(頭)・scripts/admin/req-shipped.mjs:lastOf |
+| Y-120 | 印 | scripts/admin/discord-req.mjs:(頭)・scripts/admin/read.mjs:readHolds・scripts/admin/req-shipped.mjs:(頭)・scripts/admin/req-state.mjs:(頭)・scripts/admin/server.mjs:LOCAL_ONLY ほか 7 |
+| Y-120b | 印 | scripts/admin/discord-req.mjs:(頭)・scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:threads・scripts/admin/req-shipped.mjs:(頭)・scripts/admin/req-shipped.mjs:lastOf |
 | Y-120c | 印 | scripts/admin/fake.mjs:plan・scripts/admin/read.mjs:openOf・src/state/craft-stage.ts:raw |
 | Y-100 | 印 | scripts/_blog-ugc-react.js:(頭)・server/live/src/daily/live.ts:(頭)・server/live/src/post/views.ts:(頭)・src/state/feedback-replies.ts:checkPushed・src/views/daily/daily-api.ts:viewPost ほか 5 |
 | Y-101 | 印 | scripts/admin/release-copy.mjs:(頭)・server/web/move-gate.js:(頭)・src/web/maint.ts:(頭) |
@@ -113,9 +114,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 79
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 78
 
-Y-01・Y-02・Y-03・Y-10・Y-11・Y-12・Y-13・Y-14・Y-15・Y-16・Y-17・Y-20・Y-21・Y-22・Y-22b・Y-23・Y-24・Y-25・Y-26・Y-27・Y-30・Y-31・Y-32・Y-32b・Y-33・Y-34・Y-35・Y-35b・Y-40・Y-41・Y-42・Y-43・Y-43b・Y-43c・Y-44・Y-45・Y-46・Y-47・Y-50・Y-51・Y-52・Y-42b・Y-60・Y-60b・Y-61・Y-63・Y-64・Y-65・Y-66・Y-70・Y-70b・Y-70c・Y-71・Y-72・Y-73・Y-74・Y-75・Y-76・Y-80・Y-81・Y-82・Y-84・Y-91・Y-92・Y-94・Y-94b・Y-95・Y-110・Y-114・Y-115・Y-117・Y-120b・Y-120c・Y-100・Y-101・Y-102・Y-103・Y-104・Y-105
+Y-01・Y-02・Y-03・Y-10・Y-11・Y-12・Y-13・Y-14・Y-15・Y-16・Y-17・Y-20・Y-21・Y-22・Y-22b・Y-23・Y-24・Y-25・Y-26・Y-27・Y-30・Y-31・Y-32・Y-32b・Y-33・Y-34・Y-35・Y-35b・Y-40・Y-41・Y-42・Y-43・Y-43b・Y-43c・Y-44・Y-45・Y-47・Y-50・Y-51・Y-52・Y-42b・Y-60・Y-60b・Y-61・Y-63・Y-64・Y-65・Y-66・Y-70・Y-70b・Y-70c・Y-71・Y-72・Y-73・Y-74・Y-75・Y-76・Y-80・Y-81・Y-82・Y-84・Y-91・Y-92・Y-94・Y-94b・Y-95・Y-110・Y-114・Y-115・Y-117・Y-120b・Y-120c・Y-100・Y-101・Y-102・Y-103・Y-104・Y-105
 
 ## コードだけ (紙に無い行の名前)
 

@@ -3,7 +3,7 @@
  *
  *   scheduled (1 時間おき) … 相場 (poe.ninja → KV "ranking"、engine.md E-07)。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
  *   scheduled (毎朝 9:00 JST) … 要望の画像の掃除 (90 日)・D1 が 400 MB を超えたら古い日の記録から消す (logs-prune.ts。無料は 1 つの D1 が 500 MB、12-05 に 3 GB から直した)
- *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
+ *   scheduled (毎時 3 分、12-23 までは毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
  *   GET  /ranking.json     … 相場のランキングの表 (KV "ranking"、次の取り直しの 7 分後まで覚える。Y-51)
  *   GET  /ranking-history.json?id=… … 1 品の値段の推移 (KV "ranking-hourly"・"ranking-daily"、端のキャッシュ。engine.md E-07)
@@ -35,7 +35,7 @@ import { DATASET, parseBatch, sql, usersBetween, writeEvents } from "./events";
 import { dayLogs, saveLog } from "./logs";
 import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
-import { pullDiscord } from "./discord";
+import { DISCORD_CRON, pullDiscord } from "./discord";
 import { flushAiReview } from "./ai-review";
 import { historyResponse } from "./market/history";
 import { MARKET_CRON, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
@@ -346,9 +346,10 @@ export default {
   // Y-42 外への問い合わせ (相場・配信・アイコン・Discord) はこの cron だけ
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     // 1 時間おきに相場、8 時間おきに配信の見張り (最新動画。2026-10-10 オーナー「5 分監視、8 時間に 1 回でええな」「相場も 1 時間に 1 回」)、毎朝 9 時 (JST = 0:00 UTC) は画像の掃除
-    // 毎朝 9:03 (JST = 0:03 UTC): Discord を読むだけの Bot が前回より後の書き込みを D1 に置く (discord.ts、毎朝 9 時の AI の評価と見解が読む)
+    // 毎時 3 分: Discord を読むだけの Bot が前回より後の書き込みを D1 に置く (discord.ts。毎朝 9 時の AI の評価と見解と、管理画面の要望の受け箱が読む。
+    // 12-23 までは毎朝 9:03 だけ = Discord に直に書かれた要望が管理画面に出るのが翌朝だった、Y-46)
     // デイリーの週の取得の cron は 12-10 に外した (家の PC の scripts/daily-fetch-home.mjs だけが取る、設計図 Y-53)
-    if (controller.cron === "3 0 * * *") {
+    if (controller.cron === DISCORD_CRON) {
       ctx.waitUntil(pullDiscord(env).then(() => undefined).catch((e) => console.warn("discord:", String(e).slice(0, 200))));
       return;
     }

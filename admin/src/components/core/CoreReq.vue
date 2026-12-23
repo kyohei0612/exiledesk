@@ -14,7 +14,9 @@ import { useViewKeys } from "../../stores/keys";
 const props = defineProps<{ item: Feedback }>();
 const box = ref<InstanceType<typeof ReplyBox> | null>(null);
 const f = computed(() => props.item);
-const KIND_JA: Record<string, string> = { bug: "バグ", request: "要望" };
+const KIND_JA: Record<string, string> = { bug: "バグ", request: "要望", discord: "Discord" };
+/** Discord に直に書かれた物 (Y-46b): 返事は Discord で直に置く (Bot は書かない Y-46)。済み・保留はサイトの要望と同じ */
+const dc = computed(() => f.value.source === "discord");
 const reload = () => Promise.all([res.feedback.load(), loadState(), res.log.load()]);
 const busy = computed(() => !!pendingLabel(`fb:${f.value.id}`));
 /** 会話の形で出すか (返信が 1 つ以上ある時、Y-120b) */
@@ -46,20 +48,22 @@ useViewKeys(
 <template>
   <h2 style="--i: 1">{{ f.title }}</h2>
   <div class="sub" style="--i: 2">
-    <Tag :tone="f.kind === 'bug' ? 'bug' : 'info'" :text="KIND_JA[f.kind] ?? f.kind" />
+    <Tag :tone="f.kind === 'bug' ? 'bug' : dc ? 'wait' : 'info'" :text="KIND_JA[f.kind] ?? f.kind" />
     <Tag v-if="f.hold" tone="hold" text="保留" />
     <Tag v-if="isDone" tone="drop" text="済み" />
     <Tag v-else-if="f.reply" tone="hold" text="返事済み・まだ" />
     <Tag v-if="busy" tone="pend" text="置く待ち" />
-    <span class="id">{{ f.id }}</span><span>· {{ fmtTime(f.at) }}</span><span>· {{ f.version }}</span><span>· {{ f.lang }}</span>
+    <span class="id">{{ f.id }}</span><span>· {{ fmtTime(f.at) }}</span>
+    <template v-if="dc"><span>· #{{ f.channel }}</span><span>· {{ f.author }}</span></template>
+    <template v-else><span>· {{ f.version }}</span><span>· {{ f.lang }}</span></template>
     <span v-if="f.base">· {{ f.base }}</span>
   </div>
   <div v-if="!talk" class="txt" style="--i: 3">{{ f.text }}</div>
   <!-- 会話 (Y-120b): 最初の要望 → こちらの返事 → その人の返信 → … の順。最後の発言への返事は下の返事の欄 -->
   <ol v-else class="talk" style="--i: 3" data-req-thread>
     <template v-for="(m, i) in f.thread" :key="m.id">
-      <li class="msg them" :data-req-msg="m.id">
-        <div class="who"><b>{{ i === 0 ? "要望" : "その人の返信" }}</b><span class="id">{{ m.id }}</span><span>· {{ fmtTime(m.at) }}</span><span v-if="m.version">· {{ m.version }}</span>
+      <li class="msg" :class="m.staff ? 'us' : 'them'" :data-req-msg="m.id">
+        <div class="who"><b>{{ dc ? (m.staff ? `こちら (Discord) ${m.who}` : m.who) : i === 0 ? "要望" : "その人の返信" }}</b><span class="id">{{ m.id }}</span><span>· {{ fmtTime(m.at) }}</span><span v-if="m.version">· {{ m.version }}</span>
           <a v-if="m.screens?.length && i < f.thread!.length - 1" class="dev" :href="PROD + m.screens[0].tail" target="_blank" rel="noopener noreferrer" :title="`この時の画面を本番で開く: ${m.screens[0].label}`">· この時の画面</a></div>
         <div class="body">{{ m.text }}</div>
         <div v-if="m.images.length" class="mt-2 flex gap-2">
@@ -77,7 +81,7 @@ useViewKeys(
   </ol>
   <div class="flex flex-wrap items-start gap-x-6 gap-y-2" style="--i: 4">
     <dl class="kv min-w-[260px] flex-1">
-      <b>{{ talk ? "最後の画面" : "画面の状態" }}</b><dd>{{ f.summary || "—" }}</dd>
+      <b>{{ dc ? "どこ" : talk ? "最後の画面" : "画面の状態" }}</b><dd>{{ f.summary || "—" }}</dd>
       <template v-if="f.screens?.length">
         <b>その時の画面</b>
         <dd class="screens" data-req-screens>
@@ -96,7 +100,13 @@ useViewKeys(
       </a>
     </div>
   </div>
-  <ReplyBox ref="box" kind="feedback" :id="f.id" :reply="f.reply" :version="f.version" :disabled="busy" style="--i: 5" @placed="reload">
+  <div v-if="dc" class="dcacts" style="--i: 5" data-req-discord>
+    <span class="hint">返事は Discord で直に置きます (Bot は書かない)。置いたら「済みにする」</span>
+    <a v-if="f.link" class="btn btn-main" :href="f.link" target="_blank" rel="noopener noreferrer"><ExternalLink :size="14" />Discord で開く</a>
+    <button class="btn" :disabled="!canLocal || busy" @click="done"><CheckCheck :size="14" />{{ isDone ? "済みを外す" : "済みにする" }}</button>
+    <button class="btn" :disabled="!canLocal || busy" :title="'保留は手元だけ。続きが来た時か 3 日で外れます'" @click="hold"><Clock :size="14" />{{ f.hold ? "保留を外す" : "保留" }}</button>
+  </div>
+  <ReplyBox v-else ref="box" kind="feedback" :id="f.id" :reply="f.reply" :version="f.version" :disabled="busy" style="--i: 5" @placed="reload">
     <template #acts>
       <button class="btn" :disabled="!canLocal || busy" @click="done"><CheckCheck :size="14" />{{ isDone ? "済みを外す" : f.reply ? "済みにする" : "済みにする (返事なし)" }}</button>
       <button class="btn" :disabled="!canLocal || busy" :title="'保留は手元だけ。追記が来た時か 3 日で外れます'" @click="hold"><Clock :size="14" />{{ f.hold ? "保留を外す" : "保留" }}</button>
@@ -108,6 +118,8 @@ useViewKeys(
 /* 会話 (Y-120b): その人の発言は左の線、こちらの返事は右寄せで色を替える */
 .screens { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .scr { display: inline-flex; align-items: center; gap: 6px; }
+.dcacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.dcacts .hint { flex-basis: 100%; font-size: 12px; color: var(--ui-ink-2); }
 .dev { font-size: 11px; color: var(--ui-ink-2); text-decoration: underline; text-underline-offset: 2px; }
 .dev:hover { color: var(--ui-accent); }
 .talk { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }

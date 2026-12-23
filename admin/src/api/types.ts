@@ -44,8 +44,15 @@ export interface Feedback {
   thread?: ThreadMsg[];
   /** その時の画面を開く道 (Y-120c、本番・開発の頭に付ける後ろ) */
   screens?: Screen[];
+  /** Discord に直に書かれた物 (Y-46b、scripts/admin/discord-req.mjs)。id は dc-…、kind は "discord"。返事は Discord で直に (ここから置けない) */
+  source?: "discord";
+  channel?: string;
+  author?: string;
+  /** Discord でその書き込みを開く道 (最後の書き込み) */
+  link?: string | null;
 }
-export interface ThreadMsg { id: string; at: string; text: string; images: string[]; version: string | null; summary: string; screens?: Screen[]; reply: Reply | null }
+/** who・staff・link は Discord の会話だけ (who = 書いた人の表示名、staff = こちらの人) */
+export interface ThreadMsg { id: string; at: string; text: string; images: string[]; version: string | null; summary: string; screens?: Screen[]; reply: Reply | null; who?: string; staff?: boolean; link?: string | null }
 export interface Screen { what: "emu" | "tree" | "daily"; label: string; tail: string }
 
 export type BoxStatus = "wait" | "ok" | "no" | "used";

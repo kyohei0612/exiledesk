@@ -97,6 +97,15 @@ async function seedLogs(db, now) {
   }
   await topic(next, "pbox000007", "Emerald Ring", "エメラルドリング", [aim("+(31-35)% の雷耐性", "+(31-35)% to Lightning Resistance"), aim("最大ライフ +(60-69)", "+(60-69) to maximum Life")]);
   db.prepare("INSERT INTO fb_images (id, fb_id, at, mime, data) VALUES (?, ?, ?, ?, ?)").bind("imgFake01", "fake000A", now - 5 * H, "image/png", PNG).run();
+  // Discord に直に書かれた要望の見本 (Y-46b): 人の 2 つの続け書きは 1 行、webhook (要望管理君) は並ばない
+  const sf = (ms) => ((BigInt(ms) - 1420070400000n) << 22n).toString();
+  const dm = (ms, author, text, o = {}) => ({ id: sf(ms), at: iso(ms), author, bot: false, webhook: false, text, files: [], ...o });
+  const dcBody = { status: "ok", at: iso(now - H), channels: [{ id: "1557330674430648382", name: "要望管理場所", messages: [
+    dm(now - 4 * H, "要望管理君", "**💬 要望・バグ** (サイトから)", { bot: true, webhook: true }),
+    dm(now - 3 * H, "見本の人", "Discord から失礼します。スパムシミュの音を小さくできますか"),
+    dm(now - 3 * H + 5 * 60e3, "見本の人", "PC の版です", { files: ["sound.png"] }),
+  ] }] };
+  db.prepare("INSERT INTO discord_daily (day, at, body) VALUES (?, ?, ?)").bind(iso(now + 14.5 * H + 9 * H).slice(0, 10), now - H, JSON.stringify(dcBody)).run();
 }
 
 async function seedPosts(db, now) {

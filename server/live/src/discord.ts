@@ -1,15 +1,19 @@
 /**
  * Discord を読むだけの Bot (2026-10-24 オーナー: 10-21 の「Bot は作らない」を決め直し)。
- * 毎朝 9:03 (JST = UTC 0:03) の cron で、サーバー (vars の DISCORD_GUILD_ID) の文字のチャンネル・お知らせ・動いているスレッドを毎回拾い
+ * 1 時間おき (毎時 3 分、cron `3 * * * *`。12-23 までは毎朝 9:03 だけ = 管理画面に出るのが翌朝になっていた、Y-46) の cron で、サーバー (vars の DISCORD_GUILD_ID) の文字のチャンネル・お知らせ・動いているスレッドを毎回拾い
  * (10-26 オーナー「全部読んで」。DISCORD_CHANNELS に id をカンマで書けばそれだけ)、それぞれの前回より後の書き込みを
- * Discord の REST (GET /channels/<id>/messages、Bot のトークン = secret の DISCORD_BOT_TOKEN) で取り、D1 の discord_daily に 1 日 1 行で置く。
+ * Discord の REST (GET /channels/<id>/messages、Bot のトークン = secret の DISCORD_BOT_TOKEN) で取り、D1 の discord_daily に 1 日 1 行で置く
+ * (行の日 = rowDay: 日本時間 9:30 より前に取った分はその日、後は次の日 = 前と同じく「その朝 9:03 までの 1 日分」が 1 行)。
  * 書くのは置くだけ (Discord には何も書かない)。scripts/pull-server-notes.mjs が毎朝 data-cache/logs/<日>-server.json に写し、9 時の AI の評価と見解が読む。
+ * 管理画面 (scripts/admin/discord-req.mjs) は同じ行を読み、人の書き込みを要望の受け箱に「Discord」の札で並べる (Y-46b)。
  * トークンかチャンネルが無い時は status "未設定" の行を置く (読む側には「Bot 未設定」)。初めての回は 24 時間前までに絞る。
  */
 import type { Env, Fetch } from "./types";
 import { LIMITS } from "./gates";
 
 const API = "https://discord.com/api/v10";
+/** 読む cron (Y-46、wrangler.jsonc の crons と同じ文字)。1 回 = チャンネルの一覧 2 + 1 チャンネル 1 回ほど (今は 3 つで 5 回) */
+export const DISCORD_CRON = "3 * * * *";
 const PAGE = 100, MAX_PAGES = 5;
 /**
  * 1 回の取り込みで Discord を叩く数の上限 (無料プランの外へのサブリクエストは 1 回の起動で 50 まで。D1 は別枠)。
@@ -33,13 +37,19 @@ async function guildChannels(token: string, guild: string, fetchFn: Fetch, count
   return [...list.sort((a, b) => (a.position ?? 0) - (b.position ?? 0)), ...threads].filter((c) => TEXT_TYPES.has(c.type)).map((c) => ({ id: c.id, name: c.name ?? "" }));
 }
 
-interface RawMsg { id: string; timestamp: string; content?: string; author?: { username?: string; global_name?: string | null; bot?: boolean }; webhook_id?: string; attachments?: Array<{ filename?: string; url?: string }>; embeds?: Array<{ title?: string; description?: string }> }
-export interface DiscordMsg { id: string; at: string; author: string; bot: boolean; webhook: boolean; text: string; files: string[] }
+interface RawMsg { id: string; timestamp: string; content?: string; message_reference?: { message_id?: string }; author?: { username?: string; global_name?: string | null; bot?: boolean }; webhook_id?: string; attachments?: Array<{ filename?: string; url?: string }>; embeds?: Array<{ title?: string; description?: string }> }
+/** ref = Discord の「返信」で指した書き込みの id (12-23 から。前の行には無い)。管理画面が会話にまとめるのに使う */
+export interface DiscordMsg { id: string; at: string; author: string; bot: boolean; webhook: boolean; text: string; files: string[]; ref?: string }
 /** skipped = 読まなかった訳 (権限が無い・呼ぶ数の上限)。error = 読みに行って落ちた */
 export interface DiscordDay { status: "ok" | "未設定" | "一部失敗"; at: string; error?: string; channels: Array<{ id: string; name?: string; messages: DiscordMsg[]; error?: string; skipped?: string }> }
 
 /** JST の日付 (YYYY-MM-DD) */
 const jstDay = (d: Date): string => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+/**
+ * 置く行の日。日本時間 9:30 より前に取った分はその日、9:30 から後は次の日の行に足す (1 時間おきに取っても、1 行 = 前の朝 9:03 の後からその朝 9:03 までの分のまま。
+ * pull-server-notes.mjs が <日> の AI の評価に「次の日の行」を読む作りを変えない)。cron は毎時 3 分なので 9:30 の切りに重ならない
+ */
+export const rowDay = (d: Date): string => jstDay(new Date(d.getTime() + 14.5 * 3600e3));
 /** Discord の id (snowflake) は時刻を含む。初めての回の「24 時間前から」に使う */
 const snowflakeAt = (ms: number): string => ((BigInt(ms) - 1420070400000n) << 22n).toString();
 
@@ -47,6 +57,7 @@ const shrink = (m: RawMsg): DiscordMsg => ({
   id: m.id, at: m.timestamp, author: m.author?.global_name ?? m.author?.username ?? "?", bot: !!m.author?.bot, webhook: !!m.webhook_id,
   text: [m.content ?? "", ...(m.embeds ?? []).map((e) => [e.title, e.description].filter(Boolean).join(": "))].filter(Boolean).join("\n").slice(0, 4000),
   files: (m.attachments ?? []).map((a) => a.filename ?? a.url ?? "").filter(Boolean).slice(0, 10),
+  ...(m.message_reference?.message_id ? { ref: m.message_reference.message_id } : {}),
 });
 
 /** 1 チャンネルの after より後の書き込みを古い順に (100 件ずつ、最大 500 件) */
@@ -65,7 +76,7 @@ async function readChannel(token: string, channel: string, after: string, fetchF
   return out;
 }
 
-/** 毎朝の取り込み。置いた 1 日分を返す (確かめ用) */
+/** 1 時間おきの取り込み。置いた 1 日分を返す (確かめ用) */
 export async function pullDiscord(env: Env, fetchFn: Fetch = fetch, now = new Date()): Promise<DiscordDay | null> {
   if (!env.LOGS) return null;
   const token = (env.DISCORD_BOT_TOKEN ?? "").trim();
@@ -95,8 +106,8 @@ export async function pullDiscord(env: Env, fetchFn: Fetch = fetch, now = new Da
       }
     }
   }
-  // 同じ日に 2 回目が走った時 (手で起こした後の 9:03 など) は前の回の書き込みに足す (上書きすると前の回の分が消える。読んだ所は discord_cursor で進んでいる)
-  const prev = await env.LOGS.prepare("SELECT body FROM discord_daily WHERE day = ?").bind(jstDay(now)).first<{ body: string }>().catch(() => null);
+  // 同じ行に 2 回目からが走った時 (1 時間おき・手で起こした時) は前の回の書き込みに足す (上書きすると前の回の分が消える。読んだ所は discord_cursor で進んでいる)
+  const prev = await env.LOGS.prepare("SELECT body FROM discord_daily WHERE day = ?").bind(rowDay(now)).first<{ body: string }>().catch(() => null);
   let out = day;
   try {
     const old = prev ? (JSON.parse(prev.body) as DiscordDay) : null;
@@ -108,6 +119,6 @@ export async function pullDiscord(env: Env, fetchFn: Fetch = fetch, now = new Da
       }) };
     }
   } catch { /* 前の行が読めなければ今の回だけ */ }
-  await env.LOGS.prepare("INSERT OR REPLACE INTO discord_daily (day, at, body) VALUES (?, ?, ?)").bind(jstDay(now), now.getTime(), JSON.stringify(out)).run();
+  await env.LOGS.prepare("INSERT OR REPLACE INTO discord_daily (day, at, body) VALUES (?, ?, ?)").bind(rowDay(now), now.getTime(), JSON.stringify(out)).run();
   return out;
 }
