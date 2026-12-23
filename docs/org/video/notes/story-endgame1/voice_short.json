@@ -1,0 +1,79 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_c19fb6d50bcaefb066e7.wav",
+   "sec": 2.261,
+   "spoken": "結局、アービターって何者なのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_b97df84a4e58e6fb8bec.wav",
+   "sec": 2.88,
+   "spoken": "エンドゲームの二体の番人を、1分でまとめるわね。"
+  }
+ ],
+ "s-02-who": [
+  {
+   "wav": "cache/voice/metan_9e20070ae99a6d4a59ed.wav",
+   "sec": 5.263,
+   "spoken": "アービターは、番人という意味。大昔の人たち先人が、切りふだを守らせるために作ったの。"
+  },
+  {
+   "wav": "cache/voice/metan_8dd19f5199512ac4608e.wav",
+   "sec": 4.213,
+   "spoken": "ドリヤニいわくほのおのしゅしの守護者はその任務のために意図的に作り出されたようだな。"
+  }
+ ],
+ "s-03-ash": [
+  {
+   "wav": "cache/voice/zundamon_b7e638522868f82b401e.wav",
+   "sec": 1.429,
+   "spoken": "何を守っていたのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_34589f1fbc5241d781cc.wav",
+   "sec": 5.178,
+   "spoken": "一体目の灰のアービターが守るのはほのおのしゅし。世界を丸ごと焼く、先人の切りふだよ。"
+  },
+  {
+   "wav": "cache/voice/metan_bcaeeadc675df2582e5c.wav",
+   "sec": 3.595,
+   "spoken": "でも主人公が倒したすきに、死霊の王テクロドにうばわれてしまうの。"
+  }
+ ],
+ "s-04-div": [
+  {
+   "wav": "cache/voice/metan_bfa8d0b93e5ae4d452d2.wav",
+   "sec": 4.405,
+   "spoken": "二体目の神性のアービターは、塔の天辺で、そのテクロドを踏みつけてはねのけるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_63ddfce434ee0c3fc452.wav",
+   "sec": 1.995,
+   "spoken": "テクロドの敵なら、味方なのだ？"
+  }
+ ],
+ "s-05-enemy": [
+  {
+   "wav": "cache/voice/metan_2e295db3ccea0d476ab4.wav",
+   "sec": 5.167,
+   "spoken": "それが、主人公に向き直って次は……お前だ。切りふだに近づく者は、だれも許さないの。"
+  },
+  {
+   "wav": "cache/voice/metan_c484c0c141c86841c2a2.wav",
+   "sec": 5.839,
+   "spoken": "最初の神性は……決して復活してはならぬ。神様の力を、二度と目覚めさせないための番人なのね。"
+  }
+ ],
+ "s-06-end": [
+  {
+   "wav": "cache/voice/metan_968672118d32c3a97b70.wav",
+   "sec": 2.912,
+   "spoken": "先人の四つの切りふだと、テクロドのその後も分かるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_dc85335c8714d448e258.wav",
+   "sec": 1.963,
+   "spoken": "続きは本編で解説しているのだ！"
+  }
+ ]
+}
