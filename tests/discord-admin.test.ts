@@ -1,7 +1,7 @@
-// Discord に直に書かれた要望を管理画面の要望の受け箱へ (Y-46b、12-23)。Bot は 1 時間おきに読み (Y-46)、行の日は 9:30 で切る (rowDay)
+// Discord に直に書かれた要望を管理画面の要望の受け箱へ (Y-46b、12-23)。Bot は毎朝 9:03 と、管理画面を開いた時・取り直しの POST /discord/pull で読む (Y-46)、行の日は 9:30 で切る (rowDay)
 import { describe, expect, it } from "vitest";
-import { DC_GAP_MS, dcId, discordThreads } from "../scripts/admin/discord-req.mjs";
-import { DISCORD_CRON, pullDiscord, rowDay } from "../server/live/src/discord";
+import { DC_GAP_MS, dcId, discordPull, discordThreads } from "../scripts/admin/discord-req.mjs";
+import { DISCORD_CRON, pullDiscord, pullDiscordNow, rowDay } from "../server/live/src/discord";
 import type { Env } from "../server/live/src/types";
 
 const sf = (ms: number) => ((BigInt(ms) - 1420070400000n) << 22n).toString();
@@ -56,13 +56,14 @@ describe("管理画面: Discord の書き込みを要望の形に (discordThread
 function fakeD1() {
   const cursor = new Map<string, string>();
   const daily = new Map<string, string>();
+  const at = new Map<string, number>();
   const db = {
     prepare(sql: string) {
       let args: unknown[] = [];
       const st = {
         bind: (...a: unknown[]) => { args = a; return st; },
-        first: async () => (sql.includes("discord_cursor") ? (cursor.has(String(args[0])) ? { last_id: cursor.get(String(args[0])) } : null) : daily.has(String(args[0])) ? { body: daily.get(String(args[0])) } : null),
-        run: async () => { if (sql.includes("discord_cursor")) cursor.set(String(args[0]), String(args[1])); else daily.set(String(args[0]), String(args[2])); return {}; },
+        first: async () => (sql.includes("max(at)") ? { at: [...at.values()].sort().pop() ?? null } : sql.includes("discord_cursor") ? (cursor.has(String(args[0])) ? { last_id: cursor.get(String(args[0])) } : null) : daily.has(String(args[0])) ? { body: daily.get(String(args[0])) } : null),
+        run: async () => { if (sql.includes("discord_cursor")) cursor.set(String(args[0]), String(args[1])); else { daily.set(String(args[0]), String(args[2])); at.set(String(args[0]), Number(args[1])); } return {}; },
       };
       return st;
     },
@@ -70,9 +71,9 @@ function fakeD1() {
   return { db, daily };
 }
 
-describe("live の Bot: 1 時間おきに読み、9:30 で行の日を切る (Y-46)", () => {
-  it("cron は毎時 3 分 (wrangler.jsonc と同じ)", async () => {
-    expect(DISCORD_CRON).toBe("3 * * * *");
+describe("live の Bot: 毎朝 9:03 と POST /discord/pull で読み、9:30 で行の日を切る (Y-46)", () => {
+  it("cron は毎朝 9:03 (wrangler.jsonc と同じ)", async () => {
+    expect(DISCORD_CRON).toBe("3 0 * * *");
     const { readFileSync } = await import("node:fs");
     expect(readFileSync("server/live/wrangler.jsonc", "utf8")).toContain(`"${DISCORD_CRON}"`);
   });
@@ -98,5 +99,28 @@ describe("live の Bot: 1 時間おきに読み、9:30 で行の日を切る (Y-
     expect(seen[1]).toContain(`after=${sf(T0)}`);
     const body = JSON.parse(daily.get("2026-12-24")!);
     expect(body.channels[0].messages.map((m: { text: string; ref?: string }) => [m.text, m.ref ?? null])).toEqual([["要望です", null], ["見ます", sf(T0)]]);
+  });
+});
+
+describe("今読む口: 全体で 2 分あける (live)、同じ管理画面から続けて頼まない (admin)", () => {
+  const env = (db: unknown) => ({ LOGS: db, DISCORD_BOT_TOKEN: "t", DISCORD_CHANNELS: "123456" }) as unknown as Env;
+  const ok = (async () => new Response("[]", { status: 200 })) as unknown as typeof fetch;
+
+  it("前の読みから 2 分の内は読まずに残り秒を返す", async () => {
+    const { db } = fakeD1();
+    const t = Date.parse("2026-12-23T03:00:00Z");
+    expect(await pullDiscordNow(env(db), ok, new Date(t))).toMatchObject({ ok: true, pulled: true });
+    expect(await pullDiscordNow(env(db), ok, new Date(t + 30e3))).toMatchObject({ ok: true, pulled: false, wait: 90 });
+    expect(await pullDiscordNow(env(db), ok, new Date(t + 121e3))).toMatchObject({ pulled: true });
+  });
+
+  it("管理画面は live の /discord/pull を叩くだけ (作り物は叩かない・60 秒の内は 2 回目を頼まない)", async () => {
+    const urls: string[] = [];
+    const f = (async (u: string, o: { method?: string }) => { urls.push(`${o.method} ${u}`); return new Response(JSON.stringify({ ok: true, pulled: true })); }) as unknown as typeof fetch;
+    expect(await discordPull({ fake: true }, f)).toMatchObject({ fake: true });
+    const t = Date.now() + 10 * 60e3;
+    expect(await discordPull({}, f, t)).toMatchObject({ pulled: true });
+    expect(await discordPull({}, f, t + 1000)).toMatchObject({ pulled: false });
+    expect(urls).toEqual(["POST https://exiledesk-live.exiledesk.workers.dev/discord/pull"]);
   });
 });

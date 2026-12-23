@@ -1,6 +1,6 @@
 /**
  * Discord を読むだけの Bot (2026-10-24 オーナー: 10-21 の「Bot は作らない」を決め直し)。
- * 1 時間おき (毎時 3 分、cron `3 * * * *`。12-23 までは毎朝 9:03 だけ = 管理画面に出るのが翌朝になっていた、Y-46) の cron で、サーバー (vars の DISCORD_GUILD_ID) の文字のチャンネル・お知らせ・動いているスレッドを毎回拾い
+ * 毎朝 9:03 (JST = UTC 0:03) の cron と、管理画面を開いた時・取り直しの POST /discord/pull (pullDiscordNow、全体で 2 分に 1 回、Y-46) で、サーバー (vars の DISCORD_GUILD_ID) の文字のチャンネル・お知らせ・動いているスレッドを毎回拾い
  * (10-26 オーナー「全部読んで」。DISCORD_CHANNELS に id をカンマで書けばそれだけ)、それぞれの前回より後の書き込みを
  * Discord の REST (GET /channels/<id>/messages、Bot のトークン = secret の DISCORD_BOT_TOKEN) で取り、D1 の discord_daily に 1 日 1 行で置く
  * (行の日 = rowDay: 日本時間 9:30 より前に取った分はその日、後は次の日 = 前と同じく「その朝 9:03 までの 1 日分」が 1 行)。
@@ -13,7 +13,7 @@ import { LIMITS } from "./gates";
 
 const API = "https://discord.com/api/v10";
 /** 読む cron (Y-46、wrangler.jsonc の crons と同じ文字)。1 回 = チャンネルの一覧 2 + 1 チャンネル 1 回ほど (今は 3 つで 5 回) */
-export const DISCORD_CRON = "3 * * * *";
+export const DISCORD_CRON = "3 0 * * *";
 const PAGE = 100, MAX_PAGES = 5;
 /**
  * 1 回の取り込みで Discord を叩く数の上限 (無料プランの外へのサブリクエストは 1 回の起動で 50 まで。D1 は別枠)。
@@ -46,8 +46,8 @@ export interface DiscordDay { status: "ok" | "未設定" | "一部失敗"; at: s
 /** JST の日付 (YYYY-MM-DD) */
 const jstDay = (d: Date): string => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 /**
- * 置く行の日。日本時間 9:30 より前に取った分はその日、9:30 から後は次の日の行に足す (1 時間おきに取っても、1 行 = 前の朝 9:03 の後からその朝 9:03 までの分のまま。
- * pull-server-notes.mjs が <日> の AI の評価に「次の日の行」を読む作りを変えない)。cron は毎時 3 分なので 9:30 の切りに重ならない
+ * 置く行の日。日本時間 9:30 より前に取った分はその日、9:30 から後は次の日の行に足す (管理画面から途中で取っても、1 行 = 前の朝 9:03 の後からその朝 9:03 までの分のまま。
+ * pull-server-notes.mjs が <日> の AI の評価に「次の日の行」を読む作りを変えない)。cron の 9:03 は 9:30 の切りの前
  */
 export const rowDay = (d: Date): string => jstDay(new Date(d.getTime() + 14.5 * 3600e3));
 /** Discord の id (snowflake) は時刻を含む。初めての回の「24 時間前から」に使う */
@@ -76,7 +76,7 @@ async function readChannel(token: string, channel: string, after: string, fetchF
   return out;
 }
 
-/** 1 時間おきの取り込み。置いた 1 日分を返す (確かめ用) */
+/** 取り込み (cron と pullDiscordNow)。置いた 1 日分を返す (確かめ用) */
 export async function pullDiscord(env: Env, fetchFn: Fetch = fetch, now = new Date()): Promise<DiscordDay | null> {
   if (!env.LOGS) return null;
   const token = (env.DISCORD_BOT_TOKEN ?? "").trim();
@@ -106,7 +106,7 @@ export async function pullDiscord(env: Env, fetchFn: Fetch = fetch, now = new Da
       }
     }
   }
-  // 同じ行に 2 回目からが走った時 (1 時間おき・手で起こした時) は前の回の書き込みに足す (上書きすると前の回の分が消える。読んだ所は discord_cursor で進んでいる)
+  // 同じ行に 2 回目からが走った時 (管理画面から・手で起こした時) は前の回の書き込みに足す (上書きすると前の回の分が消える。読んだ所は discord_cursor で進んでいる)
   const prev = await env.LOGS.prepare("SELECT body FROM discord_daily WHERE day = ?").bind(rowDay(now)).first<{ body: string }>().catch(() => null);
   let out = day;
   try {
@@ -121,4 +121,17 @@ export async function pullDiscord(env: Env, fetchFn: Fetch = fetch, now = new Da
   } catch { /* 前の行が読めなければ今の回だけ */ }
   await env.LOGS.prepare("INSERT OR REPLACE INTO discord_daily (day, at, body) VALUES (?, ?, ?)").bind(rowDay(now), now.getTime(), JSON.stringify(out)).run();
   return out;
+}
+
+/**
+ * POST /discord/pull (Y-46b): 管理画面を開いた時と取り直しの時に、今 Discord を読む。鍵は要らない (手元に Bot のトークンを置かない Y-90)。
+ * 体を読まず、だれが叩いても全体で前の読み (discord_daily の at の一番新しい物) から 2 分 (discordPullGapMs) あける = 見る人の数で外への問い合わせが増えない (Y-42)
+ */
+export async function pullDiscordNow(env: Env, fetchFn: Fetch = fetch, now = new Date()): Promise<{ ok: boolean; pulled: boolean; at?: number; wait?: number; status?: string; n?: number; error?: string }> {
+  if (!env.LOGS) return { ok: false, pulled: false, error: "D1 が無い" };
+  const last = await env.LOGS.prepare("SELECT max(at) AS at FROM discord_daily").first<{ at: number | null }>().catch(() => null);
+  const gap = LIMITS.discordPullGapMs.v;
+  if (last?.at && now.getTime() - last.at < gap) return { ok: true, pulled: false, at: last.at, wait: Math.ceil((gap - (now.getTime() - last.at)) / 1000) };
+  const day = await pullDiscord(env, fetchFn, now);
+  return { ok: true, pulled: true, at: now.getTime(), status: day?.status, n: day ? day.channels.reduce((a, c) => a + c.messages.length, 0) : 0 };
 }

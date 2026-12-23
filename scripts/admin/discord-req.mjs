@@ -1,6 +1,7 @@
 /**
  * admin/discord-req.mjs — Discord に直に書かれた要望を、管理画面の要望の受け箱に「Discord」の札で並べる (Y-46b、オーナー 12-23「たてて」)。
- *   読むのは D1 `discord_daily` (live の Bot が毎時 3 分に置く、server/live/src/discord.ts) の直近 30 日の行だけ。Discord を直に叩かない。Bot は書かない (Y-46)。
+ *   読むのは D1 `discord_daily` (live の Bot が毎朝 9:03 と、管理画面を開いた時・取り直しの POST /discord/pull で置く、server/live/src/discord.ts) の直近 30 日の行だけ。
+ *   管理画面から Discord を直に叩かない (Bot のトークンは live の secret だけ Y-90)。Bot は書かない (Y-46)。
  *   並べる = 人の書き込み。bot・webhook (要望管理君・日報報告君などこちらが流した物) は外す。
  *   1 行 (会話) = 同じチャンネルで同じ人が続けて (前の書き込みから 30 分以内) 書いた物 + Discord の「返信」(ref) でつながる物。
  *   行の id = 会話の最後の (こちらの人でない) 書き込みから作る `dc-<snowflake の 36 進>` (ID_RE の 16 字に入る)。
@@ -17,8 +18,6 @@ import { cached } from "./wr.mjs";
 const DAY = 86400e3;
 export const DC_DAYS = 30;
 export const DC_GAP_MS = 30 * 60e3;
-/** 管理画面が D1 を読み直す間隔。Bot が置くのは 1 時間に 1 回なので 5 分おきで足りる (作り物は本番に行かないので短く) */
-export const DC_READ_MIN = 5 * 60e3;
 const HOLD_MS = 3 * DAY;
 
 const parse = (s, d = null) => { try { return typeof s === "string" ? JSON.parse(s) : s ?? d; } catch { return d; } };
@@ -98,15 +97,39 @@ export function discordThreads(rows, { staff = [], guild = null, dones = {}, hol
 
 const sinceDay = (now) => new Date(now + 9 * 3600e3 - DC_DAYS * DAY).toISOString().slice(0, 10);
 
+const LIVE_URL = "https://exiledesk-live.exiledesk.workers.dev";
+/** 同じ管理画面のサーバーから続けて叩かない間 (live の側も全体で 2 分あける = gates.ts の discordPullGapMs) */
+export const DC_PULL_GAP_MS = 60e3;
+let pulling = null;
+let pulledAt = 0;
 /**
- * 管理画面の読み: 控え "discord" (data-cache/admin/cache/discord.json) が 5 分より古いか取り直しの時だけ D1 を読む。
- * 読めなかった時は前の控え (無ければ空) で続ける (サイトの要望の一覧まで止めない)
+ * live に「今 Discord を読んで」を頼む (POST /discord/pull、鍵なし・体なし)。Bot のトークンは live の secret だけ (Y-90)。
+ * 管理画面を開いた時と取り直しの時だけ (Y-46b)。落ちても前の控えで続ける。作り物は本番に行かない
  */
-export async function discordRows(src, refresh, now = Date.now()) {
+export async function discordPull(src, fetchFn = fetch, now = Date.now()) {
+  if (src.fake) return { ok: true, fake: true };
+  if (pulling) return pulling;
+  if (now - pulledAt < DC_PULL_GAP_MS) return { ok: true, pulled: false, local: "間が短い" };
+  pulledAt = now;
+  pulling = (async () => {
+    try {
+      const r = await fetchFn(`${LIVE_URL}/discord/pull`, { method: "POST", signal: AbortSignal.timeout(15e3) });
+      return await r.json().catch(() => ({ ok: r.ok }));
+    } catch (e) { return { ok: false, error: String(e?.message ?? e).slice(0, 160) }; }
+    finally { pulling = null; }
+  })();
+  return pulling;
+}
+
+/**
+ * 管理画面の読み: pull (開いた時・取り直し) の時だけ live に今読ませてから D1 を読む。ほかは控え "discord" (data-cache/admin/cache/discord.json) のまま
+ * (見張りでは読み直さない)。読めなかった時は前の控え (無ければ空) で続ける (サイトの要望の一覧まで止めない)
+ */
+export async function discordRows(src, { pull = false } = {}, now = Date.now()) {
   const read = () => src.d1Read("exiledesk-logs", `SELECT day, body FROM discord_daily WHERE day >= '${sinceDay(now)}' ORDER BY day`);
   try {
-    let c = await cached("discord", refresh, read, { disk: !src.fake });
-    if (!refresh && now - Date.parse(c.at) >= (src.fake ? 3000 : DC_READ_MIN)) c = await cached("discord", true, read, { disk: !src.fake });
+    if (pull) await discordPull(src);
+    const c = await cached("discord", pull, read, { disk: !src.fake });
     return Array.isArray(c.data) ? c.data : [];
   } catch (e) {
     console.warn("discord_daily:", String(e?.message ?? e).slice(0, 160));

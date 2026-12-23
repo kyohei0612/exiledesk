@@ -5,7 +5,7 @@
  * 置き場: data-cache/logs/<日>-server.json = {
  *   alerts:   サーバーの異常 (KV alertlog:<時刻>:<種類>、相場が取れない・サーバーのエラー等。配信の見張りは除く) [{ at, kind, text }]
  *   feedback: 要望・バグ (KV fb:、その日の 0 時から今まで) [{ id, at, kind, text, version, lang, base, summary }]。連絡先・uid・IP は持ち出さない
- *   discord:  Discord の書き込み (D1 の discord_daily の次の日の行 = 前の朝 9:30 からその朝 9:30 までに Bot が 1 時間おきに取った分、src/discord.ts の rowDay) か null
+ *   discord:  Discord の書き込み (D1 の discord_daily の次の日の行 = 前の朝 9:30 からその朝 9:30 までに Bot が取った分 (9:03 の cron と管理画面からの /discord/pull)、src/discord.ts の rowDay) か null
  *   d1:       D1 の今の大きさ { bytes, limit } (wrangler d1 info。limit は server/live/src/gates.ts の logsLimitBytes = 400 MB、超えると毎朝の cron が古い日の記録から消す = Y-66、server/live/src/logs-prune.ts) か null
  *   errors:   読めなかった物の訳
  * }

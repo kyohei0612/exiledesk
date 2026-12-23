@@ -70,6 +70,17 @@ export async function refreshAll(refresh = true) {
   await Promise.all([loadState(refresh), ...Object.values(res).map((r) => r.load(refresh))]);
 }
 
+/**
+ * 開いた時に Discord を今読む (Y-46b): サーバーが live の POST /discord/pull を叩いてから D1 を読み直す (数秒)。
+ * 先に控えで画面を出し、届いたら要望の一覧と上の帯の数を差し替える。取り直しは refresh=1 の中で同じく読む
+ */
+export async function pullDiscordOnOpen() {
+  try {
+    res.feedback.data.value = await api.get<Feedback[]>("/api/feedback?pull=1");
+    await loadState();
+  } catch { /* 読めなければ控えのまま (一覧は消さない) */ }
+}
+
 /** 書く手を止めるか (出しの最中 Y-112 ④) */
 export const canWrite = computed(() => !!app.state && !app.state.releasing);
 /** 手元だけの書き (要望の済み・保留) は出しの最中も押せる (本番に触れない、Y-120) */

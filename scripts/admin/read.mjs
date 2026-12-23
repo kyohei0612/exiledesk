@@ -69,7 +69,7 @@ export function openOf(c) {
 }
 
 /** 要望の読み。watch = 見張りの読み直し (新しく増えた鍵だけ bulk get、返事 fbr: は読み直さない = 返事は画面から置いた時に控えを捨てる)。KV の枠 (Y-76) を食わないため */
-export async function feedbackList(src, refresh, { watch = false } = {}) {
+export async function feedbackList(src, refresh, { watch = false, pull = false } = {}) {
   const prev = watch && cachedAt("feedback") ? await cached("feedback", false, async () => []) : null;
   const [raw, rep, dc] = await Promise.all([
     cached("feedback", refresh, async () => {
@@ -81,7 +81,7 @@ export async function feedbackList(src, refresh, { watch = false } = {}) {
       return keys.map((k) => have.get(k) ?? ((f) => f && { _k: k, id: f.id, at: f.at, kind: f.kind, text: String(f.text ?? ""), context: { version: f.context?.version, lang: f.context?.lang, base: f.context?.base, mode: f.context?.mode, itemLevel: f.context?.itemLevel, summaryJa: f.context?.summaryJa, viewport: f.context?.viewport }, screens: openOf(f.context), images: Array.isArray(f.images) ? f.images : [], replyTo: f.replyTo ?? null })(parse(vals[k]))).filter(Boolean);
     }, { disk: !src.fake }),
     replies(src, refresh && !watch),
-    discordRows(src, refresh && !watch), // 見張りの間は 5 分より古い時だけ読み直す (Bot が置くのは毎時 3 分)
+    discordRows(src, { pull: (refresh || pull) && !watch }), // Discord は開いた時 (?pull=1) と取り直しの時だけ live に今読ませて D1 を読む (Y-46b)
   ]);
   const holds = readHolds(), dones = readDone(), opens = readOpen();
   const flat = raw.data.map((f) => ({

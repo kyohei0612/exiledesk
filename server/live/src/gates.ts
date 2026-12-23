@@ -37,6 +37,7 @@ export const LIMITS = {
   logsOverhead: { v: 1.35, unit: "倍", rule: "Y-66", what: "D1 の記録の整理: 中身に掛ける入れ物の倍 (索引・ページの余り。12-23 の実測)" },
   // 外への問い合わせ (discord.ts)
   discordMaxCalls: { v: 45, unit: "回", rule: "Y-46", what: "Discord を読む Bot: 1 回の起動で叩く" },
+  discordPullGapMs: { v: 120_000, unit: "ミリ秒", rule: "Y-46", what: "Discord を今読む口 (管理画面を開いた時・取り直し): 前の読みからあける間 (だれが叩いても全体で)" },
   // 人の記事 (post/、設計図 post.md P-37・P-40・P-41。12-05 オーナー「一旦おすすめで」の仮の数)
   postPerMinute: { v: 60, unit: "回", rule: "P-40", what: "人の記事の書く口: 同じ IP から 1 分に (POST_RL)" },
   postNewPerHour: { v: 5, unit: "本", rule: "P-40", what: "人の記事を新しく作る: 同じ IP から 1 時間に" },
@@ -88,6 +89,7 @@ export const ROUTES = {
   "/forget": { method: "POST", access: "open", write: true, owner: "分析", limit: "uid の形だけ (自分の端末の記録を消すだけ)", what: "記録しない端末 (Y-63)" },
   "/feedback": { method: "POST", access: "open", write: true, owner: "分析", limit: ["feedbackPerMinute", "feedbackPerHour", "treeStopBurst", "treeStopGapMs", "treeStopPerHour", "feedbackMaxText", "feedbackMaxContext", "imagesPerSend", "imageMaxBytes"], what: "要望・バグ (bot よけの欄あり)" },
   "/feedback/<id>/images": { method: "POST", access: "open", write: true, owner: "分析", limit: ["feedbackPerMinute", "feedbackPerHour", "imagesPerSend", "imageMaxBytes"], what: "後から画像を足す (送った端末だけ)" },
+  "/discord/pull": { method: "POST", access: "open", write: false, owner: "分析", limit: ["discordPullGapMs"], what: "Discord を今読む (管理画面を開いた時・取り直し、Y-46b)。体を読まない。全体で 2 分に 1 回" },
   "/ai-review/flush": { method: "POST", access: "open", write: false, owner: "分析", limit: "体を読まない。同じ日は 1 回だけ流す", what: "AI の評価と見解を #日報 へ (Y-45)" },
   "/feedback/reply": { method: "POST", access: "key", write: false, owner: "分析", limit: "—", what: "要望への返事を書く (R-20)" },
   "/feedback.json": { method: "GET", access: "key", write: false, owner: "分析", limit: "—", what: "要望の一覧" },

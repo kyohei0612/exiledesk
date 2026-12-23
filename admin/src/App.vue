@@ -18,7 +18,7 @@ import PagePlan from "./components/pages/PagePlan.vue";
 import PagePost from "./components/pages/PagePost.vue";
 import PageLog from "./components/pages/PageLog.vue";
 import PageSwitch from "./components/pages/PageSwitch.vue";
-import { editing, loadState, refreshAll } from "./stores/app";
+import { editing, loadState, pullDiscordOnOpen, refreshAll } from "./stores/app";
 import { con } from "./stores/console";
 import { onGlobalKey } from "./stores/keys";
 import { startWatch } from "./stores/live";
@@ -27,7 +27,7 @@ import { decor } from "./theme/decor";
 
 const PAGE = { req: PageReq, box: PageBox, plan: PagePlan, post: PagePost, log: PageLog, switch: PageSwitch } as const;
 
-onMounted(async () => { startBoot(); await refreshAll(false); startWatch(); });
+onMounted(async () => { startBoot(); await refreshAll(false); startWatch(); void pullDiscordOnOpen(); }); // Discord は開いた時に今読む (Y-46b)
 useEventListener(window, "keydown", onGlobalKey);
 useEventListener(window, "beforeunload", (e: BeforeUnloadEvent) => { if (editing.value) e.preventDefault(); });
 // 上の帯の時刻と出しの印は 1 分おきに読み直す (中身の一覧は見張りと「取り直し」)

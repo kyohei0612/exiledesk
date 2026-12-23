@@ -90,7 +90,7 @@ export async function startAdmin({ fake = false, port = Number(process.env.EXILE
         ...(fake ? { devToken: nonce } : {}), // 作り物だけ (本番に行かないので合言葉を出してよい。vite の開発サーバーの画面が使う)
       };
     }
-    if (path === "/api/feedback") return R.feedbackList(src, refresh);
+    if (path === "/api/feedback") return R.feedbackList(src, refresh, { pull: url.searchParams.get("pull") === "1" }); // pull = 開いた時に Discord を今読む (Y-46b)
     if (path === "/api/topics") return R.topicList(src, refresh, ctx.now());
     if (path === "/api/switch") return (await import("./switch.mjs")).switchState(src);
     if (path === "/api/announce") return (await import("./announce.mjs")).announceState(src);

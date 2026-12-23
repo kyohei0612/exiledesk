@@ -3,7 +3,7 @@
  *
  *   scheduled (1 時間おき) … 相場 (poe.ninja → KV "ranking"、engine.md E-07)。8 時間おきに YouTube / Twitch に問い合わせ → KV "state" に LiveState を書く (配信の見張り)
  *   scheduled (毎朝 9:00 JST) … 要望の画像の掃除 (90 日)・D1 が 400 MB を超えたら古い日の記録から消す (logs-prune.ts。無料は 1 つの D1 が 500 MB、12-05 に 3 GB から直した)
- *   scheduled (毎時 3 分、12-23 までは毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
+ *   scheduled (毎朝 9:03 JST) … Discord を読むだけの Bot (discord.ts。管理画面を開いた時・取り直しは POST /discord/pull)。数字の日報・記録の件数を Discord に流すのは 10-26 にやめた (#日報 は AI の評価と見解の全文だけ = ai-review.ts)
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
  *   GET  /ranking.json     … 相場のランキングの表 (KV "ranking"、次の取り直しの 7 分後まで覚える。Y-51)
  *   GET  /ranking-history.json?id=… … 1 品の値段の推移 (KV "ranking-hourly"・"ranking-daily"、端のキャッシュ。engine.md E-07)
@@ -11,6 +11,7 @@
  *   POST /feedback/<id>/images … 後から画像を足す (送った端末だけ)。GET /feedback/image/<画像 id>(ヘッダー x-exiledesk-key) で見る
  *   POST /event            … 操作の印 (Analytics Engine)。日報の「段階と離脱」「どこから」「端末」の元
  *   POST /log              … 分析用の記録 (D1、logs.ts)。GET /logs/day?day= (ヘッダー x-exiledesk-key) で取り出す
+ *   POST /discord/pull     … Discord を今読む (管理画面を開いた時・取り直し、discord.ts の pullDiscordNow。全体で 2 分に 1 回)
  *   POST /ai-review/flush  … D1 の ai_review に置かれた AI の評価と見解を #日報 へ流す (ai-review.ts)
  *   GET  /refresh(ヘッダー x-exiledesk-key)    … 配信の見張りを今すぐ
  *   GET  /daily.json・POST /daily/nick・/daily/start・/daily/submit・/daily/title・/daily/giveup・/daily/box・GET /daily/box.json?ids= … GET /daily/recipe.json?id=&name= (締めた日の順位の行のレシピ)・デイリー (daily/、設計図 D-56)
@@ -35,7 +36,7 @@ import { DATASET, parseBatch, sql, usersBetween, writeEvents } from "./events";
 import { dayLogs, saveLog } from "./logs";
 import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
-import { DISCORD_CRON, pullDiscord } from "./discord";
+import { DISCORD_CRON, pullDiscord, pullDiscordNow } from "./discord";
 import { flushAiReview } from "./ai-review";
 import { historyResponse } from "./market/history";
 import { MARKET_CRON, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
@@ -128,6 +129,8 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
   }
   // AI の評価と見解の全文を #日報 へ (ai-review.ts)。D1 に置いた物を流すだけで中身は受け取らない
   if (url.pathname === "/ai-review/flush" && req.method === "POST") return json(await flushAiReview(env));
+  // 管理画面を開いた時・取り直しに Discord を今読む (Y-46b)。鍵なし・体を読まない・全体で 2 分に 1 回
+  if (url.pathname === "/discord/pull" && req.method === "POST") return json(await pullDiscordNow(env));
   // Y-64 Y-102 窓なしの Chrome (部長たちの確かめ) の分析の記録は置かない (10-24 オーナー「2 で」。記録に UA が無く後から見分けられないため、受ける時に外す)
   if ((url.pathname === "/log" || url.pathname === "/event") && req.method === "POST" && /HeadlessChrome/.test(req.headers.get("user-agent") ?? "")) return json({ ok: true, n: 0 });
   // 操作の印 (Web 版の track.ts が sendBeacon でまとめて送る)
@@ -346,8 +349,8 @@ export default {
   // Y-42 外への問い合わせ (相場・配信・アイコン・Discord) はこの cron だけ
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     // 1 時間おきに相場、8 時間おきに配信の見張り (最新動画。2026-10-10 オーナー「5 分監視、8 時間に 1 回でええな」「相場も 1 時間に 1 回」)、毎朝 9 時 (JST = 0:00 UTC) は画像の掃除
-    // 毎時 3 分: Discord を読むだけの Bot が前回より後の書き込みを D1 に置く (discord.ts。毎朝 9 時の AI の評価と見解と、管理画面の要望の受け箱が読む。
-    // 12-23 までは毎朝 9:03 だけ = Discord に直に書かれた要望が管理画面に出るのが翌朝だった、Y-46)
+    // 毎朝 9:03 (JST = 0:03 UTC): Discord を読むだけの Bot が前回より後の書き込みを D1 に置く (discord.ts。毎朝 9 時の AI の評価と見解と、管理画面の要望の受け箱が読む。
+    // 管理画面を開いた時・取り直しは POST /discord/pull で今読む、Y-46・Y-46b)
     // デイリーの週の取得の cron は 12-10 に外した (家の PC の scripts/daily-fetch-home.mjs だけが取る、設計図 Y-53)
     if (controller.cron === DISCORD_CRON) {
       ctx.waitUntil(pullDiscord(env).then(() => undefined).catch((e) => console.warn("discord:", String(e).slice(0, 200))));

@@ -42,7 +42,7 @@
 | Y-35b | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-share.js:ID |
 | Y-40 | 印 | scripts/poe2db-daily.mjs:checkMarket・server/live/src/index.ts:one |
 | Y-41 | 印 | scripts/build-market-fallback.mjs:(頭)・scripts/dev-ranking-fallback.mjs:(頭)・src/services/market/ranking.ts:(頭) |
-| Y-42 | 印 | server/live/src/index.ts:scheduled・server/live/src/market/history.ts:(頭)・src/state/market-store.ts:MarketLoader |
+| Y-42 | 印 | server/live/src/discord.ts:pullDiscordNow・server/live/src/index.ts:scheduled・server/live/src/market/history.ts:(頭)・src/state/market-store.ts:MarketLoader |
 | Y-43 | 印 | server/live/src/feedback-images.ts:MAX_IMAGES・server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:MAX_CONTEXT・server/live/src/feedback.ts:REPLY_DAYS・server/live/src/gates.ts:Num |
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
 | Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |
@@ -50,7 +50,7 @@
 | Y-45 | 印 | scripts/daily-roll.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:dailyLine・server/live/src/ai-review.ts:(頭) |
 | Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT・scripts/report-inflow.mjs:(頭) |
 | Y-46 | 印 | scripts/admin/discord-req.mjs:(頭)・server/live/src/discord.ts:(頭)・server/live/src/discord.ts:DISCORD_CRON・server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num ほか 2 |
-| Y-46b | 印 | scripts/admin/discord-req.mjs:(頭)・scripts/admin/fake.mjs:sf・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:fromDc・server/live/src/discord.ts:(頭) ほか 1 |
+| Y-46b | 印 | scripts/admin/discord-req.mjs:(頭)・scripts/admin/discord-req.mjs:discordPull・scripts/admin/fake.mjs:sf・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:prev ほか 7 |
 | Y-47 | 口 | — |
 | Y-50 | 口 | — |
 | Y-51 | 印 | scripts/poe2db-daily.mjs:checkMarket・server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market.ts:(頭) |
@@ -82,7 +82,7 @@
 | Y-82 | 印 | scripts/build-seo-pages.mjs:(頭) |
 | Y-83 | 印 | scripts/build-seo-pages.mjs:(頭)・scripts/check-robots.mjs:(頭)・scripts/check-robots.mjs:BLOCKED |
 | Y-84 | 印 | scripts/build-seo-pages.mjs:(頭)・scripts/build-seo-pages.mjs:MAKE_BASES・scripts/build-seo-pages.mjs:REMOVED_SITEMAP・server/live/src/daily/past.ts:PAST_PAGE・server/live/src/daily/routes.ts:cache ほか 1 |
-| Y-90 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-reset-one.mjs:(頭)・scripts/poe2db-daily.mjs:(頭) |
+| Y-90 | 印 | scripts/_d1-shim.mjs:(頭)・scripts/admin/discord-req.mjs:(頭)・scripts/admin/discord-req.mjs:discordPull・scripts/daily-fetch-home.mjs:(頭)・scripts/daily-reset-one.mjs:(頭) ほか 2 |
 | Y-91 | 口 | scripts/blog-post-review.mjs:(頭) |
 | Y-92 | 口 | — |
 | Y-93 | 印 | server/live/scripts/gates-table.mjs:(頭)・server/live/src/daily/roll.ts:(頭)・server/live/src/gates.ts:Num・server/live/src/gates.ts:Access・server/live/src/ninja/job.ts:fetchItemsJson |
