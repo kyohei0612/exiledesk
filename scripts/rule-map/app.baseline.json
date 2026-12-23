@@ -4,7 +4,7 @@
     "src/views/tutorial/VideoEvasion.vue": 1
   },
   "paperOnly": [],
-  "noWatch": 28,
+  "noWatch": 26,
   "noWatchRows": [
     "A-01",
     "A-02",
@@ -24,9 +24,7 @@
     "A-24",
     "A-25",
     "A-30",
-    "A-32",
     "A-34",
-    "A-35",
     "A-41",
     "A-42",
     "A-43",

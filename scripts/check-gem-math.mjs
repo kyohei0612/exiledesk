@@ -37,7 +37,7 @@ const check = (name, ok, detail) => { console.log(`${ok ? "[OK]  " : "[NG]  "} $
 // ---------------------------------------------------------------------------
 // 個数の連鎖 (model.ts は純粋関数なのでそのまま読める)
 // ---------------------------------------------------------------------------
-const { evaluateRoutes, expectedCounts, expectedSales, DEFAULT_PARAMS, bestByRun, budgetRisk, runProfit: floorProfit } = await bundle("src/views/gem-corrupt/model.ts", "model.mjs");
+const { evaluateRoutes, expectedCounts, expectedSales, DEFAULT_PARAMS, bestByRun, budgetRisk, runsOf, runCost: floorCost, runProfit: floorProfit } = await bundle("src/views/gem-corrupt/model.ts", "model.mjs");
 // 素材 (高貴): 完成品が高く、23% に結晶を賭ける価値がある相場にする
 const m = { baseGem: 3, gcp: 10, perfectJeweller: 5, vaal: 6, crystal: 12, uncut20: 4 };
 const s = { level21: 500, quality23: 400, finished: 3000 };
@@ -85,12 +85,39 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
 {
   const ok = routes.filter((r) => r.ok);
   for (const amount of [{ attempts: 10 }, { attempts: 100 }, { budget: 2000 }, { budget: 20000 }]) {
-    const nOf = (r) => ("attempts" in amount ? amount.attempts : r.expectedCost > amount.budget ? null : Math.floor(amount.budget / r.expectedCost + 1e-9));
+    const nOf = (r) => runsOf(r, amount); // 予算は n 回の費用 ≤ 予算 の一番大きい回数 (下の節で照らす、12-23)
     const most = ok.filter((r) => nOf(r) != null).reduce((a, r) => (a == null || floorProfit(r, nOf(r)) > floorProfit(a, nOf(a)) ? r : a), null); // n 回の収支は売る物の数を切り捨て (A-31 12-23)
     const b = bestByRun(routes, amount);
-    const risk = b ? budgetRisk(b, "attempts" in amount ? amount.attempts * b.expectedCost : amount.budget) : null;
+    const risk = b ? budgetRisk(b, amount) : null;
     check(`最も得 = ${JSON.stringify(amount)} の収支の期待値が一番大きい道`, !!b && b.id === most?.id && !!risk && Math.abs(risk.profit - floorProfit(b, nOf(b))) < 1e-6,
       `best=${b?.id} 一番大きい=${most?.id} n=${b ? nOf(b) : "—"} 収支=${risk?.profit.toFixed(1)}`);
+  }
+}
+// A-31 (12-23 オーナー「期待値にはマックス回せる回数での期待値」「30神だと一番期待値のいいやつが表示」): 予算の時の回数は
+// 道ごとに n 回の費用 (runCost) ≤ 予算 の一番大きい整数 (n + 1 回は予算を超える)、1 回も回せない道は外し、最も得 = その回数の収支が一番大きい道
+{
+  const D = 300; // 1 神 = 300 高貴 (この照らしの相場)
+  for (const [label, rs] of [["外れ 0.5", routes], ["既定", evaluateRoutes(m, s, DEFAULT_PARAMS)]]) {
+    for (const div of [30, 50, 100]) {
+      const amount = { budget: div * D };
+      const bad = [];
+      for (const r of rs.filter((x) => x.ok)) {
+        const n = runsOf(r, amount);
+        const one = floorCost(r, 1);
+        if (n == null) {
+          if (!(one > amount.budget)) bad.push(`${r.id}: 予算不足なのに 1 回の費用 ${one}`);
+          continue;
+        }
+        const risk = budgetRisk(r, amount);
+        if (!(floorCost(r, n) <= amount.budget + 1e-9) || !(floorCost(r, n + 1) > amount.budget) || risk?.attempts !== n || !(risk.cost <= amount.budget + 1e-9))
+          bad.push(`${r.id}: n=${n} 費用=${floorCost(r, n).toFixed(1)} 次=${floorCost(r, n + 1).toFixed(1)} risk.n=${risk?.attempts}`);
+      }
+      const cand = rs.filter((x) => x.ok && Number.isFinite(x.ev) && runsOf(x, amount) != null);
+      const most = cand.reduce((a, r) => (a == null || floorProfit(r, runsOf(r, amount)) > floorProfit(a, runsOf(a, amount)) ? r : a), null);
+      const b = bestByRun(rs, amount);
+      check(`A-31 予算 ${div} 神 (${label}): 道ごとの回数 = n 回の費用 ≤ 予算 の一番大きい回数、最も得 = その回数の収支が一番大きい道`, bad.length === 0 && !!b && b.id === most?.id,
+        `${bad.join(" / ")} best=${b?.id} 一番大きい=${most?.id}`);
+    }
   }
 }
 {
@@ -213,6 +240,7 @@ try {
     `export { useGemSaleManual } from ${src("views/gem-corrupt/use-gem-sale-manual.ts")};`,
     `export { roi, bestByRun } from ${src("views/gem-corrupt/model.ts")};`,
     `export { displayCurrency } from ${src("state/display-currency.ts")};`,
+    `export { loadAppBudget, saveAppBudget } from ${src("views/gem-corrupt/run-amount.ts")};`,
   ].join("\n"));
   const v = await bundle(entry, "a36.mjs");
   v.marketStore.league.value = { Value: "Check", DivinePrice: 300, ChaosDivinePrice: 30 };
@@ -258,6 +286,30 @@ try {
     check("A-33 選び直すと上書きが戻る (画面の saveSetup でも消えない)", g2.materials.value.uncut20 === 14, JSON.stringify(g2.materialOverrides.value));
     g2.setMaterialOverride("uncut20", null);
     check("A-33 null で相場に戻す", g2.materials.value.uncut20 === 12 && v.loadSetup(gem.en)?.materials === undefined, JSON.stringify(v.loadSetup(gem.en)));
+  }
+  // A-36 予算は打った数と単位のまま覚え、読む時に今のレートで高貴に (12-23 オーナー「予算は入力と単位さってできるようにかな」)
+  {
+    v.writeManualSale(gem.en, { level21: 80, quality23: 60, finished: 300 });
+    v.saveSetup(gem.en, { attempts: 10, mode: "budget", budget: 999, budgetTyped: { v: 1.5, c: "divine" } });
+    const st = v.loadSetup(gem.en);
+    const q = v.quickBest(gem);
+    check("A-36 予算の打った数と単位を覚え、今のレートで高貴に (1.5 神 = 450 高貴、前の高貴の値 999 より先)", st?.budgetTyped?.v === 1.5 && st?.budgetTyped?.c === "divine" && v.setupBudget(st) === 450 && q?.budget === 450,
+      `${JSON.stringify(st?.budgetTyped)} → ${v.setupBudget(st)} / quickBest ${q?.budget}`);
+    v.saveSetup(gem.en, { attempts: 10, mode: "budget", budget: 600, budgetTyped: { v: 0, c: "chaos" } });
+    check("A-36 予算の 0 は覚えず前の高貴の値", v.loadSetup(gem.en)?.budgetTyped === undefined && v.setupBudget(v.loadSetup(gem.en)) === 600, JSON.stringify(v.loadSetup(gem.en)));
+    v.saveSetup(gem.en, { attempts: 10, mode: "count" });
+    // 12-23 オーナー「前のやつ覚えておくよーにな」: アプリの予算も打った数と単位を覚える (全ジェムで 1 つ)。空・0 は覚えず前の値のまま
+    const app0 = v.loadAppBudget();
+    const appSaved = v.saveAppBudget({ v: 35, c: "divine" });
+    const appZero = v.saveAppBudget({ v: 0, c: "chaos" });
+    const app1 = v.loadAppBudget();
+    check("A-31 アプリの予算は打った数と単位を覚える (一度も打っていなければ無し、0 は覚えない)", app0 === null && appSaved && !appZero && app1?.v === 35 && app1?.c === "divine", JSON.stringify({ app0, app1 }));
+    // 12-23 オーナー「デフォは予算だろうな」: 覚えの無いジェムで素材の単価を打つと、予算 100 神で比べる設定で作る
+    const fresh = v.GEMS.find((x) => x.en !== gem.en && !x.spirit && !x.buyOnly && !v.loadSetup(x.en));
+    v.saveMaterialOverrides(fresh.en, { uncut20: 9 });
+    const fs0 = v.loadSetup(fresh.en);
+    check("A-36 覚えの無いジェムの既定は予算 100 神で比べる (素材の単価を打った時に作る設定)", fs0?.mode === "budget" && fs0?.budgetTyped?.v === 100 && fs0?.budgetTyped?.c === "divine" && v.setupBudget(fs0) === 30000,
+      JSON.stringify(fs0));
   }
   // 12-22 2 回目の総当たり: ジェムの値段の 0 は空と同じ未入力 (計算も)、打った数と単位はそのまま覚える
   {
@@ -352,6 +404,7 @@ try {
   const v = w.useVaalWeb();
   v.openGem(gem);
   v.g.typedSale.value = { level21: { v: 5, c: "divine" }, quality23: { v: 2, c: "divine" }, finished: { v: 17, c: "divine" } };
+  v.compareMode.value = "attempts"; // Web の既定は予算 100 神 (12-23) なので、15 回の照らしは回数で計算に替える
   v.attempts.value = 15;
   v.chooseRoute("buy23");
   const tick = () => new Promise((r) => setTimeout(r, 0));
