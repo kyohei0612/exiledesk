@@ -79,7 +79,7 @@ const summary = computed(() => {
                 <option value="divine">神</option>
               </select>
             </label>
-            <span v-if="needBudget" :class="TYPE_HERE_TEXT_CLASS">ここに入れる{{ run.budgetExalted.value > 0 ? " (いまは仮の 100 神)" : "" }}</span>
+            <span v-if="needBudget" :class="TYPE_HERE_TEXT_CLASS">ここに入れる</span>
           </div>
         </div>
         <p v-if="summary" class="text-[14px] mb-3 leading-relaxed">

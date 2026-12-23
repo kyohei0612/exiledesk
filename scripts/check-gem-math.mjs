@@ -310,6 +310,13 @@ try {
     const fs0 = v.loadSetup(fresh.en);
     check("A-36 覚えの無いジェムの既定は予算 100 神で比べる (素材の単価を打った時に作る設定)", fs0?.mode === "budget" && fs0?.budgetTyped?.v === 100 && fs0?.budgetTyped?.c === "divine" && v.setupBudget(fs0) === 30000,
       JSON.stringify(fs0));
+    // 12-23 デザイン部長: 前に別のジェムで打った予算 (いちばん新しい budgetTyped) があれば、覚えの無いジェムの既定はそれ (lastBudgetTyped)
+    v.saveSetup(gem.en, { attempts: 10, mode: "budget", budgetTyped: { v: 35, c: "divine" } });
+    const fresh2 = v.GEMS.find((x) => x.en !== gem.en && x.en !== fresh.en && !x.spirit && !x.buyOnly && !v.loadSetup(x.en));
+    v.saveMaterialOverrides(fresh2.en, { uncut20: 9 });
+    const fs2 = v.loadSetup(fresh2.en);
+    check("A-36 覚えの無いジェムの予算の既定は、いちばん新しく打った予算 (35 神)", v.lastBudgetTyped()?.v === 35 && fs2?.mode === "budget" && fs2?.budgetTyped?.v === 35 && fs2?.budgetTyped?.c === "divine", JSON.stringify(fs2));
+    v.saveSetup(gem.en, { attempts: 10, mode: "count" });
   }
   // 12-22 2 回目の総当たり: ジェムの値段の 0 は空と同じ未入力 (計算も)、打った数と単位はそのまま覚える
   {

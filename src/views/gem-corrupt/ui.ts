@@ -70,8 +70,8 @@ export const MATERIAL_DESC: Record<string, string> = {
 };
 
 /**
- * 自分で打つ欄の入れる印 (Web と同じ見せ方、12-23 デザイン部長): 既定で値が入らず、まだ一度も打っていない欄だけに付ける。
- * 2px の破線の縁 + 外に 4px の薄い光 + 横に「ここに入れる」(11px 太字)。アプリの差し色は琥珀に近い金 (手で直した印の琥珀と紛れる) なので sky-400
+ * 自分で打つ欄の入れる印 (U-31、Web と同じ見せ方、12-23 デザイン部長): 既定で値が入らず、まだ一度も打っていない欄だけに付ける。
+ * 2px の破線の縁 + 外に 4px の薄い光 + 横に「ここに入れる」(11px 太字)。色は Web の天秤と同じ赤 rgb(255,107,98) (U-31) (手で直した印は琥珀の実線なので破線と色で分かれる。12-23 オーナー「おｋ」で Web にそろえた)
  */
-export const TYPE_HERE_CLASS = "rounded outline-2 outline-dashed outline-offset-1 outline-sky-400 shadow-[0_0_0_4px_rgba(56,189,248,0.2)]";
-export const TYPE_HERE_TEXT_CLASS = "ml-2 text-[11px] font-bold text-sky-300 whitespace-nowrap";
+export const TYPE_HERE_CLASS = "rounded outline-2 outline-dashed outline-offset-1 outline-[rgb(255,107,98)] shadow-[0_0_0_4px_rgba(255,107,98,0.2)]";
+export const TYPE_HERE_TEXT_CLASS = "ml-2 text-[11px] font-bold text-[rgb(255,107,98)] whitespace-nowrap";
