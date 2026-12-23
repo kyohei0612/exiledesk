@@ -5,7 +5,7 @@
   道・回数 / 予算・表示通貨は答えのすぐ下 (CompareRow.vue)。値の意味と計算はジェム部長の部品 (ジェムの値段 A-34・素材 A-33・前提 A-32)
 -->
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import NumStep from "../../components/NumStep.vue";
 import { currencyJa, fmtNum, rateOf, type DisplayCurrency } from "../../state/display-currency";
@@ -64,6 +64,20 @@ const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { 
 const editing = ref(false);
 watch(() => g.selected.value?.en, () => (editing.value = !props.v.salesReady.value), { immediate: true });
 const folded = computed(() => props.v.salesReady.value && !editing.value);
+/** 収支の「直す」から来た時: 開いてその行へ移り、欄に印を付ける (値段はここ 1 か所、A-35 12-23)。印は数秒で消える */
+const jumped = ref<SaleKey | null>(null);
+let jumpTimer: ReturnType<typeof setTimeout> | null = null;
+watch(() => props.v.editAbove.value, async (j) => {
+  if (!j?.sale) return;
+  editing.value = true;
+  jumped.value = j.sale;
+  await nextTick();
+  const row = document.querySelector<HTMLElement>(`[data-vaal-sale-row="${j.sale}"]`);
+  row?.scrollIntoView({ block: "center", behavior: "smooth" });
+  row?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+  if (jumpTimer) clearTimeout(jumpTimer);
+  jumpTimer = setTimeout(() => (jumped.value = null), 4000);
+});
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */
 const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(Math.abs(x) >= 1 ? fmtNum(x) : String(Number(x.toPrecision(3)))));
 const sumText = computed(() =>
@@ -83,9 +97,9 @@ const sumText = computed(() =>
       <h3 class="vw-sec-h">{{ tr("ジェムの値段", "Gem prices") }}<i>{{ tr("手で入れる · 売値にも買値にも使う", "Typed by you · used to sell and to buy") }}</i></h3>
     </div>
     <div class="vw-rows">
-      <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row">
+      <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row" :class="{ 'vw-jumped': jumped === row.key }" :data-vaal-sale-row="row.key">
         <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }}</small></div>
-        <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': g.calcSale.value[row.key] == null }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><b v-if="g.calcSale.value[row.key] == null" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
+        <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': g.calcSale.value[row.key] == null }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><b v-if="g.calcSale.value[row.key] == null" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b><b v-else-if="jumped === row.key" class="vw-need-tag">{{ tr("ここで直す", "Edit here") }}</b></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
         <a v-if="g.tradeUrl(row.key)" class="vw-trade" :data-ui="`vaal-trade=${row.key}`" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener" @click="onTradeLinkClick($event, g.tradeUrl(row.key))">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
       </div>
     </div>

@@ -319,3 +319,5 @@
 [data-vaal-web] .vw-need input, [data-vaal-web] input.vw-need, [data-vaal-web] .vw-need > input { outline: 2px dashed var(--exile-color-accent-focus); outline-offset: 1px; box-shadow: 0 0 0 4px var(--exile-color-accent-soft); }
 [data-vaal-web] .vw-need-tag { align-self: center; font-size: 11px; font-weight: 700; color: var(--exile-color-accent-focus); white-space: nowrap; }
 [data-vaal-web] .vw-need-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--exile-color-accent-focus); }
+/* 収支の「直す」から移ってきた上の欄 (A-35 12-23: 値段は上 1 か所)。入れる印 (vw-need) と同じ色で、数秒で消える */
+[data-vaal-web] .vw-jumped { outline: 2px dashed var(--exile-color-accent-focus); outline-offset: 2px; border-radius: 6px; box-shadow: 0 0 0 4px var(--exile-color-accent-soft); }

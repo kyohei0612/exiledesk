@@ -5,7 +5,8 @@
   使った数も売れた数も期待値が入った値 (手で直した欄だけ琥珀の枠と ×、空にした欄は 0)。12-23 オーナー「収支と下の、期待値が一緒にならないとおかしくないか デフォで期待値通りの結果を表示」:
   何も触らなければ 収支 = 答えの大きな数字 (n 回の収支。売れた数と原石は小数点で切り捨て、12-23 オーナー「なら切り捨てで小数点」)。単価・売値は切り上げ・切り下げず答えと同じ値 (数え方は ledger-exact.ts、アプリの帳簿は今のまま)。
   12-22 オーナー「デフォですうち入ってる場所は適正で表示して直すボタンで各自直せてそこだけ、その時にもプルダウンで選べる」:
-  単価・売値は適正の字 + 行ごとの「直す」(MoneyCell、② の素材と同じ形)。単価は ② の素材と同じ値 (setMaterial)、売値・買うジェムの単価は ② のジェムの値段へ書く (setSale・setMaterial → setSalePrice、答えと 1 か所。12-23)、「その他」だけ収支の中の上書き (setEach)。
+  単価・売値は上の値段を映す字 + 行ごとの「上で直す」(A-35 12-23: 値段は上 1 か所、収支の中では上書きしない)。押すと上のその欄 (② のジェムの値段 / 素材の単価) が開いて移り印が付く (goEditAbove)。
+  「その他」だけは上に欄が無いので、ここで直す (MoneyCell、収支の中の上書き = setEach)。
   費用・売上・合計は計算で出る物なので適正の字だけ。「数を期待値に戻す」は売れた数を消さない
   単価・売値・費用・売上は丸めない (12-23)。単価は ② の今の値 (固定した単価は使わない = 答えの道と同じ)
 -->
@@ -19,7 +20,7 @@ import { fmtQty } from "../../views/gem-corrupt/ledger";
 import type { VaalWeb } from "./use-vaal-web";
 import { computed } from "vue";
 import { inUnit, unitFor } from "./one-unit";
-import { triesEn } from "./route-text";
+import { overBudget, triesEn } from "./route-text";
 
 const props = defineProps<{ v: VaalWeb }>();
 const g = props.v.g;
@@ -39,6 +40,17 @@ function amt(v: number | null | undefined): string {
   const n = Math.abs(u.value) >= 1000 ? Math.round(u.value) : Number(u.value.toFixed(Math.abs(u.value) >= 1 ? 2 : 3));
   return tidyMoney(`${n} ${u.label}`);
 }
+/**
+ * 答えが出ない時は収支も合計を出さず、答えと同じ字で止める (A-35 12-23 総当たり: 答えは「不足」なのに収支は −5.81 神、予算に届かないのに 0 神と出ていた)。
+ * 予算が 1 回分に届かない = 「予算不足」(空・0 は「予算を入れてください」)、素材・値段が欠けて道が計算できない = 「不足: 何が」
+ */
+const stop = computed<string | null>(() => {
+  const c = props.v.chosen.value;
+  if (!c) return null;
+  if (c.short) return overBudget(props.v);
+  if (!c.r.ok) return `${tr("不足", "Missing")}: ${c.r.missing.join(tr("、", ", "))}`;
+  return null;
+});
 const sumUnit = computed(() => unitFor([E.totals.value.profit, E.totals.value.perFinished]));
 /** 使った数の欄を空にしたら 0 (オーナー 12-22「空欄は0とする」)。期待値に戻すのは × だけ */
 /** 行の注の「空欄は期待 … × 回数」は Web では成り立たない (空欄は 0) ので落とす。期待の数は「1 回の数」の列に出ている (注の文はアプリと一緒の ledger-rows.ts) */
@@ -96,7 +108,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
           <tbody>
             <tr v-for="r in E.rows.value" :key="r.key">
               <td>{{ r.label }}<div v-if="r.hint" class="vw-dim">{{ hintOf(r.hint) }}</div></td>
-              <td class="vw-num" :data-k="tr('単価', 'Each')"><MoneyCell :value="r.unit" :hand="r.hand" :label="r.label" :ui="`vaal-ledger-each=${r.key}`" :reset-text="tr('相場に戻す', 'Reset')" @set="(ex, t) => v.setMaterial(r.key, ex, t)" @reset="v.setMaterial(r.key, null)" /></td>
+              <td class="vw-num" :data-k="tr('単価', 'Each')"><span class="vw-mat-v vw-cellm"><span class="vw-mat-n" :class="{ 'vw-old': r.hand }">{{ amt(r.unit) }}</span><button type="button" class="vw-lnk" :data-ui="`vaal-ledger-each=${r.key}:edit`" :title="tr('値段は上の 1 か所で直す (直すと上の答えも収支も一緒に変わる)', 'Prices are edited in one place above (the estimate and the ledger both follow)')" @click="v.goEditAbove(r.key)">{{ tr("上で直す", "Edit above") }}</button></span></td>
               <td class="vw-num" :data-k="tr('1 回の数', 'Per try')">{{ perTry(r.perAttempt) }}</td>
               <td class="vw-num whitespace-nowrap" :data-k="tr('使った数', 'Used')" @focusout="onUsedOut(r.key, $event)">
                 <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="E.pending.value.has(r.key) ? 'vw-need' : { 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
@@ -104,7 +116,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
               </td>
               <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(r.cost) }}</td>
             </tr>
-            <tr class="vw-tot"><td>{{ tr("費用合計", "Total cost") }}</td><td /><td /><td /><td class="vw-num">{{ amt(E.totals.value.cost) }}</td></tr>
+            <tr class="vw-tot"><td>{{ tr("費用合計", "Total cost") }}</td><td /><td /><td /><td class="vw-num">{{ stop ? "—" : amt(E.totals.value.cost) }}</td></tr>
           </tbody>
           <thead>
             <tr><th class="pt-3">{{ tr("売れた物", "Sold") }}</th><th>{{ tr("売値", "Price") }}</th><th /><th>{{ tr("売れた数", "Sold") }}</th><th>{{ tr("売上", "Revenue") }}</th></tr>
@@ -112,7 +124,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
           <tbody>
             <tr v-for="s in E.sales.value" :key="s.qtyKey">
               <td>{{ s.label }}</td>
-              <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell :value="s.price" :hand="s.hand" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" :reset-text="tr('値段に戻す', 'Reset')" @set="(ex, t) => v.setSale(s.eachKey, ex, t)" @reset="L.setEach(s.eachKey, null)" /></td>
+              <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell v-if="s.slot === 'other'" :value="s.price" :hand="s.hand" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" :reset-text="tr('値段に戻す', 'Reset')" @set="(ex, t) => v.setSale(s.eachKey, ex, t)" @reset="L.setEach(s.eachKey, null)" /><span v-else class="vw-mat-v vw-cellm"><span class="vw-mat-n">{{ amt(s.price) }}</span><button type="button" class="vw-lnk" :data-ui="`vaal-ledger-price=${s.qtyKey}:edit`" :title="tr('値段は上の 1 か所で直す (直すと上の答えも収支も一緒に変わる)', 'Prices are edited in one place above (the estimate and the ledger both follow)')" @click="v.goEditAbove(s.eachKey)">{{ tr("上で直す", "Edit above") }}</button></span></td>
               <td />
               <td class="vw-num whitespace-nowrap" :data-k="tr('売れた数', 'Sold')" @focusout="onSoldOut(s.qtyKey, $event)">
                 <CountInput width="w-16" :model-value="s.override ?? null" :placeholder-value="s.auto" :placeholder-text="fmtQty(s.auto)" :class="E.pending.value.has(s.qtyKey) || s.override == null ? 'vw-need' : 'vw-hand'" @update:model-value="setSold(s.qtyKey, $event ?? 0)" />
@@ -120,13 +132,13 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
               </td>
               <td class="vw-num" :data-k="tr('売上', 'Revenue')">{{ amt(s.revenue) }}</td>
             </tr>
-            <tr class="vw-tot"><td>{{ tr("売上合計", "Total revenue") }}</td><td /><td /><td /><td class="vw-num">{{ amt(E.totals.value.revenue) }}</td></tr>
+            <tr class="vw-tot"><td>{{ tr("売上合計", "Total revenue") }}</td><td /><td /><td /><td class="vw-num">{{ stop ? "—" : amt(E.totals.value.revenue) }}</td></tr>
           </tbody>
         </table>
       </div>
       <div class="vw-sum">
-        <div><small>{{ tr("収支", "Profit") }}</small><b :class="evClass(E.totals.value.profit)" data-vaal-ledger-profit>{{ inUnit(E.totals.value.profit, sumUnit, true) }}</b></div>
-        <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ inUnit(E.totals.value.perFinished, sumUnit) }}</b></div>
+        <div><small>{{ tr("収支", "Profit") }}</small><b v-if="stop" class="vw-old" data-vaal-ledger-profit data-vaal-ledger-stop>{{ stop }}</b><b v-else :class="evClass(E.totals.value.profit)" data-vaal-ledger-profit>{{ inUnit(E.totals.value.profit, sumUnit, true) }}</b></div>
+        <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ stop ? "—" : inUnit(E.totals.value.perFinished, sumUnit) }}</b></div>
         <span class="vw-dim self-end">{{ tr("数は期待値を整数に切り捨てて入れているので、何も直さなければ収支は上の答えと同じ。琥珀の枠 = 手で打った数 (空にした欄は 0、× で期待値へ)。「全部 0 に」で全部の数を 0 にして実際の数を打てる", "Counts start at the expected value rounded down to whole numbers, so left as is the profit equals the estimate above. Amber = typed count (an emptied box counts as 0; × puts it back to expected). “Reset all” sets every count to 0 so you can type your real counts") }}<br />{{ tr("単価・売値は上の答えと同じ値で計算する (切り上げ・切り下げない)", "Prices are the same values the estimate uses (no rounding)") }}</span>
       </div>
     </template>

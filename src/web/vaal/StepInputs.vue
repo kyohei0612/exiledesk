@@ -6,7 +6,7 @@
   値の意味と計算はジェム部長の部品 (素材 A-33・前提 A-32)。12-22 までは StepPrices.vue の値段の段の中にあった
 -->
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import NumStep from "../../components/NumStep.vue";
 import { currencyJa, fmtNum, rateOf, roundMoney, type DisplayCurrency } from "../../state/display-currency";
@@ -92,6 +92,21 @@ function clearUnits(): void {
  * 開き具合はページの中で覚える (タブを替えるとこの部品が作り直されて閉じていた、12-22 総当たり J)
  */
 const matsOpen = openOf("vaal-mats");
+/** 収支の「直す」から来た時: 素材の単価を開き、その行を直す形にして移り、印を付ける (値段はここ 1 か所、A-35 12-23)。印は数秒で消える */
+const jumped = ref<RowKey | null>(null);
+let jumpTimer: ReturnType<typeof setTimeout> | null = null;
+watch(() => props.v.editAbove.value, async (j) => {
+  if (!j?.mat) return;
+  matsOpen.value = true;
+  editMat.value = { ...editMat.value, [j.mat]: true };
+  jumped.value = j.mat;
+  await nextTick();
+  const row = document.querySelector<HTMLElement>(`[data-vaal-mat-row="${j.mat}"]`);
+  row?.scrollIntoView({ block: "center", behavior: "smooth" });
+  row?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+  if (jumpTimer) clearTimeout(jumpTimer);
+  jumpTimer = setTimeout(() => (jumped.value = null), 4000);
+});
 const premOpen = openOf("vaal-prem");
 /** 要約の破壊の率。欄を空にすると "" が入り字が消え、1 を超えると 200% と出ていた (計算は 0〜1 に収める)。計算と同じ幅で書く (12-22 UX の総当たり) */
 const destroyPct = computed(() => {
@@ -124,7 +139,7 @@ const handCount = computed(() => mats.value.filter((m) => m.hand != null).length
       </div>
       <template v-if="matsOpen">
         <div class="vw-mats">
-          <div v-for="m in mats" :key="m.key" class="vw-mat" :class="{ 'vw-mat-hand': m.hand != null }">
+          <div v-for="m in mats" :key="m.key" class="vw-mat" :class="{ 'vw-mat-hand': m.hand != null, 'vw-jumped': jumped === m.key }" :data-vaal-mat-row="m.key">
             <span class="min-w-0" aria-hidden="true">{{ m.label }}<b v-if="m.hand != null" class="vw-mat-tag">{{ tr("直した", "Edited") }}</b></span>
             <!-- ふだんは値と単位を字で出すだけ。行の「直す」を押した行だけ欄と単位のプルダウンに変わる (オーナー 12-22「直すってボタンおしたらそこだけ直せるように」) -->
             <span v-if="!editMat[m.key]" class="vw-mat-v">

@@ -13,7 +13,7 @@
  *   - 買うジェムの単価: ② のジェムの値段 (答えの買値と同じ)。直すと ② に書く (12-23 オーナー「期待値の計算と収支の期待値が合わんから抜けてそう」)
  * 何も触らなければ 収支 = 答えの大きな数字 (runProfit = 売る数を切り捨てた n 回の収支)。確かめは scripts/check-gem-math.mjs
  */
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { floorSales } from "../../views/gem-corrupt/model";
 import type { GemLedgerApi } from "../../views/gem-corrupt/ledger-book";
 import type { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
@@ -61,6 +61,8 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
    * 期待値で入っている欄は付けない。ページの中だけ (読み直すと打った数は覚えていて普通の見た目)
    */
   const pending = ref<Set<string>>(new Set());
+  // 予算・回数・道が変わって帳簿が手入力を消したら、入れる印も消す (A-35 12-23)
+  watch(L.resetTick, () => (pending.value = new Set()));
   function touch(key: string): void {
     if (!pending.value.has(key)) return;
     const next = new Set(pending.value);

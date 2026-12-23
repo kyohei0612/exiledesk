@@ -189,7 +189,10 @@ export function useVaalWeb() {
     if (sk) {
       g.setSalePrice(sk, val, typed);
       ledger.setUnit(key, null); // 前の収支の中の上書きは使わない (残すと帳簿の部品の側にだけ残る)
-    } else if (key === "baseGem" && g.baseSource.value === "buy" && g.selected.value) setManualBasePrice(g.selected.value.en, val);
+    } else if (key === "baseGem" && g.baseSource.value === "buy" && g.selected.value) {
+      setManualBasePrice(g.selected.value.en, val);
+      ledger.clearTyped(); // 本体の値段も上の値段。置き場が取引所の値と同じで帳簿の見張りに掛からないので、ここで収支の手入力を消す (A-35 12-23 総当たり)
+    }
     else {
       ledger.setUnit(key, val);
       g.setMaterialOverride(key, val);
@@ -204,6 +207,17 @@ export function useVaalWeb() {
     } else ledger.setEach(key, raw);
   }
 
+  /**
+   * 収支の単価・売値の「直す」= 上のその欄を開いて直す口 (A-35 12-23、オーナー「上の奴を変えたら下の者が変わる仕組み」)。
+   * 値段は上 (② のジェムの値段・「この答えに使った値」の素材) の 1 か所だけに持つので、収支の中では上書きしない。
+   * 買うジェムの行・売値の行 → ② のジェムの値段 (StepPrices)、素材の行 → 素材の単価 (StepInputs)。「その他」は上に欄が無いので呼ばない。
+   * n は同じ欄を 2 度押しても動くように数える
+   */
+  const editAbove = ref<{ sale: SaleKey | null; mat: RowKey | null; n: number } | null>(null);
+  function goEditAbove(key: RowKey | EachKey): void {
+    const sk = saleKeyOf(key);
+    editAbove.value = { sale: sk ?? null, mat: sk ? null : (key as RowKey), n: (editAbove.value?.n ?? 0) + 1 };
+  }
   /** 「売値を相場に戻す」(Web): 左で打った 3 つの売値を消す (A-35 の Web の意味) と、帳簿の売値の上書きも消す */
   function clearSale(): void {
     g.sale.value = { level21: null, quality23: null, finished: null };
@@ -240,6 +254,10 @@ export function useVaalWeb() {
     const gem = en ? GEMS.find((x) => x.en === en) : undefined;
     if (gem && !g.selected.value) openGem(gem);
   }
+  // 予算か比べ方を変えたら、収支の使った数・売れた数の手入力を消して期待値に戻す (回数が同じでも。回数・道は帳簿の側、A-35 12-23)
+  watch([budgetTyped, compareMode], () => {
+    if (!restoring) ledger.clearTyped();
+  }, { deep: true });
   // 回数・比べ方・予算・前提・道を変えたら、間を置いてジェムごとに覚える
   let timer: ReturnType<typeof setTimeout> | null = null;
   watch([attempts, compareMode, budgetTyped, budgetTouched, g.params, () => ledger.ledger.value.route], () => {
@@ -262,6 +280,6 @@ export function useVaalWeb() {
   }
   watch([ledgerAttempts, () => exact.totals.value.profit], () => (kept.value = false));
 
-  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetTyped, budgetExalted, budgetEmpty, budgetTouched, budgetNeed, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, setSale, openGem, openLast, keepRecord, kept };
+  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetTyped, budgetExalted, budgetEmpty, budgetTouched, budgetNeed, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, setSale, editAbove, goEditAbove, openGem, openLast, keepRecord, kept };
 }
 export type VaalWeb = ReturnType<typeof useVaalWeb>;

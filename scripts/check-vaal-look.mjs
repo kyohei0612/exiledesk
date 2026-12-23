@@ -63,7 +63,10 @@ if (/placeholder-exalted/.test(inputs)) bad.push("U-49g ⑩ StepPrices.vue の�
 if (!/<UnitPick [^>]*vaal-sale-cur=/.test(inputs)) bad.push("U-49g ⑩ StepPrices.vue にジェムの値段の単位 (高貴 / カオス / 神) のプルダウンが無い");
 // 12-22 オーナー「デフォですうち入ってる場所は適正で表示して直すボタンで各自直せてそこだけ、その時にもプルダウンで選べる」:
 // 収支の単価・売値は行ごとの「直す」(MoneyCell)。費用・売上・合計は計算で出る物なので単位のプルダウンを直に置かない
-if ((led0.match(/<MoneyCell /g) ?? []).length < 2) bad.push("U-49g ⑩ LedgerCard.vue の単価・売値に行ごとの「直す」(MoneyCell) が無い");
+// 12-23 (A-35): 値段は上 1 か所。収支の単価・売値は「上で直す」(goEditAbove) で上の欄へ移り、収支の中の「直す」(MoneyCell) は「その他」だけ
+if ((led0.match(/<MoneyCell /g) ?? []).length !== 1 || !/<MoneyCell v-if="s\.slot === 'other'"/.test(led0)) bad.push("U-49g ⑩ LedgerCard.vue の収支の中の「直す」(MoneyCell) が「その他」だけでない (ほかの単価・売値は上で直す、A-35 12-23)");
+if ((led0.match(/goEditAbove\(/g) ?? []).length < 2) bad.push("U-49g ⑩ LedgerCard.vue の単価・売値に「上で直す」(goEditAbove) が無い");
+for (const f of ["StepPrices.vue", "StepInputs.vue"]) if (!/editAbove/.test(src[f] ?? "") || !/vw-jumped/.test(src[f] ?? "")) bad.push(`U-49g ⑩ ${f} が収支の「上で直す」を受けて欄を開き印を付けていない (editAbove・vw-jumped)`);
 if (/<UnitPick /.test(led0)) bad.push("U-49g ⑩ LedgerCard.vue (収支) に単位のプルダウンが直にある (費用・売上・合計は適正の字だけ、単価・売値は MoneyCell の「直す」の中)");
 if (!/editing/.test(src["MoneyCell.vue"] ?? "") || !/<UnitPick /.test(src["MoneyCell.vue"] ?? "")) bad.push("U-49g ⑩ MoneyCell.vue が「直す」で開いた時だけ単位を選ぶ形になっていない");
 if (!/blank|\?\? 0\)/.test(led0)) bad.push("U-49g ⑩ LedgerCard.vue の使った数で、空にした欄を 0 にしていない (オーナー 12-22「空欄は0とする」)");
