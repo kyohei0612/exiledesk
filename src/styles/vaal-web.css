@@ -201,7 +201,6 @@
 [data-vaal-web] .vw-out th { padding: 0 0 4px 10px; font-size: 12px; font-weight: 400; text-align: left; color: var(--exile-color-text-tertiary); } /* 3: 内訳の列の見出し */
 [data-vaal-web] .vw-out th:first-child { padding-left: 0; }
 [data-vaal-web] .vw-out th.vw-num { text-align: right; }
-[data-vaal-web] .vw-nosale b { font-family: inherit; font-size: 14px; font-weight: 400; color: var(--exile-color-text-tertiary); } /* 8: 売れた数が 0 の間の収支は灰色の字 */
 
 /* ============ 12-22 練り直し (オーナー「全体UX強化してバランスよく…自分でいじって調整出来るように…注目する所はしっかり強調で大きく」) ============ */
 /* B-3 進むと畳まれる (オーナー 12-22「これで」): 上から ジェム → 値段 → 答え → 他の結果 → 収支 の 1 本道。済んだ段は 1 行に畳む。
@@ -309,3 +308,5 @@
   [data-vaal-web] .vw-mats .vw-mat { grid-template-columns: minmax(0, 1fr); }
   [data-vaal-web] .vw-mats .vw-mat > label { justify-self: end; }
 }
+/* 12-23 この答えに使った値 (StepInputs.vue、素材の単価・確率の前提を答えの下へ): 札の頭の 1 つ目の畳みは上の線を引かない */
+[data-vaal-web] .vw-inputs > .vw-subrow + .vw-fold { margin-top: 6px; padding-top: 0; border-top: 0; }

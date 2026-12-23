@@ -13,6 +13,7 @@ import { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
 import { setManualBasePrice, useGemSaleManual } from "../../views/gem-corrupt/use-gem-sale-manual";
 import type { RowKey } from "../../views/gem-corrupt/ledger-book";
 import { useGemLedger } from "../../views/gem-corrupt/ledger";
+import { useExactLedger } from "./ledger-exact";
 import { bestByRun, runsOf, budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
 import type { GemInfo, SaleKey } from "../../views/gem-corrupt/gem-list";
 import { loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
@@ -72,6 +73,8 @@ export function useVaalWeb() {
     },
   });
   const ledger = useGemLedger(g, ledgerAttempts, webBestId);
+  /** 収支の表と合計は答えと同じ数え方 (売れた数も期待値・丸めない。オーナー 12-23、ledger-exact.ts) */
+  const exact = useExactLedger(g, ledger);
 
   const budgetOptions = computed(() => BUDGET_OPTIONS[displayCurrency.cur.value]);
   const budgetChosenEx = ref<number | null>(null);
@@ -228,11 +231,11 @@ export function useVaalWeb() {
     const gem = g.selected.value;
     const c = chosen.value;
     if (!gem || !c) return;
-    pushHistory({ en: gem.en, route: c.r.id, attempts: ledgerAttempts.value, profit: ledger.ledgerTotals.value.profit ?? 0 });
+    pushHistory({ en: gem.en, route: c.r.id, attempts: ledgerAttempts.value, profit: exact.totals.value.profit });
     kept.value = true;
   }
-  watch([ledgerAttempts, () => ledger.ledgerTotals.value.profit], () => (kept.value = false));
+  watch([ledgerAttempts, () => exact.totals.value.profit], () => (kept.value = false));
 
-  return { g, ledger, attempts, ledgerAttempts, compareMode, budgetOptions, budgetDisplay, amountKey, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, openGem, openLast, keepRecord, kept };
+  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetOptions, budgetDisplay, amountKey, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, openGem, openLast, keepRecord, kept };
 }
 export type VaalWeb = ReturnType<typeof useVaalWeb>;
