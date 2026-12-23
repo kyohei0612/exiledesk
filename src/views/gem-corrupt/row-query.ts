@@ -5,6 +5,7 @@
  * オーナー指示: 「追跡するのは品質 23% もレベル +1 もだからね、完成版だけじゃない」。
  */
 import { buildGemQuery, type GemQueryOptions } from "../../services/trade2/query";
+import type { SocketPlan } from "./model-types";
 
 export type SaleKey = "level21" | "quality23" | "finished";
 
@@ -24,11 +25,15 @@ export const SALE_KEY_LABEL: Record<SaleKey, string> = {
  *     → 「絞らない」ではなく twice_corrupted = true で絞る (1 回コラプトで両方当たった品が混ざらない)
  */
 /** コラプト済みは直せないので、買う時は 5 ソケット前提 (オーナー指示 2026-09-16: 常に必須) */
-export const REQUIRED_SOCKETS = 5;
+export const REQUIRED_SOCKETS: SocketPlan = 5;
 
-export function rowQueryOptions(key: SaleKey, meta: boolean): GemQueryOptions {
+/**
+ * @param sockets 売るソケット (A-31s、12-24)。既定 5 = 今まで通り。2 = 2 ソケット以上 (5 ソケットの品も入る)。
+ *   自動ジェム監視 (rowQuery) は渡さない = 5 のまま (A-41)
+ */
+export function rowQueryOptions(key: SaleKey, meta: boolean, sockets: SocketPlan = REQUIRED_SOCKETS): GemQueryOptions {
   const category = meta ? "gem.metagem" : "gem.activegem";
-  const common = { category, corrupted: true, socketsMin: REQUIRED_SOCKETS } as const;
+  const common = { category, corrupted: true, socketsMin: sockets } as const;
   switch (key) {
     case "level21":
       return { ...common, levelMin: 21, qualityMin: 20, qualityMax: 20, twiceCorrupted: false };

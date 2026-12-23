@@ -6,7 +6,7 @@
  */
 import gemsRaw from "../../i18n/gems-client.json";
 import { tr } from "../../i18n/lang";
-import type { SalePrices } from "./model";
+import type { SalePrices, SocketPlan } from "./model";
 
 export interface GemInfo {
   en: string;
@@ -47,3 +47,7 @@ export const SALE_ROWS: readonly SaleRow[] = [
     get condition() { return tr("レベル 21 · 品質 23% · 二重コラプト済", "Level 21 · 23% quality · Twice Corrupted"); },
   },
 ];
+
+/** 売るソケット (A-31s) の選べる数と、売値・トレードの条件の字 (アプリの ① 売値と Web の値段の段で同じ字) */
+export const SOCKET_PLANS: readonly SocketPlan[] = [5, 2];
+export const socketCondition = (s: SocketPlan): string => tr(`${s} ソケット以上`, `${s}+ sockets`);

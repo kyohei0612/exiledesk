@@ -237,7 +237,7 @@ export function useVaalWeb() {
   }, { deep: true });
   // 回数・比べ方・予算・前提・道を変えたら、間を置いてジェムごとに覚える
   let timer: ReturnType<typeof setTimeout> | null = null;
-  watch([attempts, compareMode, budgetTyped, budgetTouched, g.params, () => ledger.ledger.value.route], () => {
+  watch([attempts, compareMode, budgetTyped, budgetTouched, g.params, () => ledger.ledger.value.route, g.sockets], () => { // 売るソケットも上 (A-31s・A-35)
     const gem = g.selected.value;
     if (!gem || restoring) return;
     if (timer) clearTimeout(timer);
@@ -252,7 +252,7 @@ export function useVaalWeb() {
     const gem = g.selected.value;
     const c = chosen.value;
     if (!gem || !c) return;
-    pushHistory({ en: gem.en, route: c.r.id, attempts: ledgerAttempts.value, profit: exact.totals.value.profit });
+    pushHistory({ en: gem.en, route: c.r.id, attempts: ledgerAttempts.value, profit: exact.totals.value.profit, sockets: g.sockets.value });
     kept.value = true;
   }
   watch([ledgerAttempts, () => exact.totals.value.profit], () => (kept.value = false));

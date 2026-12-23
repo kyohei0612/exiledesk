@@ -67,7 +67,7 @@ function onClear(): void {
             <tbody v-if="!byGem">
               <tr v-for="r in rows" :key="r.id">
                 <td class="vw-dim">{{ fmtWhen(r.at, false) }}</td>
-                <td>{{ gemOf(r.en) ? nameOf(gemOf(r.en)!) : r.en }}<div class="vw-dim">{{ routeLabel(r.route) }}</div></td>
+                <td>{{ gemOf(r.en) ? nameOf(gemOf(r.en)!) : r.en }}<div class="vw-dim">{{ routeLabel(r.route) }}<template v-if="r.sockets === 2"> · {{ tr("2 ソケット", "2 sockets") }}</template></div></td>
                 <td class="vw-num">{{ r.attempts }}</td>
                 <td class="vw-num" :class="evClass(r.profit)">{{ pl(r.profit) }}</td>
                 <td class="vw-num"><button type="button" class="vw-x" :title="tr('この行を消す', 'Remove')" data-ui="vaal-hist-remove" @click="removeHistory(r.id)">×</button></td>

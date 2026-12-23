@@ -8,7 +8,7 @@ import { computed, ref } from "vue";
 import { nameOf, tr } from "../../i18n/lang";
 import GemName from "../../components/decor/GemName.vue";
 import { GEMS } from "../../views/gem-corrupt/gem-list";
-import { favs, quickBest, recent, routeLabel, saleAge, toggleFav, type QuickBest } from "../../views/gem-corrupt/vaal-memory";
+import { favs, quickBest, recent, routeLabel, saleAge, socketsOf, toggleFav, type QuickBest } from "../../views/gem-corrupt/vaal-memory";
 import { evClass, tidyMoney } from "../../views/gem-corrupt/ui";
 import { currencyJa } from "../../state/display-currency";
 import { fmtWhen, vaalTab } from "./vaal-tab";
@@ -65,7 +65,7 @@ const perText = (b: QuickBest): string => {
     <div class="vw-favs">
       <article v-for="(c, i) in cards" :key="c.gem.en" class="vw-card vw-fav" :class="{ lead: i === 0 && sort === 'profit' && c.best && c.best.expected != null && c.best.expected > 0 }" data-ui="vaal-fav-card" :data-vaal-fav="c.gem.en" @click="props.v.openGem(c.gem)">
         <div class="vw-fav-top">
-          <div class="font-display vw-gem-name"><GemName :en="c.gem.en" :label="nameOf(c.gem)" /></div>
+          <div class="font-display vw-gem-name"><GemName :en="c.gem.en" :label="nameOf(c.gem)" /><small v-if="socketsOf(c.gem.en) === 2" class="vw-dim vw-fav-sock" data-ui="vaal-fav-sockets"> · {{ tr("2 ソケット", "2 sockets") }}</small></div><!-- 2 ソケットで覚えたジェムだけ (A-31s・A-36) -->
           <button type="button" class="vw-star on" :title="tr('お気に入りから外す', 'Unfavorite')" data-ui="vaal-fav-unstar" @click.stop="toggleFav(c.gem.en)">★</button>
         </div>
         <div class="vw-dim">{{ c.gem.en }}</div>

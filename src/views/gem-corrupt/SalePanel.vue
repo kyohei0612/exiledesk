@@ -15,6 +15,7 @@ import { flowSentence, fmtAge, fmtSellTime, loadFlow, loadFlowStatus, summarizeF
 import { SALE_KEYS, SALE_KEY_LABEL, watchKey, type SaleKey } from "./row-query";
 import { money, unit } from "./ui";
 import { SALE_ROWS, type useGemCorrupt } from "./useGemCorrupt";
+import { SOCKET_PLANS, socketCondition } from "./gem-list";
 import MoneyInput from "../../components/vaal-scales/MoneyInput.vue";
 import { JUMPED_CLASS, useJumpMark, type EditAboveApi } from "./edit-above";
 
@@ -214,6 +215,24 @@ const fmtFlowAt = (t: number | null): string => {
         <div class="p-4 pl-5">
           <div class="flex items-baseline justify-between mb-2 gap-2 flex-wrap">
             <h2 class="text-sm font-bold text-amber-100"><span class="mr-2 rounded-full bg-amber-500/80 px-2 py-0.5 text-[11px] font-bold text-black">1</span>売値 ({{ unit }})</h2>
+            <!-- 売るソケット (A-31s、12-24): 5 = 既定 (宝飾職人のオーブ (完全) を使う) / 2 = 使わない。替えると選んだ条件で取り直す (両方は取らない) -->
+            <div v-if="g.selected.value" class="flex items-center gap-1 text-[11px]" role="group" aria-label="売るソケット" data-ui="vaal-app-sockets">
+              <span class="text-[var(--exile-color-text-tertiary)]">売るソケット</span>
+              <button
+                v-for="s in SOCKET_PLANS"
+                :key="s"
+                type="button"
+                class="rounded px-2 py-0.5 border"
+                :class="g.sockets.value === s ? 'border-amber-400 bg-amber-500/30 text-amber-50 font-bold ring-2 ring-amber-400/70' : 'border-[var(--exile-color-border-subtle)] text-[var(--exile-color-text-tertiary)] opacity-50 hover:opacity-100'"
+                :aria-pressed="g.sockets.value === s"
+                :title="s === 5 ? '5 ソケット以上で売る (宝飾職人のオーブ (完全) を使う)' : '2 ソケット以上で売る (宝飾職人のオーブ (完全) を使わない)'"
+                :data-ui="`vaal-app-sockets=${s}`"
+                @click="g.setSocketPlan(s)"
+              >
+                {{ s }}
+              </button>
+              <span class="text-[10px] text-[var(--exile-color-text-tertiary)]">{{ socketCondition(g.sockets.value) }}</span>
+            </div>
             <div class="flex items-center gap-3 text-[11px]">
               <!-- 2026-09-17 オーナー指摘「売れたIDと金額の一覧が見当たらない」: 常設の入口を置く -->
               <button

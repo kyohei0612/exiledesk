@@ -55,7 +55,7 @@ export function setManualBasePrice(nameEn: string, exalted: number | null): void
   if (v != null) noteBaseBuy(nameEn, v);
 }
 
-export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSaleApi {
+export function useGemSaleManual({ selected, tradeLeague, sockets }: GemSaleDeps): GemSaleApi {
   /**
    * 打った数と単位が正 (12-22 2 回目の総当たり: 高貴に直して小数 2 桁で残すと、0.37 神が読み直しで 0.369993412 神になっていた)。
    * sale (高貴) はこれを今のレートで直した物。画面は typedSale を書き、ほかの口 (消す・戻す) が sale に高貴で書いた時は高貴で打った扱い
@@ -110,7 +110,7 @@ export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSal
   function tradeUrl(key: SaleKey): string | null {
     const gem = selected.value;
     if (!gem) return null;
-    return webTradeUrl(tradeLeague.value, buildGemQuery(gem.en, rowQueryOptions(key, gem.kind === "meta")));
+    return webTradeUrl(tradeLeague.value, buildGemQuery(gem.en, rowQueryOptions(key, gem.kind === "meta", sockets.value)));
   }
   /** 原石から作れないジェムの現物 (素のジェム) をトレードサイトで開く URL */
   function baseTradeUrl(): string | null {
@@ -134,5 +134,10 @@ export function useGemSaleManual({ selected, tradeLeague }: GemSaleDeps): GemSal
     abandonFetch: () => {},
     measureOriginal: async () => {},
     fetchSalePrices: async () => {},
+    // 売るソケットを替えた: そのソケットで前に打った売値に入れ替える (無い行は空 = 入れる印。置き場の行は vaal-memory の saleBookKey、A-31s)
+    onSocketsChanged: () => {
+      typedSale.value = EMPTY();
+      if (selected.value) applyRecordedSale(selected.value.en, true);
+    },
   };
 }

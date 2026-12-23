@@ -27,7 +27,7 @@ import { SALE_ROWS, type GemInfo, type SaleKey } from "./gem-list";
 import type { GemSaleApi, GemSaleDeps } from "./gem-sources";
 
 /** 売値の出どころ (アプリ = 取引所から自動)。GemCorrupt.vue が useGemCorrupt に渡す (案 F、A-34) */
-export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange }: GemSaleDeps): GemSaleApi {
+export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange, sockets }: GemSaleDeps): GemSaleApi {
   const rates = marketStore.rates;
 
   // ---- 売値 (手入力 or trade2) ----
@@ -76,6 +76,8 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
   /** 記録の最安値を高貴建てに直す。記録のリーグが今の取引所のリーグと違えば使わない (A-34) */
   function recordedExalted(key: SaleKey, en: string): { exalted: number; at: number } | null {
     const f = flow.value;
+    // 捌き速度の記録は自動ジェム監視の 5 ソケットの条件 (A-41) なので、2 ソケットで売る時は使わない (A-31s)
+    if (sockets.value !== 5) return null;
     if (!f || !f.league || f.league !== tradeLeague.value) return null;
     const st = f.states?.[watchKey(en, key)];
     const amount = st?.cheapest_amount;
@@ -102,8 +104,8 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
   }
 
   function queryOptions(key: SaleKey): GemQueryOptions {
-    // 5 ソケットは常に必須 (コラプト済みはソケットを足せないため)
-    return rowQueryOptions(key, selected.value?.kind === "meta");
+    // 選んだ売るソケット以上 (既定 5。コラプト済みはソケットを足せないため。2 ソケットで売る時は 2 以上 = A-31s)
+    return rowQueryOptions(key, selected.value?.kind === "meta", sockets.value);
   }
   /** 現物を買う時に見る出品数 (オーナー指示 2026-09-19:「50 個、最安値から取得して」) */
   const BASE_BUY_DEPTH = 50;
@@ -150,6 +152,8 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
    * (消えた判定まで含む。オーナー指示「同じルールで手動でもやればいい」)。
    */
   async function recordRowSample(gemEn: string, key: SaleKey, r: PriceResult): Promise<void> {
+    // 記録は自動ジェム監視と同じ 5 ソケットの条件だけ (2 ソケットの結果を混ぜない、A-31s・A-41)
+    if (sockets.value !== 5) return;
     // 記録の中身は「監視に足した時の 1 回取り」と共通 (sample-now.ts)。スピリット判定もそこで覚える
     await recordGemSample(gemEn, key, r);
     spiritBump.value++;
@@ -263,6 +267,20 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
     void fetchExchange();
   });
 
+  /**
+   * 売るソケットを替えた (A-31s): 前の条件の売値・手直しを捨て、選んだ条件で 1 回取り直す (5 と 2 の両方は取らない = 本数は今と同じ。
+   * オーナー 12-24 の決め)。取得中なら捨てて取り直す (ジェムを選び直した時と同じ)
+   */
+  function onSocketsChanged(): void {
+    abandonFetch();
+    handSale.value = { level21: null, quality23: null, finished: null };
+    sale.value = { level21: null, quality23: null, finished: null };
+    saleInfo.value = { level21: null, quality23: null, finished: null };
+    saleRecordedAt.value = { level21: null, quality23: null, finished: null };
+    if (selected.value) applyRecordedSale(selected.value.en, true);
+    void fetchSalePrices(false, "売るソケットを替えた");
+  }
+
   return {
     sale,
     handSale,
@@ -279,5 +297,6 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
     abandonFetch,
     measureOriginal,
     fetchSalePrices,
+    onSocketsChanged,
   };
 }

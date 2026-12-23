@@ -12,6 +12,7 @@ import {
   type RouteResult,
   type SaleSlot,
   type SalePrices,
+  type SocketPlan,
   type StageProbs,
 } from "./model-types";
 import { clamp01, crystalHitLevel, crystalHitQuality, normalizedVaal } from "./model-probs";
@@ -96,11 +97,13 @@ function finish(
  * `plain` = true は「自作して品質 23% かレベル +1 を売る」: 賭けずにそのまま売る。
  * 原石代は「売る物」にだけ掛かる (壊れた物・売らない物には掛からない)。
  */
-function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = false): RouteResult {
+function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = false, sockets: SocketPlan = 5): RouteResult {
+  // 2 ソケットで売る時は宝飾職人のオーブ (完全) を使わない (A-31s。原石のジェムは最初から 2 ソケットという推定)
+  const usesJeweller = sockets !== 2;
   const missing: string[] = [];
   if (m.baseGem == null) missing.push(tr("低レベルジェム", "Low-level gem"));
   if (m.gcp == null) missing.push(tr("宝石細工師のプリズム", "Gemcutter's Prism"));
-  if (m.perfectJeweller == null) missing.push(tr("宝飾職人のオーブ (完全)", "Perfect Jeweller's Orb"));
+  if (usesJeweller && m.perfectJeweller == null) missing.push(tr("宝飾職人のオーブ (完全)", "Perfect Jeweller's Orb"));
   if (m.vaal == null) missing.push(tr("ヴァールオーブ", "Vaal Orb"));
   if (m.uncut20 == null) missing.push(tr("原石 (レベル 20)", "Uncut Gem (Level 20)"));
   if (s.level21 == null) missing.push(tr("売値: レベル 21", "Sell price: Level 21"));
@@ -122,7 +125,7 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
   if (missing.length > 0) return base;
   const baseGem = m.baseGem!;
   const gcp = m.gcp!;
-  const pj = m.perfectJeweller!;
+  const pj = usesJeweller ? m.perfectJeweller! : 0;
   const vaal = m.vaal!;
   const uncut = m.uncut20!;
   const s21 = s.level21!;
@@ -274,9 +277,10 @@ function buyFinishedRoute(s: SalePrices): RouteResult {
 /**
  * @param buy 買う経路の仕入れ値 (省略時は売値と同じ)。自動ジェム監視は「今の最安値」を渡す
  *            (売値は実売の中央値、売れていなければ 0。仕入れ値とは別物)
+ * @param sockets 売るソケット (A-31s、既定 5 = 今まで通り。自動ジェム監視は渡さない = 5)
  */
-export function evaluateRoutes(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: SalePrices): RouteResult[] {
-  return [craftRoute(m, s, p), craftRoute(m, s, p, true), buy21Route(m, s, p, buy), buy23Route(m, s, p, buy), buyFinishedRoute(s)];
+export function evaluateRoutes(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: SalePrices, sockets: SocketPlan = 5): RouteResult[] {
+  return [craftRoute(m, s, p, false, sockets), craftRoute(m, s, p, true, sockets), buy21Route(m, s, p, buy), buy23Route(m, s, p, buy), buyFinishedRoute(s)];
 }
 
 /**

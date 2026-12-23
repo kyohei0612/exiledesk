@@ -7,7 +7,8 @@
  * 札の数字 = 札を押して開いた計算のタブの答えの数字、にするため、形の決め方はここ 1 か所に置く。
  */
 import { displayCurrency, rateOf, type DisplayCurrency } from "../../state/display-currency";
-import { type CorruptParams, type RouteId, type RunAmount } from "./model";
+import { type CorruptParams, type RouteId, type RunAmount, type SocketPlan } from "./model";
+import { socketsOf } from "./gem-sockets";
 import { lastBudgetTyped, setupParams, type GemSetup } from "./vaal-memory";
 
 export type CompareMode = "attempts" | "budget";
@@ -54,13 +55,15 @@ export interface OpenShape {
   /** 選んだ道 (null = 最も得に合わせる) */
   route: RouteId | null;
   params: CorruptParams;
+  /** 売るソケット (A-31s、ジェムごとに覚えた物。en を渡さなければ 5) */
+  sockets: SocketPlan;
 }
 
 /**
  * 覚えた設定 s から、ジェムを開いた時の形。覚えが無ければ予算で計算 (前に打った予算か 100 神)。
  * fallbackAttempts = 覚えが無い時の回数 (計算のタブは今の回数を引き継ぐ。数字には効かない = 覚えの無いジェムは予算で比べる)
  */
-export function openShape(s: GemSetup | null | undefined, fallbackAttempts = 10): OpenShape {
+export function openShape(s: GemSetup | null | undefined, fallbackAttempts = 10, en?: string): OpenShape {
   const n = s?.attempts ?? fallbackAttempts;
   return {
     mode: !s || s.mode === "budget" ? "budget" : "attempts",
@@ -69,6 +72,7 @@ export function openShape(s: GemSetup | null | undefined, fallbackAttempts = 10)
     budgetTouched: !!s?.budgetTyped || !!lastBudgetTyped(),
     route: s?.route ?? null,
     params: setupParams(s),
+    sockets: socketsOf(en),
   };
 }
 

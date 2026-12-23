@@ -37,6 +37,7 @@
 [data-vaal-web] .vw-gem-name { font-size: 20px; font-weight: 700; letter-spacing: 0.06em; }
 [data-vaal-web] .vw-k { color: var(--exile-color-text-tertiary); font-size: 11px; }
 [data-vaal-web] .vw-sel { min-width: 11rem; max-width: 16rem; }
+[data-vaal-web] .vw-sockets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 10px; } /* 売るソケット 5 / 2 (A-31s・U-49g、12-24) */
 [data-vaal-web] .vw-seg { display: inline-flex; border: 1px solid var(--exile-color-border-brass); border-radius: 10px; overflow: hidden; }
 [data-vaal-web] .vw-seg button { padding: 3px 12px; font-size: 12px; color: var(--exile-color-text-secondary); }
 [data-vaal-web] .vw-seg button.on { color: var(--exile-color-text-primary); background: var(--exile-color-bg-elevated); box-shadow: inset 0 -2px 0 var(--exile-color-vaal-red); }

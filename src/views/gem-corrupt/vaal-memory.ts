@@ -17,7 +17,8 @@
 import { ref, type Ref } from "vue";
 import { marketStore } from "../../state/market-store";
 import { rateOf } from "../../state/display-currency";
-import { DEFAULT_PARAMS, type CorruptParams, type MaterialPrices, type RouteId, type SalePrices } from "./model";
+import { DEFAULT_PARAMS, type CorruptParams, type MaterialPrices, type RouteId, type SalePrices, type SocketPlan } from "./model";
+import { saleBookKey } from "./gem-sockets";
 
 const VERSION_KEY = "exiledesk.gem.web.v";
 const VERSION = "1";
@@ -309,9 +310,11 @@ const saleSlot = slot<ManualBook>(MANUAL_SALE_KEY, (v) => {
   }
   return out;
 });
+// 売値の 4 つの口 (savedSaleOf・manualSaleOf・writeManualSale・saleAge) は、そのジェムの今の売るソケットの行を読み書きする
+// (A-31s: 5 = 英名の行 = 前の形、2 = 「英名#2」の行。5 と 2 を行き来しても両方残る)
 /** そのジェムの 3 つの売値を高貴で (打った数と単位があれば今のレートで直す。quickBest が読む) */
 export function savedSaleOf(en: string): SalePrices | null {
-  const row = saleSlot.data.value[en];
+  const row = saleSlot.data.value[saleBookKey(en)];
   if (!row) return null;
   const of = (k: keyof SalePrices): number | null => {
     const t = row.typed?.[k];
@@ -321,14 +324,15 @@ export function savedSaleOf(en: string): SalePrices | null {
 }
 /** そのジェムで手で打った 3 つの売値 (無ければ null) */
 export function manualSaleOf(en: string): ManualSaleRow | null {
-  return saleSlot.data.value[en] ?? null;
+  return saleSlot.data.value[saleBookKey(en)] ?? null;
 }
 /**
  * 打った売値を残す (use-gem-sale-manual.ts だけが呼ぶ)。全部空ならそのジェムの行を消す。
  * 値が前と同じ (選んで戻しただけ) なら時刻・リーグは前のまま
  */
-export function writeManualSale(en: string, s: SalePrices, typed?: Partial<Record<keyof SalePrices, TypedSale | null>>): void {
-  if (!en) return;
+export function writeManualSale(gemEn: string, s: SalePrices, typed?: Partial<Record<keyof SalePrices, TypedSale | null>>): void {
+  if (!gemEn) return;
+  const en = saleBookKey(gemEn);
   const row: ManualSaleRow = { level21: cleanPrice(s.level21), quality23: cleanPrice(s.quality23), finished: cleanPrice(s.finished) };
   if (typed) {
     const t: TypedRow = {};
@@ -357,7 +361,7 @@ export function writeManualSale(en: string, s: SalePrices, typed?: Partial<Recor
 }
 /** 売値の古さ。at が無い・3 日を過ぎた・今のリーグと違う物は古い */
 export function saleAge(en: string): { at: number | null; stale: boolean } {
-  const row = saleSlot.data.value[en];
+  const row = saleSlot.data.value[saleBookKey(en)];
   const at = row?.at ?? null;
   if (at == null) return { at: null, stale: true };
   const league = currentLeague();
@@ -391,8 +395,9 @@ export function forgetGem(en: string): void {
     setupSlot.set(setup);
   }
   const book = { ...saleSlot.data.value };
-  if (book[en]) {
+  if (book[en] || book[saleBookKey(en, 2)]) {
     delete book[en];
+    delete book[saleBookKey(en, 2)]; // 2 ソケットの売値の行も (A-31s)
     saleSlot.set(book);
   }
   if (recentSlot.data.value.some((r) => r.en === en)) recentSlot.set(recentSlot.data.value.filter((r) => r.en !== en));
@@ -408,6 +413,8 @@ export interface HistoryRow {
   attempts: number;
   /** 収支 (高貴) */
   profit: number;
+  /** 2 ソケットで残した収支 (A-31s。5 は書かない、履歴の字は 2 の時だけ「2 ソケット」) */
+  sockets?: 2;
 }
 function cleanHistory(x: unknown): HistoryRow | null {
   if (!isObj(x)) return null;
@@ -417,7 +424,7 @@ function cleanHistory(x: unknown): HistoryRow | null {
   const attempts = num(x.attempts);
   const profit = num(x.profit);
   if (!id || at == null || !en || !isRoute(x.route) || attempts == null || profit == null) return null;
-  return { id, at, league: typeof x.league === "string" ? x.league : "", en, route: x.route, attempts, profit };
+  return { id, at, league: typeof x.league === "string" ? x.league : "", en, route: x.route, attempts, profit, ...(x.sockets === 2 ? { sockets: 2 as const } : {}) };
 }
 const historySlot = slot<HistoryRow[]>(HISTORY_KEY, (v) =>
   Array.isArray(v)
@@ -431,7 +438,7 @@ const historySlot = slot<HistoryRow[]>(HISTORY_KEY, (v) =>
 /** 残した収支 (新しい順) */
 export const history: Readonly<Ref<HistoryRow[]>> = historySlot.data;
 /** 「この収支を履歴に残す」。id・時刻・リーグはここで付ける。500 を超えたら古い物から捨てる */
-export function pushHistory(row: { en: string; route: RouteId; attempts: number; profit: number }): HistoryRow | null {
+export function pushHistory(row: { en: string; route: RouteId; attempts: number; profit: number; sockets?: SocketPlan }): HistoryRow | null {
   const r = cleanHistory({
     ...row,
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
@@ -449,35 +456,11 @@ export function clearHistory(): void {
   historySlot.set([]);
 }
 
-export interface HistorySummary {
-  /** 行の数・回数の合計・収支の合計 (高貴) */
-  count: number;
-  attempts: number;
-  profit: number;
-  /** ジェムごと (最後に残した順) */
-  byGem: { en: string; count: number; attempts: number; profit: number; lastAt: number }[];
-}
-/** 収支の合計とジェムごとのまとめ (純な関数) */
-export function summarizeHistory(rows: readonly HistoryRow[]): HistorySummary {
-  const by = new Map<string, HistorySummary["byGem"][number]>();
-  let attempts = 0;
-  let profit = 0;
-  for (const r of rows) {
-    attempts += r.attempts;
-    profit += r.profit;
-    const g = by.get(r.en) ?? { en: r.en, count: 0, attempts: 0, profit: 0, lastAt: 0 };
-    g.count++;
-    g.attempts += r.attempts;
-    g.profit += r.profit;
-    g.lastAt = Math.max(g.lastAt, r.at);
-    by.set(r.en, g);
-  }
-  return { count: rows.length, attempts, profit, byGem: [...by.values()].sort((a, b) => b.lastAt - a.lastAt) };
-}
-
-// ---- 画面はこの 1 本で全部取れる (お気に入りの札の最も得な道・道の名前も) ----
+// ---- 画面はこの 1 本で全部取れる (お気に入りの札の最も得な道・道の名前・収支のまとめ・売るソケットも) ----
+export { summarizeHistory, type HistorySummary } from "./vaal-history-sum";
 export { quickBest, type QuickBest } from "./quick-best";
-export { routeLabel, type RouteId } from "./model";
+export { routeLabel, type RouteId, type SocketPlan } from "./model";
+export { socketsOf, setSockets } from "./gem-sockets";
 
 // ---- ほかのタブの書き・閉じる時 ----
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {

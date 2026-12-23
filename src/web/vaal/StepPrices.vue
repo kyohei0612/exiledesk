@@ -9,7 +9,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import NumStep from "../../components/NumStep.vue";
 import { currencyJa, fmtNum, rateOf, type DisplayCurrency } from "../../state/display-currency";
-import { SALE_ROWS, type SaleKey } from "../../views/gem-corrupt/gem-list";
+import { SALE_ROWS, SOCKET_PLANS, socketCondition, type SaleKey } from "../../views/gem-corrupt/gem-list";
 import { saleAge } from "../../views/gem-corrupt/vaal-memory";
 import { tidyMoney } from "../../views/gem-corrupt/ui";
 import { fmtWhen } from "./vaal-tab";
@@ -80,8 +80,9 @@ watch(() => props.v.editAbove.value, async (j) => {
 });
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */
 const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(Math.abs(x) >= 1 ? fmtNum(x) : String(Number(x.toPrecision(3)))));
+// 2 ソケットで売る時は要約にも「· 2 ソケット」(5 の時は今の字のまま、A-31s・U-49g)
 const sumText = computed(() =>
-  SALE_ROWS.map((r) => `${r.label} ${shortNum(saleModel[r.key].value)} ${currencyJa(curOf(r.key))}`).join(" · "),
+  SALE_ROWS.map((r) => `${r.label} ${shortNum(saleModel[r.key].value)} ${currencyJa(curOf(r.key))}`).join(" · ") + (g.sockets.value === 2 ? ` · ${tr("2 ソケット", "2 sockets")}` : ""),
 );
 </script>
 
@@ -96,9 +97,17 @@ const sumText = computed(() =>
     <div class="vw-subrow">
       <h3 class="vw-sec-h">{{ tr("ジェムの値段", "Gem prices") }}<i>{{ tr("手で入れる · 売値にも買値にも使う", "Typed by you · used to sell and to buy") }}</i></h3>
     </div>
+    <!-- 売るソケット (A-31s、12-24): 5 = 既定 (宝飾職人のオーブ (完全) を使う) / 2 = 使わない。値段・トレードの条件はそのソケット以上、値段はソケットごとに覚える -->
+    <div class="vw-sockets" data-vaal-sockets>
+      <span class="vw-k">{{ tr("売るソケット", "Sell with") }}</span>
+      <span class="vw-seg" role="group" :aria-label="tr('売るソケットの数', 'Sockets to sell with')">
+        <button v-for="s in SOCKET_PLANS" :key="s" type="button" :class="{ on: g.sockets.value === s }" :aria-pressed="g.sockets.value === s" :data-ui="`vaal-sockets=${s}`" @click="g.setSocketPlan(s)">{{ tr(`${s} ソケット`, `${s} sockets`) }}</button>
+      </span>
+      <small class="vw-dim">{{ g.sockets.value === 2 ? tr("値段は 2 ソケット以上の物 · 宝飾職人のオーブ (完全) は使わない", "Prices for 2+ sockets · no Perfect Jeweller's Orb") : tr("値段は 5 ソケット以上の物", "Prices for 5+ sockets") }}</small>
+    </div>
     <div class="vw-rows">
       <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row" :class="{ 'vw-jumped': jumped === row.key }" :data-vaal-sale-row="row.key">
-        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }}</small></div>
+        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small></div>
         <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': g.calcSale.value[row.key] == null }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><b v-if="g.calcSale.value[row.key] == null" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b><b v-else-if="jumped === row.key" class="vw-need-tag">{{ tr("ここで直す", "Edit here") }}</b></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
         <a v-if="g.tradeUrl(row.key)" class="vw-trade" :data-ui="`vaal-trade=${row.key}`" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener" @click="onTradeLinkClick($event, g.tradeUrl(row.key))">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
       </div>

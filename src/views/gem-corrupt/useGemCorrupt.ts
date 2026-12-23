@@ -21,7 +21,8 @@ import { computed, ref, watch } from "vue";
 import { isEn, nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
-import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices } from "./model";
+import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices, type SocketPlan } from "./model";
+import { setSockets, socketsOf } from "./gem-sockets";
 import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides, type TypedSale } from "./vaal-memory";
 import { searchGems } from "./search";
 import type { GemInfo } from "./gem-list";
@@ -37,6 +38,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
    * 素材をどの通貨で買うかも、回数分の在庫があるかで決める (2026-10-04) ので、ここで持つ
    */
   const attempts = ref(10);
+  /** 売るソケット (A-31s、12-24)。ジェムを選ぶとそのジェムで覚えた物 (無ければ 5)。変えるのは setSocketPlan だけ */
+  const sockets = ref<SocketPlan>(5);
   // ---- ジェム選択 ----
   const query = ref("");
   const selected = ref<GemInfo | null>(null);
@@ -52,6 +55,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
       abandonFetch();
     }
     selected.value = g;
+    sockets.value = socketsOf(g.en); // 売値の記録・取引所の条件より先に (A-31s)
     query.value = nameOf(g); // 英語の画面では英語名 (U-60)。アプリは日本語だけ
     // 取ってあった取引所レート (30 分以内) はそのまま使う
     void nextTickLoadExchange();
@@ -122,7 +126,21 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     abandonFetch,
     measureOriginal,
     fetchSalePrices,
-  } = sources.sale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange });
+    onSocketsChanged,
+  } = sources.sale({ selected, tradeLeague, spiritBump, baseBump, fetchExchange, sockets });
+
+  /**
+   * 売るソケットを替える (A-31s、アプリと Web)。ジェムごとに覚え、売値はそのソケットの物に替える
+   * (Web = そのソケットで打った値、アプリ = そのソケットの条件で取り直す。両方は取らない)。
+   * 上の変わり目なので収支の手入力は既定に戻る (A-35、画面の見張りが sockets を見る)
+   */
+  function setSocketPlan(v: SocketPlan): void {
+    const g = selected.value;
+    if (!g || sockets.value === v) return;
+    setSockets(g.en, v);
+    sockets.value = v;
+    onSocketsChanged();
+  }
 
   /** 素材表の切替 (カルグール系は既定で「現物を買う」。手で変えたら覚える) */
   function setBaseSource(v: BaseSource): void {
@@ -180,7 +198,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     const s = sale.value;
     return { level21: u(s.level21), quality23: u(s.quality23), finished: u(s.finished) };
   });
-  const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, calcSale.value, params.value));
+  const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, calcSale.value, params.value, undefined, sockets.value));
   const best = computed<RouteResult | null>(() => bestRoute(routes.value));
   const divineRate = computed(() => rates.value.divine);
   // 履歴 (2026-09-30): 経路の比べ (素材・売値・前提 → 経路ごとの結果と最も得)。同じ中身は書かない (recordHistory が弾く)
@@ -191,6 +209,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
 
   return {
     attempts,
+    sockets,
+    setSocketPlan,
     query,
     selected,
     matches,

@@ -11,7 +11,7 @@
 import { computed, ref, type ComputedRef, type Ref } from "vue";
 import type { PriceResult } from "../../services/trade2/pricing";
 import type { PayCurrency } from "../../services/trade2/exchange";
-import type { SalePrices } from "./model";
+import type { SalePrices, SocketPlan } from "./model";
 import type { TypedSale } from "./vaal-memory";
 import type { GemInfo, SaleKey } from "./gem-list";
 
@@ -24,6 +24,8 @@ export interface GemSaleDeps {
   /** 調達先・現物の値段の作り直しの目印 (use-gem-materials.ts) */
   baseBump: Ref<number>;
   fetchExchange: () => Promise<void>;
+  /** 売るソケット (A-31s)。売値の条件・トレードの URL・覚えた売値の行はこれで決まる */
+  sockets: Ref<SocketPlan>;
 }
 
 /** 売値の出どころが返す形 (アプリの自動・Web の手入力で同じ) */
@@ -56,6 +58,8 @@ export interface GemSaleApi {
   abandonFetch: () => void;
   measureOriginal: (gem: GemInfo, force?: boolean) => Promise<void>;
   fetchSalePrices: (force?: boolean, why?: string) => Promise<void>;
+  /** 売るソケットを替えた後 (useGemCorrupt の setSocketPlan が呼ぶ): 売値をそのソケットの物に替える */
+  onSocketsChanged: () => void;
 }
 
 export type SaleSource = (deps: GemSaleDeps) => GemSaleApi;

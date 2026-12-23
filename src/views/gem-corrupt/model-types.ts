@@ -60,6 +60,12 @@ export interface SalePrices {
  */
 export type RouteId = "craft" | "craftPlain" | "buy21" | "buy23" | "buyFinished";
 
+/**
+ * 売るソケット (A-31s、12-24)。5 = 自作で宝飾職人のオーブ (完全) を 1 回 1 個使う (既定、今まで通り)。
+ * 2 = 原石から作ったジェムは最初から 2 ソケットという推定で宝飾職人を使わない。売値・トレードの条件はそのソケット以上
+ */
+export type SocketPlan = 5 | 2;
+
 /** 収支の「売れた物」の行 (売値の 3 状態 + 外れの生存品) */
 export type SaleSlot = "level21" | "quality23" | "finished" | "other";
 

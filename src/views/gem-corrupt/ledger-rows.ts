@@ -50,7 +50,8 @@ export function routeRows(g: Gem, id: RouteId): LedgerRowDef[] {
           hint: g.baseSource.value === "buy" ? tr("原石から作れないので、トレードで現物 (コラプト無し) を買う", "Can't be made from an uncut gem, so buy the gem itself on trade (not corrupted)") : "",
         },
         { key: "gcp", label: materialName("gcp", "宝石細工師のプリズム"), market: m.gcp, buy: null, perAttempt: 4, hint: "" },
-        { key: "perfectJeweller", label: materialName("perfectJeweller", "宝飾職人のオーブ (完全)"), market: m.perfectJeweller, buy: null, perAttempt: 1, hint: "" },
+        // 2 ソケットで売る時は使わない (A-31s、1 回の数 0 = 素材の行は「2 ソケットでは使わない」)
+        { key: "perfectJeweller", label: materialName("perfectJeweller", "宝飾職人のオーブ (完全)"), market: m.perfectJeweller, buy: null, perAttempt: g.sockets.value === 2 ? 0 : 1, hint: g.sockets.value === 2 ? tr("2 ソケットで売るので使わない", "Not used when selling with 2 sockets") : "" },
         { key: "vaal", label: materialName("vaal", "ヴァールオーブ"), market: m.vaal, buy: null, perAttempt: 1, hint: "" },
         {
           ...crystal,

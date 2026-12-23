@@ -21,8 +21,10 @@ const unused = (r: { perAttempt: number | null; auto: number } | undefined): boo
  * 「155 回で計 620 個 · 計 1,730 高貴」(費用は表示通貨、収支の費用の欄と同じ数。単価が無い時は個数だけ)・「この道では使わない」。
  * n = 0 (予算不足などで答えが出ない時) は空 (収支も数を出さない、A-35)
  */
-export function materialTotalText(rows: readonly MaterialUseRow[], key: string, n: number): string {
+export function materialTotalText(rows: readonly MaterialUseRow[], key: string, n: number, sockets: 5 | 2 = 5): string {
   const r = rows.find((x) => x.key === key);
+  // 2 ソケットで売る自作の道の宝飾職人のオーブ (完全) は「2 ソケットでは使わない」(A-31s、12-24)
+  if (r && unused(r) && key === "perfectJeweller" && sockets === 2) return tr("2 ソケットでは使わない", "Not used with 2 sockets");
   if (!r || unused(r)) return tr("この道では使わない", "Not used on this route");
   if (!(n > 0)) return "";
   const cnt = tr(`${q(n)} 回で計 ${q(r.qty)} 個`, `${q(r.qty)} in ${q(n)} ${n === 1 ? "try" : "tries"}`);
