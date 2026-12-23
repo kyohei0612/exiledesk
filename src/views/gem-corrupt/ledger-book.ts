@@ -4,7 +4,7 @@
  * ledger.ts から切り出し (2026-09-26)。帳簿の中身の型、空の帳簿、旧形式の片付け、
  * 画面と受け渡す API の型をここに置く。状態 (ref) は持たない。
  */
-import type { ComputedRef } from "vue";
+import type { ComputedRef, Ref } from "vue";
 import type { RouteId, SaleSlot } from "./model";
 
 export const LEDGER_KEY = "exiledesk.gem.ledger";
@@ -143,6 +143,9 @@ export interface GemLedgerApi {
   resetLedger: () => Promise<void>;
   /** 使った数 / 売れた数の上書きだけ消す (回数・経路・単価は残す) */
   clearCounts: () => void;
+  /** 使った数と売れた数の手入力を全部消す (回数・道・予算が変わった時、A-35 12-23)。消すたびに resetTick が 1 つ進む */
+  clearTyped: () => void;
+  resetTick: Readonly<Ref<number>>;
   /** 売れた物の 1 個の売値の上書きを消す (空欄 = 上の売値に戻る)。2026-09-20 */
   clearEach: () => void;
   refreshLedgerPrices: () => void;

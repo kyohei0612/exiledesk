@@ -31,7 +31,7 @@
 | G-25 | 口 | — |
 | G-26 | 印 | .claude/hooks/exiledesk-habits.cjs:spawned |
 | G-26b | 印 | .claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:idle・.claude/hooks/owner-send.cjs:sendChecks |
-| G-26d | 印 | scripts/build-blood-mods-100.mjs:body・scripts/check-file-lines.mjs:(頭)・src/web/release-flags-list.ts:FLAGS |
+| G-26d | 印 | scripts/build-blood-mods-100.mjs:body・scripts/check-file-lines.mjs:(頭)・scripts/check-gem-math-reset.mjs:(頭)・scripts/check-gem-math.mjs:byId・src/web/release-flags-list.ts:FLAGS |
 | G-26e | 口 | — |
 | G-28 | 口 | — |
 | G-29 | 印 | .claude/hooks/fixonly.cjs:fs・scripts/check-spec-tidy.mjs:(頭)・scripts/check-spec-tidy.mjs:msg |

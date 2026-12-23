@@ -83,11 +83,8 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
    */
   function applyAttempts(n: number): void {
     if (!ledgerGem.value) return;
-    // 回数が変わったら、結晶・原石の手入力は捨てて期待値の既定に戻す。売れた数は手で打つ実績なので残す (A-35、オーナー 12-21)
-    // (オーナー指摘 2026-09-20:「今、前の入力が残ってしまってる」)。素材の確定分 (1 回 × N) はそのまま。
-    // 下の 2 つの書き込みはどちらもこの l を元にするので、ここで消してから渡す
-    const prev = ledger.value;
-    const l: GemLedger = n !== prev.attempts ? { ...prev, qty: dropChained(prev.qty) } : prev;
+    // 回数が変わった時の手入力の消し (使った数・売れた数) は下の watch 1 か所 (A-35 12-23)
+    const l: GemLedger = ledger.value;
     const bestNow = bestId?.value ?? g.best.value?.id ?? null;
     const route = l.route ?? (n > 0 && bestNow ? bestNow : null);
     const needPrices = n > 0 && Object.keys(l.prices).length === 0;
@@ -163,18 +160,36 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   }
   function setRoute(ev: Event): void {
     const v = (ev.target as HTMLSelectElement).value;
-    // 経路を変えたら、結晶・原石の手入力は捨てて、新しい経路の期待値に戻す (売れた数は残す、A-35) (オーナー 2026-09-26:「プルダウンで
-    // 項目を変えた時、そこだけなぜか固定」。前の経路の数が上書きとして残っていた)
+    // 経路を変えた時の手入力の消しは下の watch (道が変わったら使った数・売れた数を期待値へ、A-35 12-23)
     if (!ledgerGem.value) return;
-    book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, route: v === "" ? null : (v as RouteId), qty: dropChained(ledger.value.qty) } };
+    book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, route: v === "" ? null : (v as RouteId) } };
   }
-  /** 結晶と原石の上書きを外す (連鎖で数える既定に戻す) */
-  function dropChained(qty: GemLedger["qty"]): GemLedger["qty"] {
-    const out = { ...qty };
-    delete out.crystal;
-    delete out.uncut20;
-    return out;
+  /**
+   * 使った数 (本体のジェムも) と売れた数の手入力を全部消して期待値に戻す。単価・売値の手入力は残す。
+   * オーナー 12-23「予算とか変わったら色々数字もデフォで入る入力とかも一緒にしないと1回設定したら全部手入力しないといけないよね」→ 案 A
+   * (前は結晶・原石だけ戻し、売れた数は実績として残していた)。resetTick で Web の入れる印 (pending) も消す
+   */
+  const resetTick = ref(0);
+  function clearTyped(): void {
+    const en = ledgerGem.value;
+    if (!en) return;
+    const l = ledger.value;
+    if (Object.keys(l.qty).length > 0 || Object.keys(l.sold).length > 0) book.value = { ...book.value, [en]: { ...l, qty: {}, sold: {} } };
+    resetTick.value++;
   }
+  // 回数か道が変わったら消す (アプリと Web の両方)。ジェムを替えた時と、まだ数えられていない間 (回数 0・道が計算できない =
+  // 読み込みの途中) からの変わり目は消さない (読み直すたびに打った数が消えないように)
+  const routeOk = computed(() => g.routes.value.find((x) => x.id === ledgerRouteId.value)?.ok === true);
+  watch([ledgerGem, ledgerRouteId, attempts, routeOk] as const, ([en, r, n], [pen, pr, pn, pok]) => {
+    if (en !== pen || (r === pr && n === pn)) return;
+    if (!(pn > 0) || !pok) return;
+    clearTyped();
+  });
+  // 前提 (外れを売るか・率など) が変わっても消す (上が変わったら下の数は期待値へ、A-35 12-23)。ジェムを替えた時の前提の読み直しは消さない
+  // 上の値段を手で直した時 (素材の単価・Web で打つジェムの値段) も同じ。相場の取り直しでは消さない (読み直すたびに消えないように)
+  watch(() => [ledgerGem.value, JSON.stringify([g.params.value, g.materialOverrides.value, g.typedSale?.value ?? null, g.baseSource.value])] as const, ([en, p], [pen, pp]) => {
+    if (en === pen && p !== pp) clearTyped();
+  });
   /** 使った数。null = 空欄 = 灰色の既定値 (1 回の数 × 回数) を使う */
   function setQtyValue(key: RowKey, v: number | null): void {
     const qty = { ...ledger.value.qty };
@@ -248,6 +263,8 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     resetLedger,
     clearCounts,
     clearEach,
+    clearTyped,
+    resetTick,
     refreshLedgerPrices,
     fetchExchangeAndRepin,
   };
