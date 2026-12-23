@@ -116,7 +116,7 @@ S5_WAKE = S("5-13-wake", "目覚めつつある", 32, 33, lambda w: [
     who_box("クーラマク", "アビサルの王", 1300, 220, w=420, h=280, color=GOLD, L=1, o=0.2),
     chip("本人は井戸の下にいる、と読める", 160, 760, GOLD, size=42, L=1, o=w(1, "本人は", -0.3))])
 
-S5_SUM = S("5-14-sum2", "", 34, 34, lambda w: [recap("主人公は井戸の底でクーラマクの器を倒した<br>でも王のクーラマク本人は、井戸の下で目覚めつつある", L=0, o=0.6)])
+S5_SUM = S("5-14-sum2", "", 34, 34, lambda w: [recap("主人公は井戸の底でクーラマクの器を倒した<br>でも王のクーラマクは井戸の下で目覚めつつある", L=0, o=0.6)])
 
 SLIDES = [S5_DOOR, S5_ABYSS, S5_SIN, S5_THIEF, S5_ABYSSAL, S5_KING, S5_LURK, S5_TEK, S5_APART, S5_QUEST, S5_CRACKS, S5_BOSS, S5_SPARK, S5_WAKE, S5_SUM]
 
