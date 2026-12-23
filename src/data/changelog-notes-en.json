@@ -1,4 +1,7 @@
 {
+  "1.0.40": [
+    "Fixed how the Vaal Scales page works out expected values. Failed leftovers are now assumed to be thrown away, and finished gems are counted as whole sellable units (rounded down) instead of adding up fractions. Counts and runs are shown as whole numbers by default. The budget is typed in a number field with a unit (Divine / Chaos / Exalted, default 100 Divine), and you can switch between \"Calculate by budget\" and \"Calculate by runs\". When comparing by budget, each route is compared by the maximum number of runs the budget allows. The how-to-make button for gems is also more prominent"
+  ],
   "1.0.39": [
     "On the Vaal Scales page, the profit breakdown now matches the big number in the answer: the cost, revenue and total in the table equal the expected result of n runs, and are shown to 2 decimals so that revenue total minus cost total also adds up on screen. The material prices and probability assumptions moved below the answer"
   ],

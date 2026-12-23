@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.40",
+  "date": "2026-12-23",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤の期待値の出し方を直しました。外れて残った品は売れずに捨てる前提にし、完成品の数は小数のまま足さず、売れる整数の個数 (切り捨て) で数えます。個数と回数は既定で整数で出ます。予算は数の欄と単位 (高貴 / カオス / 神、既定は 100 神) で打ち、「予算で計算 / 回数で計算」を選べます。予算で比べるときは、各道が予算で最大何回回せるかで比べます。ジェムの作り方のボタンも目立つようにしました",
+    "en": "Fixed how the Vaal Scales page works out expected values. Failed leftovers are now assumed to be thrown away, and finished gems are counted as whole sellable units (rounded down) instead of adding up fractions. Counts and runs are shown as whole numbers by default. The budget is typed in a number field with a unit (Divine / Chaos / Exalted, default 100 Divine), and you can switch between \"Calculate by budget\" and \"Calculate by runs\". When comparing by budget, each route is compared by the maximum number of runs the budget allows. The how-to-make button for gems is also more prominent"
+   }
+  ]
+ },
+ {
   "v": "1.0.39",
   "date": "2026-12-23",
   "items": [
@@ -820,42 +832,6 @@
     "area": "",
     "text": "チュートリアルの入口のアイコンのずれを直しました",
     "en": "Fixed the off-center icon on the Tutorial button"
-   }
-  ]
- },
- {
-  "v": "1.0.0",
-  "date": "2026-12-12",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "ゲーム PoE2 1.0 に対応しました: MOD の値・段・置き場を poe2db 1.0 に合わせました (891 MOD、うち新しい物 343)。",
-    "en": "Updated for PoE2 1.0: mod values, tiers and pools now follow poe2db 1.0 (891 mods, 343 new)."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "新しい部位の片手剣・両手剣・短剣・トラップと、新しいベース 71 種を追加しました。盾はタワーシールド・タージ・クレストシールドに分かれます。",
-    "en": "Added One Hand Swords, Two Hand Swords, Daggers and Traps, plus 71 new bases. Shields are now split into Tower Shield, Targe and Crest Shield."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "カレンシーの説明を 1.0 の文に直し、増えた品を追加しました。フォージマークの素材 17 品も使えます (印の数の上限なし・アップグレードは段 +1 で固定)。",
-    "en": "Updated currency descriptions to the 1.0 text and added the new items, including 17 forge materials (unlimited marks; upgrade = tier +1 and fractured)."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "重みが公開されていない物は推定です。分かり次第、更新します。",
-    "en": "Unpublished weights are estimated and will be updated."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターの段の番号 (1 ベース〜4 結果) が二重に重なって見えたのを直しました。",
-    "en": "Fixed the Simulator step numbers (1 Base to 4 Result) appearing doubled."
    }
   ]
  }
