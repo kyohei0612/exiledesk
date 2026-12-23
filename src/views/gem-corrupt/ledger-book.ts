@@ -14,6 +14,19 @@ export type RowKey = "baseGem" | "gcp" | "perfectJeweller" | "vaal" | "crystal" 
 export type SoldKey = "soldLevel21" | "soldQuality23" | "soldFinished" | "soldOther";
 export type EachKey = "eachLevel21" | "eachQuality23" | "eachFinished" | "eachOther";
 
+/**
+ * 収支の買うジェムの行・売値の行が指す ② のジェムの値段 (Web の天秤は ② の 1 か所に書く、A-35 12-23)。
+ * 「その他」と素材の行は ② に置き場が無いので null
+ */
+export function saleKeyOf(k: RowKey | EachKey): "level21" | "quality23" | "finished" | null {
+  switch (k) {
+    case "buyLevel21": case "eachLevel21": return "level21";
+    case "buyQuality23": case "eachQuality23": return "quality23";
+    case "buyFinished": case "eachFinished": return "finished";
+    default: return null;
+  }
+}
+
 export interface GemLedger {
   /** null = 最も得の経路に合わせる */
   route: RouteId | null;

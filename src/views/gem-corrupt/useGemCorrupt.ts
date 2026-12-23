@@ -22,7 +22,7 @@ import { isEn, nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
 import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices } from "./model";
-import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides } from "./vaal-memory";
+import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides, type TypedSale } from "./vaal-memory";
 import { searchGems } from "./search";
 import type { GemInfo } from "./gem-list";
 import { useGemMaterials } from "./use-gem-materials";
@@ -147,6 +147,16 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     const en = selected.value?.en;
     if (remember && en) saveMaterialOverrides(en, next);
   }
+  /**
+   * ジェムの値段 (②) を 1 つ直す。Web の収支の売値・買値の「直す」の口 (A-35 12-23: 収支の中だけの上書きは答えに効かず、
+   * オーナーの 品質 23% を買う道 15 回で答え 17.4 神・収支 19.9 神と食い違った)。答えの道も収支もこの 1 つの値を読む。
+   * typed (打った数と単位) があればそのまま覚える (A-34)、無ければ高貴で。null・0 以下は何もしない (② を収支から消さない)
+   */
+  function setSalePrice(key: keyof SalePrices, ex: number | null, typed?: TypedSale): void {
+    if (ex == null || !Number.isFinite(ex) || ex <= 0) return;
+    if (typedSale && typed && typed.v > 0) typedSale.value = { ...typedSale.value, [key]: { ...typed } };
+    else sale.value = { ...sale.value, [key]: ex };
+  }
   /** ③ の道・最も得・内訳が使う素材の単価 = 相場 (marketMaterials) に手で打った単価を重ねた物 */
   const materials = computed<MaterialPrices>(() => ({ ...marketMaterials.value, ...materialOverrides.value }));
 
@@ -210,6 +220,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     sale,
     calcSale,
     typedSale,
+    setSalePrice,
     saleInfo,
     saleRecordedAt,
     pricing,
