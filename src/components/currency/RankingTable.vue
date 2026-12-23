@@ -3,6 +3,7 @@
   値段はこの画面だけの表示通貨で 1 種類 (最安値 = 神 → カオス → 高貴)。横の「取引の推奨」は一番よく取引される通貨 (poe.ninja、A-13)。言葉は日英 (Web の英語の画面)、スマホは # と 7 日の線を出さない (A-19)。
   オーナー指示 2026-09-26:「0.003 神とか 3 種類並ぶと気持ち悪いし目移りする。カレンシーは 1 種類に統一」
   CurrencyRanking.vue から切り出し (2026-09-07)。行ホバーは親へ emit (効果カード表示用)。
+  ★ お気に入り (A-17c): 名前の左の ☆ / ★ で覚える口 (views/currency/currency-fav.ts) を呼ぶ。★ の物だけの表は左の分類の「★ お気に入り」で同じ部品を使う
   決まり: A-13 (表)・A-14 (換算は行に入っているそのリーグのレートの値段で。相場ストアのレートは使わない)・A-15 (名前はカードと同じ)
 -->
 <script setup lang="ts">
@@ -13,6 +14,7 @@ import { rankingName } from "../../views/currency/currency-ranking-cache";
 import { tr } from "../../i18n/lang";
 import { currencyJa, rankingCurrency } from "../../state/display-currency";
 import Sparkline from "./Sparkline.vue";
+import { isFav, toggleFav } from "../../views/currency/currency-fav";
 
 const props = defineProps<{
   rows: RankedItem[];
@@ -24,7 +26,11 @@ const props = defineProps<{
   /** 開いている行 (押すと右の欄に値段の推移、A-17b) */
   openId?: string | null;
 }>();
-const emit = defineEmits<{ hover: [p: RankedItem, ev: MouseEvent]; move: [ev: MouseEvent]; leave: []; select: [p: RankedItem] }>();
+const emit = defineEmits<{ hover: [p: RankedItem, ev: MouseEvent]; move: [ev: MouseEvent]; leave: []; select: [p: RankedItem]; /** ★ が 30 品を超えて足せなかった (A-17c) */ favFull: [] }>();
+/** ☆ / ★ を押す (行を押した時の推移の欄は開かない、A-17c) */
+function onStar(p: RankedItem) {
+  if (toggleFav(p.apiId) === "full") emit("favFull");
+}
 
 /** 通貨の名前 (今の言葉で。英語は界隈の略し方 div / c / ex = display-currency と同じ、A-19) */
 const JA = { get divine() { return currencyJa("divine"); }, get chaos() { return currencyJa("chaos"); }, get exalted() { return currencyJa("exalted"); } };
@@ -92,6 +98,16 @@ function iconOf(c: Cur): string {
           <td class="px-3 py-3 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap max-sm:hidden">{{ i + 1 }}</td>
           <td class="px-3 py-3 whitespace-nowrap max-sm:px-2 max-sm:whitespace-normal">
             <div class="flex items-center gap-2 whitespace-nowrap max-sm:whitespace-normal">
+              <!-- ★ お気に入り (A-17c、形と言葉はヴァールの天秤の ★ にそろえる) -->
+              <button
+                type="button"
+                class="cur-star"
+                :class="{ on: isFav(p.apiId) }"
+                :aria-pressed="isFav(p.apiId)"
+                :title="isFav(p.apiId) ? tr('お気に入りから外す', 'Unfavorite') : tr('お気に入り', 'Favorite')"
+                data-ui="market-fav"
+                @click.stop="onStar(p)"
+              >{{ isFav(p.apiId) ? "★" : "☆" }}</button>
               <img v-if="p.icon" :src="p.icon" :alt="p.text" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
               <!-- 名前に乗せると色が変わる (下線の点線はチカチカするので外した、2026-10-09)。名前にカーソルでゲームと同じカード (ユニーク装備価格推移と同じ。オーナー 2026-09-26「列でホバーしちゃうね」) -->
               <span
@@ -129,3 +145,11 @@ function iconOf(c: Cur): string {
     </table>
   </div>
 </template>
+
+<style scoped>
+/* ★ お気に入り (A-17c)。☆ は薄い字、★ は差し色 (ヴァールの天秤の .vw-star と同じ大きさ) */
+.cur-star { flex-shrink: 0; width: 20px; color: var(--exile-color-text-tertiary); font-size: 18px; line-height: 1; transition: color 0.15s; }
+.cur-star.on { color: var(--exile-color-accent-focus); }
+.cur-star:hover { color: var(--exile-color-text-primary); }
+.cur-star.on:hover { color: var(--exile-color-accent-focus); filter: brightness(1.25); }
+</style>

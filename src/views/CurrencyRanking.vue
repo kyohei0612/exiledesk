@@ -12,6 +12,7 @@
   2026-12-21 (G-07): 隣のタブ「ユニーク」(poe.ninja の相場・お気に入りの最安値の見回り) は消した (poe.ninja はもう使えない)
   決まり: A-10 (相場は poe.ninja の economy)・A-11 (開いた時と 1 時間)・A-16 (取れなかった時の帯)
   2026-12-21 Web のランキング (A-19): Web のタブ「相場」はこの画面を embedded で置く (上の帯を出さず、相場ストアに流さず、言葉は日英、スマホは縦に積む)
+  2026-12-23 ★ お気に入り (A-17c): 行の ☆ で覚え、左の分類の一番上「★ お気に入り」で ★ の物だけの表 (覚える口 views/currency/currency-fav.ts。オーナー 12-23「タブで一覧で見たいかな別で」)
   2026-12-21 値段の推移 (A-17b): 行を押すと表の右の欄 (スマホは全面) に推移の線 (views/currency/PriceDetail.vue)
 -->
 <script setup lang="ts">
@@ -31,6 +32,8 @@ import { tr } from "../i18n/lang";
 import { computed, ref } from "vue";
 import PriceDetail from "./currency/PriceDetail.vue";
 import { rankingCurrency } from "../state/display-currency";
+import { filterRanking } from "./currency/currency-ranking-cache";
+import { CURRENCY_FAV_MAX, FAV_CATEGORY, favs } from "./currency/currency-fav";
 
 const props = defineProps<{ /** Web のタブ「相場」に置く時 (A-19)。上の帯を出さず、取った値を相場ストアに流さない */ embedded?: boolean }>();
 
@@ -55,6 +58,23 @@ const detail = computed(() => {
   const t = r.rowTrend(p);
   return { p, ...unitOfItem(p), spark: t?.spark, change: t?.changePct ?? null };
 });
+
+// ── ★ お気に入り (A-17c): 左の分類の「★ お気に入り」を選んだ時は、今の表にある ★ の品だけ (検索も効く、並びは表と同じ神に換えた値段の高い順) ──
+const favAll = computed(() => {
+  const set = new Set(favs.value);
+  return r.ranking.value.filter((p) => set.has(p.apiId));
+});
+const isFavView = computed(() => r.categoryFilter.value === FAV_CATEGORY);
+/** 表に出す行 (★ お気に入りの時は ★ の物だけ、ほかは今まで通り分類 + 検索) */
+const rows = computed(() => (isFavView.value ? filterRanking(favAll.value, "all", r.searchQuery.value) : r.filteredRanking.value));
+/** 30 品を超えて ★ を押した時の 1 行 (4 秒) */
+const favFullNote = ref(false);
+let favFullTimer: ReturnType<typeof setTimeout> | undefined;
+function onFavFull() {
+  favFullNote.value = true;
+  clearTimeout(favFullTimer);
+  favFullTimer = setTimeout(() => (favFullNote.value = false), 4000);
+}
 
 // ホバーカード (名前にカーソル。重なりは hover-stack。説明が無い物も「説明のデータがありません」で出す)
 function showTip(p: RankedItem, ev: MouseEvent) {
@@ -108,6 +128,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
       v-model:search-query="r.searchQuery.value"
       :categories="r.categoryDisplayList.value"
       :total-count="r.ranking.value.length"
+      :fav-count="favAll.length"
     />
 
     <div class="flex-1 overflow-auto px-5 py-2 max-md:px-2">
@@ -165,11 +186,23 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         <p v-if="errorJa(r.error.value) !== r.error.value" class="font-mono text-[10px] opacity-70">{{ r.error.value }}</p>
       </div>
 
+      <p v-if="favFullNote" class="mb-2 text-[12px] text-[var(--exile-color-signal-warning,#c9a227)]" role="status">{{ tr(`お気に入りは ${CURRENCY_FAV_MAX} 品まで (どれかの ★ を外すと足せます)`, `Up to ${CURRENCY_FAV_MAX} favorites (unstar one to add another)`) }}</p>
+
       <div v-if="r.loading.value && !r.ranking.value.length" class="p-12 text-center text-[var(--exile-color-text-secondary)] text-sm">{{ tr("読み込み中…", "Loading…") }}</div>
+
+      <!-- ★ お気に入りがまだ 0 の時 (A-17c) -->
+      <div
+        v-else-if="r.ranking.value.length && isFavView && favAll.length === 0"
+        class="p-12 text-center text-[var(--exile-color-text-secondary)] text-sm rounded-xl border border-white/10 bg-white/[0.03]"
+        data-ui="market-favs-empty"
+      >
+        <p class="mb-2">{{ tr("☆ を押すとここに集まります", "Star items with ☆ to collect them here") }}</p>
+        <p class="text-xs text-[var(--exile-color-text-tertiary)]">{{ tr("ほかのカテゴリの表で、名前の左の ☆ を押してください", "Press ☆ left of a name in any other category") }}</p>
+      </div>
 
       <!-- フィルタ後 0 件案内 (元データはあるが categoryFilter / searchQuery で消えた時) -->
       <div
-        v-else-if="r.ranking.value.length && r.filteredRanking.value.length === 0"
+        v-else-if="r.ranking.value.length && rows.length === 0"
         class="p-12 text-center text-[var(--exile-color-text-secondary)] text-sm rounded-xl border border-white/10 bg-white/[0.03]"
       >
         <p class="mb-2">{{ tr("該当するアイテムがありません", "No matching items") }}</p>
@@ -184,7 +217,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
 
       <RankingTable
         v-else-if="r.ranking.value.length"
-        :rows="r.filteredRanking.value"
+        :rows="rows"
         :divine-icon="r.divineIcon.value"
         :chaos-icon="r.chaosIcon.value"
         :exalted-icon="r.exaltedIcon.value"
@@ -194,6 +227,7 @@ const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as cons
         @leave="hideTip"
         :open-id="selected?.apiId ?? null"
         @select="onSelect"
+        @fav-full="onFavFull"
       />
 
       <p class="mt-4 text-[10px] text-[var(--exile-color-text-secondary)] text-right">

@@ -8,10 +8,11 @@
 import { categoryLabel } from "../../views/currency/currency-ranking-cache";
 import { tr } from "../../i18n/lang";
 import type { CategoryDisplay } from "../../views/currency/useCurrencyRanking";
+import { FAV_CATEGORY } from "../../views/currency/currency-fav";
 
 // 根が 2 つ (スマホの上の行と左の欄) なので、親の class は左の欄に付ける
 defineOptions({ inheritAttrs: false });
-defineProps<{ categories: CategoryDisplay[]; totalCount: number }>();
+defineProps<{ categories: CategoryDisplay[]; totalCount: number; /** ★ お気に入りの数 (今の表にある物、A-17c) */ favCount: number }>();
 const categoryFilter = defineModel<string>("categoryFilter", { required: true });
 const searchQuery = defineModel<string>("searchQuery", { required: true });
 
@@ -28,6 +29,7 @@ const btnIdle ="text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] h
   <div class="md:hidden flex w-full gap-2 px-3 pt-3">
     <input v-model="searchQuery" type="text" :placeholder="tr('商品で検索…', 'Search items…')" class="min-w-0 flex-1 px-3 py-2 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm focus:outline-none focus:border-[var(--exile-color-accent-focus)]" />
     <select data-ui="market-cat-pick" v-model="categoryFilter" :aria-label="tr('カテゴリ', 'Category')" class="max-w-[50%] px-2 py-2 rounded bg-[var(--exile-color-bg-canvas)] border border-[var(--exile-color-border-subtle)] text-sm">
+      <option :value="FAV_CATEGORY">★ {{ tr("お気に入り", "Favorites") }} ({{ favCount }})</option>
       <option value="all">{{ tr("すべて", "All") }} ({{ totalCount }})</option>
       <template v-for="(cat, i) in categories" :key="cat.id">
         <option v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" disabled>── {{ tr("種類", "Types") }} ──</option>
@@ -59,8 +61,15 @@ const btnIdle ="text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] h
     </div>
     <div class="g-brush w-52 px-3.5 py-2 text-[13px] tracking-[0.2em] text-[var(--exile-color-text-tertiary)]">{{ tr("カテゴリ", "Category") }}</div>
     <nav class="w-52 flex-1 pb-3">
+      <!-- ★ お気に入り (A-17c): 一番上。押すと ★ の物だけの表 (オーナー 12-23「タブで一覧で見たいかな別で」) -->
+      <button data-ui="market-cat=fav" @click="categoryFilter = FAV_CATEGORY" :class="[btnBase, categoryFilter === FAV_CATEGORY ? btnActive : btnIdle]">
+        <span class="w-6 h-6 inline-flex items-center justify-center text-base text-[var(--exile-color-accent-focus)]">★</span>
+        <span>{{ tr("お気に入り", "Favorites") }}</span>
+        <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ favCount }}</span>
+      </button>
       <button data-ui="market-cat=all" @click="categoryFilter = 'all'" :class="[btnBase, categoryFilter === 'all' ? btnActive : btnIdle]">
-        <span class="w-6 h-6 inline-flex items-center justify-center text-base">★</span>
+        <!-- 印は ◆ (★ は行のお気に入りと紛れる、A-17c) -->
+        <span class="w-6 h-6 inline-flex items-center justify-center text-base">◆</span>
         <span>{{ tr("すべて", "All") }}</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ totalCount }}</span>
       </button>
