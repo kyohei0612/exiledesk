@@ -1,4 +1,7 @@
 {
+  "1.0.39": [
+    "On the Vaal Scales page, the profit breakdown now matches the big number in the answer: the cost, revenue and total in the table equal the expected result of n runs, and are shown to 2 decimals so that revenue total minus cost total also adds up on screen. The material prices and probability assumptions moved below the answer"
+  ],
   "1.0.38": [
     "Reworked how the Vaal Scales page shows profit. \"Per 100\" and \"per attempt\" are gone: everything now uses one yardstick, the result of running n times (about n times when you pick a budget) - the cost, the expected number of finished gems, the expected profit and the chance of ending at a loss. The self-made route is split in two (sell the finished gem / sell quality 23% or level +1), and you can compare by either budget or number of runs. Changing the unit (Divine / Chaos / Exalted) keeps the numbers you typed, and prices are remembered as typed with their unit. Also fixed bugs found by exhaustive testing: a profit shown even at a 0% finish rate, a wrong \"best\" pick, mismatches between the expected finished gems and the breakdown, thousands separators, and more"
   ],

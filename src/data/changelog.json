@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.39",
+  "date": "2026-12-23",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤の収支を、答えの大きな数字と同じ値にそろえました。収支の表の費用・売上・合計は、答えの n 回の収支の期待値と一致し、小数 2 桁で出るので「売上合計 − 費用合計」が下の収支と字の上でも合います。素材の単価と確率の前提は、答えの下へ移しました",
+    "en": "On the Vaal Scales page, the profit breakdown now matches the big number in the answer: the cost, revenue and total in the table equal the expected result of n runs, and are shown to 2 decimals so that revenue total minus cost total also adds up on screen. The material prices and probability assumptions moved below the answer"
+   }
+  ]
+ },
+ {
   "v": "1.0.38",
   "date": "2026-12-22",
   "items": [
@@ -844,30 +856,6 @@
     "area": "",
     "text": "シミュレーターの段の番号 (1 ベース〜4 結果) が二重に重なって見えたのを直しました。",
     "en": "Fixed the Simulator step numbers (1 Base to 4 Result) appearing doubled."
-   }
-  ]
- },
- {
-  "v": "0.1.905",
-  "date": "2026-12-12",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターで、手を決める窓で持ったカレンシーの絵がマウスから離れた所に出ていたのを直しました。",
-    "en": "Fixed the held currency icon appearing away from the cursor in the Simulator's step window."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュレーター・シミュレーター・デイリーのタブを切り替えた時の、画面がちらついて見える動き (下から上がる動きと読み込みの線) をなくしました。",
-    "en": "Removed the flicker-like effect (slide-up and loading line) when switching between the Emulator, Simulator and Daily tabs."
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "一部のアイテムの日本語名を、ゲーム 1.0 の表記に合わせました (例: 神秘の装束 → アーケインの装束、大弓 → グレートボウ)。",
-    "en": "Updated some Japanese item names to match the game's 1.0 text."
    }
   ]
  }
