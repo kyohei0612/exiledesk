@@ -15,32 +15,22 @@ import { saleKeyOf, type EachKey, type RowKey } from "../../views/gem-corrupt/le
 import type { TypedSale } from "../../views/gem-corrupt/vaal-memory";
 import { useGemLedger } from "../../views/gem-corrupt/ledger";
 import { useExactLedger } from "./ledger-exact";
-import { bestByRun, runProfit, runsOf, budgetRisk, DEFAULT_PARAMS, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
+import { bestByRun, runProfit, runsOf, budgetRisk, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
 import type { GemInfo, SaleKey } from "../../views/gem-corrupt/gem-list";
-import { lastBudgetTyped, loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
+import { loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
+import { budgetExaltedOf, defaultBudget, inPick, openShape, type BudgetTyped, type CompareMode } from "../../views/gem-corrupt/open-shape";
 import { GEMS } from "../../views/gem-corrupt/gem-list";
 import { vaalTab } from "./vaal-tab";
-import { displayCurrency, rateOf, type DisplayCurrency } from "../../state/display-currency";
+import { displayCurrency, type DisplayCurrency } from "../../state/display-currency";
 
 /** ジェムの値段 3 つを打つ単位 = 1 つずつ 高貴 / カオス / 神 (オーナー 12-22「高貴カオス神で選ばせてそれぞれ反映させてくれ」)。選んだ単位はブラウザに覚える (覚える所はジェム部長の口 vaal-memory の ⑥ だけ、U-49g ⑧) */
 export type SaleCurs = Record<SaleKey, DisplayCurrency>;
 
-export type CompareMode = "attempts" | "budget";
-/** 予算 = 打った数と単位 (数が空・0 = 未入力)。決まった組から選ぶ形はやめた (オーナー 12-23「予算は入力と単位さってできるようにかな」) */
-export interface BudgetTyped { v: number | null; c: DisplayCurrency }
 /**
- * 予算の既定 = 100 神 (オーナー 12-23「デフォは予算だろうな」)。表示通貨が 高貴 / カオス ならその単位で同じくらいの額
- * (今のレートで上 2 桁に丸める、例 31,000 高貴)。相場が無い時は 100 神のまま
+ * 比べ方・予算 (打った数と単位) の型、予算の既定 (100 神)、ジェムを開いた時の形の決め方は、お気に入りの札 (quickBest) と同じ
+ * ジェム部長の口 open-shape.ts (A-36 12-23: 札の数字 = 札を押して開いた計算のタブの答え。前はここと札で別々に決めていてずれた)
  */
-function defaultBudget(): BudgetTyped {
-  const ch = displayCurrency.choice.value;
-  const c: DisplayCurrency = ch === "chaos" || ch === "exalted" ? ch : "divine";
-  const div = rateOf("divine");
-  if (c === "divine" || !(div > 1)) return { v: 100, c: "divine" };
-  const x = (100 * div) / rateOf(c);
-  const p = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1);
-  return { v: Math.round(x / p) * p, c };
-}
+export type { BudgetTyped, CompareMode };
 
 /** 結果の行の色分け (札の細い帯と内訳の印)。hit = 完成品・lost = 破壊・mid = 売れて得・miss = 外れ */
 export type OutcomeKind = "hit" | "mid" | "miss" | "lost";
@@ -60,19 +50,6 @@ export interface RouteView {
   chosen: boolean;
 }
 
-/** 回数のプルダウンにある数か (5〜100 の 5 刻み = ui.ts の回数の組。選びは CompareRow の 1 か所なので名前は持ち込まない、check-vaal-look ④) */
-const inPick = (n: number): boolean => Number.isInteger(n) && n >= 5 && n <= 100 && n % 5 === 0;
-
-/** 覚えた予算 (打った数と単位。前の版が残した高貴の額だけの時は神に直す、無ければ既定 100 神) */
-function budgetOfSetup(s: ReturnType<typeof loadSetup>): BudgetTyped {
-  if (s?.budgetTyped && s.budgetTyped.v > 0) return { v: s.budgetTyped.v, c: s.budgetTyped.c };
-  if (s?.budget != null && s.budget > 0) return { v: Math.round((s.budget / rateOf("divine")) * 100) / 100, c: "divine" };
-  // 覚えの無いジェムは、前に別のジェムで打った予算 (いちばん新しい物) を既定に (ジェム部長の lastBudgetTyped、無ければ 100 神)
-  const last = lastBudgetTyped();
-  if (last && last.v > 0) return { v: last.v, c: last.c };
-  return defaultBudget();
-}
-
 export function useVaalWeb() {
   const g = useGemCorrupt({ sale: useGemSaleManual });
   const attempts = g.attempts;
@@ -89,9 +66,14 @@ export function useVaalWeb() {
    */
   /** 選んだ道 (chosen) は帳簿の後で作るので、帳簿の回数はここから読む (既定が予算になって、作る前に読んで落ちた、12-23) */
   const lateChosen = shallowRef<ComputedRef<RouteView | null> | null>(null);
+  /** ジェムを開いている間 (openGem の中と次の刻みまで)。覚える・手入力を消す・帳簿の回数の戻しを止める */
+  let restoring = false;
   const ledgerAttempts = computed<number>({
     get: () => (compareMode.value === "budget" ? (lateChosen.value?.value?.run?.attempts ?? 0) : attempts.value),
     set: (n) => {
+      // ジェムを開く間は帳簿 (ledger.ts) が残した回数で上書きしない。回数は覚えた設定 (open-shape) の 1 か所
+      // (帳簿の回数が設定とずれていると、開いた計算のタブの答えがお気に入りの札と食い違った、A-36 12-23 総当たり)
+      if (restoring) return;
       if (compareMode.value !== "budget" && inPick(n)) attempts.value = n;
     },
   });
@@ -104,10 +86,7 @@ export function useVaalWeb() {
    * 単位を替えても数はそのまま (20 神 → 20 カオス)。打った数と単位はジェムごとに覚える (vaal-memory の setup、ジェム部長の口)
    */
   const budgetTyped = ref<BudgetTyped>(defaultBudget());
-  const budgetExalted = computed(() => {
-    const t = budgetTyped.value;
-    return t.v != null && t.v > 0 ? t.v * rateOf(t.c) : 0;
-  });
+  const budgetExalted = computed(() => budgetExaltedOf(budgetTyped.value));
   /** 予算が空・0 (計算は呼ばず「予算を入れてください」) */
   const budgetEmpty = computed(() => !(budgetExalted.value > 0));
   /**
@@ -225,21 +204,19 @@ export function useVaalWeb() {
   }
 
   // ---- ジェムを開く (探し・お気に入り・履歴・前回のジェム、どこからでもここ 1 つ) ----
-  let restoring = false;
   function openGem(gem: GemInfo): void {
     restoring = true;
     vaalTab.value = "calc";
     g.select(gem);
     touchRecent(gem.en);
-    const s = loadSetup(gem.en);
-    g.params.value = { ...DEFAULT_PARAMS, ...(s?.params ?? {}) };
-    // 回数はプルダウンにある数だけ (前の版が残した 299 などは 10 回へ。12-22 総当たり2)
-    const n = s?.attempts ?? attempts.value;
-    attempts.value = inPick(n) ? n : 10;
-    compareMode.value = !s || s.mode === "budget" ? "budget" : "attempts";
-    budgetTyped.value = budgetOfSetup(s);
-    budgetTouched.value = !!s?.budgetTyped || !!lastBudgetTyped(); // 前に打った予算を入れた時も打った扱い (印は出さない、U-31)
-    chooseRoute(s?.route ?? "");
+    // 形 (前提・回数・比べ方・予算・道) はお気に入りの札と同じ口で決める (open-shape.ts。回数はプルダウンにある数だけ = 299 などは 10 回、覚えが無ければ予算で計算)
+    const sh = openShape(loadSetup(gem.en), attempts.value);
+    g.params.value = sh.params;
+    attempts.value = sh.attempts;
+    compareMode.value = sh.mode;
+    budgetTyped.value = sh.budgetTyped;
+    budgetTouched.value = sh.budgetTouched; // 前に打った予算を入れた時も打った扱い (印は出さない、U-31)
+    chooseRoute(sh.route ?? "");
     kept.value = false;
     resultsOpen.value = salesReady.value;
     void nextTick(() => {

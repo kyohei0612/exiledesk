@@ -4,6 +4,9 @@
   答えの前はジェムの値段 3 つだけ (StepPrices.vue)。素材と前提は答えのすぐ下に、それぞれ 1 行の要約で畳む (開いたら開いたまま)。
   素材の単価は丸めず答え・収支と同じ値を出す (単位は 1 以上の一番大きい単位。直すの中で選べる)。固定した単価は使わない (答えの道は ② の今の値)。
   値の意味と計算はジェム部長の部品 (素材 A-33・前提 A-32)。12-22 までは StepPrices.vue の値段の段の中にあった
+  12-23 オーナー「あと素材は何個なのか表示してくれ　値段だけで分からん」→「1回にとかはいらんな結局合計いくら使うかだけ知れたらおk」:
+  素材の行の下に「155 回で計 620 個 · 計 1,730 高貴」(今の道と回数。数と費用は収支の使った物の行と同じ = ジェム部長の material-use.ts)。
+  今の道で使わない素材は「この道では使わない」
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
@@ -14,6 +17,7 @@ import { MATERIAL_DATA_KEY, type NamedMaterial } from "../../views/gem-corrupt/m
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { pct } from "../../views/gem-corrupt/ui";
 import type { RowKey } from "../../views/gem-corrupt/ledger";
+import { materialTotalText } from "../../views/gem-corrupt/material-use";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import { openOf, setUnitOf, unitOf } from "./unit-memory";
 import type { VaalWeb } from "./use-vaal-web";
@@ -62,7 +66,9 @@ const mats = computed(() =>
     const picked = unitOf(matKey(key));
     const cur: DisplayCurrency = picked ?? roundMoney(market, "up", "divine")?.cur ?? "divine";
     const auto = inCur(market, cur);
-    return { key, label, cur, hand, shown: hand != null ? r3(hand / rateOf(cur)) : auto };
+    // 合計の数と費用は今の道 (答えの道) と回数 (予算の時は予算で回せる最大の回数) で、収支の使った物の行と同じ
+    const useText = materialTotalText(props.v.exact.rows.value, key, props.v.ledgerAttempts.value); // 収支の使った物の行 (数・費用) と同じ数
+    return { key, label, cur, hand, shown: hand != null ? r3(hand / rateOf(cur)) : auto, useText };
   }),
 );
 function r3(x: number): number {
@@ -152,6 +158,7 @@ const handCount = computed(() => mats.value.filter((m) => m.hand != null).length
               <button v-if="m.hand != null" type="button" class="vw-lnk" data-ui="vaal-mat-clear" @click="resetMat(m.key)">{{ tr("相場に戻す", "Reset") }}</button>
               <button type="button" class="vw-lnk" data-ui="vaal-mat-done" @click="editMat[m.key] = false">{{ tr("閉じる", "Done") }}</button>
             </label>
+            <small :data-vaal-mat-use="m.key">{{ m.useText }}</small>
           </div>
         </div>
         <div class="vw-tiny">
