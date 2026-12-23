@@ -6,7 +6,7 @@
 import { tradeLock } from "../../state/trade-lock";
 import AttemptsSelect from "../../components/AttemptsSelect.vue";
 import { fetchBusyKind, fetchBusy as sweepBusy } from "../../state/fetch-busy";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import BaseCard from "../../components/decor/BaseCard.vue";
 import { currencyJa, roundMoney } from "../../state/display-currency";
 import { openExternal } from "../../services/trade2/open-external";
@@ -14,9 +14,32 @@ import { MATERIAL_DESC, cost, fmtBuy, fmtStamp, money, moneyFixed, unit } from "
 import { fmtQty } from "./ledger";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { ledgerCounts } from "./ledger-stage";
+import MoneyInput from "../../components/vaal-scales/MoneyInput.vue";
+import { JUMPED_CLASS, useJumpMark, type EditAboveApi } from "./edit-above";
 
-const props = defineProps<{ g: ReturnType<typeof useGemCorrupt> }>();
+const props = defineProps<{ g: ReturnType<typeof useGemCorrupt>; edit?: EditAboveApi }>();
 const g = props.g;
+
+// ---- 素材の単価を手で直す (A-35 12-23、オーナー「アプリもウェブに合わせて同じ仕組みで」: 値段は上 1 か所、収支は映すだけ) ----
+// 置き場は g.setMaterialOverride (経路の答えも収支も読む)。アプリは覚えない (ジェムを選び直すと相場に戻る、A-33)
+const editing = ref<Set<string>>(new Set());
+const handOf = (k: string): number | null => (g.materialOverrides.value as Record<string, number | undefined>)[k] ?? null;
+const isEditing = (k: string): boolean => editing.value.has(k) || handOf(k) != null;
+function openEdit(k: string): void {
+  editing.value = new Set([...editing.value, k]);
+}
+function backToMarket(k: string): void {
+  g.setMaterialOverride(k, null);
+  const next = new Set(editing.value);
+  next.delete(k);
+  editing.value = next;
+}
+watch(() => g.selected.value?.en, () => (editing.value = new Set()));
+/** 収支の「上で直す」から来た時: 欄を開いてその行へ移り、印を付ける */
+const { jumped, jump } = useJumpMark<string>("data-vaal-app-mat-row", openEdit);
+watch(() => props.edit?.editAbove.value, (j) => {
+  if (j?.mat) void jump(j.mat);
+});
 /** 「N 回やった場合」の N。経路の札と同じ値を見る (親が持っていて、どちらから変えても揃う) */
 const attempts = defineModel<number>("attempts", { required: true });
 async function open(url: string | null): Promise<void> {
@@ -72,9 +95,11 @@ const materialRows = computed(() => {
     // オーナー指示 (2026-09-16): 行の単価と費用は「買う通貨」の単位で出す。合計だけ表示通貨に換算する。
     // ただし相場の方が安ければ計算は相場を使う (materials.ts の withExchange) ので、行もそれに合わせる
     // (取引所の値を無条件に出していて、行の合計と「合計 (期待)」が食い違っていた。2026-09-18 レビュー指摘)
+    // 手で直した単価はそのまま使う (取引所の通貨建てにしない)
+    const hand = handOf(r.key) != null;
     const marketCheaper = !!buy && r.price != null && r.price < buy.exalted;
-    const unitAmount = buy && !marketCheaper ? buy.perUnit : null;
-    const unitCurrency = buy && !marketCheaper ? buy.currency : null;
+    const unitAmount = buy && !marketCheaper && !hand ? buy.perUnit : null;
+    const unitCurrency = buy && !marketCheaper && !hand ? buy.currency : null;
     return {
       ...r,
       apiId,
@@ -84,7 +109,7 @@ const materialRows = computed(() => {
       unitCurrency,
       marketCheaper,
       // 現物を買う素材は「最安 1 件 × N」ではなく最安から N 件の合計 (オーナー指示 2026-09-19)
-      buyTotal: r.key === "baseGem" && qtyN != null ? g.baseBuyTotalFor(Math.ceil(qtyN)) : null,
+      buyTotal: r.key === "baseGem" && qtyN != null && !hand ? g.baseBuyTotalFor(Math.ceil(qtyN)) : null,
       // 費用は**切り上げた単価**で数え直す (オーナー指示 2026-09-20:「丸めた単価で計算し直す」
       // 「基本経費は多く、収入は厳しくのスタンス」)。表示と縦の掛け算が必ず合う
       unitUp: r.price == null ? null : (roundMoney(r.price, "up", g.roundCurrencyOf(apiId, r.price))?.exalted ?? r.price),
@@ -139,7 +164,7 @@ const baseBuyTitle = computed(() => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="m in materialRows" :key="m.key" class="border-t border-[var(--exile-color-border-subtle)]">
+              <tr v-for="m in materialRows" :key="m.key" class="border-t border-[var(--exile-color-border-subtle)]" :class="jumped === m.key ? JUMPED_CLASS : ''" :data-vaal-app-mat-row="m.key">
                 <td class="py-1.5 pr-2">
                   <div>{{ m.label }}</div>
                   <!-- 低レベルのジェム本体: 原石から作るか、トレードで現物を買うか (カルグール系は現物。2026-09-19) -->
@@ -183,7 +208,15 @@ const baseBuyTitle = computed(() => {
                           : '相場なし'
                   "
                 >
-                  <template v-if="m.unitAmount != null">{{ fmtBuy(m.unitAmount) }} {{ currencyJa(m.unitCurrency) }}</template>
+                  <!-- 手で直す欄 (A-35 12-23)。相場 / 取引所の値は灰色、打った値は琥珀の枠 + × (相場に戻す) -->
+                  <template v-if="isEditing(m.key)">
+                    <span class="text-[var(--exile-color-text-primary)]">
+                      <MoneyInput :model-value="handOf(m.key)" :placeholder-exalted="handOf(m.key) == null ? (m.buy && !m.marketCheaper ? m.buy.exalted : m.price) : null" width="w-24" :class="handOf(m.key) != null ? 'ring-1 ring-amber-500/70 rounded' : ''" :data-ui="`vaal-app-mat-edit=${m.key}`" @update:model-value="g.setMaterialOverride(m.key, $event)" />
+                      <button type="button" class="ml-1 w-3 text-[11px] text-amber-300 hover:text-rose-300" title="手で直した単価を消して、相場 / 取引所の値に戻す" @click="backToMarket(m.key)">×</button>
+                    </span>
+                    <div class="text-[10px]" :class="handOf(m.key) != null ? 'text-amber-300' : 'text-[var(--exile-color-text-tertiary)]'">{{ handOf(m.key) != null ? "手で直した値" : jumped === m.key ? "ここで直す" : "打つと手で直した値" }}</div>
+                  </template>
+                  <template v-else-if="m.unitAmount != null">{{ fmtBuy(m.unitAmount) }} {{ currencyJa(m.unitCurrency) }}</template>
                   <template v-else-if="m.price != null">{{ cost(m.price) }}</template>
                   <!-- 現物を買うジェムで値段がまだ無い時は、その場で取りに行けるボタンを出す (オーナー指示 2026-09-20) -->
                   <template v-else-if="m.key === 'baseGem' && g.baseSource.value === 'buy'">
@@ -198,6 +231,7 @@ const baseBuyTitle = computed(() => {
                     </button>
                   </template>
                   <template v-else>相場なし</template>
+                  <button v-if="!isEditing(m.key)" type="button" class="ml-1 text-[10px] underline text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-accent-focus)]" title="単価を手で直す (直すと経路の答えも収支も一緒に変わる)" :data-ui="`vaal-app-mat-open=${m.key}`" @click="openEdit(m.key)">直す</button>
                 </td>
                 <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">{{ fmtQty(m.perAttempt) }}<span v-if="m.expected && m.perAttempt != null" class="text-[10px] text-[var(--exile-color-text-tertiary)]"> (期待)</span></td>
                 <td class="py-1.5 pl-2 text-right tabular-nums whitespace-nowrap">{{ fmtQty(m.qtyN) }}</td>
@@ -227,7 +261,7 @@ const baseBuyTitle = computed(() => {
             単価の決め方と通貨の出し方
           </summary>
           <p class="text-[11px] leading-relaxed text-[var(--exile-color-text-tertiary)] mt-2">
-            <span class="text-emerald-300">緑</span>は値段が入っている行です (<span class="text-amber-300">琥珀</span>は相場が取れていない行)。取引所で買う方が安ければ単価と費用をその通貨の単位で、相場の方が安ければ相場の値を出します。公式の取引所で カオス / 神 のうち、回数分の在庫があって一番安く買える物を出します (表示通貨が「最安値」なら高貴も。高貴は取引のゴールドが多く掛かります。ジェムを選んだ時に自動で取り、30 分は取り直しません)。取っていない素材はカレンシー相場の値 ({{ unit }} 建て) のままです。合計だけ選んだ表示通貨 ({{ unit }}) に換算します。<span class="text-[var(--exile-color-text-secondary)]">1 {{ unit }} 未満になる額は 1 つ下のカレンシーで出します</span> (神 → カオス → 高貴。0.02 神 のような読みにくい表記を避けるため)。
+            <span class="text-emerald-300">緑</span>は値段が入っている行です (<span class="text-amber-300">琥珀</span>は相場が取れていない行)。取引所で買う方が安ければ単価と費用をその通貨の単位で、相場の方が安ければ相場の値を出します。公式の取引所で カオス / 神 のうち、回数分の在庫があって一番安く買える物を出します (表示通貨が「最安値」なら高貴も。高貴は取引のゴールドが多く掛かります。ジェムを選んだ時に自動で取り、30 分は取り直しません)。取っていない素材はカレンシー相場の値 ({{ unit }} 建て) のままです。実際に払った額が違う時は単価の「直す」で手で直せます (経路の答えも収支もこの値を使います。× で相場に戻り、ジェムを選び直しても戻ります)。合計だけ選んだ表示通貨 ({{ unit }}) に換算します。<span class="text-[var(--exile-color-text-secondary)]">1 {{ unit }} 未満になる額は 1 つ下のカレンシーで出します</span> (神 → カオス → 高貴。0.02 神 のような読みにくい表記を避けるため)。
             単価は<span class="text-[var(--exile-color-text-secondary)]">実際に払う額に繰り上げ</span>ています (3.2 神 → 4 神)。通貨は 1 個単位でしか渡せないためで、費用も期待値もこの繰り上げ後の値で計算します (1 未満の単価は束で買う物なのでそのまま)。繰り上げた結果より相場の方が安い素材は相場のまま使います (その行は相場の値を出します)。
             仕上げ (レベル 20 に上げる) は「売る物」にだけ掛かります。壊れた物や売らない物には掛かりません。仕上げは調達先と揃えます: <span class="text-[var(--exile-color-text-secondary)]">原石から作るジェムは原石 (レベル 20)</span>、<span class="text-[var(--exile-color-text-secondary)]">現物を買うジェムは ソーマタージ・フラックス (レベル 20)</span> (原石ではレベルを上げられないため)。
             低レベルのジェム本体は、原石 (レベル 15〜20) のうち一番安い物の相場です。<span class="text-[var(--exile-color-text-secondary)]">原石から作れないジェム (カルグール系) は、トレードで現物 (コラプト無し・二重コラプト無し) の最安</span>を使います (行の切替で手で変えられます)。スキルの原石かスピリットの原石かは、<span class="text-[var(--exile-color-text-secondary)]">素のスキル (コラプト無し) の出品にスピリットのリザーブが出ているか</span>で決めます (一度見たら覚えます。まだ見ていないジェムはクライアントのタグから推定)。

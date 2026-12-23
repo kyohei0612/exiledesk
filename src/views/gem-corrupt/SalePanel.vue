@@ -15,9 +15,38 @@ import { flowSentence, fmtAge, fmtSellTime, loadFlow, loadFlowStatus, summarizeF
 import { SALE_KEYS, SALE_KEY_LABEL, watchKey, type SaleKey } from "./row-query";
 import { money, unit } from "./ui";
 import { SALE_ROWS, type useGemCorrupt } from "./useGemCorrupt";
+import MoneyInput from "../../components/vaal-scales/MoneyInput.vue";
+import { JUMPED_CLASS, useJumpMark, type EditAboveApi } from "./edit-above";
 
-const props = defineProps<{ g: ReturnType<typeof useGemCorrupt> }>();
+const props = defineProps<{ g: ReturnType<typeof useGemCorrupt>; edit?: EditAboveApi }>();
 const g = props.g;
+
+// ---- 売値を手で直す (A-35 12-23、オーナー「アプリもウェブに合わせて同じ仕組みで」: 値段は上 1 か所、収支は映すだけ) ----
+/** 直す欄を開いている行。手で直した行 (handSale) は開いたまま */
+const editing = ref<Set<SaleKey>>(new Set());
+const handOf = (k: SaleKey): number | null => g.handSale?.value[k] ?? null;
+const isEditing = (k: SaleKey): boolean => editing.value.has(k) || handOf(k) != null;
+function openEdit(k: SaleKey): void {
+  editing.value = new Set([...editing.value, k]);
+}
+/** 打った値 (高貴)。空・0 は取引所の値に戻す */
+function setHand(k: SaleKey, ex: number | null): void {
+  if (ex != null && ex > 0) g.setSalePrice(k, ex);
+  else g.setHandSale?.(k, null);
+}
+/** × = 取引所の値に戻して欄を閉じる */
+function backToTrade(k: SaleKey): void {
+  g.setHandSale?.(k, null);
+  const next = new Set(editing.value);
+  next.delete(k);
+  editing.value = next;
+}
+watch(() => g.selected.value?.en, () => (editing.value = new Set()));
+/** 収支の「上で直す」から来た時: 欄を開いてその行へ移り、印を付ける */
+const { jumped, jump } = useJumpMark<SaleKey>("data-vaal-app-sale-row", openEdit);
+watch(() => props.edit?.editAbove.value, (j) => {
+  if (j?.sale) void jump(j.sale);
+});
 const nowMs = ref(Date.now());
 let tickTimer: ReturnType<typeof setInterval> | null = null;
 /** 1 秒ごとの時計 (「N 分前に取得」の表示) と、巡回の記録の読み直し */
@@ -223,16 +252,25 @@ const fmtFlowAt = (t: number | null): string => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in SALE_ROWS" :key="row.key" class="border-t border-[var(--exile-color-border-subtle)]">
+              <tr v-for="row in SALE_ROWS" :key="row.key" class="border-t border-[var(--exile-color-border-subtle)]" :class="jumped === row.key ? JUMPED_CLASS : ''" :data-vaal-app-sale-row="row.key">
                 <td class="py-2 pr-2 align-top">
                   <div class="whitespace-nowrap">{{ row.label }}</div>
                   <div class="text-[10px] leading-snug text-[var(--exile-color-text-tertiary)]">{{ row.condition }}</div>
                 </td>
                 <td class="py-2 text-right align-top whitespace-nowrap">
                   <!-- 2026-09-17: 変な値段の時に中身が分かるように、最安 1 件の内訳をホバーで出す -->
+                  <!-- 手で直す欄 (A-35 12-23)。取引所の値は灰色に出し、打った値は琥珀の枠 + × (取引所の値に戻す)。取り直しでも打った値は残る -->
+                  <template v-if="isEditing(row.key)">
+                    <MoneyInput :model-value="handOf(row.key)" :placeholder-exalted="handOf(row.key) == null ? g.sale.value[row.key] : null" width="w-24" :class="handOf(row.key) != null ? 'ring-1 ring-amber-500/70 rounded' : ''" :data-ui="`vaal-app-sale-edit=${row.key}`" @update:model-value="setHand(row.key, $event)" />
+                    <button type="button" class="ml-1 w-3 text-[11px] text-amber-300 hover:text-rose-300" title="手で直した売値を消して、取引所の最安に戻す" @click="backToTrade(row.key)">×</button>
+                    <div class="text-[10px] whitespace-nowrap" :class="handOf(row.key) != null ? 'text-amber-300' : 'text-[var(--exile-color-text-tertiary)]'">{{ handOf(row.key) != null ? "手で直した値 (取り直しでも残る)" : jumped === row.key ? "ここで直す" : "打つと手で直した値" }}</div>
+                  </template>
+                  <template v-else>
                   <span class="tabular-nums text-[13px]" :title="cheapestTitle(row.key)" :class="g.sale.value[row.key] == null ? 'text-[var(--exile-color-text-tertiary)]' : ''">{{ g.sale.value[row.key] == null ? (g.pricing.value ? "取得中…" : "—") : money(g.sale.value[row.key]) }}</span>
+                  <button type="button" class="ml-1 text-[10px] underline text-[var(--exile-color-text-tertiary)] hover:text-[var(--exile-color-accent-focus)]" title="売値を手で直す (直すと経路の答えも収支も一緒に変わる)" :data-ui="`vaal-app-sale-open=${row.key}`" @click="openEdit(row.key)">直す</button>
                   <!-- オーナー指示 2026-09-17: レート制限中でも一括取得の最終値で計算する。どこから来た値かは出す -->
                   <div v-if="recordedAt(row.key)" class="text-[10px] text-[var(--exile-color-text-tertiary)] whitespace-nowrap">記録 {{ fmtRecordedAt(recordedAt(row.key)!) }}</div>
+                  </template>
                 </td>
                 <td class="py-2 pr-3 text-right align-top tabular-nums text-[var(--exile-color-text-secondary)]">
                   {{ g.saleInfo.value[row.key] ? g.saleInfo.value[row.key]!.total : "" }}
@@ -297,7 +335,7 @@ const fmtFlowAt = (t: number | null): string => {
             売値は<span class="text-[var(--exile-color-text-secondary)]">インスタントバイアウト (今すぐ買える出品) だけ</span>の最安です。トレードサイトのドロップダウンで「インスタントバイアウト」を選んだ時と同じ条件なので、「トレード2へ」で開いた一覧と数が合います。
             捌き速度の追跡も同じ条件 (即時購入のみ) で見ているので、「再取得」を押した分も自動巡回とまったく同じルールで記録されます。検索の ID 一覧から消えた出品を「売れた」と数えます (売れてから 15 分以内に同じ出品者が並べ直した物は値段の付け替えとして除外)。
             判定は最安 10 件の出品を 1 件ずつ ID で追い、売れるまでの時間の真ん中の値で出します (6 時間以内なら速い / 24 時間以内なら普通 / それより長ければ遅い)。普通 / 遅い は売れた出品が 3 件たまるまで出しませんが、<span class="text-[var(--exile-color-text-secondary)]">6 時間以内に売れた実績が 1 件でもあれば「速い」</span>と出します (1 件でも捌けた事実なので。判定の横の件数で母数が分かります)。
-            ジェムを選ぶと自動で trade2 から最安 1 件を取ります (3 件、約 30 秒)。値がおかしい時は「トレード2へ」で一覧を確認してください (取得条件の問題なので手入力はしない方針)。コラプト済みの品はプリズムやオーブで直せないので、検索は常に 5 ソケット (品質 20% 前提) で絞っています。
+            ジェムを選ぶと自動で trade2 から最安 1 件を取ります (3 件、約 30 秒)。値がおかしい時は「トレード2へ」で一覧を確認してください。実際に売れた額・買えた額が違う時は売値の「直す」で手で直せます (経路の答えも収支もこの値を使い、取り直しでも残ります。× で取引所の最安に戻ります。ジェムを選び直すと消えます)。コラプト済みの品はプリズムやオーブで直せないので、検索は常に 5 ソケット (品質 20% 前提) で絞っています。
           </p>
           </details>
         </div>

@@ -34,15 +34,14 @@ export interface GemLedger {
   attempts: number;
   /** 手で上書きした使った数 (無い行は 1 回の数 × 回数) */
   qty: Partial<Record<RowKey, number>>;
-  /** 手で入れた 1 個の値段 (高貴)。無ければ下の固定値 → 今の相場 の順 */
+  /** 前の版の収支の中の単価の上書き (高貴)。12-23 から収支の数え方は読まない (値段は上 1 か所、A-35)。Web の素材の手直しが写しを書くだけ */
   unit: Partial<Record<RowKey, number>>;
-  /** 回数を入れた時点の単価 (高貴)。あとで相場が動いても、やった分の費用を数え直さない (2026-09-16) */
+  /** 前の版の「回数を入れた時点で固定した単価」(09-16)。12-23 にやめた (A-35、オーナー「アプリもウェブに合わせて同じ仕組みで」)。古い帳簿に残っていても読まない */
   prices: Partial<Record<RowKey, number>>;
-  /** 上の単価を取った時刻 (ms) */
   pricesAt: number;
   /** 手で上書きした売れた数 (無い行は 1 回の期待数 × 回数) */
   sold: Partial<Record<SoldKey, number>>;
-  /** 実売の 1 個あたり (高貴)。null なら相場 */
+  /** 実売の 1 個あたり (高貴)。null なら上の売値。12-23 から収支が読むのは eachOther (「その他」は上に欄が無い) だけ。3 つの売値は上で直す (A-35) */
   eachLevel21: number | null;
   eachQuality23: number | null;
   eachFinished: number | null;
@@ -121,7 +120,7 @@ export interface GemLedgerApi {
   ledgerRouteId: ComputedRef<RouteId>;
   ledgerRows: ComputedRef<(LedgerRowDef & {
     auto: number; override: number | null; qty: number;
-    each: number | null; pinned: number | null; unit: number | null; cost: number | null;
+    each: number | null; unit: number | null; cost: number | null;
   })[]>;
   ledgerSales: ComputedRef<{
     slot: SaleSlot; qtyKey: SoldKey; eachKey: EachKey; label: string;
@@ -148,6 +147,4 @@ export interface GemLedgerApi {
   resetTick: Readonly<Ref<number>>;
   /** 売れた物の 1 個の売値の上書きを消す (空欄 = 上の売値に戻る)。2026-09-20 */
   clearEach: () => void;
-  refreshLedgerPrices: () => void;
-  fetchExchangeAndRepin: () => Promise<void>;
 }

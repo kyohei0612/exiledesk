@@ -108,6 +108,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
   const {
     sale,
     typedSale,
+    handSale,
+    setHandSale,
     saleInfo,
     saleRecordedAt,
     pricing,
@@ -154,7 +156,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
    */
   function setSalePrice(key: keyof SalePrices, ex: number | null, typed?: TypedSale): void {
     if (ex == null || !Number.isFinite(ex) || ex <= 0) return;
-    if (typedSale && typed && typed.v > 0) typedSale.value = { ...typedSale.value, [key]: { ...typed } };
+    if (setHandSale) setHandSale(key, ex); // アプリ: 上 (① 売値) の手直し。取り直しでも上書きしない (A-35 12-23)
+    else if (typedSale && typed && typed.v > 0) typedSale.value = { ...typedSale.value, [key]: { ...typed } };
     else sale.value = { ...sale.value, [key]: ex };
   }
   /** ③ の道・最も得・内訳が使う素材の単価 = 相場 (marketMaterials) に手で打った単価を重ねた物 */
@@ -220,6 +223,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     sale,
     calcSale,
     typedSale,
+    handSale,
+    setHandSale,
     setSalePrice,
     saleInfo,
     saleRecordedAt,

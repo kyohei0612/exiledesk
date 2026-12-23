@@ -12,6 +12,7 @@
  *   - 2026-09-15: 売れた数も「1 回の期待数 × 回数」で埋める。結果次第の結晶と原石も期待数で。
  *     回数を入れた時点の経路を固定する (相場で「最も得」が変わっても、やった分を数え直さない)
  *   - 2026-09-16: 単価も回数を入れた時点で固定する。取引所で比べた後は固定単価も入れ替える
+ *   - 2026-12-23: 単価の固定はやめた。値段は上 (① 売値・② 素材) の 1 か所で、収支は映すだけ (A-35、Web にそろえた)
  *
  * 2026-09-26: 型と保存は ledger-book.ts、行と合計の組み立ては ledger-rows.ts へ分けた。
  * ここには帳簿の状態と書き込みだけが残る。呼ぶ側は今まで通り ledger から取れる。
@@ -22,7 +23,7 @@ import { askConfirm } from "../../state/confirm-dialog";
 import type { RouteId } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { EMPTY_LEDGER, LEDGER_KEY, loadBook, type EachKey, type GemLedger, type GemLedgerApi, type LedgerBook, type RowKey, type SoldKey } from "./ledger-book";
-import { routeRows, useLedgerTotals } from "./ledger-rows";
+import { useLedgerTotals } from "./ledger-rows";
 
 export { fmtQty, type EachKey, type GemLedger, type GemLedgerApi, type LedgerRowDef, type RowKey, type SoldKey } from "./ledger-book";
 
@@ -69,17 +70,10 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   // 道は保存した物を直に読む (ledger は回数も読むので、Web の「予算の時は選んだ道の回数」を回数に渡すと輪になる。12-22 総当たり C)
   const ledgerRouteId = computed<RouteId>(() => book.value[ledgerGem.value]?.route ?? bestId?.value ?? g.best.value?.id ?? "craft");
 
-  /** 今の単価を写し取る (行ごと、相場 or 取引所の安い方) */
-  function snapshotPrices(routeId: RouteId): Partial<Record<RowKey, number>> {
-    const out: Partial<Record<RowKey, number>> = {};
-    for (const r of routeRows(g, routeId)) if (r.market != null) out[r.key] = r.market;
-    return out;
-  }
-
   /**
-   * 回数が変わった時にジェムごとの帳簿へ書く。
-   * 回数を入れた時点の「最も得」で経路を固定し (2026-09-15)、単価もその時点で固定する (2026-09-16 オーナー指示)。
-   * あとで相場が動いても、やった分の費用を数え直さない。
+   * 回数が変わった時にジェムごとの帳簿へ書く。回数を入れた時点の「最も得」で経路を固定する (2026-09-15)。
+   * 単価はもう固定しない (09-16 の固定・「今の相場に更新」・取引所の後の固定し直しは 12-23 にやめた。値段は上 1 か所で、
+   * 収支は上の値段を映すだけ = A-35、オーナー「アプリもウェブに合わせて同じ仕組みで」)
    */
   function applyAttempts(n: number): void {
     if (!ledgerGem.value) return;
@@ -87,23 +81,13 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     const l: GemLedger = ledger.value;
     const bestNow = bestId?.value ?? g.best.value?.id ?? null;
     const route = l.route ?? (n > 0 && bestNow ? bestNow : null);
-    const needPrices = n > 0 && Object.keys(l.prices).length === 0;
-    if (route !== l.route || needPrices) {
-      book.value = {
-        ...book.value,
-        [ledgerGem.value]: {
-          ...l,
-          attempts: n,
-          route,
-          prices: needPrices ? snapshotPrices(route ?? ledgerRouteId.value) : l.prices,
-          pricesAt: needPrices ? Date.now() : l.pricesAt,
-        },
-      };
+    if (route !== l.route) {
+      book.value = { ...book.value, [ledgerGem.value]: { ...l, attempts: n, route } };
       return;
     }
     setLedger("attempts", n);
   }
-  // 素材・経路の札で回数を変えた時も、収支の記録と固定を同じように動かす (2026-09-20)
+  // 素材・経路の札で回数を変えた時も、収支の記録を同じように動かす (2026-09-20)
   watch(attempts, (n) => applyAttempts(n));
 
   /** 収支の「回数」欄。共有の値を動かすので、素材・経路の表も一緒に変わる */
@@ -111,41 +95,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     attempts.value = Math.max(0, Math.floor(n ?? 0));
   }
 
-  /** 固定した単価を今の相場で取り直す */
-  function refreshLedgerPrices(): void {
-    if (!ledgerGem.value) return;
-    book.value = {
-      ...book.value,
-      [ledgerGem.value]: { ...ledger.value, prices: snapshotPrices(ledgerRouteId.value), pricesAt: Date.now() },
-    };
-  }
-
-  /**
-   * 取引所で比べた後は、収支の固定単価もその値に入れ替える (2026-09-16 オーナー指示)。
-   * 手入力した単価 (l.unit) は固定単価より優先されるので、ここで上書きされない。
-   *
-   * 2026-09-20: 取引所の比較は「取引所で比べる」ボタンではなくジェムを選んだ時に自動で走るので
-   * (オーナー「取引所価格がデフォだから、別にもうボタンいらんくね」)、取得が終わったのを見て
-   * ここを呼ぶ。ボタンがやっていた入れ替えが自動で続く。
-   */
-  async function fetchExchangeAndRepin(): Promise<void> {
-    await g.fetchExchange();
-    repinFromExchange();
-  }
-  function repinFromExchange(): void {
-    if (!ledgerGem.value) return;
-    if (Object.keys(ledger.value.prices).length === 0) return; // まだ回数を入れていない = 固定前
-    refreshLedgerPrices();
-  }
-  // 自動で走った分も拾う (取得中 → 終わった の変わり目)
-  watch(
-    () => g.exchangeLoading.value,
-    (now, prev) => {
-      if (prev && !now) repinFromExchange();
-    },
-  );
-
-  /** 単価の手入力 (空欄なら固定値 → 相場) */
+  /** 前の版の単価の上書き。12-23 から収支は読まない (Web の素材の手直しが写しを書くだけ、A-35) */
   /** 0 以下の額は使えない (相場・値段に戻す)。答えの側 (useGemCorrupt の素材の上書き・売値) も 0 を使わないので、収支だけ 0 が入って食い違わないように (12-22 総当たり D) */
   const usable = (v: number | null): number | null => (v != null && Number.isFinite(v) && v > 0 ? v : null);
   function setUnit(key: RowKey, raw: number | null): void {
@@ -187,7 +137,8 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   });
   // 前提 (外れを売るか・率など) が変わっても消す (上が変わったら下の数は期待値へ、A-35 12-23)。ジェムを替えた時の前提の読み直しは消さない
   // 上の値段を手で直した時 (素材の単価・Web で打つジェムの値段) も同じ。相場の取り直しでは消さない (読み直すたびに消えないように)
-  watch(() => [ledgerGem.value, JSON.stringify([g.params.value, g.materialOverrides.value, g.typedSale?.value ?? null, g.baseSource.value])] as const, ([en, p], [pen, pp]) => {
+  // アプリの売値の手直し (handSale) も上の値段 (取り直しの値は handSale に入らないので消さない)
+  watch(() => [ledgerGem.value, JSON.stringify([g.params.value, g.materialOverrides.value, g.typedSale?.value ?? null, g.handSale?.value ?? null, g.baseSource.value])] as const, ([en, p], [pen, pp]) => {
     if (en === pen && p !== pp) clearTyped();
   });
   /** 使った数。null = 空欄 = 灰色の既定値 (1 回の数 × 回数) を使う */
@@ -213,7 +164,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     book.value = { ...book.value, [ledgerGem.value]: { ...ledger.value, eachLevel21: null, eachQuality23: null, eachFinished: null, eachOther: null } };
   }
   /**
-   * そのジェムの帳簿を丸ごと消す (回数・経路・固定した単価・使った数・売れた数・売値)。
+   * そのジェムの帳簿を丸ごと消す (回数・経路・使った数・売れた数・「その他」の売値)。
    * 取り消せないので必ず聞く (オーナー指摘 2026-09-21:「3 も確認したほうがいいね」)。
    */
   async function resetLedger(): Promise<void> {
@@ -222,8 +173,8 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     // 英語の画面では英語に (U-60)
     const ok = await askConfirm(
       tr(
-        `${g.selected.value?.ja ?? en} の帳簿を全部消します。\n回数・経路・固定した単価・使った数・売れた数が消えて、元に戻せません。`,
-        `This clears the whole ledger for ${en}.\nTries, route, locked prices, used counts and sold counts are deleted. This can't be undone.`,
+        `${g.selected.value?.ja ?? en} の帳簿を全部消します。\n回数・経路・使った数・売れた数・「その他」の売値が消えて、元に戻せません。`,
+        `This clears the whole ledger for ${en}.\nTries, route, used counts, sold counts and the “Other” price are deleted. This can't be undone.`,
       ),
       { title: tr("帳簿を全部 0 に", "Reset all"), okLabel: tr("全部消す", "Delete all"), cancelLabel: tr("キャンセル", "Cancel"), danger: true },
     );
@@ -265,7 +216,5 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     clearEach,
     clearTyped,
     resetTick,
-    refreshLedgerPrices,
-    fetchExchangeAndRepin,
   };
 }

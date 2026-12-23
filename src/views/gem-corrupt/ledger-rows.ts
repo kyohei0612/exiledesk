@@ -93,16 +93,17 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
         r.key === "crystal" ? c.crystals : r.key === "uncut20" ? c.uncut20 : r.perAttempt == null ? 0 : r.perAttempt * l.attempts;
       const override = l.qty[r.key] ?? null;
       const qty = override ?? auto;
-      const each = l.unit[r.key] ?? null;
-      const pinned = l.prices[r.key] ?? null;
-      const unit = each ?? pinned ?? r.market;
+      // 単価は上の値段だけ (② 素材 = 相場か上で直した値、買うジェム = ① 売値)。収支の中の上書き (l.unit) と 09-16 の固定 (l.prices) は
+      // 12-23 から読まない (A-35、オーナー「アプリもウェブに合わせて同じ仕組みで」)。each は「上で直した」の印 (素材の手直し) にだけ使う
+      const each = r.buy == null ? ((g.materialOverrides.value as Record<string, number | undefined>)[r.key] ?? null) : null;
+      const unit = r.market;
       // 費用は**切り上げた単価**で数え直す (オーナー指示 2026-09-20:「丸めた単価で計算し直す」
       // 「基本経費は多く、収入は厳しくのスタンス」)。画面の縦の掛け算が必ず合う
       // 取引所で買う素材は買う通貨の単位で切り上げる (高貴で買う物を 2 カオスに切り上げない)
       const apiId = g.materialApiIds.value.find((m) => m.key === r.key)?.apiId;
       const from = each == null ? g.roundCurrencyOf(apiId, unit) : undefined;
       const unitUp = unit == null ? null : (roundMoney(unit, "up", from)?.exalted ?? unit);
-      return { ...r, auto, override, qty, each, pinned, unit: unitUp, cost: unitUp == null ? null : unitUp * qty };
+      return { ...r, auto, override, qty, each, unit: unitUp, cost: unitUp == null ? null : unitUp * qty };
     });
   });
 
@@ -113,9 +114,9 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
     // 経路の内訳から 1 回あたりの売れた数の期待値 (相場が揃うまでは自動で埋めない)
     const exp = route?.ok ? expectedSales(route) : null;
     const rows: { slot: SaleSlot; qtyKey: SoldKey; eachKey: EachKey; label: string; market: number | null; each: number | null }[] = [
-      { slot: "level21", qtyKey: "soldLevel21", eachKey: "eachLevel21", label: tr("レベル 21 (品質 20%)", "Level 21 (20% quality)"), market: s.level21, each: l.eachLevel21 },
-      { slot: "quality23", qtyKey: "soldQuality23", eachKey: "eachQuality23", label: tr("品質 23%", "23% quality"), market: s.quality23, each: l.eachQuality23 },
-      { slot: "finished", qtyKey: "soldFinished", eachKey: "eachFinished", label: tr("完成品 (21 · 23%)", "Finished (21 · 23%)"), market: s.finished, each: l.eachFinished },
+      { slot: "level21", qtyKey: "soldLevel21", eachKey: "eachLevel21", label: tr("レベル 21 (品質 20%)", "Level 21 (20% quality)"), market: s.level21, each: null },
+      { slot: "quality23", qtyKey: "soldQuality23", eachKey: "eachQuality23", label: tr("品質 23%", "23% quality"), market: s.quality23, each: null },
+      { slot: "finished", qtyKey: "soldFinished", eachKey: "eachFinished", label: tr("完成品 (21 · 23%)", "Finished (21 · 23%)"), market: s.finished, each: null },
       // 外れの生存品は相場が無いので、前提の割合 × 元の値段の平均を空欄時の売値にする
       { slot: "other", qtyKey: "soldOther", eachKey: "eachOther", label: tr("その他 (外れの生存品など)", "Other (surviving misses, etc.)"), market: exp?.other.price ?? null, each: l.eachOther },
     ];
@@ -124,7 +125,8 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
       const auto = 0;
       const override = l.sold[r.qtyKey] ?? null;
       const qty = override ?? auto;
-      const price = r.each ?? r.market;
+      // 売値は上 (① 売値) の値だけ。収支の中の上書きは上に欄の無い「その他」だけ (A-35 12-23)
+      const price = (r.slot === "other" ? r.each : null) ?? r.market;
       // 売上は**切り下げた売値**で数え直す (収入は厳しく見る)
       const priceDown = price == null ? null : (roundMoney(price, "down")?.exalted ?? price);
       return { ...r, auto, override, qty, price: priceDown, revenue: priceDown == null ? (qty > 0 ? null : 0) : priceDown * qty };

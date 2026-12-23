@@ -47,6 +47,25 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
   const flow = ref<FlowStore | null>(null);
   /** その売値が記録由来の時、その記録を取った時刻 (unix 秒)。取得し直すと null に戻る */
   const saleRecordedAt = ref<Record<SaleKey, number | null>>({ level21: null, quality23: null, finished: null });
+  /**
+   * 上 (① 売値) で手で直した売値 (A-35 12-23、オーナー「アプリもウェブに合わせて同じ仕組みで」: 値段は上 1 か所、収支は映すだけ)。
+   * 直した行は取引所の取り直し・記録の読み直しで上書きしない。ジェムを選び直すと消える (覚えない)
+   */
+  const handSale = ref<Record<SaleKey, number | null>>({ level21: null, quality23: null, finished: null });
+  function setHandSale(key: SaleKey, ex: number | null): void {
+    const v = ex != null && Number.isFinite(ex) && ex > 0 ? ex : null;
+    handSale.value = { ...handSale.value, [key]: v };
+    if (v != null) {
+      sale.value = { ...sale.value, [key]: v };
+      return;
+    }
+    // 戻す: 取った最安 → 捌き速度の記録 → 空 の順
+    const min = saleInfo.value[key]?.minExalted;
+    const en = selected.value?.en;
+    const rec = min == null && en ? recordedExalted(key, en) : null;
+    sale.value = { ...sale.value, [key]: min != null ? Math.round(min * 100) / 100 : (rec?.exalted ?? null) };
+    saleRecordedAt.value = { ...saleRecordedAt.value, [key]: min == null ? (rec?.at ?? null) : null };
+  }
   function refreshFlow(): void {
     void loadFlow().then((f) => {
       flow.value = f;
@@ -71,6 +90,7 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
     const next = { ...sale.value };
     const at = { ...saleRecordedAt.value };
     for (const row of SALE_ROWS) {
+      if (handSale.value[row.key] != null) continue; // 手で直した行は記録で上書きしない
       if (!overwrite && next[row.key] != null) continue;
       const rec = recordedExalted(row.key, en);
       if (!rec) continue;
@@ -205,7 +225,7 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
         if (seq !== fetchSeq) return; // 別のジェムに切り替わった
         if (!r) continue;
         saleInfo.value = { ...saleInfo.value, [row.key]: r };
-        if (r.minExalted != null) {
+        if (r.minExalted != null && handSale.value[row.key] == null) {
           sale.value = { ...sale.value, [row.key]: Math.round(r.minExalted * 100) / 100 };
           saleRecordedAt.value = { ...saleRecordedAt.value, [row.key]: null };
         }
@@ -236,7 +256,8 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
   // オーナー指示 (2026-09-12): ジェムを選んだら自動で取る。ソケット条件を変えた時も取り直す。
   // 2026-09-19:「素材 (元の加工されていないジェムやカレンシー) は取引所検索して最安値で表示」を
   // 既定にする。取引所の比較は poe2scout のペア相場なので trade2 の枠は使わない (30 分キャッシュ)
-  watch(selected, () => {
+  watch(selected, (now, prev) => {
+    if (now?.en !== prev?.en) handSale.value = { level21: null, quality23: null, finished: null };
     if (!selected.value) return;
     void fetchSalePrices();
     void fetchExchange();
@@ -244,6 +265,8 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
 
   return {
     sale,
+    handSale,
+    setHandSale,
     saleInfo,
     saleRecordedAt,
     pricing,

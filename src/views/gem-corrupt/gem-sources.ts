@@ -35,6 +35,12 @@ export interface GemSaleApi {
    * (前は高貴に直して小数 2 桁で残し、0.37 神が 0.369993412 神に化けていた。12-22 2 回目の総当たり)。アプリは無し
    */
   typedSale?: Ref<Record<SaleKey, TypedSale | null>>;
+  /**
+   * アプリだけ: 上 (① 売値) で手で直した売値 (高貴、行ごと)。直した行は取り直しでも上書きしない (A-35 12-23、値段は上 1 か所)。
+   * setHandSale(key, null) で取引所の値へ戻す。Web は typedSale が同じ役なので無し
+   */
+  handSale?: Ref<Record<SaleKey, number | null>>;
+  setHandSale?: (key: SaleKey, ex: number | null) => void;
   /** 取引所の検索の結果 (手入力では全部 null) */
   saleInfo: Ref<Record<SaleKey, PriceResult | null>>;
   /** 記録由来の売値の時刻 (unix 秒、手入力では全部 null) */

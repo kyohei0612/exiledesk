@@ -10,7 +10,9 @@
 -->
 <script setup lang="ts">
 import GemName from "../components/decor/GemName.vue";
-import { nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, shallowRef, watch, type ComputedRef } from "vue";
+import { runsOf, type RouteId } from "./gem-corrupt/model";
+import { ATTEMPT_OPTIONS } from "./gem-corrupt/ui";
 import BaseCard from "../components/decor/BaseCard.vue";
 import { GEMS, useGemCorrupt } from "./gem-corrupt/useGemCorrupt";
 import { useGemSale } from "./gem-corrupt/use-gem-sale";
@@ -27,6 +29,7 @@ import AssumptionsPanel from "./gem-corrupt/AssumptionsPanel.vue";
 import RoutesPanel from "./gem-corrupt/RoutesPanel.vue";
 import LedgerPanel from "./gem-corrupt/LedgerPanel.vue";
 import WatchToggleButton from "../components/WatchToggleButton.vue";
+import { useEditAbove } from "./gem-corrupt/edit-above";
 
 // アプリは売値を取引所から自動・素材は取引所のペアのレートも比べる (案 F、Web は use-gem-sale-manual)
 const g = useGemCorrupt({ sale: useGemSale, exchange: useGemExchange, record: recordHistory });
@@ -101,7 +104,28 @@ function onQueryKeydown(e: KeyboardEvent): void {
 const attempts = g.attempts;
 /** 比べる量 (回数 / 予算) と、それで決める最も得。経路の比較と収支 (帳簿の道の既定) が同じ物を見る (12-22 オーナー「アプリも合わせてくれ」) */
 const run = useRunAmount(g, attempts);
-const ledgerApi = useGemLedger(g, attempts, run.bestId);
+/**
+ * 収支 (帳簿) の回数。回数で比べる時は回数の欄のまま、予算で比べる時は帳簿の道が予算で回せる一番多い回数 (runsOf = n 回の費用 ≤ 予算)。
+ * Web (use-vaal-web.ts の ledgerAttempts) と同じ (A-35 12-23、オーナー「そろえる」)。前は予算で比べても回数の欄の値のままで、答えの回数とずれた。
+ * 書く時 (帳簿がジェムの保存した回数を戻す・収支の回数欄) は回数の方へ、プルダウンにある数 (5〜100) だけ (予算で回せる回数 32 などを回数へ戻さない)
+ */
+const lateRouteId = shallowRef<ComputedRef<RouteId> | null>(null); // 帳簿の道は帳簿の後で決まるので、ここから読む
+const ledgerAttempts = computed<number>({
+  get: () => {
+    if (!run.byBudget.value) return attempts.value;
+    const r = g.routes.value.find((x) => x.id === lateRouteId.value?.value);
+    return r?.ok ? (runsOf(r, run.amount.value) ?? 0) : 0;
+  },
+  set: (n) => {
+    if (!run.byBudget.value && ATTEMPT_OPTIONS.includes(n)) attempts.value = n;
+  },
+});
+const ledgerApi = useGemLedger(g, ledgerAttempts, run.bestId);
+lateRouteId.value = ledgerApi.ledgerRouteId;
+/** 収支の「上で直す」→ 上の売値・素材の欄へ (値段は上 1 か所、A-35 12-23。Web の editAbove と同じ形) */
+const edit = useEditAbove();
+// 予算か比べ方を変えたら、収支の使った数・売れた数の手入力を消して期待値に戻す (上が変わったら下は既定へ、A-35 12-23。Web の use-vaal-web と同じ)
+watch([run.budgetTyped, run.compareMode], () => ledgerApi.clearTyped(), { deep: true });
 
 </script>
 
@@ -169,14 +193,14 @@ const ledgerApi = useGemLedger(g, attempts, run.bestId);
     </BaseCard>
 
     <div class="grid grid-cols-1 @6xl:grid-cols-2 gap-4 mb-4">
-      <SalePanel :g="g" />
+      <SalePanel :g="g" :edit="edit" />
 
-      <MaterialsPanel v-model:attempts="attempts" :g="g" />
+      <MaterialsPanel v-model:attempts="attempts" :g="g" :edit="edit" />
     </div>
 
     <RoutesPanel v-model:attempts="attempts" :g="g" :run="run" />
 
-    <LedgerPanel :g="g" :api="ledgerApi" :run="run" />
+    <LedgerPanel :g="g" :api="ledgerApi" :run="run" :edit="edit" />
 
     <!-- 前提 -->
     <AssumptionsPanel :g="g" />
