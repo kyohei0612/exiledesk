@@ -1,4 +1,8 @@
 {
+  "1.0.46": [
+    "Added a Uniques tab to Currency Market: prices, 7-day trend, favorites and trade search links",
+    "Currency Market now shows multipliers as \"x\" in English"
+  ],
   "1.0.45": [
     "Updated for game patch 1.0.1 (12-23): Amulet and Ring damage mod values, the Sceptre Puppet Master mods, Bloodvial of Eldra, Essence and Idol mods, abyss omens on Swords, Traps and Daggers, and Body Armour attribute requirements. Targes now grant Parry and Traps grant Shrapnel Trap. The four Genesis Tree amulets now start as rare",
     "Ring and Amulet spawn weights now follow patch 1.0.1 (the weights are provisional)",
