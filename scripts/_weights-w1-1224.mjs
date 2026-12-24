@@ -5,7 +5,7 @@
  * オーナー 12-24「直して」(聞いた文「ほとんど出ない 96 段を、普通に出る重みに直しますか？」、ブラック経由)。
  *   グラスピングメイル (Body_Armours_ring_str_dex_int) 56 段 = Craft of Exile beta 12-24 の数。重み 1 の MOD は db-100 に無い (extra-bases の部位) ので weight-overrides.ts の OVERRIDES (E-03) に手で書き、この台本は照らすだけ (data-cache/coe-beta-2026-12-24/data.json、
  *     CoE の更新履歴 12-11 の「Krakenbul の実測」の部位)。CoE と数が違うほかのグラスピングの段は触らない (この台本は重み 1 の段だけ)
- *   ジュエル (Jewels_str・_dex・_int・_diamond) 40 段 = CoE も 1 なので仮。weights-100.json の今までの決め方 (_weights-guess-100.mjs) の D =
+ *   ジュエル (Jewels_str・_dex・_int・_diamond) 40 段と時を失ったジュエル (Jewels_radius_*) 38 段 (12-24 オーナー「38 段も直して置いて」) = CoE も 1 なので仮。weights-100.json の今までの決め方 (_weights-guess-100.mjs) の D =
  *     同じ部位・同じ側の公開の段 (重み > 1) のうち MOD レベル ±10 の重みの中央値 (無ければ部位・側の全部の中央値)。
  *     (A 同じ MOD の公開の段は無い = 段 1 つ。B・C の 0.4 は 12-18 に道ごと外した。X 同じ文のほかの部位も全部 1)
  * 置き場: 重ね表 src/services/htc/weights-100.json の行 (鍵 = MOD の id|段の MOD レベル|段の名前)。src は「仮:」で始めない
@@ -22,7 +22,7 @@ const DRY = process.argv.includes("--dry");
 const OUT = resolve(ROOT, "src/services/htc/weights-100.json");
 const COE = resolve(ROOT, "data-cache/coe-beta-2026-12-24");
 const GRASP = "Body_Armours_ring_str_dex_int";
-const JEWELS = ["Jewels_str", "Jewels_dex", "Jewels_int", "Jewels_diamond"];
+const JEWELS = ["Jewels_str", "Jewels_dex", "Jewels_int", "Jewels_diamond", "Jewels_radius_str", "Jewels_radius_dex", "Jewels_radius_int", "Jewels_radius_diamond"];
 const W = JSON.parse(readFileSync(OUT, "utf8"));
 const DB = JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/db-100.json"), "utf8"));
 const dbMods = new Map(DB.mods.map((m) => [m.id, m]));
