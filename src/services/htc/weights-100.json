@@ -3782,6 +3782,16 @@
    "w": 250,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
    "from": "Wands のサフィックスの並み"
+  },
+  "Sceptres/DB100_MinionGainPuppetMasterOnCommand_suffix|55|of Manipulation": {
+   "w": 1000,
+   "src": "仮:D",
+   "from": "1.0.1 で有効になった段 (パッチノート「Enabled two Puppet Master mods in the core Sceptre mod pool」)。poe2db 12-24 は 1 (未公開)。セプターの一般のサフィックスで MOD レベル ±10 の 15 段の中央値"
+  },
+  "Sceptres/DB100_MinionGainPuppetMasterOnCommand_suffix|75|of the Master": {
+   "w": 750,
+   "src": "仮:D",
+   "from": "1.0.1 で有効になった段 (パッチノート「Enabled two Puppet Master mods in the core Sceptre mod pool」)。poe2db 12-24 は 1 (未公開)。セプターの一般のサフィックスで MOD レベル ±10 の 13 段の中央値"
   }
  }
 }

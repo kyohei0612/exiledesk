@@ -2,7 +2,8 @@
  "generated": "2026-12-14",
  "source": "poe2db us の部位の頁の bloodmark (data-cache/poe2db-pages-us-2026-12-14、scripts/build-blood-mods-100.mjs)。日本語はクライアント 1.0.0.1 の mods.ja.json (当たらない行は台本の OFFICIAL_JA = src/i18n の公式の行、OUR_JA = 自前の訳)",
  "note": "重みは poe2db もクライアントも全部 1 (未公開)。表の中は同じ重みの仮置き (blood-mods.ts の BLOOD_WEIGHT)。トラップの頁は poe2db の表示の誤りの見立てで取り込まない。確定で専用の MOD が付くかは保留 (emulator/todo.md の ③)",
- "counts": {"pages":41,"rows":183,"mods":64,"skippedTrapRows":2,"noClient":13,"noJa":0},
+ "counts": {"pages":41,"rows":183,"mods":70,"skippedTrapRows":2,"noClient":13,"noJa":0},
+ "patch101": "1.0.1 (12-24): 盾・バックラー・フォーカス・笏の段を scripts/_data-101-patch.mjs で足した (poe2db 12-24。盾の頁は写しに無く、バックラーの頁の spawn の札 shield の段を盾 3 部位にも)",
  "mods": [
   {"id":"Poe2db_Amulets_GrantsSkillUnleash","families":[],"name":"of Blood","level":65,"text":"Grants Skill: Unleash","textJa":"スキルを付与: アンリーシュ","ranges":[],"pages":["Amulets"]},
   {"id":"Poe2db_Amulets_GrantsSkillImpurity","families":[],"name":"of Blood","level":65,"text":"Grants Skill: Impurity","textJa":"スキルを付与: インピュリティ","ranges":[],"pages":["Amulets"]},
@@ -67,6 +68,12 @@
   {"id":"ConquerorsGrantsTriggerAcceleratedGrowthOnDrench1","families":["GrantedSkill"],"name":"of Blood","level":65,"text":"Trigger Accelerated Growth when you Drench an enemy","textJa":"敵をずぶ濡れにした時に成長の加速をトリガーする","ranges":[],"stats":["display_trigger_accelerated_growth_on_drench"],"pages":["Staves","Wands"]},
   {"id":"ConquerorsTalismanAllFormsLunarBlessing1","families":["TalismanAllFormsLunarBlessing"],"name":"of Blood","level":65,"text":"Lunar Blessing remains active in Bear and Wyvern Forms","textJa":"ルナーブレッシングはクマ形態およびワイバーン形態でも有効なままになる","ranges":[],"stats":["lunar_blessing_is_allowed_in_wyvern_and_bear_form"],"pages":["Talismans"]},
   {"id":"ConquerorsTalismanAllFormsWalkingCalamity1","families":["TalismanAllFormsWalkingCalamity"],"name":"of Blood","level":65,"text":"Walking Calamity remains active in Werewolf and Wyvern Forms","textJa":"ウォーキングカラミティはウェアウルフ形態およびワイバーン形態でも有効なままになる","ranges":[],"stats":["walking_calamity_is_allowed_in_wolf_and_wyvern_form"],"pages":["Talismans"]},
-  {"id":"ConquerorsSwordVampiricSandDisks1","families":["VampiricSandDisks"],"name":"of Blood","level":65,"text":"Your Sand Disks are Vampiric\nTrigger Blood Pool when your Sand Disks expire","textJa":"サンドディスクは吸血になる\nサンドディスクの効果が切れた時にブラッドプールをトリガーする","ranges":[],"stats":["sand_disks_are_vampiric","sand_disk_trigger_blood_ground_on_end"],"pages":["Two_Hand_Swords"]}
+  {"id":"ConquerorsSwordVampiricSandDisks1","families":["VampiricSandDisks"],"name":"of Blood","level":65,"text":"Your Sand Disks are Vampiric\nTrigger Blood Pool when your Sand Disks expire","textJa":"サンドディスクは吸血になる\nサンドディスクの効果が切れた時にブラッドプールをトリガーする","ranges":[],"stats":["sand_disks_are_vampiric","sand_disk_trigger_blood_ground_on_end"],"pages":["Two_Hand_Swords"]},
+  {"id":"Poe2db_Bucklers_tomaximumnumberofSummonedTotems","families":["AdditionalTotems"],"name":"of Blood","level":65,"text":"+# to maximum number of Summoned Totems","textJa":"召喚できるトーテムの最大数 +#","ranges":[[1,1]],"pages":["Bucklers","Shields_str","Shields_str_dex","Shields_str_int","Foci"]},
+  {"id":"Poe2db_Bucklers_increasedCooldownRecoveryRate","families":["CooldownRecovery"],"name":"of Blood","level":65,"text":"#% increased Cooldown Recovery Rate","textJa":"クールダウン解消レートが#%増加する","ranges":[[20,30]],"pages":["Bucklers","Shields_str","Shields_str_dex","Shields_str_int","Foci"]},
+  {"id":"Poe2db_Bucklers_tomaximumBlockchance","families":["MaximumBlockChance"],"name":"of Blood","level":65,"text":"+#% to maximum Block chance","textJa":"ブロック率の最大値 +#%","ranges":[[2,4]],"pages":["Bucklers","Shields_str","Shields_str_dex","Shields_str_int"]},
+  {"id":"Poe2db_Bucklers_HitsagainstyouhavereducedCriticalDamageBonus","families":["EnemyCriticalMultiplier"],"name":"of Blood","level":65,"text":"Hits against you have #% reduced Critical Damage Bonus","textJa":"プレイヤーに対するヒットはクリティカルダメージボーナスが#%減少する","ranges":[[75,100]],"pages":["Bucklers","Shields_str","Shields_str_dex","Shields_str_int","Foci"]},
+  {"id":"ConquerorsSceptrePuppetMasterEffect1","families":["PuppeteerEffect"],"name":"of Blood","level":65,"text":"#% increased Effect of Puppet Master","textJa":"パペットマスターの効果が#%増加する","ranges":[[20,30]],"stats":["puppet_master_effect_+%"],"pages":["Sceptres"]},
+  {"id":"ConquerorsSceptreAlliesGainRage1","families":["RageOnHit"],"name":"of Blood","level":65,"text":"Allies in your Presence Regenerate # Rage per second if you have gained Rage Recently","textJa":"直近プレイヤーが憤怒を獲得していれば存在下にいる味方は毎秒#の憤怒を自動回復する","ranges":[[180,180]],"stats":["allies_in_presence_regenerate_X_rage_per_minute_if_you_gained_rage_recently"],"pages":["Sceptres"]}
  ]
 }

@@ -2,7 +2,7 @@
   "patch": "0.5.0",
   "generated": "2026-07-13",
   "source": "poe2db per-class essence rows, grouped by essence -> level -> forced mod ids (apply_pools.mjs)",
-  "count": 38,
+  "count": 40,
   "essences": [
     {
       "name": "Abrasion",
@@ -1952,6 +1952,49 @@
           "Wands_fire/PerfectEssence_IncreasedCastSpeed",
           "Wands_lightning/PerfectEssence_IncreasedCastSpeed",
           "Wands_physical/PerfectEssence_IncreasedCastSpeed"
+        ]
+      }
+    },
+    {
+      "name": "Bloodbound Essence",
+      "tiers": {
+        "LESSER": [],
+        "NORMAL": [],
+        "GREATER": [],
+        "PERFECT": [
+          "Bows/PerfectEssence_CorruptedBloodFromAmbush",
+          "Crossbows/PerfectEssence_CorruptedBloodFromAmbush",
+          "Daggers/PerfectEssence_CorruptedBloodFromAmbush",
+          "OneHand_Maces/PerfectEssence_CorruptedBloodFromAmbush",
+          "OneHand_Swords/PerfectEssence_CorruptedBloodFromAmbush",
+          "Quarterstaves/PerfectEssence_CorruptedBloodFromAmbush",
+          "Spears/PerfectEssence_CorruptedBloodFromAmbush",
+          "Talismans/PerfectEssence_CorruptedBloodFromAmbush",
+          "Traps/PerfectEssence_CorruptedBloodFromAmbush",
+          "TwoHand_Maces/PerfectEssence_CorruptedBloodFromAmbush",
+          "TwoHand_Swords/PerfectEssence_CorruptedBloodFromAmbush"
+        ]
+      }
+    },
+    {
+      "name": "the Sanguar",
+      "tiers": {
+        "LESSER": [],
+        "NORMAL": [],
+        "GREATER": [],
+        "PERFECT": [
+          "Staves/PerfectEssence_CorruptedBloodFromAmbush",
+          "Staves_chaos/PerfectEssence_CorruptedBloodFromAmbush",
+          "Staves_cold/PerfectEssence_CorruptedBloodFromAmbush",
+          "Staves_fire/PerfectEssence_CorruptedBloodFromAmbush",
+          "Staves_lightning/PerfectEssence_CorruptedBloodFromAmbush",
+          "Staves_physical/PerfectEssence_CorruptedBloodFromAmbush",
+          "Wands/PerfectEssence_CorruptedBloodFromAmbush",
+          "Wands_chaos/PerfectEssence_CorruptedBloodFromAmbush",
+          "Wands_cold/PerfectEssence_CorruptedBloodFromAmbush",
+          "Wands_fire/PerfectEssence_CorruptedBloodFromAmbush",
+          "Wands_lightning/PerfectEssence_CorruptedBloodFromAmbush",
+          "Wands_physical/PerfectEssence_CorruptedBloodFromAmbush"
         ]
       }
     }

@@ -1093,6 +1093,16 @@
     "ja": "ボルトを追加で1本装填する",
     "en": "Loads an additional bolt"
    }
+  },
+  "Bat Idol": {
+   "Boots": {
+    "ja": "スプリント中に毎秒最大ライフの2%を自動回復する",
+    "en": "Regenerate 2% of maximum Life per second while Sprinting"
+   },
+   "Sceptre": {
+    "ja": "ミニオンがヒットからライフをリーチするとプレイヤーに同量のライフの25%をリーチが起きる",
+    "en": "Minions Leeching Life from their Hits also causes you to Leech 25% of that much Life"
+   }
   }
  },
  "added": {
@@ -1486,15 +1496,63 @@
     ],
     "text": "クロスボウの空のオーグメントソケットに配置しその効果をそのアイテムに適用する。一度ソケットすると取り外すことも置き換えることもできない。"
    }
+  },
+  "Bat Idol": {
+   "row": {
+    "ja": "コウモリのアイドル",
+    "kind": "talisman",
+    "tier": null,
+    "level": 50,
+    "drop": 50,
+    "limit": null,
+    "bound": false,
+    "corruptOk": true,
+    "available": true,
+    "dds": "Art/2DItems/Currency/TormentedSpiritSocketables/IdolofBat.dds",
+    "effects": [
+     {
+      "cat": "Boots",
+      "catJa": "靴",
+      "stats": [],
+      "ja": "移動中に流血領域を生成し毎秒プレイヤーの最大ライフの25%を物理ダメージとして与える",
+      "en": "Drop Blood Ground while moving, dealing 25% of your maximum Life per second as Physical Damage"
+     },
+     {
+      "cat": "Sceptre",
+      "catJa": "セプター",
+      "stats": [],
+      "ja": "ミニオンは物理アタックダメージの8%をライフとしてリーチする",
+      "en": "Minions Leech 8% of Physical Attack Damage as Life"
+     }
+    ]
+   },
+   "rule": {
+    "limitId": "GenericLimit1",
+    "slots": [
+     "靴",
+     "セプター"
+    ],
+    "text": "靴またはセプターの空のオーグメントソケットにはめて、アイテムに効果を適用する。一度ソケットすると取り外すことはできないが、他のオーグメントアイテムで置き換えることができる。"
+   }
   }
  },
  "soulMods": [
   {
    "ref": "パッチノート 1.0.0 [1497] The Soul Modifiers available on Body Armours with Medved's Tending socketed now grant 1–15% increased Life, Mana or Spirit",
    "rune": "medveds-tending",
-   "stats": ["maximum_life_+%", "maximum_mana_+%", "spirit_+%"],
-   "from": [1, 20],
-   "to": [1, 15]
+   "stats": [
+    "maximum_life_+%",
+    "maximum_mana_+%",
+    "spirit_+%"
+   ],
+   "from": [
+    1,
+    20
+   ],
+   "to": [
+    1,
+    15
+   ]
   }
  ]
 }
