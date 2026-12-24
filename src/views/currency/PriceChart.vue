@@ -45,7 +45,8 @@ const geo = computed(() => {
       <path :d="geo.area" :fill="geo.up ? 'rgba(74,222,128,0.10)' : 'rgba(248,113,113,0.10)'" />
       <path :d="geo.line" fill="none" :stroke="geo.up ? '#4ade80' : '#f87171'" stroke-width="2" vector-effect="non-scaling-stroke" />
       <g v-for="(d, i) in geo.days" :key="'d' + i">
-        <rect :x="d.x - (W / points.length) / 2" :y="0" :width="W / points.length" :height="geo.H" fill="transparent" @mouseenter="hover = i" />
+        <!-- 当たり判定は図の中 (0〜W) に収める (両端の点の半分が外へ出て、細い幅で画面の幅を越えていた。開発版の overflow-guard の赤い枠、U-80) -->
+        <rect :x="Math.max(0, d.x - W / points.length / 2)" :y="0" :width="Math.min(W, d.x + W / points.length / 2) - Math.max(0, d.x - W / points.length / 2)" :height="geo.H" fill="transparent" @mouseenter="hover = i" />
         <circle v-if="geo.dots || hover === i" :cx="d.x" :cy="geo.y(points[i]!.v)" :r="hover === i ? 4 : 2.5" :fill="geo.up ? '#4ade80' : '#f87171'" vector-effect="non-scaling-stroke" />
       </g>
     </svg>

@@ -146,7 +146,7 @@
 | U-60 | 口 | src/views/currency/format.ts:fmtPct・src/views/gem-corrupt/gem-list.ts:SALE_ROWS・src/views/gem-corrupt/ledger-rows.ts:crystal・src/views/gem-corrupt/ledger.ts:ok・src/views/gem-corrupt/material-names.ts:(頭) ほか 5 |
 | U-61 | 口 | src/views/gem-corrupt/useGemCorrupt.ts:marketLabel |
 | U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |
-| U-80 | 印 | src/utils/overflow-guard.ts:MARK |
+| U-80 | 印 | src/utils/overflow-guard.ts:MARK・src/views/currency/PriceChart.vue:<template> |
 | U-81 | 印 | src/utils/use-dismiss.ts:(頭) |
 | U-82 | 印 | src/utils/swallow-click.ts:swallowNextClick |
 | U-83 | 印 | src/views/simulator/recipe-share.ts:DEV_NAME |
