@@ -1,4 +1,10 @@
 {
+  "1.0.48": [
+    "Vaal Scales: profit-and-loss costs now use the same currency as the material unit prices, and the budget cap is 500 divine",
+    "Vaal Scales: items with no trade listings are marked \"no listing\"; routes that can't be bought show why, and craft routes show the break-even price (profit if each sells above X divine)",
+    "Vaal Scales: buying 23% quality and crystallizing now shows the break-even price (cheaper than this = profit) and whether the current price is cheap or expensive",
+    "Fixed the Japanese name of Engage"
+  ],
   "1.0.47": [
     "Matched the odds of some ring and amulet modifiers to poe2db",
     "Modifiers that almost never appeared on Grasping Mail, Jewels and Time-Lost Jewels can now roll (jewel odds are provisional)"
