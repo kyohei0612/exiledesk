@@ -151,7 +151,10 @@ for (const [pg, fams] of VALUE_FAMS) {
     const m = await own(id);
     for (const t of m.tiers) {
       const key = `${id}|${t.ilvl}|${t.name}`;
-      const from = prev[key]?.from ?? t.weight;
+      // グラスピングメイルのキャストスピードは 1.0.0 で 800 (アミュレットの数) が入っていたが、ほかの指輪の MOD はみな指輪と同じ数で、
+      // 鎧は暗黙の ring の札で指輪の MOD を引く (E-13、poe2db の札の並び ring → amulet → default の ring が先に当たる) ので指輪の 1000 に揃える (ブラック 12-24 の指摘)
+      const ringFrom = /^Body_Armours_ring_str_dex_int\/IncreasedCastSpeed$/.test(id) ? 1000 : null;
+      const from = ringFrom ?? prev[key]?.from ?? t.weight;
       const to = Math.round(from * k);
       rec[key] = { from, to, x: k, why };
       if (t.weight !== to) { note(P.db, `重み (仮) ${key}: ${t.weight} → ${to} (×${k})`); t.weight = to; }
@@ -354,6 +357,8 @@ for (const pg of ["Daggers", "One_Hand_Swords", "Two_Hand_Swords", "Traps"]) {
     const cur = pb.reqs[name];
     // 1.0 の表 (client-100-bases.json) に要求を持つ版 (Runeforged Belted Coat など 3) はそちらを直す
     if (!cur && cb.bases[name]?.req && !same(cb.bases[name].req, req)) { log.push(`要求 ${name} (client-100-bases): ${JSON.stringify(cb.bases[name].req)} → ${JSON.stringify(req)}`); cb.bases[name].req = req; changed.add(CB); continue; }
+    // エミュは 1.0 の表を先に読むので、stage-bases-pob に行があっても 1.0 の表に要求があればそちらも直す (12-24 手伝いの照らし: Runeforged Arcane Raiment が 121 のままだった)
+    if (cur && cb.bases[name]?.req && !same(cb.bases[name].req, req)) { log.push(`要求 ${name} (client-100-bases): ${JSON.stringify(cb.bases[name].req)} → ${JSON.stringify(req)}`); cb.bases[name].req = req; changed.add(CB); }
     if (!cur || same(cur, req)) continue;
     const from = JSON.stringify({ [name]: cur }).slice(1, -1), to = JSON.stringify({ [name]: req }).slice(1, -1);
     if (!r.includes(from)) throw new Error(`${PB} に ${from} が無い`);

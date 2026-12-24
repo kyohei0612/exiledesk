@@ -48,19 +48,20 @@ export function targetBlock(t: Target, item: StageItem): string | null {
  * 「ジュエルにアイテムレベルって意味あるんか」)。カレンシー・骨のアイテムレベルの制限も掛けない
  */
 /**
- * 白もマジックも無いベース = 創生の樹のベース 13 個と割れた湖の鏡のベース 8 個 (E-18c。創生の樹の首飾り 4 個はノーマルからある = 11-20 オーナーのトレード確かめ)。poe2db の enable_rarity では白もあり得る扱いだが、手に入るのはレアだけ。
- * 外の正解 = 公式トレード (オーナー 11-20 Forbidden Rites・オフライン込みで白・マジックを検索して「全部ない」)
+ * 白もマジックも無いベース = 創生の樹のベース 17 個と割れた湖の鏡のベース 8 個 (E-18c。創生の樹の首飾り 4 個は 12-24 に足した)。poe2db の enable_rarity では白もあり得る扱いだが、手に入るのはレアだけ。
+ * 外の正解 = 公式トレード (オーナー 11-20 Forbidden Rites・オフライン込みで白・マジックを検索して「全部ない」。12-24 ブラックが 25 個とも見てノーマル 0 件、首飾り 4 個はマジックも 0 件)
  */
 export const RARE_START_BASES: ReadonlySet<string> = new Set([
   "Biostatic Ring", "Vitalic Ring", "Mnemonic Ring", "Kinetic Ring", "Oneiric Ring", "Grasping Ring", "Breach Ring", "Refined Breach Ring",
   "Forking Belt", "Invoking Belt", "Sinew Belt", "Stalking Belt",
   "Grasping Mail",
   "Dusk Ring", "Gloam Ring", "Penumbra Ring", "Tenebrous Ring", "Dusk Amulet", "Gloam Amulet", "Penumbra Amulet", "Tenebrous Amulet",
+  "Absent Amulet", "Corona Amulet", "Lament Amulet", "Portent Amulet",
 ]);
 
 /**
  * ベースの始まりのレアリティ (E-18b・E-18c を 1 つの表に)。ジュエル = マジック (E-18b。外の正解 = poe2db の Mods.enable_rarity、スイッチ jewelMagic、11-14 オーナー「③A」)、
- * 創生の樹のベース = レア (E-18c、スイッチ rareStartBase、11-20 オーナー「A」= MOD なしのレアから)、ほか = ノーマル。新品はここから、これより下の品にはレアリティを対象にする手を打てない
+ * 創生の樹・割れた湖のベース 25 個 = レア (E-18c、スイッチ rareStartBase、11-20 オーナー「A」= MOD なしのレアから)、ほか = ノーマル。新品はここから、これより下の品にはレアリティを対象にする手を打てない
  */
 export function startRarityOf(base: string, category: string): "normal" | "magic" | "rare" {
   if (inGroup(category, "jewel")) return "magic";

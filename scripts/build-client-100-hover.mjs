@@ -19,6 +19,8 @@ const DM = (process.argv[2] ?? "C:/Users/kyohei/ExileDesk-outside-keep/datamine-
 const tmp = mkdtempSync(join(tmpdir(), "exiledesk-hover100-"));
 const J = (p) => JSON.parse(readFileSync(p, "utf8"));
 const out = {};
+// クライアントにあっても poe2db から消えた品は重ねに入れない (E-43。セヴィラの血石 = 12-24 オーナー「外してdbと同じにして」、poe2db の一覧と品の頁から消えた)
+const NOT_IN_GAME = new Set(["bloodstoneofsevira"]);
 for (const lang of ["ja", "en"]) {
   const file = join(tmp, `${lang}.json`);
   const r = spawnSync(process.execPath, ["scripts/build-currency-hover-ja.mjs", ...(lang === "en" ? ["--en"] : [])], { env: { ...process.env, HOVER_DIR: `${DM}/tables`, HOVER_OUT: file }, encoding: "utf8", windowsHide: true });
@@ -28,6 +30,7 @@ for (const lang of ["ja", "en"]) {
   const n = { changed: 0, added: 0, gone: 0 };
   for (const [k, e] of Object.entries(v100)) {
     const cur = now[k];
+    if (NOT_IN_GAME.has(k)) continue;
     if (!cur) {
       if (/\[DNT/.test(e.n ?? "")) continue;
       over[k] = e;
