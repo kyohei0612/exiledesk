@@ -67,7 +67,7 @@ const mats = computed(() =>
     const cur: DisplayCurrency = picked ?? roundMoney(market, "up", "divine")?.cur ?? "divine";
     const auto = inCur(market, cur);
     // 合計の数と費用は今の道 (答えの道) と回数 (予算の時は予算で回せる最大の回数) で、収支の使った物の行と同じ
-    const useText = materialTotalText(props.v.exact.rows.value, key, props.v.ledgerAttempts.value, g.sockets.value); // 収支の使った物の行 (数・費用) と同じ数
+    const useText = materialTotalText(props.v.exact.rows.value, key, props.v.ledgerAttempts.value, g.sockets.value, cur); // 収支の使った物の行 (数・費用) と同じ数
     return { key, label, cur, hand, shown: hand != null ? r3(hand / rateOf(cur)) : auto, useText };
   }),
 );

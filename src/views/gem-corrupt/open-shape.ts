@@ -18,6 +18,20 @@ export interface BudgetTyped { v: number | null; c: DisplayCurrency }
 /** 回数のプルダウンにある数か (5〜100 の 5 刻み = ui.ts の回数の組) */
 export const inPick = (n: number): boolean => Number.isInteger(n) && n >= 5 && n <= 100 && n % 5 === 0;
 
+/** 予算の上限 (神)。オーナー 12-25「予算自動計算だからマックス500神にしようかいったん」。アプリも同じ */
+export const BUDGET_MAX_DIVINE = 500;
+/** その単位で打てる一番大きい数 (相場が無くて高貴・カオスに直せない間は上限なし) */
+export function budgetMaxIn(c: DisplayCurrency): number | null {
+  if (c === "divine") return BUDGET_MAX_DIVINE;
+  const div = rateOf("divine");
+  return div > 1 ? Math.floor((BUDGET_MAX_DIVINE * div) / rateOf(c)) : null;
+}
+/** 上限を超えた予算を上限にする (打った数・単位の切り替え・前に覚えた額) */
+export function capBudget(t: BudgetTyped): BudgetTyped {
+  const max = budgetMaxIn(t.c);
+  return max != null && t.v != null && t.v > max ? { v: max, c: t.c } : t;
+}
+
 /**
  * 予算の既定 = 100 神 (オーナー 12-23「デフォは予算だろうな」)。表示通貨が 高貴 / カオス ならその単位で同じくらいの額
  * (今のレートで上 2 桁に丸める、例 31,000 高貴)。相場が無い時は 100 神のまま
@@ -34,6 +48,9 @@ export function defaultBudget(): BudgetTyped {
 
 /** 覚えた予算 (打った数と単位。前の版が残した高貴の額だけの時は神に直す。覚えの無いジェムは前に別のジェムで打った予算 = lastBudgetTyped、無ければ既定 100 神) */
 export function budgetOfSetup(s: GemSetup | null | undefined): BudgetTyped {
+  return capBudget(rememberedBudget(s));
+}
+function rememberedBudget(s: GemSetup | null | undefined): BudgetTyped {
   if (s?.budgetTyped && s.budgetTyped.v > 0) return { v: s.budgetTyped.v, c: s.budgetTyped.c };
   if (s?.budget != null && s.budget > 0) return { v: Math.round((s.budget / rateOf("divine")) * 100) / 100, c: "divine" };
   const last = lastBudgetTyped();
@@ -42,7 +59,10 @@ export function budgetOfSetup(s: GemSetup | null | undefined): BudgetTyped {
 }
 
 /** 打った予算を今のレートで高貴に (空・0 は 0 = 「予算を入れてください」) */
-export const budgetExaltedOf = (t: BudgetTyped): number => (t.v != null && t.v > 0 ? t.v * rateOf(t.c) : 0);
+export function budgetExaltedOf(typed: BudgetTyped): number {
+  const t = capBudget(typed);
+  return t.v != null && Number.isFinite(t.v) && t.v > 0 ? t.v * rateOf(t.c) : 0;
+}
 
 /** ジェムを開いた時の形 */
 export interface OpenShape {

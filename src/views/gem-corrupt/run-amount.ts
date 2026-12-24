@@ -9,7 +9,8 @@
  * 経路の比較 (RoutesPanel)・収支 (LedgerPanel と帳簿の道の既定) が同じ物を見るよう、親 (GemCorrupt.vue) で 1 つ作って渡す
  */
 import { computed, ref, watch, type Ref } from "vue";
-import { rateOf, type DisplayCurrency } from "../../state/display-currency";
+import type { DisplayCurrency } from "../../state/display-currency";
+import { budgetExaltedOf, capBudget } from "./open-shape";
 import { bestByRun, budgetRisk, runProfit, runsOf, type BudgetRisk, type RouteResult } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
 
@@ -47,15 +48,17 @@ export function useRunAmount(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
    * 欄を目立たせる (budgetUntyped。12-23 オーナー「デフォで入力ないものは目立たせる必要ある」)。空・0 は予算なし (どの道も予算不足、画面は「予算を入れてください」)
    */
   const saved = loadAppBudget();
-  const budgetTyped = ref<{ v: number | null; c: DisplayCurrency }>(saved ?? { v: 100, c: "divine" });
+  const budgetTyped = ref<{ v: number | null; c: DisplayCurrency }>(capBudget(saved ?? { v: 100, c: "divine" }));
   const budgetUntyped = ref(saved == null);
   watch(budgetTyped, (t) => {
+    const capped = capBudget(t); // 上限 500 神 (単位を替えて超えた時も、オーナー 12-25)
+    if (capped !== t) {
+      budgetTyped.value = capped;
+      return;
+    }
     if (saveAppBudget(t)) budgetUntyped.value = false;
   }, { deep: true });
-  const budgetExalted = computed(() => {
-    const t = budgetTyped.value;
-    return t.v != null && Number.isFinite(t.v) && t.v > 0 ? t.v * rateOf(t.c) : 0;
-  });
+  const budgetExalted = computed(() => budgetExaltedOf(budgetTyped.value));
   const byBudget = computed(() => compareMode.value === "budget");
   const amount = computed(() => (byBudget.value ? { budget: budgetExalted.value } : { attempts: attempts.value }));
 

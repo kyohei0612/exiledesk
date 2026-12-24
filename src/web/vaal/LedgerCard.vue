@@ -7,7 +7,7 @@
   12-22 オーナー「デフォですうち入ってる場所は適正で表示して直すボタンで各自直せてそこだけ、その時にもプルダウンで選べる」:
   単価・売値は上の値段を映す字 + 行ごとの「上で直す」(A-35 12-23: 値段は上 1 か所、収支の中では上書きしない)。押すと上のその欄 (② のジェムの値段 / 素材の単価) が開いて移り印が付く (goEditAbove)。
   「その他」だけは上に欄が無いので、ここで直す (MoneyCell、収支の中の上書き = setEach)。
-  費用・売上・合計は計算で出る物なので適正の字だけ。「数を期待値に戻す」は売れた数を消さない
+  売上・合計は計算で出る物なので適正の字だけ、行の費用は単価と同じ通貨の字 (12-25)。「数を期待値に戻す」は売れた数を消さない
   単価・売値・費用・売上は丸めない (12-23)。単価は ② の今の値 (固定した単価は使わない = 答えの道と同じ)
 -->
 <script setup lang="ts">
@@ -15,7 +15,7 @@ import { nameOf, tr } from "../../i18n/lang";
 import CountInput from "../../components/CountInput.vue";
 import MoneyCell from "./MoneyCell.vue";
 import { evClass, tidyMoney } from "../../views/gem-corrupt/ui";
-import { displayCurrency } from "../../state/display-currency";
+import { currencyJa, displayCurrency, rateOf } from "../../state/display-currency";
 import { fmtQty } from "../../views/gem-corrupt/ledger";
 import type { VaalWeb } from "./use-vaal-web";
 import { computed } from "vue";
@@ -30,13 +30,15 @@ const E = props.v.exact;
 /** 下の 2 つ (収支・完成品 1 個あたり) は 1 つの通貨で (③ UX の 6)。「1 回あたり」は出さない (オーナー 12-22「おすすめで」、n 回の物差し 1 つ) */
 /** ③ と同じく、ジェムを選び ② のジェムの値段 3 つがそろうまで閉じる (オーナー 12-22) */
 const open = computed(() => !!g.selected.value && props.v.resultsOpen.value);
-/** 費用・売上・合計は計算で出るので適正 (1 以上の一番大きい単位) の字だけ。丸めない (答えと同じ値、オーナー 12-23) */
+/** 売上・合計は計算で出るので適正 (1 以上の一番大きい単位) の字だけ、行の費用は単価と同じ通貨。丸めない (答えと同じ値、オーナー 12-23) */
 /** 0 の時は単位を付けない (0 は一番下の通貨 = 高貴に落ちて、列の中で単位がばらつくため) */
 /** 1000 未満は小数 2 桁まで (1 桁だと 売上合計 − 費用合計 が下の収支と字の上で合わない、12-23 の画面で 11.6 − 9.22 ≠ 2.41) */
-function amt(v: number | null | undefined): string {
+/** like = 行の単価。渡すとその単価と同じ通貨で書く (使った物の行の費用。オーナー 12-25「ここは素材に合わせるべき。ただ費用合計は適正でおｋ」) */
+function amt(v: number | null | undefined, like?: number | null): string {
   if (v == null || !Number.isFinite(v)) return "—";
   if (v === 0) return "0";
-  const u = displayCurrency.unit(v);
+  const cur = like ? unitFor([like]) : null;
+  const u = cur ? { value: v / rateOf(cur), label: currencyJa(cur) } : displayCurrency.unit(v);
   const n = Math.abs(u.value) >= 1000 ? Math.round(u.value) : Number(u.value.toFixed(Math.abs(u.value) >= 1 ? 2 : 3));
   return tidyMoney(`${n} ${u.label}`);
 }
@@ -114,7 +116,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
                 <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="E.pending.value.has(r.key) ? 'vw-need' : { 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
                 <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" data-ui="vaal-ledger-qty-clear" @click="E.touch(r.key); L.setQtyValue(r.key, null)">×</button>
               </td>
-              <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(r.cost) }}</td>
+              <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(r.cost, r.unit) }}</td>
             </tr>
             <tr class="vw-tot"><td>{{ tr("費用合計", "Total cost") }}</td><td /><td /><td /><td class="vw-num">{{ stop ? "—" : amt(E.totals.value.cost) }}</td></tr>
           </tbody>

@@ -15,6 +15,7 @@ import { outcomeCounts, type BudgetRisk, type RouteResult } from "./model";
 import { evClass, money, pct, TYPE_HERE_CLASS, TYPE_HERE_TEXT_CLASS } from "./ui";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { finishedFloorText, type RunAmountApi } from "./run-amount";
+import { budgetMaxIn } from "./open-shape";
 
 const props = defineProps<{ g: ReturnType<typeof useGemCorrupt>; run: RunAmountApi }>();
 const run = props.run;
@@ -72,7 +73,7 @@ const summary = computed(() => {
               予算
               <!-- 数を打つ欄 + 単位 (12-23 オーナー「予算は入力と単位さってできるようにかな」、Web と同じ = A-31)。単位を替えても数はそのまま。
                    打った数と単位は覚える。一度も打っていない間は欄を目立たせる (12-23「デフォで入力ないものは目立たせる必要ある」) -->
-              <span :class="needBudget ? TYPE_HERE_CLASS : ''" data-ui="vaal-app-budget"><NumStep v-model="run.budgetTyped.value.v" width="w-24" /></span>
+              <span :class="needBudget ? TYPE_HERE_CLASS : ''" data-ui="vaal-app-budget"><NumStep v-model="run.budgetTyped.value.v" :max="budgetMaxIn(run.budgetTyped.value.c)" width="w-24" /></span>
               <select v-model="run.budgetTyped.value.c" class="num w-20" aria-label="予算の単位">
                 <option value="exalted">高貴</option>
                 <option value="chaos">カオス</option>

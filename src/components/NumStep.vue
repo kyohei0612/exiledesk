@@ -22,14 +22,17 @@ const props = withDefaults(
     disabled?: boolean;
     /** 打ち込みを整数に丸めるか (数の欄は true、金額は false) */
     integer?: boolean;
+    /** 打てる一番大きい数 (超えたら欄の字もこの数にする) */
+    max?: number | null;
   }>(),
-  { placeholderValue: null, placeholderText: "—", width: "w-24", disabled: false, integer: false },
+  { placeholderValue: null, placeholderText: "—", width: "w-24", disabled: false, integer: false, max: null },
 );
 const model = defineModel<number | null>({ default: null });
 
 function step(dir: 1 | -1): void {
   if (props.disabled) return;
-  model.value = stepFrom(model.value, props.placeholderValue, dir);
+  const next = stepFrom(model.value, props.placeholderValue, dir);
+  model.value = props.max != null && next != null && next > props.max ? props.max : next;
 }
 function onKeydown(ev: KeyboardEvent): void {
   const dir = ev.key === "ArrowUp" ? 1 : ev.key === "ArrowDown" ? -1 : 0;
@@ -54,6 +57,11 @@ function onInput(ev: Event): void {
   // 使えない字 (負の数など) は捨て、欄の字も今の値に戻す (前は「-5」が欄に残り、値と食い違って見えた。12-22 総当たり E)
   if (!Number.isFinite(v) || v < 0) {
     (ev.target as HTMLInputElement).value = model.value == null ? "" : String(model.value);
+    return;
+  }
+  if (props.max != null && v > props.max) {
+    (ev.target as HTMLInputElement).value = String(props.max);
+    model.value = props.max;
     return;
   }
   model.value = props.integer ? Math.floor(v) : v;

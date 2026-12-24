@@ -12,7 +12,8 @@ import CurrencyPicker from "../../components/vaal-scales/CurrencyPicker.vue";
 import NumStep from "../../components/NumStep.vue";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import { ATTEMPT_OPTIONS } from "../../views/gem-corrupt/ui";
-import type { DisplayCurrency } from "../../state/display-currency";
+import { currencyJa, type DisplayCurrency } from "../../state/display-currency";
+import { BUDGET_MAX_DIVINE, budgetMaxIn, capBudget } from "../../views/gem-corrupt/open-shape";
 import type { RouteId } from "../../views/gem-corrupt/model";
 import type { CompareMode, VaalWeb } from "./use-vaal-web";
 
@@ -37,8 +38,11 @@ const budgetNum = computed<number | null>({
 function setBudgetCur(c: UnitChoice): void {
   if (c === "auto") return;
   props.v.budgetTouched.value = true;
-  props.v.budgetTyped.value = { ...props.v.budgetTyped.value, c: c as DisplayCurrency };
+  props.v.budgetTyped.value = capBudget({ ...props.v.budgetTyped.value, c: c as DisplayCurrency });
 }
+/** 打てる上限 (500 神分)。上限に当たっている時だけ「500 神まで」と書く */
+const budgetMax = computed(() => budgetMaxIn(props.v.budgetTyped.value.c));
+const atMax = computed(() => budgetMax.value != null && (props.v.budgetTyped.value.v ?? 0) >= budgetMax.value);
 </script>
 
 <template>
@@ -53,8 +57,9 @@ function setBudgetCur(c: UnitChoice): void {
         </select>
         <!-- まだ一度も打っていない予算は入れる印 (U-31: 破線の縁 + 光 + 「ここに入れる」、既定の額は入れたまま) -->
         <span v-else class="vw-moneyin" :class="{ 'vw-need': v.budgetNeed.value }" data-vaal-budget>
-          <NumStep v-model="budgetNum" width="w-24" placeholder-text="—" />
+          <NumStep v-model="budgetNum" :max="budgetMax" width="w-24" placeholder-text="—" />
           <UnitPick :model-value="v.budgetTyped.value.c" ui="vaal-budget-cur" :label="tr('予算の単位', 'Budget currency')" @update:model-value="setBudgetCur" />
+          <small v-if="atMax" class="vw-dim whitespace-nowrap" data-vaal-budget-max>{{ tr(`${BUDGET_MAX_DIVINE} ${currencyJa("divine")}まで`, `Max ${BUDGET_MAX_DIVINE} ${currencyJa("divine")}`) }}</small>
           <b v-if="v.budgetNeed.value" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b>
         </span>
       </span>
