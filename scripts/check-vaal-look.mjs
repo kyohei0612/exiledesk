@@ -88,10 +88,10 @@ for (const [f, t] of Object.entries(src)) if (/localStorage/.test(t)) bad.push(`
 
 // ⑦ U-49h
 const pageTs = read("src/web/page.ts"), tabs = read("src/components/for-share/ModeTabs.vue"), mw = read("src/web/MarketWebPage.vue");
-if (!pageTs.includes('marketPage.value = p === "page=market" && flag("marketWeb")') || !pageTs.includes("export function openMarketPage")) bad.push("U-49h ⑦ page.ts に page=market の開き方 (スイッチ marketWeb) が無い");
+if (!pageTs.includes("marketPage.value = applyMarket(p)") || !read("src/web/market-page.ts").includes('if (!flag("marketWeb") || (p !== "page=market" && p !== "page=market-unique")) return false;') || !pageTs.includes("export function openMarketPage")) bad.push("U-49h ⑦ page.ts に page=market の開き方 (スイッチ marketWeb) が無い");
 const iM = tabs.indexOf('data-mode-tab="market"'), iV = tabs.indexOf('data-mode-tab="vaal"');
 if (iM < 0 || iV < 0 || iM > iV || !tabs.includes("flag('marketWeb')")) bad.push("U-49h ⑦ 上のタブ「相場」がヴァールの天秤の左に無い (スイッチ marketWeb の下)");
-if (!mw.includes("<CurrencyRanking embedded />") || !mw.includes("closeMarketPage")) bad.push("U-49h ⑦ MarketWebPage.vue が CurrencyRanking を embedded で置いていない / 戻るが無い");
+if (!mw.includes(`<CurrencyRanking embedded :unique-on="flag('uniqueWeb')" v-model:tab="marketTab" />`) || !mw.includes("closeMarketPage")) bad.push("U-49h ⑦ MarketWebPage.vue が CurrencyRanking を embedded で置いていない / 戻るが無い");
 
 // ⑨ U-49i
 if (!/FORGE_PAGES = new Set<string>\(\[[^\]]*"page=skins"/.test(read("src/web/look-mark.ts"))) bad.push("U-49i ⑨ look-mark.ts の FORGE_PAGES に page=skins が無い");
