@@ -14,9 +14,10 @@
  *   ② 笏の Puppet Master 2 段 (新しい一般のサフィックス Sceptres/DB100_MinionGainPuppetMasterOnCommand_suffix)。値・レベル・名前は poe2db、
  *      stat・日本語・タグはクライアントの PuppetMasterChance1・2 (パッチの前から重み 1 で載っていた行)。poe2db の重みは 1 (未公開) なので
  *      仮の重みを weights-100.json に (E-10 の D = 部位・側の MOD レベル ±10 の中央値)
- *   ③ 出やすさ (db-100.json、仮): パッチノートの割合を今の重みに掛ける。指輪の火 / 冷気 / 雷 / カオスのダメージ増加 ×1.5 (「roughly 50% more often」、
- *      グラスピングメイルの同じ MOD も)・指輪とアミュレットのキャストスピード ×1.25・ライフ自動回復 ×0.8。poe2db は 12-24 で前の数のまま。
- *      掛ける前の重みは db.patch101.weights に残す (poe2db に新しい数が出たらその数に入れ替える)
+ *   ③ 出やすさ (db-100.json): poe2db us 12-24 の同じ段に 1 以外の重みがあればその数 (オーナー 12-24「1以外の数字がdbにあるなら合わせておk」=
+ *      指輪の火 / 冷気 / 雷 / カオスのダメージ増加・指輪とアミュレットのライフ自動回復)。1 (未公開) の段だけ仮: パッチノートの割合を今の重みに掛ける
+ *      (指輪の火 / 冷気 / 雷 / カオスのダメージ増加 ×1.5「roughly 50% more often」・指輪とアミュレットのキャストスピード ×1.25・ライフ自動回復 ×0.8。
+ *      グラスピングメイルの同じ MOD も)。掛ける前の重みは db.patch101.weights に残す (poe2db に新しい数が出たらその数に入れ替わる)
  *   ④ ブラッド MOD (blood-mods-100.json): 盾・バックラー・フォーカス・笏の bloodmark の段 (パッチノート「Added Shield, Foci and Buckler modifiers for the Bloodvial of Eldra」、
  *      poe2db 12-24 のバックラー 4・フォーカス 3・笏 2)。盾の頁は poe2db の写しに無いので、バックラーの頁の段のうち spawn の札が shield の 4 段を盾 3 部位にも
  *   ⑤ 新しいエッセンス 2 (db-100.json の MOD・置き場・essenceKeys、vendor の essences.json、説明 currency-hover-100-*、名前 items-ja、絵 client-100-art + public/base-art):
@@ -147,6 +148,15 @@ for (const [pg, fams] of VALUE_FAMS) {
   const prev = db.patch101?.weights ?? {};
   const rec = {};
   const ids = [...(await liveData()).mods.keys()];
+  const dbRows = new Map();
+  // poe2db us 12-24 の同じ段 (系統 1 つ・レベル・名前) の重み。1 は未公開 (オーナー 12-24「1以外の数字がdbにあるなら合わせておk」)
+  const dbWeight = (id, t) => {
+    const [cls, fam] = id.split("/");
+    if (!dbRows.has(cls)) dbRows.set(cls, existsSync(`${US}/${pageOf(cls)}.html`) ? page(US, pageOf(cls)).normal : []);
+    const e = dbRows.get(cls).find((r) => r.ModFamilyList.length === 1 && r.ModFamilyList[0] === fam && Number(r.Level) === t.ilvl && r.Name === t.name);
+    const w = e ? Number(e.DropChance) : NaN;
+    return Number.isFinite(w) && w !== 1 ? w : null;
+  };
   for (const [re, k, why] of RULES) for (const id of ids.filter((x) => re.test(x))) {
     const m = await own(id);
     for (const t of m.tiers) {
@@ -155,12 +165,13 @@ for (const [pg, fams] of VALUE_FAMS) {
       // 鎧は暗黙の ring の札で指輪の MOD を引く (E-13、poe2db の札の並び ring → amulet → default の ring が先に当たる) ので指輪の 1000 に揃える (ブラック 12-24 の指摘)
       const ringFrom = /^Body_Armours_ring_str_dex_int\/IncreasedCastSpeed$/.test(id) ? 1000 : null;
       const from = ringFrom ?? prev[key]?.from ?? t.weight;
-      const to = Math.round(from * k);
-      rec[key] = { from, to, x: k, why };
-      if (t.weight !== to) { note(P.db, `重み (仮) ${key}: ${t.weight} → ${to} (×${k})`); t.weight = to; }
+      const dw = dbWeight(id, t);
+      const to = dw ?? Math.round(from * k);
+      rec[key] = dw != null ? { from, to, db: "poe2db us 12-24" } : { from, to, x: k, why };
+      if (t.weight !== to) { note(P.db, `重み${dw != null ? " (poe2db)" : " (仮)"} ${key}: ${t.weight} → ${to}${dw != null ? "" : ` (×${k})`}`); t.weight = to; }
     }
   }
-  const p101 = { source: "scripts/_data-101-patch.mjs (パッチ 1.0.1。値・新しい段は poe2db 12-24、重みの割合はパッチノート)", weightsNote: "仮: パッチノートの割合を 1.0.0 の重み (from) に掛けた (to)。poe2db 12-24 の重みは前の数のまま。poe2db に新しい数が出たらその数に入れ替える", weights: rec };
+  const p101 = { source: "scripts/_data-101-patch.mjs (パッチ 1.0.1。値・新しい段は poe2db 12-24、重みの割合はパッチノート)", weightsNote: "poe2db us 12-24 に 1 以外の重みがある段はその数 (db の印、オーナー 12-24「1以外の数字がdbにあるなら合わせておk」)。1 (未公開) の段だけ仮: パッチノートの割合を 1.0.0 の重み (from) に掛けた (to、x の印)。poe2db に新しい数が出たらその数に入れ替わる", weights: rec };
   if (!same(db.patch101, p101)) { db.patch101 = p101; changed.add(P.db); }
 }
 
