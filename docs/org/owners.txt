@@ -343,6 +343,9 @@ src/views/GemCorrupt.vue             ジェム
 src/views/GemWatch.vue               ジェム
 src/views/gem-corrupt/**             ジェム
 src/views/gem-watch/**               ジェム
+# Web の天秤の画面もジェム (アプリと Web を 1 つの画面にする、12-25 オーナー「置いて」、G-48 の印 = ブラック 272)
+src/web/vaal/**                      ジェム
+src/styles/vaal-web.css              ジェム
 src/state/gem-watch-auto.ts          ジェム
 src/state/watch-replace.ts           ジェム
 src/state/watch-settings.ts          ジェム
