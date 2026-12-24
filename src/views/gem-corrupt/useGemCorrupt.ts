@@ -23,6 +23,7 @@ import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
 import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices, type SocketPlan, type Unlisted } from "./model";
 import { setSockets, socketsOf } from "./gem-sockets";
+import { buy23Line, type Buy23Line } from "./buy23-line";
 import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides, type TypedSale } from "./vaal-memory";
 import { searchGems } from "./search";
 import type { GemInfo } from "./gem-list";
@@ -208,6 +209,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
   });
   const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, calcSale.value, params.value, undefined, sockets.value, unlisted.value));
   const best = computed<RouteResult | null>(() => bestRoute(routes.value));
+  /** 品質 23% を買って結晶の「安い」の境目 (A-31b、無い時は null) */
+  const buy23 = computed<Buy23Line | null>(() => buy23Line(materials.value, calcSale.value, params.value, sockets.value, unlisted.value));
   const divineRate = computed(() => rates.value.divine);
   // 履歴 (2026-09-30): 経路の比べ (素材・売値・前提 → 経路ごとの結果と最も得)。同じ中身は書かない (recordHistory が弾く)
   watch(best, () => {
@@ -251,6 +254,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     sale,
     calcSale,
     unlisted,
+    buy23,
     setSaleNone,
     typedSale,
     handSale,

@@ -13,6 +13,7 @@ import { SALE_ROWS, SOCKET_PLANS, socketCondition, type SaleKey } from "../../vi
 import { materialDataName } from "../../views/gem-corrupt/material-names";
 import { saleAge } from "../../views/gem-corrupt/vaal-memory";
 import { tidyMoney } from "../../views/gem-corrupt/ui";
+import { inUnit, unitFor } from "./one-unit";
 import { fmtWhen } from "./vaal-tab";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import type { VaalWeb } from "./use-vaal-web";
@@ -81,6 +82,20 @@ watch(() => props.v.editAbove.value, async (j) => {
 });
 /** 出品なしの印 (A-34): トレードに 1 件も無い物。買う道は外れ、作って売る道では値段不明で数える。値段を打つと外れる */
 const none = (k: SaleKey): boolean => g.unlisted.value[k] === true;
+/**
+ * 品質 23% を買って結晶の境目 (A-31b、オーナー 12-25「両方作る」の案 A)。23% の行の下に 1 行。
+ * 「境目 8.13 神 (これより安ければ買って結晶で黒字) · 今 5 神 = 安い」。23% か完成品が空・出品なしの時は出さない (g.buy23 が null)
+ */
+const b23 = computed(() => {
+  const b = g.buy23.value;
+  if (!b) return null;
+  const u = unitFor([b.line, b.price]);
+  const kind = b.kind === "cheap" ? tr("安い", "cheap") : b.kind === "near" ? tr("ほぼ境目", "near the line") : tr("高い", "expensive");
+  const head = b.line > 0
+    ? tr(`境目 ${inUnit(b.line, u)} (これより安ければ買って結晶で黒字)`, `Break-even ${inUnit(b.line, u)} (cheaper = buying + Crystallised Corruption pays)`)
+    : tr("境目なし (いくらで買っても買って結晶は赤字)", "No break-even (buying + Crystallised Corruption loses at any price)");
+  return { text: `${head} · ${tr(`今 ${inUnit(b.price, u)} = ${kind}`, `now ${inUnit(b.price, u)} = ${kind}`)}`, cls: `is-${b.kind}` };
+});
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */
 const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(Math.abs(x) >= 1 ? fmtNum(x) : String(Number(x.toPrecision(3)))));
 // 2 ソケットで売る時は要約にも「· 2 ソケット」(5 の時は今の字のまま、A-31s・U-49g)
@@ -98,7 +113,9 @@ const sumText = computed(() =>
     </div>
     <template v-else>
     <div class="vw-subrow">
-      <h3 class="vw-sec-h">{{ tr("ジェムの値段", "Gem prices") }}<i>{{ tr("手で入れる · 売値にも買値にも使う", "Typed by you · used to sell and to buy") }}</i></h3>
+      <h3 class="vw-sec-h">{{ tr("ジェムの値段", "Gem prices") }}<i>{{ v.app ? tr("取引所から自動 · 手で直せる · 売値にも買値にも使う", "Filled from trade · editable · used to sell and to buy") : tr("手で入れる · 売値にも買値にも使う", "Typed by you · used to sell and to buy") }}</i></h3>
+      <!-- アプリだけ: 取引所の自動検索の「取り直す」(12-25 アプリの統一。Web は v.app が null) -->
+      <component :is="v.app.head" v-if="v.app?.head" :v="v" />
     </div>
     <!-- 売るソケット (A-31s、12-24): 5 = 既定 (宝飾職人のオーブ (完全) を使う) / 2 = 使わない。値段・トレードの条件はそのソケット以上、値段はソケットごとに覚える -->
     <div class="vw-sockets" data-vaal-sockets>
@@ -110,7 +127,7 @@ const sumText = computed(() =>
     </div>
     <div class="vw-rows">
       <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row" :class="{ 'vw-jumped': jumped === row.key }" :data-vaal-sale-row="row.key">
-        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small></div>
+        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small><component :is="v.app.row" v-if="v.app?.row" :v="v" :row-key="row.key" /><small v-if="row.key === 'quality23' && b23" class="vw-b23" :class="b23.cls" data-vaal-buy23>{{ b23.text }}</small></div>
         <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': g.calcSale.value[row.key] == null && !none(row.key) }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><b v-if="g.calcSale.value[row.key] == null && !none(row.key)" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b><b v-else-if="jumped === row.key" class="vw-need-tag">{{ tr("ここで直す", "Edit here") }}</b></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
         <span class="vw-row-acts">
         <button type="button" class="vw-trade vw-none" :class="{ on: none(row.key) }" :aria-pressed="none(row.key)" :data-ui="`vaal-sale-none=${row.key}`" :title="tr('トレードに 1 件も無い時に押す。買う道は外し、作る道では値段不明として収支に足さずに数える (値段を打つと外れる)', 'Press when there are none on trade. Routes that buy it are left out; when you make one it is counted as unpriced, not as profit (typing a price clears this)')" @click="g.setSaleNone?.(row.key, !none(row.key))">{{ tr("出品なし", "Not listed") }}</button>
@@ -120,7 +137,8 @@ const sumText = computed(() =>
     </div>
     <p v-if="zeroSale" class="vw-old vw-age" data-ui="vaal-sale-zero">{{ tr("0 は使えません (空と同じ未入力として扱います)", "0 can't be used (treated as not entered)") }}</p>
     <HomeAppTradeNote class="mt-1" />
-    <p :class="age.stale ? 'vw-old' : 'vw-dim'" class="vw-age">{{ tr("値段を打ったのは", "Prices typed") }} {{ age.at ? fmtWhen(age.at) : "—" }}</p>
+    <!-- アプリは取った時刻を頭の「取り直す」の横に出す (打った時刻は無い) -->
+    <p v-if="!v.app" :class="age.stale ? 'vw-old' : 'vw-dim'" class="vw-age">{{ tr("値段を打ったのは", "Prices typed") }} {{ age.at ? fmtWhen(age.at) : "—" }}</p>
 
     </template>
   </section>

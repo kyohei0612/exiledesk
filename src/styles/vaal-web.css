@@ -13,6 +13,7 @@
   --exile-color-vaal-glow:     rgba(150, 20, 28, 0.16);
   --exile-color-vaal-hero:     rgba(90, 12, 18, 0.35);
   --exile-color-vaal-hand:     rgb(232, 176, 74); /* 手で直した欄の琥珀の枠 */
+  --exile-color-vaal-cheap:    rgb(110, 231, 183); /* 23% の境目の「安い」(A-31b、収支の緑 = emerald-300 と同じ) */
   --exile-color-vaal-mid:      rgb(138, 106, 90); /* 結果の帯: 売れる外れ */
   --exile-color-vaal-miss:     rgb(74, 62, 56); /* 結果の帯: 外れ */
   --exile-color-accent-focus:       rgb(255, 107, 98);
@@ -240,6 +241,11 @@
 [data-vaal-web] .vw-row-acts { display: inline-flex; align-items: center; gap: 6px; }
 [data-vaal-web] .vw-none { background: transparent; cursor: pointer; }
 [data-vaal-web] .vw-none.on { color: var(--exile-color-text-primary); border-color: var(--exile-color-accent-focus); background: var(--exile-color-accent-soft); font-weight: 700; }
+/* 品質 23% を買って結晶の境目 (A-31b): 23% の行の下の 1 行。安い = 緑・ほぼ境目 = 琥珀・高い = 赤 */
+[data-vaal-web] .vw-row-l small.vw-b23 { margin-top: 4px; font-size: 12px; font-weight: 600; }
+[data-vaal-web] .vw-row-l small.vw-b23.is-cheap { color: var(--exile-color-vaal-cheap); }
+[data-vaal-web] .vw-row-l small.vw-b23.is-near { color: var(--exile-color-vaal-hand); }
+[data-vaal-web] .vw-row-l small.vw-b23.is-high { color: var(--exile-color-vaal-red-hi); }
 [data-vaal-web] .vw-per.vw-unlisted { color: var(--exile-color-text-primary); font-weight: 600; }
 /* 素材の単価・確率の前提 = 1 行の要約 (✓) → 直す */
 [data-vaal-web] .vw-sumrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12px; }

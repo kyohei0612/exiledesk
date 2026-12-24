@@ -444,6 +444,20 @@ try {
   check("A-35 Web の収支の上書き (読み込み)", false, String(e).slice(0, 300));
 }
 
+// A-31b (12-25 オーナー「両方作る」): 品質 23% を買って結晶の境目 = buy23 の道の 1 回の期待の収支 + 23% の値段。当たりの率は前提から (字で書かない)
+{
+  const { buy23Line } = await bundle("src/views/gem-corrupt/buy23-line.ts", "buy23.mjs");
+  const m3 = { baseGem: 1, gcp: 2, perfectJeweller: 10, vaal: 1, uncut20: 0.5, crystal: 0.5 };
+  const a = buy23Line(m3, { level21: 9, quality23: 5, finished: 35 }, DEFAULT_PARAMS);
+  check("A-31b 境目 = 0.25 × (完成品 − 原石) − 結晶 (既定の前提)・62% は安い", Math.abs(a.line - (0.25 * 34.5 - 0.5)) < 1e-9 && a.kind === "cheap", `境目 ${a.line}・${a.kind}`);
+  const b = buy23Line(m3, { level21: 9, quality23: 5, finished: 26 }, DEFAULT_PARAMS);
+  check("A-31b 85% はほぼ境目・100% より上は高い", b.kind === "near" && buy23Line(m3, { level21: 9, quality23: 24, finished: 35 }, DEFAULT_PARAMS).kind === "high", `${b.kind}`);
+  const c = buy23Line(m3, { level21: 9, quality23: 5, finished: 35 }, { ...DEFAULT_PARAMS, crystalDestroy: 0.3 });
+  check("A-31b 前提で動く (破壊 30% → 当たり 35%)", Math.abs(c.line - (0.35 * 34.5 - 0.5)) < 1e-9, `境目 ${c.line}`);
+  const none = [buy23Line(m3, { level21: 9, quality23: null, finished: 35 }, DEFAULT_PARAMS), buy23Line(m3, { level21: 9, quality23: 5, finished: null }, DEFAULT_PARAMS, 5, { finished: true }), buy23Line({ ...m3, crystal: null }, { level21: 9, quality23: 5, finished: 35 }, DEFAULT_PARAMS)];
+  check("A-31b 23% / 完成品が空・出品なし・結晶の相場なしは出さない", none.every((x) => x === null), JSON.stringify(none));
+}
+
 // A-35 上が変わったら収支の数を既定へ (12-23) は隣の台本 (500 行の決まり、G-26d)。同じ bundle と check で回す
 await (await import("./check-gem-math-reset.mjs")).run({ bundle, check, dir });
 // A-36 お気に入りの札 = 押して開いた計算のタブ (12-23) も隣の台本。軽い件数・種固定 (全部は node scripts/check-gem-fav.mjs all)
