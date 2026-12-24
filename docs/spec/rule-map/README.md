@@ -17,7 +17,7 @@
 | G-04 | 口 | — |
 | G-05 | 印 | scripts/check-g05-names.mjs:(頭)・src/views/currency/ninja-categories.ts:SHOWN_CATEGORIES・src/views/gem-corrupt/ledger-rows.ts:crystal・src/views/gem-corrupt/material-names.ts:(頭)・src/views/gem-corrupt/material-names.ts:materialDataName ほか 4 |
 | G-06 | 印 | src/services/simulator/tree/tree-mod-kind.ts:(頭)・src/state/emulator/forge-pick.ts:(頭) |
-| G-07 | 口 | .claude/hooks/commit-more.cjs:MAP_PAPERS・.claude/hooks/exiledesk-guard.cjs:DEPTS・.claude/hooks/exiledesk-guard.cjs:OPEN・scripts/check-all.mjs:MAP_PAPERS・scripts/check-all.mjs:POE2DB_TRIGGERS ほか 17 |
+| G-07 | 口 | .claude/hooks/commit-more.cjs:MAP_PAPERS・.claude/hooks/exiledesk-guard.cjs:DEPTS・.claude/hooks/exiledesk-guard.cjs:OPEN・scripts/check-all.mjs:MAP_PAPERS・scripts/check-all.mjs:POE2DB_TRIGGERS ほか 16 |
 | G-07b | 口 | — |
 | G-08 | 口 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |

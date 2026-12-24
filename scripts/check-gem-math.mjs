@@ -458,6 +458,16 @@ try {
   check("A-31b 23% / 完成品が空・出品なし・結晶の相場なしは出さない", none.every((x) => x === null), JSON.stringify(none));
 }
 
+// A-37 (12-25 オーナー「アプリ版もUIウェブ版に統一して」): アプリの天秤は Web と同じ部品・同じ計算の入口。違いは売値の出どころ (取引所から自動) だけ
+{
+  const { readFileSync, existsSync } = await import("node:fs");
+  const src = (p) => readFileSync(p, "utf8");
+  const scales = src("src/views/VaalScales.vue"), page = src("src/web/vaal/VaalAppPage.vue"), web = src("src/web/vaal/use-vaal-web.ts"), sale = src("src/views/gem-corrupt/use-gem-sale-app.ts");
+  check("A-37 アプリの天秤は VaalAppPage (Web の部品) だけを出す・前の画面は無い", /import VaalAppPage from "\.\.\/web\/vaal\/VaalAppPage\.vue"/.test(scales) && !/GemCorrupt\.vue/.test(scales) && !existsSync("src/views/GemCorrupt.vue"), "VaalScales.vue");
+  check("A-37 アプリも Web と同じ useVaalWeb → useGemCorrupt の入口 (ペアのレート exchange を渡さない)", /useVaalWeb\(\{ sale: useGemSaleApp,/.test(page) && !/exchange/.test(page) && /useGemCorrupt\(\{ sale: opts\.sale \?\? useGemSaleManual, record: opts\.record \}\)/.test(web), "VaalAppPage.vue・use-vaal-web.ts");
+  check("A-37 アプリの売値の手直しは覚えない (Web の置き場 manualSale へ書かない)", !/writeManualSale|MANUAL_SALE_KEY/.test(sale), "use-gem-sale-app.ts");
+}
+
 // A-35 上が変わったら収支の数を既定へ (12-23) は隣の台本 (500 行の決まり、G-26d)。同じ bundle と check で回す
 await (await import("./check-gem-math-reset.mjs")).run({ bundle, check, dir });
 // A-36 お気に入りの札 = 押して開いた計算のタブ (12-23) も隣の台本。軽い件数・種固定 (全部は node scripts/check-gem-fav.mjs all)

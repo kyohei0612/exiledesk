@@ -216,9 +216,11 @@ export function setupBudget(s: Pick<GemSetup, "budget" | "budgetTyped"> | null |
   return s?.budget != null && s.budget > 0 ? s.budget : null;
 }
 /** いちばん新しく打った予算 (どのジェムでも、at の新しい順。覚えの無いジェムの既定に。12-23 デザイン部長、無ければ null) */
+/** アプリの前の予算の覚え (全ジェムで 1 つ = run-amount の appBudget) を、覚えの無い間の既定の種にする (12-25 アプリの統一。VaalAppPage が渡す) */
+let budgetSeed: TypedSale | null = null; export const seedLastBudget = (t: TypedSale | null): void => void (budgetSeed = t);
 export function lastBudgetTyped(): TypedSale | null {
   const rows = Object.values(setupSlot.data.value).filter((r) => r.budgetTyped).sort((a, b) => b.at - a.at);
-  return rows[0]?.budgetTyped ? { ...rows[0].budgetTyped } : null;
+  return rows[0]?.budgetTyped ? { ...rows[0].budgetTyped } : budgetSeed ? { ...budgetSeed } : null;
 }
 /** そのジェムで前に使った回数・比べ方・予算・前提・道 (無ければ null) */
 export function loadSetup(en: string): GemSetup | null {

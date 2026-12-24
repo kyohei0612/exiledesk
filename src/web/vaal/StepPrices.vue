@@ -91,9 +91,10 @@ const b23 = computed(() => {
   if (!b) return null;
   const u = unitFor([b.line, b.price]);
   const kind = b.kind === "cheap" ? tr("安い", "cheap") : b.kind === "near" ? tr("ほぼ境目", "near the line") : tr("高い", "expensive");
+  const cc = materialDataName("crystal");
   const head = b.line > 0
-    ? tr(`境目 ${inUnit(b.line, u)} (これより安ければ買って結晶で黒字)`, `Break-even ${inUnit(b.line, u)} (cheaper = buying + Crystallised Corruption pays)`)
-    : tr("境目なし (いくらで買っても買って結晶は赤字)", "No break-even (buying + Crystallised Corruption loses at any price)");
+    ? tr(`境目 ${inUnit(b.line, u)} (これより安ければ買って結晶で黒字)`, `Break-even ${inUnit(b.line, u)} (cheaper = buying + ${cc} pays)`)
+    : tr("境目なし (いくらで買っても買って結晶は赤字)", `No break-even (buying + ${cc} loses at any price)`);
   return { text: `${head} · ${tr(`今 ${inUnit(b.price, u)} = ${kind}`, `now ${inUnit(b.price, u)} = ${kind}`)}`, cls: `is-${b.kind}` };
 });
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */

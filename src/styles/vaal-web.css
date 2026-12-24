@@ -112,6 +112,18 @@
 [data-vaal-web] .vw-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--exile-color-border-subtle); }
 [data-vaal-web] .vw-tabs button { padding: 10px 18px; color: var(--exile-color-text-secondary); font-size: 14px; }
 [data-vaal-web] .vw-tabs button.on { color: var(--exile-color-text-primary); box-shadow: inset 0 -2px 0 var(--exile-color-vaal-red); }
+/* アプリだけ (12-25 アプリの統一、web/vaal/VaalAppPage.vue): 自動ジェム監視のタブは右端・「アプリだけ」の小札・値段の段の頭の取り直す・行の捌き速度 */
+[data-vaal-web] .vw-tabs .vw-tab-app { margin-left: auto; }
+[data-vaal-web] .vw-apponly { margin-left: 6px; padding: 0 6px; border: 1px solid var(--exile-color-vaal-hand); border-radius: 999px; color: var(--exile-color-vaal-hand); font-size: 11px; font-style: normal; }
+[data-vaal-web] .vw-apphead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 2px 0 8px; font-size: 12px; }
+[data-vaal-web] .vw-refetch { cursor: pointer; background: transparent; }
+[data-vaal-web] .vw-refetch.on { border-color: var(--exile-color-vaal-red-edge); color: var(--exile-color-vaal-red-hi); }
+[data-vaal-web] .vw-refetch:disabled { opacity: 0.5; cursor: default; }
+[data-vaal-web] .vw-row-l small.vw-appflow { margin-top: 3px; }
+[data-vaal-web] .vw-appflow-speed { font-size: 11px; }
+[data-vaal-web] .vw-appflow-speed.is-fast { color: var(--exile-color-vaal-cheap); }
+[data-vaal-web] .vw-appflow-speed.is-normal { color: var(--exile-color-vaal-hand); }
+[data-vaal-web] .vw-appflow-speed.is-slow { color: var(--exile-color-vaal-red-hi); }
 [data-vaal-web] .vw-tabs b { margin-left: 6px; font-weight: 400; font-size: 11px; color: var(--exile-color-text-tertiary); }
 
 /* 段の枠 (① 〜 ④)。まだの段は薄く */

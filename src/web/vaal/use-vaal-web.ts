@@ -8,7 +8,8 @@
  *   - U1T (12-21): ジェムを開く 1 つの口 openGem (最近見た・回数・比べ方・前提・道を覚えた形で開く)、「この収支を履歴に残す」。
  *     覚える所はジェム部長の口 (gem-corrupt/vaal-memory.ts) だけを呼ぶ
  */
-import { computed, nextTick, ref, shallowRef, watch, type ComputedRef } from "vue";
+import { computed, nextTick, ref, shallowRef, watch, type Component, type ComputedRef } from "vue";
+import type { RecordHistory, SaleSource } from "../../views/gem-corrupt/gem-sources";
 import { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
 import { setManualBasePrice, useGemSaleManual } from "../../views/gem-corrupt/use-gem-sale-manual";
 import { saleKeyOf, type EachKey, type RowKey } from "../../views/gem-corrupt/ledger-book";
@@ -53,8 +54,20 @@ export interface RouteView {
   chosen: boolean;
 }
 
-export function useVaalWeb() {
-  const g = useGemCorrupt({ sale: useGemSaleManual });
+/**
+ * アプリが同じ画面を使う時の口 (12-25 アプリの統一、オーナー「違うのはトレードの検索が自動なところ以外は一緒なはず」)。
+ * sale = 売値の出どころ (アプリ = 取引所から自動 + 手の値、use-gem-sale-app.ts)、record = 経路の比べを残す口、
+ * extras = 取引所の自動検索から来る札だけ (値段の段の頭の「取り直す」・行ごとの捌き速度)。Web は何も渡さない (取引所・Tauri の物を読まない)
+ */
+export interface VaalAppOptions {
+  sale?: SaleSource;
+  record?: RecordHistory;
+  extras?: { head?: Component; row?: Component };
+}
+export function useVaalWeb(opts: VaalAppOptions = {}) {
+  const g = useGemCorrupt({ sale: opts.sale ?? useGemSaleManual, record: opts.record });
+  /** アプリだけの札 (Web は null) */
+  const app = opts.extras ?? null;
   const attempts = g.attempts;
   /** Web の最も得 (n 回の収支の期待値が一番大きい道)。下の webBest を写す。帳簿の道の既定にも使う */
   const webBestId = ref<RouteId | null>(null);
@@ -262,6 +275,6 @@ export function useVaalWeb() {
   }
   watch([ledgerAttempts, () => exact.totals.value.profit], () => (kept.value = false));
 
-  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetTyped, budgetExalted, budgetEmpty, budgetTouched, budgetNeed, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, setSale, editAbove, goEditAbove, openGem, openLast, keepRecord, kept };
+  return { g, ledger, exact, attempts, ledgerAttempts, compareMode, budgetTyped, budgetExalted, budgetEmpty, budgetTouched, budgetNeed, saleCurs, salesReady, resultsOpen, moreOpen, ledgerOpen, views, chosen, others, chooseRoute, clearSale, setMaterial, setSale, editAbove, goEditAbove, openGem, openLast, keepRecord, kept, app };
 }
 export type VaalWeb = ReturnType<typeof useVaalWeb>;

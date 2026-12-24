@@ -38,7 +38,7 @@ export interface GemSaleApi {
    */
   typedSale?: Ref<Record<SaleKey, TypedSale | null>>;
   /** Web だけ: 出品なしの印 (A-34、行ごと)。値段を打つと外れる。setSaleNone(key, true) は打った値段を消して印を付ける */
-  saleNone?: Ref<Unlisted>;
+  saleNone?: Readonly<Ref<Unlisted>>;
   setSaleNone?: (key: SaleKey, on: boolean) => void;
   /**
    * アプリだけ: 上 (① 売値) で手で直した売値 (高貴、行ごと)。直した行は取り直しでも上書きしない (A-35 12-23、値段は上 1 か所)。
