@@ -56,6 +56,8 @@ const PROTECTED = [
   String.raw`scripts\/check-(client-100|poe2db-100|client-vs-db-100|currency-db-100)\.mjs`, String.raw`scripts\/admin\/log\.mjs`,
   // 12-24 オーナー「置いて」: check-client-100 の 10 番が回すホバーの表の照らしと入口
   String.raw`scripts\/(_base-info-sync\.mjs|_base-info-sync-entry\.ts)`,
+  // 12-24 オーナー「おいてだしてたてて」: カレンシー相場のタブ「ユニーク」の見張り (A-19b)
+  String.raw`scripts\/check-app-unique\.mjs`,
   // 1215-C-04・1215-C-05: 見張りの中身 (probe・poe2db の照らしの台本・見本の json)。golden のテスト本体と控えはここでなく commit の文で縛る (下の goldenBreaks、1215-R2-3)。
   //   手で回す試しの probe (_<名前>-probe.config / .test) は見張りの入口から回らないので守りの外 (回るようになれば check-guard-list が赤にする)
   String.raw`scripts\/[\w.-]+\.probe\.ts`, String.raw`scripts\/audit-poe2db[\w-]*\.mjs`,
