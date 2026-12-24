@@ -21,14 +21,15 @@ function rngOf(seed: number): () => number {
   };
 }
 
-/** 回す場面: ベース・打つ手 (始めの品を作る)・持つ物 (null = 持たない) */
-const SCENES: Array<{ name: string; base: string; prep: string[]; held: string | null; seed: number }> = [
+/** 回す場面: ベース・打つ手 (始めの品を作る)・持つ物 (null = 持たない)・tiny = 写しのデータで、その部位の一般のサフィックスの最初の MOD の付く段 1 つを重み 0.001 に */
+const SCENES: Array<{ name: string; base: string; prep: string[]; held: string | null; seed: number; tiny?: true }> = [
   { name: "指輪 ノーマル 持たない", base: "Gold Ring", prep: [], held: null, seed: 1 },
   { name: "指輪 レア 持たない", base: "Gold Ring", prep: ["alchemy"], held: null, seed: 2 },
   { name: "杖 レア 持たない", base: "Volatile Wand", prep: ["alchemy"], held: null, seed: 3 },
   { name: "指輪 ノーマル 錬金", base: "Gold Ring", prep: [], held: "alchemy", seed: 4 },
   { name: "アミュレット ノーマル 錬金", base: "Gold Amulet", prep: [], held: "alchemy", seed: 5 },
-  { name: "ジュエル ノーマル 錬金", base: "Diamond", prep: [], held: "alchemy", seed: 12 }, // M-43b の「1 度も出なかった」段。1.0 は杖で出なくなったので重みが未公開のジュエル
+  // M-43b の「1 度も出なかった」段。本物の重みの小ささに頼ると数が載るたびに消える (12-24 に重み 1 の段が無くなった) ので、写しの段 1 つを重み 0.001 に
+  { name: "ジュエル ノーマル 錬金 (重み 0.001 の段)", base: "Diamond", prep: [], held: "alchemy", seed: 12, tiny: true },
   { name: "指輪 レア エクザルト", base: "Gold Ring", prep: ["alchemy"], held: "exalt", seed: 6 },
   { name: "指輪 レア カオス", base: "Gold Ring", prep: ["alchemy"], held: "chaos", seed: 7 },
   { name: "指輪 レア 骨", base: "Gold Ring", prep: ["alchemy"], held: "desecrate", seed: 8 },
@@ -49,13 +50,26 @@ function stateOf(r: ListRow, heldOn: boolean, boneHeld: boolean, w: number, unse
   return unseen ? "unseen" : "heldNo";
 }
 
+/** 写しのデータ: 部位の一般のサフィックスの最初の MOD の、アイテムレベル 82 で付く最初の段を重み 0.001 に (本番のデータは変えない) */
+function tinyData(data: PatchData, base: string): PatchData {
+  const cls = freshItem(data, base, 82).cls;
+  const id = cls.pools.normal.suffixes.find((x) => data.mods.get(x)?.tiers.some((t) => t.ilvl <= 82 && t.weight > 0));
+  if (!id) return data;
+  const m = data.mods.get(id)!;
+  const i = m.tiers.findIndex((t) => t.ilvl <= 82 && t.weight > 0);
+  const mods = new Map(data.mods);
+  mods.set(id, { ...m, tiers: m.tiers.map((t, j) => (j === i ? { ...t, weight: 0.001 } : t)) });
+  return { ...data, mods };
+}
+
 /** M-43: 場面ごとに全部の行を回し、(持つ / 持たない, 状態, 出し方) の数え */
 export function heldCases(): { cells: Record<string, number>; scenes: string[]; rows: number; tiers: number } {
-  const data: PatchData = loadPatchSync();
+  const live: PatchData = loadPatchSync();
   const cells: Record<string, number> = {};
   const scenes: string[] = [];
   let rows = 0, tiers = 0;
   for (const sc of SCENES) {
+    const data = sc.tiny ? tinyData(live, sc.base) : live;
     const rng = rngOf(sc.seed);
     let item: StageItem = freshItem(data, sc.base, 82);
     for (const k of sc.prep) item = applyCurrency(data, item, k, rng).item;

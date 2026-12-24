@@ -142,15 +142,23 @@ describe("エンジンの決まり (設計図の番号)", () => {
   it("E-88a: 回して数える表 (錬金) は、付く候補を「数字のある物」か「出なかったが付く」の印で全部持つ。どちらにも無いのは本当に付かない物だけ", () => {
     // 元はグラスピングメイル (オーナー 11-12) だが、E-18c で新品が MOD なしのレアになり錬金を打てない。
     // 白からある首飾り (Gold Amulet。前の Absent Amulet も 12-24 から E-18c でレアから) で見る: 重みのごく小さい MOD は決まった回数では出ないことが多い。それでも付く候補なので印に入る
-    const amu = freshItem(data, "Gold Amulet", 82);
+    // 例は本物の重みに頼らない (12-24 に重み 1 の段が無くなり例が消えた。poe2db の数が載るたびに消えないよう、写しの MOD 1 つの段を 0.001 に)
+    const amu0 = freshItem(data, "Gold Amulet", 82);
+    const tinyId = amu0.cls.pools.normal.suffixes.find((id) => data.mods.get(id)!.tiers.some((t) => t.ilvl <= 82 && t.weight > 0))!;
+    const tinyMod = data.mods.get(tinyId)!;
+    const tinyTier = tinyMod.tiers.findIndex((t) => t.ilvl <= 82 && t.weight > 0);
+    const mods = new Map(data.mods);
+    mods.set(tinyId, { ...tinyMod, tiers: tinyMod.tiers.map((t, i) => (i === tinyTier ? { ...t, weight: 0.001 } : t)) });
+    const tinyData = { ...data, mods };
+    const amu = freshItem(tinyData, "Gold Amulet", 82);
     expect(amu.rarity).toBe("normal");
-    const h = heldOdds(data, amu, "alchemy", [])!;
+    const h = heldOdds(tinyData, amu, "alchemy", [])!;
     expect(h, "Gold Amulet の錬金の表").toBeTruthy();
     const pool = [...amu.cls.pools.normal.prefixes, ...amu.cls.pools.normal.suffixes];
     for (const id of pool) expect(h.byMod.has(id) || !!h.unseen?.has(id), `Gold Amulet の ${id}`).toBe(true);
-    expect(h.unseen?.size ?? 0).toBeGreaterThan(0);
+    expect(h.unseen?.get(tinyId) ?? [], `重み 0.001 にした ${tinyId} の段 ${tinyTier}`).toContain(tinyTier);
     for (const [id, tiers] of h.unseen!) {
-      const m = data.mods.get(id)!;
+      const m = tinyData.mods.get(id)!;
       for (const i of tiers) {
         expect(m.tiers[i]!.weight, `${id} の段 ${i}`).toBeGreaterThan(0);
         expect(h.byMod.get(id)?.tiers.some((t) => t.index === i) ?? false).toBe(false);
