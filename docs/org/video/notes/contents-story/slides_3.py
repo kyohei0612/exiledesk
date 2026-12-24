@@ -44,7 +44,7 @@ S3_DREAM = S("3-04-paracosm", "鴉の悪夢", 9, 10, lambda w: [
 S3_BOSS = S("3-05-boss", "ボス 鴉の欺く者", 11, 13, lambda w: [
     scene("deliriumhub", dim=0.82),
     chip("ボスは、その鴉？", 160, 220, PINK, size=44, L=0, o=0.1),
-    face("", "鴉の欺く者", "ボス", 160, 330, w=340, h=330, file=RAVEN, color=RED, fit="center/contain", L=1, o=0.2, se="plaque"),
+    face("", "鴉の欺く者", "ボス", 160, 330, w=340, h=330, file=RAVEN, color=RED, fit="center/contain", L=1, o=0.2, se="plaque", fx="fade"),
     row("誰？", "欺く ＝ だます<br>人の心をくるわせる鴉", 320, GOLD, x=560, w=1200, L=1, o=w(1, "欺く ＝", -0.3)),
     row("なぜ戦う？", "「奴は神々に同士討ちをさせたこともある」<br>止めないと 世界中がくるう", 540, RED, x=560, w=1200, L=2, o=0.2)])
 
@@ -53,7 +53,7 @@ S3_BOY = S("3-06-boy", "倒すと", 14, 16, lambda w: [
     chip("倒したら、どうなった？", 160, 220, PINK, size=44, L=0, o=0.1),
     face(BOY, "少年", "鴉の昔の姿", 160, 330, w=300, h=280, color=GOLD, L=1, o=0.2, se="plaque"),
     quote("兎を追いかけてたんだ……<br>そしたら……化け物に見つかって", "少年", 520, 330, 1200, size=44, L=1, o=w(1, "兎を", -0.4)),
-    quote("教えてくれたんだ……<br>皆の苦しみを長引かせる方法を", "少年", 520, 600, 1200, size=44, L=2, o=w(2, "教えて", -0.4))])
+    quote("教えてくれたんだ……<br>皆の苦しみを長引かせる方法を", "少年", 520, 600, 1200, size=44, L=2, o=w(2, "教えて", -0.4), fx="fade")])
 
 S3_SPIRIT = S("3-07-spirit", "少年の言葉", 17, 17, lambda w: [
     scene("deliriumhub", dim=0.82),

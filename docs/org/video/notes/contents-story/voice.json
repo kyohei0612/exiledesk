@@ -1,0 +1,787 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_b72b33750683a67c91db.wav",
+   "sec": 4.032,
+   "spoken": "エンドゲームのコンテンツのストーリーを、全部ざっと紹介するのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_fdf9980c788e6d0b86f2.wav",
+   "sec": 5.701,
+   "spoken": "マップに出てくるおまけの仕掛けをリーグと呼ぶの。リーグごとに頼みに来る人がいて、それぞれのお話があるのよ。"
+  }
+ ],
+ "0-02-order": [
+  {
+   "wav": "cache/voice/metan_9304a9d8a72a39701866.wav",
+   "sec": 5.135,
+   "spoken": "今日は七つ。誰が頼むか、何が起きるか、ボスは誰か、倒すとどうなるか、の順で話すわ。"
+  },
+  {
+   "wav": "cache/voice/metan_009a325d5912c7f90869.wav",
+   "sec": 3.456,
+   "spoken": "ネタばらしは最後までするから、自分の目で見たい人は気をつけてね。"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_e0c00ae53f643df3210f.wav",
+   "sec": 3.119,
+   "spoken": "まずはアビスなのだ。アビスって、なんなのだ？"
+  }
+ ],
+ "1-01-well": [
+  {
+   "wav": "cache/voice/metan_f9921b89cc0c082b16d9.wav",
+   "sec": 5.402,
+   "spoken": "アビス＝地の底の世界のこと。アクト2で地面の裂け目をたどると、深い穴魂の井戸に着くの。"
+  },
+  {
+   "wav": "cache/voice/metan_acf393aefbf445e56e41.wav",
+   "sec": 6.222,
+   "spoken": "そこにいたのが、なぞの人シン。シンいわく彼らは光なきもの。アビサル。魂の井戸からうまれしものだ。"
+  }
+ ],
+ "1-02-kulemak": [
+  {
+   "wav": "cache/voice/metan_d36b64f62101dee574de.wav",
+   "sec": 5.615,
+   "spoken": "アビサル＝井戸から生まれる、死なない軍勢。親玉はリッチの王、不死をきわめしもの、クーラマクだ。"
+  },
+  {
+   "wav": "cache/voice/metan_bbc0d2841a0cd12fb094.wav",
+   "sec": 4.901,
+   "spoken": "リッチ＝死んだあとも動く魔術師。クーラマクは、そのリッチの王たちを従える王よ。"
+  }
+ ],
+ "1-03-creature": [
+  {
+   "wav": "cache/voice/zundamon_47f3615e3ad3a0fb3ab4.wav",
+   "sec": 2.581,
+   "spoken": "エンドゲームでは、だれが頼んでくるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c33fc45495195b82de92.wav",
+   "sec": 5.582,
+   "spoken": "井戸にいるさまよう化け物よ。アビサルの下僕だけど害意はない。われは見て待つ。われは仕える。"
+  },
+  {
+   "wav": "cache/voice/metan_15b4052221531f50bb17.wav",
+   "sec": 4.832,
+   "spoken": "化け物はシンを見て美徳の盗人！クーラマクの火花をぬすみしもの！とさけんだ事もあるの。"
+  }
+ ],
+ "1-04-wound": [
+  {
+   "wav": "cache/voice/metan_924b6657cb76c06d5fd9.wav",
+   "sec": 6.164,
+   "spoken": "頼みは傷を……閉じるのだ。傷＝地面の大きな裂け目。そこから魂があふれて、井戸が育ってしまうの。"
+  },
+  {
+   "wav": "cache/voice/metan_587221b26f632d48827f.wav",
+   "sec": 6.591,
+   "spoken": "裂け目を閉じて奥のボスを倒すとクーラマクの招待状が手に入るわ。化け物いわくクーラマクが呼んでいる。聞こえるか？。"
+  }
+ ],
+ "1-05-boss": [
+  {
+   "wav": "cache/voice/zundamon_287b7e3d3a87651147ec.wav",
+   "sec": 1.728,
+   "spoken": "ボスは、クーラマクなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_12645fdc7ff2ba5c70c6.wav",
+   "sec": 5.262,
+   "spoken": "ううん。井戸の底のボスはクーラマクの器。器＝入れ物。本人じゃなくて、その入れ物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_4c53bee51eb9df01faa0.wav",
+   "sec": 4.89,
+   "spoken": "化け物は長く、こなたらは苦しみすぎた。クーラマクの終わらない戦いを止めてほしいのね。"
+  }
+ ],
+ "1-06-after": [
+  {
+   "wav": "cache/voice/zundamon_e398a108f84ddf0b5130.wav",
+   "sec": 1.397,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c045693cbc9db9aa6066.wav",
+   "sec": 4.937,
+   "spoken": "化け物いわく器……そう。彼には火花がない。クーラマクは力を必要としている。"
+  },
+  {
+   "wav": "cache/voice/metan_6563d2f8c87efd92bcb5.wav",
+   "sec": 4.954,
+   "spoken": "しかもクーラマクが目覚めつつある。倒したのは入れ物だけで、本人はこれから目を覚ますのね。"
+  }
+ ],
+ "1-07-sum": [
+  {
+   "wav": "cache/voice/metan_a757d8a962af54ed0ecb.wav",
+   "sec": 4.869,
+   "spoken": "まとめ。クーラマクの器は倒したけど、王のクーラマク本人は、まだ目覚めつつあるの。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_8c7645a76d734da0445c.wav",
+   "sec": 3.066,
+   "spoken": "次はブリーチなのだ。だれが頼んでくるのだ？"
+  }
+ ],
+ "2-01-ailith": [
+  {
+   "wav": "cache/voice/metan_5ce8054c3582ab905a96.wav",
+   "sec": 5.513,
+   "spoken": "エイリスよ。我が名はエイリス、炎の守護者の創立者だ。創立者＝はじめに作った人のこと。"
+  },
+  {
+   "wav": "cache/voice/metan_40c0827cefefb667fc53.wav",
+   "sec": 5.946,
+   "spoken": "ブリーチ＝別の世界とつながった裂け目。そこからハイヴボーンという生き物が、レイクラストを侵略しに来るの。"
+  }
+ ],
+ "2-02-keepers": [
+  {
+   "wav": "cache/voice/metan_20f6e8bbe86be6d88e10.wav",
+   "sec": 4.651,
+   "spoken": "エイリスいわく彼らは一つの精神に支配されて動いており……私たちの破滅を意味する。"
+  },
+  {
+   "wav": "cache/voice/metan_12bbdc4356183b409601.wav",
+   "sec": 5.961,
+   "spoken": "拠点は守護者の修道院。そこに眠るゆめみびとが、夢でおつげをくれるの。おつげ＝指図のことね。"
+  }
+ ],
+ "2-03-wake": [
+  {
+   "wav": "cache/voice/zundamon_97edc55363297d813590.wav",
+   "sec": 1.109,
+   "spoken": "何が起きるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7b2ebb9c236fbf9d2ac6.wav",
+   "sec": 6.341,
+   "spoken": "敵の巣の大物を二体倒して、その肉をゆめみびとに捧げると、ゆめみびとが目を覚ますの。私は……復活した。"
+  },
+  {
+   "wav": "cache/voice/metan_290b6795962a29d6eb3f.wav",
+   "sec": 4.693,
+   "spoken": "ゆめみびといわくゾフ、えしゅ、トゥル、そしてウールネトル……我々の融合は失敗した。"
+  }
+ ],
+ "2-04-xesht": [
+  {
+   "wav": "cache/voice/metan_2c23c2476b90d189f5c5.wav",
+   "sec": 5.455,
+   "spoken": "融合＝体を一つにまとめること。ゆめみびとも王たちの仲間だったけど、まとまる前に逃げたの。"
+  },
+  {
+   "wav": "cache/voice/metan_7018e073d5ffa582b4b7.wav",
+   "sec": 4.581,
+   "spoken": "残った王たちはだが彼らは……ゼシュトとなった。混ざって、一つの化け物になったのね。"
+  }
+ ],
+ "2-05-boss": [
+  {
+   "wav": "cache/voice/zundamon_86f3ead23fddd703e1e2.wav",
+   "sec": 1.771,
+   "spoken": "ボスは、そのゼシュトなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_699d2649f6f7dd3cf39a.wav",
+   "sec": 4.681,
+   "spoken": "そう。キーのボスは一つの我ら、ゼシュト。ハイヴボーンを動かす頭と読めるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_158f18371bb7ad1f5141.wav",
+   "sec": 4.256,
+   "spoken": "供物の肉の力で敵の世界、歪んだ領域に入って、エイリスと一緒に戦うの。"
+  }
+ ],
+ "2-06-twist": [
+  {
+   "wav": "cache/voice/metan_1a565501b5cb448e6321.wav",
+   "sec": 3.456,
+   "spoken": "倒すとゆめみびとは終わった！ゼシュトは……滅びた！と喜ぶわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_cdd023c64f289b619032.wav",
+   "sec": 1.525,
+   "spoken": "めでたしめでたしなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1c180df1a42ffb0998ae.wav",
+   "sec": 5.161,
+   "spoken": "それが、どんでん返し。エイリスがこっそり打ち明けるの。ゆめみびとは真実を話していない。"
+  }
+ ],
+ "2-07-dream": [
+  {
+   "wav": "cache/voice/metan_d0ee4e53e42976f1057b.wav",
+   "sec": 6.085,
+   "spoken": "奴らが我々を喰らおうとする一方で、彼は我々を支配しようとしている。支配＝思いどおりに動かすこと。"
+  },
+  {
+   "wav": "cache/voice/metan_68861e7d3d9efd870cbe.wav",
+   "sec": 4.581,
+   "spoken": "そしてそれが……チャユラの歪んだ夢なのだ。チャユラは、ゆめみびとの本当の名前よ。"
+  }
+ ],
+ "2-08-sum": [
+  {
+   "wav": "cache/voice/metan_4600114c9f31d0e8e649.wav",
+   "sec": 5.119,
+   "spoken": "まとめ。ゼシュトは倒したけど、ゆめみびとの正体はチャユラ。人を支配しようとしているの。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_8d55e39a6d954296b2fb.wav",
+   "sec": 3.183,
+   "spoken": "次はデリリウムなのだ。だれが頼んでくるのだ？"
+  }
+ ],
+ "3-01-madox": [
+  {
+   "wav": "cache/voice/metan_e46480044535e6e22d5e.wav",
+   "sec": 4.986,
+   "spoken": "マドックス長老よ。クリアール山に住むアズメリという人たちの長老、つまりまとめ役ね。"
+  },
+  {
+   "wav": "cache/voice/metan_15a52424c3ae76d68fe4.wav",
+   "sec": 5.21,
+   "spoken": "デリリウム＝心をくるわせる霧。長老はその中にとらわれていて、助けるところから始まるの。"
+  }
+ ],
+ "3-02-owl": [
+  {
+   "wav": "cache/voice/metan_57dd8dfa542a197a87e2.wav",
+   "sec": 3.834,
+   "spoken": "長老いわく冬の梟が儂に語りかけた。彼の敵が戻ってきたと。"
+  },
+  {
+   "wav": "cache/voice/metan_dc0ca93c5f5318717e82.wav",
+   "sec": 4.986,
+   "spoken": "戻ってきた敵が鴉のトリックスター……名と顔のおおきもの。トリックスター＝人をだます者ね。"
+  }
+ ],
+ "3-03-poem": [
+  {
+   "wav": "cache/voice/zundamon_5c24628a670cda5adc88.wav",
+   "sec": 1.568,
+   "spoken": "鴉は、どんなやつなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8909df0726cd1abd754b.wav",
+   "sec": 5.775,
+   "spoken": "長老のたみの詩『鴉と兎』は霜と石の中捨てられし子ありと始まるの。山に捨てられた子のお話よ。"
+  },
+  {
+   "wav": "cache/voice/metan_33c8ea347efcde9c988a.wav",
+   "sec": 4.986,
+   "spoken": "村は子をむかえたけど作物は腐り、群れは死ぬ。村は子のせいにして、森へ追い出したの。"
+  }
+ ],
+ "3-04-paracosm": [
+  {
+   "wav": "cache/voice/metan_cd30676f0f1bf0b71167.wav",
+   "sec": 4.954,
+   "spoken": "すると悪夢に苛まれ、村は狂気に堕ち。村は悪い夢で、おかしくなってしまったの。"
+  },
+  {
+   "wav": "cache/voice/metan_1704ff65be4ca4798197.wav",
+   "sec": 5.173,
+   "spoken": "長老と一緒に鴉の悪夢をくぐりぬけて、最後は鏡の向こうの世界、パラコズムへ入るのよ。"
+  }
+ ],
+ "3-05-boss": [
+  {
+   "wav": "cache/voice/zundamon_a553647021f79c36031c.wav",
+   "sec": 1.429,
+   "spoken": "ボスは、その鴉なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4131893eadce80197f4c.wav",
+   "sec": 5.305,
+   "spoken": "そう。キーのボスは鴉の欺く者。欺く＝だますこと。人の心をくるわせる、あの鴉よ。"
+  },
+  {
+   "wav": "cache/voice/metan_0f3e4a58dc53273b2f6f.wav",
+   "sec": 5.253,
+   "spoken": "長老いわく奴は神々に同士討ちをさせたこともある。止めないと、世界中がくるってしまうの。"
+  }
+ ],
+ "3-06-boy": [
+  {
+   "wav": "cache/voice/zundamon_6948dd24cd1f3044654a.wav",
+   "sec": 1.707,
+   "spoken": "倒したら、どうなったのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ba26c547bcb106a7b28a.wav",
+   "sec": 5.455,
+   "spoken": "鴉は少年の姿にもどって話しだすの。兎を追いかけてたんだ……そしたら……化け物に見つかって。"
+  },
+  {
+   "wav": "cache/voice/metan_0e8b91f7418e234513dd.wav",
+   "sec": 5.701,
+   "spoken": "教えてくれたんだ……皆の苦しみを長引かせる方法を。化け物が、少年に悪い力を教えたのね。"
+  }
+ ],
+ "3-07-spirit": [
+  {
+   "wav": "cache/voice/metan_0190599c2bbdcb013fc6.wav",
+   "sec": 3.925,
+   "spoken": "そして精霊様は僕をあの化け物の所へ連れて行って、見殺しにしたんだ。"
+  }
+ ],
+ "3-08-sum": [
+  {
+   "wav": "cache/voice/metan_7b03801705f60bf01b84.wav",
+   "sec": 6.569,
+   "spoken": "まとめ。鴉の欺く者は、もとは村を追われた少年。化け物に悪い力を教わって、人をくるわせる鴉になったの。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_47fb1241c2501738d763.wav",
+   "sec": 3.109,
+   "spoken": "次はリチュアルなのだ。だれが頼んでくるのだ？"
+  }
+ ],
+ "4-01-aoife": [
+  {
+   "wav": "cache/voice/metan_a3419c8d00c405b78a31.wav",
+   "sec": 6.068,
+   "spoken": "イーファという女の人の霊よ。霊＝死んだ人のたましい。名もなきものたちの王……霧の王に殺されたの。"
+  },
+  {
+   "wav": "cache/voice/metan_4f6b99bbf7e6c944c754.wav",
+   "sec": 5.189,
+   "spoken": "しかも霧の王は私の肉体を支配している。頼みは私の安息のために、体を取り戻して。"
+  }
+ ],
+ "4-02-mist": [
+  {
+   "wav": "cache/voice/metan_1d26d2b3793279d4a98d.wav",
+   "sec": 5.381,
+   "spoken": "安息＝やすらかに休むこと。霧の王は王なんかじゃなくて、名前を付けられて生まれた悪魔なの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_97edc55363297d813590.wav",
+   "sec": 1.109,
+   "spoken": "何が起きるのだ？"
+  }
+ ],
+ "4-03-caer": [
+  {
+   "wav": "cache/voice/metan_ed922369d8a3f417286d.wav",
+   "sec": 5.509,
+   "spoken": "拠点はカイルタルス。ここでは名前に大きな力があって、イーファもここで私の名を言ってはならないわ！。"
+  },
+  {
+   "wav": "cache/voice/metan_5dc7d57962bc9810dae4.wav",
+   "sec": 6.819,
+   "spoken": "作戦は王をだますこと。やつの儀式を行い、貢物を捧げるの。貢物＝ささげもの。そうして王に会いに行くのよ。"
+  }
+ ],
+ "4-04-king": [
+  {
+   "wav": "cache/voice/metan_afa4984836c07767a63b.wav",
+   "sec": 3.631,
+   "spoken": "一人目のボスは霧の王。倒して、イーファの体を取り戻すの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_ff2959ee1d04553a9e67.wav",
+   "sec": 2.272,
+   "spoken": "これでイーファは、やっと休めるのだ？"
+  }
+ ],
+ "4-05-mhacha": [
+  {
+   "wav": "cache/voice/metan_ea9e385d68bbebdecfff.wav",
+   "sec": 5.567,
+   "spoken": "それが、休めないの。そこへ女神の化身マハの声が届くわ。化身＝姿を変えて現れたものよ。"
+  },
+  {
+   "wav": "cache/voice/metan_ebab635ef712160e9635.wav",
+   "sec": 4.357,
+   "spoken": "霧の王は私たちの悲しみの始まりでした。ですがボダックが……その終わりです。"
+  },
+  {
+   "wav": "cache/voice/metan_7a3240b323b84f6c02df.wav",
+   "sec": 6.143,
+   "spoken": "ボダックは闇そのものの戦士です。女神の三姉妹が、結界の下に封じていたの。結界＝守りのかべよ。"
+  }
+ ],
+ "4-06-bodach": [
+  {
+   "wav": "cache/voice/metan_6b77d2cbe48847c33f9f.wav",
+   "sec": 5.327,
+   "spoken": "闇の中で戦うには、戦士はこの世での名を捨てなければいけません。名を捨てて、闇へ入るのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e398a108f84ddf0b5130.wav",
+   "sec": 1.397,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_5f80a02d3b5f9e7483e2.wav",
+   "sec": 4.053,
+   "spoken": "イーファは闇は追い返され……名もなきものたちには勝ち目はなくなったと喜ぶわ。"
+  }
+ ],
+ "4-07-rest": [
+  {
+   "wav": "cache/voice/metan_b6e6c6fe9c12ebc26fe0.wav",
+   "sec": 4.122,
+   "spoken": "そして感じるわ……ついに休むことができるのね。イーファは、やっと休めたの。"
+  },
+  {
+   "wav": "cache/voice/metan_18a19c5581d4f7def692.wav",
+   "sec": 5.556,
+   "spoken": "小話。ドルイドで遊ぶと、イーファはここにいるわ、私の愛。ドルイドの亡くなった連れ合いなの。"
+  }
+ ],
+ "4-08-sum": [
+  {
+   "wav": "cache/voice/metan_490173942672e1cb8082.wav",
+   "sec": 4.133,
+   "spoken": "まとめ。イーファの頼みで霧の王とボダックを倒して、イーファを休ませたの。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_4583c7bc5fd51ed76de3.wav",
+   "sec": 3.429,
+   "spoken": "次はエクスペディションなのだ。だれが頼んでくるのだ？"
+  }
+ ],
+ "5-01-dannig": [
+  {
+   "wav": "cache/voice/metan_6752f7e27144199a427e.wav",
+   "sec": 4.677,
+   "spoken": "ダニグたちカルグール人よ。カルグール＝海の向こうにある、ダニグたちの故郷の国。"
+  },
+  {
+   "wav": "cache/voice/metan_b33637ba69016e6bf5cd.wav",
+   "sec": 8.745,
+   "spoken": "舞台はみなとまちキングスマーチ。ダニグいわく穢れそのものは止められたが、衝撃波が圧倒的だった。本筋の大災害で、町は全部破壊されちまったの。"
+  }
+ ],
+ "5-02-flame": [
+  {
+   "wav": "cache/voice/metan_c19c21c3c09771f85e16.wav",
+   "sec": 5.317,
+   "spoken": "探すのは、昔の遠征隊の宝トリスケリオンフレイム。遠征隊＝遠くへ調べに行く一団よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d5fd59a8c4e2236ccc52.wav",
+   "sec": 1.867,
+   "spoken": "その宝は、どこへいったのだ？"
+  }
+ ],
+ "5-03-olroth": [
+  {
+   "wav": "cache/voice/metan_5e9c020a08e90bd6ae6c.wav",
+   "sec": 4.677,
+   "spoken": "遠征隊の頭の一人、オルロスが盗んでいったの。オルロスはダニグのご先祖さまよ。"
+  },
+  {
+   "wav": "cache/voice/metan_d3ef6c346b61be554cdc.wav",
+   "sec": 5.285,
+   "spoken": "オルロスは禁断の魔石を最初に使い始めた者だった。禁断＝使ってはいけないということ。"
+  }
+ ],
+ "5-04-comet": [
+  {
+   "wav": "cache/voice/zundamon_97edc55363297d813590.wav",
+   "sec": 1.109,
+   "spoken": "何が起きるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7bff67e1805b18e12ef4.wav",
+   "sec": 6.042,
+   "spoken": "島々をめぐってオルロスを追う途中、町の近くに隕石が落ちるの。まわりには結界があって、近づけないわ。"
+  },
+  {
+   "wav": "cache/voice/metan_80c89f88ee08cedf581f.wav",
+   "sec": 4.069,
+   "spoken": "そこでダニグ。トリスケリオンフレイムはあらゆる脅威を追い払うと言われていた。"
+  }
+ ],
+ "5-05-olboss": [
+  {
+   "wav": "cache/voice/metan_9fcab21b6ee8c215f74f.wav",
+   "sec": 5.135,
+   "spoken": "一人目のボスはオルロス。炎を取り戻すために倒すけど、炎はその戦いで砕けてしまうの。"
+  }
+ ],
+ "5-06-forge": [
+  {
+   "wav": "cache/voice/metan_bd7b84969e1cda6b2499.wav",
+   "sec": 4.581,
+   "spoken": "そこでダニグとファロウが鍛え直すわ。鍛え直す＝熱してたたいて作り直すことよ。"
+  },
+  {
+   "wav": "cache/voice/metan_eebb11a2341754104de5.wav",
+   "sec": 5.44,
+   "spoken": "町の商売人のログという人もエゾミアとカルグールのるーんかじが共同作業をするのは初めてかもしれない！。"
+  }
+ ],
+ "5-07-aberration": [
+  {
+   "wav": "cache/voice/metan_9855f97e540ac3ebf152.wav",
+   "sec": 3.701,
+   "spoken": "炎で結界を解いて隕石を調べると、二人目のボス、異形が出るの。"
+  },
+  {
+   "wav": "cache/voice/metan_93a17f04a06075ed0c7f.wav",
+   "sec": 5.317,
+   "spoken": "ファロウいわくまるでヴェリシウムと穢れが……融合したみたいだ。ヴェリシウム＝隕石の不思議な素材よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e398a108f84ddf0b5130.wav",
+   "sec": 1.397,
+   "spoken": "倒すと、どうなるのだ？"
+  }
+ ],
+ "5-08-win": [
+  {
+   "wav": "cache/voice/metan_b5c171a5ac4a5778c29b.wav",
+   "sec": 5.285,
+   "spoken": "炎はよみがえって、カルグール人に希望が戻るの。最後はカルグールのために！で締めくくりよ。"
+  }
+ ],
+ "5-09-sum": [
+  {
+   "wav": "cache/voice/metan_ea6f95519c5cb9ae1e21.wav",
+   "sec": 5.317,
+   "spoken": "まとめ。カルグール人と宝の炎を取り戻して鍛え直し、隕石から生まれた異形を倒したの。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_d191996232061732e21b.wav",
+   "sec": 3.866,
+   "spoken": "次はアッツィリの神殿なのだ。アッツィリって、だれなのだ？"
+  }
+ ],
+ "6-01-court": [
+  {
+   "wav": "cache/voice/metan_c4f8b9e9898b0dface3f.wav",
+   "sec": 4.591,
+   "spoken": "大昔のヴァール帝国の女王よ。頼んでくるのは、ヴァール帝国の科学者ドリヤニ。"
+  },
+  {
+   "wav": "cache/voice/metan_7745c9b4afa43fb84a38.wav",
+   "sec": 4.197,
+   "spoken": "ドリヤニいわくここが全てが始まった場所……リラヴァール。アッツィリの宮廷だ。"
+  },
+  {
+   "wav": "cache/voice/metan_57651eca63fdbaf02ee0.wav",
+   "sec": 4.623,
+   "spoken": "始まったのは大災害。ヴァール帝国が一晩でほろんだ、とても大きな災いよ。"
+  }
+ ],
+ "6-02-fusion": [
+  {
+   "wav": "cache/voice/metan_2c39603f0f417ff99f0b.wav",
+   "sec": 5.673,
+   "spoken": "女王は山の魔獣と結びつこうとしたの。それが赤き融和。その仕組みを作らされたのがドリヤニよ。"
+  },
+  {
+   "wav": "cache/voice/metan_8cb94b634fe1b75be254.wav",
+   "sec": 3.872,
+   "spoken": "そこでドリヤニは大災害の日の宮殿へ戻って、女王を止めようとするの。"
+  },
+  {
+   "wav": "cache/voice/metan_d103aa0111721e8f7942.wav",
+   "sec": 5.551,
+   "spoken": "ドリヤニ自身も私の科学者としての知識全てが過去は変えられないと言っている。それでも、やってみるの。"
+  }
+ ],
+ "6-03-boss": [
+  {
+   "wav": "cache/voice/metan_2099a8ab6a61047ed7ae.wav",
+   "sec": 5.428,
+   "spoken": "ボスは赤き女王アッツィリ。女王は魔獣のことをあれは……わらわを愛している。と信じきっているの。"
+  },
+  {
+   "wav": "cache/voice/metan_4225eede1f2846cab46b.wav",
+   "sec": 2.667,
+   "spoken": "ゆりかごへ追うと、二段目の邪悪な毒蛇になるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_853b5c2d0d384a92fce4.wav",
+   "sec": 6.49,
+   "spoken": "倒しても、クエストの記録にはヴァールの大災害を防ぐことには失敗した。。それでもドリヤニはもう一度やってみなければ！。"
+  }
+ ],
+ "6-04-sum": [
+  {
+   "wav": "cache/voice/metan_0933fb52a8476f67c0ce.wav",
+   "sec": 3.471,
+   "spoken": "まとめ。女王は倒せたけど、大災害は止められなかったの。"
+  }
+ ],
+ "7-00-door": [
+  {
+   "wav": "cache/voice/zundamon_e773e1231ef1d94bfb40.wav",
+   "sec": 4.224,
+   "spoken": "最後は、1.0の新しいリーグコンカラーズオブレイクラストなのだ！"
+  }
+ ],
+ "7-01-varek": [
+  {
+   "wav": "cache/voice/metan_f4a8d066bf8e2ba419b3.wav",
+   "sec": 3.424,
+   "spoken": "頼んでくるのは、アクト1のオガムから一緒に戦ってきたヴァリックよ。"
+  },
+  {
+   "wav": "cache/voice/metan_30686956f2890768e044.wav",
+   "sec": 5.317,
+   "spoken": "ヴァリックはオリアナと魔獣の狂気を終わらせてくれた君に感謝しなければな。本筋のあとのお話ね。"
+  },
+  {
+   "wav": "cache/voice/metan_559e0eb45eff37ba907d.wav",
+   "sec": 6.67,
+   "spoken": "兵たちには立て直す場所。再編成する場所。生きていく場所だ。。だから捨てられた城を取って最後の砦にするの。"
+  }
+ ],
+ "7-02-war": [
+  {
+   "wav": "cache/voice/zundamon_97edc55363297d813590.wav",
+   "sec": 1.109,
+   "spoken": "何が起きるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f14a8482cd97f9fea6b0.wav",
+   "sec": 4.965,
+   "spoken": "大災害のあとのレイクラストで、三人の将軍が争い始めたの。人もさらっているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_27ab16c7bd8d7eae5f99.wav",
+   "sec": 5.157,
+   "spoken": "ヴァリックはレイクラストのたみはもう充分苦しんだ。。三つの城を攻めて、城の主を倒すの。"
+  }
+ ],
+ "7-03-althea": [
+  {
+   "wav": "cache/voice/metan_0c57f2ea6d56b76687d9.wav",
+   "sec": 6.612,
+   "spoken": "その途中で捕まっていた人を助けるわ。暁の十字軍のアルテアよ。十字軍＝同じ目的で戦う人の集まりね。"
+  },
+  {
+   "wav": "cache/voice/metan_66197b92d3659b622696.wav",
+   "sec": 5.637,
+   "spoken": "アルテアいわく我々はサングアーを狩るためだけに存在している。サングアー＝血を集める闇の一族よ。"
+  }
+ ],
+ "7-04-silas": [
+  {
+   "wav": "cache/voice/metan_58672e1bfcee70f9e135.wav",
+   "sec": 5.274,
+   "spoken": "目的はロードサイラスがレイクラストに復活することを阻止するために。サイラス＝サングアーの王よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_7acba83404afdab5dfd4.wav",
+   "sec": 1.291,
+   "spoken": "ボスは、だれなのだ？"
+  }
+ ],
+ "7-05-boss": [
+  {
+   "wav": "cache/voice/metan_28ae44f4ad0a99e07f2e.wav",
+   "sec": 4.239,
+   "spoken": "サイラスの家来のセヴィラよ。血を集めて、あるじのサイラスを起こそうとしているの。"
+  },
+  {
+   "wav": "cache/voice/metan_2a4558813eb42eaf54da.wav",
+   "sec": 4.805,
+   "spoken": "セヴィラは我が血管には千の命が流れている！。サイラスを起こさせないために戦うのよ。"
+  }
+ ],
+ "7-06-win": [
+  {
+   "wav": "cache/voice/zundamon_e398a108f84ddf0b5130.wav",
+   "sec": 1.397,
+   "spoken": "倒すと、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1e4d8e5aec94827d71a7.wav",
+   "sec": 5.039,
+   "spoken": "アルテアはセヴィラが奴を目覚めさせるために集めた血は全て駄目になった。最初からやり直しだ。"
+  },
+  {
+   "wav": "cache/voice/metan_6f218bec75b985bb99b6.wav",
+   "sec": 3.93,
+   "spoken": "でも我々の任務は終わっていない。。サイラスは、まだ眠っているだけなの。"
+  }
+ ],
+ "7-07-avera": [
+  {
+   "wav": "cache/voice/metan_c8ac13766defafcb074d.wav",
+   "sec": 4.043,
+   "spoken": "十字軍は、行方の分からないアヴェラを探しに旅立って、クエスト完了よ。"
+  }
+ ],
+ "7-08-sum": [
+  {
+   "wav": "cache/voice/metan_71bb3aa2d22f41255b2c.wav",
+   "sec": 3.333,
+   "spoken": "まとめ。セヴィラを倒して、サイラスの目覚めを遅らせたのよ。"
+  }
+ ],
+ "8-01-table": [
+  {
+   "wav": "cache/voice/metan_5da4cbbfa929788d672e.wav",
+   "sec": 4.075,
+   "spoken": "七つのお話、どれもボスは倒したけど、まだ終わっていないお話も多いの。"
+  },
+  {
+   "wav": "cache/voice/metan_5c86bb1fef54b861c246.wav",
+   "sec": 4.992,
+   "spoken": "クーラマクは目覚めつつあって、チャユラは人を支配しようとしていて、サイラスはまだ眠っているだけ。"
+  }
+ ],
+ "8-02-think": [
+  {
+   "wav": "cache/voice/zundamon_90744b2ca0a5e7f446c8.wav",
+   "sec": 5.323,
+   "spoken": "続きが楽しみなのだ！ぼくは、鴉の欺く者が元は男の子だった所に、一番びっくりしたのだ。"
+  }
+ ],
+ "8-03-ad": [
+  {
+   "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
+   "sec": 5.018,
+   "spoken": "それと宣伝を少しだけ。私たちはエグザイルデスクというクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_084c12a76db17e330e3a.wav",
+   "sec": 4.587,
+   "spoken": "装備づくりのクラフトを無料で試せるから、気になったら概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e4997434b85e66cec6fe.wav",
+   "sec": 2.667,
+   "spoken": "初心者さん向けの記事もいま準備中なのだ！"
+  }
+ ],
+ "8-04-end": [
+  {
+   "wav": "cache/voice/metan_bd66d46dae88182c2760.wav",
+   "sec": 0.821,
+   "spoken": "それじゃあまたね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_609eb3a5d6b321243d20.wav",
+   "sec": 0.768,
+   "spoken": "またなのだ！"
+  }
+ ]
+}
