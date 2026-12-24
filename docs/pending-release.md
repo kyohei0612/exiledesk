@@ -7,6 +7,7 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | カレンシー相場の値段の推移 (アプリ、次のアプリの版 R-40、A-17b、12-21、アプリ部長。オーナー 12-21「おけ」。Web と同じ画面。道 /ranking-history.json はサーバーの出しの後に効く (それまでは 7 日を表の線で埋める)) | e53b3d4a4・d3d4a6409・9f6c8fafa | カレンシー相場で品の行を押すと、右の欄に値段の推移 (48 時間・7 日) が出るようにしました | Click an item in Currency Market to see its price history (48 hours / 7 days) in a side panel |
+| poe2db 2026-12-24 の照らし (自動、Y-53c、紙 docs/org/emulator/notes/2026-12-24-poe2db-diff.md) | この commit | ソヴリンアイアンの日本語の説明を、ゲームの文に合わせて「武器または矢筒の」に直しました | Updated the Japanese description of Sovereign Iron to match the game (it applies to any weapon or quiver) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
