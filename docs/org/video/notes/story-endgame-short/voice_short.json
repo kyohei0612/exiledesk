@@ -1,0 +1,64 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_7b3158159b2dd549093a.wav",
+   "sec": 2.507,
+   "spoken": "ドリヤニって、本当に信じていいのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_43ae3a9ef4306d374f56.wav",
+   "sec": 3.371,
+   "spoken": "エンドゲームで、ドリヤニがかかえる秘密を、1分で話すわね。"
+  }
+ ],
+ "s-02-help": [
+  {
+   "wav": "cache/voice/metan_5e19046410df5a9f129f.wav",
+   "sec": 5.967,
+   "spoken": "実は、あの門はドリヤニ一人で作れた物じゃなかったの。あの装置は、特別な支援者によって成し得たものだ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_913dc78d01c0b0c95405.wav",
+   "sec": 1.387,
+   "spoken": "だれが手伝ったのだ？"
+  }
+ ],
+ "s-03-silent": [
+  {
+   "wav": "cache/voice/metan_3910ea373c6a93198fa0.wav",
+   "sec": 3.616,
+   "spoken": "主人公が聞いても、ドリヤニは今は言うべきではないとしか答えないの。"
+  }
+ ],
+ "s-04-price": [
+  {
+   "wav": "cache/voice/metan_e5ae8c48f9d8379b1c74.wav",
+   "sec": 3.125,
+   "spoken": "大災害を止めるために恐ろしい代償を払ったとも言うわ。"
+  },
+  {
+   "wav": "cache/voice/metan_c7c837ec8c1cb9065fc9.wav",
+   "sec": 2.635,
+   "spoken": "そして奴に出会ったら、躊躇わずに完全に消せ。"
+  }
+ ],
+ "s-05-who": [
+  {
+   "wav": "cache/voice/zundamon_a56565a80f478fabc202.wav",
+   "sec": 1.387,
+   "spoken": "奴って、だれなのだ！？"
+  },
+  {
+   "wav": "cache/voice/metan_92f3103a701a39cb17cd.wav",
+   "sec": 4.133,
+   "spoken": "それが、ゲームの文でもはっきりしないの。わかる人は、コメントで教えてね。"
+  }
+ ],
+ "s-06-end": [
+  {
+   "wav": "cache/voice/zundamon_7b65f0a19b1d4198dce0.wav",
+   "sec": 2.432,
+   "spoken": "ほかのお話は、本編で解説しているのだ！"
+  }
+ ]
+}
