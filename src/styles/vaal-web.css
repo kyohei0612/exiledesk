@@ -112,6 +112,15 @@
 [data-vaal-web] .vw-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--exile-color-border-subtle); }
 [data-vaal-web] .vw-tabs button { padding: 10px 18px; color: var(--exile-color-text-secondary); font-size: 14px; }
 [data-vaal-web] .vw-tabs button.on { color: var(--exile-color-text-primary); box-shadow: inset 0 -2px 0 var(--exile-color-vaal-red); }
+/* アプリの天秤の字は Web と同じ (A-37、12-25 オーナー「おすすめで」= 書体を Web にそろえる)。値は style.css の夜の鍛冶場 (:root[data-look="forge"]) と同じ。字は VaalAppPage が Google Fonts から読む */
+[data-vaal-web][data-vaal-app] {
+  --exile-font-family-sans: 'Noto Sans JP', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+  --exile-font-family-brush: 'Shippori Mincho B1', 'Noto Serif JP', 'Yu Mincho', serif;
+  --exile-font-family-antique: 'Shippori Mincho B1', 'Noto Serif JP', 'Yu Mincho', serif;
+  --exile-font-family-display: 'Shippori Mincho B1', 'Noto Serif JP', 'Yu Mincho', serif;
+  --exile-head-tracking: 0.06em;
+  font-family: var(--exile-font-family-sans);
+}
 /* アプリだけ (12-25 アプリの統一、web/vaal/VaalAppPage.vue): 自動ジェム監視のタブは右端・「アプリだけ」の小札・値段の段の頭の取り直す・行の捌き速度 */
 [data-vaal-web] .vw-tabs .vw-tab-app { margin-left: auto; }
 [data-vaal-web] .vw-apponly { margin-left: 6px; padding: 0 6px; border: 1px solid var(--exile-color-vaal-hand); border-radius: 999px; color: var(--exile-color-vaal-hand); font-size: 11px; font-style: normal; }

@@ -38,7 +38,7 @@ function backToTrade(): void {
 
 <template>
   <small class="vw-appflow" data-vaal-app-flow>
-    <template v-if="total != null">出品 {{ total }}</template><template v-if="total != null && speed"> · </template><button v-if="speed" type="button" class="vw-lnk vw-appflow-speed" :class="tone" :title="`${flowSentence(f)}。押すと記録の一覧`" @click="openSold(rowKey)">{{ speed }}</button><template v-if="recorded">{{ before(2) ? " · " : "" }}記録 {{ fmtClock(recorded) }}</template>
+    <template v-if="total != null">出品 {{ total }}</template><template v-if="total != null && speed"> · </template><button v-if="speed" type="button" class="vw-lnk vw-appflow-speed" data-ui="vaal-app-flow" :class="tone" :title="`${flowSentence(f)}。押すと記録の一覧`" @click="openSold(rowKey)">{{ speed }}</button><template v-if="recorded">{{ before(2) ? " · " : "" }}記録 {{ fmtClock(recorded) }}</template>
     <template v-if="hand">{{ before(3) ? " · " : "" }}<span class="vw-old">手で直した値</span><template v-if="autoEx != null"> (取引所 {{ inUnit(autoEx, unitFor([autoEx])) }})</template> <button type="button" class="vw-lnk" data-ui="vaal-app-back" title="手で直した値を消して、取引所の値に戻す" @click="backToTrade">戻す</button></template>
   </small>
 </template>

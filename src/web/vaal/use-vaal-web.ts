@@ -13,10 +13,10 @@ import type { RecordHistory, SaleSource } from "../../views/gem-corrupt/gem-sour
 import { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
 import { setManualBasePrice, useGemSaleManual } from "../../views/gem-corrupt/use-gem-sale-manual";
 import { saleKeyOf, type EachKey, type RowKey } from "../../views/gem-corrupt/ledger-book";
-import type { TypedSale } from "../../views/gem-corrupt/vaal-memory";
+import type { FavSaleOf, TypedSale } from "../../views/gem-corrupt/vaal-memory";
 import { useGemLedger } from "../../views/gem-corrupt/ledger";
 import { useExactLedger } from "./ledger-exact";
-import { bestByRun, runProfit, runsOf, budgetRisk, roi, type BudgetRisk, type RouteId, type RouteResult } from "../../views/gem-corrupt/model";
+import { bestByRun, runProfit, runsOf, budgetRisk, roi, type BudgetRisk, type RouteId, type RouteResult, type SocketPlan } from "../../views/gem-corrupt/model";
 import type { GemInfo, SaleKey } from "../../views/gem-corrupt/gem-list";
 import { loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
 import { budgetExaltedOf, defaultBudget, inPick, openShape, type BudgetTyped, type CompareMode } from "../../views/gem-corrupt/open-shape";
@@ -62,7 +62,8 @@ export interface RouteView {
 export interface VaalAppOptions {
   sale?: SaleSource;
   record?: RecordHistory;
-  extras?: { head?: Component; row?: Component };
+  /** アプリだけの札と、お気に入りの札の売値の出どころ (A-37。Web は渡さない = 覚えた売値) */
+  extras?: { head?: Component; row?: Component; favSale?: FavSaleOf; favAge?: (en: string, sockets: SocketPlan) => { at: number | null; stale: boolean } };
 }
 export function useVaalWeb(opts: VaalAppOptions = {}) {
   const g = useGemCorrupt({ sale: opts.sale ?? useGemSaleManual, record: opts.record });

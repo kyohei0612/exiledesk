@@ -475,7 +475,7 @@ export function clearHistory(): void {
 
 // ---- 画面はこの 1 本で全部取れる (お気に入りの札の最も得な道・道の名前・収支のまとめ・売るソケットも) ----
 export { summarizeHistory, type HistorySummary } from "./vaal-history-sum";
-export { quickBest, type QuickBest } from "./quick-best";
+export { quickBest, type QuickBest, type FavSaleOf } from "./quick-best";
 export { routeLabel, type RouteId, type SocketPlan } from "./model";
 export { socketsOf, setSockets } from "./gem-sockets";
 

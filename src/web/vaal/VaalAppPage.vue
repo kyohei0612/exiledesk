@@ -15,6 +15,7 @@ import VaalHistory from "./VaalHistory.vue";
 import HowToDialog from "./HowToDialog.vue";
 import AppSaleHead from "./AppSaleHead.vue";
 import AppSaleRow from "./AppSaleRow.vue";
+import { recordedFavSale, recordedFavAge, reloadFlow } from "./app-flow";
 import GemWatch from "../../views/GemWatch.vue";
 import { favs, history, seedLastBudget } from "../../views/gem-corrupt/vaal-memory";
 import { useGemSaleApp } from "../../views/gem-corrupt/use-gem-sale-app";
@@ -27,7 +28,7 @@ import { vaalTab, type VaalTab } from "./vaal-tab";
 
 // アプリの前の予算 (全ジェムで 1 つ) を、覚えの無いジェムの既定の種に (A-31・A-36)
 seedLastBudget(loadAppBudget());
-const v = useVaalWeb({ sale: useGemSaleApp, record: recordHistory, extras: { head: AppSaleHead, row: AppSaleRow } });
+const v = useVaalWeb({ sale: useGemSaleApp, record: recordHistory, extras: { head: AppSaleHead, row: AppSaleRow, favSale: recordedFavSale, favAge: recordedFavAge } });
 const TABS: { id: VaalTab; label: string }[] = [
   { id: "calc", label: "計算" },
   { id: "fav", label: "★ お気に入り" },
@@ -39,10 +40,21 @@ function setTab(t: VaalTab): void {
   vaalTab.value = t;
   vaalScalesTab.value = "gem-corrupt";
 }
+/** 字は Web の天秤と同じ Noto Sans JP + 見出しの Shippori Mincho B1 (A-37。Web は web/look-mark.ts が同じ URL を読む、見た目は vaal-web.css の [data-vaal-app]) */
+const FONT_URL = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho+B1:wght@600;700&display=swap";
+function askFont(): void {
+  if (document.querySelector(`link[href="${FONT_URL}"]`)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = FONT_URL;
+  document.head.appendChild(l);
+}
+askFont();
 const howOpen = ref(false);
 const root = ref<HTMLElement | null>(null);
 onMounted(() => {
   void v.g.loadMarket();
+  void reloadFlow(); // お気に入りの札が記録の値段を読む (計算のタブを開く前でも)
   if (!pendingGemCorrupt.value) v.openLast();
 });
 /** 自動ジェム監視の表の「計算 ↗」から来た時 (state/app-nav.ts の openGemCorrupt): そのジェムを計算のタブで開く */

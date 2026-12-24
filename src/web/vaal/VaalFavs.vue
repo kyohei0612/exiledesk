@@ -26,8 +26,9 @@ const cards = computed(() => {
     .map((en, i) => {
       const gem = GEMS.find((x) => x.en === en);
       if (!gem) return null;
-      const best = quickBest(gem);
-      return { gem, best, age: saleAge(en), seen: seen.get(en) ?? 0, order: i };
+      const app = props.v.app; // アプリの札は自動ジェム監視の記録の値段で数える (A-37)
+      const best = quickBest(gem, app?.favSale);
+      return { gem, best, age: app?.favAge ? app.favAge(en, socketsOf(en)) : saleAge(en), seen: seen.get(en) ?? 0, order: i };
     })
     .filter((x) => x != null);
   return sort.value === "profit"
@@ -55,7 +56,7 @@ const perText = (b: QuickBest): string => {
   <section data-vaal-favs>
     <div class="vw-head">
       <h2 class="vw-ttl">★ {{ tr("お気に入り", "Favorites") }}</h2>
-      <span class="vw-dim">{{ tr("前回の値段と設定のまま今の相場で計算し直した最も得な道 (道を選んだジェムはその道) · 押すと計算のタブで同じ答えのまま開く · 琥珀 = 値段が 3 日以上前", "Best route (or your chosen route) recomputed with your last prices and settings at today's market · opens in Calculate with the same answer · amber = prices 3+ days old") }}</span>
+      <span class="vw-dim">{{ props.v.app ? "自動ジェム監視の記録の値段 (5 ソケット) と前回の設定のまま今の相場で計算し直した最も得な道 (道を選んだジェムはその道) · 押すと計算のタブで開く · 琥珀 = 記録が 3 日以上前" : tr("前回の値段と設定のまま今の相場で計算し直した最も得な道 (道を選んだジェムはその道) · 押すと計算のタブで同じ答えのまま開く · 琥珀 = 値段が 3 日以上前", "Best route (or your chosen route) recomputed with your last prices and settings at today's market · opens in Calculate with the same answer · amber = prices 3+ days old") }}</span>
       <span v-if="cards.length > 1" class="vw-sort ml-auto">
         {{ tr("並び", "Sort") }}:
         <button type="button" class="vw-lnk" :class="{ on: sort === 'profit' }" data-ui="vaal-favs-sort=profit" @click="sort = 'profit'">{{ tr("収支の期待値", "Expected profit") }}</button> ·
@@ -69,7 +70,7 @@ const perText = (b: QuickBest): string => {
           <button type="button" class="vw-star on" :title="tr('お気に入りから外す', 'Unfavorite')" data-ui="vaal-fav-unstar" @click.stop="toggleFav(c.gem.en)">★</button>
         </div>
         <div class="vw-dim">{{ c.gem.en }}</div>
-        <div class="vw-fav-rt">{{ c.best ? routeLabel(c.best.route) : tr("値段がまだ", "No prices yet") }}<span v-if="c.best?.chosen" class="vw-dim"> · {{ tr("選んだ道", "chosen route") }}</span></div>
+        <div class="vw-fav-rt">{{ c.best ? routeLabel(c.best.route) : props.v.app ? (socketsOf(c.gem.en) === 2 ? "2 ソケットは記録が無い (自動ジェム監視の記録は 5 ソケット)" : "記録の値段がまだ (自動ジェム監視に入れると数える)") : tr("値段がまだ", "No prices yet") }}<span v-if="c.best?.chosen" class="vw-dim"> · {{ tr("選んだ道", "chosen route") }}</span></div>
         <div class="vw-p" :class="evClass(c.best && !isBase(c.best.route) ? c.best.expected : null)">
           {{ !c.best ? "—" : bigText(c.best) }}<span v-if="c.best" class="vw-dim"> {{ perText(c.best) }}</span>
         </div>

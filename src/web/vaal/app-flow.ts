@@ -4,7 +4,12 @@
  */
 import { ref } from "vue";
 import { loadFlow, loadFlowStatus, type FlowStatus, type FlowStore } from "../../services/market-flow";
-import type { SaleKey } from "../../views/gem-corrupt/gem-list";
+import { SALE_ROWS, type SaleKey } from "../../views/gem-corrupt/gem-list";
+import { marketStore } from "../../state/market-store";
+import { toExalted } from "../../services/money";
+import { watchKey } from "../../views/gem-corrupt/row-query";
+import { SALE_STALE_MS } from "../../views/gem-corrupt/vaal-memory";
+import type { SalePrices, SocketPlan } from "../../views/gem-corrupt/model";
 
 export const flowStore = ref<FlowStore | null>(null);
 export const flowStatus = ref<FlowStatus | null>(null);
@@ -47,4 +52,31 @@ export function agoText(ms: number | null, now: number): string {
   if (ms == null) return "";
   const m = Math.floor((now - ms) / 60000);
   return m <= 0 ? "たった今" : m < 60 ? `${m} 分前` : `${Math.floor(m / 60)} 時間前`;
+}
+
+/**
+ * アプリのお気に入りの札の売値 = 自動ジェム監視の記録の一番安い値段 (A-37、12-25 オーナー「おすすめで」)。アプリは手の売値を覚えないので、Web の覚えた売値の代わり。
+ * 計算のタブが記録を読む時 (use-gem-sale の recordedExalted) と同じ線: 記録は 5 ソケットの条件だけ (2 ソケットで売るジェムは null)・リーグが今の取引所と違えば使わない
+ */
+function recordedRows(en: string, sockets: SocketPlan): { sale: SalePrices; at: number | null } | null {
+  const f = flowStore.value;
+  if (sockets !== 5 || !f || !f.league || f.league !== marketStore.tradeLeague.value) return null;
+  const sale: SalePrices = { level21: null, quality23: null, finished: null };
+  let at: number | null = null;
+  for (const row of SALE_ROWS) {
+    const st = f.states?.[watchKey(en, row.key)];
+    if (st?.cheapest_amount == null || !(st.cheapest_amount > 0)) continue;
+    const ex = toExalted(st.cheapest_amount, st.cheapest_currency ?? "exalted", marketStore.rates.value);
+    if (ex == null) continue;
+    sale[row.key] = Math.round(ex * 100) / 100;
+    at = at == null ? st.sampled_at : Math.min(at, st.sampled_at); // 一番古い行の時刻 (秒)
+  }
+  return at == null ? null : { sale, at };
+}
+export const recordedFavSale = (en: string, sockets: SocketPlan): SalePrices | null => recordedRows(en, sockets)?.sale ?? null;
+/** 札の「値段 ◯」= 記録の時刻 (3 日より前は琥珀、Web の saleAge と同じ線) */
+export function recordedFavAge(en: string, sockets: SocketPlan): { at: number | null; stale: boolean } {
+  const sec = recordedRows(en, sockets)?.at ?? null;
+  const at = sec == null ? null : sec * 1000; // 記録は秒、札の fmtWhen は ms
+  return { at, stale: at == null || Date.now() - at > SALE_STALE_MS };
 }
