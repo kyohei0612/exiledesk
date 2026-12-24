@@ -1033,7 +1033,7 @@ dependencies = [
 
 [[package]]
 name = "exiledesk"
-version = "1.0.31"
+version = "1.0.32"
 dependencies = [
  "reqwest 0.12.28",
  "serde",
