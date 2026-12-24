@@ -1,5 +1,35 @@
 [
  {
+  "v": "1.0.48",
+  "date": "2026-12-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤で、収支の費用を素材の単価と同じ通貨で出すようにしました。予算の上限は 500 神です",
+    "en": "Vaal Scales: profit-and-loss costs now use the same currency as the material unit prices, and the budget cap is 500 divine"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤で、トレードに出品が無い物は「出品なし」と出し、買えない道は理由を、作る道は「1 個 ◯ 神より高く売れれば黒字」の境目を出すようにしました",
+    "en": "Vaal Scales: items with no trade listings are marked \"no listing\"; routes that can't be bought show why, and craft routes show the break-even price (profit if each sells above X divine)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤で、品質 23% を買って結晶にする時の境目の値段 (これより安ければ黒字) と、今の値段が安いか高いかを出すようにしました",
+    "en": "Vaal Scales: buying 23% quality and crystallizing now shows the break-even price (cheaper than this = profit) and whether the current price is cheap or expensive"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "エンゲージの日本語名を「エンゲージ」に直しました",
+    "en": "Fixed the Japanese name of Engage"
+   }
+  ]
+ },
+ {
   "v": "1.0.47",
   "date": "2026-12-24",
   "items": [
@@ -211,7 +241,7 @@
  },
  {
   "v": "1.0.32",
-  "date": "2026-12-21",
+  "date": "2026-12-24",
   "items": [
    {
     "kind": "",
@@ -778,30 +808,6 @@
     "area": "",
     "text": "ベースの装備条件・ルーンフォージ版のレベル・ベルトのフラスコのチャージ・一部のソウルコアとエッセンスの値と MOD のタグを、PoE2 1.0 のデータに合わせました",
     "en": "Matched base requirements, Runeforged levels, belt flask charge generation, some Soul Core and Essence values, and some modifier tags to PoE2 1.0 data"
-   }
-  ]
- },
- {
-  "v": "1.0.8",
-  "date": "2026-12-15",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧のタブを出どころの色の石の札にしました (冒涜は緑・エッセンスは水色・ブラッド MOD は赤と血の小瓶・ルーンはその色)",
-    "en": "MOD list tabs are now stone plates in each source's colour (Desecrated green, Essence blue, Blood mods red with the blood vial, runes in their own colour)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ブラッド MOD の名前を「血の小瓶で付与」にし、重みの断りの札を付けました",
-    "en": "Blood mods are now labelled \"from Bloodvials\", with a note on their weights"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "言葉の破線にカーソルを乗せると、すぐ説明が出るようになりました",
-    "en": "Underlined terms now show their explanation right away"
    }
   ]
  }
