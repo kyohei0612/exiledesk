@@ -47,6 +47,20 @@ const OVERRIDES: Record<string, { source: string; byIlvl: Record<number, number>
   },
   // 首飾りは CoE の 800 のまま (11-15 の 1,000 は 11-16 にやめた、E-03。オーナー「首飾り削除いらない」)
   "Amulets/IncreasedCastSpeed": { source: "Craft of Exile (beta, PoE2) CastSpeedJewellery1-6 / amulet", byIlvl: { 1: 800, 18: 800, 35: 800, 51: 800, 60: 800, 66: 800 } },
+  // グラスピングメイル (指輪の MOD が付く鎧) の、poe2db us 12-24 もうちも重み 1 だった 11 MOD・56 段 = CoE beta 12-24 の数
+  // (data-cache/coe-beta-2026-12-24/data.json、CoE の更新履歴 12-11「Krakenbul の実測」の部位)。オーナー 12-24「直して」(ブラック経由)。
+  // 全段 1 の時だけ当たる = poe2db・データに本物の数が入ればそちらが勝つ。照らしは scripts/_weights-w1-1224.mjs (E-03)
+  "Body_Armours_ring_str_dex_int/ArcaneSurgeEffect": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 24: 1000, 47: 1000, 61: 1000, 79: 1000 } },
+  "Body_Armours_ring_str_dex_int/CurseEffectiveness": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 31: 1000, 47: 1000, 61: 1000, 77: 1000 } },
+  "Body_Armours_ring_str_dex_int/MinionLife": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 18: 1000, 29: 1000, 41: 1000, 52: 1000, 67: 1000, 75: 1000 } },
+  "Body_Armours_ring_str_dex_int/SpellManaCostEfficiency": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 12: 1000, 29: 1000, 42: 1000, 53: 1000, 64: 1000, 77: 1000 } },
+  "Body_Armours_ring_str_dex_int/MinionAttackSpeedAndCastSpeed": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 31: 1000, 53: 1000, 69: 1000, 80: 1000 } },
+  "Body_Armours_ring_str_dex_int/MinionCriticalStrikeChance": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 18: 1000, 32: 1000, 45: 1000, 58: 1000, 70: 500, 81: 250 } },
+  "Body_Armours_ring_str_dex_int/MinionCriticalStrikeMultiplier": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 17: 1000, 30: 1000, 44: 1000, 57: 1000, 69: 500, 80: 250 } },
+  "Body_Armours_ring_str_dex_int/MinionElementalResistances": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 22: 1000, 38: 1000, 49: 1000, 57: 1000, 66: 1000, 73: 1000 } },
+  "Body_Armours_ring_str_dex_int/RemnantPickupRadius": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 26: 1000, 38: 1000, 51: 1000, 64: 1000, 76: 1000 } },
+  "Body_Armours_ring_str_dex_int/SpellAreaOfEffect": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 23: 1000, 48: 1000, 69: 1000 } },
+  "Body_Armours_ring_str_dex_int/SpellCriticalStrikeChanceIncrease": { source: "Craft of Exile (beta, PoE2) 2026-12-24 / Grasping Mail", byIlvl: { 18: 1000, 32: 1000, 45: 1000, 58: 1000, 70: 500, 81: 250 } },
   "Crossbows_cannon/GrenadeCooldownUse": {
     source: "Craft of Exile GrenadeSkillAdditionalCooldownUse1-2 (500 / 250)",
     byIlvl: { 72: 500, 81: 250 },

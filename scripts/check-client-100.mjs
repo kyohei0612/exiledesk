@@ -75,7 +75,8 @@ for (const [n, key] of Object.entries(CUR_ART)) if (!art(key)) fail.push(`1.0 �
     const t = tiers.get(k);
     if (!t) fail.push(`重みの重ね表の鍵が db-100.json の段を引けない ${k}`);
     else if (t.weight !== 1) stale++;
-    if (/^Jewels/.test(k)) fail.push(`重みの重ね表にジュエル (1 のまま) ${k}`);
+    // ジュエルは 1 のまま (12-11)。12-24 に一般の 40 段だけ仮 D に変えた (オーナー 12-24「ジュエルも直して置いて」、E-10。scripts/_weights-w1-1224.mjs の行)
+    if (/^Jewels/.test(k) && !String(r.src).startsWith("ジン 12-24 w1")) fail.push(`重みの重ね表にジュエル (1 のまま) ${k}`);
     if (!(r.w > 0) || !r.src) fail.push(`重みの重ね表の行に重みか出どころが無い ${k}`);
   }
   if (stale) console.log(`知らせ: 重ね表の ${stale} 段は poe2db が重みを出した (表は使われない。build-weights-100 で作り直すと仮は消える)`);

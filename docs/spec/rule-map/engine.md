@@ -13,7 +13,7 @@
 |---|---|---|
 | E-01 | 印 | scripts/_db-100-tags-1215b.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:GAME_EN・scripts/build-runeforged.mjs:(頭)・scripts/check-currency-db-100.mjs:JP_EN ほか 3 |
 | E-02 | 印 | src/services/htc/patch.ts:loadHtcPatch |
-| E-03 | 印 | scripts/data-backup.mjs:(頭)・src/services/htc/patch.ts:(頭)・src/services/htc/weight-overrides.ts:(頭)・src/services/htc/weight-overrides.ts:OVERRIDES |
+| E-03 | 印 | scripts/_weights-w1-1224.mjs:(頭)・scripts/_weights-w1-1224.mjs:mine・scripts/data-backup.mjs:(頭)・src/services/htc/patch.ts:(頭)・src/services/htc/weight-overrides.ts:(頭) ほか 1 |
 | E-03b | 印 | src/services/htc/patch.ts:(頭) |
 | E-04 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-05 | 口 | — |
@@ -21,7 +21,7 @@
 | E-07 | 印 | scripts/build-market-fallback.mjs:(頭)・scripts/daily-roll.mjs:(頭)・server/live/src/daily/routes.ts:(頭)・server/live/src/index.ts:(頭)・server/live/src/index.ts:one ほか 13 |
 | E-08 | 印 | server/live/src/market/ninja.ts:(頭)・server/live/src/market/uniques.ts:(頭)・src/views/unique/unique-table.ts:(頭)・tests/market-ninja.test.ts:(頭) |
 | E-09 | 印 | server/live/src/market/ninja.ts:(頭)・server/live/src/market/ninja.ts:NINJA_MIN_UNITS・src/api/poe2scout/history.ts:ItemTrend・src/api/poe2scout/rank.ts:RankedItem・src/services/htc/prices.ts:(頭) ほか 3 |
-| E-10 | 印 | scripts/_base-full-check.mjs:(頭)・scripts/_base-info-sync.mjs:(頭)・scripts/_data-101-patch.mjs:(頭)・scripts/_data-101-patch.mjs:data・scripts/_db-100-weights-1221.mjs:(頭) ほか 22 |
+| E-10 | 印 | scripts/_base-full-check.mjs:(頭)・scripts/_base-info-sync.mjs:(頭)・scripts/_data-101-patch.mjs:(頭)・scripts/_data-101-patch.mjs:data・scripts/_db-100-weights-1221.mjs:(頭) ほか 23 |
 | E-10a | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_POOLS・src/services/craft-stage/spec/parts-unrevealed.ts:drawsOtherworldly・src/services/craft-stage/stage-core.ts:effectiveCls・src/services/craft-stage/stage-runes-data.ts:SoulMod100・src/services/htc/soul-mods-100.ts:(頭) ほか 1 |
 | E-11 | 印 | src/components/for-share/mod-list/family-names.ts:rowFamilyKeys・src/services/craft-stage/stage-core.ts:takenFamilies・src/services/mods/mod-rules.ts:familyKeysOf・src/services/mods/mod-rules.ts:familyBlocked・src/services/simulator/tree/tree-family-mark.ts:(頭) ほか 6 |
 | E-11a | 印 | scripts/build-essence-families-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:held・src/services/craft-stage/element-convert.ts:convertByTable・src/services/craft-stage/mod-list.ts:ListRow ほか 18 |

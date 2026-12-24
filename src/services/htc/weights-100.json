@@ -237,6 +237,246 @@
    "src": "仮:X",
    "from": "ほかの部位の 0.4 の同じ文 8 MOD の中央値"
   },
+  "Jewels_dex/DB100_AdditionalMaximumImpale_suffix|1|of Suffering": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_AmbushDamage_prefix|1|Surprising": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のプレフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_CriticalStrikeMultiplier_suffix|1|of Potency": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_HazardRearmChance_prefix|1|Clustered": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のプレフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_HazardRearmChance_suffix|1|of Rearming": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_ImpaleEffect_prefix|1|Shanking": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のプレフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_ImpaleSurpassingChanceExtraction_prefix|1|Sadistic": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のプレフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_SanddiskArea_suffix|1|of Kinesis": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_SanddiskTravelDistance_suffix|1|of Hurling": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_ShadeDuration_suffix|1|of Night": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_ShadeLife_suffix|1|Deepening": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_dex/DB100_TrapCooldownRecovery_suffix|1|of Scavenging": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_dex のサフィックスの公開の段 34 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_AdditionalMaximumImpale_suffix|1|of Suffering": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_AmbushDamage_prefix|1|Surprising": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のプレフィックスの公開の段 68 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_HazardRearmChance_prefix|1|Clustered": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のプレフィックスの公開の段 68 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_HazardRearmChance_suffix|1|of Rearming": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_ImpaleEffect_prefix|1|Shanking": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のプレフィックスの公開の段 68 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_ImpaleSurpassingChanceExtraction_prefix|1|Sadistic": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のプレフィックスの公開の段 68 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_SanddiskArea_suffix|1|of Kinesis": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_SanddiskTravelDistance_suffix|1|of Hurling": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_ShadeDuration_suffix|1|of Night": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_ShadeLife_suffix|1|Deepening": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_SpecificWeaponDamage_prefix_2|1|Vicious": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のプレフィックスの公開の段 68 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_SpecificWeaponDamage_prefix|1|Lethal": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のプレフィックスの公開の段 68 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_SurpassingChanceFissure_suffix|1|of Apocalypse": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_TrapCooldownRecovery_suffix|1|of Scavenging": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のサフィックスの公開の段 75 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_diamond/DB100_TrapDamage_prefix|1|Trapping": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_diamond のプレフィックスの公開の段 68 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_int/DB100_HazardRearmChance_prefix|1|Clustered": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_int のプレフィックスの公開の段 23 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_int/DB100_HazardRearmChance_suffix|1|of Rearming": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_int のサフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_int/DB100_ShadeDuration_suffix|1|of Night": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_int のサフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_int/DB100_ShadeLife_suffix|1|Deepening": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_int のサフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_int/DB100_SpecificWeaponDamage_prefix|1|Lethal": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_int のプレフィックスの公開の段 23 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_int/DB100_TrapCooldownRecovery_suffix|1|of Scavenging": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_int のサフィックスの公開の段 30 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_int/DB100_TrapDamage_prefix|1|Trapping": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_int のプレフィックスの公開の段 23 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_str/DB100_CriticalAilmentEffect_prefix|1|Rancorous": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_str のプレフィックスの公開の段 27 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_str/DB100_CriticalStrikeMultiplier_suffix|1|of Potency": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_str のサフィックスの公開の段 20 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_str/DB100_SanddiskArea_suffix|1|of Kinesis": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_str のサフィックスの公開の段 20 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_str/DB100_SanddiskTravelDistance_suffix|1|of Hurling": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_str のサフィックスの公開の段 20 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_str/DB100_SpecificWeaponDamage_prefix|1|Vicious": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_str のプレフィックスの公開の段 27 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
+  "Jewels_str/DB100_SurpassingChanceFissure_suffix|1|of Apocalypse": {
+   "w": 1000,
+   "src": "ジン 12-24 w1: 仮 D 2026-12-24",
+   "from": "仮 (推定): CoE も poe2db us 12-24 も 1。Jewels_str のサフィックスの公開の段 20 段 (MOD レベル ±10) の重みの中央値 (_weights-guess-100.mjs の D)",
+   "replaceWhen": "poe2db が 1 以外を出したら poe2db (client-100.ts が db-100 の重み 1 の段にだけ当てる)"
+  },
   "OneHand_Maces/DB100_AdditionalChargeChance_suffix|50|of Endurance": {
    "w": 400,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)"
@@ -1060,6 +1300,16 @@
    "w": 75,
    "src": "仮:B",
    "from": "0.4 の Sceptres/GlobalIncreaseMinionSpellSkillGemLevelWeapon (サフィックスから移った分、置き場の割合を保つ × 0.64)"
+  },
+  "Sceptres/DB100_MinionGainPuppetMasterOnCommand_suffix|55|of Manipulation": {
+   "w": 1000,
+   "src": "仮:D",
+   "from": "1.0.1 で有効になった段 (パッチノート「Enabled two Puppet Master mods in the core Sceptre mod pool」)。poe2db 12-24 は 1 (未公開)。セプターの一般のサフィックスで MOD レベル ±10 の 15 段の中央値"
+  },
+  "Sceptres/DB100_MinionGainPuppetMasterOnCommand_suffix|75|of the Master": {
+   "w": 750,
+   "src": "仮:D",
+   "from": "1.0.1 で有効になった段 (パッチノート「Enabled two Puppet Master mods in the core Sceptre mod pool」)。poe2db 12-24 は 1 (未公開)。セプターの一般のサフィックスで MOD レベル ±10 の 13 段の中央値"
   },
   "Spears/DB100_AdditionalChargeChance_suffix|50|of Frenzy": {
    "w": 400,
@@ -3782,16 +4032,6 @@
    "w": 250,
    "src": "仮 (2 人の案を比べて 2 人目の案、12-11。理由は差の紙の仮の重みの節)",
    "from": "Wands のサフィックスの並み"
-  },
-  "Sceptres/DB100_MinionGainPuppetMasterOnCommand_suffix|55|of Manipulation": {
-   "w": 1000,
-   "src": "仮:D",
-   "from": "1.0.1 で有効になった段 (パッチノート「Enabled two Puppet Master mods in the core Sceptre mod pool」)。poe2db 12-24 は 1 (未公開)。セプターの一般のサフィックスで MOD レベル ±10 の 15 段の中央値"
-  },
-  "Sceptres/DB100_MinionGainPuppetMasterOnCommand_suffix|75|of the Master": {
-   "w": 750,
-   "src": "仮:D",
-   "from": "1.0.1 で有効になった段 (パッチノート「Enabled two Puppet Master mods in the core Sceptre mod pool」)。poe2db 12-24 は 1 (未公開)。セプターの一般のサフィックスで MOD レベル ±10 の 13 段の中央値"
   }
  }
 }
