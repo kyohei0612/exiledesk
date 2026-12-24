@@ -21,6 +21,10 @@ const props = defineProps<{
   change: number | null;
   /** 表の 7 日の線 (今を 1 とした倍率、A-17) */
   spark?: number[];
+  /** 見出しの名前 (無ければカレンシーの名前の引き rankingName)。タブ「ユニーク」が渡す (A-19b) */
+  name?: string;
+  /** サーバーの推移を読まずに 7 日の線だけで描く (タブ「ユニーク」はサーバーが推移を貯めない、A-19b) */
+  noHistory?: boolean;
 }>();
 const emit = defineEmits<{ close: [] }>();
 
@@ -33,7 +37,7 @@ watch(
     const my = ++token;
     hist.value = null;
     loading.value = true;
-    const h = await fetchPriceHistory(id);
+    const h = props.noHistory ? null : await fetchPriceHistory(id);
     if (my !== token) return; // 待つ間に別の品を押した
     hist.value = h;
     loading.value = false;
@@ -57,7 +61,9 @@ watch(series, (s) => { if (s[span.value] === null) span.value = "7d"; });
 const points = computed(() => series.value[span.value] ?? []);
 const fromServer = computed(() => series.value["7d"] !== sparkPoints7.value);
 const note = computed(() =>
-  span.value === "48h"
+  props.noHistory
+    ? tr("日ごとの値段 (poe.ninja の 7 日の線)。", "Daily price (poe.ninja 7-day line).")
+    : span.value === "48h"
     ? tr("毎時の値段 (poe.ninja の値を ExileDesk のサーバーが毎時に貯めた物)。", "Hourly price (poe.ninja values stored hourly by the ExileDesk server).")
     : fromServer.value
       ? tr("日ごとの値段 (poe.ninja の値を ExileDesk のサーバーが日ごとに貯めた物)。", "Daily price (poe.ninja values stored daily by the ExileDesk server).")
@@ -71,7 +77,7 @@ const rec = computed(() => props.item.bestPay ?? null);
     <div class="flex items-start gap-3">
       <img v-if="item.icon" :src="item.icon" :alt="item.text" class="size-12 shrink-0 object-contain" />
       <div class="min-w-0 flex-1">
-        <p class="text-[16px] text-[var(--exile-color-text-primary)]">{{ rankingName(item.text) }}</p>
+        <p class="text-[16px] text-[var(--exile-color-text-primary)]">{{ name ?? rankingName(item.text) }}</p>
         <p class="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-[13px] tabular-nums">
           <span class="text-[18px] text-[var(--exile-color-accent-focus)]">{{ fmt(price) }} <span class="text-[12px]">{{ currencyJa(unit) }}</span></span>
           <span v-if="change !== null" :class="change < 0 ? 'text-red-400' : 'text-emerald-400'">{{ fmtPct(change) }} <span class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr("7 日", "7 days") }}</span></span>
@@ -80,7 +86,7 @@ const rec = computed(() => props.item.bestPay ?? null);
       </div>
       <button type="button" class="g-plain shrink-0 px-2 text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)]" :title="tr('閉じる', 'Close')" @click="emit('close')">✕</button>
     </div>
-    <div class="flex flex-wrap gap-1">
+    <div v-if="!noHistory" class="flex flex-wrap gap-1">
       <button v-for="s in SPANS" :key="s.id" type="button" class="g-btn sm" :class="span === s.id ? 'on' : ''" :disabled="!s.on" :title="s.on ? undefined : tr('サーバーに推移が貯まってから', 'After the server has collected the history')" @click="span = s.id">{{ s.label }}</button>
     </div>
     <PriceChart :points="points" :unit="currencyJa(unit)" :hourly="span === '48h'" :height="200" />

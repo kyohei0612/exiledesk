@@ -12,7 +12,15 @@ import { FAV_CATEGORY } from "../../views/currency/currency-fav";
 
 // 根が 2 つ (スマホの上の行と左の欄) なので、親の class は左の欄に付ける
 defineOptions({ inheritAttrs: false });
-defineProps<{ categories: CategoryDisplay[]; totalCount: number; /** ★ お気に入りの数 (今の表にある物、A-17c) */ favCount: number }>();
+const props = defineProps<{
+  categories: CategoryDisplay[];
+  totalCount: number;
+  /** ★ お気に入りの数 (今の表にある物、A-17c) */
+  favCount: number;
+  /** 分類の名前の引き (無ければカレンシーの分類の名前)。タブ「ユニーク」が渡す (A-19b) */
+  labelOf?: (id: string) => string;
+}>();
+const label = (id: string): string => (props.labelOf ?? categoryLabel)(id);
 const categoryFilter = defineModel<string>("categoryFilter", { required: true });
 const searchQuery = defineModel<string>("searchQuery", { required: true });
 
@@ -33,7 +41,7 @@ const btnIdle ="text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] h
       <option value="all">{{ tr("すべて", "All") }} ({{ totalCount }})</option>
       <template v-for="(cat, i) in categories" :key="cat.id">
         <option v-if="!cat.content && (i === 0 || categories[i - 1]!.content)" disabled>── {{ tr("種類", "Types") }} ──</option>
-        <option :value="cat.id">{{ categoryLabel(cat.id) }} ({{ cat.count }})</option>
+        <option :value="cat.id">{{ label(cat.id) }} ({{ cat.count }})</option>
       </template>
     </select>
   </div>
@@ -82,7 +90,7 @@ const btnIdle ="text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] h
       >
         <img v-if="cat.icon" :src="cat.icon" :alt="cat.id" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
         <span v-else class="w-6 h-6 inline-flex items-center justify-center text-base">·</span>
-        <span class="truncate">{{ categoryLabel(cat.id) }}</span>
+        <span class="truncate">{{ label(cat.id) }}</span>
         <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ cat.count }}</span>
       </button>
       </template>

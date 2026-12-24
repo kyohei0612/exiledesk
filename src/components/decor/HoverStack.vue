@@ -10,6 +10,8 @@ import KeywordHoverCard from "./KeywordHoverCard.vue";
 const CurrencyHoverCard = defineAsyncComponent(() => import("../currency/CurrencyHoverCard.vue"));
 const GemHoverCard = defineAsyncComponent(() => import("./GemHoverCard.vue"));
 const BaseItemHoverCard = defineAsyncComponent(() => import("../items/BaseItemHoverCard.vue"));
+// カレンシー相場のタブ「ユニーク」の名前のカード (app.md A-19b、アプリだけ。MOD の訳の辞書が大きいので後から読む)
+const UniqueHoverCard = defineAsyncComponent(() => import("../../views/unique/UniqueHoverCard.vue"));
 import StageCurrencyCard from "../../views/craft-stage/StageCurrencyCard.vue";
 </script>
 
@@ -17,6 +19,7 @@ import StageCurrencyCard from "../../views/craft-stage/StageCurrencyCard.vue";
   <template v-for="(l, i) in hoverStack.layers.value" :key="l.key">
     <CurrencyHoverCard v-if="l.payload.kind === 'currency'" :item="l.payload.item" :x="l.x" :y="l.y" :layer-key="l.key" :pinned="l.pinned" :z="1400 + i" />
     <GemHoverCard v-else-if="l.payload.kind === 'gem'" :en="l.payload.en" :x="l.x" :y="l.y" :layer-key="l.key" :pinned="l.pinned" :z="1400 + i" />
+    <UniqueHoverCard v-else-if="l.payload.kind === 'unique'" :row="l.payload.row" :x="l.x" :y="l.y" :layer-key="l.key" :pinned="l.pinned" :z="1400 + i" />
     <BaseItemHoverCard v-else-if="l.payload.kind === 'base'" :en="l.payload.en" :x="l.x" :y="l.y" :layer-key="l.key" :pinned="l.pinned" :z="1400 + i" />
     <StageCurrencyCard v-else-if="l.payload.kind === 'shelf'" :k="l.payload.k" :reason="l.payload.reason" :omen="l.payload.omen" :item="l.payload.item" :x="l.x" :y="l.y" :layer-key="l.key" :pinned="l.pinned" :z="1400 + i" />
     <KeywordHoverCard v-else :id="l.payload.id" :label="l.payload.label" :x="l.x" :y="l.y" :layer-key="l.key" :pinned="l.pinned" :z="1400 + i" />

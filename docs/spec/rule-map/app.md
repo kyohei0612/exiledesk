@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 39 (印 37・口 2・表 0)。印のある行 38・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 2 か所 1 種類**
+- 紙の行 40 (印 38・口 2・表 0)。印のある行 39・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 2 か所 1 種類**
 
 ## 行
 
@@ -17,17 +17,18 @@
 | A-04 | 印 | src-tauri/src/app_log.rs:<rust> |
 | A-05 | 印 | src/App.vue:useKeyboardShortcuts・src/components/LeftSidebar.vue:appVersion・tests/app-changelog-off.test.ts:(頭) |
 | A-10 | 印 | src/main.ts:(頭)・src/services/market/ninja-table.ts:ninjaMarket・src/services/trade2/exchange.ts:fetchBuy・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:CACHE_VERSION ほか 5 |
-| A-11 | 印 | src/views/CurrencyRanking.vue:hideTip・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:NINJA_TTL_MS ほか 2 |
-| A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:seq |
+| A-11 | 印 | src/views/CurrencyRanking.vue:hideTip・src/views/CurrencyRanking.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/ninja-economy.ts:NINJA_TTL_MS ほか 3 |
+| A-12 | 印 | src/views/CurrencyRanking.vue:<template>・src/views/currency/useCurrencyRanking.ts:(頭)・src/views/currency/useCurrencyRanking.ts:seq・src/views/unique/UniqueTab.vue:load |
 | A-13 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/RankingTable.vue:cells・src/components/currency/RankingTable.vue:bp・src/components/currency/RankingTable.vue:<template>・src/views/currency/ninja-economy.ts:(頭) ほか 1 |
 | A-14 | 印 | src/components/currency/RankingTable.vue:unitOf・src/components/currency/RankingTable.vue:<template>・src/components/currency/RateHeader.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭)・src/views/currency/useCurrencyRanking.ts:rates |
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
 | A-16 | 印 | src/services/market/ninja-table.ts:NinjaEconomy・src/views/CurrencyRanking.vue:errorJa・src/views/CurrencyRanking.vue:<template> |
 | A-17 | 印 | src/api/poe2scout/history.ts:ItemTrend・src/components/currency/RankingTable.vue:props・src/views/currency/PriceDetail.vue:props・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/price-history.ts:(頭) ほか 3 |
-| A-17b | 印 | src/components/currency/RankingTable.vue:props・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:selected・src/views/CurrencyRanking.vue:<template>・src/views/currency/PriceChart.vue:<template> ほか 3 |
-| A-17c | 印 | src/components/currency/CategorySidebar.vue:categoryFilter・src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:emit・src/components/currency/RankingTable.vue:onStar・src/components/currency/RankingTable.vue:<style> ほか 5 |
+| A-17b | 印 | server/live/src/market/uniques.ts:(頭)・src/components/currency/RankingTable.vue:props・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:selected・src/views/CurrencyRanking.vue:<template> ほか 7 |
+| A-17c | 印 | scripts/check-app-unique.mjs:(頭)・src/components/currency/CategorySidebar.vue:props・src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:emit・src/components/currency/RankingTable.vue:onStar ほか 10 |
 | A-18 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/services/market/ninja-table.ts:NinjaRow・src/views/currency/currency-ranking-cache.ts:(頭) ほか 8 |
 | A-19 | 印 | src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:JA・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:props・src/views/CurrencyRanking.vue:<template> ほか 6 |
+| A-19b | 印 | scripts/check-app-unique.mjs:(頭)・server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market/uniques.ts:(頭) ほか 12 |
 | A-20 | 印 | src-tauri/src/trade_history.rs:<rust> |
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |
 | A-22 | 印 | src/services/trade-history/store.ts:Game・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:maybeAutoFetch |

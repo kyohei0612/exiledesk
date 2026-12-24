@@ -10,6 +10,7 @@
     components/currency/CurrencyHoverCard  ゲーム風ホバーカード (枠は GameItemCard)
     components/currency/Sparkline          7 日折れ線 + %
   2026-12-21 (G-07): 隣のタブ「ユニーク」(poe.ninja の相場・お気に入りの最安値の見回り) は消した (poe.ninja はもう使えない)
+  2026-12-24 タブ「ユニーク」を 1.0 の形で戻した (A-19b、views/unique/UniqueTab.vue。読むのはサーバーの /uniques.json、見回りは戻さない)。アプリだけ (uniqueTabOn)
   決まり: A-10 (相場は poe.ninja の economy)・A-11 (開いた時と 1 時間)・A-16 (取れなかった時の帯)
   2026-12-21 Web のランキング (A-19): Web のタブ「相場」はこの画面を embedded で置く (上の帯を出さず、相場ストアに流さず、言葉は日英、スマホは縦に積む)
   2026-12-23 ★ お気に入り (A-17c): 行の ☆ で覚え、左の分類の一番上「★ お気に入り」で ★ の物だけの表 (覚える口 views/currency/currency-fav.ts。オーナー 12-23「タブで一覧で見たいかな別で」)
@@ -29,11 +30,14 @@ import { hoverStack } from "../state/hover-stack";
 import { formatTime } from "./currency/format";
 import { useCurrencyRanking } from "./currency/useCurrencyRanking";
 import { tr } from "../i18n/lang";
-import { computed, ref } from "vue";
+import { computed, defineAsyncComponent, ref } from "vue";
 import PriceDetail from "./currency/PriceDetail.vue";
 import { rankingCurrency } from "../state/display-currency";
 import { filterRanking } from "./currency/currency-ranking-cache";
 import { CURRENCY_FAV_MAX, FAV_CATEGORY, favs } from "./currency/currency-fav";
+
+// タブ「ユニーク」(A-19b)。開いた時に初めて読む (MOD の訳の辞書が大きい。Web は読まない)
+const UniqueTab = defineAsyncComponent(() => import("./unique/UniqueTab.vue"));
 
 const props = defineProps<{ /** Web のタブ「相場」に置く時 (A-19)。上の帯を出さず、取った値を相場ストアに流さない */ embedded?: boolean }>();
 
@@ -109,17 +113,24 @@ function errorJa(raw: string): string {
   return props.embedded ? tr("相場の表を読めませんでした (ネットの接続を確かめてください)", "Could not load the price table (check your connection)") : tr("poe.ninja に繋がりませんでした (ネットの接続を確かめてください)", "Could not reach poe.ninja (check your connection)");
 }
 
-/** 上のタブの帯 (見た目を他の画面とそろえるため 1 つだけ置く。ユニークのタブは 2026-12-21 に消した) */
-const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }] as const;
+/**
+ * タブ「ユニーク」を出すか (A-19b)。今はアプリだけ。Web に入れる時は、Web のスイッチ (src/web/release-flags-list.ts、デザイン部長) を足して
+ * `embedded && flag("<名前>")` をここに足す (Web は上の帯を出さないので、その時は表の上に切り替えを置く)
+ */
+const uniqueTabOn = computed(() => !props.embedded);
+/** 上のタブの帯 (カレンシー・ユニーク。2026-12-21 にユニークを消し、12-24 に 1.0 の形で戻した) */
+const TABS = [{ id: "currency", icon: "☉", label: "カレンシー" }, { id: "unique", icon: "◈", label: "ユニーク" }] as const;
+const tab = ref<string>("currency");
 </script>
 
 <template>
   <div class="flex flex-col" :class="embedded ? 'min-w-0 flex-1' : 'h-full overflow-hidden'">
     <!-- タブの帯 (2026-10-03 統合)。帯の見た目は components/ui/TabBar.vue で 4 画面共通。画面名はここに 1 回だけ (本文に h1 は無い)。Web は上のタブが画面名なので出さない -->
-    <TabBar v-if="!embedded" art="currency" title="カレンシー相場" :tabs="TABS" model-value="currency" />
+    <TabBar v-if="!embedded" art="currency" title="カレンシー相場" :tabs="uniqueTabOn ? TABS : TABS.slice(0, 1)" v-model="tab" />
+    <UniqueTab v-if="uniqueTabOn && tab === 'unique'" :league="r.league.value" :divine-icon="r.divineIcon.value" :chaos-icon="r.chaosIcon.value" :exalted-icon="r.exaltedIcon.value" />
 
    <!-- 1 つの枠の中で、左 = 分類 / 右 = 相場 (2026-10-09 オーナー「1 枠でいい、別々で動くんかと思う、1 枠の中で左と右で区別」) -->
-   <div class="flex-1 min-h-0 flex p-4 max-md:p-2">
+   <div v-show="tab === 'currency'" class="flex-1 min-h-0 flex p-4 max-md:p-2">
    <!-- スマホは縦に積む (分類は上の選び、A-19) -->
    <div class="g-panel flex min-h-0 flex-1 overflow-hidden max-md:flex-col">
     <CategorySidebar

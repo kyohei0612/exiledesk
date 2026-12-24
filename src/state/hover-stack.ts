@@ -22,9 +22,12 @@ import { REC } from "../utils/rec-mode";
 import { ref } from "vue";
 import type { RankedItem } from "../api/poe2scout";
 import type { StageItem } from "../services/craft-stage/types";
+import type { UniqueShown } from "../views/unique/unique-table";
 
 export type HoverPayload =
   | { kind: "currency"; item: RankedItem }
+  /** カレンシー相場のタブ「ユニーク」の名前 (app.md A-19b、12-24 に 1.0 の形で戻した。カードは views/unique/UniqueHoverCard.vue) */
+  | { kind: "unique"; row: UniqueShown }
   | { kind: "gem"; en: string }
   | { kind: "base"; en: string }
   /** item: カードの説明をこのアイテムで出す (チュートリアルなど手打ち以外のアイテム。無ければ手打ちのアイテム) */

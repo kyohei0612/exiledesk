@@ -134,6 +134,7 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   ["check-gem-math", [run("scripts/check-gem-math.mjs")], 60],
   ["check-flow", [run("scripts/check-flow.mjs")], 60],
   ["check-app-release (R-40〜R-44)", [run("scripts/check-app-release.mjs"), "--root", tree], 30],
+  ["check-app-unique (A-19b)", [run("scripts/check-app-unique.mjs"), "--root", tree], 30],
   // 12-21 監査の機械管理の抜け 案 5 (オーナー「進めて」、ブラック 272): どの見張りも回していなかった 3 つを「変わった時だけ」で。どれも Web の出しに関わらない = 出しの外 (開発)
   // Rust のテスト (A-40 の間隔の守りほか、src-tauri の #[test]) は src-tauri が変わった時。作りの置き場は data-cache/cargo-test-target (初回は長いので 900 秒)
   ["cargo test (src-tauri、A-40 ほか)", [run("scripts/check-cargo-test.mjs"), "--root", tree], 900, true, { entries: [], also: /^(src-tauri\/|scripts\/check-cargo-test\.mjs$)/ }],

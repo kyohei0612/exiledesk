@@ -11,7 +11,9 @@
     // デイリーの週の取得の cron (*/5 * * * SUN,MON) は 12-10 に外した (取るのは家の PC の scripts/daily-fetch-home.mjs だけ、止めの鍵 stop はそちらの物、設計図 Y-53)
     // 相場 (poe2scout) は毎時 15 分 (12-15 オーナー「A」: scout は 1 時間の写しを時間の終わり + 5 分ごろに出すので、0 分だと毎回ほぼ 1 時間取り逃す)
     // Discord を読むだけの Bot は毎朝 9:03 (3 0 * * *)。ほかは管理画面を開いた時・取り直しの POST /discord/pull (Y-46)
-    "crons": ["0 * * * *", "15 * * * *", "0 0 * * *", "3 0 * * *"]
+    // ユニークの相場は毎時 30 分・45 分に半分ずつ (30,45 * * * *、market/uniques.ts の UNIQUES_CRON、app.md A-19b)。1 回で 8 本を読むと CPU の枠 (無料 10ms) を超えるため専用の回。
+    // これで 5 本 = 無料の 1 アカウントの上限 (developers.cloudflare.com/workers/platform/limits、12-24 に確かめた。この repo の Worker で cron を持つのは live だけ)
+    "crons": ["0 * * * *", "15 * * * *", "0 0 * * *", "3 0 * * *", "30,45 * * * *"]
   },
   "kv_namespaces": [
     {

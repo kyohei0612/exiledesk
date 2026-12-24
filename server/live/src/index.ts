@@ -7,6 +7,7 @@
  *   GET  /live.json        … 配信の状態 (CORS 許可、60 秒キャッシュ)。サイトはこれを読むだけ
  *   GET  /ranking.json     … 相場のランキングの表 (KV "ranking"、次の取り直しの 7 分後まで覚える。Y-51)
  *   GET  /ranking-history.json?id=… … 1 品の値段の推移 (KV "ranking-hourly"・"ranking-daily"、端のキャッシュ。engine.md E-07)
+ *   GET  /uniques.json     … ユニークの相場の表 (KV "uniques:0"・"uniques:1" を読み直さずに並べる。専用の cron が毎時 30 分・45 分に半分ずつ作る。アプリのタブ「ユニーク」= app.md A-19b)
  *   POST /feedback         … 要望・バグ (KV に 90 日 + Discord、画像は D1)。返事への返事は replyTo に元の要望の id (U-36)。GET /feedback.json(ヘッダー x-exiledesk-key) で一覧
  *   POST /feedback/<id>/images … 後から画像を足す (送った端末だけ)。GET /feedback/image/<画像 id>(ヘッダー x-exiledesk-key) で見る
  *   POST /event            … 操作の印 (Analytics Engine)。日報の「段階と離脱」「どこから」「端末」の元
@@ -40,6 +41,7 @@ import { DISCORD_CRON, pullDiscord, pullDiscordNow } from "./discord";
 import { flushAiReview } from "./ai-review";
 import { historyResponse } from "./market/history";
 import { MARKET_CRON, RANKING_KEY, refreshMarket, secondsUntilNextMarket } from "./market";
+import { refreshUniques, secondsUntilNextUniques, uniquesBody, UNIQUES_CRON } from "./market/uniques";
 import { compare, exportSessions } from "./sim";
 import { fetchItemsJson } from "./ninja/job";
 import { dailyRoute } from "./daily/routes";
@@ -268,6 +270,12 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     // 1 品の値段の推移 (ランキングの行を押すと横の欄に線、engine.md E-07)。1 品ずつ端のキャッシュに次の取り直しの 7 分後まで
     case "/ranking-history.json":
       return historyResponse(url, env, ctx, secondsUntilNextMarket(new Date()), CORS);
+    // ユニークの相場 (market/uniques.ts、app.md A-19b)。無い時はその場で取らず 404 (外へ行くのは cron だけ)
+    case "/uniques.json": {
+      const body = await uniquesBody(env);
+      if (!body) return json({ error: "not yet" }, 404, { "cache-control": "no-store" });
+      return new Response(body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": `public, max-age=${secondsUntilNextUniques(new Date())}`, ...CORS } });
+    }
     case "/live.json": {
       const raw = await env.LIVE.get(STATE_KEY);
       if (!raw) return json({ updatedAt: null, live: [], upcoming: [], channels: [], errors: ["まだ 1 回も調べていない (cron か /refresh を待つ)"] }, 200, { "cache-control": "no-store" });
@@ -319,7 +327,7 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
     case "/health":
       return json({ ok: true, channels: CHANNELS.length, events: !!env.EVENTS, logs: !!env.LOGS, analytics: !!env.CF_ANALYTICS_TOKEN });
     default:
-      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/ranking-history.json?id=", "/health", "POST /feedback", "POST /event", "POST /log"] }, 404);
+      return json({ error: "not found", paths: ["/live.json", "/ranking.json", "/ranking-history.json?id=", "/uniques.json", "/health", "POST /feedback", "POST /event", "POST /log"] }, 404);
   }
 }
 
@@ -357,6 +365,12 @@ export default {
       return;
     }
     // 毎時 15 分: 相場だけ (12-15 オーナー「A」。元は GGG の取引所の 1 時間の写しなので、0 分に取ると毎回ほぼ 1 時間取り逃す。12-21 に出どころを poe.ninja に = Y-42・Y-51)
+    // 毎時 30 分・45 分: ユニークの相場だけ、半分ずつ (market/uniques.ts、app.md A-19b)。8 本を 1 回で読むと CPU の枠 (無料 10ms) を超えるので専用の回で分ける
+    if (controller.cron === UNIQUES_CRON) {
+      const at = new Date(controller.scheduledTime);
+      ctx.waitUntil(refreshUniques(env, fetch, at, (w, m) => alert(env, w, m, fetch, at)).catch((e) => alert(env, "ユニークの相場", `poe.ninja から取れない: ${String(e).slice(0, 200)}`)));
+      return;
+    }
     if (controller.cron === MARKET_CRON) {
       ctx.waitUntil(refreshMarket(env).catch((e) => alert(env, "相場の取得", `poe.ninja から取れない: ${String(e).slice(0, 200)}`)));
       return;
