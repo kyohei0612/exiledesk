@@ -10,9 +10,9 @@
  * 売値の 3 つのどれかが欠けている時と、その道が素材の欠けで数えられない時 (計算のタブの「不足」) は null (札は「値段を入れる」)。値段の古さは saleAge(en) で別に出す。
  */
 import { isSpiritGem } from "../../state/gem-spirit";
-import { bestByRun, bestRoute, evaluateRoutes, runCost, runProfit, runsOf, type RouteId, type SocketPlan } from "./model";
+import { bestByRun, bestRoute, evaluateRoutes, runCost, runProfit, runsOf, unlistedNeed, type RouteId, type SocketPlan, type UnlistedNeed } from "./model";
 import { baseGemSourceFor, materialPricesFor } from "./materials";
-import { loadSetup, savedSaleOf } from "./vaal-memory";
+import { loadSetup, savedNoneOf, savedSaleOf } from "./vaal-memory";
 import { amountOfShape, budgetExaltedOf, openShape, type BudgetTyped } from "./open-shape";
 import type { GemInfo } from "./gem-list";
 
@@ -34,20 +34,23 @@ export interface QuickBest {
   unitBasis: number[];
   /** 売るソケット (札の「2 ソケット」は 2 の時だけ、A-36) */
   sockets: SocketPlan;
+  /** 出品なしの物の数と黒字の境目 (無い道は null、A-34) */
+  unlisted: UnlistedNeed | null;
 }
 
 export function quickBest(gem: GemInfo): QuickBest | null {
   const s = savedSaleOf(gem.en); // 打った数と単位を今のレートで
   const u = (v: number | null): number | null => (v != null && Number.isFinite(v) && v > 0 ? v : null); // 0 は未入力 (useGemCorrupt の calcSale と同じ)
   const sale = s ? { level21: u(s.level21), quality23: u(s.quality23), finished: u(s.finished) } : null;
-  if (!sale || sale.level21 == null || sale.quality23 == null || sale.finished == null) return null;
+  const no = savedNoneOf(gem.en); // 出品なしの印 (A-34)
+  if (!sale || (["level21", "quality23", "finished"] as const).some((k) => sale[k] == null && !no[k])) return null;
   const spirit = isSpiritGem(gem.en, gem.spirit);
   const setup = loadSetup(gem.en);
   // 素材が欠けていても打ち切らない (計算のタブは欠けた素材を使わない道 = 買う道で答えを出す。前は札だけ null で「値段を入れる」だった、12-23 総当たり)
   const materials = { ...materialPricesFor(spirit, () => null, baseGemSourceFor(spirit, gem.en)), ...(setup?.materials ?? {}) };
   const shape = openShape(setup, 10, gem.en);
   const amount = amountOfShape(shape);
-  const routes = evaluateRoutes(materials, sale, shape.params, undefined, shape.sockets); // 売るソケットも計算のタブと同じ (A-31s・A-36)
+  const routes = evaluateRoutes(materials, sale, shape.params, undefined, shape.sockets, no); // 売るソケットも計算のタブと同じ (A-31s・A-36)
   // 道は計算のタブの ledgerRouteId と同じ順: 選んだ道 → 最も得 (bestByRun) → 費用あたりの最も得 (bestRoute) → 自作
   const id = shape.route ?? bestByRun(routes, amount)?.id ?? bestRoute(routes)?.id ?? "craft";
   const r = routes.find((x) => x.id === id);
@@ -65,5 +68,6 @@ export function quickBest(gem: GemInfo): QuickBest | null {
     short: n == null,
     unitBasis: n == null ? [r.expectedCost] : [r.expectedCost, runCost(r, n), expected ?? 0],
     sockets: shape.sockets,
+    unlisted: n == null ? null : unlistedNeed(r, n),
   };
 }

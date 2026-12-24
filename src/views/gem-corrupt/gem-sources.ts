@@ -11,7 +11,7 @@
 import { computed, ref, type ComputedRef, type Ref } from "vue";
 import type { PriceResult } from "../../services/trade2/pricing";
 import type { PayCurrency } from "../../services/trade2/exchange";
-import type { SalePrices, SocketPlan } from "./model";
+import type { SalePrices, SocketPlan, Unlisted } from "./model";
 import type { TypedSale } from "./vaal-memory";
 import type { GemInfo, SaleKey } from "./gem-list";
 
@@ -37,6 +37,9 @@ export interface GemSaleApi {
    * (前は高貴に直して小数 2 桁で残し、0.37 神が 0.369993412 神に化けていた。12-22 2 回目の総当たり)。アプリは無し
    */
   typedSale?: Ref<Record<SaleKey, TypedSale | null>>;
+  /** Web だけ: 出品なしの印 (A-34、行ごと)。値段を打つと外れる。setSaleNone(key, true) は打った値段を消して印を付ける */
+  saleNone?: Ref<Unlisted>;
+  setSaleNone?: (key: SaleKey, on: boolean) => void;
   /**
    * アプリだけ: 上 (① 売値) で手で直した売値 (高貴、行ごと)。直した行は取り直しでも上書きしない (A-35 12-23、値段は上 1 か所)。
    * setHandSale(key, null) で取引所の値へ戻す。Web は typedSale が同じ役なので無し

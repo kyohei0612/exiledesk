@@ -92,7 +92,15 @@ export interface OutcomeLine {
   made?: SaleSlot;
   /** 出来上がった物の 1 個の値打ち (売らない時も、売るならこの値。収支の「その他」の既定の売値に使う、総当たり G) */
   worth?: number;
+  /**
+   * トレードに出品が無く値段の分からない物が出来上がる結果 (A-34 の「出品なし」)。売る数には数える (原石代も払う) が、
+   * 売値が分からないので gross は 0 = 収支に足さない (0 神という意味ではない。オーナー 12-25「0神ではないから」)
+   */
+  unlisted?: SaleSlot;
 }
+
+/** 出品なしの印 (A-34)。レベル 21・品質 23%・完成品のうち、トレードに 1 件も無い物 */
+export type Unlisted = Partial<Record<keyof SalePrices, boolean>>;
 
 export interface RouteResult {
   id: RouteId;
@@ -130,6 +138,8 @@ export interface RouteResult {
   stage?: StageProbs;
   /** 不足している相場 */
   missing: string[];
+  /** 買う物がトレードに無いので外した道 (出品なし、A-34)。ok は false */
+  unlisted?: boolean;
 }
 
 /** 「賭ける前に何が出来上がるか」の確率 (1 回あたり) */

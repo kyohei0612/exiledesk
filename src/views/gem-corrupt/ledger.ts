@@ -138,7 +138,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   // 前提 (外れを売るか・率など) が変わっても消す (上が変わったら下の数は期待値へ、A-35 12-23)。ジェムを替えた時の前提の読み直しは消さない
   // 上の値段を手で直した時 (素材の単価・Web で打つジェムの値段) も同じ。相場の取り直しでは消さない (読み直すたびに消えないように)
   // アプリの売値の手直し (handSale) も上の値段 (取り直しの値は handSale に入らないので消さない)。売るソケット (A-31s) も上
-  watch(() => [ledgerGem.value, JSON.stringify([g.params.value, g.materialOverrides.value, g.typedSale?.value ?? null, g.handSale?.value ?? null, g.baseSource.value, g.sockets.value])] as const, ([en, p], [pen, pp]) => {
+  watch(() => [ledgerGem.value, JSON.stringify([g.params.value, g.materialOverrides.value, g.typedSale?.value ?? null, g.unlisted.value, g.handSale?.value ?? null, g.baseSource.value, g.sockets.value])] as const, ([en, p], [pen, pp]) => {
     if (en === pen && p !== pp) clearTyped();
   });
   /** 使った数。null = 空欄 = 灰色の既定値 (1 回の数 × 回数) を使う */

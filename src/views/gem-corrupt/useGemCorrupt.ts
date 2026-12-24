@@ -21,7 +21,7 @@ import { computed, ref, watch } from "vue";
 import { isEn, nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
-import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices, type SocketPlan } from "./model";
+import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices, type SocketPlan, type Unlisted } from "./model";
 import { setSockets, socketsOf } from "./gem-sockets";
 import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides, type TypedSale } from "./vaal-memory";
 import { searchGems } from "./search";
@@ -112,6 +112,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
   const {
     sale,
     typedSale,
+    saleNone,
+    setSaleNone,
     handSale,
     setHandSale,
     saleInfo,
@@ -198,7 +200,13 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     const s = sale.value;
     return { level21: u(s.level21), quality23: u(s.quality23), finished: u(s.finished) };
   });
-  const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, calcSale.value, params.value, undefined, sockets.value));
+  /** 出品なしの印 (A-34、Web だけ)。値段のある行は値段が正 */
+  const unlisted = computed<Unlisted>(() => {
+    const s = calcSale.value;
+    const on = (k: keyof SalePrices): boolean => !!saleNone?.value[k] && s[k] == null;
+    return { level21: on("level21"), quality23: on("quality23"), finished: on("finished") };
+  });
+  const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, calcSale.value, params.value, undefined, sockets.value, unlisted.value));
   const best = computed<RouteResult | null>(() => bestRoute(routes.value));
   const divineRate = computed(() => rates.value.divine);
   // 履歴 (2026-09-30): 経路の比べ (素材・売値・前提 → 経路ごとの結果と最も得)。同じ中身は書かない (recordHistory が弾く)
@@ -242,6 +250,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     spiritMeasured,
     sale,
     calcSale,
+    unlisted,
+    setSaleNone,
     typedSale,
     handSale,
     setHandSale,

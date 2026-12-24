@@ -18,7 +18,7 @@ import { buildGemQuery } from "../../services/trade2/query";
 import { trade2QueryUrl } from "../../services/trade2/league";
 import { noteBaseBuy } from "../../state/gem-base-source";
 import { originalGemQuery, rowQueryOptions } from "./row-query";
-import type { SalePrices } from "./model";
+import type { SalePrices, Unlisted } from "./model";
 import { SALE_ROWS, type SaleKey } from "./gem-list";
 import type { GemSaleApi, GemSaleDeps } from "./gem-sources";
 import type { PriceResult } from "../../services/trade2/pricing";
@@ -76,6 +76,15 @@ export function useGemSaleManual({ selected, tradeLeague, sockets }: GemSaleDeps
       typedSale.value = next;
     },
   });
+  /** 出品なしの印 (A-34、オーナー 12-25「トレードにないものはないとして扱いたいけど0神ではないから」)。値段を打った行は外れる */
+  const saleNone = ref<Unlisted>({});
+  function setSaleNone(key: SaleKey, on: boolean): void {
+    if (on) typedSale.value = { ...typedSale.value, [key]: null };
+    saleNone.value = { ...saleNone.value, [key]: on };
+  }
+  watch(typedSale, (t) => {
+    if (SALE_ROWS.some((r) => saleNone.value[r.key] && t[r.key] != null)) saleNone.value = Object.fromEntries(SALE_ROWS.map((r) => [r.key, !!saleNone.value[r.key] && t[r.key] == null]));
+  }, { deep: true, flush: "sync" });
   const saleInfo = ref<Record<SaleKey, PriceResult | null>>(EMPTY());
   const saleRecordedAt = ref<Record<SaleKey, number | null>>(EMPTY());
   const pricing = ref(false);
@@ -85,6 +94,7 @@ export function useGemSaleManual({ selected, tradeLeague, sockets }: GemSaleDeps
   /** 選んだ時: そのジェムで前に打った売値を戻す (useGemCorrupt の select が呼ぶ) */
   function applyRecordedSale(en: string, overwrite: boolean): void {
     const saved = manualSaleOf(en);
+    if (overwrite) saleNone.value = { ...(saved?.none ?? {}) };
     if (!saved) return;
     const next = { ...typedSale.value };
     for (const row of SALE_ROWS) {
@@ -98,10 +108,10 @@ export function useGemSaleManual({ selected, tradeLeague, sockets }: GemSaleDeps
   }
   // 打った値をジェムごとに残す (全部空ならそのジェムの行を消す。値が替わった時だけ打った時刻とリーグを入れる、A-36)
   watch(
-    typedSale,
+    [typedSale, saleNone],
     () => {
       const en = selected.value?.en;
-      if (en) writeManualSale(en, sale.value, typedSale.value);
+      if (en) writeManualSale(en, sale.value, typedSale.value, saleNone.value);
     },
     { deep: true },
   );
@@ -122,6 +132,8 @@ export function useGemSaleManual({ selected, tradeLeague, sockets }: GemSaleDeps
   return {
     sale,
     typedSale,
+    saleNone,
+    setSaleNone,
     saleInfo,
     saleRecordedAt,
     pricing,
@@ -137,6 +149,7 @@ export function useGemSaleManual({ selected, tradeLeague, sockets }: GemSaleDeps
     // 売るソケットを替えた: そのソケットで前に打った売値に入れ替える (無い行は空 = 入れる印。置き場の行は vaal-memory の saleBookKey、A-31s)
     onSocketsChanged: () => {
       typedSale.value = EMPTY();
+      saleNone.value = {};
       if (selected.value) applyRecordedSale(selected.value.en, true);
     },
   };

@@ -142,7 +142,8 @@ export function outcomeCounts(r: RouteResult, attempts: number): number[] {
   const x = os.map((o) => (o.p > 0 ? n * o.p : 0));
   const slots = new Map<SaleSlot, number[]>();
   const unsold: number[] = [];
-  os.forEach((o, i) => { if (o.sale) slots.set(o.sale, [...(slots.get(o.sale) ?? []), i]); else unsold.push(i); });
+  // 出品なし (値段不明) の物も出来上がる数は売る物と同じ切り捨て
+  os.forEach((o, i) => { const s = o.sale ?? o.unlisted; if (s) slots.set(s, [...(slots.get(s) ?? []), i]); else unsold.push(i); });
   let sold = 0;
   for (const idx of slots.values()) {
     const t = floorCount(idx.reduce((a, i) => a + x[i], 0));
@@ -163,7 +164,7 @@ export function outcomeCounts(r: RouteResult, attempts: number): number[] {
 export interface FloorSale {
   /** n 回で売る数 (outcomeCounts の売る結果の和 = 回数 × 1 回の期待の数 を切り捨てた整数) */
   qty: number;
-  /** 1 個の売値 (売る物の平均、原石代を引く前) */
+  /** 1 個の売値 (売る物の平均、原石代を引く前)。出品なし (値段不明) は null */
   price: number | null;
   /** 1 個に使う原石の数 (売る物の平均。原石で上げて売る物は 1、そのまま売る物は 0) */
   uncut: number;
@@ -177,17 +178,19 @@ export function floorSales(r: RouteResult, attempts: number): Record<SaleSlot, F
     level21: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 }, quality23: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 },
     finished: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 }, other: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 },
   };
-  const has = (r.ok ? r.outcomes : []).map((o, i) => ({ o, k: k[i] })).filter((x) => x.o.sale && x.o.p > 0);
-  for (const { o, k: c } of has) acc[o.sale!].q += c;
+  const has = (r.ok ? r.outcomes : []).map((o, i) => ({ o, k: k[i] })).filter((x) => (x.o.sale ?? x.o.unlisted) && x.o.p > 0);
+  const slotOf = (o: { sale: SaleSlot | null; unlisted?: SaleSlot }): SaleSlot => (o.sale ?? o.unlisted)!;
+  const unlisted = new Set(has.filter((x) => x.o.unlisted).map((x) => x.o.unlisted!));
+  for (const { o, k: c } of has) acc[slotOf(o)].q += c;
   for (const { o, k: c } of has) {
-    const a = acc[o.sale!];
+    const a = acc[slotOf(o)];
     const w = a.q > 0 ? c : o.p;
     a.w += w; a.gross += w * o.gross; a.uncut += w * o.uncut; a.net += w * o.net;
   }
   const out = {} as Record<SaleSlot, FloorSale>;
   for (const s of Object.keys(acc) as SaleSlot[]) {
     const a = acc[s];
-    out[s] = a.w > 0 ? { qty: a.q, price: a.gross / a.w, uncut: a.uncut / a.w, net: a.net / a.w } : { qty: 0, price: null, uncut: 0, net: 0 };
+    out[s] = a.w > 0 ? { qty: a.q, price: unlisted.has(s) ? null : a.gross / a.w, uncut: a.uncut / a.w, net: a.net / a.w } : { qty: 0, price: null, uncut: 0, net: 0 };
   }
   return out;
 }
@@ -196,6 +199,27 @@ export function runProfit(r: RouteResult, attempts: number): number {
   if (!r.ok || !Number.isFinite(r.ev)) return Number.NaN;
   const k = outcomeCounts(r, attempts);
   return r.outcomes.reduce((t, o, i) => t + k[i] * o.profit, 0);
+}
+/** 出品なし (値段不明、A-34) の物が n 回でいくつ出来て、1 個いくらより高く売れれば黒字か */
+export interface UnlistedNeed {
+  parts: { slot: SaleSlot; qty: number }[];
+  qty: number;
+  /** 1 個の値段の境目 (高貴) = 値段の分かる物だけの収支の赤字 ÷ 個数。もう黒字なら 0、個数が 0 なら null */
+  need: number | null;
+}
+/** 値段不明の物が出来る道だけ (無ければ null) */
+export function unlistedNeed(r: RouteResult, attempts: number): UnlistedNeed | null {
+  if (!r.ok || !r.outcomes.some((o) => o.unlisted && o.p > 0)) return null;
+  const k = outcomeCounts(r, attempts);
+  const parts: UnlistedNeed["parts"] = [];
+  r.outcomes.forEach((o, i) => {
+    if (!o.unlisted) return;
+    const x = parts.find((y) => y.slot === o.unlisted);
+    if (x) x.qty += k[i];
+    else parts.push({ slot: o.unlisted, qty: k[i] });
+  });
+  const qty = parts.reduce((t, x) => t + x.qty, 0);
+  return { parts, qty, need: qty > 0 ? Math.max(0, -runProfit(r, attempts) / qty) : null };
 }
 /** n 回の費用 = Σ 結果ごとの整数の回数 × その結果の 1 回の費用 (売上 − 損益)。収支の費用合計と同じ数 */
 export function runCost(r: RouteResult, attempts: number): number {

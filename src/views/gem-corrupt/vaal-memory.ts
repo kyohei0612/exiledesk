@@ -17,7 +17,7 @@
 import { ref, type Ref } from "vue";
 import { marketStore } from "../../state/market-store";
 import { rateOf } from "../../state/display-currency";
-import { DEFAULT_PARAMS, type CorruptParams, type MaterialPrices, type RouteId, type SalePrices, type SocketPlan } from "./model";
+import { DEFAULT_PARAMS, type CorruptParams, type MaterialPrices, type RouteId, type SalePrices, type SocketPlan, type Unlisted } from "./model";
 import { saleBookKey } from "./gem-sockets";
 
 const VERSION_KEY = "exiledesk.gem.web.v";
@@ -278,11 +278,20 @@ const cleanTyped = (x: unknown): TypedSale | null => {
 export interface ManualSaleRow extends SalePrices {
   /** 打った数と単位 (あればこちらが正、高貴の 3 つは前の形と古い読み手のため)。無い行は前の形 = 高貴で打った扱い */
   typed?: TypedRow;
+  /** 出品なしの印 (A-34、値段が空の行だけ) */
+  none?: Unlisted;
   /** 最後にどれかを打った時刻。無い = 前の形 (いつか分からない、古い扱い) */
   at?: number;
   league?: string;
 }
 type ManualBook = Record<string, ManualSaleRow>;
+const SALE_KEYS3 = ["level21", "quality23", "finished"] as const;
+/** 出品なしの印を、値段が空の行だけに (値段を打った行は値段が正)。1 つも無ければ undefined */
+export function cleanNone(x: unknown, s: SalePrices): Unlisted | undefined {
+  if (!isObj(x)) return undefined;
+  const on = SALE_KEYS3.filter((k) => x[k] === true && s[k] == null);
+  return on.length ? Object.fromEntries(on.map((k) => [k, true])) : undefined;
+}
 /** 正の数だけ残す (空欄・0 以下・数でない物は null = 売値なし) */
 export function cleanPrice(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;
@@ -301,7 +310,9 @@ const saleSlot = slot<ManualBook>(MANUAL_SALE_KEY, (v) => {
       }
       if (Object.keys(t).length) row.typed = t;
     }
-    if (row.level21 == null && row.quality23 == null && row.finished == null && !row.typed) continue;
+    const none = cleanNone(x.none, row);
+    if (none) row.none = none;
+    if (row.level21 == null && row.quality23 == null && row.finished == null && !row.typed && !none) continue;
     const at = num(x.at);
     if (at != null) row.at = at;
     const league = str(x.league);
@@ -322,6 +333,8 @@ export function savedSaleOf(en: string): SalePrices | null {
   };
   return { level21: of("level21"), quality23: of("quality23"), finished: of("finished") };
 }
+/** そのジェムの出品なしの印 (quickBest が読む) */
+export const savedNoneOf = (en: string): Unlisted => saleSlot.data.value[saleBookKey(en)]?.none ?? {};
 /** そのジェムで手で打った 3 つの売値 (無ければ null) */
 export function manualSaleOf(en: string): ManualSaleRow | null {
   return saleSlot.data.value[saleBookKey(en)] ?? null;
@@ -330,7 +343,7 @@ export function manualSaleOf(en: string): ManualSaleRow | null {
  * 打った売値を残す (use-gem-sale-manual.ts だけが呼ぶ)。全部空ならそのジェムの行を消す。
  * 値が前と同じ (選んで戻しただけ) なら時刻・リーグは前のまま
  */
-export function writeManualSale(gemEn: string, s: SalePrices, typed?: Partial<Record<keyof SalePrices, TypedSale | null>>): void {
+export function writeManualSale(gemEn: string, s: SalePrices, typed?: Partial<Record<keyof SalePrices, TypedSale | null>>, no?: Unlisted): void {
   if (!gemEn) return;
   const en = saleBookKey(gemEn);
   const row: ManualSaleRow = { level21: cleanPrice(s.level21), quality23: cleanPrice(s.quality23), finished: cleanPrice(s.finished) };
@@ -342,16 +355,18 @@ export function writeManualSale(gemEn: string, s: SalePrices, typed?: Partial<Re
     }
     if (Object.keys(t).length) row.typed = t;
   }
+  const none = cleanNone(no, row);
+  if (none) row.none = none;
   const book = { ...saleSlot.data.value };
   const prev = book[en];
-  if (row.level21 == null && row.quality23 == null && row.finished == null && !row.typed) {
+  if (row.level21 == null && row.quality23 == null && row.finished == null && !row.typed && !none) {
     if (!prev) return;
     delete book[en];
   } else {
     // 打った数と単位が同じなら (レートが動いて高貴の値だけ替わった時も) 時刻・リーグは前のまま
     const sameTyped = JSON.stringify(prev?.typed ?? null) === JSON.stringify(row.typed ?? null);
     const same = !!prev && (row.typed ? sameTyped : prev.level21 === row.level21 && prev.quality23 === row.quality23 && prev.finished === row.finished);
-    if (same) return;
+    if (same && JSON.stringify(prev?.none ?? null) === JSON.stringify(none ?? null)) return;
     row.at = Date.now();
     const league = currentLeague();
     if (league) row.league = league;
