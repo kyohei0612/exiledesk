@@ -22,6 +22,8 @@ export async function run({ bundle, check, dir }) {
       `export { useGemLedger } from ${src("views/gem-corrupt/ledger.ts")};`,
       `export { useGemSaleManual } from ${src("views/gem-corrupt/use-gem-sale-manual.ts")};`,
       `export { GEMS } from ${src("views/gem-corrupt/gem-list.ts")};`,
+      `export { materialTotalText } from ${src("views/gem-corrupt/material-use.ts")};`,
+      `export { history } from ${src("views/gem-corrupt/vaal-memory.ts")};`,
     ].join("\n"));
     const w = await bundle(entry, "reset.mjs");
     const D = 300, C = D / 55;
@@ -105,8 +107,47 @@ export async function run({ bundle, check, dir }) {
     await tick();
     check("A-35 Web 同じジェムを開き直しても打った数は残る", L().qty.buyQuality23 === 7 && L().sold.soldFinished === 9, `qty=${JSON.stringify(L().qty)} sold=${JSON.stringify(L().sold)}`);
 
+    // ---- 売るソケット 5 / 2 (A-31s) も上 ----
+    const q2 = (a, b, c) => ({ level21: { v: a, c: "divine" }, quality23: { v: b, c: "divine" }, finished: { v: c, c: "divine" } });
+    const jew = () => w.materialTotalText(v.exact.rows.value, "perfectJeweller", v.ledgerAttempts.value, v.g.sockets.value);
+    const minSock = () => decodeURIComponent(v.g.tradeUrl("finished") ?? "").match(/"gem_sockets":\{"min":(\d)/)?.[1];
+    const finNow = () => v.g.sale.value.finished;
+    const sock = async (n) => { v.g.setSocketPlan(n); await tick(); await tick(); };
+    v.g.typedSale.value = q2(5, 2, 17);
+    v.chooseRoute("craft");
+    await tick();
+    await typeAll();
+    const s5 = { typed: Object.keys(L().qty).length, jew: jew(), min: minSock(), up: v.chosen.value.r.upfront };
+    await sock(2);
+    check("A-31s 5 → 2 ソケット: 使った数・売れた数の手入力が消える", s5.typed > 0 && Object.keys(L().qty).length === 0 && Object.keys(L().sold).length === 0, `前 ${s5.typed} 個 → qty=${JSON.stringify(L().qty)} sold=${JSON.stringify(L().sold)}`);
+    check("A-31s 2 の売値は別の行 (まだ無い = 空)", finNow() == null, `完成品 ${finNow()}`);
+    v.g.typedSale.value = q2(4, 1.5, 12);
+    await tick();
+    v.chooseRoute("craft");
+    await tick();
+    check("A-31s 2 は宝飾職人を使わない (数の字・確定費用)", !s5.jew.includes("使わない") && jew().includes("使わない") && Math.abs(s5.up - v.chosen.value.r.upfront - 40) < 1e-6, `5 = ${s5.jew} / 2 = ${jew()}、費用の差 ${s5.up - v.chosen.value.r.upfront}`);
+    check("A-31s トレードの条件: 5 は 5 以上、2 は 2 以上", s5.min === "5" && minSock() === "2", `5: ${s5.min} / 2: ${minSock()}`);
+    v.keepRecord();
+    await tick();
+    check("A-31s 2 で残した収支は履歴に 2 の印", w.history.value[0]?.sockets === 2, JSON.stringify(w.history.value[0] ?? null));
+    await sock(5);
+    const b5 = finNow();
+    await sock(2);
+    const b2 = finNow();
+    await sock(5); // 後のアプリの部は 5 で見る (覚えはモジュールの中にも残る)
+    check("A-31s 5 と 2 を行き来しても売値は両方残る", Math.abs(b5 - 17 * D) < 1e-6 && Math.abs(b2 - 12 * D) < 1e-6, `5 = ${b5 / D} 神 / 2 = ${b2 / D} 神`);
+
+    // 売値が同じでも消える (売値の替わりで消えたのと分ける)
+    await sock(2);
+    v.g.typedSale.value = q2(5, 2, 17);
+    await tick();
+    await typeAll();
+    const same = Object.keys(L().qty).length;
+    await sock(5);
+    check("A-31s 5 と 2 の売値が同じでも、替えると手入力が消える", same > 0 && finNow() === 17 * D && Object.keys(L().qty).length === 0 && Object.keys(L().sold).length === 0, `前 ${same} 個 → qty=${JSON.stringify(L().qty)}`);
+
     // ---- アプリ (同じ ledger.ts) ----
-    await new Promise((r) => setTimeout(r, 500)); // 開き直しで立った覚えの 400 ms の時計を、アプリの部の前に走らせ切る (混んだ時に途中で走って帳簿に書き、揺れた。12-23 出し 1.0.42)
+    await new Promise((r) => setTimeout(r, 1000)); // 上の操作で立った覚えの時計 (画面 400 ms → 置き場 400 ms の 2 段) を、アプリの部の前に走らせ切る (混んだ時に途中で走って帳簿に書き、揺れた。12-23 出し 1.0.42)
     mem.clear();
     const g = w.useGemCorrupt({ sale: w.useGemSaleManual }); // 帳簿は同じ ledger.ts (売値の入口だけ Web の物)
     const A = w.useGemLedger(g, g.attempts);

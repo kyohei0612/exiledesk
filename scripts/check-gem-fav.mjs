@@ -42,6 +42,7 @@ const DIMS = {
   sale: ["craftGood", "buyGood", "allLose", "chaosTyped", "oldEx", "zeroOne"],
   book: ["none", "stale30", "stale7", "routeOnly"],
   srcSwap: ["none", "uncutForBuy"],
+  sockets: [5, 5, 2], // 売るソケット (A-31s)。最後に置く = 前の軸の当たりは変わらない
 };
 const SALES = {
   craftGood: { typed: { level21: { v: 5, c: "divine" }, quality23: { v: 2, c: "divine" }, finished: { v: 17, c: "divine" } } },
@@ -80,7 +81,11 @@ function makeStore(c, K) {
     ? { level21: toEx(s.typed.level21), quality23: toEx(s.typed.quality23), finished: toEx(s.typed.finished), typed: s.typed, at: now - 1000, league: "Check" }
     : { ...s.plain, at: now - 1000, league: "Check" };
   for (const k of ["level21", "quality23", "finished"]) ms[k] = Math.round(ms[k] * 100) / 100;
-  mem.set("exiledesk.gem.manualSale", JSON.stringify({ [gem.en]: ms }));
+  // 売値の行はソケットごと (5 = 英名、2 = 英名#2)。選んでいない方には大きく違う値を置き、混ざったら札か計算がずれるようにする
+  const decoy = { level21: 77 * D, quality23: 66 * D, finished: 99 * D, at: now - 500, league: "Check" };
+  const two = c.sockets === 2;
+  mem.set("exiledesk.gem.manualSale", JSON.stringify({ [gem.en]: two ? decoy : ms, [`${gem.en}#2`]: two ? ms : decoy }));
+  if (two) mem.set("exiledesk.gem.sockets", JSON.stringify({ [gem.en]: 2 }));
   const base = { at: now - 5000 };
   const st = SETUPS[c.setup];
   let row = st ? { ...st, ...base } : null;
@@ -163,6 +168,10 @@ async function runRange(url, repo, from, to) {
       await flush();
       const after = mem.get("exiledesk.gem.setup");
       const d = [];
+      if (v.g.sockets.value !== c.sockets || (q && q.sockets !== c.sockets)) d.push(`ソケット: 覚え=${c.sockets} 札=${q?.sockets} 計算=${v.g.sockets.value}`);
+      // 両方が同じ間違った行を読んでも気づくように、計算の売値が選んだソケットの行かも見る
+      const want = JSON.parse(mem.get("exiledesk.gem.manualSale"))[c.sockets === 2 ? `${gj.en}#2` : gj.en].finished;
+      if (Math.abs((v.g.sale.value.finished ?? -1) - want) > 0.02) d.push(`売値: 計算=${v.g.sale.value.finished} 覚え=${want}`);
       if (q?.short || calc?.short) {
         if (!(q?.short && calc?.short && q.route === calc.route)) d.push(`有無: 札=${q ? (q.short ? "予算不足 " : "") + q.route : "null"} 計算=${calc ? (calc.short ? "予算不足 " : "") + calc.route : "null"}`);
       } else if (!q !== !calc || (calc && !calc.run && calc.route !== "buyFinished")) {
@@ -190,7 +199,7 @@ async function runRange(url, repo, from, to) {
   return { ok, ng };
 }
 
-const say = (ng, n) => ng.slice(0, 3).map((x) => `#${x.i} ${x.c.kind}/${x.c.setup}/${x.c.route}: ${x.d.join(" / ")}`).join("\n    ") + (ng.length > 3 ? `\n    ほか ${ng.length - 3} 件 (全 ${n} 件)` : "");
+const say = (ng, n) => ng.slice(0, 3).map((x) => `#${x.i} ${x.c.kind}/${x.c.setup}/${x.c.route}/${x.c.sockets}: ${x.d.join(" / ")}`).join("\n    ") + (ng.length > 3 ? `\n    ほか ${ng.length - 3} 件 (全 ${n} 件)` : "");
 
 /** check-gem-math から呼ぶ (軽い件数、種固定) */
 export async function run({ bundle, check, dir, cases = LIGHT }) {
@@ -200,7 +209,7 @@ export async function run({ bundle, check, dir, cases = LIGHT }) {
     await makeBundle(bundle, dir, repo);
     const { ok, ng } = await runRange(pathToFileURL(join(dir, "fav.mjs")).href, repo, 0, cases);
     const sec = ((Date.now() - t0) / 1000).toFixed(1);
-    check(`A-36 お気に入りの札 = 押して開いた計算のタブ (道・名前・収支・回数・予算・字、開いても覚えが替わらない。${cases} 件・種固定・${sec} 秒)`, ng.length === 0, ng.length === 0 ? `${ok}/${cases} 件同じ (全部は node scripts/check-gem-fav.mjs all)` : `ずれ ${ng.length} 件\n    ${say(ng, cases)}`);
+    check(`A-36 お気に入りの札 = 押して開いた計算のタブ (道・名前・収支・回数・予算・字・売るソケット 5 / 2、開いても覚えが替わらない。${cases} 件・種固定・${sec} 秒)`, ng.length === 0, ng.length === 0 ? `${ok}/${cases} 件同じ (全部は node scripts/check-gem-fav.mjs all)` : `ずれ ${ng.length} 件\n    ${say(ng, cases)}`);
   } catch (e) {
     check("A-36 お気に入りの札 = 計算のタブ (読み込み)", false, String(e).slice(0, 300));
   }

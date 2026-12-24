@@ -36,7 +36,7 @@
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
 | A-30 | 印 | src/views/GemCorrupt.vue:<template>・src/web/release-flags.ts:RELEASED・src/web/vaal/VaalWebPage.vue:<template>・src/web/vaal/use-vaal-web.ts:(頭) |
 | A-31 | 印 | scripts/check-gem-math.mjs:byId・scripts/check-gem-math.mjs:most・src/views/GemCorrupt.vue:<template>・src/views/gem-corrupt/RoutesPanel.vue:outRows・src/views/gem-corrupt/RoutesPanel.vue:<template> ほか 10 |
-| A-31s | 印 | src/styles/vaal-web.css:<style>・src/views/gem-corrupt/MaterialsPanel.vue:rows・src/views/gem-corrupt/SalePanel.vue:<template>・src/views/gem-corrupt/gem-list.ts:SOCKET_PLANS・src/views/gem-corrupt/gem-sockets.ts:(頭) ほか 26 |
+| A-31s | 印 | scripts/check-gem-fav.mjs:DIMS・scripts/check-gem-math-reset.mjs:q2・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/MaterialsPanel.vue:rows・src/views/gem-corrupt/SalePanel.vue:<template> ほか 28 |
 | A-32 | 印 | scripts/check-gem-math.mjs:P5・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/AssumptionsPanel.vue:<template>・src/web/vaal/StepInputs.vue:<template>・src/web/vaal/StepPrices.vue:<template> |
 | A-33 | 印 | scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/MaterialsPanel.vue:editing・src/views/gem-corrupt/expected-value.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:marketOnlyExchange ほか 10 |
 | A-34 | 印 | src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:(頭)・src/views/gem-corrupt/use-gem-sale-manual.ts:tradeUrl・src/views/gem-corrupt/use-gem-sale.ts:(頭)・src/views/gem-corrupt/use-gem-sale.ts:useGemSale ほか 6 |
