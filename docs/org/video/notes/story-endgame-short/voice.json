@@ -1,0 +1,363 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_7bfb00b286348738be8f.wav",
+   "sec": 2.677,
+   "spoken": "エンドゲームのストーリー、今日で最後なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_d7808ab5961e7120998d.wav",
+   "sec": 5.908,
+   "spoken": "ええ。本筋のお話は、もう一本の動画で話したわね。今日は残りのお話を、ひとつずつ短く話すわ。"
+  }
+ ],
+ "0-02-cast": [
+  {
+   "wav": "cache/voice/metan_e20f29aebd2abdaca2a4.wav",
+   "sec": 6.101,
+   "spoken": "ドリヤニのお話が二つ、なぞの結社の人ジャド、狩人ヒルダ、地の底のアビス、そして拠点の人たちのお話。"
+  }
+ ],
+ "0-03-spoil": [
+  {
+   "wav": "cache/voice/metan_009a325d5912c7f90869.wav",
+   "sec": 3.456,
+   "spoken": "ネタばらしは最後までするから、自分の目で見たい人は気をつけてね。"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_5d476b412468080efcf8.wav",
+   "sec": 3.119,
+   "spoken": "まずはドリヤニなのだ。何をたのんでくるのだ？"
+  }
+ ],
+ "1-01-kegare": [
+  {
+   "wav": "cache/voice/metan_3eb54a77cb92e7b737a0.wav",
+   "sec": 5.402,
+   "spoken": "世界に広がった穢れを浄めること。穢れは、大災害のあとに残った、土地をむしばむ物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_2e299a86438ae81be83a.wav",
+   "sec": 4.463,
+   "spoken": "ドリヤニいわく穢れの源を見つけるのだ。その源は、なんと生き物だったの。"
+  }
+ ],
+ "1-02-clean": [
+  {
+   "wav": "cache/voice/metan_be0bef01707acaa3684c.wav",
+   "sec": 3.563,
+   "spoken": "源を倒すと、ドリヤニが残りを浄めて、土地は元にもどるわ。"
+  }
+ ],
+ "1-03-safe": [
+  {
+   "wav": "cache/voice/metan_5710a1c88dce4364942f.wav",
+   "sec": 5.125,
+   "spoken": "これをくり返して、ドリヤニはついに状況が安定した。これで人類の存続は保証された。"
+  }
+ ],
+ "1-04-sum": [
+  {
+   "wav": "cache/voice/metan_0585450af35d8dc76493.wav",
+   "sec": 4.645,
+   "spoken": "まとめ。主人公はドリヤニと穢れの源を倒して回り、世界を落ち着かせたの。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_9aec00f19296c6754972.wav",
+   "sec": 2.389,
+   "spoken": "ドリヤニって、本当に信じていいのだ？"
+  }
+ ],
+ "2-01-secret": [
+  {
+   "wav": "cache/voice/metan_ef164f95a1e2fe7763c8.wav",
+   "sec": 5.861,
+   "spoken": "実は、あの門はドリヤニ一人で作れた物じゃなかった。あの装置は、特別な支援者によって成し得たものだ。"
+  },
+  {
+   "wav": "cache/voice/metan_3910ea373c6a93198fa0.wav",
+   "sec": 3.616,
+   "spoken": "主人公が聞いても、ドリヤニは今は言うべきではないとしか答えないの。"
+  }
+ ],
+ "2-02-price": [
+  {
+   "wav": "cache/voice/metan_9402d7a1e98d5eb8767a.wav",
+   "sec": 5.69,
+   "spoken": "大災害を止めるために恐ろしい代償を払ったとも言うわ。奴に出会ったら、躊躇わずに完全に消せ。"
+  }
+ ],
+ "2-03-who": [
+  {
+   "wav": "cache/voice/metan_bc14bcc37961c384a809.wav",
+   "sec": 4.911,
+   "spoken": "この奴がだれなのかは、ゲームの文でもはっきりしないの。わかる人は、コメントで教えてね。"
+  }
+ ],
+ "2-04-sum": [
+  {
+   "wav": "cache/voice/metan_cc8543f8d6676c0b53d5.wav",
+   "sec": 6.437,
+   "spoken": "まとめ。ドリヤニは、門づくりに力を貸した何者かと、災害を止めた代償をかかえて、今も口を閉ざしているの。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_801aaf338799e950c260.wav",
+   "sec": 2.565,
+   "spoken": "次はジャドなのだ。どんなひとなのだ？"
+  }
+ ],
+ "3-01-who": [
+  {
+   "wav": "cache/voice/metan_73e4e6e539f0b1968e01.wav",
+   "sec": 5.423,
+   "spoken": "ジンの結社という、なぞの集まりの人よ。お前は私を知らぬが、私はお前のことを知っている。"
+  }
+ ],
+ "3-02-art": [
+  {
+   "wav": "cache/voice/metan_6b5304399b9b2d887713.wav",
+   "sec": 6.799,
+   "spoken": "頼みは、昔ぬすまれた、とても危ない道具を取り戻すこと。このような品は封印しておかねば、世界が崩壊しかねない。"
+  }
+ ],
+ "3-03-done": [
+  {
+   "wav": "cache/voice/metan_fc89baf7d6a191f6f921.wav",
+   "sec": 3.072,
+   "spoken": "道具を四つ取り戻すと、ジャドは今のところの危険は去った。"
+  }
+ ],
+ "3-04-roa": [
+  {
+   "wav": "cache/voice/metan_492acf59eb3405761857.wav",
+   "sec": 6.533,
+   "spoken": "ジャドは自分のことをほとんど話さないけど、子どものころ、ロアという獣に助けられた話を一つだけ。そのロアは死んだよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_69051490288a0dda1282.wav",
+   "sec": 1.312,
+   "spoken": "さみしい話なのだ……。"
+  }
+ ],
+ "3-05-sum": [
+  {
+   "wav": "cache/voice/metan_b3e116499211984d8498.wav",
+   "sec": 4.602,
+   "spoken": "まとめ。ジャドと一緒に、ぬすまれた危ない道具を四つ取り戻して、危険は去ったの。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_5b289c5231eca5d09f60.wav",
+   "sec": 1.184,
+   "spoken": "次はヒルダなのだ！"
+  }
+ ],
+ "4-01-who": [
+  {
+   "wav": "cache/voice/metan_ac5a8b7b556a1649a819.wav",
+   "sec": 6.053,
+   "spoken": "世界中を旅して、大きな獣を狩る狩人よ。頼みは、特別に大きくて強い偉大なる獣を四匹狩ること。"
+  }
+ ],
+ "4-02-hunt": [
+  {
+   "wav": "cache/voice/metan_06e9b7c3f71063797c08.wav",
+   "sec": 4.399,
+   "spoken": "獣は、だんだん強くなっていくの。最後は次の最後の獣は極めて凶暴だ。"
+  }
+ ],
+ "4-03-done": [
+  {
+   "wav": "cache/voice/metan_b6128564d362a5388f56.wav",
+   "sec": 2.752,
+   "spoken": "四匹とも倒すとあんたはもう立派なトロフィーハンターだ！。"
+  }
+ ],
+ "4-04-sum": [
+  {
+   "wav": "cache/voice/metan_ade904ba822865130047.wav",
+   "sec": 4.175,
+   "spoken": "まとめ。ヒルダと一緒に、強くなった大きな獣を四匹とも狩りきったの。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_8154392c9dd73ad89bd9.wav",
+   "sec": 2.287,
+   "spoken": "次はアビスなのだ。なんなのだ？"
+  }
+ ],
+ "5-01-abyss": [
+  {
+   "wav": "cache/voice/metan_7bbea30cc6ad8c892357.wav",
+   "sec": 7.305,
+   "spoken": "地の底の世界のことよ。魂の井戸という深い穴から、死なない化け物アビサルが生まれてくるの。本筋のテクロドも、その一人よ。"
+  }
+ ],
+ "5-02-lurk": [
+  {
+   "wav": "cache/voice/metan_07e1efa04609cca37682.wav",
+   "sec": 5.134,
+   "spoken": "でも井戸には、おとなしい化け物もいるの。害意はない。われは見て待つ。われは仕える。"
+  }
+ ],
+ "5-03-tekrod": [
+  {
+   "wav": "cache/voice/metan_a14a50b95d40af5aeba8.wav",
+   "sec": 4.57,
+   "spoken": "この化け物は、テクロドを裏切り者と呼ぶわ。同じアビサルでも、仲間じゃないのね。"
+  }
+ ],
+ "5-04-boss": [
+  {
+   "wav": "cache/voice/metan_394281b571a25fa0576c.wav",
+   "sec": 5.615,
+   "spoken": "化け物の頼みで、井戸の底のボスクーラマクの器を倒すの。アビサルの王クーラマクの、入れ物よ。"
+  },
+  {
+   "wav": "cache/voice/metan_14ce34e4e7ed1d04d0ae.wav",
+   "sec": 2.453,
+   "spoken": "倒すと、化け物はクーラマクが目覚めつつある。"
+  }
+ ],
+ "5-05-sum": [
+  {
+   "wav": "cache/voice/metan_4c1a1e032cf7c126216c.wav",
+   "sec": 4.905,
+   "spoken": "まとめ。器は倒した。でも王のクーラマク本人は、井戸の下で目覚めつつあるの。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_85b321a8069b6e9cdb07.wav",
+   "sec": 2.133,
+   "spoken": "拠点の人たちのお話もあるのだ？"
+  }
+ ],
+ "6-01-six": [
+  {
+   "wav": "cache/voice/metan_b62f66083172de5eff67.wav",
+   "sec": 2.484,
+   "spoken": "ええ。六つあるわ。ひと言ずつ話すわね。"
+  }
+ ],
+ "6-02-breach": [
+  {
+   "wav": "cache/voice/metan_34bed7da72d49218a55d.wav",
+   "sec": 7.343,
+   "spoken": "ブリーチでは、ゆめみびとの頼みで、混ざった化け物ゼシュトを倒す。でもゆめみびとの本当の名はチャユラで、人を支配しようとしていたの。"
+  }
+ ],
+ "6-03-delirium": [
+  {
+   "wav": "cache/voice/metan_2c224e4cfaf6430f4c16.wav",
+   "sec": 6.81,
+   "spoken": "デリリウムの鴉の欺く者は、もとは村を追われた少年。化け物に悪い力を教わって、人をくるわせる鴉になったの。"
+  }
+ ],
+ "6-04-ritual": [
+  {
+   "wav": "cache/voice/metan_3250466c557f3b0020ad.wav",
+   "sec": 5.248,
+   "spoken": "リチュアルでは、イーファの頼みで霧の王を倒して、イーファの体を取り戻し、やすらかに休ませたわ。"
+  }
+ ],
+ "6-05-expedition": [
+  {
+   "wav": "cache/voice/metan_f55e5b5c2da38e46f915.wav",
+   "sec": 5.408,
+   "spoken": "エクスペディションでは、カルグール人の仲間と宝の炎を取り戻して、隕石から生まれた異形を倒したの。"
+  }
+ ],
+ "6-06-temple": [
+  {
+   "wav": "cache/voice/metan_0dbf3fd72d38d5d9463a.wav",
+   "sec": 6.767,
+   "spoken": "アッツィリの神殿では、ドリヤニと大災害の日へ戻って、赤き女王アッツィリを倒した。でも、大災害は止められなかったの。"
+  }
+ ],
+ "6-07-fort": [
+  {
+   "wav": "cache/voice/metan_1433bbc562aa554d4e65.wav",
+   "sec": 5.323,
+   "spoken": "最後の砦では、ヴァリックたちと三つの城を攻め落として、サングアーの王サイラスの目覚めを遅らせたわ。"
+  }
+ ],
+ "7-01-done": [
+  {
+   "wav": "cache/voice/metan_dd0456469c911125dcf2.wav",
+   "sec": 1.099,
+   "spoken": "じゃあ全体のまとめ。"
+  },
+  {
+   "wav": "cache/voice/metan_85ccafb89b375e365e54.wav",
+   "sec": 6.426,
+   "spoken": "ドリヤニと世界を浄め、ジャドと道具を取り戻し、ヒルダと獣を狩った。拠点の人たちのお話も、一区切りついたわ。"
+  }
+ ],
+ "7-02-left": [
+  {
+   "wav": "cache/voice/zundamon_911a829f249999e47d16.wav",
+   "sec": 1.707,
+   "spoken": "残っているのは、何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_db4f6a7554e8494a98e8.wav",
+   "sec": 5.733,
+   "spoken": "ドリヤニのかかえる秘密と、井戸の下で目覚めつつあるアビサルの王クーラマク。それにゆめみびとのチャユラもね。"
+  }
+ ],
+ "7-03-talk": [
+  {
+   "wav": "cache/voice/zundamon_2af8e840fe63f2a11f89.wav",
+   "sec": 4.186,
+   "spoken": "感想なのだ。ジャドのロアの話が、ぼくは一番じんときたのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_b34b8b44309bf665d7a0.wav",
+   "sec": 4.619,
+   "spoken": "私は、テクロドと井戸の化け物が、同じアビサルなのに仲間じゃない所がおもしろかったわ。"
+  }
+ ],
+ "7-04-end": [
+  {
+   "wav": "cache/voice/metan_67d83886459b89361172.wav",
+   "sec": 4.954,
+   "spoken": "エンドゲームのストーリー解説は、これでおしまい。アクト1から、ここまで見てくれてありがとう。"
+  }
+ ],
+ "7-05-ad": [
+  {
+   "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
+   "sec": 5.018,
+   "spoken": "それと宣伝を少しだけ。私たちはエグザイルデスクというクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_084c12a76db17e330e3a.wav",
+   "sec": 4.587,
+   "spoken": "装備づくりのクラフトを無料で試せるから、気になったら概要欄のリンクからのぞいてみてね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e4997434b85e66cec6fe.wav",
+   "sec": 2.667,
+   "spoken": "初心者さん向けの記事もいま準備中なのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_bd66d46dae88182c2760.wav",
+   "sec": 0.821,
+   "spoken": "それじゃあまたね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_609eb3a5d6b321243d20.wav",
+   "sec": 0.768,
+   "spoken": "またなのだ！"
+  }
+ ]
+}

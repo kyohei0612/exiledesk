@@ -30,7 +30,10 @@ STOP = 0.25  # 行の中の「。」の後に足す無音 (秒)。前後の息�
 
 def flow(text: str) -> str:
     """声に渡す文から「」と「・」を外す (そこで止まらないように、オーナー 12-17「「」も空白あったでしょ」「・で空白いれなくておｋ」)。字幕の字は台本のまま。"""
-    return text.replace("「", "").replace("」", "").replace("・", "")
+    t = text.replace("「", "").replace("」", "").replace("・", "")
+    if t.startswith("ええ、"):  # 行の頭の「ええ、」は VOICEVOX がほぼ無声 (-55 dB) で読み 0.45 秒の無音になる。「ええ。」と文を切ると声になる (12-24)
+        t = "ええ。" + t[3:]
+    return t
 
 
 def sentences(spoken: str) -> list[str]:
