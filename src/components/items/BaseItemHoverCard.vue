@@ -75,7 +75,8 @@ const skills = computed(() => (info.value.skills ?? []).map((s) => ({ en: s, lab
           <span class="g-mod">{{ tr("スキルを付与", "Grants Skill") }}:</span>
           <span class="text-[#1ba29b]"><GemName :en="sk.en" :label="sk.label" /></span>
         </p>
-        <p v-if="skills.length > 1" class="g-dim text-[11px]">{{ tr("(いずれか 1 つ)", "(one of these)") }}</p>
+        <!-- トラップは 2 つのスキルを両方持つ (12-24 トレードの実物)。アミュレットなどはどれか 1 つ -->
+        <p v-if="skills.length > 1 && htc?.cls !== 'Traps'" class="g-dim text-[11px]">{{ tr("(いずれか 1 つ)", "(one of these)") }}</p>
         <p v-if="!en" class="g-dim mt-0.5 text-[11px] [font-variant:small-caps]">{{ props.en }}</p>
         <template v-if="req">
           <div class="g-sep" />
