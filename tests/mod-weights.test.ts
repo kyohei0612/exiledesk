@@ -39,11 +39,11 @@ describe("重み", () => {
     const m = data.mods.get("Bows/LifeLeechLocalPermyriad")!;
     expect(m.tiers.map((t) => t.weight)).toEqual([1000, 1000, 1000, 1000]);
   });
-  it("指輪のキャストスピードは Craft of Exile の 1000 (仮置き 1 のままだと 1/1000 扱いになる)", () => {
-    expect(data.mods.get("Rings/IncreasedCastSpeed")!.tiers.every((t) => t.weight === 1000)).toBe(true);
+  it("指輪のキャストスピードは Craft of Exile の 1000 × パッチ 1.0.1 の 1.25 = 1250 (E-10。仮置き 1 のままだと 1/1000 扱いになる)", () => {
+    expect(data.mods.get("Rings/IncreasedCastSpeed")!.tiers.every((t) => t.weight === 1250)).toBe(true);
   });
-  it("首飾りのキャストスピードは Craft of Exile の 800 (E-03)", () => {
-    expect(data.mods.get("Amulets/IncreasedCastSpeed")!.tiers.map((t) => t.weight)).toEqual([800, 800, 800, 800, 800, 800]);
+  it("首飾りのキャストスピードは Craft of Exile の 800 (E-03) × パッチ 1.0.1 の 1.25 = 1000 (E-10)", () => {
+    expect(data.mods.get("Amulets/IncreasedCastSpeed")!.tiers.map((t) => t.weight)).toEqual([1000, 1000, 1000, 1000, 1000, 1000]);
   });
 });
 
