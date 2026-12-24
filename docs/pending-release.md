@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| MOD の重み (オーナー 12-24「1以外の数字がdbにあるなら合わせておk41段も」「ジュエルも直して置いて」「38 段も直して置いて」、E-10。スイッチ無し): 指輪・首飾りの 41 段を poe2db の数に、重み 1 でほぼ出なかった グラスピングメイル 56 段を CoE の数・ジュエル 40 段と時を失ったジュエル 38 段を仮の 1000 に | a0dc663cc・ab99ac890・8c93f1af4 | 指輪と首飾りの一部の MOD の出やすさを poe2db に合わせました / グラスピングメイル・ジュエル・時を失ったジュエルで、ほとんど出なかった MOD が出るようになりました (ジュエルの出やすさは仮の数です) | Matched the odds of some ring and amulet modifiers to poe2db / Modifiers that almost never appeared on Grasping Mail, Jewels and Time-Lost Jewels can now roll (jewel odds are provisional) |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
