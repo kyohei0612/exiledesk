@@ -1,0 +1,701 @@
+{
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_5b71c8fff9c3872fb804.wav",
+   "sec": 3.136,
+   "spoken": "エンドゲームって、何をすればいいのか分からないのだ！"
+  },
+  {
+   "wav": "cache/voice/metan_693b73daa8b50eee76d2.wav",
+   "sec": 4.533,
+   "spoken": "今日は、ポエツー1.0のエンドゲームのコンテンツを、ひとつずつざっと紹介するわね。"
+  }
+ ],
+ "0-02-order": [
+  {
+   "wav": "cache/voice/metan_44aee2a7c82c373ca20e.wav",
+   "sec": 4.736,
+   "spoken": "一つごとに、どんな物か、何をするか、何が手に入るか、ボスはだれか、の順で話すわ。"
+  }
+ ],
+ "0-03-refuge": [
+  {
+   "wav": "cache/voice/zundamon_981ab77169098d769352.wav",
+   "sec": 1.664,
+   "spoken": "まず、どこから始めるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_9523c91dabdb32439bb1.wav",
+   "sec": 3.531,
+   "spoken": "アクト6を済ませると、エンドゲームの町ジッグラトの避難所に着くの。"
+  }
+ ],
+ "0-04-waystone": [
+  {
+   "wav": "cache/voice/metan_cf1aa0f67a1ad6082dcd.wav",
+   "sec": 4.299,
+   "spoken": "ここのマップデバイスにウェイストーンを入れると、大きな地図アトラスの上のマップへ行けるわ。"
+  }
+ ],
+ "0-05-boss": [
+  {
+   "wav": "cache/voice/metan_cc4c50c429101f077cd1.wav",
+   "sec": 5.018,
+   "spoken": "マップの最後にはボスがいて、倒すとそのマップは済み。もっと強い強力なマップボスもいるわ。"
+  }
+ ],
+ "0-06-tier": [
+  {
+   "wav": "cache/voice/metan_87dab08143781bfd4463.wav",
+   "sec": 5.679,
+   "spoken": "ボスは、一つ上のティアのウェイストーンを落とすことがあるの。ティアが高いほど難しくて、良い物が落ちるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_407aa697731565d54931.wav",
+   "sec": 3.221,
+   "spoken": "マップを回って、ウェイストーンのティアを上げていくのだな！"
+  }
+ ],
+ "1-00-door": [
+  {
+   "wav": "cache/voice/zundamon_744bc37db2a76756e752.wav",
+   "sec": 2.656,
+   "spoken": "地図のあちこちに、高い塔が立っているのだ。"
+  }
+ ],
+ "1-01-tower": [
+  {
+   "wav": "cache/voice/metan_d3bd2c7cd00febd5a28a.wav",
+   "sec": 3.215,
+   "spoken": "それが先人の塔。大昔の人たち先人が残した塔よ。"
+  },
+  {
+   "wav": "cache/voice/metan_ab84d3616b7660dcd21f.wav",
+   "sec": 5.515,
+   "spoken": "塔のマップでボスを倒して、最後に先人のビーコンを起動すると、周りの地図が広く見えるようになるわ。"
+  }
+ ],
+ "1-02-tablet": [
+  {
+   "wav": "cache/voice/metan_9a693542d3dd0973db1c.wav",
+   "sec": 5.647,
+   "spoken": "塔を済ませると石板が手に入るの。石板をマップデバイスで使うと、周りのマップに仕組みを足せるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_2b5ed8bbb87ad04fab67.wav",
+   "sec": 1.419,
+   "spoken": "仕組みって、何なのだ？"
+  }
+ ],
+ "1-03-kinds": [
+  {
+   "wav": "cache/voice/metan_5d3f10972b37e4864b28.wav",
+   "sec": 5.285,
+   "spoken": "このあと話す、アビスやブリーチ、デリリウムたちよ。石板は、それぞれの名前の物があるの。"
+  }
+ ],
+ "1-04-karash": [
+  {
+   "wav": "cache/voice/metan_6be653fec76bc4125175.wav",
+   "sec": 5.861,
+   "spoken": "最初の塔のボスは砂丘の住人、カラッシュ。ここから、ドリヤニが塔の力を調べるお話が始まるわ。"
+  }
+ ],
+ "2-00-door": [
+  {
+   "wav": "cache/voice/zundamon_4dd10b6367dcde7f2af6.wav",
+   "sec": 2.549,
+   "spoken": "マップの中では、ほかに何に出会うのだ？"
+  }
+ ],
+ "2-01-four": [
+  {
+   "wav": "cache/voice/metan_8faaaaebe46f1b9c30af.wav",
+   "sec": 2.325,
+   "spoken": "小さい仕組みを、四つだけ紹介するわね。"
+  }
+ ],
+ "2-02-essence": [
+  {
+   "wav": "cache/voice/metan_005e6327996bce7046e0.wav",
+   "sec": 5.951,
+   "spoken": "一つ目はエッセンス。結晶に閉じ込められた強いモンスターよ。放して倒すと、エッセンスが手に入るわ。"
+  },
+  {
+   "wav": "cache/voice/metan_b76738b5a64b4b7572dc.wav",
+   "sec": 4.181,
+   "spoken": "エッセンスは、マジックの装備を、決まったモッドを一つ持つレアに変えるカレンシーよ。"
+  }
+ ],
+ "2-03-strongbox": [
+  {
+   "wav": "cache/voice/metan_6eca9dbecdb142c77c29.wav",
+   "sec": 5.812,
+   "spoken": "二つ目はストロングボックス。鍵のかかった箱で、開けると敵の群れが出てくるの。倒すと中身がもらえるわ。"
+  }
+ ],
+ "2-04-rogue": [
+  {
+   "wav": "cache/voice/metan_a6df53f7e70f0ef59197.wav",
+   "sec": 5.402,
+   "spoken": "三つ目はローグエグザイル。プレイヤーと同じように戦う強い敵で、倒すと装備を一式落とすわ。"
+  }
+ ],
+ "2-05-wisp": [
+  {
+   "wav": "cache/voice/metan_9ad357d9dcaa763028b6.wav",
+   "sec": 7.572,
+   "spoken": "四つ目はアズメリの精霊。逃げ回る光の玉で、レアやユニークの敵に取り憑くの。憑かれた敵は強くなるけど、報酬も良くなるわ。"
+  }
+ ],
+ "2-06-more": [
+  {
+   "wav": "cache/voice/zundamon_729c2c961ff8039b6d00.wav",
+   "sec": 2.336,
+   "spoken": "見かけたら、寄り道するのがいいのだな。"
+  },
+  {
+   "wav": "cache/voice/metan_aa172a6372d7c9f8d164.wav",
+   "sec": 3.808,
+   "spoken": "ほかにも、ボスを呼ぶ石の輪や、自分の隠れ家にできるマップなどもあるわ。"
+  }
+ ],
+ "3-00-door": [
+  {
+   "wav": "cache/voice/zundamon_a531ecbba0a97c99cd55.wav",
+   "sec": 1.184,
+   "spoken": "次はアビスなのだ！"
+  }
+ ],
+ "3-01-abyss": [
+  {
+   "wav": "cache/voice/metan_1388ae8a08d641ebbc7d.wav",
+   "sec": 5.797,
+   "spoken": "アビスは、地の底へ続く穴と、枝分かれした亀裂よ。アクト2から出会うから、知っている人も多いわね。"
+  }
+ ],
+ "3-02-close": [
+  {
+   "wav": "cache/voice/metan_aa35810b4586afc26269.wav",
+   "sec": 7.237,
+   "spoken": "亀裂の近くで敵を倒すと亀裂が閉じて、最後に穴から化け物がたくさん出てくるの。倒すと穴が閉じて、宝箱が出ることもあるわ。"
+  }
+ ],
+ "3-03-bones": [
+  {
+   "wav": "cache/voice/metan_fb7281e1d6c2b1ee6666.wav",
+   "sec": 7.327,
+   "spoken": "手に入るのは骨。レアの装備に使うと、まだ眠っている特別なモッドが付くの。拠点の魂の井戸で、それを目覚めさせるのよ。"
+  }
+ ],
+ "3-04-rifts": [
+  {
+   "wav": "cache/voice/zundamon_19d8e796ecc1bda56736.wav",
+   "sec": 1.205,
+   "spoken": "ボスはだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_41421ed195385d8ea36a.wav",
+   "sec": 3.968,
+   "spoken": "エンドゲームでは、北南東の亀裂を閉じて、その先のボスを倒していくの。"
+  }
+ ],
+ "3-05-vessel": [
+  {
+   "wav": "cache/voice/metan_fa821952f391c06d58e7.wav",
+   "sec": 4.629,
+   "spoken": "するとクーラマクの招待状が手に入って、魂の井戸でクーラマクの器と戦えるわ。"
+  }
+ ],
+ "3-06-story": [
+  {
+   "wav": "cache/voice/metan_c0949417ed3de99b3f9a.wav",
+   "sec": 6.377,
+   "spoken": "お話をひと言。倒したのは本人じゃなく、入れ物の器。本物のクーラマクのお話は、まだ続いているの。"
+  }
+ ],
+ "4-00-door": [
+  {
+   "wav": "cache/voice/zundamon_400fca985896951e954b.wav",
+   "sec": 1.856,
+   "spoken": "次はアッツィリの神殿なのだ。"
+  }
+ ],
+ "4-01-beacon": [
+  {
+   "wav": "cache/voice/metan_27526c849f7e77c3a5d5.wav",
+   "sec": 6.197,
+   "spoken": "マップのヴァールビーコンを起動して、クリスタルに力をためると、時をさかのぼって、大昔のアッツィリの神殿に入れるの。"
+  }
+ ],
+ "4-02-rooms": [
+  {
+   "wav": "cache/voice/metan_6082ce08920daf5941af.wav",
+   "sec": 6.938,
+   "spoken": "拠点ヴァールの遺跡の制御盤で、神殿の部屋の並びを自分で決めるわ。でも、入るたびに部屋が一つずつ崩れて消えていくの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_69a1f7987ec8bc648376.wav",
+   "sec": 2.027,
+   "spoken": "部屋を組み立てるパズルみたいなのだ！"
+  }
+ ],
+ "4-03-loot": [
+  {
+   "wav": "cache/voice/metan_47cd4f58a7b4dcb80887.wav",
+   "sec": 5.21,
+   "spoken": "手に入るのは、神殿だけのカレンシーや、アッツィリのソウルコア。ヴァールの不思議な力の品よ。"
+  }
+ ],
+ "4-04-boss": [
+  {
+   "wav": "cache/voice/metan_ee5ef0e7c85f7eb6cb3f.wav",
+   "sec": 6.309,
+   "spoken": "ボスは、ロイヤルアーキテクトのシポカド。その先に赤き女王、アッツィリ、最後は邪悪な毒蛇、アッツィリの二段よ。"
+  }
+ ],
+ "4-05-quote": [
+  {
+   "wav": "cache/voice/metan_e14f35c777bb99da4b4b.wav",
+   "sec": 6.629,
+   "spoken": "お話をひと言。クエストの終わりは赤き女王、アッツィリを倒した...だが、ヴァールの大災害を防ぐことには失敗した。"
+  }
+ ],
+ "5-00-door": [
+  {
+   "wav": "cache/voice/zundamon_3c632134a84de8059b2b.wav",
+   "sec": 1.323,
+   "spoken": "次はブリーチなのだ！"
+  }
+ ],
+ "5-01-breach": [
+  {
+   "wav": "cache/voice/metan_334330f2cbafa38a4d69.wav",
+   "sec": 7.493,
+   "spoken": "ブリーチは、別の世界とつながる裂け目よ。開いている間に敵を倒すほど長く開いて、十分倒すと、真ん中から強い敵が出てくるの。"
+  }
+ ],
+ "5-02-monastery": [
+  {
+   "wav": "cache/voice/metan_6a29ca59906c9c6da60a.wav",
+   "sec": 4.709,
+   "spoken": "拠点は守護者の修道院。炎の守護者エイリスの頼みで、裂け目の奥へ進むわ。"
+  }
+ ],
+ "5-03-catalyst": [
+  {
+   "wav": "cache/voice/metan_c181593039cd2d8ccb57.wav",
+   "sec": 5.562,
+   "spoken": "手に入るのはカタリスト。指輪やアミュレットに、ライフやマナなどのモッドを強くする品質を足す品よ。"
+  }
+ ],
+ "5-04-xesht": [
+  {
+   "wav": "cache/voice/zundamon_19d8e796ecc1bda56736.wav",
+   "sec": 1.205,
+   "spoken": "ボスはだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_11696f7e6b98acffbe5f.wav",
+   "sec": 6.714,
+   "spoken": "ブリーチストーンで裂け目のとしへ入って、ボスを倒していくの。最後はブリーチロードの供物で一つの我ら、ゼシュトと戦うわ。"
+  }
+ ],
+ "5-05-story": [
+  {
+   "wav": "cache/voice/metan_d0b0bb087f2b0614fc5e.wav",
+   "sec": 5.093,
+   "spoken": "お話をひと言。ゼシュトは、裂け目の王たちを一つにまとめようとして、失敗した姿なの。"
+  }
+ ],
+ "6-00-door": [
+  {
+   "wav": "cache/voice/zundamon_0d022598520070258076.wav",
+   "sec": 1.44,
+   "spoken": "次はデリリウムなのだ。"
+  }
+ ],
+ "6-01-mist": [
+  {
+   "wav": "cache/voice/metan_32a244c4775e69102f9f.wav",
+   "sec": 7.119,
+   "spoken": "マップのデリリウムの鏡を通ると、輪のように霧が広がるの。霧の中にいる間は、敵が強くなる代わりに、良い物が落ちるわ。"
+  }
+ ],
+ "6-02-willow": [
+  {
+   "wav": "cache/voice/metan_fc3a664cf1dceb9b7c8c.wav",
+   "sec": 3.066,
+   "spoken": "拠点は枯れ柳。マドックス長老の頼みで進むの。"
+  }
+ ],
+ "6-03-emotion": [
+  {
+   "wav": "cache/voice/metan_d62698d36b0233f528c7.wav",
+   "sec": 4.773,
+   "spoken": "手に入るのはえきかした感情。ジュエルのモッドを一つ消して、決まったモッドを付ける品よ。"
+  }
+ ],
+ "6-04-simulacrum": [
+  {
+   "wav": "cache/voice/metan_3384ed279c6c7abd39e4.wav",
+   "sec": 4.346,
+   "spoken": "それにシミュラクラム。敵の波が続く戦いで、スプリンターを集めて作るわ。"
+  }
+ ],
+ "6-05-boss": [
+  {
+   "wav": "cache/voice/zundamon_19d8e796ecc1bda56736.wav",
+   "sec": 1.205,
+   "spoken": "ボスはだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_a5201efe4d68d1b99817.wav",
+   "sec": 3.659,
+   "spoken": "最後は鴉の鏡像を枯れ柳の鏡にはめて、鴉の欺く者と戦うの。"
+  }
+ ],
+ "6-06-story": [
+  {
+   "wav": "cache/voice/metan_8e9d5bd1a9e0f5e1a4be.wav",
+   "sec": 5.402,
+   "spoken": "お話をひと言。欺く者は、元は人の子どもで、化け物に出会って、神のような者になったの。"
+  }
+ ],
+ "7-00-door": [
+  {
+   "wav": "cache/voice/zundamon_4260bfb8d2450e788731.wav",
+   "sec": 1.365,
+   "spoken": "次はリチュアルなのだ。"
+  }
+ ],
+ "7-01-altar": [
+  {
+   "wav": "cache/voice/metan_c446aa52ea50ae1d349a.wav",
+   "sec": 6.836,
+   "spoken": "リチュアルは、輪の中の祭壇よ。起動すると、輪の中で倒した敵が生き返るの。もう一度倒すとトリビュートがもらえるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_ec9e0ac3e3349e61e599.wav",
+   "sec": 2.923,
+   "spoken": "祭壇では、ためたトリビュートで、品と取り替えられるの。"
+  }
+ ],
+ "7-02-omen": [
+  {
+   "wav": "cache/voice/metan_4619defad3aba9260606.wav",
+   "sec": 5.135,
+   "spoken": "手に入るのはおつげ。持っているだけで効く品で、クラフトのカレンシーの動きを変える物もあるわ。"
+  }
+ ],
+ "7-03-caer": [
+  {
+   "wav": "cache/voice/metan_251e29f46c00501ec123.wav",
+   "sec": 3.098,
+   "spoken": "拠点はカイルタルス。迷う霊イーファの頼みで進むわ。"
+  }
+ ],
+ "7-04-boss": [
+  {
+   "wav": "cache/voice/zundamon_19d8e796ecc1bda56736.wav",
+   "sec": 1.205,
+   "spoken": "ボスはだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_27cae8c11027a32f5c73.wav",
+   "sec": 5.594,
+   "spoken": "トリビュートをためて王への謁見で霧の王。そのあと人形を完成させて、最後にボダックと戦うの。"
+  }
+ ],
+ "7-05-story": [
+  {
+   "wav": "cache/voice/metan_6d84a38a8e99db4f1795.wav",
+   "sec": 5.039,
+   "spoken": "お話をひと言。イーファは、霧の王にうばわれた物を取り戻して、最後に安らぎを得るの。"
+  }
+ ],
+ "8-00-door": [
+  {
+   "wav": "cache/voice/zundamon_74c8136f3c6d08dae483.wav",
+   "sec": 1.685,
+   "spoken": "次はエクスペディションなのだ。"
+  }
+ ],
+ "8-01-dig": [
+  {
+   "wav": "cache/voice/metan_036c7918867757e4b068.wav",
+   "sec": 5.327,
+   "spoken": "大昔のカルグール人のお墓よ。爆薬をつないで地面を爆破して、宝と敵を掘り起こすの。"
+  }
+ ],
+ "8-02-camp": [
+  {
+   "wav": "cache/voice/metan_6042ab6ece5c628e210a.wav",
+   "sec": 3.973,
+   "spoken": "拠点はキングスマーチの廃墟。カルグールの探検隊と一緒に進むわ。"
+  }
+ ],
+ "8-03-artifact": [
+  {
+   "wav": "cache/voice/metan_e6b2525e09be78708b04.wav",
+   "sec": 5.221,
+   "spoken": "手に入るのはアーティファクトと異国のコイン。探検隊の商人と、品を取り替えるのに使うわ。"
+  }
+ ],
+ "8-04-logbook": [
+  {
+   "wav": "cache/voice/metan_eadedbbf1f91aef2a006.wav",
+   "sec": 3.477,
+   "spoken": "ログブックを使うと、大きなグランドエクスペディションで島を巡れるの。"
+  }
+ ],
+ "8-05-boss": [
+  {
+   "wav": "cache/voice/zundamon_19d8e796ecc1bda56736.wav",
+   "sec": 1.205,
+   "spoken": "ボスはだれなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_2bae9bd7163253862837.wav",
+   "sec": 5.141,
+   "spoken": "ログブックごとのボス四体を倒して、最後は鍛え直した鍵で、隕石の跡の異形と戦うわ。"
+  }
+ ],
+ "8-06-story": [
+  {
+   "wav": "cache/voice/metan_3a05feee25efaa60f783.wav",
+   "sec": 5.609,
+   "spoken": "お話をひと言。異形は、空から落ちた隕石と穢れから生まれた物。勝つとカルグールのために！"
+  }
+ ],
+ "9-00-door": [
+  {
+   "wav": "cache/voice/zundamon_2c06b1e02302583861c3.wav",
+   "sec": 2.208,
+   "spoken": "1.0の新しいリーグもあるのだ？"
+  }
+ ],
+ "9-01-league": [
+  {
+   "wav": "cache/voice/metan_726361ab9dfef1c35bbf.wav",
+   "sec": 5.588,
+   "spoken": "あるわ。コンカラーズオブレイクラスト。傭兵の頭ヴァリックと軍を作って、お城を攻めるリーグよ。"
+  }
+ ],
+ "9-02-bastion": [
+  {
+   "wav": "cache/voice/metan_acc1a589295496d89a62.wav",
+   "sec": 4.416,
+   "spoken": "アクト1から始まって、エンドゲームでは最後の砦という古いお城を拠点にするの。"
+  }
+ ],
+ "9-03-army": [
+  {
+   "wav": "cache/voice/metan_94848c7d3f1ed560897e.wav",
+   "sec": 3.019,
+   "spoken": "ゴールドで部隊を雇って、戦場のミッションに送り出すわ。"
+  },
+  {
+   "wav": "cache/voice/metan_d12871af71006159a498.wav",
+   "sec": 4.736,
+   "spoken": "指揮官に部隊とウェイストーンをあずけると、軍がマップを回って、報酬を集めてくれるのよ。"
+  }
+ ],
+ "9-04-fracture": [
+  {
+   "wav": "cache/voice/zundamon_001087bc4c98e7680207.wav",
+   "sec": 1.547,
+   "spoken": "手に入るのは何なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4527bde02e606f9864ee.wav",
+   "sec": 5.061,
+   "spoken": "装備の選んだモッドを、変わらないフラクチャーモッドにできる素材よ。クラフトでとても役に立つわ。"
+  }
+ ],
+ "9-05-boss": [
+  {
+   "wav": "cache/voice/metan_7f662d31c1ea7f0b1894.wav",
+   "sec": 4.485,
+   "spoken": "ボスは、三つのお城の城主と将軍たち。最後はサイラスの君主、セヴィラよ。"
+  }
+ ],
+ "9-06-story": [
+  {
+   "wav": "cache/voice/metan_d960fa706998c730644d.wav",
+   "sec": 4.677,
+   "spoken": "お話をひと言。セヴィラを倒しても、闇の君主サイラスの目覚めを遅らせただけなの。"
+  }
+ ],
+ "10-00-door": [
+  {
+   "wav": "cache/voice/zundamon_3c5ecd8911e20e7687d9.wav",
+   "sec": 3.147,
+   "spoken": "アクトで出会った試練も、エンドゲームで遊べるのだ？"
+  }
+ ],
+ "10-01-two": [
+  {
+   "wav": "cache/voice/metan_12e550a4d51314638af7.wav",
+   "sec": 6.665,
+   "spoken": "ええ。セケマの試練とカオスの試練の二つよ。アセンダンシーの点をもらう所だけど、宝を取りに回ることもできるの。"
+  }
+ ],
+ "10-02-sekhema": [
+  {
+   "wav": "cache/voice/metan_988d32ed50cff268a100.wav",
+   "sec": 8.191,
+   "spoken": "セケマの試練はジンのバリャで入るわ。敵のダメージで名誉が減って、なくなると失敗。部屋で手に入る銅銀金の鍵で、宝箱を開けるのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_97c5ecd242558389dfdd.wav",
+   "sec": 3.535,
+   "spoken": "レリックを置くと、試練が楽になるわ。奥のボスは時のザロクよ。"
+  }
+ ],
+ "10-03-chaos": [
+  {
+   "wav": "cache/voice/metan_7df861108f45dfe7a1d8.wav",
+   "sec": 7.935,
+   "spoken": "カオスの試練はアルティメイタムの刻印で入るわ。忍び寄る影に当たると破滅がたまって、七つで失敗。最後はトライアルマスターと戦うの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c71ff030f0cfc2bf9927.wav",
+   "sec": 1.568,
+   "spoken": "宝は、ほかにもあるのだ？"
+  }
+ ],
+ "10-04-key": [
+  {
+   "wav": "cache/voice/metan_bc595a11044914f952ba.wav",
+   "sec": 7.034,
+   "spoken": "アトラスで見つかる聖廟の鍵には、ザロクやトライアルマスターの名前の物があるの。ヴァールのほうもつこで使うと、決まった品が出るわ。"
+  }
+ ],
+ "11-00-door": [
+  {
+   "wav": "cache/voice/zundamon_8bb83db28afee66ffa2a.wav",
+   "sec": 2.112,
+   "spoken": "一番強いボスは、どこにいるのだ？"
+  }
+ ],
+ "11-01-two": [
+  {
+   "wav": "cache/voice/metan_0f714641eda8a3aac130.wav",
+   "sec": 4.794,
+   "spoken": "本筋のピナクル、二体のアービターよ。前の動画で話したお話の、遊び方の方ね。"
+  }
+ ],
+ "11-02-citadel": [
+  {
+   "wav": "cache/voice/metan_1ca70e62631706676265.wav",
+   "sec": 6.415,
+   "spoken": "レイクラストの三つの街に、それぞれ城塞があるの。強力なマップボスを倒すと、近くの城塞が見えることがあるわ。"
+  }
+ ],
+ "11-03-ash": [
+  {
+   "wav": "cache/voice/metan_fdf91384da9f9dee0cab.wav",
+   "sec": 5.472,
+   "spoken": "城塞のボスを倒して危機のフラグメントを三つ集めると燃えるモノリスに入れて、灰のアービターと戦えるの。"
+  }
+ ],
+ "11-04-divinity": [
+  {
+   "wav": "cache/voice/metan_17d4ff2467140b20f939.wav",
+   "sec": 5.935,
+   "spoken": "その先が起源の塔。塔の奥の二体の番人から鍵を集めて、てっぺんで神性のアービターと戦うわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_48df4eed74167aa3799a.wav",
+   "sec": 1.419,
+   "spoken": "どっちも強そうなのだ……。"
+  }
+ ],
+ "11-05-difficulty": [
+  {
+   "wav": "cache/voice/metan_7df4a7ab9ba7e763c7b6.wav",
+   "sec": 5.109,
+   "spoken": "ピナクルのボスは難易度を上げると、もっと強くなる代わりに、新しい技や限定の品が出てくるの。"
+  }
+ ],
+ "11-06-prev": [
+  {
+   "wav": "cache/voice/metan_a89e59aa38184e1611bc.wav",
+   "sec": 3.328,
+   "spoken": "お話は前の動画で詳しく話しているから、気になったら見てね。"
+  }
+ ],
+ "12-00-door": [
+  {
+   "wav": "cache/voice/zundamon_68ad8fb1677c535ff9da.wav",
+   "sec": 1.984,
+   "spoken": "ほかにも、やることはあるのだ？"
+  }
+ ],
+ "12-01-masters": [
+  {
+   "wav": "cache/voice/metan_d8d31da8d2a5324681df.wav",
+   "sec": 4.73,
+   "spoken": "ドリヤニ、ジャド、ヒルダの三人の頼みもあるわ。アトラスマスターと呼ばれる人たちよ。"
+  },
+  {
+   "wav": "cache/voice/metan_02f16cfeea37b7b1c70e.wav",
+   "sec": 7.115,
+   "spoken": "ジャドは特別なマップで危ない道具を取り戻す頼み、ヒルダは四体の大きな獣を狩る頼み、ドリヤニは穢れの源を倒す頼みよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_50ce562d91582336c796.wav",
+   "sec": 1.632,
+   "spoken": "全部でいくつあったのだ？"
+  }
+ ],
+ "12-02-table": [
+  {
+   "wav": "cache/voice/metan_b618aa8fff46eedaf218.wav",
+   "sec": 7.951,
+   "spoken": "まとめ。マップと塔から始めて、アビス、神殿、ブリーチ、デリリウム、リチュアル、エクスペディション、コンカラーズ、試練、そしてアービター。"
+  }
+ ],
+ "12-03-flow": [
+  {
+   "wav": "cache/voice/metan_f9ea80702a5ff935b162.wav",
+   "sec": 5.141,
+   "spoken": "どれも、マップで出会う、拠点で頼まれる、鍵を集める、最後にボス、という同じ流れなのよ。"
+  },
+  {
+   "wav": "cache/voice/metan_5a35565d04e6ea2e2db6.wav",
+   "sec": 3.531,
+   "spoken": "私は、部屋を自分で組める神殿が、一番おもしろいと思うわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_b995d4c236c1c6240198.wav",
+   "sec": 2.283,
+   "spoken": "好きなコンテンツから、遊んでみるのだ！"
+  }
+ ],
+ "12-04-ad": [
+  {
+   "wav": "cache/voice/metan_03bc337486fc11b5db74.wav",
+   "sec": 5.018,
+   "spoken": "それと宣伝を少しだけ。私たちはエグザイルデスクというクラフトシミュレーターを作っているわ。"
+  },
+  {
+   "wav": "cache/voice/metan_084c12a76db17e330e3a.wav",
+   "sec": 4.587,
+   "spoken": "装備づくりのクラフトを無料で試せるから、気になったら概要欄のリンクからのぞいてみてね。"
+  }
+ ],
+ "12-05-end": [
+  {
+   "wav": "cache/voice/metan_bd66d46dae88182c2760.wav",
+   "sec": 0.821,
+   "spoken": "それじゃあまたね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_609eb3a5d6b321243d20.wav",
+   "sec": 0.768,
+   "spoken": "またなのだ！"
+  }
+ ]
+}

@@ -183,7 +183,7 @@ def main() -> int:
     names = (
         ["slides_short"]
         if os.environ.get("V683_SHORT") == "1"
-        else [f"slides_{n}" for n in range(10)]
+        else [f"slides_{n}" for n in range(20)]  # 章 10 から先も見る (12-24 エンドゲームのコンテンツ 13 章)。無い番号は飛ばす
     )
     for name in names:
         if (here / f"{name}.py").exists():
