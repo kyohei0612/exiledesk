@@ -43,7 +43,7 @@
 | E-18 | 印 | src/services/craft-stage/spec/judge.ts:stateBlock・src/services/craft-stage/spec/judge.ts:modlessBlock |
 | E-18a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/htc/genesis-pools.ts:(頭)・src/services/htc/genesis-pools.ts:FRAGMENTED・src/services/htc/patch.ts:applyExtras・src/services/simulator/paste/item-text.ts:i ほか 4 |
 | E-18b | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:startRarityOf・src/views/simulator/tree/tree-jewel-lock.ts:(頭) ほか 1 |
-| E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 7 |
+| E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 8 |
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
 | E-19 | 印 | src/services/mods/corruption.ts:corruptionRowsFor |
 | E-20 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |

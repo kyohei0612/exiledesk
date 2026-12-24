@@ -33,6 +33,7 @@ if (!US || !existsSync(resolve(ROOT, US)) || !existsSync(resolve(ROOT, JP))) { c
 /** ゲームの日本語でも英語の行 (poe2db jp・クライアント 1.0 の mods.ja.json とも英語。12-15 に照らした)。訳が出たら外す
  * (12-20: アビスの more スペル 3 行 Invocated Spells … more Damage・… that cost Life・… while wielding a Melee Weapon は poe2db jp 12-20 の写しに訳が出たので外した) */
 const GAME_EN = [
+  "Empowered Spells inflict Corrupted Blood on Hit equal to #% of Damage Dealt", // サングアのエッセンス (パッチ 1.0.1、スタッフ・ワンド)。poe2db jp 12-24 も英語 = E-01 で英語のまま
   "#% chance to double Projectiles of Merging Skills", // ベースの暗黙 MOD: クロスボウ (Esoteric・Extravagant、CrossbowImplicitMergingDoubleProjectiles1。poe2db jp の Crossbows もクライアント 1.0 も英語。poe2db jp でも英語 = E-01 で poe2db に合わせて英語のまま。オーナー 12-15「イ」「dbに合わせるか」、仮の日本語を作らない)
 ];
 

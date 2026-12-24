@@ -13,8 +13,14 @@ let data: PatchData;
 beforeAll(async () => { data = await loadHtcPatch(); });
 
 describe("暗黙の枠の増減", () => {
-  it("不在のアミュレット: 変成は MOD 無しのマジック、増強は打てない、王者で 1 つ", () => {
-    const t = applyCurrency(data, freshItem(data, "Absent Amulet", 82), "transmute", mulberry32(1));
+  // 1.0 の新品はレアから (E-18c、12-24 公式トレードでノーマル 0 件)。枠の決まりは白い品を手で作って見る
+  it("不在のアミュレット: 新品はレアで変成は打てない (E-18c)", () => {
+    const f = freshItem(data, "Absent Amulet", 82);
+    expect(f.rarity).toBe("rare");
+    expect(applyCurrency(data, f, "transmute", mulberry32(1)).applied).toBe(false);
+  });
+  it("不在のアミュレットの枠: 白なら変成は MOD 無しのマジック、増強は打てない、王者で 1 つ", () => {
+    const t = applyCurrency(data, { ...freshItem(data, "Absent Amulet", 82), rarity: "normal" as const }, "transmute", mulberry32(1));
     expect(t.applied).toBe(true);
     expect(t.item.rarity).toBe("magic");
     expect(t.item.prefixes.length + t.item.suffixes.length).toBe(0);

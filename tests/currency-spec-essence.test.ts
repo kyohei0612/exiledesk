@@ -14,6 +14,8 @@ import { essenceShelf } from "../src/state/for-share/craft-stage-shelf";
 import { OMEN_FOR } from "../src/services/craft-stage/omens";
 import HOVER_EN from "../src/i18n/currency-hover-en.json";
 import HOVER_JA from "../src/i18n/currency-hover-ja.json";
+import HOVER_100_EN from "../src/i18n/currency-hover-100-en.json";
+import HOVER_100_JA from "../src/i18n/currency-hover-100-ja.json";
 
 const squash = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -32,7 +34,14 @@ describe("説明文はクライアントの写しと同じ (エッセンス)", (
       n++;
     }
     expect(n).toBeGreaterThan(1000);
-    expect([...missing]).toEqual([]);
+    // パッチ 1.0.1 (12-23) で足された 2 つは前の写しに無い。1.0 の写しの文 (付く先が武器の種類だけ) と比べる
+    expect([...missing].sort()).toEqual(["Bloodbound Essence", "Essence of the Sanguar"]);
+    const en100 = HOVER_100_EN as Record<string, { e?: string[] }>, ja100 = HOVER_100_JA as Record<string, { e?: string[] }>;
+    for (const [k, w, j] of [["bloodboundessence", "Martial Weapon", "武器"], ["essenceofthesanguar", "Caster Weapon", "キャスター武器"]] as const) {
+      expect(en100[k]!.e, k).toEqual([`Removes a random modifier and augments a Rare ${w} with a new guaranteed modifier`]);
+      expect(ja100[k]!.e!.join(""), k).toContain(j);
+      expect(ja100[k]!.e!.join(""), k).toContain("ランダムなモッドを1個取り除き、新しい保証されたモッドを1個追加する");
+    }
   });
   it("ブリーチ・深淵のエッセンスもパーフェクトと同じ文", () => {
     for (const k of ["essenceofthebreach", "essenceoftheabyss"]) expect(en[k]!.e, k).toEqual(PERFECT_ESSENCE_SPEC.text.en);
