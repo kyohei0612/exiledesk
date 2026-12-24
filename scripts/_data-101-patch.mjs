@@ -368,6 +368,32 @@ for (const pg of ["Daggers", "One_Hand_Swords", "Two_Hand_Swords", "Traps"]) {
   if (changed.has(CB) && !DRY) { const raw = readFileSync(resolve(ROOT, CB), "utf8"); writeFileSync(resolve(ROOT, CB), JSON.stringify(cb) + (raw.endsWith("\n") ? "\n" : "")); }
 }
 
+// ⑩ 元から持つスキル (Grants Skill): タージは Raise Shield でなく Parry、トラップは Shrapnel Trap (壺・導管などの 2 つ持ちも poe2db どおり)。
+//    poe2db 12-24 の頁 (Targes = poe2db-shields-2026-12-24/us、Traps = 部位の頁)。12-24 ブラックが公式トレードで見た (Baroque / Mammoth Targe = Parry・Clay Trap = Shrapnel Trap)。
+//    剣・ダガーの Parry は入れない (トレードの白い Commander Sword に行が無い)。書く所 = 1.0 の表 client-100-bases.json の grants (貼り付けの読み) と
+//    base-info.json の skills (ベースのホバーの表示)
+{
+  const { parseDirs } = await import(new URL("./_base-full-parse.mjs", import.meta.url).href);
+  const CB = "src/services/htc/client-100-bases.json", BI = "src/data/base-info.json";
+  const cb = J(CB), biRaw = readFileSync(resolve(ROOT, BI), "utf8"), bi = JSON.parse(biRaw);
+  let nCb = 0, nBi = 0;
+  for (const [dir, file] of [[resolve(ROOT, "data-cache/poe2db-shields-2026-12-24/us"), "Targes"], [US, "Traps"]]) {
+    if (!existsSync(`${dir}/${file}.html`)) throw new Error(`写しが無い ${dir}/${file}.html`);
+    for (const [name, blocks] of parseDirs([dir])) {
+      const b = blocks.find((x) => x.page === file) ?? blocks[0];
+      if (!b || b.page !== file || /^Rune(forged|mastered)|\[DNT/.test(name)) continue;
+      const want = b.grants;
+      if (!want.length) continue;
+      if (!bi[name] && !cb.bases[name]) { log.push(`!! スキル ${name}: エミュにベースが無い`); continue; }
+      const g = want.map((en) => ({ en }));
+      if (!same(cb.bases[name]?.grants, g)) { cb.bases[name] = { ...(cb.bases[name] ?? {}), grants: g }; nCb++; log.push(`スキル ${name} (client-100-bases): ${want.join(" + ")}`); }
+      if (bi[name] && !same(bi[name].skills, want)) { log.push(`スキル ${name} (base-info): ${JSON.stringify(bi[name].skills ?? [])} → ${JSON.stringify(want)}`); bi[name].skills = want; nBi++; }
+    }
+  }
+  if (nCb) { changed.add(CB); if (!DRY) { const raw = readFileSync(resolve(ROOT, CB), "utf8"); writeFileSync(resolve(ROOT, CB), JSON.stringify(cb) + (raw.endsWith("\n") ? "\n" : "")); } }
+  if (nBi) { changed.add(BI); if (!DRY) writeFileSync(resolve(ROOT, BI), JSON.stringify(bi) + (biRaw.endsWith("\n") ? "\n" : "")); }
+}
+
 for (const k of [...Object.values(art.currency)]) if (/IdolofBat|BloodboundEssence|SanguarEssence/.test(k) && !existsSync(resolve(ROOT, `public/base-art/${k}.webp`))) log.push(`!! 絵が無い public/base-art/${k}.webp`);
 
 console.log(`直し ${log.length}${DRY ? " (--dry、書かない)" : ""}・ファイル ${[...changed].join(" ")}`);
