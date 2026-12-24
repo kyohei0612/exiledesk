@@ -1,4 +1,8 @@
 {
+  "1.0.47": [
+    "Matched the odds of some ring and amulet modifiers to poe2db",
+    "Modifiers that almost never appeared on Grasping Mail, Jewels and Time-Lost Jewels can now roll (jewel odds are provisional)"
+  ],
   "1.0.46": [
     "Added a Uniques tab to Currency Market: prices, 7-day trend, favorites and trade search links",
     "Currency Market now shows multipliers as \"x\" in English"

@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.47",
+  "date": "2026-12-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "指輪と首飾りの一部の MOD の出やすさを poe2db に合わせました",
+    "en": "Matched the odds of some ring and amulet modifiers to poe2db"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "グラスピングメイル・ジュエル・時を失ったジュエルで、ほとんど出なかった MOD が出るようになりました (ジュエルの出やすさは仮の数です)",
+    "en": "Modifiers that almost never appeared on Grasping Mail, Jewels and Time-Lost Jewels can now roll (jewel odds are provisional)"
+   }
+  ]
+ },
+ {
   "v": "1.0.46",
   "date": "2026-12-24",
   "items": [
@@ -784,18 +802,6 @@
     "area": "",
     "text": "言葉の破線にカーソルを乗せると、すぐ説明が出るようになりました",
     "en": "Underlined terms now show their explanation right away"
-   }
-  ]
- },
- {
-  "v": "1.0.7",
-  "date": "2026-12-15",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧の言葉にカーソルを乗せると説明が出るようにしました。スキルを付与する MOD は、スキルの絵と詳しい札 (レベルごとの値) を見られます",
-    "en": "Hovering keywords in mod lists now shows their description. Mods that grant a skill show the skill icon and a detailed skill card with per-level values"
    }
   ]
  }
