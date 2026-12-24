@@ -7,6 +7,9 @@
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
 | カレンシー相場の値段の推移 (アプリ、次のアプリの版 R-40、A-17b、12-21、アプリ部長。オーナー 12-21「おけ」。Web と同じ画面。道 /ranking-history.json はサーバーの出しの後に効く (それまでは 7 日を表の線で埋める)) | e53b3d4a4・d3d4a6409・9f6c8fafa | カレンシー相場で品の行を押すと、右の欄に値段の推移 (48 時間・7 日) が出るようにしました | Click an item in Currency Market to see its price history (48 hours / 7 days) in a side panel |
+| カレンシー相場のタブ「ユニーク」(Web はスイッチ uniqueWeb、A-19・A-19b、12-24、アプリ部長。オーナー 12-24 見た目 OK「おけ」。出す順: ① サーバー server/live (/uniques.json と専用の cron 30,45 分) → ② 30 分と 45 分の回の後に /uniques.json の中身と cron の CPU を見る → ③ RELEASED に uniqueWeb を足して Web。出す前に要る物: check-app-unique.mjs を守りの一覧に足す印 G-48 (check-guard-list が赤)、スマホの推移の図の赤い縦線の調べ) | c910fb944・005d51c33・af7427614 | カレンシー相場に「ユニーク」のタブを追加しました。ユニークの値段・7 日の動き・お気に入り・取引所の検索が使えます | Added a Uniques tab to Currency Market: prices, 7-day trend, favorites and trade search links |
+| 英語の 7 日の倍率の字を「1.68倍」から「1.68x」に (スイッチ無し、U-60、12-24、ブラック 272) | af7427614 | 英語の画面のカレンシー相場で、倍率の字を英語にしました | Currency Market now shows multipliers as "x" in English |
+| カレンシー相場のタブ「ユニーク」(アプリ、次のアプリの版 R-40、A-19b、12-24、アプリ部長。オーナー 12-24「おけ」。サーバーの /uniques.json の出しの後に効く) | c910fb944 | カレンシー相場に「ユニーク」のタブを戻しました | The Uniques tab is back in Currency Market |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
