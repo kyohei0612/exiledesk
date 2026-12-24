@@ -13,7 +13,7 @@ import { evClass, tidyMoney } from "../../views/gem-corrupt/ui";
 import { currencyJa } from "../../state/display-currency";
 import { fmtWhen, vaalTab } from "./vaal-tab";
 import type { VaalWeb } from "./use-vaal-web";
-import { triesEn } from "./route-text";
+import { triesEn, unlistedText } from "./route-text";
 import { inUnit, unitFor } from "./one-unit";
 
 const props = defineProps<{ v: VaalWeb }>();
@@ -73,6 +73,7 @@ const perText = (b: QuickBest): string => {
         <div class="vw-p" :class="evClass(c.best && !isBase(c.best.route) ? c.best.expected : null)">
           {{ !c.best ? "—" : bigText(c.best) }}<span v-if="c.best" class="vw-dim"> {{ perText(c.best) }}</span>
         </div>
+        <div v-if="c.best?.unlisted" class="vw-dim vw-unlisted">{{ unlistedText(c.best.unlisted) }}</div>
         <div class="vw-fav-meta">
           <span :class="{ 'vw-old': c.age.stale }">{{ tr("値段", "Prices") }} {{ c.age.at ? fmtWhen(c.age.at) : "—" }}</span>
           <span class="vw-lnk">{{ tr("開く", "Open") }}</span>

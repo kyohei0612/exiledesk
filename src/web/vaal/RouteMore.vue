@@ -9,10 +9,10 @@
 import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import { evClass, pct, tidyMoney } from "../../views/gem-corrupt/ui";
-import { outcomeKind, type RouteView, type VaalWeb } from "./use-vaal-web";
+import { kindOf, type RouteView, type VaalWeb } from "./use-vaal-web";
 import { outcomeCounts } from "../../views/gem-corrupt/model";
 import { inUnit, unitFor } from "./one-unit";
-import { costLabel, finishedText, isBase, overBudget, perLabel, runLabel, shortReason, triesEn } from "./route-text";
+import { cantText, costLabel, finishedText, isBase, overBudget, perLabel, runLabel, shortReason, triesEn, unlistedOf, unpriced } from "./route-text";
 
 const props = defineProps<{ v: VaalWeb }>();
 const open = ref<Record<string, boolean>>({});
@@ -54,7 +54,7 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
         <div><small>{{ tr("収支の期待値", "Expected profit") }}</small><b :class="evClass(isBase(c) ? null : c.run.profit)">{{ inUnit(c.run.profit, cardUnit(c), true) }}</b></div>
         <div><small>{{ costLabel(c, v) }}</small><b>{{ inUnit(c.run.cost, cardUnit(c)) }}</b></div>
         <div><small>{{ tr("完成品の見込み", "Finished gems") }}</small><b>{{ finishedText(c) }}</b></div>
-        <div><small>{{ tr("赤字の率", "Loss chance") }} <span class="vw-help" tabindex="0" role="note" :title="LOSS_HELP" :aria-label="LOSS_HELP">?</span></small><b>{{ isBase(c) ? "—" : pct(c.run.pLoss) }}</b></div>
+        <div><small>{{ tr("赤字の率", "Loss chance") }} <span class="vw-help" tabindex="0" role="note" :title="LOSS_HELP" :aria-label="LOSS_HELP">?</span></small><b>{{ isBase(c) || unpriced(c) ? "—" : pct(c.run.pLoss) }}</b></div>
         <div><small>{{ tr("完成品 1 個以上", "1+ finished") }}</small><b>{{ pct(c.run.pAnyFinished) }}</b></div>
       </div>
       <!-- 幅 390 の英語で表が 5px はみ出していた (12-22 UX の総当たり)。表の中だけ横に送る -->
@@ -63,7 +63,7 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
         <tbody>
           <tr v-for="(row, i) in outRows(c)" :key="i">
             <td>{{ row.o.label }}</td>
-            <td><span class="vw-pbar"><i :class="'k-' + outcomeKind(row.o.label, row.o.net)" :style="{ width: Math.max(row.o.p * 100, 3) + '%' }" /></span></td>
+            <td><span class="vw-pbar"><i :class="'k-' + kindOf(row.o)" :style="{ width: Math.max(row.o.p * 100, 3) + '%' }" /></span></td>
             <td class="vw-num">{{ timesText(row.times) }}</td>
             <td class="vw-num" :class="evClass(row.share)">{{ inUnit(row.share, outUnit(c), true) }}</td>
           </tr>
@@ -81,13 +81,14 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
           <dl class="vw-dl">
             <template v-if="x.run"><dt>{{ costLabel(x, v) }}</dt><dd>{{ inUnit(x.run.cost, cardUnit(x)) }}</dd>
             <dt>{{ tr("完成品の見込み", "Finished gems") }}</dt><dd>{{ finishedText(x) }}</dd>
-            <dt>{{ tr("赤字の率", "Loss chance") }}</dt><dd>{{ pct(x.run.pLoss) }}</dd></template>
+            <dt>{{ tr("赤字の率", "Loss chance") }}</dt><dd>{{ unpriced(x) ? "—" : pct(x.run.pLoss) }}</dd></template>
           </dl>
+          <p v-if="unlistedOf(x)" class="vw-dim vw-unlisted">{{ unlistedOf(x) }}</p><!-- 値段の分からない物が 1 個以上出来る道は赤字の率を出さない (A-34) -->
           <p v-if="x.short" class="vw-dim">{{ shortReason(v, x, inUnit(x.r.expectedCost, unitFor([x.r.expectedCost]))) }}</p>
           <!-- 回数が無い (予算不足) 札は結果の分かれの帯を出さない (数の無い棒に見えた、12-22 3 回目の確かめ) -->
-          <div v-if="x.run" class="vw-strip"><i v-for="(o, i) in x.r.outcomes" :key="i" :class="'k-' + outcomeKind(o.label, o.net)" :style="{ width: o.p * 100 + '%' }" /></div>
+          <div v-if="x.run" class="vw-strip"><i v-for="(o, i) in x.r.outcomes" :key="i" :class="'k-' + kindOf(o)" :style="{ width: o.p * 100 + '%' }" /></div>
         </template>
-        <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ x.r.missing.join(tr("、", ", ")) }}</p>
+        <p v-else class="vw-dim">{{ cantText(x.r) }}</p>
         <div class="vw-tiny">
           <button v-if="x.r.ok && x.run" type="button" class="vw-lnk" data-ui="vaal-route-details" @click="open[x.r.id] = !open[x.r.id]">{{ tr("内訳", "Details") }} {{ open[x.r.id] ? "▴" : "▾" }}</button>
           <button type="button" class="vw-lnk" data-ui="vaal-route-choose" @click="v.chooseRoute(x.r.id)">{{ tr("この道にする", "Choose") }}</button>

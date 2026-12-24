@@ -236,6 +236,11 @@
 [data-vaal-web] .vw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 10px 12px; border: 1px solid var(--exile-color-border-subtle); border-radius: 10px; background: var(--exile-color-bg-surface); font-size: 14px; }
 [data-vaal-web] .vw-row-l small { display: block; margin-top: 2px; color: var(--exile-color-text-tertiary); font-size: 11px; line-height: 1.35; }
 [data-vaal-web] .vw-row .vw-trade { margin-top: 0; justify-self: start; }
+/* 出品なしの印とトレードへを 1 つの組に (A-34) */
+[data-vaal-web] .vw-row-acts { display: inline-flex; align-items: center; gap: 6px; }
+[data-vaal-web] .vw-none { background: transparent; cursor: pointer; }
+[data-vaal-web] .vw-none.on { color: var(--exile-color-text-primary); border-color: var(--exile-color-accent-focus); background: var(--exile-color-accent-soft); font-weight: 700; }
+[data-vaal-web] .vw-per.vw-unlisted { color: var(--exile-color-text-primary); font-weight: 600; }
 /* 素材の単価・確率の前提 = 1 行の要約 (✓) → 直す */
 [data-vaal-web] .vw-sumrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12px; }
 [data-vaal-web] .vw-sum-k { min-width: 6.5em; color: var(--exile-color-text-primary); font-weight: 600; font-size: 13px; }
@@ -310,7 +315,7 @@
   [data-vaal-web] .vw-unit { padding: 0 16px 0 6px; }
   [data-vaal-web] .vw-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
   [data-vaal-web] .vw-row .vw-row-l { flex: 1 1 100%; }
-  [data-vaal-web] .vw-row .vw-trade { margin-left: auto; }
+  [data-vaal-web] .vw-row .vw-row-acts { margin-left: auto; }
   [data-vaal-web] .vw-mats .vw-mat { grid-template-columns: minmax(0, 1fr); }
   [data-vaal-web] .vw-mats .vw-mat > label { justify-self: end; }
 }

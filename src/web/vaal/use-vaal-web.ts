@@ -32,6 +32,9 @@ export type SaleCurs = Record<SaleKey, DisplayCurrency>;
  */
 export type { BudgetTyped, CompareMode };
 
+/** 結果の行の色分け (出品なしの物は 完成品 = hit・ほか = mid。値段が分からないだけで外れではない) */
+export const kindOf = (o: { label: string; net: number; unlisted?: string }): OutcomeKind =>
+  o.unlisted ? (o.unlisted === "finished" ? "hit" : "mid") : outcomeKind(o.label, o.net);
 /** 結果の行の色分け (札の細い帯と内訳の印)。hit = 完成品・lost = 破壊・mid = 売れて得・miss = 外れ */
 export type OutcomeKind = "hit" | "mid" | "miss" | "lost";
 export function outcomeKind(label: string, net: number): OutcomeKind {
@@ -105,7 +108,8 @@ export function useVaalWeb() {
   /** ジェムの値段が 3 つそろったか */
   const salesReady = computed(() => {
     const sv = g.calcSale.value; // 0 は未入力 (計算と同じ、12-22 2 回目の総当たり)
-    return sv.level21 != null && sv.quality23 != null && sv.finished != null;
+    const no = g.unlisted.value; // 出品なしの印も「入れた」扱い (A-34)
+    return (["level21", "quality23", "finished"] as const).every((k) => sv[k] != null || no[k]);
   });
   /** ③ ④ を開いているか。そろうまで閉じ、そろったらそのジェムの間は開いたまま (1 つ消しても畳まない。オーナー 12-22「設定したらたたまずにそのまま開かせてて」) */
   const resultsOpen = ref(false);
@@ -200,6 +204,7 @@ export function useVaalWeb() {
   /** 「売値を相場に戻す」(Web): 左で打った 3 つの売値を消す (A-35 の Web の意味) と、帳簿の売値の上書きも消す */
   function clearSale(): void {
     g.sale.value = { level21: null, quality23: null, finished: null };
+    for (const k of ["level21", "quality23", "finished"] as const) g.setSaleNone?.(k, false);
     ledger.clearEach();
   }
 

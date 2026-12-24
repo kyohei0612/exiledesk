@@ -79,11 +79,13 @@ watch(() => props.v.editAbove.value, async (j) => {
   if (jumpTimer) clearTimeout(jumpTimer);
   jumpTimer = setTimeout(() => (jumped.value = null), 4000);
 });
+/** 出品なしの印 (A-34): トレードに 1 件も無い物。買う道は外れ、作って売る道では値段不明で数える。値段を打つと外れる */
+const none = (k: SaleKey): boolean => g.unlisted.value[k] === true;
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */
 const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(Math.abs(x) >= 1 ? fmtNum(x) : String(Number(x.toPrecision(3)))));
 // 2 ソケットで売る時は要約にも「· 2 ソケット」(5 の時は今の字のまま、A-31s・U-49g)
 const sumText = computed(() =>
-  SALE_ROWS.map((r) => `${r.label} ${shortNum(saleModel[r.key].value)} ${currencyJa(curOf(r.key))}`).join(" · ") + (g.sockets.value === 2 ? ` · ${tr("2 ソケット", "2 sockets")}` : ""),
+  SALE_ROWS.map((r) => `${r.label} ${none(r.key) ? tr("出品なし", "not listed") : `${shortNum(saleModel[r.key].value)} ${currencyJa(curOf(r.key))}`}`).join(" · ") + (g.sockets.value === 2 ? ` · ${tr("2 ソケット", "2 sockets")}` : ""),
 );
 </script>
 
@@ -109,8 +111,11 @@ const sumText = computed(() =>
     <div class="vw-rows">
       <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row" :class="{ 'vw-jumped': jumped === row.key }" :data-vaal-sale-row="row.key">
         <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small></div>
-        <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': g.calcSale.value[row.key] == null }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><b v-if="g.calcSale.value[row.key] == null" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b><b v-else-if="jumped === row.key" class="vw-need-tag">{{ tr("ここで直す", "Edit here") }}</b></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
+        <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': g.calcSale.value[row.key] == null && !none(row.key) }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><b v-if="g.calcSale.value[row.key] == null && !none(row.key)" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b><b v-else-if="jumped === row.key" class="vw-need-tag">{{ tr("ここで直す", "Edit here") }}</b></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
+        <span class="vw-row-acts">
+        <button type="button" class="vw-trade vw-none" :class="{ on: none(row.key) }" :aria-pressed="none(row.key)" :data-ui="`vaal-sale-none=${row.key}`" :title="tr('トレードに 1 件も無い時に押す。買う道は外し、作る道では値段不明として収支に足さずに数える (値段を打つと外れる)', 'Press when there are none on trade. Routes that buy it are left out; when you make one it is counted as unpriced, not as profit (typing a price clears this)')" @click="g.setSaleNone?.(row.key, !none(row.key))">{{ tr("出品なし", "Not listed") }}</button>
         <a v-if="g.tradeUrl(row.key)" class="vw-trade" :data-ui="`vaal-trade=${row.key}`" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener" @click="onTradeLinkClick($event, g.tradeUrl(row.key))">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
+        </span>
       </div>
     </div>
     <p v-if="zeroSale" class="vw-old vw-age" data-ui="vaal-sale-zero">{{ tr("0 は使えません (空と同じ未入力として扱います)", "0 can't be used (treated as not entered)") }}</p>

@@ -5,6 +5,8 @@
 import { tr } from "../../i18n/lang";
 import { tidyMoney } from "../../views/gem-corrupt/ui";
 import { currencyJa } from "../../state/display-currency";
+import { unlistedNeed, type RouteResult, type SaleSlot, type UnlistedNeed } from "../../views/gem-corrupt/model";
+import { inUnit, unitFor } from "./one-unit";
 import type { RouteView, VaalWeb } from "./use-vaal-web";
 
 /** 完成品を買う道 = 0 の基準 (札は出さない、12-22) */
@@ -48,6 +50,38 @@ export function finishedText(x: RouteView): string {
     ? tr(`完成品 0 個 (切り捨て。1 個になるのは ${cnt(one)} 回から)`, `0 finished (rounded down; 1 from ${cnt(one)} ${triesEn(one)})`)
     : tr("完成品 0 個 (切り捨て)", "0 finished (rounded down)");
 }
+/** 計算できない道の理由 (買う物がトレードに無い = 出品なし、A-34 / 値段が欠けている = 不足) */
+export const cantText = (r: RouteResult): string =>
+  r.unlisted
+    ? tr(`出品なし: ${r.missing.join("、")} がトレードに無いので買えない`, `Not listed: no ${r.missing.join(", ")} on trade to buy`)
+    : `${tr("不足", "Missing")}: ${r.missing.join(tr("、", ", "))}`;
+const SLOT_NAME: Record<SaleSlot, () => string> = {
+  level21: () => tr("レベル 21", "level 21"),
+  quality23: () => tr("品質 23%", "23% quality"),
+  finished: () => tr("完成品", "finished"),
+  other: () => tr("その他", "other"),
+};
+/**
+ * 「ほかに値段不明の完成品 12 個 (収支に入れていない) · 1 個 41.7 神より高く売れれば黒字」
+ * (出品なし、A-34。オーナー 12-25「トレードにないものはないとして扱いたいけど0神ではないから」→「この案で作る」)
+ */
+export function unlistedText(u: UnlistedNeed | null): string {
+  if (!u) return "";
+  if (u.qty === 0) {
+    const names = u.parts.map((x) => SLOT_NAME[x.slot]()).join(tr("・", " / "));
+    return tr(`値段不明の${names}は、この回数だと 0 個 (切り捨て)`, `Unpriced ${names}: 0 at this many tries (rounded down)`);
+  }
+  const what = u.parts.filter((x) => x.qty > 0).map((x) => tr(`${SLOT_NAME[x.slot]()} ${cnt(x.qty)} 個`, `${cnt(x.qty)} ${SLOT_NAME[x.slot]()}`)).join(tr("・", " + "));
+  const head = tr(`ほかに値段不明の${what} (収支に入れていない)`, `Plus ${what} with no known price (not counted)`);
+  const need = u.need ?? 0;
+  return need > 0
+    ? `${head} · ${tr(`1 個 ${inUnit(need, unitFor([need]))} より高く売れれば黒字`, `profit if each sells above ${inUnit(need, unitFor([need]))}`)}`
+    : `${head} · ${tr("もう黒字なので、売れた分は上乗せ", "already in profit, so sales are extra")}`;
+}
+/** 道 1 つ分 (回数の無い = 予算不足の道は空) */
+export const unlistedOf = (x: RouteView): string => (x.run ? unlistedText(unlistedNeed(x.r, x.run.attempts)) : "");
+/** 値段不明の物が 1 個以上出来る (赤字の率が分からない) か。0 個なら売上は値段の分かる物だけなので率は出せる */
+export const unpriced = (x: RouteView): boolean => !!x.run && (unlistedNeed(x.r, x.run.attempts)?.qty ?? 0) > 0;
 /** 「10 回の費用」(予算の時は予算で回せる最大の回数 = 「最大 6 回の費用」) */
 export function costLabel(x: RouteView, v?: VaalWeb): string {
   const n = x.run?.attempts ?? 0;

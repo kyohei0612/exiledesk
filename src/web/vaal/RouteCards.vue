@@ -10,7 +10,7 @@
 import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import { evClass } from "../../views/gem-corrupt/ui";
-import { expLabel, isBase, overBudget, shortReason } from "./route-text";
+import { cantText, expLabel, isBase, overBudget, shortReason, unlistedOf } from "./route-text";
 import { inUnit, unitFor } from "./one-unit";
 import type { VaalWeb } from "./use-vaal-web";
 import CompareRow from "./CompareRow.vue";
@@ -45,6 +45,8 @@ const note = computed(() => {
   if (!x.run) return "";
   return `${expLabel(props.v, x)} ${tr("(− は損)", "(− = loss)")}`;
 });
+/** 出品なしの物の数と「いくらより高く売れれば黒字」(A-34) */
+const unlisted = computed(() => (c.value?.r.ok ? unlistedOf(c.value) : ""));
 </script>
 
 <template>
@@ -56,8 +58,9 @@ const note = computed(() => {
       <template v-if="c.r.ok">
         <div class="vw-big" :class="bigClass">{{ big }}</div>
         <div v-if="note" class="vw-per">{{ note }}</div>
+        <div v-if="unlisted" class="vw-per vw-unlisted" data-vaal-unlisted>{{ unlisted }}</div>
       </template>
-      <p v-else class="vw-dim">{{ tr("不足", "Missing") }}: {{ c.r.missing.join(tr("、", ", ")) }}</p>
+      <p v-else class="vw-dim">{{ cantText(c.r) }}</p>
     </div>
     <CompareRow :v="v" />
   </section>
