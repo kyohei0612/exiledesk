@@ -27,7 +27,7 @@ const SCENES: Array<{ name: string; base: string; prep: string[]; held: string |
   { name: "指輪 レア 持たない", base: "Gold Ring", prep: ["alchemy"], held: null, seed: 2 },
   { name: "杖 レア 持たない", base: "Volatile Wand", prep: ["alchemy"], held: null, seed: 3 },
   { name: "指輪 ノーマル 錬金", base: "Gold Ring", prep: [], held: "alchemy", seed: 4 },
-  { name: "アミュレット ノーマル 錬金", base: "Absent Amulet", prep: [], held: "alchemy", seed: 5 },
+  { name: "アミュレット ノーマル 錬金", base: "Gold Amulet", prep: [], held: "alchemy", seed: 5 },
   { name: "ジュエル ノーマル 錬金", base: "Diamond", prep: [], held: "alchemy", seed: 12 }, // M-43b の「1 度も出なかった」段。1.0 は杖で出なくなったので重みが未公開のジュエル
   { name: "指輪 レア エクザルト", base: "Gold Ring", prep: ["alchemy"], held: "exalt", seed: 6 },
   { name: "指輪 レア カオス", base: "Gold Ring", prep: ["alchemy"], held: "chaos", seed: 7 },

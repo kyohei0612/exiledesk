@@ -145,7 +145,9 @@ if (process.argv.includes("--fix")) {
 // 見張り (check-all、監査部長 12-11 の案): --fix 無しで回した時、説明・スタック・一覧が poe2db 1.0 と違う品が 1 つでもあれば落ちる (今は 0。辞書に無い名前は知らせだけ)。直すのは --fix
 if (!process.argv.includes("--fix") && res.stack.length + res.desc.length + res.list.length) { console.log(`NG: poe2db 1.0 と違う品 (--fix で直す)${process.argv.includes("--save") ? "。控えは進めない" : ""}`); process.exit(1); }
 // 日本語の欠け: 上の --fix の後のファイルを読む
-const left = englishLines(existsSync(resolve(ROOT, OVER_JA)) ? J(OVER_JA) : {});
+// jp にも訳が無い行 (英語のまま出すと決めた物、E-01)。訳が出たら外す
+const JP_EN = new Set(["essenceofthesanguar Empowered Spells inflict Corrupted Blood on Hit equal to (20-30)% of Damage Dealt"]); // 12-24 poe2db jp も英語
+const left = englishLines(existsSync(resolve(ROOT, OVER_JA)) ? J(OVER_JA) : {}).filter((x) => !JP_EN.has(`${x.k} ${x.l}`));
 for (const x of left) console.log(`  日本語の欄が英語: ${x.k} ${x.l}`);
 if (left.length) { console.log(`NG: 日本語の欄に英語の行 ${left.length} (--fix で poe2db jp から。jp に訳が無い行は台本に明かして外す)`); process.exit(1); }
 // 控えを進める (違う品が 0 の時だけ。--fix と一緒の時は直した後に回し直してから)
