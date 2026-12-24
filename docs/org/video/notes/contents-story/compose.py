@@ -150,8 +150,19 @@ def telop_parts(text: str) -> list[str]:
     句読点のすぐ後が閉じかっこ (」』) の所では切らない (次の字幕が「」」で始まらないように)。"""
     if len(text) <= LONG:
         return [text]
-    for marks in ("。！？", "、", "て", "にをが"):  # 句読点が無い長い台詞 (読点を減らした流して読む声、決まり 7) は「て」→「に・を・が」の後で
-        cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in marks and text[i + 1] not in "」』、。！？" and 4 <= i + 1 <= len(text) - 4]
+    # 引用の中で文が終わる台詞 (「…いる。」サングアー ＝ …) は 」 の後、句読点の無い前置き (ログという人も「…) は 「 の前でも切る。
+    # 無いと「て」の後で言葉の途中 (初めて | かもしれない) が分かれる (12-24 ブラック、contents_story 6:56)
+    def ok(k: int) -> bool:
+        return 4 <= k <= len(text) - 4 and text[k] not in "」』、。！？"
+
+    for tier in range(4):  # 句読点が無い長い台詞 (読点を減らした流して読む声、決まり 7) は「て」→「に・を・が」の後で
+        if tier == 0:  # 文の終わり (引用の中で終わる文は閉じかっこの後)
+            cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in "。！？" or (c in "」』" and i > 0 and text[i - 1] in "。！？")]
+        elif tier == 1:  # 読点の後と、引用の始まりの前
+            cuts = [i + 1 for i, c in enumerate(text[:-1]) if c == "、"] + [i for i, c in enumerate(text) if c == "「"]
+        else:
+            cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in ("て", "にをが")[tier - 2]]
+        cuts = [k for k in cuts if ok(k)]
         if cuts:
             k = min(cuts, key=lambda i: abs(i - len(text) / 2))
             return telop_parts(text[:k].strip()) + telop_parts(text[k:].strip())
