@@ -3,8 +3,8 @@
   オーナー 12-24「ならユニークアプリに合った奴復活させるか1.0仕様で　それよかったらウェブに導入する」→ 案を見て「たてて」。
   12-21 に消した UniqueTrend.vue (09-26〜) を 1.0 の形で: 今のリーグだけ・値段・7 日の線・行を押すと推移 (A-17b の PriceDetail)・★ (A-17c と同じ形)・
   名前にカーソルでカード (1.0 の辞書で訳す)。取引所の最安の見回りは戻さない (検索を開くリンクだけ、Y-42b)。ルーンマスターの行はサーバーが入れない。
-  読むのはサーバーの /uniques.json (unique-table.ts)。推移の欄はサーバーに推移を貯めないので応答の 7 日の線で描く (48 時間の札は押せない)。アプリだけ (Web は出さない。出す時はスイッチで CurrencyRanking.vue の uniqueTabOn を開くだけ)。
-  左の分類は CategorySidebar (カレンシーと同じ部品、名前の引きだけ渡す)。言葉は tr で日英 (Web に入れる時のため。アプリは日本語)
+  読むのはサーバーの /uniques.json (unique-table.ts)。推移の欄はサーバーに推移を貯めないので応答の 7 日の線で描く (48 時間の札は押せない)。Web にも同じ部品・同じ /uniques.json で出す (12-24 オーナー「ウェブも同じ所見るようにカレンシーと同じ作りに」、スイッチ uniqueWeb、CurrencyRanking.vue の uniqueTabOn)。スマホはカレンシーと同じ縦並び・推移は全面。
+  左の分類は CategorySidebar (カレンシーと同じ部品、名前の引きだけ渡す)。言葉は tr で日英 (U-60、英語の時は名前・ベース・カードの MOD も英語)
 -->
 <script setup lang="ts">
 import { computed, onActivated, onMounted, ref, watch } from "vue";
@@ -124,8 +124,9 @@ onActivated(() => void load(false));
 </script>
 
 <template>
-  <div class="flex-1 min-h-0 flex p-4">
-    <div class="g-panel flex min-h-0 flex-1 overflow-hidden">
+  <div class="flex-1 min-h-0 flex p-4 max-md:p-2">
+    <!-- スマホは縦に積む (分類は上の選び、カレンシーと同じ A-19) -->
+    <div class="g-panel flex min-h-0 flex-1 overflow-hidden max-md:flex-col">
       <CategorySidebar
         class="!bg-none"
         v-model:category-filter="categoryFilter"
@@ -135,7 +136,7 @@ onActivated(() => void load(false));
         :fav-count="favCount"
         :label-of="kindLabel"
       />
-      <div class="flex-1 overflow-auto px-5 py-2">
+      <div class="flex-1 overflow-auto px-5 py-2 max-md:px-2">
         <div class="flex items-start justify-between mb-3 gap-4 flex-wrap">
           <div class="min-w-0">
             <p class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("poe.ninja のユニークの相場 (出品の値、1 時間ごと)。行を押すと推移、☆ でお気に入り。", "Unique prices from poe.ninja (listings, hourly). Click a row for the history, ☆ to favorite.") }}</p>
@@ -187,7 +188,8 @@ onActivated(() => void load(false));
           / {{ tr("値段は表示通貨 (カレンシーと同じ選び) / 出品の値 (poe.ninja) / 7 日は最初と最後の比 / 高騰率・下落率は 1 神未満と出品 3 件未満を後ろに / ルーンマスターの品は出さない / 「トレードへ」は検索を開くだけ", "Prices in the display currency (same as Currency) / listing prices (poe.ninja) / 7 days = first vs last / rising and falling put items under 1 div or with fewer than 3 listings last / Runemastered items are hidden / Trade only opens the search") }}
         </p>
       </div>
-      <aside v-if="detail" class="w-[380px] shrink-0 overflow-auto border-l border-[rgba(150,120,70,0.35)] p-4">
+      <!-- 推移の欄: 表の右 (スマホは全面で重ねる、A-17b) -->
+      <aside v-if="detail" class="w-[380px] shrink-0 overflow-auto border-l border-[rgba(150,120,70,0.35)] p-4 max-md:fixed max-md:inset-0 max-md:z-50 max-md:w-auto max-md:bg-[var(--exile-color-bg-canvas)]">
         <PriceDetail :item="detail.item" :unit="detail.unit" :price="detail.price" :change="detail.change" :spark="detail.spark" :name="detail.name" no-history @close="selected = null" />
         <!-- 欄を開いている間は表の列を詰めるので、出品の数と取引所の口はここに (Y-42b、検索を開くだけ) -->
         <div v-if="selected" class="mt-3 flex items-center justify-between gap-2 text-[12px] text-[var(--exile-color-text-secondary)]">

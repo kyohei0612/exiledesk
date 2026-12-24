@@ -36,12 +36,12 @@ function onStar(r: UniqueShown) {
     <table class="w-full text-base">
       <thead class="bg-[var(--exile-color-bg-surface)] text-xs uppercase tracking-wider text-[var(--exile-color-text-secondary)]">
         <tr>
-          <th class="text-left px-3 py-3 whitespace-nowrap">#</th>
-          <th class="text-left px-3 py-3 whitespace-nowrap">{{ tr("アイテム", "Item") }}</th>
-          <th class="text-right px-3 py-3 whitespace-nowrap">{{ tr("値段", "Price") }}</th>
+          <th class="text-left px-3 py-3 whitespace-nowrap max-sm:hidden">#</th>
+          <th class="text-left px-3 py-3 whitespace-nowrap max-sm:px-2">{{ tr("アイテム", "Item") }}</th>
+          <th class="text-right px-3 py-3 whitespace-nowrap max-sm:px-1">{{ tr("値段", "Price") }}</th>
           <th v-if="!compact" class="text-right px-3 py-3 whitespace-nowrap max-[1400px]:hidden" :title="tr('poe.ninja が数えた出品の数', 'Listings counted by poe.ninja')">{{ tr("出品", "Listed") }}</th>
-          <th v-if="!compact" class="text-right px-3 py-3 whitespace-nowrap">{{ tr("過去7日間", "Last 7 days") }}</th>
-          <th v-if="!compact" class="px-2 py-3" />
+          <th v-if="!compact" class="text-right px-3 py-3 whitespace-nowrap max-sm:hidden">{{ tr("過去7日間", "Last 7 days") }}</th>
+          <th v-if="!compact" class="px-2 py-3 max-md:hidden" />
         </tr>
       </thead>
       <tbody>
@@ -53,8 +53,8 @@ function onStar(r: UniqueShown) {
           data-ui="unique-row"
           @click="emit('select', r)"
         >
-          <td class="px-3 py-2 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap">{{ i + 1 }}</td>
-          <td class="px-3 py-2">
+          <td class="px-3 py-2 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap max-sm:hidden">{{ i + 1 }}</td>
+          <td class="px-3 py-2 max-sm:px-2">
             <div class="flex items-center gap-2">
               <button
                 type="button"
@@ -69,11 +69,11 @@ function onStar(r: UniqueShown) {
               <div class="min-w-0">
                 <span class="g-hover-name text-[var(--color-rarity-unique)]" @mouseenter="(ev) => emit('hover', r, ev)" @mouseleave="emit('leave')">{{ r.nameShown }}</span>
                 <span v-if="r.corrupted" class="ml-1.5 text-[11px] text-red-400">{{ tr("コラプト", "Corrupted") }}</span>
-                <p class="text-[11px] text-[var(--exile-color-text-tertiary)] truncate">{{ r.baseShown }}</p>
+                <p class="text-[11px] text-[var(--exile-color-text-tertiary)] truncate max-sm:whitespace-normal">{{ r.baseShown }}</p>
               </div>
             </div>
           </td>
-          <td class="px-2 py-2 text-right">
+          <td class="px-2 py-2 text-right max-sm:px-1">
             <div class="flex items-center justify-end gap-1 text-sm tabular-nums whitespace-nowrap">
               <span class="text-[var(--exile-color-accent-focus)]">{{ fmt(cells.get(r.id)!.value) }}</span>
               <img v-if="iconOf(cells.get(r.id)!.cur)" :src="iconOf(cells.get(r.id)!.cur)" :alt="currencyJa(cells.get(r.id)!.cur)" class="w-5 h-5 object-contain" loading="lazy" />
@@ -81,11 +81,11 @@ function onStar(r: UniqueShown) {
             </div>
           </td>
           <td v-if="!compact" class="px-2 py-2 text-right text-xs tabular-nums max-[1400px]:hidden text-[var(--exile-color-text-secondary)]">{{ r.listings }}</td>
-          <td v-if="!compact" class="px-2 py-2">
+          <td v-if="!compact" class="px-2 py-2 max-sm:hidden">
             <Sparkline v-if="r.spark.length >= 2" :trend="{ spark: r.spark, changePct: r.change }" class="gap-2" />
             <div v-else class="text-right text-xs text-[var(--exile-color-text-tertiary)] pr-1">—</div>
           </td>
-          <td v-if="!compact" class="px-2 py-2 text-right whitespace-nowrap">
+          <td v-if="!compact" class="px-2 py-2 text-right whitespace-nowrap max-md:hidden">
             <button type="button" class="g-plain text-[12px] text-[var(--exile-color-text-secondary)] underline-offset-2 hover:text-[var(--exile-color-accent-focus)] hover:underline" :title="tr('取引所で名前とベースの即時購入を探す画面を開きます (取得はしません)', 'Open the trade site search for this name and base (instant buyout)')" data-ui="unique-trade" @click.stop="emit('trade', r)">{{ tr("トレード ↗", "Trade ↗") }}</button>
           </td>
         </tr>

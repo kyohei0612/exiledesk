@@ -3,7 +3,7 @@
 //   ② ルーンマスターを入れない: server の uniques.ts が Runemastered の行を落とす
 //   ③ 種類と半分がそろう: server の UNIQUE_TYPES 8 つ = 画面の UNIQUE_KINDS、半分の受け持ち UNIQUE_PARTS が両方で同じで 8 つを 1 回ずつ、/uniques.json を画面が読む
 //   ⑦ CPU の枠: 8 本を 1 回の cron で読まない (半分 2 つ、専用の cron UNIQUES_CRON)
-//   ④ Web に出さない: src/web/ から views/unique/ を読まない・CurrencyRanking.vue の uniqueTabOn が embedded の時は出さない形
+//   ④ Web はスイッチの下だけ: src/web/ から views/unique/ を直に読まない (CurrencyRanking.vue を通す)・uniqueTabOn が「アプリ、または uniqueOn」の形・Web の側は uniqueOn に flag("uniqueWeb") を渡す
 //   ⑤ ★ の数はカレンシーの ★ (A-17c) と同じ 30
 //   ⑥ 見回りを戻していない: 取引所の最安を取る unique-watch の読みが無い
 // 使い方: node scripts/check-app-unique.mjs [--root <dir>]   (落ちがあれば exit 1)
@@ -45,9 +45,11 @@ if (!/export const UNIQUES_CRON = "[^"]+"/.test(srv)) bad.push("⑦ 専用の cr
 if (!/\/uniques\.json/.test(tbl)) bad.push("③ 画面が /uniques.json を読んでいない");
 // ④
 const walk = (d) => readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
-for (const f of walk("src/web").filter((f) => /\.(ts|vue)$/.test(f))) if (/views\/unique\//.test(read(f))) bad.push(`④ ${f} が views/unique/ を読む (Web には出さない)`);
+for (const f of walk("src/web").filter((f) => /\.(ts|vue)$/.test(f))) if (/(from\s+|import\()["'][^"']*views\/unique\//.test(read(f))) bad.push(`④ ${f} が views/unique/ を直に読む (CurrencyRanking.vue を通す)`);
 const cr = read("src/views/CurrencyRanking.vue");
-if (!/const uniqueTabOn = computed\(\(\) => !props\.embedded\)/.test(cr)) bad.push("④ CurrencyRanking.vue の uniqueTabOn が「embedded の時は出さない」形でない (Web に入れる時はこの見張りも言い直す)");
+if (!/const uniqueTabOn = computed\(\(\) => !props\.embedded \|\| !!props\.uniqueOn\)/.test(cr)) bad.push("④ CurrencyRanking.vue の uniqueTabOn が「アプリ、または Web の uniqueOn」の形でない (A-19b)");
+const mw = read("src/web/MarketWebPage.vue");
+if (/unique-on|uniqueOn/.test(mw) && !/:unique-on="flag\('uniqueWeb'\)"/.test(mw)) bad.push("④ MarketWebPage.vue が uniqueOn をスイッチ uniqueWeb 以外で開いている (本番に出るのはスイッチで)");
 // ⑤
 const favMax = read(`${viewDir}/unique-fav.ts`).match(/UNIQUE_FAV_MAX = (\d+)/)?.[1];
 const curMax = read("src/views/currency/currency-fav.ts").match(/CURRENCY_FAV_MAX = (\d+)/)?.[1];

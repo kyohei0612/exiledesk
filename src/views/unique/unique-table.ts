@@ -12,7 +12,7 @@
 import { ref, shallowRef } from "vue";
 import { WEB_API_BASE } from "../../web/config";
 import { jaTypeName, jaUniqueName } from "../../i18n/item-names-ja";
-import { lang } from "../../i18n/lang";
+import { lang, tr } from "../../i18n/lang";
 
 /** サーバーの行 (server/live/src/market/uniques.ts の UniqueRow と同じ形) */
 export interface UniqueMod { t: string; o?: 1 }
@@ -146,17 +146,17 @@ export function loadUnique(force = false): Promise<number | null> {
     uniqueError.value = null;
     try {
       const r = await fetch(`${WEB_API_BASE}/uniques.json`, { signal: AbortSignal.timeout(20_000) });
-      if (r.status === 404) throw new Error("サーバーにユニークの相場がまだありません (毎時 30 分と 45 分に作ります)");
-      if (!r.ok) throw new Error(`ユニークの相場を読めませんでした (状態 ${r.status})`);
+      if (r.status === 404) throw new Error(tr("サーバーにユニークの相場がまだありません (毎時 30 分と 45 分に作ります)", "The server has no unique prices yet (built at :30 and :45 every hour)"));
+      if (!r.ok) throw new Error(tr(`ユニークの相場を読めませんでした (状態 ${r.status})`, `Could not load the unique prices (status ${r.status})`));
       const t = mergeParts(await r.json());
-      if (!t || !okTable(t)) throw new Error("ユニークの相場の形が違います");
+      if (!t || !okTable(t)) throw new Error(tr("ユニークの相場の形が違います", "The unique price table has an unexpected shape"));
       uniqueTable.value = t;
       uniqueFromCache.value = false;
       fetchedAt = Date.now();
       writeSnap(t);
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
-      uniqueError.value = /fetch|network|abort|timeout/i.test(m) ? "サーバーに繋がりませんでした (ネットの接続を確かめてください)" : m;
+      uniqueError.value = /fetch|network|abort|timeout/i.test(m) ? tr("サーバーに繋がりませんでした (ネットの接続を確かめてください)", "Could not reach the server (check your connection)") : m;
     } finally {
       uniqueLoading.value = false;
     }

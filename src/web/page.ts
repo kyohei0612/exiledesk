@@ -31,7 +31,7 @@ import { track } from "./track";
 import { arriveKind, backNav, remember } from "./page-memo";
 import { REC } from "../utils/rec-mode";
 import { holdLeave } from "../state/simulator/tree-room";
-import { postOf, postPage, postQuery, postTitle } from "./post-page"; import { closeExtraPages, tabScreenOf, vaalPage } from "./vaal-page"; import { marketPage } from "./market-page"; import { flag } from "./release-flags";
+import { postOf, postPage, postQuery, postTitle } from "./post-page"; import { closeExtraPages, tabScreenOf, vaalPage } from "./vaal-page"; import { applyMarket, marketPage, marketQuery } from "./market-page"; import { flag } from "./release-flags";
 
 /** コスメティック = PoE2 で使える PoE1 のスキンの一覧のページ (?page=skins、views/skins/SkinsPage.vue はスキン部長。2026-10-25 オーナー)。開発版だけ (スイッチ skins) */
 export const skinsPage = ref(false);
@@ -334,7 +334,7 @@ export const page = computed((): string => {
   if (treePage.value) return `page=sim-${treeStep.value}`;
   if (dailyPage.value) return dailyQuery(dailyPage.value);
   if (skinsPage.value) return "page=skins";
-  if (vaalPage.value) return "page=vaal"; if (marketPage.value) return "page=market";
+  if (vaalPage.value) return "page=vaal"; if (marketPage.value) return marketQuery();
   if (postPage.value) return postQuery(postPage.value); // 人が書く記事 (post-page.ts)
   if (routesOpen.value) return "page=routes";
   const id = topic.value?.id ?? course.value?.id;
@@ -353,7 +353,7 @@ export const pageTitle = computed((): string => {
   if (p === "page=recipes") return tr("レシピ — シミュレーター — ExileDesk", "Recipes — Simulator — ExileDesk");
   if (p === "page=sim-tree") return tr("クラフトの道 (ツリー) — ExileDesk", "Craft route tree — ExileDesk");
   if (p === "page=skins") return tr("コスメティック (PoE1 の MTX・スキン) — ExileDesk", "Cosmetics (PoE1 MTX & skins) — ExileDesk"); // 検索で「PoE2 MTX」と探す人向け (ブラック 10 代目の呼び名の決め)
-  if (p === "page=vaal") return tr("ヴァールの天秤 (ジェムコラプトの賭け) — ExileDesk", "Vaal Scales (gem corruption) — ExileDesk"); if (p === "page=market") return tr("カレンシー相場 — ExileDesk", "Currency Market — ExileDesk");
+  if (p === "page=vaal") return tr("ヴァールの天秤 (ジェムコラプトの賭け) — ExileDesk", "Vaal Scales (gem corruption) — ExileDesk"); if (p === "page=market") return tr("カレンシー相場 — ExileDesk", "Currency Market — ExileDesk"); if (p === "page=market-unique") return tr("ユニーク相場 — ExileDesk", "Unique Market — ExileDesk");
   if (p === "page=sim-base") return tr("ベースを選ぶ — シミュレーター — ExileDesk", "Choose a base — Simulator — ExileDesk");
   if (p === "page=sim-mods") return tr("完成の MOD — シミュレーター — ExileDesk", "Target mods — Simulator — ExileDesk");
   const d = dailyOf(p), pt = postTitle(p);
@@ -366,7 +366,7 @@ export const pageTitle = computed((): string => {
   return tr("ExileDesk — PoE2 クラフトシミュレーター", "ExileDesk — PoE2 Craft Simulator");
 });
 
-const PAGE_KEYS = ["guide", "base", "feedback", "routes", "recipes", "sim-tree", "sim-base", "sim-mods", "skins", "vaal", "market", "daily", "daily-start"];
+const PAGE_KEYS = ["guide", "base", "feedback", "routes", "recipes", "sim-tree", "sim-base", "sim-mods", "skins", "vaal", "market", "market-unique", "daily", "daily-start"];
 function urlFor(p: string): string {
   const u = new URL(location.href);
   u.searchParams.delete("page");
@@ -406,7 +406,7 @@ function apply(p: string): void {
     if (d) { dailyPage.value = d; return; }
     dailyPage.value = null;
     if (p === "page=skins") { skinsPage.value = true; return; }
-    vaalPage.value = p === "page=vaal" && flag("vaalGemWeb"); marketPage.value = p === "page=market" && flag("marketWeb"); if (vaalPage.value || marketPage.value) return;
+    vaalPage.value = p === "page=vaal" && flag("vaalGemWeb"); marketPage.value = applyMarket(p); if (vaalPage.value || marketPage.value) return;
     postPage.value = postOf(p); if (postPage.value) return;
     skinsPage.value = false; closeExtraPages();
     if (p.startsWith("course=")) {

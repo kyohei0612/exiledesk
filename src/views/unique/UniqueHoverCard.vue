@@ -8,7 +8,8 @@
   「どれかが付く」行 (poe.ninja の optional) は薄く出す。防御値・要求の見出しはゲームの MOD 文に出る語だけ日本語。
 -->
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, watch } from "vue";
+import { lang, tr } from "../../i18n/lang";
 import GameItemCard from "../../components/decor/GameItemCard.vue";
 import RichText from "../../components/decor/RichText.vue";
 import { jaItemClass, jaUniqueText, loadUniqueHoverDict } from "../../services/mods/unique-mod-ja";
@@ -16,7 +17,11 @@ import { stripRichTextMarkers } from "../../services/mods/normalize";
 import { kindId, kindLabel, type UniqueShown } from "./unique-table";
 
 const props = defineProps<{ row: UniqueShown; x: number; y: number; layerKey: number; pinned: boolean; z: number }>();
-onMounted(() => void loadUniqueHoverDict());
+// 訳の辞書は日本語の時だけ読む (英語はゲームの英語の文のまま、U-60)
+const en = computed(() => lang.value === "en");
+onMounted(() => { if (!en.value) void loadUniqueHoverDict(); });
+watch(en, (v) => { if (!v) void loadUniqueHoverDict(); });
+const say = (t: string) => (en.value ? t : jaUniqueText(t));
 
 /** 防御値・要求の見出し (ゲームの MOD 文で使われている語) */
 const LABEL: Record<string, string> = {
@@ -40,27 +45,27 @@ const LABEL: Record<string, string> = {
 function labelLine(text: string): { label: string; value: string } {
   const plain = stripRichTextMarkers(text);
   const i = plain.indexOf(": ");
-  if (i < 0) return { label: "", value: jaUniqueText(text) };
-  const en = plain.slice(0, i);
-  return { label: LABEL[en] ?? en, value: plain.slice(i + 2) };
+  if (i < 0) return { label: "", value: say(text) };
+  const head = plain.slice(0, i);
+  return { label: en.value ? head : (LABEL[head] ?? head), value: plain.slice(i + 2) };
 }
 
 /** 種類 (「武器 · ワンド」)。部位が種類の字を含む時 (ジュエル・チャーム・レリック・「マナフラスコ」) は部位だけ */
 const kindLine = computed(() => {
   const kind = kindLabel(kindId(props.row.type));
-  const cls = jaItemClass(props.row.base);
+  const cls = en.value ? null : jaItemClass(props.row.base);
   if (cls && kind && cls.includes(kind)) return cls;
   return [kind, cls].filter(Boolean).join(" · ");
 });
 const card = computed(() => props.row.card);
 const properties = computed(() => card.value.prop.map(labelLine));
 const requirements = computed(() => card.value.req.map((t) => { const l = labelLine(t); return l.label ? `${l.label} ${l.value}` : l.value; }));
-const lines = (m: { t: string; o?: 1 }[]) => m.map((x) => ({ text: jaUniqueText(x.t), optional: !!x.o }));
+const lines = (m: { t: string; o?: 1 }[]) => m.map((x) => ({ text: say(x.t), optional: !!x.o }));
 const implicits = computed(() => lines(card.value.imp));
 const explicits = computed(() => lines(card.value.exp));
-const skills = computed(() => card.value.skill.map((t) => jaUniqueText(t)));
-const utils = computed(() => card.value.util.map((t) => jaUniqueText(t)));
-const flavour = computed(() => (card.value.flav ? jaUniqueText(card.value.flav).split(/\r?\n/) : []));
+const skills = computed(() => card.value.skill.map(say));
+const utils = computed(() => card.value.util.map(say));
+const flavour = computed(() => (card.value.flav ? say(card.value.flav).split(/\r?\n/) : []));
 </script>
 
 <template>
@@ -70,7 +75,7 @@ const flavour = computed(() => (card.value.flav ? jaUniqueText(card.value.flav).
     <p v-for="(p, i) in properties" :key="'p' + i" class="g-dim">
       <template v-if="p.label">{{ p.label }}: </template><span class="g-white">{{ p.value }}</span>
     </p>
-    <p v-if="requirements.length" class="g-dim">要求 <span class="g-white">{{ requirements.join(", ") }}</span></p>
+    <p v-if="requirements.length" class="g-dim">{{ tr("要求", "Requires") }} <span class="g-white">{{ requirements.join(", ") }}</span></p>
     <template v-if="skills.length">
       <div class="g-sep" />
       <p v-for="(t, i) in skills" :key="'s' + i" class="g-mod"><RichText :text="t" /></p>
@@ -85,11 +90,11 @@ const flavour = computed(() => (card.value.flav ? jaUniqueText(card.value.flav).
       <div class="g-sep" />
       <p v-for="(t, i) in utils" :key="'u' + i" class="g-mod"><RichText :text="t" /></p>
     </template>
-    <p v-if="row.corrupted" class="g-mod mt-1 text-red-400">コラプト</p>
+    <p v-if="row.corrupted" class="g-mod mt-1 text-red-400">{{ tr("コラプト", "Corrupted") }}</p>
     <template v-if="flavour.length">
       <div class="g-sep" />
       <p v-for="(l, i) in flavour" :key="'f' + i" class="g-flavour">{{ l }}</p>
     </template>
-    <p v-if="explicits.some((m) => m.optional)" class="g-dim text-[10px] mt-2">薄い行はどれかが付く MOD</p>
+    <p v-if="explicits.some((m) => m.optional)" class="g-dim text-[10px] mt-2">{{ tr("薄い行はどれかが付く MOD", "Faded lines: one of them rolls") }}</p>
   </GameItemCard>
 </template>

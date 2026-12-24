@@ -1,5 +1,6 @@
 import { exchangeGroupOrder } from "../../i18n/currency-exchange";
 import { shownGroupOrder } from "./ninja-categories";
+import { tr } from "../../i18n/lang";
 /**
  * カレンシーランキング画面の表示ヘルパー (数値・時刻・スパークライン・カテゴリ順・効果辞書)
  *
@@ -86,14 +87,15 @@ export function sparkPath(vals: number[], w = 72, h = 20): string {
 /** 変化率の表示文字列 (+12.3% / −4.5% / 0%)。 */
 /**
  * 変化率 (%) を倍率で出す (オーナー 2026-09-26「% より倍数のがイイかもね、1.2 倍とか」。「+38047%」が枠からはみ出してもいた)。
- * +16% → 1.16倍、−29% → 0.71倍、+38047% → 381倍。10 倍未満は小数 2 桁、100 倍未満は 1 桁、それ以上は整数
+ * +16% → 1.16倍、−29% → 0.71倍、+38047% → 381倍。10 倍未満は小数 2 桁、100 倍未満は 1 桁、それ以上は整数。英語は 1.16x (U-60)
  */
 export function fmtPct(n: number): string {
   if (!Number.isFinite(n)) return "—";
   const r = Math.max(0, 1 + n / 100);
-  if (r < 10) return `${r.toFixed(2)}倍`;
-  if (r < 100) return `${r.toFixed(1)}倍`;
-  return `${Math.round(r).toLocaleString("en-US")}倍`;
+  const unit = tr("倍", "x");
+  if (r < 10) return `${r.toFixed(2)}${unit}`;
+  if (r < 100) return `${r.toFixed(1)}${unit}`;
+  return `${Math.round(r).toLocaleString("en-US")}${unit}`;
 }
 
 // ---------------------------------------------------------------------------

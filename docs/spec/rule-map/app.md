@@ -27,8 +27,8 @@
 | A-17b | 印 | server/live/src/market/uniques.ts:(頭)・src/components/currency/RankingTable.vue:props・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:selected・src/views/CurrencyRanking.vue:<template> ほか 7 |
 | A-17c | 印 | scripts/check-app-unique.mjs:(頭)・src/components/currency/CategorySidebar.vue:props・src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:emit・src/components/currency/RankingTable.vue:onStar ほか 10 |
 | A-18 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/services/market/ninja-table.ts:NinjaRow・src/views/currency/currency-ranking-cache.ts:(頭) ほか 8 |
-| A-19 | 印 | src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:JA・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:props・src/views/CurrencyRanking.vue:<template> ほか 6 |
-| A-19b | 印 | scripts/check-app-unique.mjs:(頭)・server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market/uniques.ts:(頭) ほか 12 |
+| A-19 | 印 | src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:JA・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:props・src/views/CurrencyRanking.vue:<template> ほか 7 |
+| A-19b | 印 | scripts/check-app-unique.mjs:(頭)・server/live/src/index.ts:(頭)・server/live/src/index.ts:one・server/live/src/index.ts:scheduled・server/live/src/market/uniques.ts:(頭) ほか 18 |
 | A-20 | 印 | src-tauri/src/trade_history.rs:<rust> |
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |
 | A-22 | 印 | src/services/trade-history/store.ts:Game・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:maybeAutoFetch |

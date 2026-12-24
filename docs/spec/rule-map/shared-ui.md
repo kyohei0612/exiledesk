@@ -143,7 +143,7 @@
 | U-55 | 印 | src/styles/tap44.css:<style>・src/views/simulator/tree/TreeInfoChips.vue:<style>・src/views/simulator/tree/TreeRecipeBar.vue:<template> |
 | U-56 | 印 | scripts/check-home-app-trade.mjs:(頭)・scripts/check-vaal-look.mjs:home・src/components/for-share/trade/HomeAppTradeNote.vue:<template>・src/services/pob-check/trade-links.ts:openTradeQuery・src/utils/home-app-trade.ts:(頭) |
 | U-56b | 印 | scripts/check-home-app-trade.mjs:(頭)・scripts/check-vaal-look.mjs:home・src/web/HomeAddGuide.vue:<template>・src/web/WebApp.vue:<template>・src/web/WebFooter.vue:touch |
-| U-60 | 口 | src/views/gem-corrupt/gem-list.ts:SALE_ROWS・src/views/gem-corrupt/ledger-rows.ts:crystal・src/views/gem-corrupt/ledger.ts:ok・src/views/gem-corrupt/material-names.ts:(頭)・src/views/gem-corrupt/use-gem-materials.ts:baseGemLabel ほか 2 |
+| U-60 | 口 | src/views/currency/format.ts:fmtPct・src/views/gem-corrupt/gem-list.ts:SALE_ROWS・src/views/gem-corrupt/ledger-rows.ts:crystal・src/views/gem-corrupt/ledger.ts:ok・src/views/gem-corrupt/material-names.ts:(頭) ほか 5 |
 | U-61 | 口 | src/views/gem-corrupt/useGemCorrupt.ts:marketLabel |
 | U-62 | 印 | scripts/check-ja-terms.mjs:PENDING・src/state/for-share/tier-word.ts:TIER |
 | U-80 | 印 | src/utils/overflow-guard.ts:MARK |
