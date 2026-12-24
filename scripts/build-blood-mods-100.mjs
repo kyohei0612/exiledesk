@@ -27,17 +27,18 @@ const SKIP_PAGES = new Set(["Traps"]);
 
 // 文の扱いは build-db-100.mjs と同じ (値の塊を # に・日本語の雛形)
 const plain = (s) => String(s).replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ").trim();
-const dash = (str) => String(str).replace(/<span class="ndash">—<\/span>/g, "—");
+// poe2db の頁は 12-22 から印の引用符が " (前は ')。どちらも読む (12-24 ジン部長、G-48 の印 = オーナー 12-24「進めて」)
+const dash = (str) => String(str).replace(/<span class=["']ndash["']>—<\/span>/g, "—");
 function valuesOf(str) {
   const out = [];
-  for (const m of dash(str).matchAll(/<span class='mod-value'>([\s\S]*?)<\/span>(?=[^<]*(?:<|$))/g)) {
+  for (const m of dash(str).matchAll(/<span class=["']mod-value["']>([\s\S]*?)<\/span>(?=[^<]*(?:<|$))/g)) {
     const nums = [...m[1].replace(/<[^>]+>/g, "").matchAll(/-?\d+(?:\.\d+)?/g)].map((x) => Number(x[0]));
     if (nums.length) out.push(nums.length >= 2 ? [nums[0], nums[1]] : [nums[0], nums[0]]);
   }
   return out;
 }
 // poe2db が括弧のまま出す語 ([Impales]) も外す
-const templateOf = (str) => strip(plain(dash(str).replace(/<span class='mod-value'>([\s\S]*?)<\/span>/g, (_, t) => t.replace(/<[^>]+>/g, "").replace(/\(?-?\d+(?:\.\d+)?(?:—-?\d+(?:\.\d+)?)?\)?/, "#"))));
+const templateOf = (str) => strip(plain(dash(str).replace(/<span class=["']mod-value["']>([\s\S]*?)<\/span>/g, (_, t) => t.replace(/<[^>]+>/g, "").replace(/\(?-?\d+(?:\.\d+)?(?:—-?\d+(?:\.\d+)?)?\)?/, "#"))));
 const strip = (x) => (x ?? "").replace(/\[([^\]|]*)\|([^\]]*)\]/g, "$2").replace(/\[([^\]]*)\]/g, "$1");
 const shape = (s) => strip(s).replace(/\(?-?\d+(?:\.\d+)?(?:[-—]-?\d+(?:\.\d+)?)?\)?/g, "#").replace(/\s+/g, " ").trim().toLowerCase();
 const jaTemplate = (ja, ranges) => {

@@ -12,7 +12,10 @@ import { resolve } from "node:path";
 import { bundleEntry } from "./_bundle-ts.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const BI = resolve(ROOT, "src/data/base-info.json");
+// --file <道> = 別の写しを照らす (見張りが赤くなるかの試し用。--write とは使わない)
+const FILE_I = process.argv.indexOf("--file");
+const BI = FILE_I > 0 ? resolve(process.argv[FILE_I + 1]) : resolve(ROOT, "src/data/base-info.json");
+if (FILE_I > 0 && process.argv.includes("--write")) { console.log("--file と --write は一緒に使わない"); process.exit(1); }
 const WRITE = process.argv.includes("--write");
 const { engineBases } = await bundleEntry("scripts/_base-info-sync-entry.ts");
 const eng = engineBases();

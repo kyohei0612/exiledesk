@@ -66,12 +66,13 @@ const MERGED = new Set(["Wands", "Staves", "Crossbows"]);
 const sideOf = (id) => (String(id) === "1" ? "prefix" : String(id) === "2" ? "suffix" : null);
 const plain = (s) => String(s).replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ").trim();
 /** 値の塊の中の — (span) を先に外す (入れ子の span で塊が切れないように) */
-const dash = (str) => String(str).replace(/<span class="ndash">—<\/span>/g, "—");
+// poe2db の頁は 12-22 から印の引用符が " (前は ')。どちらも読む (12-24 ジン部長、G-48 の印 = オーナー 12-24「進めて」)
+const dash = (str) => String(str).replace(/<span class=["']ndash["']>—<\/span>/g, "—");
 /** str の mod-value の塊ごとの値の幅 (並びは文の順) */
 function valuesOf(str) {
   const out = [];
-  for (const m of dash(str).matchAll(/<span class='mod-value'>([\s\S]*?)<\/span>(?=[^<]*(?:<|$))/g)) {
-    const t = m[1].replace(/<span class="ndash">—<\/span>/g, "—").replace(/<[^>]+>/g, "");
+  for (const m of dash(str).matchAll(/<span class=["']mod-value["']>([\s\S]*?)<\/span>(?=[^<]*(?:<|$))/g)) {
+    const t = m[1].replace(/<span class=["']ndash["']>—<\/span>/g, "—").replace(/<[^>]+>/g, "");
     const nums = [...t.matchAll(/-?\d+(?:\.\d+)?/g)].map((x) => Number(x[0]));
     if (!nums.length) continue;
     out.push(nums.length >= 2 ? [nums[0], nums[1]] : [nums[0], nums[0]]);
@@ -80,7 +81,7 @@ function valuesOf(str) {
 }
 /** 文の雛形 (値の塊を # に。+ / - の付き方はそのまま) */
 const templateOf = (str) =>
-  plain(dash(str).replace(/<span class='mod-value'>([\s\S]*?)<\/span>/g, (_, t) => {
+  plain(dash(str).replace(/<span class=["']mod-value["']>([\s\S]*?)<\/span>/g, (_, t) => {
     const s = t.replace(/<[^>]+>/g, "");
     return s.replace(/\(?-?\d+(?:\.\d+)?(?:—-?\d+(?:\.\d+)?)?\)?/, "#");
   }));

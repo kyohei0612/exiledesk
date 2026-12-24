@@ -13,6 +13,7 @@
  *   8. 重みの重ね表 (weights-100.json) の鍵が db-100.json の未公開の段を引く・ジュエルが入っていない
  *   9. 1.0 で出た部位の新しい行 (db-100.json の rows = 片手剣・両手剣・ダガー・トラップ) が、スイッチの時だけあり、ベース・ベース選びの札・部位の名前・
  *      エッセンスの鍵・一般の置き場の全部の段の仮の重み (重ね表) を持つ
+ *  10. ベースのホバーの表 (base-info.json) の要求・スキルがエンジンの表と同じ (scripts/_base-info-sync.mjs)
  *   node scripts/check-client-100.mjs
  */
 import { execFileSync } from "node:child_process";
@@ -126,6 +127,16 @@ for (const k of new Set([...Object.keys(hen), ...Object.keys(hja)])) {
 }
 
 if (CUT && off.bad.length) fail.push(...off.bad.map((x) => `(切った時) ${x}`));
+
+// 10. ベースのホバーの表 (src/data/base-info.json) の要求・スキルがエンジンの表 (1.0 の表 → stage-bases-pob) と同じ (12-24 ジン部長、ブラック 272 の頼み。
+//     パッチ 1.0.1 の胴の要求・タージの Parry がホバーに届いていなかった)。直すのは node scripts/_base-info-sync.mjs --write
+{
+  let out = "";
+  try { out = execFileSync(process.execPath, [resolve(ROOT, "scripts/_base-info-sync.mjs"), ...(process.env.BASE_INFO_FILE ? ["--file", process.env.BASE_INFO_FILE] : [])], { cwd: ROOT, encoding: "utf8", windowsHide: true }); }
+  catch (e) { out = String(e.stdout ?? "") + String(e.stderr ?? ""); }
+  const n = Number(/食い違い (\d+)/.exec(out)?.[1] ?? NaN);
+  if (!(n === 0)) fail.push(`ベースのホバーの表がエンジンの表と食い違う ${Number.isNaN(n) ? "(照らしが回らなかった)" : n} (node scripts/_base-info-sync.mjs で中身、--write で直す)`);
+}
 
 console.log(`client100: MOD ${off.mods} → ${on.mods}・ベースの札 ${off.cat} → ${on.cat}・新しいベース ${Object.values(B).filter((e) => e.row && !e.was).length}・カレンシーの絵 ${Object.keys(CUR_ART).length}・重ね表 ${Object.keys(hen).length} 品`);
 if (fail.length) { console.log(`落ち ${fail.length}`); for (const f of fail.slice(0, 40)) console.log("  " + f); process.exit(1); }
