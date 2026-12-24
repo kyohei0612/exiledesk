@@ -1,4 +1,9 @@
 {
+  "1.0.45": [
+    "Updated for game patch 1.0.1 (12-23): Amulet and Ring damage mod values, the Sceptre Puppet Master mods, Bloodvial of Eldra, Essence and Idol mods, abyss omens on Swords, Traps and Daggers, and Body Armour attribute requirements. Targes now grant Parry and Traps grant Shrapnel Trap. The four Genesis Tree amulets now start as rare",
+    "Ring and Amulet spawn weights now follow patch 1.0.1 (the weights are provisional)",
+    "Updated the Japanese description of Sovereign Iron to match the game (it applies to any weapon or quiver)"
+  ],
   "1.0.44": [
     "Vaal Scales: you can now choose whether the gem you craft and sell has 5 sockets (default) or 2. The 2-socket option is calculated without Perfect Jeweller's Orbs, and its prices are remembered separately from the 5-socket ones for each gem. If you change nothing, it stays at 5 sockets as before"
   ],

@@ -1,5 +1,29 @@
 [
  {
+  "v": "1.0.45",
+  "date": "2026-12-24",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ゲームのパッチ 1.0.1 (12-23) に合わせました。アミュレット・指輪のダメージ MOD の値、セプターのパペットマスター、エルドラの血の小瓶やエッセンス・アイドルなどの MOD、剣・トラップ・ダガーのアビスのお告げ、胴の必要能力値を更新。タージはパリィ、トラップはシュラプネルトラップを持つように。創生の樹の首飾り 4 つはレアから始まります",
+    "en": "Updated for game patch 1.0.1 (12-23): Amulet and Ring damage mod values, the Sceptre Puppet Master mods, Bloodvial of Eldra, Essence and Idol mods, abyss omens on Swords, Traps and Daggers, and Body Armour attribute requirements. Targes now grant Parry and Traps grant Shrapnel Trap. The four Genesis Tree amulets now start as rare"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "指輪とアミュレットの出やすさをパッチ 1.0.1 に合わせました (出やすさは仮の値です)",
+    "en": "Ring and Amulet spawn weights now follow patch 1.0.1 (the weights are provisional)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ソヴリンアイアンの日本語の説明を、ゲームの文に合わせて「武器または矢筒の」に直しました",
+    "en": "Updated the Japanese description of Sovereign Iron to match the game (it applies to any weapon or quiver)"
+   }
+  ]
+ },
+ {
   "v": "1.0.44",
   "date": "2026-12-24",
   "items": [
@@ -772,36 +796,6 @@
     "area": "",
     "text": "シミュで、ゲーム 1.0 より前に組んだレシピは見るだけにしました。直そうとすると、同じベースと狙いのまま新しい版で初めから組み直せます",
     "en": "Simulator recipes built under pre-1.0 game rules are now view-only. Trying to edit one offers to rebuild it from scratch with the same base and goal under the current rules"
-   }
-  ]
- },
- {
-  "v": "1.0.5",
-  "date": "2026-12-14",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "発火・凍結・感電のサフィックス (可燃性の強度・凍結蓄積・感電付与確率) が杖・スタッフ以外にも付いていたのを直し、杖・スタッフだけにしました。盾 7 種のレベル・防御・要求を poe2db の値に直しました",
-    "en": "Fixed the Ignite, Freeze and Shock suffixes (Flammability Magnitude, Freeze Buildup, Shock Chance) also rolling outside Wands and Staves; they now appear only on Wands and Staves. Updated the level, defences and requirements of 7 shields to match poe2db"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "血の小瓶 (ブラッドマーク) のリフォージで付く専用の MOD を、仮の 10 個から poe2db に出た部位ごとの表 (64 種) に替えました。出る重みはまだ公開されていないので仮です",
-    "en": "Bloodvial (Bloodmark) reforges now roll the dedicated modifiers from poe2db's per-item-class table (64 modifiers) instead of the 10 placeholders. Their weights are not public yet, so they are provisional"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ブラッド MOD の札と血の小瓶の説明の文を、今の中身 (poe2db の部位ごとの表、重みは仮) に合わせました",
-    "en": "Updated the Blood modifier label and the Bloodvial help text to match the current data (poe2db per-item-class table, provisional weights)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ブリーチのエッセンスを、もうフラクチャーの MOD がある品には使えないようにしました (ゲームの動きに合わせました。リフォージ前の印は固定ではないので、印を付けた後なら使えます)",
-    "en": "Essence of the Breach can no longer be used on items that already have a Fractured modifier, matching the game (pending Forgemarks are not Fractured yet, so it can still be used after marking)"
    }
   ]
  }
