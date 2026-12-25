@@ -1,5 +1,35 @@
 [
  {
+  "v": "1.0.51",
+  "date": "2026-12-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ジェムの日本語名 4 種を、トレードの表記に合わせました",
+    "en": "Aligned 4 Japanese gem names with the trade site's wording"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤で、ジェムを決めると値段の 3 つの欄がいつも開くようになり、入力しても画面がずれないようにしました",
+    "en": "In Vaal Balance, picking a gem now always opens the three price fields, and typing in them no longer shifts the layout"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スパムシミュレーター (PC) で高貴スパムを外し、増強とカオスの札ごとに回す / 回さないを選べるようにしました。人数は 30・100・500 人から選べます (既定 30 人)",
+    "en": "Spam Simulator (PC): removed Exalt spam and added per-card choice to roll or skip Augmentation and Chaos; you can now pick 30, 100 or 500 players (default 30)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "アミュレットとセプターのオーラ強度の MOD 2 つに、poe2db のタグ (aura) を足しました",
+    "en": "Added the poe2db aura tag to 2 aura-effect mods on Amulets and Sceptres"
+   }
+  ]
+ },
+ {
   "v": "1.0.50",
   "date": "2026-12-25",
   "items": [
@@ -790,18 +820,6 @@
     "area": "",
     "text": "スキルの説明の札をゲームの札と同じ並びにしました。レベルごとの切り替えをやめて値を幅 (レベル (1—20)・基本の(110—343)% など) で出し、説明は斜体、効果は青、一番下にゲームと同じ決まり文句を出します。説明文は日本語のクライアントの文に合わせ、絵の無かったスキルとサポートにも絵を付けました",
     "en": "Skill cards now follow the in-game tooltip layout: values are shown as ranges (Level (1—20), (110—343)% of base, etc.) instead of a level switch, with the description in italics, effects in blue and the in-game footer line. Descriptions now match the Japanese client text, and skills and supports that had no icon now have one"
-   }
-  ]
- },
- {
-  "v": "1.0.11",
-  "date": "2026-12-15",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "日本語の画面のベース選びで、貫通の矢筒の暗黙 MOD が英語のまま出ていたのを日本語（100%の確率で敵を貫通する）にしました",
-    "en": "Japanese screen: translated the Penetrating Quiver implicit mod, which still showed in English on the base picker"
    }
   ]
  }

@@ -1,4 +1,10 @@
 {
+  "1.0.51": [
+    "Aligned 4 Japanese gem names with the trade site's wording",
+    "In Vaal Balance, picking a gem now always opens the three price fields, and typing in them no longer shifts the layout",
+    "Spam Simulator (PC): removed Exalt spam and added per-card choice to roll or skip Augmentation and Chaos; you can now pick 30, 100 or 500 players (default 30)",
+    "Added the poe2db aura tag to 2 aura-effect mods on Amulets and Sceptres"
+  ],
   "1.0.50": [
     "You can now pick any of the 8 Tablets from the base picker and craft on them in the emulator (Tablets have no quality, and card use counts now match the current game)"
   ],
