@@ -18,6 +18,7 @@ import { inAny } from "../mods/item-classes";
 import { lang } from "../../i18n/lang";
 import { filledStatsOf, htcBaseInfo, implicitStatsOf } from "../htc/patch";
 import { rollImplicitLines } from "./roll-text";
+import { tabletUsesOf } from "./apply-tablet";
 import { nameOf } from "../../i18n/lang";
 
 interface PropRow { key: string; label: string; value: string; up: boolean }
@@ -37,13 +38,17 @@ export function implicitRows(item: StageItem, ja = false): ImplicitRow[] { // E-
   const pct = lines.map((_, i) => (jewel && cat.tag && cat.pct > 0 && info[i]?.tags.includes(cat.tag) ? cat.pct : 0));
   const rolled = rollImplicitLines(item, lines.map((l) => (ja ? l.ja : nameOf(l))), pct);
   const plain = pct.some((p) => p > 0) ? rollImplicitLines(item, lines.map((l) => (ja ? l.ja : nameOf(l)))) : rolled;
+  // 石板の「N uses remaining」は古代のインフューザーで増えた今の回数 (item.tabletUses) に置き換える (E-18f。画面は文を書き換えない)
+  const uses = item.tabletUses != null ? tabletUsesOf(item) : null;
+  const usesAt = uses == null ? -1 : lines.findIndex((l) => /uses remaining/.test(l.en ?? ""));
+  const withUses = (t: string, i: number): string => (i === usesAt ? t.replace(/\d+/, String(uses)) : t);
   return rolled.map((r, i) => {
     const st = info[i]?.stats ?? [];
     const vary = st.filter(([, lo, hi]) => lo !== hi);
     const stats: Array<[string, number]> = vary.length === r.values.length
       ? [...vary.map(([id], k): [string, number] => [id, r.values[k]!]), ...st.filter(([, lo, hi]) => lo === hi).map(([id, v]): [string, number] => [id, displayValue(id, v)])]
       : [];
-    return { text: r.text, baseText: plain[i]?.text ?? r.text, tags: info[i]?.tags ?? [], boosted: r.boosted, stats, raw: r.raw, ranges: r.ranges };
+    return { text: withUses(r.text, i), baseText: withUses(plain[i]?.text ?? r.text, i), tags: info[i]?.tags ?? [], boosted: r.boosted, stats, raw: r.raw, ranges: r.ranges };
   });
 }
 

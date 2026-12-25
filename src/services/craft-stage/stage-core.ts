@@ -149,10 +149,16 @@ export const TOOL_FRACTURE_MAX = 6;
 export const fractureCandidates = (data: PatchData | null | undefined, item: StageItem): StageMod[] => allMods(item).filter((m) => !m.fractured && !unfracturable(data, item, m));
 
 /**
+ * 品質を持つ品か (E-18e)。石板は品質が無い = 品質の上限 0・品質を手で決める手も打てない。画面は品質の帯をこれで出し分ける
+ * (poe2db 12-25 の石板の頁に品質の行が無く、品質を上げるカレンシーの説明文 (currency-hover-ja) にも石板が無い)
+ */
+export const hasQuality = (item: StageItem): boolean => !inGroup(item.cls.category, "tablet");
+/**
  * 指輪・アミュレットの品質の上限 (POE2Tube 要望 ㉔-3、2026-10-02): ベースの最大品質 + MOD の「品質の最大値 +N%」
  * (ブリーチのエッセンス Perfect Essence of the Breach = "+20% to Maximum Quality"、ゲームの説明文「宝飾品に付く: 品質の最大値 +20%」)
  */
 export function maxQualityOf(item: StageItem): number {
+  if (!hasQuality(item)) return 0;
   let add = 0;
   for (const m of allMods(item)) {
     const r = /^\+?(\d+)% to Maximum Quality$/i.exec(m.textEn);

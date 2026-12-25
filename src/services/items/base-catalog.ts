@@ -86,6 +86,7 @@ export const VARIANT_EN: Record<string, string> = {
 /** 種類の英語 (Gloves_str_dex → Gloves (Strength/Dexterity))。属性を外すなら withAttr = false */
 export function classEn(cls: string, withAttr = true): string {
   if (SHIELDS_EN_100[cls]) return SHIELDS_EN_100[cls]!;
+  if (cls === "Tablets") return "Tablets"; // 石板の部位のまとめ (カードの種類の行 = category)
   if (TABLET_CLS_EN[cls]) return TABLET_CLS_EN[cls]!; // 石板はクライアントのベース名 (Breach Tablet)
   const key = Object.keys(CLS_EN).filter((k) => cls === k || cls.startsWith(`${k}_`)).sort((a, b) => b.length - a.length)[0];
   if (!key) return cls.replace(/_/g, " ");
@@ -101,6 +102,7 @@ export const classLabel = (cls: string, withAttr = true): string => tr(classJa(c
  */
 export function classJa(cls: string, withAttr = true): string {
   if (cls === "Shields") return "盾"; // 属性の無いキー (3 部位をまとめた名前)
+  if (cls === "Tablets") return "石板"; // 石板 8 種のまとめ (カードの種類の行 = category。前は最初の行のブリーチの石板を返していた)
   const hit = CATALOG_CLS_JA.get(cls) ?? [...CATALOG_CLS_JA].find(([k]) => k.startsWith(`${cls}_`))?.[1];
   if (!hit) {
     // 一覧に無い行 (3 属性の Body_Armours_str_dex_int、グラスピングメイルの Body_Armours_ring_str_dex_int): 部位の名前 + 属性

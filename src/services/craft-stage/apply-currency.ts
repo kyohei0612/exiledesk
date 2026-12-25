@@ -10,7 +10,7 @@
  */
 import { parseKey, SET_PREFIX } from "./key";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
-import { allMods, hasExtraCatalyst, maxQualityOf, skip, type Force } from "./stage-core";
+import { allMods, hasExtraCatalyst, hasQuality, maxQualityOf, skip, type Force } from "./stage-core";
 import { applyForce, isForce } from "./apply-force";
 import { isAnyLevelMod } from "./tier-rank";
 import { applySpam, isSpam } from "./apply-spam";
@@ -195,6 +195,8 @@ export function applyCurrency(data: PatchData, item: StageItem, currency: string
     const removed = [...item.prefixes, ...item.suffixes].filter(over);
     return { applied: true, item: { ...item, itemLevel: lv, prefixes: item.prefixes.filter((m) => !over(m)), suffixes: item.suffixes.filter((m) => !over(m)) }, added: [], removed };
   }
+  // 石板に品質は無い (E-18e): 品質と上限を手で決める手も打てない
+  if ((currency.startsWith(QUALITY_CAP) || isQualitySet(currency)) && !hasQuality(item)) return skip(item, tr("石板に品質は無い", "Tablets have no Quality"));
   if (currency.startsWith(QUALITY_CAP)) {
     const cap = Math.max(0, Number(currency.slice(QUALITY_CAP.length)) || 0);
     return { applied: true, item: { ...item, qualityCap: cap, quality: Math.min(item.quality, cap) }, added: [], removed: [] };
