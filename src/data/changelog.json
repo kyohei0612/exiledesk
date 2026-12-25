@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.50",
+  "date": "2026-12-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "石板 8 種を、ベース選びから選んでエミュで打てるようにしました (石板は品質が無く、カードの使える回数も今の数に合わせています)",
+    "en": "You can now pick any of the 8 Tablets from the base picker and craft on them in the emulator (Tablets have no quality, and card use counts now match the current game)"
+   }
+  ]
+ },
+ {
   "v": "1.0.49",
   "date": "2026-12-25",
   "items": [
@@ -223,7 +235,7 @@
  },
  {
   "v": "1.0.35",
-  "date": "2026-12-21",
+  "date": "2026-12-25",
   "items": [
    {
     "kind": "",
@@ -235,7 +247,7 @@
  },
  {
   "v": "1.0.34",
-  "date": "2026-12-21",
+  "date": "2026-12-25",
   "items": [
    {
     "kind": "",
@@ -247,7 +259,7 @@
  },
  {
   "v": "1.0.33",
-  "date": "2026-12-21",
+  "date": "2026-12-25",
   "items": [
    {
     "kind": "",
@@ -790,24 +802,6 @@
     "area": "",
     "text": "日本語の画面のベース選びで、貫通の矢筒の暗黙 MOD が英語のまま出ていたのを日本語（100%の確率で敵を貫通する）にしました",
     "en": "Japanese screen: translated the Penetrating Quiver implicit mod, which still showed in English on the base picker"
-   }
-  ]
- },
- {
-  "v": "1.0.10",
-  "date": "2026-12-15",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "日本語の画面で英語のまま出ていた MOD の文 (範囲のジュエル・3 属性の部位・盾や杖の冒涜など 29 種) を日本語にしました",
-    "en": "Japanese screen: translated 29 modifier lines added in 1.0 that still showed in English (radius jewels, tri-attribute bases, some Desecrated mods, etc.)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "3 属性の胴の「受ける発火の持続時間」が「増加」と逆に出ていたのを直しました",
-    "en": "Fixed \"Ignite Duration on you\" on tri-attribute body armours showing as \"increased\" instead of \"reduced\""
    }
   ]
  }

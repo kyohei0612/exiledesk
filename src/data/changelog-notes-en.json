@@ -1,4 +1,7 @@
 {
+  "1.0.50": [
+    "You can now pick any of the 8 Tablets from the base picker and craft on them in the emulator (Tablets have no quality, and card use counts now match the current game)"
+  ],
   "1.0.49": [
     "Fixed the time labels under the 48-hour chart in Currency Prices overlapping each other",
     "Fixed the change shown in an item's header in Currency Prices still saying \"7 days\" when 48 hours was selected; it now follows the chosen range"
