@@ -22,7 +22,7 @@ Yes. Press R to undo one step at a time, or use "Reset" to start again from the 
 
 ## What is the Spam simulator?
 
-Pick one mod, and it runs augment, chaos and exalt spam at Regular, Greater and Perfect grades, 30 attempts each, to show which route gets there cheapest. Open it with the "Spam simulator" button on the Craft Stage. A luck test also shows where your own run would rank among the 30.
+Pick one mod, and it runs augment and chaos spam at Regular, Greater and Perfect grades many times over, to show which route gets there cheapest. On PC you can turn each route on or off and pick 30, 100 or 500 runs (default: both on, 30 runs). Phones run both routes 10 times each. Open it with the "Spam simulator" button on the Craft Stage. A luck test also shows where your own run would rank among the others.
 
 ## Are the chances official values?
 
