@@ -58,6 +58,8 @@ function setIlvl(lv: number): void {
 }
 /** アイテムレベルの欄を出さないベース: ジュエル (M-05) と石板 (M-16c、エンジンはアイテムレベルを見ない = E-18e) */
 const jewelBase = computed(() => !!s.item.value && (inGroup(s.item.value.cls.category, "jewel") || inGroup(s.item.value.cls.category, "tablet")));
+/** 欄に出すベース (M-16c): 石板は古代のインフューザーで別の種類になるので今の品のベース。ほかは選んだベース */
+const shownBase = computed(() => (s.item.value && inGroup(s.item.value.cls.category, "tablet") ? s.item.value.base : s.base.value));
 /** JSON をコピー (POE2Tube に渡す / CLI の --prices に使う)。「コピーしました」を 2.5 秒出す知らせは 11-07 に消した (オーナー「こういうのいらん」) */
 async function copy(label: string, v: unknown): Promise<void> {
   try {
@@ -117,7 +119,7 @@ function armReset(): void {
   <!-- data-craft-top: クラフトの位置 (「クラフトへ」とベースを選んだ後はここの外枠の少し上。2026-10-10 オーナー「ベースの上枠の外枠から少し上空けた位置が心地いい」) -->
   <section v-if="!s.replay.value && s.mode.value !== 'tutorial' && !inLesson" data-stage-settings data-craft-top data-rec-part="settings" class="g-panel mb-4 scroll-mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-2 py-1 text-[12px]">
     <!-- ベース (押すと種類 → ベースのカードが開く。StageBasePicker.vue) -->
-    <StageBasePicker :base="s.base.value" :data="s.data.value" :unpicked="s.mode.value === 'hand' && handNoBase" :page="PAGES_ON" @pick="pickSimBase" @open-page="s.hold(null); basePage = true" />
+    <StageBasePicker :base="shownBase":data="s.data.value" :unpicked="s.mode.value === 'hand' && handNoBase" :page="PAGES_ON" @pick="pickSimBase" @open-page="s.hold(null); basePage = true" />
     <span v-if="!(s.mode.value === 'hand' && handNoBase) && !jewelBase" class="flex items-center gap-1" :class="ilvlLocked && 'cursor-not-allowed opacity-50 [&_*]:pointer-events-none'" :title="ilvlLocked ? SANCTIFIED_REASON() : undefined">
       <span class="mr-1 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ phone ? "iLv" : tr("アイテムレベル", "Item Level") }}</span>
       <button :data-ui="`stage-settings-ilvl=${lv}`" v-for="lv in ILVLS" :key="lv" type="button" class="g-tab !min-h-[30px] !px-3 tabular-nums max-md:!min-h-10" :class="curIlvl === lv ? 'on' : ''" :disabled="ilvlLocked" @click="setIlvl(lv)">{{ lv }}</button>

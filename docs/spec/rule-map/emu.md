@@ -31,7 +31,7 @@
 | M-15 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
 | M-16 | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
-| M-16c | 印 | scripts/_emu-case-entry.ts:tabletCases・scripts/emu-case-table.mjs:T・src/components/for-share/item/StageItemCard.vue:<template>・src/components/items/BaseCardGrid.vue:<template>・src/components/items/BaseCatalog.vue:props ほか 8 |
+| M-16c | 印 | scripts/_emu-case-entry.ts:tabletCases・scripts/emu-case-table.mjs:T・src/components/for-share/item/StageItemCard.vue:<template>・src/components/items/BaseCardGrid.vue:<template>・src/components/items/BaseCatalog.vue:props ほか 9 |
 | M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog・src/views/craft-stage/CraftStage.vue:<template> |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
 | M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/state/emulator/forge-pick.ts:forgeAttach・src/state/emulator/forge-pick.ts:it・src/state/emulator/forge-pick.ts:forgeReforge・src/views/craft-stage/CraftStage.vue:(頭) ほか 10 |
