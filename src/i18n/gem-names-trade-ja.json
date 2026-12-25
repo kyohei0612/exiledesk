@@ -1,0 +1,21 @@
+{
+ "source": "トレード jp の data/items (data-cache/trade2-items-jp.json、2026-12-25 14:40 UTC に 1 回だけ取った) のジェムの名前。クライアント・poe2db と違う物だけ。オーナー 12-25「トレード優先で合わせて欲しい」。client = クライアントの名前 (MOD の文・説明文はこちらのまま出るので、逆引きに残す)。スキルの表示名 (skills-ja-client.json、ActiveSkills) はジェムの名前と別の訳なので当てない (skills-ja.ts がジェムの名前を先に引く)。見張りは tests/gem-names-trade.test.ts",
+ "names": {
+  "Elemental Discharge": {
+   "trade": "エレメンタルディチャージ",
+   "client": "エレメンタルディスチャージ"
+  },
+  "Dismember I": {
+   "trade": "損壊 I",
+   "client": "死体切断 I"
+  },
+  "Dismember II": {
+   "trade": "損壊 II",
+   "client": "死体切断 II"
+  },
+  "Withering Presence": {
+   "trade": "ウィザリングプレゼンス",
+   "client": "衰弱の存在感"
+  }
+ }
+}

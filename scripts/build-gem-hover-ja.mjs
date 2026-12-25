@@ -26,6 +26,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeCsd } from "./_gem-csd.mjs";
+import { tradeJa } from "./_gem-names-trade.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // 12-15 ジン部長: data-cache/client-export-gems-detail はクライアント 1.0 の書き出し (表は npx pathofexile-dat、csd は同じフォルダーの get-csd.mjs。
@@ -356,6 +357,8 @@ let kept = 0;
 {
   for (const [k, v] of Object.entries(JSON.parse(readFileSync(OUT_FILE, "utf8")))) if (!out[k] || (!out[k].at && v.at)) { out[k] = v; kept++; } // 名前が 1.0 の表に無く中身が空になった物 (Spiraling Conspiracy など) も前の札
 }
+// 日本語の札の名前はトレードに違う名前があればそれ (オーナー 12-25「トレード優先で合わせて欲しい」、説明文はクライアントのまま)
+if (!EN) for (const [k, v] of Object.entries(out)) if (v?.n) v.n = tradeJa(k, v.n);
 const json = JSON.stringify(out);
 writeFileSync(OUT_FILE, json + NL);
 if (kept) console.log(`前の札を残した (書き出しに無い) ${kept} 件`);

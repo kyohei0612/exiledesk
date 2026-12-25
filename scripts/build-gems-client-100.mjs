@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tradeJa } from "./_gem-names-trade.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GD = resolve(ROOT, process.argv[2] ?? "data-cache/client-export-gems-detail");
@@ -73,6 +74,8 @@ for (const g of sg) {
   const buyOnly = craft === undefined ? !!p?.buyOnly : craft === 0;
   byName.set(en, { en, ja: ja || en, kind: cls === "Meta Skill Gem" ? "meta" : "skill", spirit: tagsOf(g).has("persistent"), minLevel: g.MinLevelReq ?? 0, ...(buyOnly ? { buyOnly: true } : {}) });
 }
+// 日本語名はトレードに違う名前があればそれ (オーナー 12-25「トレード優先で合わせて欲しい」、表は src/i18n/gem-names-trade-ja.json)
+for (const g of byName.values()) g.ja = tradeJa(g.en, g.ja);
 const out = [...byName.values()].sort((a, b) => a.ja.localeCompare(b.ja, "ja"));
 writeFileSync(OUT, JSON.stringify(out, null, 0) + "\n", "utf8");
 const added = out.filter((g) => !prev.has(g.en));

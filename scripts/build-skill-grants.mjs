@@ -21,6 +21,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeCsd, parseStatDescriptions } from "./parse-stat-descriptions.mjs";
+import { clientJaOf } from "./_gem-names-trade.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const J = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -79,7 +80,8 @@ const skillKeys = Object.keys(gemEn).filter((k) => (gemEn[k].k === "skill" || ge
 const enPat = (k) => esc(k).split(" ").map((w, i) => (i > 0 && /^(?:of|in|the|to|on)$/.test(w) ? `(?:${w}|${w[0].toUpperCase()}${w.slice(1)})` : w)).join(" ") + (k.includes(" ") && k.endsWith("s") ? "?" : "");
 const jaOf = new Map(); // 日本語名 → 鍵
 for (const k of skillKeys) {
-  for (const n of [gemJa[k]?.n, skJa[k], k.endsWith("s") ? skJa[k.slice(0, -1)] : undefined]) if (n && n !== k && !terms.ja[n] && n.length >= 2) jaOf.set(n, k);
+  // clientJaOf: トレードに合わせて名前を替えたジェムは、MOD の文に出るクライアントの名前も引く (12-25 ジン、_gem-names-trade.mjs)
+  for (const n of [gemJa[k]?.n, skJa[k], clientJaOf(k), k.endsWith("s") ? skJa[k.slice(0, -1)] : undefined]) if (n && n !== k && !terms.ja[n] && n.length >= 2) jaOf.set(n, k);
 }
 // 札の名前を 1.0 にそろえて (12-21 ジン) 前の名前が札から消えたが、0.4 の MOD の文 (mod-text-ja) にはまだ前の名前で出る物
 const JA_OLD = { "ヴォルタイークグレネード": "Voltaic Grenade" };

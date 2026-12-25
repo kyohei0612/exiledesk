@@ -43,6 +43,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CLIENT_FILES, CLIENT_TABLES, EXPORT_DIR, ROOT, TRANSLATIONS, loadTable } from "./client-export-config.mjs";
+import { TRADE_JA, tradeJa } from "./_gem-names-trade.mjs";
 
 const OUT_ITEMS = resolve(ROOT, "src/i18n/items-ja-client.json");
 const OUT_NAMES = resolve(ROOT, "src/i18n/unique-names-ja.json");
@@ -268,6 +269,8 @@ async function main() {
   log(`Ascendancy + Characters: ${Object.keys(ascendancies).length} translated class names`);
 
   // --- 書き出し (補強、減らさない) ---
+  // ジェムの名前はトレードに違う名前があればそれ (オーナー 12-25「トレード優先で合わせて欲しい」、表は src/i18n/gem-names-trade-ja.json)
+  for (const en of Object.keys(TRADE_JA)) if (items[en]) items[en] = tradeJa(en, items[en]);
   await writeDict(OUT_ITEMS, "items-ja-client", await loadExisting(OUT_ITEMS), items);
   await writeDict(OUT_ASCENDANCIES, "ascendancies-ja-client", await loadExisting(OUT_ASCENDANCIES), ascendancies);
   if (Object.keys(names).length) {
