@@ -41,7 +41,7 @@
 | A-31b | 印 | scripts/check-gem-math.mjs:byId・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:buy23・src/web/vaal/StepPrices.vue:b23 |
 | A-32 | 印 | scripts/check-gem-math.mjs:P5・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/buy23-line.ts:(頭)・src/web/vaal/StepInputs.vue:<template>・src/web/vaal/StepPrices.vue:<template> |
 | A-33 | 印 | scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/expected-value.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:marketOnlyExchange・src/views/gem-corrupt/quick-best.ts:(頭) ほか 9 |
-| A-34 | 印 | src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:buy23Line・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:GemSaleApi・src/views/gem-corrupt/model-counts.ts:UnlistedNeed ほか 30 |
+| A-34 | 印 | src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:buy23Line・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:GemSaleApi・src/views/gem-corrupt/model-counts.ts:UnlistedNeed ほか 31 |
 | A-35 | 印 | scripts/check-gem-math-reset.mjs:run・scripts/check-gem-math.mjs:byId・scripts/check-vaal-look.mjs:led0・src/components/CountInput.vue:expected・src/components/CountInput.vue:<template> ほか 37 |
 | A-36 | 印 | scripts/check-gem-fav.mjs:(頭)・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/gem-sockets.ts:(頭)・src/views/gem-corrupt/model-routes.ts:routeLabel・src/views/gem-corrupt/open-shape.ts:(頭) ほか 16 |
 | A-37 | 印 | scripts/check-gem-math.mjs:byId・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/quick-best.ts:FavSaleOf・src/views/gem-corrupt/use-gem-sale-app.ts:(頭)・src/web/vaal/AppSaleHead.vue:<template> ほか 6 |

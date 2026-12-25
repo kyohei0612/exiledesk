@@ -30,6 +30,8 @@ const saleCurs = props.v.saleCurs;
  * 0.37 神が 0.369993412 神に化け、390 幅で欄が切れていた。12-22 2 回目の総当たり)。行の単位 = 打った単位、まだ打っていなければ覚えた単位
  */
 const typedSale = g.typedSale;
+/** 欄と要約に出す読む桁 (1 以上 = fmtNum、1 より下 = 3 桁) */
+const shownNum = (y: number): number => Number(Math.abs(y) >= 1 ? fmtNum(y) : y.toPrecision(3));
 const curOf = (k: SaleKey): DisplayCurrency => typedSale?.value[k]?.c ?? saleCurs.value[k];
 const sale = (k: SaleKey) =>
   computed({
@@ -37,8 +39,10 @@ const sale = (k: SaleKey) =>
       const t = typedSale?.value[k];
       if (t) return t.v;
       const x = g.sale.value[k];
-      // 3 桁で丸めると 0.0001 が欄に「0」と出て、中の値 (計算) と食い違う。換算のずれだけ消す (12-22 UX の総当たり)
-      return x == null ? null : Number((x / rateOf(curOf(k))).toPrecision(9));
+      // 打っていない値 (アプリの取引所から自動で入った値) は読む桁に丸めて出す (12-25 オーナー「アプリ適正でおｋ 表示」:
+      // 高貴の値を神で出すと 0.972839898 神・11.3498094 神 と出ていた)。丸めは要約の字 (shortNum) と同じ: 1 以上は fmtNum (100 以上は整数・
+      // 10 以上は 1 桁・1 以上は 2 桁)、1 より下は 3 桁 (0.0001 は 0 にならない、12-22 UX の総当たり)。計算は丸めない取引所の値のまま (A-34)
+      return x == null ? null : shownNum(x / rateOf(curOf(k)));
     },
     set: (x: number | null) => {
       // 空にしても行の単位は残す (前は打った単位が消え、既定の単位に戻っていた。12-22 3 回目の確かめ)
@@ -98,7 +102,7 @@ const b23 = computed(() => {
   return { text: `${head} · ${tr(`今 ${inUnit(b.price, u)} = ${kind}`, `now ${inUnit(b.price, u)} = ${kind}`)}`, cls: `is-${b.kind}` };
 });
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */
-const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(Math.abs(x) >= 1 ? fmtNum(x) : String(Number(x.toPrecision(3)))));
+const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(String(shownNum(x))));
 // 2 ソケットで売る時は要約にも「· 2 ソケット」(5 の時は今の字のまま、A-31s・U-49g)
 const sumText = computed(() =>
   SALE_ROWS.map((r) => `${r.label} ${none(r.key) ? tr("出品なし", "not listed") : `${shortNum(saleModel[r.key].value)} ${currencyJa(curOf(r.key))}`}`).join(" · ") + (g.sockets.value === 2 ? ` · ${tr("2 ソケット", "2 sockets")}` : ""),
