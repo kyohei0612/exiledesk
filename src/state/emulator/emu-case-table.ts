@@ -79,3 +79,18 @@ export const QUALITY_HOLD = {
 } as const;
 /** M-51 紙の行の文に入っているはずの言い回し ({sec} = 秒) */
 export const QUALITY_HOLD_WORDS = { firstMs: "{sec} 秒後から", everyMs: "{sec} 秒ごと", step: "{v}% ずつ" } as const;
+
+/**
+ * M-16c 石板 (12-25): エミュに出す物を本物の関数で回して比べる (emu-case-table --check)。
+ * kinds = ベース選びに tablets を渡した時に増える石板の数 (渡さないシミュは 0)、start = 選んだ時のレアリティ、
+ * quality = 品質の帯を出すか (エンジンの hasQuality)、shelf = 石板の時だけ棚に足す鍵 (tabletShelf。石板でない品は 0)、
+ * words = 紙の M-16c の行の文に入っているはずの言い回し
+ */
+export const TABLET_EMU = {
+  row: "M-16c",
+  kinds: 8,
+  start: "normal",
+  quality: false,
+  shelf: ["ancient_infuser"],
+  words: ["8 種", "シミュの一覧には出さない", "古代のインフューザー", "hasQuality"],
+} as const;

@@ -8,7 +8,7 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { usePhone } from "../../utils/use-phone";
 import BaseCardGrid from "./BaseCardGrid.vue";
-import { baseCatalog, CATALOG_ROWS, CATALOG_ROW_EN, classEn, VARIANT_EN, type CatalogRow as CatalogRowT } from "../../services/items/base-catalog";
+import { baseCatalog, catalogRows, isTabletCls, CATALOG_ROW_EN, classEn, VARIANT_EN, type CatalogRow as CatalogRowT } from "../../services/items/base-catalog";
 import { tr } from "../../i18n/lang";
 import { glideBy, glideRect, scrollBoxOf } from "../../utils/keep-place";
 import { baseArt } from "../../components/art/base-art";
@@ -22,10 +22,10 @@ import { cameByTab, justPickedBase, markBasePick } from "../../utils/tab-arrive"
 import { vFitText } from "../../utils/fit-text";
 
 /** popular: 一番上に「人気のベース」の段を出す (初めての人のベース選び。2026-10-11 オーナー「解析で人気のベースをそのまま選択させる」) */
-const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean; /** 選べないベース: 文を返したらカードを灰色・その文をホバー (スマホはカードの下)・押しても選ばない (U-16。シミュのジュエル start C9) */ lock?: (en: string) => string | null }>();
+const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean; /** 選べないベース: 文を返したらカードを灰色・その文をホバー (スマホはカードの下)・押しても選ばない (U-16。シミュのジュエル start C9) */ lock?: (en: string) => string | null; /** 石板 8 種も出す (エミュだけ。渡さなければ今と同じ、M-16c) */ tablets?: boolean }>();
 const emit = defineEmits<{ pick: [en: string] }>();
 
-const all = computed(() => (props.data ? baseCatalog(props.data, !!props.extras) : []));
+const all = computed(() => (props.data ? baseCatalog(props.data, !!props.extras, { tablets: !!props.tablets }) : []));
 const count = computed(() => {
   const m = new Map<string, number>();
   for (const b of all.value) m.set(b.cls, (m.get(b.cls) ?? 0) + 1);
@@ -52,7 +52,9 @@ const popularTop = computed(() => [...all.value].filter((b) => hot.value.has(b.e
  * 高い方を押したアイコンの近くに (2026-10-10 オーナー「アイコンに近い方をレベルが高い順で、近くて即押しやすい方がいい」。前は低い順)
  */
 /** 札で分けずに、押したら中のベースを全部並べる部位 (2026-10-11 オーナー「ジュエル押したら全部出しておけ」)。並びは札の順 */
-const JOINED = new Set(["ジュエル"]);
+const TABLET_FAM = "石板";
+// 石板も同じ (8 種を全部並べる。エミュだけ = tablets、M-16c)
+const JOINED = new Set(["ジュエル", TABLET_FAM]);
 const joined = computed(() => !!family.value && JOINED.has(family.value.name));
 const list = computed(() => {
   const q = query.value.trim().toLowerCase();
@@ -81,10 +83,17 @@ const famLabel = (f: Family): string => tr(f.name, f.en);
 const famLabelOf = (v: { label: string; en: string }): string => tr(v.label, v.en);
 const NO_ATTR_EN = "Plain";
 const families = computed((): Array<{ ja: string; en: string; fams: Family[] }> =>
-  CATALOG_ROWS.map((r) => {
+  catalogRows(!!props.tablets).map((r) => {
     const fams: Family[] = [];
     for (const [c, ja] of r.cls) {
       if (!count.value.get(c)) continue;
+      // 石板 8 種は 1 つの部位「石板」にまとめる (名前に「(…)」が無いので、そのままだと 8 部位に分かれる。M-16c)
+      if (isTabletCls(c)) {
+        let t = fams.find((x) => x.name === TABLET_FAM);
+        if (!t) { t = { name: TABLET_FAM, en: "Tablets", variants: [] }; fams.push(t); }
+        t.variants.push({ cls: c, label: ja, en: classEn(c) });
+        continue;
+      }
       const m = /^(.*?)\s*\((.*)\)$/.exec(ja);
       const name = m ? m[1]! : ja;
       const raw = m ? m[2]! : "";
@@ -111,7 +120,7 @@ const artOf = (en: string): string | null => baseArt(en) ?? gemArt(en);
 /** 部位のタイルの絵 = その部位の一番高いレベルのベースの絵 (ゲーム内の絵) */
 /** 部位のタイルの絵を決めて出すベース (2026-10-12 オーナーが選んだ: ジュエル = ダイヤモンド、指輪 = ブリーチリング、ベルト = 招来、アミュレット = 不在 (コロナは指輪に見える)、バックラー = ブレードガード、フォーカス = カルト信者、盾 = 貴族のタワーシールド、スタッフ = 鐘鳴、タリスマン = 雷、セプター = ラトリング、片手メイス = フランジ) */
 const FAM_ART: Record<string, string> = {
-  ジュエル: "Diamond", 指輪: "Breach Ring", ベルト: "Invoking Belt", アミュレット: "Absent Amulet", バックラー: "Bladeguard Buckler", フォーカス: "Cultist Focus",
+  ジュエル: "Diamond", 石板: "Breach Tablet", 指輪: "Breach Ring", ベルト: "Invoking Belt", アミュレット: "Absent Amulet", バックラー: "Bladeguard Buckler", フォーカス: "Cultist Focus",
   盾: "Noble Tower Shield", スタッフ: "Chiming Staff", タリスマン: "Thunder Talisman", セプター: "Rattling Sceptre", 片手メイス: "Flanged Mace",
 };
 /**

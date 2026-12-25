@@ -18,7 +18,7 @@ import { glideBy, scrollBoxOf } from "../../utils/keep-place";
 const props = defineProps<{ base: string; data: PatchData | null; /** まだ選んでいない (開いた状態で始まり、今のベースは出さない) */ unpicked?: boolean; /** Web: 「ベースを変える」は下に開かず、ベース選びのページへ (openPage、StageBasePage.vue。2026-10-18) */ page?: boolean }>();
 const emit = defineEmits<{ pick: [en: string]; openPage: [] }>();
 
-const current = computed(() => (props.data ? (baseCatalog(props.data, true).find((b) => b.en === props.base) ?? null) : null));
+const current = computed(() => (props.data ? (baseCatalog(props.data, true, { tablets: true }).find((b) => b.en === props.base) ?? null) : null));
 const open = ref(!!props.unpicked);
 // ベースを選ぶ画面を開いた (広告を入れ替えられる所の数え、src/web/track.ts の screen。2026-10-17)
 watch(open, (v) => { if (v) logRecord("screen", { to: "picker" }); });
@@ -74,7 +74,7 @@ async function choose(en: string): Promise<void> {
         <div v-if="everOpen" class="mt-2 rounded-lg bg-black/30 p-4">
           <!-- 未選択の時は前のベース・種類を選んだ状態にしない (2026-10-05 オーナー「リセットの時ベース未選択から始めんかい」) -->
           <!-- フラスコ・スキルジェムは出さない (2026-10-09 オーナー「フラスコとスキルジェムはいらんね」) -->
-          <BaseCatalog ref="catalog" :data="data" :selected="unpicked ? '' : base" :popular="unpicked" @pick="choose" />
+          <BaseCatalog ref="catalog" :data="data" :selected="unpicked ? '' : base" :popular="unpicked" tablets @pick="choose" />
         </div>
       </div>
     </div>

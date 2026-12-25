@@ -56,7 +56,8 @@ function setIlvl(lv: number): void {
   if (last && last.out.currency.startsWith(ITEM_LEVEL_SET)) s.undo();
   if (lv !== curIlvl.value) s.use(itemLevelKey(lv));
 }
-const jewelBase = computed(() => !!s.item.value && inGroup(s.item.value.cls.category, "jewel"));
+/** アイテムレベルの欄を出さないベース: ジュエル (M-05) と石板 (M-16c、エンジンはアイテムレベルを見ない = E-18e) */
+const jewelBase = computed(() => !!s.item.value && (inGroup(s.item.value.cls.category, "jewel") || inGroup(s.item.value.cls.category, "tablet")));
 /** JSON をコピー (POE2Tube に渡す / CLI の --prices に使う)。「コピーしました」を 2.5 秒出す知らせは 11-07 に消した (オーナー「こういうのいらん」) */
 async function copy(label: string, v: unknown): Promise<void> {
   try {

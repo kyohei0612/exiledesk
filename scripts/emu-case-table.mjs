@@ -65,6 +65,7 @@ export function wordGaps(t, text) {
   for (const k of t.SHOW_KINDS) { const w = t.SHOW_WORDS[k]; if (used.has(k) && w.row && w.words) want.push([w.row, w.words, `M-43 の出し方 ${k}`]); }
   for (const c of t.ROUTE_FROM_CHECKS) want.push(["M-63", c.words, `M-63 の ${c.key}`]);
   for (const k of Object.keys(t.QUALITY_HOLD)) want.push(["M-51", holdWords(t, k), `M-51 の ${k} = ${t.QUALITY_HOLD[k]}`]);
+  for (const w of t.TABLET_EMU.words) want.push([t.TABLET_EMU.row, w, "M-16c の石板"]);
   const B = t.BLOOD_SECTION;
   for (const w of [`「${B.ja}」`, `"${B.en}"`, ...B.words]) want.push([B.row, w, "M-43 のブラッド MOD の節"]);
   const bad = [];
@@ -125,6 +126,15 @@ export async function codeGaps(t, root = ROOT) {
   if (!b.withTable) bad.push("M-43 ブラッドの表のある部位が 1 つも無い (blood-mods の bloodModIdsFor)");
   note.push(`M-43 ブラッド ${b.withTable}/${b.classes} 部位・${b.rows} 行`);
   bad.push(...bloodPassGaps(B, root));
+  // M-16c 石板 (12-25): エミュのベース選びに 8 種・シミュは 0・ノーマルから・品質の帯なし・棚は石板の時だけ古代のインフューザー
+  const T = t.TABLET_EMU, tc = M.tabletCases();
+  if (tc.emu !== T.kinds) bad.push(`M-16c エミュのベース選びの石板 ${tc.emu} ≠ 表 ${T.kinds} (baseCatalog の tablets)`);
+  if (tc.sim !== 0) bad.push(`M-16c tablets を渡さない一覧 (シミュ) に石板が ${tc.sim} (0 のはず)`);
+  if (tc.start.join() !== T.start) bad.push(`M-16c 選んだ時のレアリティ ${tc.start.join("・")} ≠ 表 ${T.start} (freshItem)`);
+  if (tc.quality.join() !== String(T.quality)) bad.push(`M-16c 品質の帯 (hasQuality) ${tc.quality.join("・")} ≠ 表 ${T.quality}`);
+  if (tc.shelf.join() !== T.shelf.join()) bad.push(`M-16c 石板の棚 ${tc.shelf.join("・") || "(無し)"} ≠ 表 ${T.shelf.join("・")} (tabletShelf)`);
+  if (tc.ringShelf !== 0) bad.push(`M-16c 石板でない品 (金の指輪) にも石板の棚が出る (tabletShelf)`);
+  note.push(`M-16c 石板 ${tc.emu} 種`);
   return { bad, note };
 }
 

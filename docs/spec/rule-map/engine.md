@@ -45,8 +45,8 @@
 | E-18b | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:startRarityOf・src/views/simulator/tree/tree-jewel-lock.ts:(頭) ほか 1 |
 | E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 8 |
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
-| E-18e | 印 | scripts/build-base-art-from-client.mjs:want・src/services/craft-stage/apply-currency.ts:applyCurrency・src/services/craft-stage/spec/judge.ts:noIlvl・src/services/craft-stage/stage-core.ts:hasQuality・src/services/htc/client-100-bases.ts:TABLET_ART ほか 6 |
-| E-18f | 印 | scripts/build-htc-price-keys-from-client.mjs:CURRENCY・src/services/craft-stage/apply-currency.ts:applyInner・src/services/craft-stage/apply-tablet.ts:(頭)・src/services/craft-stage/apply-tablet.ts:TABLET_INFUSER_OUTCOMES・src/services/craft-stage/stage-props.ts:uses ほか 4 |
+| E-18e | 印 | scripts/build-base-art-from-client.mjs:want・src/services/craft-stage/apply-currency.ts:applyCurrency・src/services/craft-stage/spec/judge.ts:noIlvl・src/services/craft-stage/stage-core.ts:hasQuality・src/services/htc/client-100-bases.ts:TABLET_ART ほか 8 |
+| E-18f | 印 | scripts/build-htc-price-keys-from-client.mjs:CURRENCY・src/services/craft-stage/apply-currency.ts:applyInner・src/services/craft-stage/apply-tablet.ts:(頭)・src/services/craft-stage/apply-tablet.ts:TABLET_INFUSER_OUTCOMES・src/services/craft-stage/stage-props.ts:uses ほか 6 |
 | E-19 | 印 | src/services/mods/corruption.ts:corruptionRowsFor |
 | E-20 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-20a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/key.ts:SET_PREFIX・src/services/craft-stage/spec/action-class.ts:(頭)・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/run-spec.ts:k ほか 5 |

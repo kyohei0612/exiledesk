@@ -11,6 +11,10 @@ import { lang } from "../src/i18n/lang";
 import { routeFromBlockKey, routeOffText } from "../src/services/craft-stage/route-race";
 import { useHeldShares } from "../src/components/for-share/mod-list/use-held-shares";
 import { loadPatchSync } from "./_htc-bridge-entry";
+import { baseCatalog, hasQuality } from "../src/services/craft-stage/engine";
+import { applyExtras } from "../src/services/htc/patch";
+import tablets from "../src/services/htc/tablet-bases.json";
+import { tabletShelf } from "../src/state/for-share/craft-stage-shelf";
 
 /** 種の決まった乱数 (毎回同じ品) */
 function rngOf(seed: number): () => number {
@@ -169,4 +173,24 @@ export function bloodCases(heldKeys: readonly string[]): {
   lang.value = "en"; const en = groupLabelOf("blood", null);
   lang.value = was;
   return { classes, withTable, rows, bad, cells, label: { ja, en }, tone: toneOf({ g: "blood", rune: null }).tab };
+}
+
+/**
+ * M-16c 石板 (12-25): ベース選び (tablets を渡す / 渡さない)・選んだ時のレアリティ・品質の帯 (hasQuality)・棚 (tabletShelf) を本物の関数で回す。
+ * 入口の loadPatchSync は石板を重ねない (ほかの数を変えない) ので、アプリの loadHtcPatch と同じく石板だけ足す (tests/tablet.test.ts と同じ読み方)
+ */
+export function tabletCases(): { emu: number; sim: number; start: string[]; quality: boolean[]; shelf: string[]; ringShelf: number } {
+  type Ex = Parameters<typeof applyExtras>;
+  const data: PatchData = applyExtras(loadPatchSync(), { mods: [], items: [] } as unknown as Ex[1], undefined, tablets as unknown as Ex[3]);
+  const isTab = (cls: string): boolean => cls.startsWith("Tablets_");
+  const emuRows = baseCatalog(data, false, { tablets: true }).filter((b) => isTab(b.cls));
+  const sim = baseCatalog(data, false).filter((b) => isTab(b.cls)).length;
+  const items = emuRows.map((b) => freshItem(data, b.en, 82));
+  return {
+    emu: emuRows.length, sim,
+    start: [...new Set(items.map((i) => i.rarity))],
+    quality: [...new Set(items.map((i) => hasQuality(i)))],
+    shelf: [...new Set(items.flatMap((i) => tabletShelf(i).flatMap((g) => g.keys)))],
+    ringShelf: tabletShelf(freshItem(data, "Gold Ring", 82)).length,
+  };
 }

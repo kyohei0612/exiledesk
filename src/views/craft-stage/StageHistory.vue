@@ -63,7 +63,11 @@ const goTitle = tr("この手を打った直後に戻す (この後に打つと�
           <p v-if="augOf(s.out)!.replaced" class="text-rose-300"><span class="line-through">{{ tr('－', '-') }} {{ tr(augOf(s.out)!.replaced!.ja, augOf(s.out)!.replaced!.en ?? augOf(s.out)!.replaced!.ja) }}</span> <span class="text-[10px] opacity-70">{{ augOf(s.out)!.replaced_goes === "destroyed" ? tr("置き換えで壊れた", "destroyed by replacing") : tr("置き換えた", "replaced") }}</span></p>
         </template>
         <p v-if="(s.after.sockets ?? 0) > (s.before.sockets ?? 0)" class="text-sky-200">{{ tr(`＋ ソケット (${s.after.sockets})`, `+ Socket (${s.after.sockets})`) }}</p>
-        <p v-if="s.after.corrupted && !s.before.corrupted" class="text-[#ff5050]">{{ tr("コラプト", "Corrupted") }}<span v-if="!s.added.length && !s.removed.length && s.after.enchant === s.before.enchant && s.after.sockets === s.before.sockets">{{ tr(" (変化なし)", " (no change)") }}</span></p>
+        <!-- 石板の古代のインフューザー (M-16c): 種類が変わった・使える回数が増えた・壊れた (品の値を比べるだけ、結果はエンジン E-18f) -->
+        <p v-if="s.after.base !== s.before.base" class="text-sky-200">{{ tr(`→ ${s.after.baseJa ?? s.after.base}`, `→ ${s.after.base}`) }}</p>
+        <p v-if="s.after.tabletUses != null && s.after.tabletUses !== s.before.tabletUses" class="text-sky-200">{{ tr(`＋ 残り使用可能回数 ${s.after.tabletUses}回`, `+ ${s.after.tabletUses} uses remaining`) }}</p>
+        <p v-if="s.after.destroyed && !s.before.destroyed" class="text-[#ff5050]">{{ tr("壊れた", "Destroyed") }}</p>
+        <p v-if="s.after.corrupted && !s.before.corrupted" class="text-[#ff5050]">{{ tr("コラプト", "Corrupted") }}<span v-if="!s.added.length && !s.removed.length && s.after.enchant === s.before.enchant && s.after.sockets === s.before.sockets && s.after.base === s.before.base && s.after.tabletUses === s.before.tabletUses">{{ tr(" (変化なし)", " (no change)") }}</span></p>
         <p v-if="s.after.sanctified && !s.before.sanctified" class="text-amber-200">{{ tr("聖別", "Sanctified") }}</p>
       </div>
       <span data-rec-part="history-cost" class="shrink-0 text-right tabular-nums text-[11px] opacity-70">{{ s.out.cost.cumulative ? money(s.out.cost.cumulative) : "" }}</span>

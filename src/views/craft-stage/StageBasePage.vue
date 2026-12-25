@@ -65,7 +65,8 @@ onBeforeUnmount(() => {
         </span>
       </div>
       <!-- 初めての人への帯 + ベース選びの枠は共通の部品 (BasePickBody、シミュの初手のベース選びと同じ作り。2026-10-23)。帯は人がまだベースを選んだ事の無い時のエミュレーターだけ -->
-      <BasePickBody :selected="shown" :popular="baseUnpicked" :intro="intro" @pick="pick" @quick="pick('Gold Ring')">
+      <!-- 石板 8 種もエミュだけ出す (tablets、M-16c) -->
+      <BasePickBody :selected="shown" :popular="baseUnpicked" :intro="intro" tablets @pick="pick" @quick="pick('Gold Ring')">
         <!-- ルーンフォージ版で選ぶ: 属性の札の列の右端にチェックボックス、オンの時は並びをフォージ品に (StageRuneforgedBases。オーナー 11-09「ここでオンオフチェックボックス」) -->
         <template #attr-end>
           <label data-base-runeforged-toggle class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)] hover:text-[var(--exile-color-text-primary)]">

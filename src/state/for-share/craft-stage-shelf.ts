@@ -17,6 +17,7 @@ import { desecrationBoneFor } from "../../vendor/poe2htc/engine/probability";
 import { jaOfOmen } from "../../services/htc/game-names";
 import { stepEn, stepJa } from "../../services/craft-stage/run-plan";
 import { isFlask } from "../../services/craft-stage/stage-bases";
+import { inGroup } from "../../services/mods/item-classes";
 import { runeCategoryOf, runeKeys, runeNameOf } from "../../services/craft-stage/stage-runes";
 import { runeEnNow } from "../../services/craft-stage/stage-runes-data";
 import { runeArt } from "../../components/art/rune-art";
@@ -138,6 +139,11 @@ export function essenceShelf(data: PatchData | null, item: StageItem | null): Sh
  * (選ぶ操作はエミュの画面)。絵は base-art (Crimson Iron など 6 つ、public/base-art/Currency_Forge_*.webp)
  */
 export const markShelf = (): ShelfGroup[] => { const keys = markKeys(); return keys.length ? [{ kind: "marks", get label() { return tr("フォージマーク・ブラッドヴァイアル", "Forgemarks & Bloodvials"); }, keys }] : []; };
+/**
+ * 石板の時だけ棚に出す物 (古代のインフューザー = 石板専用のコラプト、ジンの鍵 ancient_infuser。E-18f・M-16c)。
+ * 石板でない品には出さない (打てる / 打てないの理由はエンジンの useReason のまま)
+ */
+export const tabletShelf = (item: StageItem | null): ShelfGroup[] => (item && inGroup(item.cls.category, "tablet") ? [{ kind: "tablet", get label() { return tr("石板", "Tablets"); }, keys: ["ancient_infuser"] }] : []);
 /** キーの英語名 (相場の行を引く鍵)。骨は装備で種類が決まる */
 export function enOf(key: string, item: StageItem | null): string {
   if (parseKey(key).type === "essence" && ESS[key]) return ESS[key].en;

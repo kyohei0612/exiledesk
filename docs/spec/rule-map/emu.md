@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 70 (印 64・口 6・表 0)。印のある行 64・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 71 (印 65・口 6・表 0)。印のある行 65・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -16,7 +16,7 @@
 | M-21b | 印 | src/views/craft-stage/StageRuneforgedBases.vue:<template> |
 | M-03 | 印 | src/views/craft-stage/CraftStage.vue:pickMode・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/use-stage-base.ts:emuNoBase・src/views/craft-stage/use-stage-base.ts:markChosen・src/views/craft-stage/use-stage-keep.ts:(頭) ほか 4 |
 | M-04 | 印 | src/views/craft-stage/CraftStage.vue:guidePage・src/views/craft-stage/StageBasePage.vue:<template>・src/views/craft-stage/StageRoutesPage.vue:<template> |
-| M-05 | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/services/craft-stage/trade-search.ts:ModGroupsSearchOpts・src/services/craft-stage/trade-search.ts:modGroupsQuery・src/services/craft-stage/trade-search.ts:searchModGroups・src/services/trade2/query/spec.ts:SpecQueryOptions ほか 8 |
+| M-05 | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/services/craft-stage/trade-search.ts:ModGroupsSearchOpts・src/services/craft-stage/trade-search.ts:modGroupsQuery・src/services/craft-stage/trade-search.ts:searchModGroups・src/services/trade2/query/spec.ts:SpecQueryOptions ほか 9 |
 | M-06 | 印 | src/views/craft-stage/StageSettings.vue:TO_SIM_ON・src/views/simulator/tree/tree-paste.ts:(頭)・src/views/simulator/tree/tree-paste.ts:requestEmuItem・src/views/simulator/tree/tree-paste.ts:aimsOfReading |
 | M-06b | 印 | src/state/emulator/to-daily.ts:(頭)・src/views/craft-stage/StageSettings.vue:TO_DAILY_ON・src/views/craft-stage/StageSettings.vue:<template> |
 | M-06c | 印 | src/state/craft-stage.ts:play・src/state/craft-stage.ts:startWith・src/state/emulator/post-slot.ts:(頭)・src/views/craft-stage/use-stage-base.ts:handNoBase |
@@ -31,6 +31,7 @@
 | M-15 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
 | M-16 | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
+| M-16c | 印 | scripts/_emu-case-entry.ts:tabletCases・scripts/emu-case-table.mjs:T・src/components/for-share/item/StageItemCard.vue:<template>・src/components/items/BaseCardGrid.vue:<template>・src/components/items/BaseCatalog.vue:props ほか 8 |
 | M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog・src/views/craft-stage/CraftStage.vue:<template> |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
 | M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/state/emulator/forge-pick.ts:forgeAttach・src/state/emulator/forge-pick.ts:it・src/state/emulator/forge-pick.ts:forgeReforge・src/views/craft-stage/CraftStage.vue:(頭) ほか 10 |
