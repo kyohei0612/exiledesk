@@ -51,7 +51,7 @@
 | P-71 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:likeBtn・server/live/src/gates.ts:LIMITS・server/live/src/post/react.ts:postLike ほか 2 |
 | P-72 | 印 | scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:form・scripts/_blog-ugc-react.js:WIDTH・server/live/src/post/react.ts:postComment |
 | P-73 | 印 | scripts/_blog-ugc-react.js:me・scripts/_blog-ugc-react.js:form・scripts/admin/fake.mjs:cm・server/live/src/post/react.ts:CommentWhy・server/live/src/post/react.ts:checkComment ほか 1 |
-| P-74 | 印 | scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:me・server/live/src/post/react.ts:visibleRows・server/live/src/post/react.ts:postComment・server/live/src/post/react.ts:parent |
+| P-74 | 印 | scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:me・server/live/src/post/notice.ts:(頭)・server/live/src/post/react.ts:visibleRows・server/live/src/post/react.ts:postComment ほか 1 |
 | P-75 | 印 | scripts/_blog-ugc-react.css:<style>・scripts/_blog-ugc-react.js:(頭)・scripts/_blog-ugc-react.js:delBtn・scripts/admin/comments.mjs:(頭)・scripts/admin/comments.mjs:commentAct ほか 10 |
 | P-76 | 印 | scripts/_blog-ugc-react.js:(頭)・server/live/src/gates.ts:LIMITS・server/live/src/gates.ts:ROUTES・server/live/src/index.ts:(頭)・server/live/src/post/react.ts:(頭) ほか 4 |
 | P-77 | 印 | scripts/build-blog-pages.mjs:shareBar・scripts/check-post-plus.mjs:(頭)・server/web/blog-u-react.js:shareBar・server/web/blog-u.js:L・src/views/post/PostSubmitDialog.vue:xUrl |

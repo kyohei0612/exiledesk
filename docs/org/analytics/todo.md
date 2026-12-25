@@ -4,7 +4,8 @@
 
 ## やる事
 - **12-10 C の紙の掃除で見つけたコードの不具合の候補** (紙 system.md 66b54b3ab・post.md 25701709e は今のコードに合わせ済み、コードは未着手。持ち主が他の部の物はブラック経由で振る):
-  - サーバー: `scripts/pull-server-notes.mjs:52` の D1 の上限 3e9 が古い (Y-66 は 400 MB、日報で 9% に見える。README:48・notes/daily-report-task.md:7 も 3 GB)。`admin/src/components/console/logfmt.ts:30` が「戻した:」で戻しを見分けるが本物は `write.mjs:234` の「(戻す <id>)」= 戻しが「直して通過」に数わる (Y-119)。`scripts/admin/write.mjs:254-261` の戻しが done.json に直に書き open.json を直さない (Y-120)。`write.mjs:171・202` の記事の D1 の書きに Time Travel の印が無い (Y-112 ②)。`blog-u.js:163` 見る待ち・落ちた記事の画像が URL で読める。`post/notice.ts:26` 隠した親の下の返信も知らせに数える (P-79b)。`post/react.ts:105`・`_blog-ugc-react.js:120` 消した親への返信が bad。P-79 の毎時 cron が UTC 0 時に回るかを Cloudflare の記録で見る
+  - (12-25 サーバー管理人が見た: pull-server-notes.mjs の 3e9 と logfmt.ts の「戻した:」は直っていた。post/notice.ts の隠した親の下の返信の数えと post/react.ts の消した 1 段目への返信が bad は 12-25 に直した。blog-u.js の見る待ち・落ちた記事の画像は P-32 の表 (404 は消した・隠しただけ) どおりなので残す。write.mjs の 3 つは作りかけの差分があるので未着手)
+  - サーバー: `scripts/admin/write.mjs:254-261` の戻しが done.json に直に書き open.json を直さない (Y-120)。`write.mjs:171・202` の記事の D1 の書きに Time Travel の印が無い (Y-112 ②)。P-79 の毎時 cron が UTC 0 時に回るかを Cloudflare の記録で見る
   - デザイン: Y-60b の ui・stay・link が作られていない (オーナーに聞く物)。`post-md.ts:55・75-78` が `<` と引用の `[!…]` を逃がさず書く画面からでも markup で落ちる。`post-words.ts:53` retryAfter の無い 429 で「今日はもう送れない」。`blog-md.ts:154` 画像の番号 3 桁 / web は 4 桁。一覧の日付が UTC (`_blog-ugc-list.js:20`・`SideReads.vue:22`)、読むページは日本時間。`_blog-cur.js:8・11` コメント欄にもカレンシーの札
   - 古いコメント: `types.ts:61`・`boot.ts:4`・`recipe-share.js:65`・`.dev.vars.example:6`・`wrangler.jsonc:23`・`logs.ts:5`・post の「20 通り」(`api.ts:51`・`model.ts:54`・`release-flags-list.ts:53`・`release-flags.ts:17`)・`model.ts:3`・`post-draft.ts:126`・`PostSubmitDialog.vue:86`・`post-fake.ts:79-81`・`0001_blog_posts.sql:29`。owners.txt:60・70 の無いファイルの行 (印が要る)
 - **D1 の記録が 3 GB を超えたら古い日から消す毎朝 9:00 の cron** (server/live/src/logs-prune.ts、Y-66、10-28): 手元の SQLite で 4 つの場合を回しただけで、本番で消えた事はまだ無い (外待ち = 容量)。超えた日の日報で消えたかを見る

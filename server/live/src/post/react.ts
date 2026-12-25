@@ -102,7 +102,9 @@ export async function postComment(db: D1Database, logs: D1Database, body: Record
   let parent: string | null = null;
   if (typeof body.parent === "string") {
     const p = await db.prepare("SELECT id, parent, state FROM blog_post_comments WHERE id = ? AND post_id = ?").bind(body.parent, id).first<{ id: string; parent: string | null; state: string }>();
-    if (!p || p.state !== "ok") return { error: "bad" };
+    // 消した親 (札「消されたコメント」だけ残る、P-74) の下の返信の「返信」は親 = 消した親の id で来る (画面は返信の返信を親への返信にする)。
+    // 消した 1 段目は返信を受ける (隠した親・消した返信は今までどおり断る)。12-25 サーバー管理人 (12-10 監査 C の候補)
+    if (!p || (p.state !== "ok" && !(p.state === "deleted" && !p.parent))) return { error: "bad" };
     parent = p.parent ?? p.id;
     if (p.parent) {
       const pp = await db.prepare("SELECT state FROM blog_post_comments WHERE id = ?").bind(p.parent).first<{ state: string }>();

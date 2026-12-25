@@ -1,7 +1,7 @@
 /**
  * 人の記事のコメントの知らせ (設計図 post.md P-79b、要望 d4676ce8 猫ごたつさん 12-09)。振り分けと本人の確かめは routes.ts。
  * 読みは安く: 名前ごとの最後に見た時刻 1 行 (blog_post_seen、0005) + 自分の出した記事のうちコメントの数 (blog_posts.comments) が 1 以上の物だけを
- * blog_post_comments の (post_id, at) の索引で at > 見た時刻 だけ数える。自分のコメント (返信) は数えない。隠した・消した物も数えない
+ * blog_post_comments の (post_id, at) の索引で at > 見た時刻 だけ数える。自分のコメント (返信) は数えない。隠した・消した物も、隠した親の下の返信 (読むページに出ない、P-74) も数えない
  */
 import type { Fail } from "./model";
 
@@ -24,6 +24,7 @@ export async function postNotice(db: D1Database, nickId: string): Promise<Notice
       `SELECT p.id AS id, COALESCE(p.pub_title, p.title) AS title, count(c.id) AS n, max(c.at) AS last
        FROM blog_posts p JOIN blog_post_comments c ON c.post_id = p.id
        WHERE p.nick_id = ?1 AND p.status = 'published' AND p.comments > 0 AND c.state = 'ok' AND c.nick_id != ?1 AND c.at > ?2
+         AND NOT EXISTS (SELECT 1 FROM blog_post_comments h WHERE h.id = c.parent AND h.state = 'hidden')
        GROUP BY p.id ORDER BY last DESC`,
     ).bind(nickId, seen).all<NoticePost>(),
   ]);
