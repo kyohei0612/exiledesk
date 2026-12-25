@@ -69,7 +69,7 @@
 | M-55 | 印 | src/components/for-share/item/StageItemCard.vue:props・src/views/craft-stage/CraftStage.vue:sanctifySample |
 | M-60 | 印 | src/views/craft-stage/StageAimPicker.vue:MAX・src/views/craft-stage/StageAimPicker.vue:decide・src/views/craft-stage/StageRoutesPage.vue:ROUTE_NAME・src/views/craft-stage/StageRoutesPage.vue:t |
 | M-60a | 印 | src/state/emulator/aim-state.ts:aimPicker・src/views/craft-stage/StageAimPicker.vue:listItem・src/views/craft-stage/StageRoutesPage.vue:pickItem |
-| M-61 | 印 | src/state/emulator/emu-rule-table.ts:SPAM_PEOPLE・src/views/craft-stage/StageRouteLuck.vue:byPlace・src/views/craft-stage/StageRoutesPage.vue:RUNS・src/views/craft-stage/StageRoutesPage.vue:shownRuns |
+| M-61 | 印 | src/state/emulator/emu-rule-table.ts:SPAM_PEOPLE・src/state/emulator/spam-pick.ts:(頭)・src/state/emulator/spam-pick.ts:spamPickable・src/views/craft-stage/StageRouteLuck.vue:byPlace・src/views/craft-stage/StageRouteLuck.vue:code ほか 5 |
 | M-62 | 印 | src/views/craft-stage/StageRoutesPage.vue:<template> |
 | M-63 | 印 | scripts/_emu-case-entry.ts:(頭)・scripts/_emu-case-entry.ts:routeFromCases・scripts/emu-case-table.mjs:(頭)・scripts/emu-case-table.mjs:codeGaps・src/services/craft-stage/route-race.ts:routeFromBlockKey ほか 7 |
 | M-64 | 印 | src/services/craft-stage/apply-spam.ts:(頭)・src/services/emulator/emu-engine/route-runes.ts:wearAimRunes・src/views/craft-stage/StageRouteLuck.vue:noPlace・src/views/craft-stage/route-place.ts:runesFit・src/views/craft-stage/route-place.ts:placeOnStage |

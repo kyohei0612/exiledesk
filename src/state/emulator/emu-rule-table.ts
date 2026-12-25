@@ -46,8 +46,10 @@ export const AIM_HOW_OMEN = ["お告げは毎回掛け直し。", "Omens are rea
 
 /** M-61 スパムシミュレーターの人数 (1 通りごと) と、% でなく「何位」で出す人数の上限 */
 export const SPAM_PEOPLE = {
-  /** PC (オーナー 12-26「PC版は100人に戻してくれ」。10-31〜12-26 は 30 人) */
-  pc: 100,
+  /** PC で札ごとに選べる人数 (オーナー 12-26「30、100、500で頼むわ」。10-31〜12-26 は 30 人だけ、12-26 の朝に 100 人だけ) */
+  pcChoices: [30, 100, 500],
+  /** PC の既定の人数 (オーナー 12-26「デフォは30とする」) */
+  pcDefault: 30,
   /** スマホ (2026-10-19 オーナー「スマホだと 10 人だな規模感的に」) */
   phone: 10,
   /** この人数以下は「何位」(自分を入れて people + 1 人の中)、超えたら % */
@@ -70,7 +72,8 @@ export const TABLE_NUMS: readonly { readonly name: string; readonly value: numbe
   { name: "AIM_ODDS.sliceMs", value: AIM_ODDS.sliceMs, row: "M-34", what: "出し直しを一度に回す長さ (ミリ秒)" },
   { name: "AIM_ROLLS", value: AIM_ROLLS, row: "M-33", what: "回すの回数", words: "{list} 回打った" },
   { name: "AIM_ROLL_DEFAULT", value: AIM_ROLL_DEFAULT, row: "M-33", what: "回すの既定の回数" },
-  { name: "SPAM_PEOPLE.pc", value: SPAM_PEOPLE.pc, row: "M-61", what: "スパムシミュの人数 (PC)", words: "{v} 人ずつ" },
+  { name: "SPAM_PEOPLE.pcChoices", value: SPAM_PEOPLE.pcChoices, row: "M-61", what: "スパムシミュの札ごとに選べる人数 (PC)", words: "{list} 人" },
+  { name: "SPAM_PEOPLE.pcDefault", value: SPAM_PEOPLE.pcDefault, row: "M-61", what: "スパムシミュの既定の人数 (PC)", words: "既定は {v} 人" },
   { name: "SPAM_PEOPLE.phone", value: SPAM_PEOPLE.phone, row: "M-61", what: "スパムシミュの人数 (スマホ)", words: "スマホは {v} 人" },
   { name: "SPAM_PEOPLE.byPlaceMax", value: SPAM_PEOPLE.byPlaceMax, row: "M-61", what: "「何位」で出す人数の上限", words: "{v} 人以下" },
 ];

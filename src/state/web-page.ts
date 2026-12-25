@@ -27,7 +27,7 @@ export const dailyPage = ref<DailyView | null>(null);
 /** ブログ (/blog/、ヘッダーのブログ・右の列の新しい記事) は本番でも出す (2026-10-22、ツリーとは切り離した。ページは build:web の build-blog-pages.mjs が作る) */
 export const BLOG_ON = true;
 /**
- * スパムシミュレーターのページ (?page=routes)。カレンシーの見出しの「スパムシミュレーター」で開く → MOD を 1 つ選ぶ → 増強・カオス・高貴のスパムを比べる
+ * スパムシミュレーターのページ (?page=routes)。カレンシーの見出しの「スパムシミュレーター」で開く → MOD を 1 つ選ぶ → 増強・カオスのスパムを比べる (高貴は 12-26 に外した)
  * (2026-10-18 オーナー「1 MOD を対象にどのルートが一番早く着くか」「スパム計算機はここで全部管理」)
  */
 export const routesOpen = ref(false);

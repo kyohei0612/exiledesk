@@ -159,7 +159,7 @@ watch([result, isEn], async () => {
   if (!r?.hit) { shareUrl.value = ""; return; }
   const code = await packCard([
     isEn.value ? "en" : "ja", s.base.value, baseName.value, props.label, r.n, baseArtFile(s.base.value), r.rank, median.value, unlucky.value, money(r.cost),
-    { route: { r: props.row.route, g: props.row.grade, m: props.targets[0]!.modId, t: props.targets[0]!.minTierIndex, ...(props.targets.length > 1 ? { a: props.targets.map((x) => [x.modId, x.minTierIndex] as [string, number]) } : {}), i: props.ilvl, u: [...props.runes], x: packRace(props.rows, props.row) } },
+    { route: { r: props.row.route, g: props.row.grade, m: props.targets[0]!.modId, t: props.targets[0]!.minTierIndex, ...(props.targets.length > 1 ? { a: props.targets.map((x) => [x.modId, x.minTierIndex] as [string, number]) } : {}), i: props.ilvl, u: [...props.runes], x: { ...packRace(props.rows, props.row), p: Object.fromEntries(props.rows.map((r) => [r.route, r.people])) } } }, // p = 道ごとの人数 (12-26 から道ごとに選ぶ、M-61)
     tr(`スパムシミュレーター · ${props.routeName}`, `Spam simulator · ${props.routeName}`),
     iconOf(mainKey.value) || null,
     people.value,

@@ -5,7 +5,8 @@
   計算は services/craft-stage/route-race.ts (エミュレーターと同じ applyCurrency で 1 通り 100 人分)。9 通り (3 つの道 × 無印 / 上級 / 完全) を 1 つずつ間を空けて回し、出た順に出す (回す順も道のカードの並びも無印から。2026-10-22 オーナー「無印から実行してくれ」)。
   見た目 (2026-10-19 オーナー「UI ダサすぎる、シンプル過ぎる」「各工程で詳しいルールは書いた方が良い」): 上に狙いと一番安い道を大きく、
   下に 3 つの道をカード (カレンシーの絵・打ち方の決まりを番号で・等級ごとの棒と使った物)。1 つの枠 (.g-panel) の中。決まりは route-race.ts と同じ文 (メモ feedback-show-sim-rules)
-  値段は今の相場 (priceOf)、ベース代と始めの状態 (増強は白、カオスは MOD 1 つのレア、高貴は MOD 0 のレア。2026-10-19 オーナー) を作る費用は入れない。広告ありきの別のページ (WebApp.vue が両脇の枠を置く)
+  値段は今の相場 (priceOf)、ベース代と始めの状態 (増強は白、カオスは MOD 1 つのレア。2026-10-19 オーナー) を作る費用は入れない。広告ありきの別のページ (WebApp.vue が両脇の枠を置く)
+  12-26 高貴スパムを外し (オーナー「ここでいう高貴スパムはいらんわ」)、道ごとに回す / 回さないと人数 30 / 100 / 500 を選ぶ (PC だけ、StageRoutePick・state/emulator/spam-pick.ts)
 -->
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
@@ -29,15 +30,18 @@ import { logRecord } from "../../utils/log-record";
 import HelpTip from "../../components/ui/HelpTip.vue";
 import BusyTag from "../../components/ui/BusyTag.vue";
 import DataNote from "../../components/ui/DataNote.vue";
-import { isPhoneWidth } from "../../utils/use-phone";
-import { SPAM_PEOPLE } from "../../state/emulator/emu-rule-table";
+import { isSpamRoute, pickOf, spamPick, spamPickable, type SpamRoute } from "../../state/emulator/spam-pick";
+import StageRoutePick from "./StageRoutePick.vue";
 
 const GRADE_JA: Record<Grade, [string, string]> = { perfect: ["完全", "Perfect"], greater: ["上級", "Greater"], base: ["無印", "Regular"] };
-/** 1 通りの人数。PC は 100 人 (M-61。10-31 に 30 人へ下げ、12-26 オーナー「PC版は100人に戻してくれ」で戻した)。スマホは 10 人 (2026-10-19 スマホ相当で 100 人は 35 秒・画面が最長 9 秒固まった。オーナー「スマホだと 10 人だな規模感的に」) */
-const RUNS: number = isPhoneWidth() ? SPAM_PEOPLE.phone : SPAM_PEOPLE.pc; // 数は表 emu-rule-table
+/**
+ * 1 通りの人数。PC は道ごとに 30 / 100 / 500 人から選ぶ (M-61、既定 30。12-26 オーナー「30、100、500で頼むわ」)。
+ * スマホは 10 人 (2026-10-19 スマホ相当で 100 人は 35 秒・画面が最長 9 秒固まった。オーナー「スマホだと 10 人だな規模感的に」)
+ */
+const runsOf = (r: SpamRoute): number => pickOf(r).n;
 type Step = { k: string | null; ja: string; en: string };
 /** 道の名前 (文は画面。何をどの順に打つか・札の絵・主のカレンシー・等級はエンジンの ROUTE_DEFS = routeStep と同じ定義、M-60・engine-gaps ① 14) */
-const ROUTE_NAME: Record<RouteKind, [string, string]> = { augment: ["増強スパム", "Augment spam"], chaos: ["カオススパム", "Chaos spam"], exalt: ["高貴スパム", "Exalt spam"] };
+const ROUTE_NAME: Record<SpamRoute, [string, string]> = { augment: ["増強スパム", "Augment spam"], chaos: ["カオススパム", "Chaos spam"] };
 /** 手の文 (手の id ごと。道ごとに文が違う始めの手だけ `道:start`) */
 const STEP_TEXT: Partial<Record<RouteStepId | `${RouteKind}:start`, [string, string]>> = {
   transmute: ["白のベースに変成 (等級は増強と同じ) でマジックにする", "Transmute the white base (same grade as the augment) to magic"],
@@ -46,18 +50,16 @@ const STEP_TEXT: Partial<Record<RouteStepId | `${RouteKind}:start`, [string, str
   repeat: ["狙いが付くまで 2・3 を繰り返す。マジックで狙いの側に枠が無いベースは使えない", "Repeat 2–3 until the target rolls. Bases with no slot on that side while magic can't use this"],
   "chaos:start": ["MOD 1 つのレアから始める (狙いでない MOD が 1 つ。作る費用は入れない)", "Start from a rare with 1 mod (not the target; its cost is not included)"],
   chaos: ["狙いが付くまで同じカオスを打ち続ける (1 つ消えて 1 つ付くので、MOD はずっと 1 つ)", "Keep using the same Chaos Orb until the target rolls (one out, one in, so it stays at 1 mod)"],
-  "exalt:start": ["MOD 0 のレアから始める (作る費用は入れない)", "Start from a rare with 0 mods (its cost is not included)"],
-  exaltPair: ["高貴 + 偉大なる高貴なお告げで 2 つ付ける (どちらの側に付くかは運)", "Exalt with Omen of Greater Exaltation to add 2 mods (sides are random)"],
-  annulBack: ["外れたら消去 2 回で MOD 0 に戻して 2 から繰り返す", "On a miss, annul twice back to 0 mods and repeat from 2"],
   fromItem: ["今のクラフトのアイテムから始める (フラクチャー・品質・ルーンもそのまま、狙いのルーンが足りなければ嵌める。カオスで消えるのはフラクチャー以外。フラクチャーだけなら先に高貴 1 回で 1 つ足す)", "Start from the current craft item (fractures, quality and runes kept, adding the target's rune if missing; Chaos only removes non-fractured mods. If only fractured mods, one Exalted Orb adds a mod first)"],
 };
 /** 始めの品の文 (ROUTE_DEFS の start) */
 const START_TEXT: Record<RouteDef["start"], [string, string]> = { white: ["白のベース", "White base"], rare1: ["MOD 1 つのレア", "Rare with 1 mod"], rare0: ["MOD 0 のレア", "Rare with 0 mods"] };
 const stepOf = (route: RouteKind, st: RouteStepDef): Step => { const [ja, en] = STEP_TEXT[st.id === "start" ? (`${route}:start` as const) : st.id]!; return { k: st.key, ja, en }; };
-/** 道ごと: 名前・主のカレンシー・等級・打ち方の決まり (定義はエンジン、絵と文を足す) */
-const ROUTES = ROUTE_DEFS.map((d) => ({ route: d.route, ja: ROUTE_NAME[d.route][0], en: ROUTE_NAME[d.route][1], main: d.main, grades: [...d.grades], steps: d.steps.map((st) => stepOf(d.route, st)) }));
+/** 道ごと: 名前・主のカレンシー・等級・打ち方の決まり (定義はエンジン、絵と文を足す)。出すのは増強とカオスだけ (SPAM_ROUTES) */
+const DEFS = ROUTE_DEFS.filter((d): d is RouteDef & { route: SpamRoute } => isSpamRoute(d.route));
+const ROUTES = DEFS.map((d) => ({ route: d.route, ja: ROUTE_NAME[d.route][0], en: ROUTE_NAME[d.route][1], main: d.main, grades: [...d.grades], steps: d.steps.map((st) => stepOf(d.route, st)) }));
 /** 最初の画面のカード (始めの状態。打ち方は steps をそのまま出す) */
-const INTRO = ROUTES.map((r, i) => ({ ...r, start: START_TEXT[ROUTE_DEFS[i]!.start] }));
+const INTRO = ROUTES.map((r, i) => ({ ...r, start: START_TEXT[DEFS[i]!.start] }));
 /**
  * 嵌めて打つルーン (StageRouteRunes.vue。2026-10-19 オーナー「ルーン嵌めた状態でスパムシミュレーターやらないと確率違うぞ」)。
  * 既定はエミュレーターのアイテムに嵌めている物 (この部位で確率が変わる物だけ)。狙いが特殊 MOD なら、そのルーンは必ず嵌める
@@ -102,8 +104,19 @@ const offText = (x: string): string => routeOffText(x).replace("段かも", `${T
 /** 道のカード (今のアイテムから始める時は、カオスの 1 番目の決まりをエンジンの ROUTE_FROM_STEP に差し替える) */
 const FROM_STEP = stepOf("chaos", ROUTE_FROM_STEP);
 const shownRoutes = computed(() => (fromItem.value ? ROUTES.map((r) => (r.route === "chaos" ? { ...r, steps: [FROM_STEP, ...r.steps.slice(1)] } : r)) : ROUTES));
-/** 回す順 (道 × 等級、無印から) はエンジンの ROUTE_ORDER */
-const ORDER = ROUTE_ORDER;
+/** 回す順 (道 × 等級、無印から) はエンジンの ROUTE_ORDER。高貴と切った道は回さない */
+const ORDER = computed(() => ROUTE_ORDER.filter((o): o is { route: SpamRoute; grade: Grade } => isSpamRoute(o.route) && pickOf(o.route).on));
+/** 回す人数の合計 (読み込み中の n/m) */
+const orderPeople = computed(() => ORDER.value.reduce((a, o) => a + runsOf(o.route), 0));
+/** 人数の文: 回す道がみな同じ人数なら「30 人ずつ」、違えば「増強 30 人・カオス 500 人」(ps = 道 → 人数) */
+function peopleText(ps: ReadonlyArray<[SpamRoute, number]>): string {
+  const ns = [...new Set(ps.map((x) => x[1]))];
+  if (ns.length <= 1) return tr(`${ns[0] ?? runsOf("chaos")} 人ずつ`, `${ns[0] ?? runsOf("chaos")} each`);
+  return ps.map(([r, n]) => tr(`${ROUTE_NAME[r][0].replace("スパム", "")} ${n} 人`, `${ROUTE_NAME[r][1].replace(" spam", "")} ${n}`)).join(tr("・", ", "));
+}
+const routesOn = computed(() => ROUTES.filter((r) => pickOf(r.route).on).map((r): [SpamRoute, number] => [r.route, runsOf(r.route)]));
+/** これから回す人数の文 */
+const runsText = computed(() => peopleText(routesOn.value));
 
 /** 当たり (並べた物のどれか 1 つが付いたら止める。ROUTES_MAX まで並べられる、M-60) */
 const t = computed(() => (routesTarget.value?.length ? routesTarget.value : null));
@@ -166,7 +179,7 @@ function stop(): void {
 function calcLog(done: boolean): void {
   const tt = t.value;
   track("routes:calc", done ? "done" : "stop");
-  logRecord("routes_calc", { base: s.base.value, mod: tt ? aimKey.value : null, ilvl: ilvl.value, runes: runeIds.value, n: RUNS, done, k: rows.value.length, from: !!fromItem.value, best: best.value ? `${best.value.route}:${best.value.grade}` : null });
+  logRecord("routes_calc", { base: s.base.value, mod: tt ? aimKey.value : null, ilvl: ilvl.value, runes: runeIds.value, n: Object.fromEntries(routesOn.value), done, k: rows.value.length, from: !!fromItem.value, best: best.value ? `${best.value.route}:${best.value.grade}` : null });
 }
 const recompute = start;
 /** 狙い・ルーンが変わったら、計算の前に戻す (計算はしない) */
@@ -189,7 +202,9 @@ async function run(): Promise<void> {
     routesShared.value = null;
     started.value = true;
     fromShare.value = true;
-    rows.value = unpackRace(sh);
+    // 高貴の行は捨てる (12-26 に外した前のシェア)。道ごとの人数は p (12-26 から)、無い前のシェアはみな n
+    const ps = (sh as typeof sh & { p?: Partial<Record<SpamRoute, number>> }).p;
+    rows.value = unpackRace(sh).filter((r) => isSpamRoute(r.route)).map((r) => ({ ...r, people: Number(ps?.[r.route as SpamRoute]) || r.people }));
     busy.value = false;
     routesLuck.value = false;
     openLuck(rows.value.find((r) => r.route === sh.l[0] && r.grade === sh.l[1]) ?? bestLuck.value);
@@ -200,11 +215,14 @@ async function run(): Promise<void> {
   rows.value = [];
   busy.value = true;
   peopleDone.value = 0;
-  for (const [i, one] of ORDER.entries()) {
+  let doneBefore = 0;
+  for (const one of ORDER.value) {
     await new Promise((r) => setTimeout(r, 0));
     if (id !== runId) return;
-    const row = await raceOne(d, s.base.value, ilvl.value, tt, priceOf, one.route, one.grade, { runs: RUNS, seed: seed.value, prep: prep.value, from: fromStart.value ?? undefined, stop: () => id !== runId, onPerson: (k) => { peopleDone.value = i * RUNS + k; } });
+    const runs = runsOf(one.route), at = doneBefore;
+    const row = await raceOne(d, s.base.value, ilvl.value, tt, priceOf, one.route, one.grade, { runs, seed: seed.value, prep: prep.value, from: fromStart.value ?? undefined, stop: () => id !== runId, onPerson: (k) => { peopleDone.value = at + k; } });
     if (!row || id !== runId) return;
+    doneBefore += runs;
     rows.value = [...rows.value, row];
   }
   busy.value = false;
@@ -213,8 +231,9 @@ async function run(): Promise<void> {
   next("[data-routes-best]");
 }
 watch(aimKey, (v) => { resetRace(); if (v) next("[data-routes-target]"); }); // 狙いを選んだら次は「計算開始」(狙いの札の中。札ごと見せる)
-// 嵌めるルーンを変えたら、別の 100 人で計算し直す
+// 嵌めるルーン・回す道と人数を変えたら、計算の前に戻す
 watch(() => runeIds.value.join(), () => { if (t.value) resetRace(); });
+watch(spamPick, () => { if (t.value) resetRace(); }, { deep: true });
 /** 運試しの欄 (一番安い道で。2026-10-19 オーナー「一番安い欄に運試しボタン」)。シェアから来た時は計算が済んだら開く */
 /** 運試しの道 (一番安い欄・道のカードの下のボタンから。2026-10-19 オーナー「それぞれ運試しボタン、運試しはここに出す」)。null = 閉じている */
 const luckRow = ref<RaceRow | null>(null);
@@ -243,10 +262,11 @@ const placeMiss = ref<"" | "cap" | "rune">("");
 const placing = ref(false);
 /** 計算の進み: 終わった人数 (全部の道 × 等級を通して。読み込み中の n/m) */
 const peopleDone = ref(0);
-/** 今出ている結果の人数 (前の 100 人のシェアはその人数のまま読む、M-61)。これから計算する文は RUNS のまま */
-const shownRuns = computed(() => rows.value[0]?.people ?? RUNS);
-const placePeople = computed(() => shownRuns.value);
-const placeTitle = computed(() => tr(`この道の一番安い等級で 1 人を当たるまで打ち、その形をクラフト台に置く (工程に 1 行、費用は ${placePeople.value} 人の平均。1 つ戻す・Ctrl+Z で消える)`, `Spam once with this route's cheapest grade until it hits and put that item on the craft stage (one step, cost = average of ${placePeople.value}; Undo / Ctrl+Z removes it)`));
+/** 今出ている結果の人数の文 (前の 100 人のシェアはその人数のまま読む、M-61)。まだ無い時はこれから回す人数 */
+const shownText = computed(() => (rows.value.length ? peopleText(ROUTES.flatMap((r) => { const x = rows.value.find((y) => y.route === r.route); return x ? [[r.route, x.people] as [SpamRoute, number]] : []; })) : runsText.value));
+/** 道の札の人数 (結果が出ていればその人数、無ければこれから回す人数) */
+const cardPeople = (route: SpamRoute): number => rows.value.find((y) => y.route === route)?.people ?? runsOf(route);
+const placeTitle = (r: RaceRow | null): string => { const n = r?.people ?? 0; return tr(`この道の一番安い等級で 1 人を当たるまで打ち、その形をクラフト台に置く (工程に 1 行、費用は ${n} 人の平均。1 つ戻す・Ctrl+Z で消える)`, `Spam once with this route's cheapest grade until it hits and put that item on the craft stage (one step, cost = average of ${n}; Undo / Ctrl+Z removes it)`); };
 async function placeHit(r: RaceRow | null): Promise<void> {
   const tt = t.value;
   if (!r || !tt || !canLuck(r) || placing.value) return;
@@ -270,8 +290,8 @@ const best = computed(() => (ok.value.length ? ok.value.reduce((a, b) => (b.avgC
 const maxCost = computed(() => Math.max(1e-9, ...ok.value.map((r) => r.p90)));
 /** 道がまるごと使えない (増強が使えないベース) */
 const offRoute = (route: RouteKind): string | null => { const xs = rows.value.filter((r) => r.route === route); return xs.length && xs.every((r) => r.off) ? xs[0]!.off : null; };
-const routeName = (r: RaceRow): string => { const x = ROUTES.find((y) => y.route === r.route)!; return `${tr(x.ja, x.en)} · ${tr(...GRADE_JA[r.grade])}`; };
-const mainKey = (r: RaceRow): string => `${ROUTES.find((y) => y.route === r.route)!.main}${GRADE_KEY[r.grade]}`;
+const routeName = (r: RaceRow): string => { const x = ROUTES.find((y) => y.route === r.route) ?? ROUTES[1]!; return `${tr(x.ja, x.en)} · ${tr(...GRADE_JA[r.grade])}`; };
+const mainKey = (r: RaceRow): string => `${(ROUTES.find((y) => y.route === r.route) ?? ROUTES[1]!).main}${GRADE_KEY[r.grade]}`;
 const usesOf = (r: RaceRow) => Object.entries(r.uses).sort((a, b) => b[1] - a[1]);
 const pct = (x: number): string => `${Math.max(2, Math.min(100, (x / maxCost.value) * 100))}%`;
 const money = (x: number): string => displayCurrency.money(x);
@@ -308,7 +328,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
     </div>
 
     <!-- まだ狙いが無い: MOD を選ぶ -->
-    <StageRoutesIntro v-if="!t" :routes="INTRO" :runs="RUNS" :picked="runeIds" :required="runeNeed" @pick="pickMod" @runes="setRunes" />
+    <StageRoutesIntro v-if="!t" :routes="INTRO" :runs="runsText" :picked="runeIds" :required="runeNeed" @pick="pickMod" @runes="setRunes" />
 
     <div v-else class="g-panel px-4 py-3">
       <!-- 上: 狙い (アイテムの札の見た目) と一番安い道 -->
@@ -340,9 +360,9 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
           </span>
           <p class="mt-2 flex flex-wrap justify-center gap-2"><button type="button" data-routes-pick class="g-btn sm" :disabled="busy" @click="pickMod">{{ tr("MOD を選び直す", "Change mod") }}</button><button v-if="aims.length < ROUTES_MAX" type="button" data-routes-add class="g-btn sm" :disabled="busy" :title="tr(`当たりを ${ROUTES_MAX} つまで並べられる (どれか 1 つが付いたら止める)`, `Up to ${ROUTES_MAX} targets (stops when any one rolls)`)" @click="pickMod">{{ tr("＋ 当たりを足す", "+ Add target") }}</button></p>
           <!-- 計算開始 ⇔ 中止 (同じ場所のボタンが変わる) -->
-          <p class="mt-2"><button type="button" data-routes-start class="min-h-11 w-full max-w-[16rem]" :class="busy ? 'g-btn' : 'g-btn-red'" :disabled="fromBlocked" @click="busy ? stop() : start()">{{ busy ? tr(`中止 (${rows.length} / ${ORDER.length})`, `Stop (${rows.length} / ${ORDER.length})`) : started ? tr(`別の ${RUNS} 人でもう一度計算`, `Again with another ${RUNS}`) : tr("計算開始", "Start") }}</button></p>
+          <p class="mt-2"><button type="button" data-routes-start class="min-h-11 w-full max-w-[16rem]" :class="busy ? 'g-btn' : 'g-btn-red'" :disabled="fromBlocked" @click="busy ? stop() : start()">{{ busy ? tr(`中止 (${rows.length} / ${ORDER.length})`, `Stop (${rows.length} / ${ORDER.length})`) : started ? tr("別の人たちでもう一度計算", "Again with other people") : tr("計算開始", "Start") }}</button></p>
           <!-- 読み込み中 (計算の 100 人 × 道・等級 / 裏で 1 人回す)。2026-10-22 オーナー「待ち時間の表示が無いとバグってるのか分からない」 -->
-          <p v-if="busy || placing" class="mt-1.5"><BusyTag :text="placing ? tr('当たるまで回し中', 'Rolling until it hits') : tr(`${RUNS} 人ずつ計算中`, `Calculating ${RUNS} people each`)" :n="placing ? undefined : peopleDone" :of="placing ? undefined : ORDER.length * RUNS" /></p>
+          <p v-if="busy || placing" class="mt-1.5"><BusyTag :text="placing ? tr('当たるまで回し中', 'Rolling until it hits') : tr(`${runsText} 計算中`, `Calculating ${runsText}`)" :n="placing ? undefined : peopleDone" :of="placing ? undefined : orderPeople" /></p>
           <p v-if="fromBlocked" data-routes-from-blocked class="mt-3 text-[12px] text-rose-300">{{ tr("嵌まっているルーンを外せないので付かない", "The socketed runes can't be removed, so this mod can't roll") }}</p>
           <p v-else-if="fromRunes" data-routes-from-runes class="mt-3 text-[11px] text-[var(--exile-color-text-tertiary)]">{{ fromRunes.out ? tr(`今のアイテムの ${fromRunes.out} を ${fromRunes.put} に置き換えた形から打つ (ルーンの代は入れない。クラフト台は当たった形を置くまで変わらない)`, `Starts with ${fromRunes.put} in place of ${fromRunes.out} on the current item (rune cost not included; the craft stage only changes when you place a hit)`) : tr(`今のアイテムに ${fromRunes.put} を嵌めた形から打つ (ルーンの代は入れない。クラフト台は当たった形を置くまで変わらない)`, `Starts with ${fromRunes.put} socketed on the current item (rune cost not included; the craft stage only changes when you place a hit)`) }}</p>
           <p v-else-if="fromItem" class="mt-3 text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr("ルーンは今のアイテムに嵌めている物のまま", "Runes stay as socketed on the current item") }}</p>
@@ -352,36 +372,39 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
           <template v-if="best">
             <img :src="iconOf(mainKey(best))" alt="" class="size-16 shrink-0 object-contain drop-shadow-[0_0_12px_rgba(110,231,183,0.35)] max-md:size-12" />
             <div class="min-w-0 flex-1">
-              <p class="flex flex-wrap items-center gap-2 text-[11px] text-emerald-200/80"><span class="tracking-[0.2em]">{{ busy ? tr("今のところ一番安い", "CHEAPEST SO FAR") : tr("一番安い", "CHEAPEST") }}</span><DataNote small :text="tr('目安', 'Estimate')" :hint="[tr('ゲームは MOD の重みを公表していない', 'The game doesn\'t publish mod weights'), tr(`費用と手数はサイトの重みで、道ごとに ${RUNS} 人ずつ打って数えた`, `Cost and uses are counted from ${RUNS} simulated people per route with the site's weights`), tr('値段は今の相場。目安として見る', 'Prices are current market. Treat it as an estimate')]" /></p>
+              <p class="flex flex-wrap items-center gap-2 text-[11px] text-emerald-200/80"><span class="tracking-[0.2em]">{{ busy ? tr("今のところ一番安い", "CHEAPEST SO FAR") : tr("一番安い", "CHEAPEST") }}</span><DataNote small :text="tr('目安', 'Estimate')" :hint="[tr('ゲームは MOD の重みを公表していない', 'The game doesn\'t publish mod weights'), tr(`費用と手数はサイトの重みで、道ごとに打って数えた (${shownText})`, `Cost and uses are counted from simulated people per route with the site's weights (${shownText})`), tr('値段は今の相場。目安として見る', 'Prices are current market. Treat it as an estimate')]" /></p>
               <p class="g-brush truncate text-[20px] text-[var(--exile-color-text-title)] max-md:text-[16px]">{{ routeName(best) }}</p>
               <p class="tabular-nums"><b class="text-[26px] text-emerald-300 max-md:text-[20px]">{{ money(best.avgCost) }}</b> <span class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr(`平均 · ${fmtN(best.avgSteps)} 手`, `avg · ${fmtN(best.avgSteps)} uses`) }}</span></p>
               <p class="text-[12px] tabular-nums text-[var(--exile-color-text-secondary)]">{{ tr("半分の人", "Half") }} {{ money(best.p50) }} · {{ tr("運が悪い 10 人に 1 人", "Unluckiest 1 in 10") }} {{ money(best.p90) }}</p>
             </div>
             <!-- スマホは横に並べ、収まらなければ折り返す (モンキーテスト 10-23 の 5: 2 つ並ぶと札から切れた) -->
             <span class="flex shrink-0 flex-col items-stretch gap-1.5 max-md:w-full max-md:flex-row max-md:items-center" :class="'max-md:flex-wrap max-md:[&>button]:min-w-0 max-md:[&>button]:flex-auto max-md:[&>button]:whitespace-normal'">
-            <button v-if="!busy && !luckOpen && bestLuck" type="button" data-route-luck-open class="g-btn-red" :title="tr(`この道の決まりで、${shownRuns} 人と同じ始めの状態から自分でスパムして運を比べる`, `Spam it yourself with this route from the same start and compare your luck with the ${shownRuns} people`)" @click="openLuck(bestLuck)">{{ tr("運試し", "Luck test") }}</button>
+            <button v-if="!busy && !luckOpen && bestLuck" type="button" data-route-luck-open class="g-btn-red" :title="tr(`この道の決まりで、${bestLuck.people} 人と同じ始めの状態から自分でスパムして運を比べる`, `Spam it yourself with this route from the same start and compare your luck with the ${bestLuck.people} people`)" @click="openLuck(bestLuck)">{{ tr("運試し", "Luck test") }}</button>
             <!-- 運試しの間は出さない (欄の中の同じ名前のボタンが運試しで当たった物を置く。こちらは別の 1 人を回すので違う物が載った。モンキーテスト 10-23 の 3) -->
-            <button v-if="!busy && (!luckOpen) && bestLuck" type="button" data-route-place class="g-btn sm" :disabled="placing" :title="placeTitle" @click="placeHit(bestLuck)">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
-            <button v-if="!busy" type="button" data-route-recompute class="g-btn sm" :title="tr(`別の ${RUNS} 人でもう一度全部の道を計算する (乱数を変える)`, `Run all routes again with a different ${RUNS} people (new random seed)`)" @click="recompute">{{ tr("再計算", "Recompute") }}</button>
-            <span v-if="!busy && round > 1" class="text-center text-[10px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ tr(`${round} 回目の ${RUNS} 人`, `${RUNS} people, run ${round}`) }}</span>
+            <button v-if="!busy && (!luckOpen) && bestLuck" type="button" data-route-place class="g-btn sm" :disabled="placing" :title="placeTitle(bestLuck)" @click="placeHit(bestLuck)">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
+            <button v-if="!busy" type="button" data-route-recompute class="g-btn sm" :title="tr(`別の人たちでもう一度回す道を全部計算する (${runsText}、乱数を変える)`, `Run the routes again with different people (${runsText}, new random seed)`)" @click="recompute">{{ tr("再計算", "Recompute") }}</button>
+            <span v-if="!busy && round > 1" class="text-center text-[10px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ tr(`${round} 回目`, `Run ${round}`) }}</span>
             </span>
           </template>
-          <p v-else class="text-[13px] text-[var(--exile-color-text-secondary)]">{{ busy ? tr("計算中…", "Calculating…") : started ? tr("どの道でも着かなかった (中止した時は出た分だけ)", "No route reached it (or stopped early)") : tr(`「計算開始」を押すと、3 つの道を 3 つの等級で ${RUNS} 人ずつ打って比べます`, `Press “Start” to run each route at 3 grades, ${RUNS} times each`) }}</p>
+          <p v-else class="text-[13px] text-[var(--exile-color-text-secondary)]">{{ busy ? tr("計算中…", "Calculating…") : started ? tr("どの道でも着かなかった (中止した時は出た分だけ)", "No route reached it (or stopped early)") : tr(`「計算開始」を押すと、回す道を 3 つの等級で打って比べます (${runsText})`, `Press “Start” to run each route at 3 grades (${runsText})`) }}</p>
           <p v-if="busy" class="absolute right-3 top-2 text-[11px] tabular-nums text-amber-200">{{ tr("計算中", "Calculating") }} {{ rows.length }} / {{ ORDER.length }}</p>
         </div>
       </div>
 
       <!-- 運試し (一番安い道で。StageRouteLuck.vue) -->
       <StageRouteLuck v-if="luckRow && !busy" :row="luckRow" :targets="t" :aim-labels="aims.map((a) => a.label)" :ilvl="ilvl" :label="aims.map((a) => a.label).join(' / ')" :route-name="routeName(luckRow)" :options="ok.filter((x) => x.route === luckRow!.route && x.tries.length)" :rows="ok" :prep="prep" :from="fromStart" :runes="fromItem ? [] : runeIds" @close="luckRow = null" @pick="(x) => (luckRow = x)" />
-      <!-- 下: 3 つの道 -->
-      <div class="route-rule mt-4 grid gap-3 lg:grid-cols-3">
+      <!-- 下: 2 つの道 (高貴は 12-26 に外した) -->
+      <div class="route-rule mt-4 grid gap-3 lg:grid-cols-2">
         <article v-for="r in shownRoutes" :key="r.route" :data-route="r.route" class="flex min-w-0 flex-col rounded-md border bg-white/[0.025] p-3" :class="[best && best.route === r.route ? 'border-emerald-400/35' : 'border-white/10', offRoute(r.route) ? 'opacity-50' : '']">
-          <header class="flex items-center gap-2">
-            <img :src="iconOf(r.main)" alt="" class="size-10 object-contain" />
-            <b class="g-sec-title !text-[18px]">{{ tr(r.ja, r.en) }}</b>
+          <header class="flex flex-wrap items-center gap-2">
+            <img :src="iconOf(r.main)" alt="" class="size-10 object-contain" :class="pickOf(r.route).on ? '' : 'opacity-40'" />
+            <b class="g-sec-title !text-[18px]" :class="pickOf(r.route).on ? '' : 'opacity-40'">{{ tr(r.ja, r.en) }}</b>
+            <!-- 回す / 回さないと人数 (PC だけ、M-61)。スマホは人数だけ -->
+            <StageRoutePick v-if="spamPickable" class="ml-auto" :route="r.route" :disabled="busy" />
+            <span v-else class="ml-auto text-[11px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ tr(`${cardPeople(r.route)} 人`, `${cardPeople(r.route)} people`) }}</span>
           </header>
           <!-- 打ち方の決まり (番号順。route-race.ts と同じ) -->
-          <ol data-route-rules class="mt-2 flex flex-col gap-1 rounded bg-black/30 px-2 py-1.5 text-[11px] leading-snug text-[var(--exile-color-text-secondary)]">
+          <ol data-route-rules :class="pickOf(r.route).on ? '' : 'opacity-40'" class="mt-2 flex flex-col gap-1 rounded bg-black/30 px-2 py-1.5 text-[11px] leading-snug text-[var(--exile-color-text-secondary)]">
             <li v-for="(st, i) in r.steps" :key="i" class="flex items-start gap-1.5">
               <span class="mt-px w-3 shrink-0 text-right tabular-nums text-[var(--exile-color-text-tertiary)]">{{ i + 1 }}</span>
               <img v-if="st.k" :src="iconOf(st.k)" alt="" class="size-4 shrink-0 object-contain" />
@@ -389,7 +412,8 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
               <span class="min-w-0">{{ tr(st.ja, st.en) }}</span>
             </li>
           </ol>
-          <p v-if="offRoute(r.route)" class="mt-4 py-4 text-center text-[12px]">{{ offText(offRoute(r.route)!) }}</p>
+          <p v-if="!pickOf(r.route).on && !rowOf(r.route, 'base')" data-route-skip class="mt-4 py-4 text-center text-[12px] text-[var(--exile-color-text-tertiary)]">{{ tr("回さない (札の「回さない」を押すと回す)", "Skipped (press “Off” to run it)") }}</p>
+          <p v-else-if="offRoute(r.route)" class="mt-4 py-4 text-center text-[12px]">{{ offText(offRoute(r.route)!) }}</p>
           <ul v-else class="mt-3 flex flex-col gap-2">
             <li v-for="g in r.grades" :key="g" data-route-row class="rounded px-2 py-1.5" :class="[rowOf(r.route, g) && best === rowOf(r.route, g) ? 'bg-emerald-500/10 ring-1 ring-emerald-400/30' : 'bg-black/25', rowOf(r.route, g) && canLuck(rowOf(r.route, g)!) && !busy ? 'cursor-pointer hover:bg-white/[0.06]' : '', luckRow && luckRow === rowOf(r.route, g) ? 'outline outline-2 outline-amber-400/50' : '']" :title="rowOf(r.route, g) && canLuck(rowOf(r.route, g)!) && !busy ? tr('押すとこの等級で運試し', 'Click for a luck test at this grade') : undefined" @click="rowOf(r.route, g) && !busy && openLuck(rowOf(r.route, g)!)">
               <template v-if="rowOf(r.route, g)">
@@ -438,7 +462,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
           <!-- この道で運試し (道の中で一番安い等級。運試しの欄は一番安い欄の下に出す) -->
           <p v-if="!offRoute(r.route) && !busy && bestIn(r.route)" class="mt-auto pt-3 text-center">
             <button type="button" :data-route-luck-card="r.route" class="g-btn sm" :class="luckRow === bestIn(r.route) ? 'on' : ''" :title="tr(`${tr(r.ja, r.en)}の一番安い等級 (${tr(...GRADE_JA[bestIn(r.route)!.grade])}) で運試し`, `Luck test with ${r.en} at its cheapest grade (${GRADE_JA[bestIn(r.route)!.grade][1]})`)" @click="openLuck(bestIn(r.route))">{{ tr("運試し", "Luck test") }}</button>
-            <button v-if="!(luckRow && luckRow.route === r.route)" type="button" :data-route-place-card="r.route" class="g-btn sm ml-2" :disabled="placing" :title="placeTitle" @click="placeHit(bestIn(r.route))">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
+            <button v-if="!(luckRow && luckRow.route === r.route)" type="button" :data-route-place-card="r.route" class="g-btn sm ml-2" :disabled="placing" :title="placeTitle(bestIn(r.route))" @click="placeHit(bestIn(r.route))">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
           </p>
           <p v-if="placeMiss && !busy && bestIn(r.route)" class="mt-1 text-center text-[11px] text-rose-300">{{ placeMiss === "rune" ? tr("ルーンを嵌められないので置けない", "Can't place it: the rune can't be socketed") : tr("上限の手数までに付かなかった。もう一度押して", "Didn't hit within the use cap. Press again") }}</p>
         </article>
@@ -448,9 +472,9 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
         <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-5 rounded-full bg-amber-400/70" />{{ tr("半分の人が着いた費用", "Half had hit by") }}</span>
         <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-5 rounded-full bg-amber-400/25" />{{ tr("運が悪い 10 人に 1 人", "Unluckiest 1 in 10") }}</span>
         <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-0.5 bg-white/80" />{{ tr("平均", "Average") }}</span>
-        <span>{{ tr(`· エミュレーターと同じ決まりで決まりの始めの状態から ${shownRuns} 人ずつ。値段は今の相場、ベース代と始めの状態を作る費用は入れない`, `· ${shownRuns} runs each from the listed start with the Emulator's rules. Current prices; base and start-state costs not included`) }}</span>
+        <span>{{ tr(`· エミュレーターと同じ決まりで決まりの始めの状態から ${shownText}。値段は今の相場、ベース代と始めの状態を作る費用は入れない`, `· ${shownText} from the listed start with the Emulator's rules. Current prices; base and start-state costs not included`) }}</span>
         <HelpTip :title="tr('比べ方', 'How it compares')" :width="340" class="ml-auto">
-          <p>{{ tr("手 = 打った回数 (お告げは数えない)。費用 = 打った物とお告げの値段の合計。ベース代と始めの状態 (MOD 0 / 1 つのレア) を作る費用は入れていない", "Uses = items used (omens not counted). Cost = currency plus omens. The base and the start state (rare with 0 / 1 mod) are left out") }}</p>
+          <p>{{ tr("手 = 打った回数 (お告げは数えない)。費用 = 打った物とお告げの値段の合計。ベース代と始めの状態 (MOD 1 つのレア) を作る費用は入れていない", "Uses = items used (omens not counted). Cost = currency plus omens. The base and the start state (rare with 1 mod) are left out") }}</p>
           <p class="mt-1 text-[var(--exile-color-text-secondary)]">{{ tr("冒涜スパムは入れていない", "Desecration spam is not included") }}</p>
         </HelpTip>
       </p>
