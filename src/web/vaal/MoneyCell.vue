@@ -61,14 +61,17 @@ function reset(): void {
 </script>
 
 <template>
-  <span v-if="!editing" class="vw-mat-v vw-cellm">
+  <!-- 字の形と直す形は同じ升に重ね、大きい方の幅と高さを先に取る (「直す」「閉じる」で表の列も行も動かない、オーナー 12-25「入力しても１ｍｍもずれないでほしい」)。見せない方は visibility で押せない・読まれない -->
+  <span class="vw-slot vw-cell-slot">
+  <span class="vw-mat-v vw-cellm" :class="{ 'vw-keep-hidden': editing }">
     <span class="vw-mat-n" :class="{ 'vw-old': hand }">{{ shown == null ? "—" : `${shown} ${currencyJa(cur)}` }}</span>
-    <button v-if="hand" type="button" class="vw-lnk" :data-ui="`${ui}:clear`" @click="reset">{{ resetText }}</button>
+    <button type="button" class="vw-lnk" :class="{ 'vw-keep-hidden': !hand }" :data-ui="`${ui}:clear`" @click="reset">{{ resetText }}</button>
     <button type="button" class="vw-lnk" :data-ui="`${ui}:edit`" @click="editing = true">{{ tr("直す", "Edit") }}</button>
   </span>
-  <label v-else class="vw-mat-v vw-cellm"><span class="sr-only">{{ label }}</span>
+  <label class="vw-mat-v vw-cellm" :class="{ 'vw-keep-hidden': !editing }"><span class="sr-only">{{ label }}</span>
     <span class="vw-moneyin"><NumStep :model-value="shown" width="w-20" placeholder-text="—" :class="{ 'vw-hand': hand }" @update:model-value="typed($event)" /><UnitPick :model-value="cur" :ui="`${ui}:cur`" :label="`${label} ${tr('の単位', 'currency')}`" @update:model-value="pick" /></span>
-    <button v-if="hand" type="button" class="vw-lnk" :data-ui="`${ui}:clear`" @click="reset">{{ resetText }}</button>
+    <button type="button" class="vw-lnk" :class="{ 'vw-keep-hidden': !hand }" :data-ui="`${ui}:clear`" @click="reset">{{ resetText }}</button>
     <button type="button" class="vw-lnk" :data-ui="`${ui}:done`" @click="editing = false">{{ tr("閉じる", "Done") }}</button>
   </label>
+  </span>
 </template>

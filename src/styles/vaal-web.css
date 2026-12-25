@@ -344,7 +344,7 @@
   [data-vaal-web] .vw-row .vw-row-l { flex: 1 1 100%; }
   [data-vaal-web] .vw-row .vw-row-acts { margin-left: auto; }
   [data-vaal-web] .vw-mats .vw-mat { grid-template-columns: minmax(0, 1fr); }
-  [data-vaal-web] .vw-mats .vw-mat > label { justify-self: end; }
+  [data-vaal-web] .vw-mats .vw-mat > .vw-mat-slot { justify-self: end; }
 }
 /* 12-23 この答えに使った値 (StepInputs.vue、素材の単価・確率の前提を答えの下へ): 札の頭の 1 つ目の畳みは上の線を引かない */
 [data-vaal-web] .vw-inputs > .vw-subrow + .vw-fold { margin-top: 6px; padding-top: 0; border-top: 0; }
@@ -354,3 +354,24 @@
 [data-vaal-web] .vw-need-note { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--exile-color-accent-focus); }
 /* 収支の「直す」から移ってきた上の欄 (A-35 12-23: 値段は上 1 か所)。入れる印 (vw-need) と同じ色で、数秒で消える */
 [data-vaal-web] .vw-jumped { outline: 2px dashed var(--exile-color-accent-focus); outline-offset: 2px; border-radius: 6px; box-shadow: 0 0 0 4px var(--exile-color-accent-soft); }
+/* 入力で 1 px も動かさない (オーナー 12-25「入力しても１ｍｍもずれないでほしい」): 出入りする札・文は場所を取ったまま見せない (vw-keep-hidden)、
+   入れ替わる字は同じ升に重ねて一番大きい物の幅と高さを取る (vw-slot) */
+[data-vaal-web] .vw-keep-hidden { visibility: hidden; }
+[data-vaal-web] .vw-slot { display: inline-grid; }
+[data-vaal-web] p.vw-slot { display: grid; }
+[data-vaal-web] .vw-slot > * { grid-area: 1 / 1; }
+[data-vaal-web] .vw-subrow-r { display: inline-flex; align-items: center; gap: 10px; }
+[data-vaal-web] .vw-mat-slot > *, [data-vaal-web] .vw-cell-slot > * { justify-content: flex-end; }
+/* 答えの置き場の文と答えは同じ高さを先に取る (3 つ目の値段を打つと下の比べ方の段が 80px 下がっていた、オーナー 12-25「入力しても１ｍｍもずれないでほしい」)。
+   道の名前 + 大きな数字 + 1 行の添え字の高さ。出品なしの添え字が足される時だけ 1 行伸びる */
+[data-vaal-web] .vw-res .vw-hero { min-height: 114px; }
+[data-vaal-web] .vw-res .vw-res-wait { min-height: 114.25px; }
+/* 収支の表は列の幅を先に決める (中身で列が動かない)。単価・売値の列は「その他」の売値を直す形 (欄 + 単位 + 値段に戻す + 閉じる) が入る幅 */
+[data-vaal-web] .vw-tbl-fixed { table-layout: fixed; }
+[data-vaal-web] .vw-tbl-fixed .vw-col-each { width: 17rem; }
+[data-vaal-web] .vw-tbl-fixed .vw-col-per { width: 5.5rem; }
+[data-vaal-web] .vw-tbl-fixed .vw-col-used { width: 7.5rem; }
+[data-vaal-web] .vw-tbl-fixed .vw-col-cost { width: 8rem; }
+/* 収支の下の大きな数は幅を先に取る (数の桁で横の説明が動き、折り返しが替わっていた) */
+[data-vaal-web] .vw-sum > div:nth-of-type(1) { flex: 0 0 13rem; }
+[data-vaal-web] .vw-sum > div:nth-of-type(2) { flex: 0 0 10rem; }

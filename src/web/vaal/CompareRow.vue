@@ -59,8 +59,11 @@ const atMax = computed(() => budgetMax.value != null && (props.v.budgetTyped.val
         <span v-else class="vw-moneyin" :class="{ 'vw-need': v.budgetNeed.value }" data-vaal-budget>
           <NumStep v-model="budgetNum" :max="budgetMax" width="w-24" placeholder-text="—" />
           <UnitPick :model-value="v.budgetTyped.value.c" ui="vaal-budget-cur" :label="tr('予算の単位', 'Budget currency')" @update:model-value="setBudgetCur" />
-          <small v-if="atMax" class="vw-dim whitespace-nowrap" data-vaal-budget-max>{{ tr(`${BUDGET_MAX_DIVINE} ${currencyJa("divine")}まで`, `Max ${BUDGET_MAX_DIVINE} ${currencyJa("divine")}`) }}</small>
-          <b v-if="v.budgetNeed.value" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b>
+          <!-- 上限の字と入れる印は同じ升に重ねて場所を取ったまま (出入りで横が動かない、オーナー 12-25「入力しても１ｍｍもずれないでほしい」) -->
+          <span class="vw-slot vw-budget-slot">
+            <small class="vw-dim whitespace-nowrap" :class="{ 'vw-keep-hidden': !atMax }" :aria-hidden="!atMax" data-vaal-budget-max>{{ tr(`${BUDGET_MAX_DIVINE} ${currencyJa("divine")}まで`, `Max ${BUDGET_MAX_DIVINE} ${currencyJa("divine")}`) }}</small>
+            <b class="vw-need-tag" :class="{ 'vw-keep-hidden': !v.budgetNeed.value }" :aria-hidden="!v.budgetNeed.value">{{ tr("ここに入れる", "Type here") }}</b>
+          </span>
         </span>
       </span>
     </div>

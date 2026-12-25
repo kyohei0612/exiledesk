@@ -103,9 +103,11 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
         <button type="button" class="vw-lnk" data-ui="vaal-ledger-reset" @click="E.zeroCounts">{{ tr("全部 0 に", "Reset all") }}</button>
       </div>
       <!-- 売れた数は打つまで期待値が薄く出ているだけ (覚えはジェムごとの帳簿)。打っていない欄は入れる印 (U-31) -->
-      <p v-if="E.pending.value.size || E.sales.value.some((x) => x.override == null)" class="vw-need-note" data-vaal-need>{{ tr("破線の欄に、実際の数を入れる (空のままなら期待値で数える)", "Type your real counts into the dashed boxes (blank = expected)") }}</p>
+      <!-- 打ち終えても場所は残す (消えると下の表が上がる、オーナー 12-25「入力しても１ｍｍもずれないでほしい」) --><p class="vw-need-note" :class="{ 'vw-keep-hidden': !(E.pending.value.size || E.sales.value.some((x) => x.override == null)) }" data-vaal-need>{{ tr("破線の欄に、実際の数を入れる (空のままなら期待値で数える)", "Type your real counts into the dashed boxes (blank = expected)") }}</p>
       <div class="overflow-x-auto">
-        <table class="vw-tbl">
+        <!-- 列の幅は先に決める (数を打つ・道が替わるたびに中身に合わせて列が 117px まで動いていた、オーナー 12-25「入力しても１ｍｍもずれないでほしい」)。スマホは表を札に積むので効かない -->
+        <table class="vw-tbl vw-tbl-fixed">
+          <colgroup><col /><col class="vw-col-each" /><col class="vw-col-per" /><col class="vw-col-used" /><col class="vw-col-cost" /></colgroup>
           <thead>
             <tr><th>{{ tr("使った物", "Used") }}</th><th>{{ tr("単価", "Each") }}</th><th>{{ tr("1 回の数", "Per try") }}</th><th>{{ tr("使った数", "Used") }}</th><th>{{ tr("費用", "Cost") }}</th></tr>
           </thead>

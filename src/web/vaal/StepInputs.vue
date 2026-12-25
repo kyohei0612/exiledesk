@@ -148,16 +148,19 @@ const handCount = computed(() => mats.value.filter((m) => m.hand != null).length
           <div v-for="m in mats" :key="m.key" class="vw-mat" :class="{ 'vw-mat-hand': m.hand != null, 'vw-jumped': jumped === m.key }" :data-vaal-mat-row="m.key">
             <span class="min-w-0" aria-hidden="true">{{ m.label }}<b v-if="m.hand != null" class="vw-mat-tag">{{ tr("直した", "Edited") }}</b></span>
             <!-- ふだんは値と単位を字で出すだけ。行の「直す」を押した行だけ欄と単位のプルダウンに変わる (オーナー 12-22「直すってボタンおしたらそこだけ直せるように」) -->
-            <span v-if="!editMat[m.key]" class="vw-mat-v">
+            <!-- 字の形と直す形は同じ升に重ねて大きい方の幅と高さを先に取る (「直す」「閉じる」で行が動かない、オーナー 12-25「入力しても１ｍｍもずれないでほしい」) -->
+            <span class="vw-slot vw-mat-slot">
+            <span class="vw-mat-v" :class="{ 'vw-keep-hidden': editMat[m.key] }">
               <span class="vw-mat-n" :class="{ 'vw-old': m.hand != null }">{{ m.shown ?? "—" }} {{ currencyJa(m.cur) }}</span>
-              <button v-if="m.hand != null" type="button" class="vw-lnk" data-ui="vaal-mat-clear" @click="resetMat(m.key)">{{ tr("相場に戻す", "Reset") }}</button>
+              <button type="button" class="vw-lnk" :class="{ 'vw-keep-hidden': m.hand == null }" data-ui="vaal-mat-clear" @click="resetMat(m.key)">{{ tr("相場に戻す", "Reset") }}</button>
               <button type="button" class="vw-lnk" data-ui="vaal-mat-edit" @click="editMat[m.key] = true">{{ tr("直す", "Edit") }}</button>
             </span>
-            <label v-else class="whitespace-nowrap vw-mat-v"><span class="sr-only">{{ m.label }}</span>
+            <label class="whitespace-nowrap vw-mat-v" :class="{ 'vw-keep-hidden': !editMat[m.key] }"><span class="sr-only">{{ m.label }}</span>
               <span class="vw-moneyin"><NumStep :model-value="m.shown" width="w-20" placeholder-text="—" :class="{ 'vw-hand': m.hand != null }" @update:model-value="typedMat(m.key, m.cur, $event)" /><UnitPick :model-value="m.cur" :ui="`vaal-mat-cur=${m.key}`" :label="`${m.label} ${tr('の単位', 'currency')}`" @update:model-value="pickMatCur(m.key, m.shown, $event)" /></span>
-              <button v-if="m.hand != null" type="button" class="vw-lnk" data-ui="vaal-mat-clear" @click="resetMat(m.key)">{{ tr("相場に戻す", "Reset") }}</button>
+              <button type="button" class="vw-lnk" :class="{ 'vw-keep-hidden': m.hand == null }" data-ui="vaal-mat-clear" @click="resetMat(m.key)">{{ tr("相場に戻す", "Reset") }}</button>
               <button type="button" class="vw-lnk" data-ui="vaal-mat-done" @click="editMat[m.key] = false">{{ tr("閉じる", "Done") }}</button>
             </label>
+            </span>
             <small :data-vaal-mat-use="m.key">{{ m.useText }}</small>
           </div>
         </div>

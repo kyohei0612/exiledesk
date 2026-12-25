@@ -1,6 +1,6 @@
 <!--
   StepPrices.vue — ヴァールの天秤 (Web) の値段の段 (U-49g、U1T 12-21・B-3 進むと畳まれる 12-22 デザイン部長、オーナー「これで」)
-  ジェムを開いた時に値段 3 つがそろっていれば 1 行の要約に畳む (直すで開く)。開くと ジェムの値段 3 つ (手で打つ + 行ごとに 高貴 / カオス / 神 のプルダウン + トレードへ)、
+  ジェムを決めたらいつも開いて出す (12-25 オーナー、案 A)。頭の ▾ 閉じる で 1 行の要約に畳め (そのジェムの間だけ、直すで開く)。開くと ジェムの値段 3 つ (手で打つ + 行ごとに 高貴 / カオス / 神 のプルダウン + トレードへ)、
   答えの前はジェムの値段 3 つだけ。素材の単価と確率の前提は答えの下の StepInputs.vue (オーナー 12-23「素材出すのは個々から下じゃね？」)。
   道・回数 / 予算・表示通貨は答えのすぐ下 (CompareRow.vue)。値の意味と計算はジェム部長の部品 (ジェムの値段 A-34・素材 A-33・前提 A-32)
 -->
@@ -65,10 +65,13 @@ function setSaleCur(k: SaleKey, c: UnitChoice): void {
 const zeroSale = computed(() => SALE_ROWS.some((r) => g.sale.value[r.key] != null && g.sale.value[r.key]! <= 0));
 /** 値段を打った時刻 (古ければ琥珀)。ジェム部長の saleAge 1 つから */
 const age = computed(() => (g.selected.value ? saleAge(g.selected.value.en) : { at: null, stale: false }));
-/** B-3 (オーナー 12-22「これで」): 値段 3 つがそろったら 1 行の要約に畳む (直すで開く、開いたら開いたまま。ジェムを変えると畳み直す) */
-// 打っている途中で畳まない: ジェムを開いた時に 3 つがそろっていなければ開いたまま (そろえた後もそのジェムの間は開いたまま)
-const editing = ref(false);
-watch(() => g.selected.value?.en, () => (editing.value = !props.v.salesReady.value), { immediate: true });
+/**
+ * ジェムを決めたら値段の段はいつも開いて出す (オーナー 12-25「ジェム決めた後に値段がデフォで閉じられてるんだよね 設計としておかしいよね」→「値段 3 つだけ」、U-49g)。
+ * 頭の「▾ 閉じる」で 1 行の要約に畳め (そろっている時だけ、▸ 直す で開く)。畳んだのはそのジェムの間だけで覚えない (覚えると次のジェムも閉じて出る)。
+ * 前 (12-22 B-3) は 3 つそろっていれば畳んで出し、アプリは取引所から自動で入るのでほぼ毎回閉じていた
+ */
+const editing = ref(true);
+watch(() => g.selected.value?.en, () => (editing.value = true), { immediate: true });
 const folded = computed(() => props.v.salesReady.value && !editing.value);
 /** 収支の「直す」から来た時: 開いてその行へ移り、欄に印を付ける (値段はここ 1 か所、A-35 12-23)。印は数秒で消える */
 const jumped = ref<SaleKey | null>(null);
@@ -84,6 +87,8 @@ watch(() => props.v.editAbove.value, async (j) => {
   if (jumpTimer) clearTimeout(jumpTimer);
   jumpTimer = setTimeout(() => (jumped.value = null), 4000);
 });
+/** まだ入っていない値段 (入れる印、U-31) */
+const needOf = (k: SaleKey): boolean => g.calcSale.value[k] == null && !none(k);
 /** 出品なしの印 (A-34): トレードに 1 件も無い物。買う道は外れ、作って売る道では値段不明で数える。値段を打つと外れる */
 const none = (k: SaleKey): boolean => g.unlisted.value[k] === true;
 /**
@@ -114,13 +119,17 @@ const sumText = computed(() =>
     <div v-if="folded" class="vw-sumrow vw-psum">
       <span class="vw-sum-k">{{ tr("値段", "Prices") }}</span>
       <span class="vw-psum-v">{{ sumText }}</span>
-      <button type="button" class="vw-lnk vw-sum-btn" data-ui="vaal-prices-edit" @click="editing = true">{{ tr("▸ 直す", "▸ Edit") }}</button>
+      <button type="button" class="vw-lnk vw-sum-btn" data-ui="vaal-prices-edit" :aria-expanded="false" @click="editing = true">{{ tr("▸ 直す", "▸ Edit") }}</button>
     </div>
     <template v-else>
     <div class="vw-subrow">
       <h3 class="vw-sec-h">{{ tr("ジェムの値段", "Gem prices") }}<i>{{ v.app ? tr("取引所から自動 · 手で直せる · 売値にも買値にも使う", "Filled from trade · editable · used to sell and to buy") : tr("手で入れる · 売値にも買値にも使う", "Typed by you · used to sell and to buy") }}</i></h3>
       <!-- アプリだけ: 取引所の自動検索の「取り直す」(12-25 アプリの統一。Web は v.app が null) -->
-      <component :is="v.app.head" v-if="v.app?.head" :v="v" />
+      <span class="vw-subrow-r">
+        <component :is="v.app.head" v-if="v.app?.head" :v="v" />
+        <!-- 閉じる (案 A 12-25): そろうまでは畳めないので場所だけ取って見せない (出た時に横が動かない、オーナー「入力しても１ｍｍもずれないでほしい」) -->
+        <button type="button" class="vw-lnk vw-sum-btn" :class="{ 'vw-keep-hidden': !v.salesReady.value }" :aria-hidden="!v.salesReady.value" :tabindex="v.salesReady.value ? undefined : -1" :aria-expanded="true" data-ui="vaal-prices-close" @click="editing = false">{{ tr("▾ 閉じる", "▾ Close") }}</button>
+      </span>
     </div>
     <!-- 売るソケット (A-31s、12-24): 5 = 既定 (宝飾職人のオーブ (完全) を使う) / 2 = 使わない。値段・トレードの条件はそのソケット以上、値段はソケットごとに覚える -->
     <div class="vw-sockets" data-vaal-sockets>
@@ -132,18 +141,20 @@ const sumText = computed(() =>
     </div>
     <div class="vw-rows">
       <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row" :class="{ 'vw-jumped': jumped === row.key }" :data-vaal-sale-row="row.key">
-        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small><component :is="v.app.row" v-if="v.app?.row" :v="v" :row-key="row.key" /><small v-if="row.key === 'quality23' && b23" class="vw-b23" :class="b23.cls" data-vaal-buy23>{{ b23.text }}</small></div>
-        <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': g.calcSale.value[row.key] == null && !none(row.key) }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><b v-if="g.calcSale.value[row.key] == null && !none(row.key)" class="vw-need-tag">{{ tr("ここに入れる", "Type here") }}</b><b v-else-if="jumped === row.key" class="vw-need-tag">{{ tr("ここで直す", "Edit here") }}</b></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
+        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small><component :is="v.app.row" v-if="v.app?.row" :v="v" :row-key="row.key" /><small v-if="row.key === 'quality23'" class="vw-b23" :class="b23 ? b23.cls : 'vw-keep-hidden'" :aria-hidden="!b23" data-vaal-buy23>{{ b23 ? b23.text : "\u00a0" }}</small></div>
+        <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': needOf(row.key) }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><span class="vw-slot" :aria-hidden="!needOf(row.key) && jumped !== row.key"><b class="vw-need-tag" :class="{ 'vw-keep-hidden': !needOf(row.key) }">{{ tr("ここに入れる", "Type here") }}</b><b class="vw-need-tag" :class="{ 'vw-keep-hidden': needOf(row.key) || jumped !== row.key }">{{ tr("ここで直す", "Edit here") }}</b></span></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
         <span class="vw-row-acts">
         <button type="button" class="vw-trade vw-none" :class="{ on: none(row.key) }" :aria-pressed="none(row.key)" :data-ui="`vaal-sale-none=${row.key}`" :title="tr('トレードに 1 件も無い時に押す。買う道は外し、作る道では値段不明として収支に足さずに数える (値段を打つと外れる)', 'Press when there are none on trade. Routes that buy it are left out; when you make one it is counted as unpriced, not as profit (typing a price clears this)')" @click="g.setSaleNone?.(row.key, !none(row.key))">{{ tr("出品なし", "Not listed") }}</button>
         <a v-if="g.tradeUrl(row.key)" class="vw-trade" :data-ui="`vaal-trade=${row.key}`" :href="g.tradeUrl(row.key) ?? undefined" target="_blank" rel="noopener" @click="onTradeLinkClick($event, g.tradeUrl(row.key))">{{ tr("トレードへ ↗", "Trade ↗") }}</a>
         </span>
       </div>
     </div>
-    <p v-if="zeroSale" class="vw-old vw-age" data-ui="vaal-sale-zero">{{ tr("0 は使えません (空と同じ未入力として扱います)", "0 can't be used (treated as not entered)") }}</p>
     <HomeAppTradeNote class="mt-1" />
-    <!-- アプリは取った時刻を頭の「取り直す」の横に出す (打った時刻は無い) -->
-    <p v-if="!v.app" :class="age.stale ? 'vw-old' : 'vw-dim'" class="vw-age">{{ tr("値段を打ったのは", "Prices typed") }} {{ age.at ? fmtWhen(age.at) : "—" }}</p>
+    <!-- 0 の注意と打った時刻は同じ 1 行の場所に重ねる (出入りで下が動かない、オーナー 12-25「入力しても１ｍｍもずれないでほしい」)。アプリは取った時刻を頭の「取り直す」の横に出す (打った時刻は無い) -->
+    <p class="vw-age vw-slot">
+      <span class="vw-old" :class="{ 'vw-keep-hidden': !zeroSale }" :aria-hidden="!zeroSale" data-ui="vaal-sale-zero">{{ tr("0 は使えません (空と同じ未入力として扱います)", "0 can't be used (treated as not entered)") }}</span>
+      <span v-if="!v.app" :class="[age.stale ? 'vw-old' : 'vw-dim', { 'vw-keep-hidden': zeroSale }]">{{ tr("値段を打ったのは", "Prices typed") }} {{ age.at ? fmtWhen(age.at) : "—" }}</span>
+    </p>
 
     </template>
   </section>
