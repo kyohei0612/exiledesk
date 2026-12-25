@@ -2,7 +2,7 @@
   PriceChart.vue — カレンシー相場の品の値段の推移の線 (poe.ninja の品の頁の形、2026-12-21 オーナー「クリックで忍者よろしく値段の推移見ようか」)
   点は古い → 新しい (日ごと、48 時間は毎時、A-17b)。縦は値段 (表示通貨)、横は日付 (毎時の時は時刻も)。点にカーソルでその時の値段。アプリと Web (embedded) で共有。
   縦の目盛りと左上に通貨 (神 / カオス / 高貴、英語は div / c / ex。表示通貨を替えると一緒に替わる、オーナー 12-21「この推移ってカオス？神？」→「出して」)。
-  下の日付の札は多くても 8 つに間引く。点の丸は 31 点までだけ描く (多い時はカーソルの所だけ)
+  下の日付の札は多くても 8 つ (毎時は 5 つで時刻だけ、日が替わる所と最初は日付も) に間引く。点の丸は 31 点までだけ描く (多い時はカーソルの所だけ)
 -->
 <script setup lang="ts">
 import { computed, ref } from "vue";
@@ -29,8 +29,15 @@ const geo = computed(() => {
   const ticks = [0, 0.5, 1].map((k) => ({ y: y(lo + (hi - lo) * k), label: `${fmt(lo + (hi - lo) * k)} ${props.unit}` }));
   const fmtT = (t: number) => (props.hourly ? new Date(t).toLocaleString(undefined, { month: "numeric", day: "numeric", hour: "numeric" }) : new Date(t).toLocaleDateString(undefined, { month: "numeric", day: "numeric" }));
   const days = pts.map((p, i) => ({ x: x(i), label: fmtT(p.t) }));
-  const every = Math.max(1, Math.ceil(pts.length / 8));
-  const marks = days.filter((_, i) => (pts.length - 1 - i) % every === 0);
+  // 下の札: 毎時は 5 つまでにして時刻だけ (日が替わる所と最初だけ日付も)。「月/日 時」を 8 つ並べると狭い右の欄でくっついた (要望 a2f0b28e)
+  const every = Math.max(1, Math.ceil(pts.length / (props.hourly ? 5 : 8)));
+  const idx = pts.map((_, i) => i).filter((i) => (pts.length - 1 - i) % every === 0);
+  const dayOf = (t: number) => new Date(t).toDateString();
+  const hourOnly = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: "numeric" });
+  const marks = idx.map((i, k) => ({
+    x: days[i]!.x,
+    label: !props.hourly || k === 0 || dayOf(pts[i]!.t) !== dayOf(pts[idx[k - 1]!]!.t) ? days[i]!.label : hourOnly(pts[i]!.t),
+  }));
   const up = pts[pts.length - 1]!.v >= pts[0]!.v;
   return { H, x, y, line, area, ticks, days, marks, dots: pts.length <= 31, up };
 });
@@ -53,8 +60,8 @@ const geo = computed(() => {
     <!-- 目盛りの字は SVG の外 (縮めても字が潰れない) -->
     <span v-for="(k, i) in geo.ticks" :key="'t' + i" class="absolute left-0 -translate-y-1/2 text-[10px] tabular-nums text-[var(--exile-color-text-tertiary)]" :style="{ top: `${(k.y / geo.H) * 100}%` }">{{ k.label }}</span>
     </div>
-    <div class="flex justify-between text-[10px] text-[var(--exile-color-text-tertiary)]" :style="{ paddingLeft: `${(PAD.l / W) * 100}%` }">
-      <span v-for="(d, i) in geo.marks" :key="'l' + i">{{ d.label }}</span>
+    <div class="flex justify-between gap-2 text-[10px] text-[var(--exile-color-text-tertiary)]" :style="{ paddingLeft: `${(PAD.l / W) * 100}%` }">
+      <span v-for="(d, i) in geo.marks" :key="'l' + i" class="whitespace-nowrap">{{ d.label }}</span>
     </div>
     <div v-if="hover !== null" class="pointer-events-none absolute top-1 right-2 rounded bg-black/70 px-2 py-1 text-[12px] tabular-nums">
       {{ geo.days[hover]!.label }} · {{ fmt(points[hover]!.v) }} {{ unit }}

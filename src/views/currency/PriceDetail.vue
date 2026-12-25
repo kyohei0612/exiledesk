@@ -70,6 +70,15 @@ const note = computed(() =>
       : tr("日ごとの値段 (poe.ninja の 7 日の線)。48 時間はサーバーに推移が貯まってから。", "Daily price (poe.ninja 7-day line). 48 hours after the server has collected the history."),
 );
 const rec = computed(() => props.item.bestPay ?? null);
+/** 見出しの倍率は選んだ期間の物: 48 時間は線の最初と最後から、7 日は表の 7 日の変化 (要望 a2f0b28e: 48 時間でも「7 日」のままだった) */
+const shown = computed(() => {
+  if (span.value === "48h") {
+    const p = points.value;
+    const a = p[0]?.v, b = p[p.length - 1]?.v;
+    return { change: a && b !== undefined && p.length >= 2 ? (b / a - 1) * 100 : null, label: tr("48 時間", "48 hours") };
+  }
+  return { change: props.change, label: tr("7 日", "7 days") };
+});
 </script>
 
 <template>
@@ -80,7 +89,7 @@ const rec = computed(() => props.item.bestPay ?? null);
         <p class="text-[16px] text-[var(--exile-color-text-primary)]">{{ name ?? rankingName(item.text) }}</p>
         <p class="mt-0.5 flex flex-wrap items-baseline gap-x-3 text-[13px] tabular-nums">
           <span class="text-[18px] text-[var(--exile-color-accent-focus)]">{{ fmt(price) }} <span class="text-[12px]">{{ currencyJa(unit) }}</span></span>
-          <span v-if="change !== null" :class="change < 0 ? 'text-red-400' : 'text-emerald-400'">{{ fmtPct(change) }} <span class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr("7 日", "7 days") }}</span></span>
+          <span v-if="shown.change !== null" :class="shown.change < 0 ? 'text-red-400' : 'text-emerald-400'">{{ fmtPct(shown.change) }} <span class="text-[11px] text-[var(--exile-color-text-tertiary)]">{{ shown.label }}</span></span>
         </p>
         <p v-if="rec" class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("取引の推奨", "Trade in") }} {{ fmt(rec.perUnit) }}{{ tr("/個", "/ea") }} {{ currencyJa(rec.currency) }}</p>
       </div>
