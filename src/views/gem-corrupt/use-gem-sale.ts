@@ -209,6 +209,15 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
     }
     retryWhenFree.value = false;
     const gem = selected.value;
+    // 他 (自動巡回・一括取得など) が使っている間は始めず、空いたら自動で取る (下の watch。A-34、12-25 アプリ 1.0.33:
+    // 起動時に前のジェムを開き直すと起動時の自動巡回とぶつかり、「再開待ち」のまま売値が入らなかった)。
+    // 取る本数は選んだ時の 1 回分のまま (待つだけで増やさない、A-40)
+    const other = tradeLock.busyOther("gem-corrupt");
+    if (other) {
+      tradeTrace(`ジェムコラプトの賭け: ${other} が使用中なので、空いたら取る [${why}: ${gem.en}]`);
+      retryWhenFree.value = true;
+      return;
+    }
     // 取引所を使えるのは 1 つだけ (オーナー 2026-09-27)。他が使っていれば始めず「再開」にする
     if (!tradeLock.begin("gem-corrupt", () => { retryWhenFree.value = false; abandonFetch(); }, `${why}: ${gem.en}`)) return;
     const ticket = tradeLock.ticket();
@@ -255,6 +264,14 @@ export function useGemSale({ selected, tradeLeague, spiritBump, baseBump, fetchE
     (secs) => {
       // 中止した物は勝手に取り直さない (2026-09-28 オーナー「中止にならない」: 中止の後も待ちが明けると走り出していた)
       if (secs === 0 && retryWhenFree.value && selected.value && !pricing.value && !tradeLock.isPaused("gem-corrupt")) void fetchSalePrices(false, "待ちが明けた");
+    },
+  );
+  // 他の機能・裏の取得が取引所を離した瞬間に、待っていた分を取る (上の「使用中なので空いたら取る」、12-25)。
+  // 中止を押した物は retryWhenFree が消えるので走らない
+  watch(
+    () => tradeLock.busyOther("gem-corrupt"),
+    (other) => {
+      if (!other && retryWhenFree.value && selected.value && !pricing.value && !isRateLimited()) void fetchSalePrices(false, "取引所が空いた");
     },
   );
   // オーナー指示 (2026-09-12): ジェムを選んだら自動で取る。ソケット条件を変えた時も取り直す。

@@ -65,6 +65,9 @@ watch(pendingGemCorrupt, (en) => {
   if (!gem) return;
   vaalTab.value = "calc";
   if (v.g.selected.value?.en !== gem.en) v.openGem(gem);
+  // 開き直しで同じジェムが開いていて、まだ取引所の値を取れていない (巡回とぶつかった・中止した) 時は取る。
+  // 取れている時は取り直さない (本数を増やさない、A-40)。12-25 オーナー「計算ボタン押したら勝手に値段入れてくれてた」
+  else if (!v.g.pricing.value && Object.values(v.g.saleInfo.value).every((r) => r == null)) void v.g.fetchSalePrices(false, "監視の計算 ↗ を押した");
   void nextTick(() => root.value?.closest<HTMLElement>("[data-vaal-scroller]")?.scrollTo({ top: 0 }));
 }, { immediate: true });
 /** アプリの窓の中では target=_blank のリンクを外のブラウザで開く (Web の部品はそのまま <a> を使う) */
