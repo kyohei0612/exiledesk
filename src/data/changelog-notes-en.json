@@ -1,4 +1,8 @@
 {
+  "1.0.49": [
+    "Fixed the time labels under the 48-hour chart in Currency Prices overlapping each other",
+    "Fixed the change shown in an item's header in Currency Prices still saying \"7 days\" when 48 hours was selected; it now follows the chosen range"
+  ],
   "1.0.48": [
     "Vaal Scales: profit-and-loss costs now use the same currency as the material unit prices, and the budget cap is 500 divine",
     "Vaal Scales: items with no trade listings are marked \"no listing\"; routes that can't be bought show why, and craft routes show the break-even price (profit if each sells above X divine)",

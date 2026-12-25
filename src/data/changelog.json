@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.49",
+  "date": "2026-12-25",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "カレンシー相場の 48 時間のグラフで、下の時刻の札が重ならないようにしました",
+    "en": "Fixed the time labels under the 48-hour chart in Currency Prices overlapping each other"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "カレンシー相場の品の見出しの変化の割合が、48 時間を選んでいても「7 日」のままだったのを、選んだ期間の値にしました",
+    "en": "Fixed the change shown in an item's header in Currency Prices still saying \"7 days\" when 48 hours was selected; it now follows the chosen range"
+   }
+  ]
+ },
+ {
   "v": "1.0.48",
   "date": "2026-12-25",
   "items": [
@@ -790,24 +808,6 @@
     "area": "",
     "text": "3 属性の胴の「受ける発火の持続時間」が「増加」と逆に出ていたのを直しました",
     "en": "Fixed \"Ignite Duration on you\" on tri-attribute body armours showing as \"increased\" instead of \"reduced\""
-   }
-  ]
- },
- {
-  "v": "1.0.9",
-  "date": "2026-12-15",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "フォーカスの「スペルダメージが上昇する」の値が、レベル 25・40・55 の段で 10 倍になっていたのを直しました",
-    "en": "Fixed Focus \"more Spell Damage\" values, which were 10x too high on the level 25, 40 and 55 tiers"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ベースの装備条件・ルーンフォージ版のレベル・ベルトのフラスコのチャージ・一部のソウルコアとエッセンスの値と MOD のタグを、PoE2 1.0 のデータに合わせました",
-    "en": "Matched base requirements, Runeforged levels, belt flask charge generation, some Soul Core and Essence values, and some modifier tags to PoE2 1.0 data"
    }
   ]
  }
