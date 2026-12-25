@@ -84,7 +84,7 @@ function stageHelpBase(key: string, data: PatchData | null, item: StageItem | nu
   if (key === "reveal") {
     return [
       tr("骨 (冒涜) で付いた**未発現の MOD** を見て、候補 **3 つから 1 つ選ぶ** (カレンシーは要らない)", "Look at the **Unrevealed mod** from a Bone (Desecration) and **pick 1 of 3** options (no currency needed)"),
-      tr("候補は勢力のお告げを掛けていればその勢力の MOD だけ。アビスの反響のお告げを掛けると、3 つを 1 回だけ引き直せる", "With a faction Omen the options are that faction's mods only. Omen of Abyssal Echoes lets you reroll the 3 once"),
+      tr("勢力のお告げを掛けて打った骨なら、候補はその勢力の MOD から引き、足りない分は一般 MOD で埋める (候補は骨を打った時に決まる)。アビスの反響のお告げを掛けると、3 つを 1 回だけ引き直せる", "If the Bone was used with a faction Omen, options are drawn from that faction's mods and any shortfall is filled with normal mods (set when the Bone is used). Omen of Abyssal Echoes lets you reroll the 3 once"),
     ];
   }
   const oh = omenHelp(key);
@@ -128,23 +128,23 @@ function stageHelpBase(key: string, data: PatchData | null, item: StageItem | nu
         return [
           "Adds 1 **Unrevealed Desecrated mod** to a **Rare** (only 1 Desecrated mod per item)",
           "Side: if both sides have room, **50/50**; if only one has room, that side. If both are full, it removes **1 non-fractured mod at random** (equal chance) and adds to that side (Craft of Exile, poe2wiki)",
-          `On reveal you **pick 1 of 3 options**. Desecrated-only mods: ${exPct((n) => (n > 1 ? " options" : " option"))} (always at least 1); the rest are normal mods by weight (no duplicate groups)`,
+          key === "desecrate_gnawed" ? "On reveal you **pick 1 of 3 options**, all normal mods by weight (no duplicate groups). No Desecrated-only mods (see below)" : `On reveal you **pick 1 of 3 options**. Desecrated-only mods: ${exPct((n) => (n > 1 ? " options" : " option"))} (always at least 1); the rest are normal mods by weight (no duplicate groups)`,
           key === "desecrate_ancient" ? `Ancient Jawbone / Rib / Collarbone: options only from tiers with mod level ${ANCIENT_BONE_FLOOR}+` : "",
-          key === "desecrate_gnawed" ? `Gnawed Jawbone / Rib / Collarbone: only for **Item Level ${GNAWED_MAX_ILVL} or lower** (game data). Same options as Preserved ones` : "",
+          key === "desecrate_gnawed" ? `Gnawed Jawbone / Rib / Collarbone: only for **Item Level ${GNAWED_MAX_ILVL} or lower** (game data). Desecrated-only mods are all level ${GNAWED_MAX_ILVL + 1} and with this Bone they follow the item level rule, so they never appear` : "",
           key === "desecrate_altered" ? "Altered Collarbone: options also include **Otherworldly mods** (jewellery only)" : "",
           boneEn ? `Abyssal Bone used for this base: ${boneEn}` : "",
-          "Omens: Sinistral / Dextral Necromancy (side) / Sovereign, Liege, Blackblooded (faction) / Putrefaction (works alone: replaces all mods with up to 6 Unrevealed Desecrated mods and corrupts; other Omens stay unused) / Abyssal Echoes (reroll the reveal)",
+          "Omens: Sinistral / Dextral Necromancy (side) / Sovereign, Liege, Blackblooded (faction mods guaranteed) / Putrefaction (works alone: replaces all non-Fractured mods with up to 6 Unrevealed Desecrated mods and corrupts; other Omens stay unused) / Abyssal Echoes (reroll the reveal)",
         ].filter(Boolean);
       }
       return [
         "**レア** に **未発現の冒涜 MOD** を 1 つ付ける (冒涜の MOD はアイテムに 1 つまで)",
         "付く側: 両側が空いていれば **半々**、片側だけ空いていればその側。両側が埋まっていれば、フラクチャー以外の MOD から **等しく 1 つ** 消して、消した側に付ける (Craft of Exile・poe2wiki)",
-        `発現で **候補 3 つから 1 つ選ぶ**。冒涜専用の MOD は ${exPct(() => " 個")} (必ず 1 個は入る)、残りは一般 MOD から重みで (系統の被りなし)`,
+        key === "desecrate_gnawed" ? "発現で **候補 3 つから 1 つ選ぶ**。候補はみな一般 MOD から重みで (系統の被りなし)。冒涜専用の MOD は出ない (下の行)" : `発現で **候補 3 つから 1 つ選ぶ**。冒涜専用の MOD は ${exPct(() => " 個")} (必ず 1 個は入る)、残りは一般 MOD から重みで (系統の被りなし)`,
         key === "desecrate_ancient" ? `${(item && jaOfPriceKey(key, item.cls)) || "古代の骨"}: 候補は MOD レベル ${ANCIENT_BONE_FLOOR} 以上のティアだけ` : "",
-        key === "desecrate_gnawed" ? `噛み切られた骨: **アイテムレベル ${GNAWED_MAX_ILVL} 以下** にだけ使える (クライアントの表)。候補は保存された骨と同じ` : "",
+        key === "desecrate_gnawed" ? `噛み切られた骨: **アイテムレベル ${GNAWED_MAX_ILVL} 以下** にだけ使える (クライアントの表)。冒涜専用の MOD は段がみな ${GNAWED_MAX_ILVL + 1} で、この骨の時はアイテムレベルを見るので候補に出ない` : "",
         key === "desecrate_altered" ? "変質した鎖骨: 候補に **異界の MOD** も入る (アクセサリーだけ)" : "",
         bone ? `このベースで使う骨: ${bone}` : "",
-        "お告げ: 左右のネクロマンシー (側) / 支配者・君主・ブラックブラッド (勢力で絞る) / 腐食 (単体で効く: 全部の MOD を未発現の冒涜 MOD 最大 6 個に置き換えてコラプト。一緒に掛けた他のお告げは使わずに残る) / アビスの反響 (発現の引き直し)",
+        "お告げ: 左右のネクロマンシー (側) / 支配者・君主・ブラックブラッド (勢力の MOD を保証) / 腐食 (単体で効く: フラクチャー以外の MOD を全部未発現の冒涜 MOD 最大 6 個に置き換えてコラプト。一緒に掛けた他のお告げは使わずに残る) / アビスの反響 (発現の引き直し)",
       ].filter(Boolean);
     }
   }
