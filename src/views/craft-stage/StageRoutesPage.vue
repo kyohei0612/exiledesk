@@ -32,6 +32,7 @@ import BusyTag from "../../components/ui/BusyTag.vue";
 import DataNote from "../../components/ui/DataNote.vue";
 import { isSpamRoute, pickOf, spamPick, spamPickable, type SpamRoute } from "../../state/emulator/spam-pick";
 import StageRoutePick from "./StageRoutePick.vue";
+import { SPAM_PEOPLE } from "../../state/emulator/emu-rule-table";
 
 const GRADE_JA: Record<Grade, [string, string]> = { perfect: ["完全", "Perfect"], greater: ["上級", "Greater"], base: ["無印", "Regular"] };
 /**
@@ -472,10 +473,14 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
         <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-5 rounded-full bg-amber-400/70" />{{ tr("半分の人が着いた費用", "Half had hit by") }}</span>
         <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-5 rounded-full bg-amber-400/25" />{{ tr("運が悪い 10 人に 1 人", "Unluckiest 1 in 10") }}</span>
         <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-0.5 bg-white/80" />{{ tr("平均", "Average") }}</span>
-        <span>{{ tr(`· エミュレーターと同じ決まりで決まりの始めの状態から ${shownText}。値段は今の相場、ベース代と始めの状態を作る費用は入れない`, `· ${shownText} from the listed start with the Emulator's rules. Current prices; base and start-state costs not included`) }}</span>
+        <span>{{ fromItem
+          ? tr(`· エミュレーターと同じ決まりで今のアイテムから (カオスだけ) ${shownText}。値段は今の相場、ベース代は入れない (フラクチャーだけの時は頭の高貴 1 回の値段を入れる)`, `· ${shownText} from the current item (Chaos only) with the Emulator's rules. Current prices; base cost not included (if only fractured mods, the first Exalted Orb is included)`)
+          : tr(`· エミュレーターと同じ決まりで決まりの始めの状態 (増強は白のベース・カオスは MOD 1 つのレア) から ${shownText}。値段は今の相場、ベース代とカオスの始めのレアを作る費用は入れない`, `· ${shownText} from the listed start (Augment: white base, Chaos: rare with 1 mod) with the Emulator's rules. Current prices; base cost and making the Chaos start rare not included`) }}</span>
         <HelpTip :title="tr('比べ方', 'How it compares')" :width="340" class="ml-auto">
-          <p>{{ tr("手 = 打った回数 (お告げは数えない)。費用 = 打った物とお告げの値段の合計。ベース代と始めの状態 (MOD 1 つのレア) を作る費用は入れていない", "Uses = items used (omens not counted). Cost = currency plus omens. The base and the start state (rare with 1 mod) are left out") }}</p>
-          <p class="mt-1 text-[var(--exile-color-text-secondary)]">{{ tr("冒涜スパムは入れていない", "Desecration spam is not included") }}</p>
+          <p>{{ tr("手 = 打った回数 (お告げは数えない)。費用 = 打った物とお告げの値段の合計。ベース代はどの道も入れない", "Uses = items used (omens not counted). Cost = currency plus omens. The base cost is left out on every route") }}</p>
+          <p class="mt-1">{{ tr("増強は白のベースから変成も数える。カオスは始めの状態 (MOD 1 つのレア) を作る費用を入れない。今のアイテムから始める時はそのアイテムから数える (フラクチャーだけなら頭の高貴 1 回も入れる)", "Augment counts the Transmutation from the white base. Chaos leaves out making the start state (rare with 1 mod). From the current item, counting starts there (if only fractured mods, the first Exalted Orb is included)") }}</p>
+          <p class="mt-1">{{ tr(`道の札ごとに回す / 回さないと人数 (${SPAM_PEOPLE.pcChoices.join("・")} 人、既定 ${SPAM_PEOPLE.pcDefault} 人) を選べる。スマホは ${SPAM_PEOPLE.phone} 人で両方回す。${SPAM_PEOPLE.byPlaceMax} 人以下は何位、超えたら % で出す`, `Each route card can be switched on / off and set to ${SPAM_PEOPLE.pcChoices.join(" / ")} runs (default ${SPAM_PEOPLE.pcDefault}). On phones both routes run with ${SPAM_PEOPLE.phone}. Up to ${SPAM_PEOPLE.byPlaceMax} runs shows a place, more shows a %`) }}</p>
+          <p class="mt-1 text-[var(--exile-color-text-secondary)]">{{ tr("高貴スパムと冒涜スパムは入れていない", "Exalt spam and Desecration spam are not included") }}</p>
         </HelpTip>
       </p>
     </div>
