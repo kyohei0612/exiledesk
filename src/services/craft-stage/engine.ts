@@ -30,7 +30,7 @@ export { revealPool } from "./spec/parts-unrevealed";
 export { omenBlock } from "./omen-block";
 
 // アイテムの今を読む
-export { allMods, listOf, room, limitOf, effectiveCls, maxQualityOf, catalystOf, SIDES, sideOfMod, unfracturable } from "./stage-core";
+export { allMods, listOf, room, limitOf, effectiveCls, hasQuality, maxQualityOf, catalystOf, SIDES, sideOfMod, unfracturable } from "./stage-core";
 // その種類のカタリストをこの品に打つ時の今の % と入る上限 (何 % まで入るか)
 export { catalystRoom } from "./stage-core";
 // カタリストの品質が効く品か・品質があるか・神で値が変わる MOD・両側の空きの数
