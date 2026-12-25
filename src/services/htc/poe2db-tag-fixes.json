@@ -341,6 +341,13 @@
    "mana",
    "speed",
    "kurgal_mod"
+  ],
+  "Amulets/Desecrated_AuraEffect": [
+   "aura",
+   "amanamu_mod"
+  ],
+  "Sceptres/PerfectEssence_AuraEffect": [
+   "aura"
   ]
  }
 }
