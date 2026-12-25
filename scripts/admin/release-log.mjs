@@ -8,14 +8,16 @@
  *   node scripts/admin/release-log.mjs <版> deploy [訳]     … 「HH:MM deploy:web 開始 (訳)」→ pnpm deploy:web を回し、出力は release-<版>-deploy[n].txt へ (回すごとに n)
  *                                                             → 「HH:MM deploy:web 済み rc=0」か「HH:MM 止まり: deploy:web rc=n <止めの行>」。終わりの番号は deploy:web の物
  *   node scripts/admin/release-log.mjs <版> done <commit> [中身] … 「HH:MM 済み: 版確認・push (<commit>、中身)」(帯が緑の「出し済み」に替わる)
- *   node scripts/admin/release-log.mjs <版> path           … 置き場 (run.log のパス) を出すだけ
+ *   node scripts/admin/release-log.mjs <版> tidy [中身]       … 後片付け (R-03 ②) の最後に「HH:MM 後片付け 済み (印を消した・中身)」(帯の後片付けの段が済みに。
+ *                                                             出しの印が残っていれば書かずに止める = 印を先に消す。12-26 1.0.51 で書かずに終わり帯が 87% のまま)
+ *   node scripts/admin/release-log.mjs <版> path          … 置き場 (run.log のパス) を出すだけ
  * 置き場は本体の repo の progress/ (作業場 worktree から回しても本体へ書く。帯は本体の progress/ を読む)。deploy:web は今の場所で回す。
  */
 import { spawn, execFileSync } from "node:child_process";
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { markWhy } from "../_marks.mjs";
-import { DEPLOY_NAME_RE, DONE_RE, LINES, RUN_LINE_RE, VER_RE, WEB_OK_RE, WEB_START_RE, deployName, hmNow, runLogName } from "./release-format.mjs";
+import { markPath, markWhy } from "../_marks.mjs";
+import { DEPLOY_NAME_RE, DONE_RE, LINES, RUN_LINE_RE, TIDY_DONE_RE, VER_RE, WEB_OK_RE, WEB_START_RE, deployName, hmNow, runLogName } from "./release-format.mjs";
 
 const [ver, cmd, ...rest] = process.argv.slice(2);
 const die = (s) => { console.error(`[出しの記録] ${s}`); process.exit(2); };
@@ -51,6 +53,14 @@ if (cmd === "done") {
   const [commit, ...more] = rest;
   if (!commit || !/^[0-9a-f]{7,40}$/.test(commit)) die("done には push した commit (7 桁から) を");
   write(LINES.done(commit, more.join(" ")), DONE_RE);
+  process.exit(0);
+}
+
+if (cmd === "tidy") {
+  // 後片付けの最後の 1 行。出しの印 (G-38) が残っている間は書かない (帯は印が外れるまで「出し済み・印が残っている」を出す)。確かめ用に置き場を替えた時は見ない
+  const fake = resolve(DIR).toLowerCase() !== resolve(realProgress()).toLowerCase();
+  if (!fake && existsSync(markPath("release"))) die(`出しの印が残っている (${markPath("release")})。印を消してから tidy を書く (R-03 ②)`);
+  write(LINES.tidy(rest.join(" ")), TIDY_DONE_RE);
   process.exit(0);
 }
 

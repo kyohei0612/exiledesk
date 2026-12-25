@@ -13,7 +13,7 @@
 |---|---|---|
 | R-01 | 口 | — |
 | R-02 | 印 | src/web/release-flags.ts:RELEASED |
-| R-03 | 印 | scripts/admin/release.mjs:releaseState・scripts/admin/req-shipped.mjs:(頭)・scripts/check-release-tidy.mjs:(頭)・scripts/count-growth.mjs:(頭) |
+| R-03 | 印 | scripts/admin/release-log.mjs:(頭)・scripts/admin/release.mjs:judge・scripts/admin/release.mjs:releaseState・scripts/admin/req-shipped.mjs:(頭)・scripts/check-release-tidy.mjs:(頭) ほか 1 |
 | R-04 | 口 | — |
 | R-05 | 口 | — |
 | R-06 | 印 | scripts/admin/release-steps.mjs:(頭)・scripts/admin/release-steps.mjs:tscCmd・scripts/admin/release-steps.mjs:own・scripts/admin/release.mjs:releaseState・scripts/bump-version.mjs:(頭) ほか 1 |

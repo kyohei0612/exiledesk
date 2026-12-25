@@ -18,7 +18,7 @@ import { stageItems } from "./release-steps.mjs";
 import { releaseSummary, stopFixes } from "./release-summary.mjs";
 import { releaseCopy } from "./release-copy.mjs";
 import { releasePct } from "./release-pct.mjs";
-import { BUMP_RE, SCREEN_RE, TIDY_RE, checkAllBlock, checkAllItems, preStates, stageLines, stageTimes } from "./release-pre.mjs";
+import { BUMP_RE, SCREEN_RE, TIDY_OK, TIDY_RE, checkAllBlock, checkAllItems, preStates, stageLines, stageTimes } from "./release-pre.mjs";
 import { DEPLOY_NAME_RE, DONE_RE, PUSH_DONE_RE, PUSH_RUN_RE, WEB_OK_RE, WEB_START_RE, splitRunLog } from "./release-format.mjs";
 
 /** 置き場の根 (設定はここ 1 か所)。EXILEDESK_RELEASE_NOTES で替えられる (作り物・確かめ用) */
@@ -118,8 +118,8 @@ const STOP_MAP = [
   [/server\/live|Worker/, "worker"],
 ];
 
-/** 段ごとの様子を決める。返り = { stages, current, upload, stopped, done } */
-export function judge({ runLines, deploy, deployAll = deploy, md, pre = {} }) {
+/** 段ごとの様子を決める。marked = 出しの印があるか (false = 外れた。省けば見ない)。返り = { stages, current, upload, stopped, done } */
+export function judge({ runLines, deploy, deployAll = deploy, md, pre = {}, marked }) {
   const L = runLines.map((l) => l.text);
   const any = (re) => L.some((t) => re.test(t));
   const D = plain(deploy); // 今の回 (上げの数・止まり)
@@ -168,6 +168,9 @@ export function judge({ runLines, deploy, deployAll = deploy, md, pre = {} }) {
   // 12-15 の段 (先の見張り・画面の確かめ・版上げ・後片付け、release-pre.mjs)
   Object.assign(st, preStates({ L: runLines, block: pre.block, previewAt: pre.previewAt, webStarted: webStart >= 0 }));
   if (allDone) for (const s of STAGES) if (st[s.id] === "run" && s.id !== "tidy") st[s.id] = "done";
+  // 済んで出しの印が外れた = 後片付けは済み (印を消すのが後片付けの締め、R-03 ②)。run.log に後片付けの行が無い・「後片付けへ」だけの出しも
+  // 100% にそろえる (12-26 オーナー「管理画面も終わったのに87％だよ」。1.0.50・1.0.51 は印を消したが run.log に済みの行が無かった)
+  if (allDone && marked === false && st.tidy !== "fail") st.tidy = "done";
 
   // 後の段に進んでいるのに印の無い前の段 = この出しでは無い段
   const order = STAGES.map((s) => s.id);
@@ -244,9 +247,11 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
   const caSaid = runLines.some((l) => /check-all/.test(l.text) && (webAt == null || l.at < webAt));
   const block = caSaid ? checkAllBlock({ text: read(caP), day, fromAt: startAt0, untilAt: webAt }) : null;
   const previewAt = existsSync(pvP) ? (() => { try { const s = statSync(pvP); return Math.min(s.birthtimeMs || Infinity, s.mtimeMs); } catch { return null; } })() : null;
-  const j = judge({ runLines, deploy, deployAll, md, pre: { block, previewAt } });
+  const j = judge({ runLines, deploy, deployAll, md, pre: { block, previewAt }, marked });
   // 段ごとの時刻 (from・to、ms。帯が分にして箱に出す。手元の記録の時刻だけ、release-pre.mjs)
   const times = stageTimes({ stages: j.stages, L: runLines, block, previewAt, deploy: plain(deploy), deployEndAt: depP ? mtime(depP) : null, day, re: { tsc: TSC_RE, tscOk: TSC_OK_RE, verify: VERIFY_RE, webStart: WEB_START_RE, webOk: WEB_OK_RE, pushDone: PUSH_DONE_RE } });
+  // 後片付けを印が外れた事で済みと読んだ時 (済みの行が無い) は終わりの時刻が無いので時刻を出さない (「〜今」と伸び続けて見えない様に)
+  if (j.done && !marked && !stageLines(runLines, TIDY_OK).length) delete times.tidy;
   j.stages = j.stages.map((s) => (times[s.id] ? { ...s, from: times[s.id].from, to: times[s.id].to } : s));
   // 段の箱のホバーの中身 (段ごとに通る物・確かめる物を 1 行ずつ、出しの台本から機械で、release-steps.mjs)
   // 記録の行の印: 止まり (まだ直っていない = エラーに数える) と、止まり → 直して通過 (経緯として残し、エラーに数えない。オーナー 12-08)
@@ -262,6 +267,10 @@ export function releaseState({ mark, root = NOTES_ROOT, now = Date.now() } = {})
     const st = j.stages.find((s) => s.id === id)?.state ?? "wait";
     const ls = stageLines(runLines, re);
     items[id] = ls.length ? ls.map((l) => ({ label: l.text.length > 120 ? `${l.text.slice(0, 119)}…` : l.text, rule, state: st, note: l.hm })) : [{ label: none, rule, state: st, note: "" }];
+    // 後片付けを印が外れた事で済みと読んだ時 (run.log に済みの行が無い) は、その訳の 1 行を出す
+    if (id === "tidy" && st === "done" && !marked && !stageLines(runLines, TIDY_OK).length) {
+      items.tidy = [...(ls.length ? items.tidy : []), { label: "出しの印が外れた (印を消すのが後片付けの締め。run.log に済みの行が無いので印で読んだ)", rule, state: "done", note: "" }];
+    }
   }
   const startedAt = runLines[0]?.at ?? null;
   const endedAt = j.done ? runLines.at(-1)?.at ?? mtime(mdP) : null;

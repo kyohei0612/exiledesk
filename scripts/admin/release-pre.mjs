@@ -16,7 +16,7 @@ const SCREEN_OK = /(146[01]|本番の作り|開発版の作り|画面の確か�
 export const BUMP_RE = /版上げ|版を上げ|version bump/i;
 const BUMP_OK = /(版上げ|版を上げ).*(commit|済み|した)/;
 export const TIDY_RE = /後片付け|req-shipped|印は?消した|印を消/;
-const TIDY_OK = /後片付け.*済み|印は?消した|印を消した|req-shipped.*(apply|済み)/;
+export const TIDY_OK = /後片付け.*済み|印は?消した|印を消した|req-shipped.*(apply|済み)/;
 
 const TS = /^(\d\d):(\d\d):(\d\d) (.*)$/;
 /** 「HH:MM:SS」→ その日の ms (base より 12 時間以上前なら次の日) */

@@ -44,7 +44,10 @@ export const LINES = {
   webOk: () => "deploy:web 済み rc=0",
   webStop: (rc, why) => `止まり: deploy:web rc=${rc}${why ? ` ${why}` : ""}`,
   done: (commit, more) => `済み: 版確認・push (${commit}${more ? `、${more}` : ""})`,
+  tidy: (more) => `後片付け 済み (印を消した${more ? `・${more}` : ""})`,
 };
+/** 後片付けの済みの行 (帯の release-pre.mjs の TIDY_OK に合う形。書く口 tidy が書く前に確かめる) */
+export const TIDY_DONE_RE = /^後片付け 済み/;
 
 /** 今の日本時間の HH:MM */
 export const hmNow = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(11, 16);
