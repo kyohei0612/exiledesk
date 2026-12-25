@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 /**
- * bump-version.mjs — R-06 版上げの手順の 1 段目
+ * bump-version.mjs — R-06 版上げの手順の 1 段目 (Web の版だけ)
  * --------------------------------------------------------------
- * tauri.conf.json をバージョン SSoT として patch/minor/major を bump し、
- * Cargo.toml と package.json を同期して、bump 後の値を stdout に返す。
+ * package.json の version を Web の版の元にして patch/minor/major を bump し、
+ * 更新履歴 (src/data/changelog.json) を作り直して、bump 後の値を stdout に返す。
+ * src-tauri (アプリの版) には触らない。アプリの版上げは R-40 の別の道。
  *
  * Usage:
- *   node scripts/bump-version.mjs              # patch (X.Y.Z+1)
- *   node scripts/bump-version.mjs patch        # patch (X.Y.Z+1)
- *   node scripts/bump-version.mjs minor        # X.Y+1.0
- *   node scripts/bump-version.mjs major        # X+1.0.0
- *   node scripts/bump-version.mjs 1.2.3        # 任意の値に直指定
+ *   node scripts/bump-version.mjs [patch|minor|major|1.2.3] [--dry-run] [--package <package.json の写し>]
+ *   --dry-run  何も書かず、次の版だけ出す
+ *   --package  版の元と書き先を、写しの package.json にする (確かめ用。更新履歴は作り直さない)
  *
- * 出力: 新バージョン文字列のみ（release.bat が拾って tag 作る）
+ * 出力: 新バージョン文字列のみ
  * --------------------------------------------------------------
  */
 import { readFile, writeFile } from "node:fs/promises";
@@ -22,11 +21,12 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 
-const TAURI_CONF = resolve(ROOT, "src-tauri/tauri.conf.json");
-const CARGO_TOML = resolve(ROOT, "src-tauri/Cargo.toml");
-const PACKAGE_JSON = resolve(ROOT, "package.json");
-
-const arg = process.argv[2] ?? "patch";
+const argv = process.argv.slice(2);
+const dry = argv.includes("--dry-run");
+const pi = argv.indexOf("--package");
+const customPkg = pi >= 0 ? resolve(argv[pi + 1] ?? "") : null;
+const PACKAGE_JSON = customPkg ?? resolve(ROOT, "package.json");
+const arg = argv.find((a, i) => !a.startsWith("--") && argv[i - 1] !== "--package") ?? "patch";
 
 function bump(version, mode) {
   if (/^\d+\.\d+\.\d+$/.test(mode)) return mode;
@@ -36,39 +36,27 @@ function bump(version, mode) {
   return `${maj}.${min}.${pat + 1}`;
 }
 
-async function updateJson(path, version) {
-  const txt = await readFile(path, "utf8");
-  const updated = txt.replace(/"version"\s*:\s*"[^"]+"/, `"version": "${version}"`);
-  await writeFile(path, updated, "utf8");
-}
-
-async function updateCargoToml(path, version) {
-  const txt = await readFile(path, "utf8");
-  // [package] セクションの最初の version = "..." のみ置換
-  const updated = txt.replace(
-    /(\[package\][\s\S]*?\nversion\s*=\s*)"[^"]+"/,
-    `$1"${version}"`,
-  );
-  await writeFile(path, updated, "utf8");
-}
-
-const tauriConf = JSON.parse(await readFile(TAURI_CONF, "utf8"));
-const oldVersion = tauriConf.version;
+const txt = await readFile(PACKAGE_JSON, "utf8");
+const oldVersion = JSON.parse(txt).version;
 const newVersion = bump(oldVersion, arg);
 
 if (oldVersion === newVersion) {
   console.error(`No change (already ${oldVersion})`);
   process.exit(1);
 }
-
-tauriConf.version = newVersion;
-await writeFile(TAURI_CONF, JSON.stringify(tauriConf, null, 2) + "\n", "utf8");
-await updateCargoToml(CARGO_TOML, newVersion);
-await updateJson(PACKAGE_JSON, newVersion);
+if (dry) {
+  process.stdout.write(newVersion);
+  process.exit(0);
+}
+await writeFile(PACKAGE_JSON, txt.replace(/"version"\s*:\s*"[^"]+"/, `"version": "${newVersion}"`), "utf8");
+if (customPkg) {
+  process.stdout.write(newVersion);
+  process.exit(0);
+}
 
 // 更新履歴 (src/data/changelog.json) を新しい版の分まで作り直す (2026-10-10。画面の「更新内容」「更新履歴」の元)
 const { execFileSync } = await import("node:child_process");
 execFileSync(process.execPath, [resolve(HERE, "build-changelog.mjs"), newVersion], { windowsHide: true, cwd: ROOT, stdio: ["ignore", "ignore", "inherit"] });
 
-// stdout は新バージョンだけ（release.bat が `for /f` で拾う）
+// stdout は新バージョンだけ
 process.stdout.write(newVersion);
