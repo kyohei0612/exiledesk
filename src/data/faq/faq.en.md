@@ -18,7 +18,7 @@ No, it is free. The site shows ads to cover its costs.
 
 ## Can I undo a step?
 
-Yes. Press R to undo one step at a time, or use "Reset" to start again from the plain base. If you visit another page and come back in the same tab, you pick up where you left off.
+Yes. Press R to undo one step at a time, or use "Reset" to start again from the plain base. Your work in progress is saved in this browser (never sent to our server), so you pick up where you left off after visiting another page, reloading, or closing and reopening the tab. It is forgotten 24 hours after you last touch it.
 
 ## What is the Spam simulator?
 
@@ -66,7 +66,7 @@ No. They are not included.
 
 ## Where do the market prices come from?
 
-The server fetches prices from poe2scout once an hour and shares the same prices with everyone. The cost of your steps is totalled from these prices automatically.
+The server fetches prices from the poe.ninja economy once an hour (at 15 minutes past) and shares the same prices with everyone. The cost of your steps is totalled from these prices automatically.
 
 ## Can I search the trade site for my item?
 
