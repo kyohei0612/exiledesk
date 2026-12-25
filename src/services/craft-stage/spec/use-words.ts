@@ -27,7 +27,7 @@ function rarityWords(rs: readonly StageRarity[]): Words2 {
 const GROUP: Record<ItemGroup, Words2> = {
   weapon: { ja: "武器", en: "Weapons" }, martial: { ja: "マーシャル武器", en: "Martial Weapons" }, caster: { ja: "ワンド・スタッフ・セプター", en: "Wands, Staves and Sceptres" },
   wandStaff: { ja: "ワンド・スタッフ", en: "Wands and Staves" }, armour: { ja: "防具", en: "Armour" }, jewellery: { ja: "宝飾品", en: "Jewellery" },
-  ringAmulet: { ja: "指輪・アミュレット", en: "Rings and Amulets" }, quiver: { ja: "矢筒", en: "Quivers" }, jewel: { ja: "ジュエル", en: "Jewels" },
+  ringAmulet: { ja: "指輪・アミュレット", en: "Rings and Amulets" }, quiver: { ja: "矢筒", en: "Quivers" }, jewel: { ja: "ジュエル", en: "Jewels" }, tablet: { ja: "石板", en: "Tablets" },
   flask: { ja: "フラスコ", en: "Flasks" }, charm: { ja: "チャーム", en: "Charms" }, gem: { ja: "スキルジェム", en: "Skill Gems" },
   bodyArmour: { ja: "胴の防具", en: "Body Armour" }, shieldLike: { ja: "盾・バックラー・フォーカス", en: "Shields, Bucklers and Foci" }, shield: { ja: "盾", en: "Shields" },
   equipment: { ja: "装備", en: "Equipment" }, belt: { ja: "ベルト", en: "Belts" },

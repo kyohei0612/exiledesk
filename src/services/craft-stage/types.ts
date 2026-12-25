@@ -110,6 +110,8 @@ export interface StageItem {
   implicitRoll?: number;
   /** 暗黙の MOD の値を手で決めた物 (行の番号 → 範囲ごとの値、伸びる前)。暗黙の行の上下のボタン (iset の手)。振り直すと消える */
   implicitFixed?: Record<number, number[]>;
+  /** 石板の使える回数 (古代のインフューザーで +10 された後。無ければベースの暗黙の数、apply-tablet.ts の tabletUsesOf。E-18f) */
+  tabletUses?: number;
   /** 解呪 / サルベージで無くなった (POE2Tube 要望 ⑰-5)。以後何も打てない */
   disposed?: "disenchant" | "salvage";
   /** 解呪 / サルベージで手に入った品質カレンシー (キー → 個数)。シャードは shards の方 */

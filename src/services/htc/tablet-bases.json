@@ -1,0 +1,6626 @@
+{
+ "generated": "2026-12-25",
+ "source": "poe2db 2026-12-25 の石板の頁 8 枚 (us / jp の ModsView・カードの暗黙) + クライアント 1.0 の日本語のベース名",
+ "items": [
+  {
+   "id": "Tablets_breach",
+   "name": "Breach Tablet",
+   "bases": [
+    "Breach Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_breach/MapMonsterEffectiveness_lxq2be",
+      "Tablets_breach/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_breach/MapPackSizeIncrease_lrm0ix",
+      "Tablets_breach/MapMagicPackIncrease_15uobib",
+      "Tablets_breach/MapRarePackIncrease_zgxf1m",
+      "Tablets_breach/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_breach/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_breach/MapExperienceGainIncrease_15rl676",
+      "Tablets_breach/MapAdditionalChests_xx5afk",
+      "Tablets_breach/MapAdditionalEssence_15xgmq1",
+      "Tablets_breach/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_breach/MapAdditionalExile_mtvch0",
+      "Tablets_breach/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_breach/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_breach/MapAdditionalShrine_1wzdbbh",
+      "Tablets_breach/MapAdditionalShrine_lrzpca",
+      "Tablets_breach/MapAdditionalStrongbox_qqmt39",
+      "Tablets_breach/MapAdditionalStrongbox_m095mq",
+      "Tablets_breach/MapAdditionalEssence_o029a",
+      "Tablets_breach/MapAdditionalSpirit_1anj92j",
+      "Tablets_breach/MapAdditionalExile_jqzl1t",
+      "Tablets_breach/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_breach/MapAdditionalModifier_1tdb4k",
+      "Tablets_breach/MapAdditionalUniqueMonsterModifier_1bop66j",
+      "Tablets_breach/BreachHivebloodQuantity_b0nr9q",
+      "Tablets_breach/BreachWombgiftQuantity_1lxkyem",
+      "Tablets_breach/BreachWombgiftLevelChance_gdtzd8",
+      "Tablets_breach/BreachBossChance_14cg3pl",
+      "Tablets_breach/BreachAdditionalRares_1x18w95",
+      "Tablets_breach/BreachRareMonsterPotency_1hoeorf",
+      "Tablets_breach/BreachMonsterQuantity_rx3v9l"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Tablets_expedition",
+   "name": "Expedition Tablet",
+   "bases": [
+    "Expedition Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_expedition/MapMonsterEffectiveness_lxq2be",
+      "Tablets_expedition/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_expedition/MapPackSizeIncrease_lrm0ix",
+      "Tablets_expedition/MapMagicPackIncrease_15uobib",
+      "Tablets_expedition/MapRarePackIncrease_zgxf1m",
+      "Tablets_expedition/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_expedition/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_expedition/MapExperienceGainIncrease_15rl676",
+      "Tablets_expedition/MapAdditionalChests_xx5afk",
+      "Tablets_expedition/MapAdditionalEssence_15xgmq1",
+      "Tablets_expedition/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_expedition/MapAdditionalExile_mtvch0",
+      "Tablets_expedition/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_expedition/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_expedition/MapAdditionalShrine_1wzdbbh",
+      "Tablets_expedition/MapAdditionalShrine_lrzpca",
+      "Tablets_expedition/MapAdditionalStrongbox_qqmt39",
+      "Tablets_expedition/MapAdditionalStrongbox_m095mq",
+      "Tablets_expedition/MapAdditionalEssence_o029a",
+      "Tablets_expedition/MapAdditionalSpirit_1anj92j",
+      "Tablets_expedition/MapAdditionalExile_jqzl1t",
+      "Tablets_expedition/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_expedition/MapAdditionalModifier_1tdb4k",
+      "Tablets_expedition/MapAdditionalUniqueMonsterModifier_1bop66j",
+      "Tablets_expedition/ExpeditionExplosionRadius_mn2p10",
+      "Tablets_expedition/ExpeditionLogbookIncrease_8o1a8e",
+      "Tablets_expedition/ExpeditionRunicMonsters_178wcfo",
+      "Tablets_expedition/ExpeditionIncreasedVerisium_1c7ow0z",
+      "Tablets_expedition/ExpeditionUnearthedRares_cgyt8",
+      "Tablets_expedition/ExpeditionAdditionalSentinels_nzf5zt",
+      "Tablets_expedition/ExpeditionIncreasedMonsterRarity_xt5nk",
+      "Tablets_expedition/ExpeditionFrozenBosses_gcmm04",
+      "Tablets_expedition/ExpeditionBuriedStrongboxes_1pkd5py",
+      "Tablets_expedition/ExpeditionVaalRemnants_1s0vkvn",
+      "Tablets_expedition/ExpeditionChanceForVerisiumRemnant_8atitr",
+      "Tablets_expedition/ExpeditionChanceForTwinnedElites_xkozsc",
+      "Tablets_expedition/Expedition2RunicModPassoverChance_toyoyz"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Tablets_delirium",
+   "name": "Delirium Tablet",
+   "bases": [
+    "Delirium Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_delirium/MapMonsterEffectiveness_lxq2be",
+      "Tablets_delirium/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_delirium/MapPackSizeIncrease_lrm0ix",
+      "Tablets_delirium/MapMagicPackIncrease_15uobib",
+      "Tablets_delirium/MapRarePackIncrease_zgxf1m",
+      "Tablets_delirium/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_delirium/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_delirium/MapExperienceGainIncrease_15rl676",
+      "Tablets_delirium/MapAdditionalChests_xx5afk",
+      "Tablets_delirium/MapAdditionalEssence_15xgmq1",
+      "Tablets_delirium/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_delirium/MapAdditionalExile_mtvch0",
+      "Tablets_delirium/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_delirium/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_delirium/MapAdditionalShrine_1wzdbbh",
+      "Tablets_delirium/MapAdditionalShrine_lrzpca",
+      "Tablets_delirium/MapAdditionalStrongbox_qqmt39",
+      "Tablets_delirium/MapAdditionalStrongbox_m095mq",
+      "Tablets_delirium/MapAdditionalEssence_o029a",
+      "Tablets_delirium/MapAdditionalSpirit_1anj92j",
+      "Tablets_delirium/MapAdditionalExile_jqzl1t",
+      "Tablets_delirium/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_delirium/MapAdditionalModifier_1tdb4k",
+      "Tablets_delirium/MapAdditionalUniqueMonsterModifier_1bop66j",
+      "Tablets_delirium/DeliriumMonsterSplinterIncrease_9gaj22",
+      "Tablets_delirium/DeliriumFogDissipationDelay_6r9t1x",
+      "Tablets_delirium/DeliriumFogPersistence_lp8ak8",
+      "Tablets_delirium/DeliriumDifficultyIncrease_79s3vx",
+      "Tablets_delirium/DeliriumPackSizeIncrease_aacixq",
+      "Tablets_delirium/DeliriumDoodadsIncrease_zfmnzy",
+      "Tablets_delirium/DeliriumRareMonsterPause_gpl5r5",
+      "Tablets_delirium/DeliriumBossChance_g7xnxq",
+      "Tablets_delirium/DeliriumAdditionalShardsChance_djufr"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Tablets_ritual",
+   "name": "Ritual Tablet",
+   "bases": [
+    "Ritual Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_ritual/MapMonsterEffectiveness_lxq2be",
+      "Tablets_ritual/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_ritual/MapPackSizeIncrease_lrm0ix",
+      "Tablets_ritual/MapMagicPackIncrease_15uobib",
+      "Tablets_ritual/MapRarePackIncrease_zgxf1m",
+      "Tablets_ritual/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_ritual/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_ritual/MapExperienceGainIncrease_15rl676",
+      "Tablets_ritual/MapAdditionalChests_xx5afk",
+      "Tablets_ritual/MapAdditionalEssence_15xgmq1",
+      "Tablets_ritual/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_ritual/MapAdditionalExile_mtvch0",
+      "Tablets_ritual/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_ritual/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_ritual/MapAdditionalShrine_1wzdbbh",
+      "Tablets_ritual/MapAdditionalShrine_lrzpca",
+      "Tablets_ritual/MapAdditionalStrongbox_qqmt39",
+      "Tablets_ritual/MapAdditionalStrongbox_m095mq",
+      "Tablets_ritual/MapAdditionalEssence_o029a",
+      "Tablets_ritual/MapAdditionalSpirit_1anj92j",
+      "Tablets_ritual/MapAdditionalExile_jqzl1t",
+      "Tablets_ritual/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_ritual/MapAdditionalModifier_1tdb4k",
+      "Tablets_ritual/MapAdditionalUniqueMonsterModifier_1bop66j",
+      "Tablets_ritual/RitualTributeIncrease_ajo7bd",
+      "Tablets_ritual/RitualRerollCostIncrease_11yufy0",
+      "Tablets_ritual/RitualDeferCostIncrease_srh4fk",
+      "Tablets_ritual/RitualDeferSpeed_c6ysx8",
+      "Tablets_ritual/RitualAdditionalReroll_184zfg8",
+      "Tablets_ritual/RitualChanceForNoCost_13xudjc",
+      "Tablets_ritual/RitualRareMonsters_1bjrrqz",
+      "Tablets_ritual/RitualMagicMonsters_ftj0xo",
+      "Tablets_ritual/RitualOmenChance_idvuqd"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Tablets_irradiated",
+   "name": "Irradiated Tablet",
+   "bases": [
+    "Irradiated Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_irradiated/MapMonsterEffectiveness_lxq2be",
+      "Tablets_irradiated/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_irradiated/MapPackSizeIncrease_lrm0ix",
+      "Tablets_irradiated/MapMagicPackIncrease_15uobib",
+      "Tablets_irradiated/MapRarePackIncrease_zgxf1m",
+      "Tablets_irradiated/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_irradiated/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_irradiated/MapExperienceGainIncrease_15rl676",
+      "Tablets_irradiated/MapAdditionalChests_xx5afk",
+      "Tablets_irradiated/MapAdditionalEssence_15xgmq1",
+      "Tablets_irradiated/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_irradiated/MapAdditionalExile_mtvch0",
+      "Tablets_irradiated/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_irradiated/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_irradiated/MapAdditionalShrine_1wzdbbh",
+      "Tablets_irradiated/MapAdditionalShrine_lrzpca",
+      "Tablets_irradiated/MapAdditionalStrongbox_qqmt39",
+      "Tablets_irradiated/MapAdditionalStrongbox_m095mq",
+      "Tablets_irradiated/MapAdditionalEssence_o029a",
+      "Tablets_irradiated/MapAdditionalSpirit_1anj92j",
+      "Tablets_irradiated/MapAdditionalExile_jqzl1t",
+      "Tablets_irradiated/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_irradiated/MapAdditionalModifier_1tdb4k",
+      "Tablets_irradiated/MapAdditionalUniqueMonsterModifier_1bop66j"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Tablets_overseer",
+   "name": "Overseer Tablet",
+   "bases": [
+    "Overseer Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_overseer/MapMonsterEffectiveness_lxq2be",
+      "Tablets_overseer/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_overseer/MapPackSizeIncrease_lrm0ix",
+      "Tablets_overseer/MapMagicPackIncrease_15uobib",
+      "Tablets_overseer/MapRarePackIncrease_zgxf1m",
+      "Tablets_overseer/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_overseer/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_overseer/MapExperienceGainIncrease_15rl676",
+      "Tablets_overseer/MapAdditionalChests_xx5afk",
+      "Tablets_overseer/MapAdditionalEssence_15xgmq1",
+      "Tablets_overseer/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_overseer/MapAdditionalExile_mtvch0",
+      "Tablets_overseer/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_overseer/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_overseer/MapAdditionalShrine_1wzdbbh",
+      "Tablets_overseer/MapAdditionalShrine_lrzpca",
+      "Tablets_overseer/MapAdditionalStrongbox_qqmt39",
+      "Tablets_overseer/MapAdditionalStrongbox_m095mq",
+      "Tablets_overseer/MapAdditionalEssence_o029a",
+      "Tablets_overseer/MapAdditionalSpirit_1anj92j",
+      "Tablets_overseer/MapAdditionalExile_jqzl1t",
+      "Tablets_overseer/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_overseer/MapAdditionalModifier_1tdb4k",
+      "Tablets_overseer/MapAdditionalUniqueMonsterModifier_1bop66j",
+      "Tablets_overseer/MapBossAdditionalStrongbox_1wi7np8",
+      "Tablets_overseer/MapBossAdditionalShrine_6rm3qs",
+      "Tablets_overseer/MapBossAdditionalEssence_fmpx13",
+      "Tablets_overseer/MapBossAdditionalSpirit_14vm1de",
+      "Tablets_overseer/MapBossWaystoneChance_ezc6un",
+      "Tablets_overseer/MapBossExperience_1kmfhyv",
+      "Tablets_overseer/MapBossRarity_pyfqgy",
+      "Tablets_overseer/MapBossQuantity_1yq08ws"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Tablets_abyss",
+   "name": "Abyss Tablet",
+   "bases": [
+    "Abyss Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_abyss/MapMonsterEffectiveness_lxq2be",
+      "Tablets_abyss/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_abyss/MapPackSizeIncrease_lrm0ix",
+      "Tablets_abyss/MapMagicPackIncrease_15uobib",
+      "Tablets_abyss/MapRarePackIncrease_zgxf1m",
+      "Tablets_abyss/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_abyss/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_abyss/MapExperienceGainIncrease_15rl676",
+      "Tablets_abyss/MapAdditionalChests_xx5afk",
+      "Tablets_abyss/MapAdditionalEssence_15xgmq1",
+      "Tablets_abyss/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_abyss/MapAdditionalExile_mtvch0",
+      "Tablets_abyss/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_abyss/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_abyss/MapAdditionalShrine_1wzdbbh",
+      "Tablets_abyss/MapAdditionalShrine_lrzpca",
+      "Tablets_abyss/MapAdditionalStrongbox_qqmt39",
+      "Tablets_abyss/MapAdditionalStrongbox_m095mq",
+      "Tablets_abyss/MapAdditionalEssence_o029a",
+      "Tablets_abyss/MapAdditionalSpirit_1anj92j",
+      "Tablets_abyss/MapAdditionalExile_jqzl1t",
+      "Tablets_abyss/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_abyss/MapAdditionalModifier_1tdb4k",
+      "Tablets_abyss/MapAdditionalUniqueMonsterModifier_1bop66j",
+      "Tablets_abyss/AbyssMonsterIncrease_1vaa6lq",
+      "Tablets_abyss/AbyssRareMonsterIncrease_6qhugn",
+      "Tablets_abyss/AbyssEnhancedMonstersPerChasm_kk0bem",
+      "Tablets_abyss/AbyssDepthsChance_1ew69xm",
+      "Tablets_abyss/AbyssAdditionalChance_ytryla",
+      "Tablets_abyss/AbyssIncreasedRewards_1kxlcp5",
+      "Tablets_abyss/Abyss4AdditionalChance_eabq5a",
+      "Tablets_abyss/AbyssExtraModifiers_12p9dqd",
+      "Tablets_abyss/AbyssExtraTickets_ldsqtc"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Tablets_temple",
+   "name": "Temple Tablet",
+   "bases": [
+    "Temple Tablet"
+   ],
+   "category": "Tablets",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Tablets_temple/MapMonsterEffectiveness_lxq2be",
+      "Tablets_temple/MapDroppedItemRarityIncrease_wlsenk",
+      "Tablets_temple/MapPackSizeIncrease_lrm0ix",
+      "Tablets_temple/MapMagicPackIncrease_15uobib",
+      "Tablets_temple/MapRarePackIncrease_zgxf1m",
+      "Tablets_temple/MapMonsterRarityIncrease_kgwctx",
+      "Tablets_temple/MapDroppedGoldIncrease_1shvxb4",
+      "Tablets_temple/MapExperienceGainIncrease_15rl676",
+      "Tablets_temple/MapAdditionalChests_xx5afk",
+      "Tablets_temple/MapAdditionalEssence_15xgmq1",
+      "Tablets_temple/MapAdditionalAzmeriWisp_b8czf0",
+      "Tablets_temple/MapAdditionalExile_mtvch0",
+      "Tablets_temple/MapAdditionalStoneCircle_nh8es4"
+     ],
+     "suffixes": [
+      "Tablets_temple/MapDroppedMapsIncrease_1rfztjf",
+      "Tablets_temple/MapAdditionalShrine_1wzdbbh",
+      "Tablets_temple/MapAdditionalShrine_lrzpca",
+      "Tablets_temple/MapAdditionalStrongbox_qqmt39",
+      "Tablets_temple/MapAdditionalStrongbox_m095mq",
+      "Tablets_temple/MapAdditionalEssence_o029a",
+      "Tablets_temple/MapAdditionalSpirit_1anj92j",
+      "Tablets_temple/MapAdditionalExile_jqzl1t",
+      "Tablets_temple/MapAdditionalStoneCircle_12xk4ld",
+      "Tablets_temple/MapAdditionalModifier_1tdb4k",
+      "Tablets_temple/MapAdditionalUniqueMonsterModifier_1bop66j",
+      "Tablets_temple/IncursionPackSize_1340zo3",
+      "Tablets_temple/IncursionExtraPacks_19r3193",
+      "Tablets_temple/IncursionExtraPacks_16xzkm4",
+      "Tablets_temple/IncursionSecondaryEncounters_8wc1mz",
+      "Tablets_temple/IncursionTokenChance_13q1fn8",
+      "Tablets_temple/IncursionBossChance_8iw8nw",
+      "Tablets_temple/IncursionRareChestChance_13vonwm"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    }
+   },
+   "limits": {
+    "prefixes": 2,
+    "suffixes": 2,
+    "crafted": 0
+   }
+  }
+ ],
+ "mods": [
+  {
+   "id": "Tablets_breach/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/BreachHivebloodQuantity_b0nr9q",
+   "source": "normal",
+   "type": "suffix",
+   "family": "BreachHivebloodQuantity",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-60)% increased Quantity of Hiveblood found in Map",
+   "textJa": "マップで見つかるハイヴブラッドの数量が(30-60)%増加する",
+   "tiers": [
+    {
+     "name": "of the Flow",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/BreachWombgiftQuantity_1lxkyem",
+   "source": "normal",
+   "type": "suffix",
+   "family": "BreachWombgiftQuantity",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-60)% increased Quantity of Wombgifts found in Map",
+   "textJa": "マップで見つかる母胎ギフトの数量が(30-60)%増加する",
+   "tiers": [
+    {
+     "name": "of the Form",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/BreachWombgiftLevelChance_gdtzd8",
+   "source": "normal",
+   "type": "suffix",
+   "family": "BreachWombgiftLevelChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Wombgifts have (10-30)% chance to drop one Level higher in Map",
+   "textJa": "マップの母胎ギフトは(10-30)%の確率で1レベル高いものがドロップする",
+   "tiers": [
+    {
+     "name": "of the Flesh",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/BreachBossChance_14cg3pl",
+   "source": "normal",
+   "type": "suffix",
+   "family": "BreachBossChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unstable Breaches in Map have (20-50)% increased chance to contain Vruun, Marshal of Xesht",
+   "textJa": "マップの不安定なブリーチにゼシュトの元帥、ヴルーンが出現する確率が(20-50)%増加する",
+   "tiers": [
+    {
+     "name": "of the Commander",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       50
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/BreachAdditionalRares_1x18w95",
+   "source": "normal",
+   "type": "suffix",
+   "family": "BreachAdditionalRares",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unstable Breaches in Map spawn (1-2) additional Rare Monsters when Stabilised",
+   "textJa": "マップの不安定なブリーチは安定化した後レアモンスターが追加で(1-2)体スポーンする",
+   "tiers": [
+    {
+     "name": "of the Invasion",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/BreachRareMonsterPotency_1hoeorf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "BreachRareMonsterPotency",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-20)% increased Effectiveness of Rare Breach Monsters in Map",
+   "textJa": "マップに出現するレアブリーチモンスターのエフェクティブが(5-20)%増加する",
+   "tiers": [
+    {
+     "name": "of the Hand",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_breach/BreachMonsterQuantity_rx3v9l",
+   "source": "normal",
+   "type": "suffix",
+   "family": "BreachMonsterQuantity",
+   "tags": [],
+   "displayTags": [],
+   "text": "Breaches in Map have (5-15)% increased Pack Size",
+   "textJa": "マップのブリーチのパックサイズが(5-15)%増加する",
+   "tiers": [
+    {
+     "name": "of the Horde",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionExplosionRadius_mn2p10",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionExplosionRadius",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-10)% increased Expedition Explosive Area of Effect in Map",
+   "textJa": "マップのエクスペディションの爆発物の効果範囲が(5-10)%増加する",
+   "tiers": [
+    {
+     "name": "of the Demolition",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       10
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionLogbookIncrease_8o1a8e",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionLogbookIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(15-25)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+   "textJa": "マップでルーニックモンスターのドロップするエクスペディションログブックの数量が(15-25)%増加する",
+   "tiers": [
+    {
+     "name": "of Knowledge",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionRunicMonsters_178wcfo",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionRunicMonsters",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (15-25)% increased number of Runic Monster Markers",
+   "textJa": "マップに出現するルーニックモンスターマーカーの数が(15-25)%増加する",
+   "tiers": [
+    {
+     "name": "of Runes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionIncreasedVerisium_1c7ow0z",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionIncreasedVerisium",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters from Verisium Remnants drop (15-25)% increased Verisium",
+   "textJa": "ヴェリシウムレムナントのモンスターがドロップするヴェリシウムが(15-25)%増加する",
+   "tiers": [
+    {
+     "name": "of Verisium",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionUnearthedRares_cgyt8",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionUnearthedRares",
+   "tags": [],
+   "displayTags": [],
+   "text": "The first (1-2) unearthed Runic Monsters will be Rare Monsters in Map",
+   "textJa": "マップで最初に発掘される(1-2)体のルーニックモンスターはレアモンスターになる",
+   "tiers": [
+    {
+     "name": "of Ancient Evil",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionAdditionalSentinels_nzf5zt",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionAdditionalSentinels",
+   "tags": [],
+   "displayTags": [],
+   "text": "Expeditions contain (1-2) Additional Verisium Sentries in Map",
+   "textJa": "マップのエクスペディションにヴェリシウムセントリーが追加で(1-2)体出現する",
+   "tiers": [
+    {
+     "name": "of Sentinels",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionIncreasedMonsterRarity_xt5nk",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionIncreasedMonsterRarity",
+   "tags": [],
+   "displayTags": [],
+   "text": "(15-25)% increased Expedition Monster Rarity in Map\nexpedition elite pack size +% [20]",
+   "textJa": "マップでエクスペディションのモンスターレアリティが(15-25)%増加する\nexpedition elite pack size +% [20]",
+   "tiers": [
+    {
+     "name": "of Power",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionFrozenBosses_gcmm04",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionFrozenBosses",
+   "tags": [],
+   "displayTags": [],
+   "text": "Expeditions contain 1 Additional Bosses encased in ice in Map",
+   "textJa": "マップのエクスペディションに氷に包まれたボスが追加で1体出現する",
+   "tiers": [
+    {
+     "name": "of Preservation",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionBuriedStrongboxes_1pkd5py",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionBuriedStrongboxes",
+   "tags": [],
+   "displayTags": [],
+   "text": "Expeditions contain (1-2) buried Strongboxes in Map",
+   "textJa": "マップのエクスペディションに埋められたストロングボックスが(1-2)個出現する",
+   "tiers": [
+    {
+     "name": "of Treasure",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionVaalRemnants_1s0vkvn",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionVaalRemnants",
+   "tags": [],
+   "displayTags": [],
+   "text": "Expeditions contain (1-2) Vaal Relics in Map",
+   "textJa": "マップのエクスペディションにヴァールレリックが追加で(1-2)個出現する",
+   "tiers": [
+    {
+     "name": "of the Past",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionChanceForVerisiumRemnant_8atitr",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionChanceForVerisiumRemnant",
+   "tags": [],
+   "displayTags": [],
+   "text": "Expeditions have +(30-40)% Surpassing chance to contain an additional Verisium Remnant",
+   "textJa": "エクスペディションに+(30-40)%の超過可能確率でヴェリシウムレムナントが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of Remnants",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/ExpeditionChanceForTwinnedElites_xkozsc",
+   "source": "normal",
+   "type": "suffix",
+   "family": "ExpeditionChanceForTwinnedElites",
+   "tags": [],
+   "displayTags": [],
+   "text": "Expeditions have +(30-40)% Surpassing chance to Duplicate Runic Monsters in Map",
+   "textJa": "マップのエクスペディションは+(30-40)%の超過可能確率でルーニックモンスターを複製する",
+   "tiers": [
+    {
+     "name": "of Twins",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_expedition/Expedition2RunicModPassoverChance_toyoyz",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Expedition2RunicModPassoverChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Verisium Remnants have +(25-35)% chance to add an additional Runic Modifier in Map",
+   "textJa": "マップのヴェリシウムレムナントは+(25-35)%の確率でルーンモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Ancient Fiends",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumMonsterSplinterIncrease_9gaj22",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumMonsterSplinterIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(15-30)% increased Stack size of Simulacrum Splinters found in Map",
+   "textJa": "マップで見つかるシミュラクラムスプリンターのスタックサイズが(15-30)%増加する",
+   "tiers": [
+    {
+     "name": "of the Simulacrum",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumFogDissipationDelay_6r9t1x",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumFogDissipationDelay",
+   "tags": [],
+   "displayTags": [],
+   "text": "Delirium Fog in Map lasts (6-12) additional seconds before dissipating",
+   "textJa": "マップでデリリウムの霧は消失する前に追加で(6-12)秒持続する",
+   "tiers": [
+    {
+     "name": "of Eternity",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       6,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumFogPersistence_lp8ak8",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumFogPersistence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Delirium Fog in Map dissipates (20-30)% slower",
+   "textJa": "マップでデリリウムの霧は(20-30)%遅く消失する",
+   "tiers": [
+    {
+     "name": "of the Unending",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumDifficultyIncrease_79s3vx",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumDifficultyIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Delirium Fog in Map applies (15-30)% increased Deliriousness to Players",
+   "textJa": "マップのデリリウムの霧はプレイヤーにせん妄度(15-30)%増加を適用する",
+   "tiers": [
+    {
+     "name": "of Madness",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumPackSizeIncrease_aacixq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Delirium Monsters in Map have (15-30)% increased Pack Size",
+   "textJa": "マップのデリリウムモンスターはパックサイズが(15-30)%増加する",
+   "tiers": [
+    {
+     "name": "of Persecution",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumDoodadsIncrease_zfmnzy",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumDoodadsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Delirium Fog in Map spawns (15-30)% increased Fracturing Mirrors",
+   "textJa": "マップのデリリウムの霧がスポーンさせる割れた鏡の数が(15-30)%増加する",
+   "tiers": [
+    {
+     "name": "of Mirrors",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumRareMonsterPause_gpl5r5",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumRareMonsterPause",
+   "tags": [],
+   "displayTags": [],
+   "text": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for (3-5) seconds",
+   "textJa": "マップでレアモンスターを倒すとデリリウムの鏡のタイマーが(3-5)秒停止する",
+   "tiers": [
+    {
+     "name": "of Freeze Time",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       3,
+       5
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumBossChance_g7xnxq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumBossChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Delirium Encounters in Map are (15-30)% more likely to spawn Unique Bosses",
+   "textJa": "マップのデリリウムエンカウンターでユニークボスがスポーンする確率が(15-30)%高くなる",
+   "tiers": [
+    {
+     "name": "of Phobia",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_delirium/DeliriumAdditionalShardsChance_djufr",
+   "source": "normal",
+   "type": "suffix",
+   "family": "DeliriumAdditionalShardsChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Delirium Fog in Map spawns (12-26)% increased Mirror Shards",
+   "textJa": "マップのデリリウムの霧がスポーンさせる割れた鏡の破片の数が(12-26)%増加する",
+   "tiers": [
+    {
+     "name": "of Shattering",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       26
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualTributeIncrease_ajo7bd",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualTributeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters Sacrificed at Ritual Altars in Map grant (18-30)% increased Tribute",
+   "textJa": "マップのリチュアルの祭壇で捧げられたモンスターが付与するトリビュートが(18-30)%増加する",
+   "tiers": [
+    {
+     "name": "of Sacrifice",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       18,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualRerollCostIncrease_11yufy0",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualRerollCostIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Rerolling Favours at Ritual Altars in Map costs (20-30)% reduced Tribute",
+   "textJa": "マップのリチュアルの祭壇で恩寵のリロールでコストとして消費するトリビュートが(20-30)%減少する",
+   "tiers": [
+    {
+     "name": "of the Dogma",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualDeferCostIncrease_srh4fk",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualDeferCostIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Deferring Favours at Ritual Altars in Map costs (20-30)% reduced Tribute",
+   "textJa": "マップのリチュアルの祭壇での恩寵の繰り越しにコストとしてかかるトリビュートが(20-30)%減少する",
+   "tiers": [
+    {
+     "name": "of Devotion",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualDeferSpeed_c6ysx8",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualDeferSpeed",
+   "tags": [],
+   "displayTags": [],
+   "text": "Favours Deferred at Ritual Altars in Map reappear (25-40)% sooner",
+   "textJa": "マップのリチュアルの祭壇で繰り越しした恩寵は(25-40)%速く再出現する",
+   "tiers": [
+    {
+     "name": "of the Appeal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualAdditionalReroll_184zfg8",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualAdditionalReroll",
+   "tags": [],
+   "displayTags": [],
+   "text": "Ritual Altars in Map allow rerolling Favours (1-3) additional times",
+   "textJa": "マップのリチュアルの祭壇は恩寵を追加で(1-3)回リロールできる",
+   "tiers": [
+    {
+     "name": "of Prayers",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualChanceForNoCost_13xudjc",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualChanceForNoCost",
+   "tags": [],
+   "displayTags": [],
+   "text": "Favours Rerolled at Ritual Altars in Map have (3-6)% chance to cost no Tribute",
+   "textJa": "マップのリチュアルの祭壇で恩寵のリロールは(3-6)%の確率でトリビュートをコストとして消費しない",
+   "tiers": [
+    {
+     "name": "of the Occult",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       3,
+       6
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualRareMonsters_1bjrrqz",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualRareMonsters",
+   "tags": [],
+   "displayTags": [],
+   "text": "Revived Monsters from Ritual Altars in Map have (35-70)% increased chance to be Magic",
+   "textJa": "マップのリチュアルの祭壇で復活するモンスターがマジックになる確率が(35-70)%増加する",
+   "tiers": [
+    {
+     "name": "of the Foundling",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       35,
+       70
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualMagicMonsters_ftj0xo",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualMagicMonsters",
+   "tags": [],
+   "displayTags": [],
+   "text": "Revived Monsters from Ritual Altars in Map have (25-40)% increased chance to be Rare",
+   "textJa": "マップのリチュアルの祭壇で復活するモンスターがレアになる確率が(25-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cult",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_ritual/RitualOmenChance_idvuqd",
+   "source": "normal",
+   "type": "suffix",
+   "family": "RitualOmenChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Ritual Favours in Map have (35-70)% increased chance to be Omens",
+   "textJa": "マップのリチュアルの恩寵がお告げとなる確率が(35-70)%増加する",
+   "tiers": [
+    {
+     "name": "of Omens",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       35,
+       70
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_irradiated/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossAdditionalStrongbox_1wi7np8",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (1-2) additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で(1-2)個出現する",
+   "tiers": [
+    {
+     "name": "of Compartments",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossAdditionalShrine_6rm3qs",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (1-2) additional Shrines",
+   "textJa": "マップにシュラインが追加で(1-2)個出現する",
+   "tiers": [
+    {
+     "name": "of Worship",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossAdditionalEssence_fmpx13",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (1-2) additional Essences",
+   "textJa": "マップにエッセンスが追加で(1-2)個出現する",
+   "tiers": [
+    {
+     "name": "of Crystals",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossAdditionalSpirit_14vm1de",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (1-2) additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で(1-2)体出現する",
+   "tiers": [
+    {
+     "name": "of Wisps",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossWaystoneChance_ezc6un",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossWaystoneChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "(18-30)% increased Quantity of Waystones dropped by Map Bosses",
+   "textJa": "マップボスがドロップするウェイストーンの数量が(18-30)%増加する",
+   "tiers": [
+    {
+     "name": "of Pathways",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       18,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossExperience_1kmfhyv",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossExperience",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map Bosses grant (40-80)% increased Experience",
+   "textJa": "マップボスが付与する経験値が(40-80)%上昇する",
+   "tiers": [
+    {
+     "name": "of Conquering",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       40,
+       80
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossRarity_pyfqgy",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossRarity",
+   "tags": [],
+   "displayTags": [],
+   "text": "(35-60)% increased Rarity of Items dropped by Map Bosses",
+   "textJa": "マップボスのドロップするアイテムのレアリティが(35-60)%増加する",
+   "tiers": [
+    {
+     "name": "of Treasure",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       35,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_overseer/MapBossQuantity_1yq08ws",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapBossQuantity",
+   "tags": [],
+   "displayTags": [],
+   "text": "(13-20)% increased Quantity of Items dropped by Map Bosses",
+   "textJa": "マップボスのドロップするアイテムの数量が(13-20)%増加する",
+   "tiers": [
+    {
+     "name": "of Hoards",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       13,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssMonsterIncrease_1vaa6lq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssMonsterIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses in Map spawn (20-30)% increased Monsters",
+   "textJa": "マップのアビスがスポーンするモンスターの数が(20-30)%増加する",
+   "tiers": [
+    {
+     "name": "of the Horde",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssRareMonsterIncrease_6qhugn",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssRareMonsterIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(2-3) additional Rare Monsters are spawned from Abysses in Map",
+   "textJa": "マップのアビスの穴からレアモンスターが追加で(2-3)体スポーンする",
+   "tiers": [
+    {
+     "name": "of Champions",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssEnhancedMonstersPerChasm_kk0bem",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssEnhancedMonstersPerChasm",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters have (8-12)% increased Effectiveness for each closed Pit, up to 100%",
+   "textJa": "アビサルモンスターは閉じた穴の数ごとにエフェクティブが(8-12)%増加する、最大100%",
+   "tiers": [
+    {
+     "name": "of Escalation",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssDepthsChance_1ew69xm",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssDepthsChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses in Map have (10-20)% increased chance to lead to an Abyssal Depths",
+   "textJa": "マップのアビスがアビスの深淵に繋がる確率が(10-20)%増加する",
+   "tiers": [
+    {
+     "name": "of the Depths",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssAdditionalChance_ytryla",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssAdditionalChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Abysses",
+   "textJa": "マップにアビスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of Hollows",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssIncreasedRewards_1kxlcp5",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssIncreasedRewards",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits in Map are twice as likely to have Rewards",
+   "textJa": "マップのアビスの穴が報酬を持つ確率が2倍になる",
+   "tiers": [
+    {
+     "name": "of Treasures",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/Abyss4AdditionalChance_eabq5a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Abyss4AdditionalChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (20-40)% chance to contain four additional Abysses",
+   "textJa": "マップに(20-40)%の確率でアビスが追加で4個出現する",
+   "tiers": [
+    {
+     "name": "of Schisms",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssExtraModifiers_12p9dqd",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssExtraModifiers",
+   "tags": [],
+   "displayTags": [],
+   "text": "(20-30)% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+   "textJa": "マップのアビサルモンスターがアビサルモッドを持つ確率が(20-30)%増加する",
+   "tiers": [
+    {
+     "name": "of Dark Power",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_abyss/AbyssExtraTickets_ldsqtc",
+   "source": "normal",
+   "type": "suffix",
+   "family": "AbyssExtraTickets",
+   "tags": [],
+   "displayTags": [],
+   "text": "(20-30)% increased chance for Desecrated Currency from Abysses in Map",
+   "textJa": "マップのアビスから冒涜カレンシーを獲得する確率が(20-30)%増加する",
+   "tiers": [
+    {
+     "name": "of Ossification",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapMonsterEffectiveness_lxq2be",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterEffectiveness",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Effectiveness",
+   "textJa": "モンスターはエフェクティブが(10-15)%増加する",
+   "tiers": [
+    {
+     "name": "Challenger's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapDroppedItemRarityIncrease_wlsenk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedItemRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(8-12)% increased Rarity of Items found in Map",
+   "textJa": "マップで見つかるアイテムのレアリティが(8-12)%増加する",
+   "tiers": [
+    {
+     "name": "Collector's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapPackSizeIncrease_lrm0ix",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapPackSizeIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-7)% increased Pack Size in Map",
+   "textJa": "マップのパックサイズが(5-7)%増加する",
+   "tiers": [
+    {
+     "name": "Breeding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       7
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapMagicPackIncrease_15uobib",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMagicPackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (30-40)% increased Magic Monsters",
+   "textJa": "マップのマジックモンスターが(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "Teeming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapRarePackIncrease_zgxf1m",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapRarePackIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (25-35)% increased number of Rare Monsters",
+   "textJa": "マップのレアモンスターの数が(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Brimming",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapMonsterRarityIncrease_kgwctx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapMonsterRarityIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (15-20)% increased Monster Rarity",
+   "textJa": "マップのモンスターレアリティが(15-20)%増加する",
+   "tiers": [
+    {
+     "name": "Abounding",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapDroppedGoldIncrease_1shvxb4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapDroppedGoldIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-35)% increased Gold found in Map",
+   "textJa": "マップで見つかるゴールドが(25-35)%増加する",
+   "tiers": [
+    {
+     "name": "Bountiful",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapExperienceGainIncrease_15rl676",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapExperienceGainIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(12-18)% increased Experience gain in Map",
+   "textJa": "マップでの獲得経験値が(12-18)%増加する",
+   "tiers": [
+    {
+     "name": "Elevated",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalChests_xx5afk",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalChests",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains (2-3) additional Rare Chests",
+   "textJa": "マップにレアのチェストが追加で(2-3)個出現する",
+   "tiers": [
+    {
+     "name": "Treasurer's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapDroppedMapsIncrease_1rfztjf",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapDroppedMapsIncrease",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% increased Quantity of Waystones found in Map",
+   "textJa": "マップで見つかるウェイストーンの数量が(30-40)%増加する",
+   "tiers": [
+    {
+     "name": "of the Cartographer",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalShrine_1wzdbbh",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Shrines",
+   "textJa": "マップにシュラインが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Shrines",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalShrine_lrzpca",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalShrine",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Shrines",
+   "textJa": "マップにシュラインが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Devoted",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalStrongbox_qqmt39",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Strongboxes",
+   "textJa": "マップにストロングボックスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Strongboxes",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalStrongbox_m095mq",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStrongbox",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Strongboxes",
+   "textJa": "マップにストロングボックスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "of the Antiquarian",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalEssence_o029a",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Essences",
+   "textJa": "マップにエッセンスが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Essence",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalEssence_15xgmq1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalEssence",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Essences",
+   "textJa": "マップにエッセンスが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Crystallised",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalSpirit_1anj92j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalSpirit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of Spirits",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalAzmeriWisp_b8czf0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalAzmeriWisp",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Azmeri Spirits",
+   "textJa": "マップにアズメリの精霊が追加で1体出現する",
+   "tiers": [
+    {
+     "name": "Azmeri's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalExile_jqzl1t",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain Rogue Exiles",
+   "textJa": "マップにローグエグザイルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Exile",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalExile_mtvch0",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalExile",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map is inhabited by 1 additional Rogue Exiles",
+   "textJa": "マップにローグエグザイルが追加で1体生息している",
+   "tiers": [
+    {
+     "name": "Exiled",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalStoneCircle_nh8es4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map contains 1 additional Summoning Circles",
+   "textJa": "マップにサモ二ングサークルが追加で1個出現する",
+   "tiers": [
+    {
+     "name": "Summoner's",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalStoneCircle_12xk4ld",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalStoneCircle",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has (70-100)% increased chance to contain a Summoning Circle",
+   "textJa": "マップにサモニングサークルが出現する確率が(70-100)%増加する",
+   "tiers": [
+    {
+     "name": "of the Summoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalModifier_1tdb4k",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Map has 1 additional random Modifiers",
+   "textJa": "マップはランダムなモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Undertaking",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/MapAdditionalUniqueMonsterModifier_1bop66j",
+   "source": "normal",
+   "type": "suffix",
+   "family": "MapAdditionalUniqueMonsterModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Unique Monsters have 1 additional Rare Modifiers",
+   "textJa": "ユニークモンスターはレアモッドを追加で1個持つ",
+   "tiers": [
+    {
+     "name": "of Contest",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/IncursionPackSize_1340zo3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "IncursionPackSize",
+   "tags": [],
+   "displayTags": [],
+   "text": "(10-30)% increased Pack Size for Monsters around Vaal Beacons in Map",
+   "textJa": "マップのヴァールビーコンの周りのモンスターのパックサイズが(10-30)%増加する",
+   "tiers": [
+    {
+     "name": "TowerIncursionPackSize",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/IncursionExtraPacks_19r3193",
+   "source": "normal",
+   "type": "suffix",
+   "family": "IncursionExtraPacks",
+   "tags": [],
+   "displayTags": [],
+   "text": "1 extra packs of Monsters around Vaal Beacons in Map",
+   "textJa": "マップのヴァールビーコンの周りに追加で1パックのモンスターが出現する",
+   "tiers": [
+    {
+     "name": "TowerIncursionExtraPacks",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/IncursionExtraPacks_16xzkm4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "IncursionExtraPacks",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-60)% chance for an extra packs of Monsters around Vaal Beacons in Map",
+   "textJa": "(30-60)%の確率でマップのヴァールビーコンの周りに追加で1パックのモンスターが出現する",
+   "tiers": [
+    {
+     "name": "TowerIncursionExtraPacksChance",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/IncursionSecondaryEncounters_8wc1mz",
+   "source": "normal",
+   "type": "suffix",
+   "family": "IncursionSecondaryEncounters",
+   "tags": [],
+   "displayTags": [],
+   "text": "(25-50)% increased chance Vaal Beacons summon additional Monsters in Map",
+   "textJa": "マップでヴァールビーコンが追加のモンスターを召喚する確率が(25-50)%増加する",
+   "tiers": [
+    {
+     "name": "TowerIncursionSecondaryEncounters",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       50
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/IncursionTokenChance_13q1fn8",
+   "source": "normal",
+   "type": "suffix",
+   "family": "IncursionTokenChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-10)% chance to gain an additional Crystal from Vaal Beacons in Map",
+   "textJa": "(5-10)%の確率でマップのヴァールビーコンからクリスタルを追加で1個獲得する",
+   "tiers": [
+    {
+     "name": "TowerIncursionTokenChance",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       10
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/IncursionBossChance_8iw8nw",
+   "source": "normal",
+   "type": "suffix",
+   "family": "IncursionBossChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "(10-25)% chance to add a Vaal Beacon Unique Monster to the Map",
+   "textJa": "(10-25)%の確率でヴァールビーコンユニークモンスターをマップに追加する",
+   "tiers": [
+    {
+     "name": "TowerIncursionBossChance",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Tablets_temple/IncursionRareChestChance_13vonwm",
+   "source": "normal",
+   "type": "suffix",
+   "family": "IncursionRareChestChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-60)% increased chance Vaal Beacon Chests are Rare in Map",
+   "textJa": "マップのヴァールビーコンチェストがレアになる確率が(30-60)%増加する",
+   "tiers": [
+    {
+     "name": "TowerIncursionRareChestChance",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  }
+ ],
+ "baseInfo": {
+  "Breach Tablet": {
+   "cls": "Tablets_breach",
+   "ja": "ブリーチの石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Adds an Otherworldy Breach to a Map",
+     "ja": "マップに異世界からのブリーチを追加する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用可能回数 10回"
+    }
+   ]
+  },
+  "Expedition Tablet": {
+   "cls": "Tablets_expedition",
+   "ja": "エクスペディションの石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Adds a Kalguuran Expedition to a Map",
+     "ja": "マップにカルグールのエクスペディションを追加する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用可能回数 10回"
+    }
+   ]
+  },
+  "Delirium Tablet": {
+   "cls": "Tablets_delirium",
+   "ja": "デリリウムの石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Adds a Mirror of Delirium to a Map",
+     "ja": "マップにデリリウムの鏡を追加する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用可能回数 10回"
+    }
+   ]
+  },
+  "Ritual Tablet": {
+   "cls": "Tablets_ritual",
+   "ja": "リチュアルの石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Adds Ritual Altars to a Map",
+     "ja": "マップにリチュアルの祭壇を追加する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用回数 10回"
+    }
+   ]
+  },
+  "Irradiated Tablet": {
+   "cls": "Tablets_irradiated",
+   "ja": "照射の石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Adds Irradiated to a Map",
+     "ja": "マップに照射状態を追加する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用回数 10回"
+    }
+   ]
+  },
+  "Overseer Tablet": {
+   "cls": "Tablets_overseer",
+   "ja": "監督者の石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Empowers the Map Boss of a Map",
+     "ja": "マップのマップボスを強化する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用回数 10回"
+    }
+   ]
+  },
+  "Abyss Tablet": {
+   "cls": "Tablets_abyss",
+   "ja": "アビスの石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Adds Abysses to a Map",
+     "ja": "マップにアビスを追加する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用可能回数 10回"
+    }
+   ]
+  },
+  "Temple Tablet": {
+   "cls": "Tablets_temple",
+   "ja": "神殿の石板",
+   "lvl": 65,
+   "implicits": [
+    {
+     "en": "Adds Vaal Beacons to a Map",
+     "ja": "マップにヴァールビーコンを追加する"
+    },
+    {
+     "en": "10 uses remaining",
+     "ja": "残り使用可能回数 10回"
+    }
+   ]
+  }
+ }
+}

@@ -73,7 +73,9 @@ const RANK: Record<string, number> = { normal: 0, magic: 1, rare: 2 };
 export const liftRarity = (base: string, category: string, rarity: StageRarity): StageRarity => {
   const s = startRarityOf(base, category);
   return rarity in RANK && RANK[rarity] < RANK[s] ? s : rarity;
-};export const noIlvl = (item: StageItem): boolean => inGroup(item.cls.category, "jewel"); // E-11b の例外 (ジュエルはアイテムレベルを見ない)
+};
+/** E-11b の例外 (ジュエル・石板はアイテムレベルを見ない。石板も MOD は全部レベル 1・重みは全部同じ、poe2db 12-25、E-18e) */
+export const noIlvl = (item: StageItem): boolean => inAny(item.cls.category, ["jewel", "tablet"]);
 
 /** mods = その手に掛かるお告げの効き目 (空きの判定はお告げの側で見る)。tag = カタリストの品質の種類。ess = エッセンスの手の鍵 (essenceFamilyFree) */
 export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string | null, ess?: { data: PatchData; key: string }): string | null { // E-21 打てるかは乱数に関係ない条件だけ

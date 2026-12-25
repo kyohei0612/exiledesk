@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-13",
+ "generated": "2026-12-25",
  "source": "GGG クライアント BaseItemTypes (data-cache/client-export)。キーは poe2htc の optimizer/cost.ts",
  "currency": {
   "transmute": {
@@ -193,6 +193,10 @@
   "extraction": {
    "en": "Orb of Extraction",
    "ja": "抽出のオーブ"
+  },
+  "ancient_infuser": {
+   "en": "Ancient Infuser",
+   "ja": "古代のインフューザー"
   },
   "flux_fire": {
    "en": "Blazing Flux",

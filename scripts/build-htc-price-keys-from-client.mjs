@@ -91,6 +91,8 @@ const CURRENCY = {
   mirror: "Metadata/Items/Currency/CurrencyDuplicate",
   hinekora: "Metadata/Items/Currency/CurrencyHinekorasLock",
   extraction: "Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesCurrency",
+  // 石板のコラプト (2026-12-25、E-18f、apply-tablet.ts)
+  ancient_infuser: "Metadata/Items/Currency/CurrencyIncursionCorruptTablet",
   // 耐性のフラックス (2026-10-04 オーナー「カレンシーフルチェック」: 相場に値段があって棚に無かった物)
   flux_fire: "Metadata/Items/Currency/CurrencyArcaneFluxFire",
   flux_cold: "Metadata/Items/Currency/CurrencyArcaneFluxCold",

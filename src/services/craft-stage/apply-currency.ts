@@ -66,6 +66,7 @@ export { GNAWED_MAX_ILVL } from "./stage-core";
 import { applyBySpec } from "./spec/run-spec";
 import { applySanctifySet, isSanctifySet } from "./apply-vaal";
 import { applyMark, applyReforge, isMark, REFORGE } from "./apply-mark";
+import { applyAncientInfuser, isAncientInfuser } from "./apply-tablet";
 
 /** その手の種類 (お告げの対応を引く鍵)。鍵の読みは key.ts の parseKey 1 か所 */
 export const kindOf = (currency: string): string => parseKey(currency).kind;
@@ -239,6 +240,8 @@ function applyInner(data: PatchData, item: StageItem, currency: string, rng: () 
   if (currency === "wisdom") return applyWisdom(item);
   if (currency === "jeweller_lesser" || currency === "jeweller_greater" || currency === "jeweller_perfect") return applyJeweller(item, currency);
   if (isExtra(currency)) return toUniqueBase(data, applyExtra(item, currency, rng, hint.outcome));
+  // 石板だけの手: 古代のインフューザー (E-18f、apply-tablet.ts)
+  if (isAncientInfuser(currency)) return applyAncientInfuser(data, item, rng, hint.outcome);
   // フラスコ・スキルジェム (MOD の置き場が無い) には、上の物と熟練工以外は打てない
   const modless = modlessBlock(item);
   if (modless) return skip(item, modless);

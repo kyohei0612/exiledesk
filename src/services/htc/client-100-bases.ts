@@ -93,7 +93,15 @@ export const baseStats100 = (en: string): Stats | null => on(en)?.stats ?? null;
 export const baseReq100 = (en: string): Req | null => on(en)?.req ?? null;
 /** 1.0 の絵の鍵 (public/base-art/<鍵>.webp)。無ければ null */
 const CUR_ART = (artJson as unknown as { currency: Record<string, string> }).currency;
-export const baseArt100 = (en: string): string | null => on(en)?.art ?? CUR_ART[en] ?? null; // カレンシーは 1.0 で増えた品 (client-100-art.json)
+/**
+ * 石板 8 種の絵 (2026-12-25 ジン、E-18e)。クライアントの ItemVisualIdentity の Art/2DItems/Currency/PrecursorTablets/PrecursorTablet<名>.dds を
+ * build-base-art-from-client.mjs が public/base-art に置く。照射・監督者・神殿は絵の名前が Generic・Boss・Incursion
+ */
+const TABLET_ART: Record<string, string> = Object.fromEntries(
+  ([["Breach", "Breach"], ["Expedition", "Expedition"], ["Delirium", "Delirium"], ["Ritual", "Ritual"], ["Irradiated", "Generic"], ["Overseer", "Boss"], ["Abyss", "Abyss"], ["Temple", "Incursion"]] as const)
+    .map(([n, a]) => [`${n} Tablet`, `Currency_PrecursorTablets_PrecursorTablet${a}`]),
+);
+export const baseArt100 = (en: string): string | null => on(en)?.art ?? CUR_ART[en] ?? TABLET_ART[en] ?? null; // カレンシーは 1.0 で増えた品 (client-100-art.json)
 /** 1.0 の日本語名。無ければ null */
 export const baseJa100 = (en: string): string | null => on(en)?.ja ?? null;
 /** 1.0 で新しく置き場に入る名前 (新しいベース・名前の替わったベース)。取引所の一覧から外したベース (removed-bases.json) の札を当てない */

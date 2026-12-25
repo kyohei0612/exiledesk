@@ -46,7 +46,21 @@ export const CATALOG_ROWS: Array<{ ja: string; cls: Array<[string, string]> }> =
   { ja: "フラスコ", cls: [["LifeFlask", "ライフフラスコ"], ["ManaFlask", "マナフラスコ"]] },
   { ja: "ジェム", cls: [["SkillGem", "スキルジェム"]] },
 ];
-const CATALOG_CLS_JA = new Map(CATALOG_ROWS.flatMap((r) => r.cls));
+/**
+ * 石板の段 (2026-12-25 ジン、E-18e。8 種 = tablet-bases.json の部位、名前はクライアント 1.0)。エンジンには入ったが、画面のベース選びに
+ * 出すのはエミュだけ (12-25 エミュ部長「シミュの一覧には出したくない」) なので CATALOG_ROWS には入れず、段の一覧は catalogRows(true)、
+ * ベースは baseCatalog(d, extras, { tablets: true }) の時だけ返す (既定は外す)
+ */
+export const TABLET_CATALOG_ROW: { ja: string; cls: Array<[string, string]> } = {
+  ja: "石板", cls: [["Tablets_breach", "ブリーチの石板"], ["Tablets_expedition", "エクスペディションの石板"], ["Tablets_delirium", "デリリウムの石板"], ["Tablets_ritual", "リチュアルの石板"],
+    ["Tablets_irradiated", "照射の石板"], ["Tablets_overseer", "監督者の石板"], ["Tablets_abyss", "アビスの石板"], ["Tablets_temple", "神殿の石板"]],
+};
+/** 段の一覧。tablets: true (エミュ) の時だけ石板の段を後ろに足す */
+export const catalogRows = (tablets = false): Array<{ ja: string; cls: Array<[string, string]> }> => (tablets ? [...CATALOG_ROWS, TABLET_CATALOG_ROW] : CATALOG_ROWS);
+/** 石板の部位の行 (Tablets_breach など) */
+export const isTabletCls = (cls: string): boolean => cls.startsWith("Tablets_");
+const TABLET_CLS_EN: Record<string, string> = Object.fromEntries(TABLET_CATALOG_ROW.cls.map(([k]) => [k, `${k.slice(8, 9).toUpperCase()}${k.slice(9)} Tablet`]));
+const CATALOG_CLS_JA = new Map([...CATALOG_ROWS, TABLET_CATALOG_ROW].flatMap((r) => r.cls));
 /**
  * 英語の画面 (2026-10-10 動きの揃え): 段と種類はクライアントの英語のまま (手で訳さない)。
  * 種類 = ItemClasses の Name (日本語の表と同じ行)、段 = ClientStrings (EssenceCategory* / CosmeticsPanel…OffhandWeapon / TutorialPanelFlasks / SkillCraftingWindow)、
@@ -54,7 +68,7 @@ const CATALOG_CLS_JA = new Map(CATALOG_ROWS.flatMap((r) => r.cls));
  */
 export const CATALOG_ROW_EN: Record<string, string> = {
   片手武器: "One Handed Weapon", 両手武器: "Two Handed Weapon", 兜: "Helmets", 鎧: "Body Armours", 手袋: "Gloves", 靴: "Boots",
-  オフハンド: "Off Hand", 宝飾品: "Jewellery", "宝飾品・その他": "Jewellery · Jewels", ジュエル: "Jewels", フラスコ: "Flasks", ジェム: "Skill Gems", 防具: "Armour",
+  オフハンド: "Off Hand", 宝飾品: "Jewellery", "宝飾品・その他": "Jewellery · Jewels", ジュエル: "Jewels", フラスコ: "Flasks", ジェム: "Skill Gems", 防具: "Armour", 石板: "Tablets",
 };
 const CLS_EN: Record<string, string> = {
   Daggers: "Daggers", OneHand_Swords: "One Hand Swords", OneHand_Maces: "One Hand Maces", Spears: "Spears", Wands: "Wands", Sceptres: "Sceptres",
@@ -72,6 +86,7 @@ export const VARIANT_EN: Record<string, string> = {
 /** 種類の英語 (Gloves_str_dex → Gloves (Strength/Dexterity))。属性を外すなら withAttr = false */
 export function classEn(cls: string, withAttr = true): string {
   if (SHIELDS_EN_100[cls]) return SHIELDS_EN_100[cls]!;
+  if (TABLET_CLS_EN[cls]) return TABLET_CLS_EN[cls]!; // 石板はクライアントのベース名 (Breach Tablet)
   const key = Object.keys(CLS_EN).filter((k) => cls === k || cls.startsWith(`${k}_`)).sort((a, b) => b.length - a.length)[0];
   if (!key) return cls.replace(/_/g, " ");
   // ring_ = グラスピングメイルの行 (指輪の MOD も付く鎧、Body_Armours_ring_str_dex_int)。部位の名前は鎧のまま
@@ -147,10 +162,11 @@ const shelfCls = (row: string): string => {
   return r;
 };
 
-/** 全ベース (extras: フラスコ・スキルジェムも) */
-export function baseCatalog(d: PatchData, extras: boolean): CatalogRow[] { // E-98
+/** 全ベース (extras: フラスコ・スキルジェムも、opts.tablets: 石板 8 種も = エミュだけ、E-18e) */
+export function baseCatalog(d: PatchData, extras: boolean, opts: { tablets?: boolean } = {}): CatalogRow[] { // E-98
   const out: CatalogRow[] = Object.entries(htcBaseInfo()).flatMap(([en, i]): CatalogRow[] => {
     const row = RUNE_MADE.test(en) || isRemovedBase(en) || isUniqueOnlyBase(en) ? null : classOfBase(d, en);
+    if (row && isTabletCls(row.id) && !opts.tablets) return [];
     return row ? [{ en, ja: i.ja, cls: shelfCls(row.id), lvl: i.lvl, implicit: (i.implicits ?? []).map((x) => tr(x.ja, x.en || x.ja)).join(" / "), stats: baseStatLine(en) }] : [];
   });
   if (extras) {

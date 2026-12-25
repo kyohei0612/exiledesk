@@ -38,6 +38,8 @@ const want = new Set([
   ...B.filter((b) => /^Metadata\/Items\/Jewels\//.test(b.Id ?? "")).map((b) => b.Name),
   // ジュエルのクラフトで使うカレンシー (2026-10-11 オーナー「アイコンも取りに行って」): 相場のアイコンは 64px しか無いので、液化した感情と頭蓋骨は 128px をここから
   ...B.filter((b) => /^Metadata\/Items\/Currency\/(DistilledEmotion|EndgameDistilledEmotion|AbyssalBenchTicketJewel$)/.test(b.Id ?? "")).map((b) => b.Name),
+  // 石板 8 種 (2026-12-25 ジン、E-18e。エミュのベース選びとカード、エミュ部長の頼み)
+  ...B.filter((b) => /^Metadata\/Items\/TowerAugment\//.test(b.Id ?? "")).map((b) => b.Name),
 ]);
 // 同じ名前の行が複数ある (旧版・イベント品) ので、先に見つけた絵のある行を使う
 const dds = new Map();

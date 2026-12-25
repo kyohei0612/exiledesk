@@ -7,13 +7,20 @@
  */
 import data from "./item-classes.json";
 
-type ItemKind = "weapon" | "armour" | "jewellery" | "quiver" | "jewel" | "flask" | "charm" | "gem";
+type ItemKind = "weapon" | "armour" | "jewellery" | "quiver" | "jewel" | "tablet" | "flask" | "charm" | "gem";
 interface ClassRow { kind: ItemKind; hands?: number; crafting: string[]; essence: string[]; soulCore: string[]; chanceable: boolean; fracture: boolean; corrupt: boolean; rarity: boolean }
-const CLASSES = (data as unknown as { classes: Record<string, ClassRow> }).classes;
 /**
- * 1.0 で出た部位 (置き場の行は db-100.json の rows、E-10)。表 item-classes.json には入れず、ここで足す (スイッチ client100 は 12-18 に片付けた)
+ * 石板 (クライアントの部位 TowerAugmentation、E-18e)。表 item-classes.json の台本の対象外 (置き場の道が TowerAugment) なので、ここで足す。
+ * 旗はクライアント (data-cache/client-export-classes 10-13 の ItemClasses): CanBeCorrupted false・CanBeFractured false・CanUpgradeRarity false。
+ * エッセンス・ソウルコア・クラフトの区分 (CraftingItemClassCategories) にも入っていない。コラプトは古代のインフューザーだけ (E-18f)
  */
-const ENGINE_100: Record<string, string> = { OneHand_Swords: "One Hand Sword", TwoHand_Swords: "Two Hand Sword", Daggers: "Dagger", Traps: "TrapTool" };
+const TABLET_ROW: ClassRow = { kind: "tablet", crafting: [], essence: [], soulCore: [], chanceable: false, fracture: false, corrupt: false, rarity: false };
+const CLASSES: Record<string, ClassRow> = { ...(data as unknown as { classes: Record<string, ClassRow> }).classes, TowerAugmentation: TABLET_ROW };
+/**
+ * 1.0 で出た部位 (置き場の行は db-100.json の rows、E-10)。表 item-classes.json には入れず、ここで足す (スイッチ client100 は 12-18 に片付けた)。
+ * 石板 (Tablets_breach など 8 行、tablet-bases.json) も同じくここで結ぶ
+ */
+const ENGINE_100: Record<string, string> = { OneHand_Swords: "One Hand Sword", TwoHand_Swords: "Two Hand Sword", Daggers: "Dagger", Traps: "TrapTool", Tablets: "TowerAugmentation" };
 const ENGINE: Record<string, string> = { ...(data as unknown as { engine: Record<string, string> }).engine, ...ENGINE_100 };
 
 /** エンジンの部位の一覧 (クライアントの部位に結び付いた物) と、まとまりに入る部位 */
@@ -35,7 +42,7 @@ export const handsOf = (category: string): number | null => rowOf(category)?.han
 
 /** 説明文の言葉 → 部位のまとまり (クライアントの CraftingItemClassCategories と種別) */
 export type ItemGroup =
-  | "weapon" | "martial" | "caster" | "wandStaff" | "armour" | "jewellery" | "ringAmulet" | "quiver" | "jewel" | "flask" | "charm" | "gem"
+  | "weapon" | "martial" | "caster" | "wandStaff" | "armour" | "jewellery" | "ringAmulet" | "quiver" | "jewel" | "tablet" | "flask" | "charm" | "gem"
   | "bodyArmour" | "belt" | "shieldLike" | "shield" | "equipment";
 export function inGroup(category: string, g: ItemGroup): boolean { // E-12 部位のまとまり
   const r = rowOf(category);
@@ -56,6 +63,8 @@ export function inGroup(category: string, g: ItemGroup): boolean { // E-12 部�
     case "ringAmulet": return c === "Ring" || c === "Amulet";
     case "quiver": return r.kind === "quiver";
     case "jewel": return r.kind === "jewel";
+    // 「石板」(古代のインフューザー「Modifies a Tablet unpredictably」、E-18f)
+    case "tablet": return r.kind === "tablet";
     case "flask": return r.kind === "flask";
     case "charm": return r.kind === "charm";
     case "gem": return r.kind === "gem";

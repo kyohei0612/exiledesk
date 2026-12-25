@@ -5,13 +5,13 @@
 
 ## 数え
 
-- 紙の行 135 (印 123・口 12・表 0)。印のある行 125・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 137 (印 125・口 12・表 0)。印のある行 127・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| E-01 | 印 | scripts/_db-100-tags-1215b.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:GAME_EN・scripts/build-runeforged.mjs:(頭)・scripts/check-currency-db-100.mjs:JP_EN ほか 3 |
+| E-01 | 印 | scripts/_db-100-tags-1215b.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:GAME_EN・scripts/build-runeforged.mjs:(頭)・scripts/build-tablet-bases.mjs:(頭) ほか 4 |
 | E-02 | 印 | src/services/htc/patch.ts:loadHtcPatch |
 | E-03 | 印 | scripts/_weights-w1-1224.mjs:(頭)・scripts/_weights-w1-1224.mjs:mine・scripts/data-backup.mjs:(頭)・src/services/htc/patch.ts:(頭)・src/services/htc/weight-overrides.ts:(頭) ほか 1 |
 | E-03b | 印 | src/services/htc/patch.ts:(頭) |
@@ -45,6 +45,8 @@
 | E-18b | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:startRarityOf・src/views/simulator/tree/tree-jewel-lock.ts:(頭) ほか 1 |
 | E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 8 |
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
+| E-18e | 印 | scripts/build-base-art-from-client.mjs:want・src/services/craft-stage/spec/judge.ts:noIlvl・src/services/htc/client-100-bases.ts:TABLET_ART・src/services/htc/patch.ts:TabletBases・src/services/htc/patch.ts:applyExtras ほか 4 |
+| E-18f | 印 | scripts/build-htc-price-keys-from-client.mjs:CURRENCY・src/services/craft-stage/apply-currency.ts:applyInner・src/services/craft-stage/apply-tablet.ts:(頭)・src/services/craft-stage/apply-tablet.ts:TABLET_INFUSER_OUTCOMES・src/services/craft-stage/types.ts:StageItem ほか 3 |
 | E-19 | 印 | src/services/mods/corruption.ts:corruptionRowsFor |
 | E-20 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-20a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/key.ts:SET_PREFIX・src/services/craft-stage/spec/action-class.ts:(頭)・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/run-spec.ts:k ほか 5 |
