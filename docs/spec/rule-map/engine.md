@@ -96,7 +96,7 @@
 | E-60c | 印 | src/services/simulator/sim-engine/start-fracture.ts:flagOf・src/web/release-flags.ts:RELEASED |
 | E-61 | 印 | src/services/craft-stage/held-odds.ts:sp・src/services/craft-stage/omens.ts:omenNoteOf・src/services/craft-stage/spec/basis.ts:BoneSlot・src/services/craft-stage/spec/parts-unrevealed.ts:unrevealedPlan・src/services/craft-stage/spec/parts-unrevealed.ts:addUnrevealed ほか 1 |
 | E-62 | 印 | src/services/craft-stage/apply-force.ts:otherworldlyOnly・src/services/craft-stage/spec/desecrate-specs.ts:REVEAL_SPEC・src/services/craft-stage/spec/parts-unrevealed.ts:drawOffers・src/services/craft-stage/tier-rank.ts:isAnyLevelMod・src/services/craft-stage/tier-rank.ts:isDesecratedSource ほか 3 |
-| E-63 | 印 | scripts/build-htc-price-keys-from-client.mjs:BONES・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:tier・src/services/craft-stage/apply-force.ts:anyLevel ほか 11 |
+| E-63 | 印 | scripts/build-htc-price-keys-from-client.mjs:BONES・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:tier・src/services/craft-stage/apply-force.ts:anyLevel ほか 12 |
 | E-64 | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_SPECS・src/vendor/poe2htc/engine/probability.ts:desecrationBoneFor |
 | E-65 | 印 | scripts/_mark-floor-probe.test.ts:(頭)・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/spec/basis.ts:BoneSlot・src/services/craft-stage/spec/desecrate-specs.ts:MARK_FLOOR_RATIO・src/services/craft-stage/spec/desecrate-specs.ts:markFloorOf ほか 7 |
 | E-66 | 印 | src/services/craft-stage/spec/desecrate-specs.ts:FACTION_TARGET・src/services/craft-stage/spec/omen-layer.ts:FACTION_TAG |

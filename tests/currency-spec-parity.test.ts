@@ -43,8 +43,8 @@ describe("説明文はクライアントの写しと同じ", () => {
       expect(ja[o.hover]?.e, o.key).toEqual(o.text.ja);
     }
   });
-  it("骨はクライアントにある物で全部 (頭蓋骨は保存された物だけ、変質した骨は鎖骨だけ)", () => {
-    const client = Object.keys(en).filter((k) => /(jawbone|rib|collarbone|cranium)$/.test(k) && /^(gnawed|preserved|ancient|altered)/.test(k)).sort();
+  it("骨はクライアントにある物で全部 (頭蓋骨・背骨は保存された物だけ、変質した骨は鎖骨だけ)", () => {
+    const client = Object.keys(en).filter((k) => /(jawbone|rib|collarbone|cranium|vertebrae)$/.test(k) && /^(gnawed|preserved|ancient|altered)/.test(k)).sort();
     expect(BONE_SPECS.map((s) => s.key).sort()).toEqual(client);
   });
   it("お告げの掛かる手は今の棚 (OMEN_FOR) と同じ", () => {
@@ -61,6 +61,8 @@ describe("対象の部位はクライアントの区分から", () => {
     for (const cat of ENGINE_CATEGORIES) {
       const item = { ...freshItem(data, "Gold Ring", 82), cls: { ...freshItem(data, "Gold Ring", 82).cls, category: cat } } as StageItem;
       const r = resolveSpec("desecrate", item)!;
+      // ウェイストーンは保存された背骨 (E-63)。今の desecrationBoneFor は背骨を知らず肋骨に落とす
+      if (cat === "Waystones") { expect(r.spec?.key, cat).toBe("preservedvertebrae"); continue; }
       const want = desecrationBoneFor(cat);
       // 今の関数は知らない部位を肋骨に落とす。新しい作りは合う骨が無いと言う (フラスコ・チャームなど)
       if (r.reason) { expect(["rib"]).toContain(want); continue; }
