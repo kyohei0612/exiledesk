@@ -171,7 +171,7 @@ watch([result, isEn], async () => {
 const shareText = computed(() => {
   const r = result.value;
   if (!r?.hit) return "";
-  const luckLine = r.rank == null ? "" : byPlace.value ? tr(`${people.value + 1} 人中 ${placeOf(r.n)} 位 (${luck(r.rank)})`, `#${placeOf(r.n)} of ${people.value + 1} (${luck(r.rank)})`) : tr(`${people.value} 人中 ${rankWord(r.rank)} の運 (${luck(r.rank)})`, `${rankWord(r.rank)} luck among ${people.value} people (${luck(r.rank)})`);
+  const luckLine = r.rank == null ? "" : byPlace.value ? tr(`${people.value + 1} 人中 ${placeOf(r.n)} 位 (${luck(r.rank)})`, `#${placeOf(r.n)} of ${people.value + 1} (${luck(r.rank)})`) : tr(`${people.value} 人中 ${rankWord(r.rank)} の運 (${luck(r.rank)})`, `${rankWord(r.rank)} luck among ${people.value} players (${luck(r.rank)})`);
   return tr(
     `${props.routeName}で ${baseName.value} に ${props.label} を ${r.n.toLocaleString()} 手 (${money(r.cost)}) で付けた！ ${luckLine}\n#PoE2 #パスオブエグザイル2 #PathofExile2 #PoE2クラフト #ExileDesk`,
     `${props.routeName}: ${props.label} on ${baseName.value} in ${r.n.toLocaleString()} uses (${money(r.cost)})! ${luckLine}\n#PoE2 #PathofExile2 #PoE2Crafting #ExileDesk`,
@@ -207,7 +207,7 @@ function shareX(e: MouseEvent): void {
     <!-- 右: 押すボタン・回数・結果 -->
     <div class="min-w-0">
       <p class="flex items-center gap-2 text-[12px] text-[var(--exile-color-text-secondary)]">
-        <img :src="iconOf(mainKey)" alt="" class="size-6 object-contain" />{{ tr(`${routeName}の運試し (${people} 人と同じ始めの状態から)`, `${routeName} luck test (same start as the ${people} people)`) }}
+        <img :src="iconOf(mainKey)" alt="" class="size-6 object-contain" />{{ tr(`${routeName}の運試し (${people} 人と同じ始めの状態から)`, `${routeName} luck test (same start as the ${people} players)`) }}
         <button data-ui="spam-luck-close" type="button" class="g-btn sm ml-auto" :disabled="spamming" @click="emit('close')">{{ tr("閉じる", "Close") }}</button>
       </p>
       <!-- 等級 (カオススパム計算機と同じタブ。押すとその等級で始めの状態から) -->
@@ -220,14 +220,14 @@ function shareX(e: MouseEvent): void {
           <p class="spam-lucky-kicker">{{ tr("かなりの強運", "Exceptional luck") }}</p>
           <p v-if="byPlace" class="spam-lucky-rank"><span class="spam-lucky-top">{{ tr(`${people + 1} 人中`, `of ${people + 1}`) }}</span><span class="spam-lucky-num">{{ placeOf(result.n) }}</span><span class="spam-lucky-pct">{{ tr("位", "st") }}</span></p>
           <p v-else class="spam-lucky-rank"><span class="spam-lucky-top">TOP</span><span class="spam-lucky-num">{{ result.rank }}</span><span class="spam-lucky-pct">%</span></p>
-          <p class="spam-lucky-sub">{{ tr(`${people} 人の中で ${result.n.toLocaleString()} 手目に付いた`, `Hit on use ${result.n.toLocaleString()} among ${people} people`) }}</p>
+          <p class="spam-lucky-sub">{{ tr(`${people} 人の中で ${result.n.toLocaleString()} 手目に付いた`, `Hit on use ${result.n.toLocaleString()} among ${people} players`) }}</p>
           <span class="spam-lucky-line" aria-hidden="true" />
         </div>
         <p v-else class="mt-2 text-[16px] font-bold text-emerald-300">{{ tr(`${result.n.toLocaleString()} 手目で付きました！`, `Hit on use ${result.n.toLocaleString()}!`) }}</p>
         <!-- どの当たりで止まったか (当たりが 2 つ以上の時) -->
         <p v-if="targets.length > 1 && hitAim != null" data-route-hit-aim class="mt-0.5 truncate text-[12px] text-[var(--color-rarity-magic)]" :title="aimLabels[hitAim]">{{ tr("当たり", "Hit") }}: {{ aimLabels[hitAim] }}</p>
         <template v-if="result.rank != null">
-          <p v-if="!isLucky" class="mt-0.5 text-[13px]">{{ byPlace ? tr(`${people + 1} 人中 ${placeOf(result.n)} 位 (あなたを入れて)`, `#${placeOf(result.n)} of ${people + 1} (including you)`) : tr(`${people} 人中 ${rankWord(result.rank)} の運`, `${rankWord(result.rank)} luck among ${people} people`) }} <b :class="result.rank <= 50 ? 'text-emerald-300' : 'text-rose-300'">{{ luck(result.rank) }}</b></p>
+          <p v-if="!isLucky" class="mt-0.5 text-[13px]">{{ byPlace ? tr(`${people + 1} 人中 ${placeOf(result.n)} 位 (あなたを入れて)`, `#${placeOf(result.n)} of ${people + 1} (including you)`) : tr(`${people} 人中 ${rankWord(result.rank)} の運`, `${rankWord(result.rank)} luck among ${people} players`) }} <b :class="result.rank <= 50 ? 'text-emerald-300' : 'text-rose-300'">{{ luck(result.rank) }}</b></p>
           <div class="relative mt-1.5 h-2 max-w-[320px] rounded-full bg-gradient-to-r from-emerald-500/60 via-amber-400/50 to-rose-500/60">
             <span class="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#14110d]" :style="{ left: `${result.rank}%` }" />
           </div>
@@ -250,7 +250,7 @@ function shareX(e: MouseEvent): void {
       </template>
       <p v-if="noPlace" data-route-no-place class="mt-1 text-[11px] text-rose-300">{{ tr("ルーンを嵌められないので置けない", "Can't place it: the rune can't be socketed") }}</p>
       <!-- 100 人の結果 (カオススパム計算機と同じ並び) -->
-      <p class="mt-4 text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr(`${people} 人が同じ始めの状態からスパムしたら`, `If ${people} people spammed from the same start`) }}</p>
+      <p class="mt-4 text-[11px] text-[var(--exile-color-text-tertiary)]">{{ tr(`${people} 人が同じ始めの状態からスパムしたら`, `If ${people} players spammed from the same start`) }}</p>
       <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
         <dt class="text-[var(--exile-color-text-secondary)]">{{ tr("半分の人", "Half of them") }}</dt>
         <dd class="tabular-nums"><b>{{ fmt(median) }}</b><span class="text-[var(--exile-color-text-secondary)]"> · {{ money(row.p50) }}</span></dd>

@@ -38,7 +38,7 @@ export type AimMode = (typeof AIM_MODES)[number];
 export const AIM_HOW: Readonly<Record<AimMode, (n: string, om: string) => readonly [string, string]>> = {
   reveal: () => ["発現 (アビスの反響で 1 回引き直し) を、今の状態から繰り返す。候補に出れば当たり。", "Reveal (one reroll with Omen of Abyssal Echoes), repeated from the current state. A hit if the target is offered."],
   bone: (n, om) => [`${n} → 発現 (アビスの反響で 1 回引き直し)。候補に出れば当たり。毎回今の状態に戻して打ち直す。${om}`, `${n} → reveal (one reroll with Omen of Abyssal Echoes). A hit if the target is offered. Restarts from the current state every time. ${om}`],
-  spam: (n, om) => [`${n} を続けて打つ (カオススパム)。今の MOD が消えても狙いが揃えば当たり。外れたらその結果に続けて打つ。${om}`, `${n} is used repeatedly (Chaos spam). A hit when all targets are on, even if current mods were removed. A miss keeps going from the result. ${om}`],
+  spam: (n, om) => [`${n} を続けて打つ。今の MOD が消えても狙いが揃えば当たり。外れたらその結果に続けて打つ。${om}`, `${n} is used repeatedly. A hit when all targets are on, even if current mods were removed. A miss keeps going from the result. ${om}`],
   keep: (n, om) => [`${n} を続けて打つ (外れても今の MOD が残っていればそのまま)。狙いが揃えば当たり。今の MOD が消えたら今の状態に戻す。${om}`, `${n} is used repeatedly (a miss keeps going while the current mods stay). A hit when all targets are on. Restarts from the current state when a current mod is removed. ${om}`],
 };
 /** お告げの一言 (お告げを掛けた打ち方だけ。アビスの反響は数えない)。[日本語, 英語] */

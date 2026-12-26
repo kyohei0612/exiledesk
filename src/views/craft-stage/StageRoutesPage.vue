@@ -1,8 +1,8 @@
 <!--
   StageRoutesPage.vue — スパムシミュレーター (M-04・M-62、?page=routes、2026-10-18 オーナー「エミュレーターに簡易シミュレーターページ。1 MOD を対象にどのルートが一番早く着くか。
-  要はスパム。冒涜スパムは無し。高貴・増強・カオスのスパム」)。カレンシーの見出しの「スパムシミュレーター」で開き、最初に MOD を 1 つ選ぶ (StageAimPicker の routes)。
+  要はスパム。冒涜スパムは無し。高貴・増強・カオスのスパム」)。カレンシーの見出しの「スパムシミュレーター」で開き、最初に狙う MOD を 3 つまで選ぶ (どれか 1 つで当たり、StageAimPicker の routes)。12-26 に高貴の道を外し、今は増強とカオスの 2 つの道 (M-61)。
   オーナー「全てのスパムで計測、100 人で。カオスは今まで通り」。カオスの完全は最初は外していたが入れる (2026-10-19 オーナー「流石に完全カオスも出してあげるか」)
-  計算は services/craft-stage/route-race.ts (エミュレーターと同じ applyCurrency で 1 通り 100 人分)。9 通り (3 つの道 × 無印 / 上級 / 完全) を 1 つずつ間を空けて回し、出た順に出す (回す順も道のカードの並びも無印から。2026-10-22 オーナー「無印から実行してくれ」)。
+  計算は services/craft-stage/route-race.ts (エミュレーターと同じ applyCurrency。人数は道の札ごとに 30 / 100 / 500、スマホ 10、M-61)。6 通り (2 つの道 × 無印 / 上級 / 完全) を 1 つずつ間を空けて回し、出た順に出す (回す順も道のカードの並びも無印から。2026-10-22 オーナー「無印から実行してくれ」)。
   見た目 (2026-10-19 オーナー「UI ダサすぎる、シンプル過ぎる」「各工程で詳しいルールは書いた方が良い」): 上に狙いと一番安い道を大きく、
   下に 3 つの道をカード (カレンシーの絵・打ち方の決まりを番号で・等級ごとの棒と使った物)。1 つの枠 (.g-panel) の中。決まりは route-race.ts と同じ文 (メモ feedback-show-sim-rules)
   値段は今の相場 (priceOf)、ベース代と始めの状態 (増強は白、カオスは MOD 1 つのレア。2026-10-19 オーナー) を作る費用は入れない。広告ありきの別のページ (WebApp.vue が両脇の枠を置く)
@@ -112,8 +112,8 @@ const orderPeople = computed(() => ORDER.value.reduce((a, o) => a + runsOf(o.rou
 /** 人数の文: 回す道がみな同じ人数なら「30 人ずつ」、違えば「増強 30 人・カオス 500 人」(ps = 道 → 人数) */
 function peopleText(ps: ReadonlyArray<[SpamRoute, number]>): string {
   const ns = [...new Set(ps.map((x) => x[1]))];
-  if (ns.length <= 1) return tr(`${ns[0] ?? runsOf("chaos")} 人ずつ`, `${ns[0] ?? runsOf("chaos")} each`);
-  return ps.map(([r, n]) => tr(`${ROUTE_NAME[r][0].replace("スパム", "")} ${n} 人`, `${ROUTE_NAME[r][1].replace(" spam", "")} ${n}`)).join(tr("・", ", "));
+  if (ns.length <= 1) return tr(`${ns[0] ?? runsOf("chaos")} 人ずつ`, `${ns[0] ?? runsOf("chaos")} players`);
+  return ps.map(([r, n]) => tr(`${ROUTE_NAME[r][0].replace("スパム", "")} ${n} 人`, `${ROUTE_NAME[r][1].replace(" spam", "")} ${n} players`)).join(tr("・", ", "));
 }
 const routesOn = computed(() => ROUTES.filter((r) => pickOf(r.route).on).map((r): [SpamRoute, number] => [r.route, runsOf(r.route)]));
 /** これから回す人数の文 */
@@ -361,7 +361,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
           </span>
           <p class="mt-2 flex flex-wrap justify-center gap-2"><button type="button" data-routes-pick class="g-btn sm" :disabled="busy" @click="pickMod">{{ tr("MOD を選び直す", "Change mod") }}</button><button v-if="aims.length < ROUTES_MAX" type="button" data-routes-add class="g-btn sm" :disabled="busy" :title="tr(`当たりを ${ROUTES_MAX} つまで並べられる (どれか 1 つが付いたら止める)`, `Up to ${ROUTES_MAX} targets (stops when any one rolls)`)" @click="pickMod">{{ tr("＋ 当たりを足す", "+ Add target") }}</button></p>
           <!-- 計算開始 ⇔ 中止 (同じ場所のボタンが変わる) -->
-          <p class="mt-2"><button type="button" data-routes-start class="min-h-11 w-full max-w-[16rem]" :class="busy ? 'g-btn' : 'g-btn-red'" :disabled="fromBlocked" @click="busy ? stop() : start()">{{ busy ? tr(`中止 (${rows.length} / ${ORDER.length})`, `Stop (${rows.length} / ${ORDER.length})`) : started ? tr("別の人たちでもう一度計算", "Again with other people") : tr("計算開始", "Start") }}</button></p>
+          <p class="mt-2"><button type="button" data-routes-start class="min-h-11 w-full max-w-[16rem]" :class="busy ? 'g-btn' : 'g-btn-red'" :disabled="fromBlocked" @click="busy ? stop() : start()">{{ busy ? tr(`中止 (${rows.length} / ${ORDER.length})`, `Stop (${rows.length} / ${ORDER.length})`) : started ? tr("別の人たちでもう一度計算", "Again with other players") : tr("計算開始", "Start") }}</button></p>
           <!-- 読み込み中 (計算の 100 人 × 道・等級 / 裏で 1 人回す)。2026-10-22 オーナー「待ち時間の表示が無いとバグってるのか分からない」 -->
           <p v-if="busy || placing" class="mt-1.5"><BusyTag :text="placing ? tr('当たるまで回し中', 'Rolling until it hits') : tr(`${runsText} 計算中`, `Calculating ${runsText}`)" :n="placing ? undefined : peopleDone" :of="placing ? undefined : orderPeople" /></p>
           <p v-if="fromBlocked" data-routes-from-blocked class="mt-3 text-[12px] text-rose-300">{{ tr("嵌まっているルーンを外せないので付かない", "The socketed runes can't be removed, so this mod can't roll") }}</p>
@@ -373,17 +373,17 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
           <template v-if="best">
             <img :src="iconOf(mainKey(best))" alt="" class="size-16 shrink-0 object-contain drop-shadow-[0_0_12px_rgba(110,231,183,0.35)] max-md:size-12" />
             <div class="min-w-0 flex-1">
-              <p class="flex flex-wrap items-center gap-2 text-[11px] text-emerald-200/80"><span class="tracking-[0.2em]">{{ busy ? tr("今のところ一番安い", "CHEAPEST SO FAR") : tr("一番安い", "CHEAPEST") }}</span><DataNote small :text="tr('目安', 'Estimate')" :hint="[tr('ゲームは MOD の重みを公表していない', 'The game doesn\'t publish mod weights'), tr(`費用と手数はサイトの重みで、道ごとに打って数えた (${shownText})`, `Cost and uses are counted from simulated people per route with the site's weights (${shownText})`), tr('値段は今の相場。目安として見る', 'Prices are current market. Treat it as an estimate')]" /></p>
+              <p class="flex flex-wrap items-center gap-2 text-[11px] text-emerald-200/80"><span class="tracking-[0.2em]">{{ busy ? tr("今のところ一番安い", "CHEAPEST SO FAR") : tr("一番安い", "CHEAPEST") }}</span><DataNote small :text="tr('目安', 'Estimate')" :hint="[tr('ゲームは MOD の重みを公表していない', 'The game doesn\'t publish mod weights'), tr(`費用と手数はサイトの重みで、道ごとに打って数えた (${shownText})`, `Cost and uses are counted from simulated players per route with the site's weights (${shownText})`), tr('値段は今の相場。目安として見る', 'Prices are current market. Treat it as an estimate')]" /></p>
               <p class="g-brush truncate text-[20px] text-[var(--exile-color-text-title)] max-md:text-[16px]">{{ routeName(best) }}</p>
               <p class="tabular-nums"><b class="text-[26px] text-emerald-300 max-md:text-[20px]">{{ money(best.avgCost) }}</b> <span class="text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr(`平均 · ${fmtN(best.avgSteps)} 手`, `avg · ${fmtN(best.avgSteps)} uses`) }}</span></p>
               <p class="text-[12px] tabular-nums text-[var(--exile-color-text-secondary)]">{{ tr("半分の人", "Half") }} {{ money(best.p50) }} · {{ tr("運が悪い 10 人に 1 人", "Unluckiest 1 in 10") }} {{ money(best.p90) }}</p>
             </div>
             <!-- スマホは横に並べ、収まらなければ折り返す (モンキーテスト 10-23 の 5: 2 つ並ぶと札から切れた) -->
             <span class="flex shrink-0 flex-col items-stretch gap-1.5 max-md:w-full max-md:flex-row max-md:items-center" :class="'max-md:flex-wrap max-md:[&>button]:min-w-0 max-md:[&>button]:flex-auto max-md:[&>button]:whitespace-normal'">
-            <button v-if="!busy && !luckOpen && bestLuck" type="button" data-route-luck-open class="g-btn-red" :title="tr(`この道の決まりで、${bestLuck.people} 人と同じ始めの状態から自分でスパムして運を比べる`, `Spam it yourself with this route from the same start and compare your luck with the ${bestLuck.people} people`)" @click="openLuck(bestLuck)">{{ tr("運試し", "Luck test") }}</button>
+            <button v-if="!busy && !luckOpen && bestLuck" type="button" data-route-luck-open class="g-btn-red" :title="tr(`この道の決まりで、${bestLuck.people} 人と同じ始めの状態から自分でスパムして運を比べる`, `Spam it yourself with this route from the same start and compare your luck with the ${bestLuck.people} players`)" @click="openLuck(bestLuck)">{{ tr("運試し", "Luck test") }}</button>
             <!-- 運試しの間は出さない (欄の中の同じ名前のボタンが運試しで当たった物を置く。こちらは別の 1 人を回すので違う物が載った。モンキーテスト 10-23 の 3) -->
             <button v-if="!busy && (!luckOpen) && bestLuck" type="button" data-route-place class="g-btn sm" :disabled="placing" :title="placeTitle(bestLuck)" @click="placeHit(bestLuck)">{{ tr("当たった形でクラフト台に戻る", "Back to the craft stage with a hit") }}</button>
-            <button v-if="!busy" type="button" data-route-recompute class="g-btn sm" :title="tr(`別の人たちでもう一度回す道を全部計算する (${runsText}、乱数を変える)`, `Run the routes again with different people (${runsText}, new random seed)`)" @click="recompute">{{ tr("再計算", "Recompute") }}</button>
+            <button v-if="!busy" type="button" data-route-recompute class="g-btn sm" :title="tr(`別の人たちでもう一度回す道を全部計算する (${runsText}、乱数を変える)`, `Run the routes again with different players (${runsText}, new random seed)`)" @click="recompute">{{ tr("再計算", "Recompute") }}</button>
             <span v-if="!busy && round > 1" class="text-center text-[10px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ tr(`${round} 回目`, `Run ${round}`) }}</span>
             </span>
           </template>
@@ -402,7 +402,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
             <b class="g-sec-title !text-[18px]" :class="pickOf(r.route).on ? '' : 'opacity-40'">{{ tr(r.ja, r.en) }}</b>
             <!-- 回す / 回さないと人数 (PC だけ、M-61)。スマホは人数だけ -->
             <StageRoutePick v-if="spamPickable" class="ml-auto" :route="r.route" :disabled="busy" />
-            <span v-else class="ml-auto text-[11px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ tr(`${cardPeople(r.route)} 人`, `${cardPeople(r.route)} people`) }}</span>
+            <span v-else class="ml-auto text-[11px] tabular-nums text-[var(--exile-color-text-tertiary)]">{{ tr(`${cardPeople(r.route)} 人`, `${cardPeople(r.route)} players`) }}</span>
           </header>
           <!-- 打ち方の決まり (番号順。route-race.ts と同じ) -->
           <ol data-route-rules :class="pickOf(r.route).on ? '' : 'opacity-40'" class="mt-2 flex flex-col gap-1 rounded bg-black/30 px-2 py-1.5 text-[11px] leading-snug text-[var(--exile-color-text-secondary)]">
@@ -478,7 +478,7 @@ onBeforeUnmount(() => { runId++; window.removeEventListener("keydown", onKey); c
           : tr(`· エミュレーターと同じ決まりで決まりの始めの状態 (増強は白のベース・カオスは MOD 1 つのレア) から ${shownText}。値段は今の相場、ベース代とカオスの始めのレアを作る費用は入れない`, `· ${shownText} from the listed start (Augment: white base, Chaos: rare with 1 mod) with the Emulator's rules. Current prices; base cost and making the Chaos start rare not included`) }}</span>
         <HelpTip :title="tr('比べ方', 'How it compares')" :width="340" class="ml-auto">
           <p>{{ tr("手 = 打った回数 (お告げは数えない)。費用 = 打った物とお告げの値段の合計。増強は白のベースからの変成も数え、カオスは始めのレアを作る費用を入れない。ベース代はどちらも入れない", "Uses = items used (omens not counted). Cost = currency plus omens. Augment counts the Transmutation from the white base; Chaos leaves out making the start rare. The base cost is left out on both") }}</p>
-          <p class="mt-1">{{ tr(`人数は札ごとに ${SPAM_PEOPLE.pcChoices.join("・")} 人 (既定 ${SPAM_PEOPLE.pcDefault})、スマホは ${SPAM_PEOPLE.phone} 人。${SPAM_PEOPLE.byPlaceMax} 人以下は何位、超えたら %`, `Runs per card: ${SPAM_PEOPLE.pcChoices.join(" / ")} (default ${SPAM_PEOPLE.pcDefault}), ${SPAM_PEOPLE.phone} on phones. Up to ${SPAM_PEOPLE.byPlaceMax} shows a place, more a %`) }}</p>
+          <p class="mt-1">{{ tr(`人数は札ごとに ${SPAM_PEOPLE.pcChoices.join("・")} 人 (既定 ${SPAM_PEOPLE.pcDefault})、スマホは ${SPAM_PEOPLE.phone} 人。${SPAM_PEOPLE.byPlaceMax} 人以下は何位、超えたら %`, `Players per card: ${SPAM_PEOPLE.pcChoices.join(" / ")} (default ${SPAM_PEOPLE.pcDefault}), ${SPAM_PEOPLE.phone} on phones. Up to ${SPAM_PEOPLE.byPlaceMax} shows a place, more a %`) }}</p>
           <p class="mt-1 text-[var(--exile-color-text-secondary)]">{{ tr("高貴スパムと冒涜スパムは入れていない", "Exalt spam and Desecration spam are not included") }}</p>
         </HelpTip>
       </p>
