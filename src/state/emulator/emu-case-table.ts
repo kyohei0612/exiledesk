@@ -106,7 +106,7 @@ export const WAYSTONE_EMU = {
   kinds: 16,
   start: "normal",
   quality: false,
-  shelf: ["vaal"],
+  shelf: [],
   bones: ["desecrate"],
   chaosOmens: 4,
   rewardsUp: true,

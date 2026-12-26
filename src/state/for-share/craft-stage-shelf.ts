@@ -116,8 +116,8 @@ export const OMEN_GROUPS: ShelfGroup[] = Object.entries(OMEN_FOR).map(([kind, ke
 /** 棚のお告げのタブに並べるお告げ (M-16d): ウェイストーンの時だけ、外したウェイストーンだけのお告げ (カオスの 4 つ) も入れる */
 export const omenGroupsFor = (item: StageItem | null): ShelfGroup[] =>
   !!item && inGroup(item.cls.category, "waystone") ? Object.entries(OMEN_FOR).map(([kind, keys]) => ({ kind, get label() { return tr(OMEN_LABEL[kind] ?? kind, OMEN_LABEL_EN[kind] ?? kind); }, keys: [...keys] })) : OMEN_GROUPS;
-/** ウェイストーンの時だけ棚に足す物: ヴァールオーブ (ウェイストーンのコラプトの 4 通り、E-18j。装備には棚に出さないまま。棚に出すかはオーナーの決め待ち) */
-export const waystoneShelf = (item: StageItem | null): ShelfGroup[] => (item && inGroup(item.cls.category, "waystone") ? [{ kind: "waystone", get label() { return tr("ウェイストーン", "Waystones"); }, keys: ["vaal"] }] : []);
+/** ウェイストーンの時だけ棚に足す物: 今は無い (ヴァールは出さない = オーナー 12-26「ヴァールは無しかな」、E-18j。手はエンジンに残る)。足す物ができたらここに群を返す */
+export const waystoneShelf = (_item: StageItem | null): ShelfGroup[] => [];
 /** ウェイストーンの時に棚に出さない物 (M-16d): 品質 (ウェイストーンの品質を上げるカレンシーは 1.0 に無い)・耐性のフラックス (耐性の MOD が無い) */
 const WAYSTONE_HIDDEN = new Set(["whetstone", "etcher", "scrap", "flux_fire", "flux_cold", "flux_lightning", "flux_chaos"]);
 export const waystoneHidden = (item: StageItem | null, key: string): boolean => !!item && inGroup(item.cls.category, "waystone") && WAYSTONE_HIDDEN.has(key);
