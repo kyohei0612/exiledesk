@@ -18,7 +18,7 @@ import { isPhoneWidth } from "../../utils/use-phone";
 import { squaredDay } from "./daily-score";
 import { daily, dayNoOf, HARD_MIN, getTry, myAwards, myNick, myTitlePick, refreshDaily, setTitlePick, SLOT_NAMES, todayId, topicOfId, tryOfCourse, twoOn, untilRefresh, weekBoard, yesterdayTop, type DailyBoxItem, type DailyTopic } from "./daily-api";
 import { myBox } from "./daily-box-api";
-import { CLOSE_OF } from "./daily-time";
+import { CLOSE_OF, CLOSE_TEXT } from "./daily-time";
 import { flag, type Flag } from "../../web/release-flags";
 import WebFooter from "../../web/WebFooter.vue";
 import { baseArt } from "../../components/art/base-art";
@@ -66,6 +66,11 @@ const dayNo = computed(() => dayNoOf(now.value));
 watch([dayNo, () => dailyPage.value?.view], () => void refreshDaily(), { immediate: true });
 const week = computed(() => weekBoard(jaTypeName));
 const today = computed(() => week.value.find((x) => x.today)?.t ?? null);
+/** 「締め切りまで」に乗せた時の説明 (D-39e): 時刻は表 COURSE_CLOCK から、初心者の無い日はハードだけ (監査 12-26 L13) */
+const closeTitle = computed((): string => {
+  if (!twoOn()) return tr(`スタートは毎日 ${CLOSE_TEXT.one} まで`, `Starts close daily at ${CLOSE_TEXT.one} JST`);
+  return hasEasy(today.value) ? tr(`スタートは ハード ${CLOSE_TEXT.hard}・初心者 ${CLOSE_TEXT.easy} まで`, `Starts close at ${CLOSE_TEXT.hard} (Hard) / ${CLOSE_TEXT.easy} (Beginner) JST`) : tr(`スタートは ハード ${CLOSE_TEXT.hard} まで (今日は初心者なし)`, `Starts close at ${CLOSE_TEXT.hard} (Hard) JST (no Beginner today)`);
+});
 /** 一覧の頭の説明の ² (今日のお題が新式の日から、D-02b) */
 const pw = computed(() => (squaredDay(todayId()) ? "²" : ""));
 const topic = computed(() => (q.value ? topicOfId(jaTypeName, q.value) : null));
@@ -160,12 +165,12 @@ provide(DAILY_SKIN_KEY, computed(() => skin.value.id));
       <div v-else-if="view === 'list'" ref="board" class="g-panel daily-board" :style="boardH ? { minHeight: `${boardH}px` } : {}">
         <DailyHero v-if="today" :topic="today" today home :now="now" />
         <div data-daily-clock class="daily-clock">
-          <p><span :title="tr('毎日 16:00 に替わる', 'Changes daily at 16:00 JST')">{{ tr(`次のお題まで ${hm(left.next)}`, `Next challenge in ${hm(left.next)}`) }}</span><span data-daily-close :title="twoOn() ? tr('スタートは毎日 ハード 14:45・初心者 15:00 まで', 'Starts close daily at 14:45 (Hard) / 15:00 (Beginner) JST') : tr('スタートは毎日 14:50 まで', 'Starts close daily at 14:50 JST')">{{ left.close ? tr(`締め切りまで ${hm(left.close)}`, `Start closes in ${hm(left.close)}`) : tr("今日のスタートは締めた", "Today's start is closed") }}</span></p>
+          <p><span :title="tr('毎日 16:00 に替わる', 'Changes daily at 16:00 JST')">{{ tr(`次のお題まで ${hm(left.next)}`, `Next challenge in ${hm(left.next)}`) }}</span><span data-daily-close :title="closeTitle">{{ left.close ? tr(`締め切りまで ${hm(left.close)}`, `Start closes in ${hm(left.close)}`) : tr("今日のスタートは締めた", "Today's start is closed") }}</span></p>
           <p><span v-if="nick" data-daily-me>{{ tr("名前:", "Name:") }} <DailyName :name="nick.name" :stamp="stamp" /></span>
             <label v-if="awards.length" data-daily-title-pick>{{ tr("札:", "Title:") }} <select v-model="pick" class="g-input sm" data-ui="daily-title-pick"><option value="">{{ tr("一番格上", "Highest") }}</option><option v-for="a in awards" :key="a.id" :value="a.id">{{ tr(a.ja, a.en) }}{{ a.retired ? tr(" (昔の称号)", " (retired)") : "" }}</option></select></label><button type="button" class="underline inline-block py-1 -my-1" data-daily-skins-open @click="goDaily({ view: 'detail', q: 'skins' })">{{ tr(`今日の色: ${skin.ja}`, `Today's colors: ${skin.en}`) }}</button></p>
         </div>
         <section data-daily-week data-daily-yesterday>
-          <div class="g-sec-head"><h3 class="g-sec-title">{{ tr("昨日の上位", "Yesterday's top 3") }}</h3></div>
+          <div class="g-sec-head"><h3 class="g-sec-title">{{ tr("昨日の上位 3 人", "Yesterday's top 3") }}</h3></div>
           <!-- どの品の順位か (D-50b)。押すと昨日のお題のページ -->
           <button v-if="yTopic" type="button" class="daily-ytopic" data-daily-ytopic @click="goDaily({ view: 'detail', q: yTopic.id })">
             <span class="g-slot daily-ytopic-art"><img v-if="baseArt(yTopic.base)" :src="baseArt(yTopic.base)!" alt="" /></span>

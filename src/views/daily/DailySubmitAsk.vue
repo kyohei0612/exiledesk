@@ -1,12 +1,12 @@
 <!--
-  DailySubmitAsk.vue — 提出の確かめの窓と、出した後の結果の窓 (D-35c)。提出は 1 回だけで、出したら挑戦は終わり。
+  DailySubmitAsk.vue — 提出の確かめの窓と、出した後の結果の窓 (D-35c)。提出は 1 回だけで、出したら挑戦は終わり (2 コースの日はそのコースだけ済み、もう片方は挑戦できる = D-39f)。
   確かめ: 「これで提出しますか?」+ 完成 1 個あたりの費用・完成率 → 「提出する」で POST /daily/submit。結果: 完成 1 個あたりの費用・完成率・今の順位 (D-02、1 人でも完成すれば順位に載る) → 「順位を見る」でお題のページへ
 -->
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import ModalShell from "../../components/ui/ModalShell.vue";
-import { rankOf, SOLVE_RATE, SUBMIT_NOTE_MAX, submitTry } from "./daily-api";
+import { otherCourseOf, rankOf, SOLVE_RATE, SUBMIT_NOTE_MAX, submitTry } from "./daily-api";
 import { liveFlush } from "./daily-live";
 import { goDaily } from "./daily-open";
 import { scoreOf, squaredDay, zeroRanked } from "./daily-score";
@@ -31,6 +31,21 @@ const sent = ref<{ cost: number | null; rate: number } | null>(props.shown ?? nu
 const picked = ref<number | null>(null);
 const CIRCLED = "①②③④⑤";
 const treeName = (i: number): string => tr(`ツリー${CIRCLED[i]}`, `Tree ${i + 1}`);
+/** 2 コースの日 (D-35c・D-39f): 「片方は済み、もう片方は挑戦できる」。null = 2 コースでない日 (今までの「今日の挑戦は終わり」) */
+const two = computed(() => otherCourseOf(props.id));
+const cName = (c: "hard" | "easy"): string => (c === "easy" ? tr("初心者", "Beginner") : tr("ハード", "Hard"));
+const askText = computed((): string => {
+  const o = two.value;
+  if (!o) return tr("提出すると今日の挑戦は終わり、出し直せません。", "Submitting ends today's challenge. You can't submit again.");
+  const d = cName(o.done), n = cName(o.other);
+  return o.open ? tr(`提出すると${d}は済み、出し直せません。${n}はこの後も挑戦できます。`, `Submitting finishes ${d}; you can't submit it again. You can still take ${n} afterwards.`) : tr(`提出すると${d}は済み、出し直せません。今日の挑戦はこれで終わり。`, `Submitting finishes ${d}; you can't submit it again. That ends today's challenge.`);
+});
+const doneText = computed((): string => {
+  const o = two.value;
+  if (!o) return tr("今日の挑戦はこれで終わり。ツリーは見るだけで開けます。", "Today's challenge is over. You can still view the tree.");
+  const d = cName(o.done), n = cName(o.other);
+  return o.open ? tr(`${d}は済み。ツリーは見るだけで開けます。${n}は一覧かお題のページのボタンからこの後も挑戦できます。`, `${d} is done. You can still view the tree. You can still take ${n} from the button on the list or the challenge page.`) : tr(`${d}は済み、今日の挑戦はこれで終わり。ツリーは見るだけで開けます。`, `${d} is done, and that ends today's challenge. You can still view the tree.`);
+});
 /** 送る数: 3 本の時は選んだ木の数、ほかは渡された数 */
 const nums = computed((): RunNums | null => { if (!props.choices) return { cost: props.cost, rate: props.rate, ...(props.band ? { band: props.band } : {}) }; const c = props.choices.find((x) => x.i === picked.value); return c?.ok && c.run ? c.run : null; });
 /** 行のスコア (D-02b、完成 0 は —) */
@@ -72,7 +87,7 @@ function close(): void {
 <template>
   <ModalShell :open="open" :title="step === 'done' ? tr('提出した', 'Submitted') : tr('これで提出しますか?', 'Submit this?')" width="w-[440px] max-w-[94vw]" @close="close">
     <div v-if="step !== 'done'" data-daily-submit-ask class="flex flex-col gap-3 p-4 text-[14px]">
-      <p>{{ tr("提出すると今日の挑戦は終わり、出し直せません。", "Submitting ends today's challenge. You can't submit again.") }}</p>
+      <p data-daily-submit-what>{{ askText }}</p>
       <div v-if="choices" class="daily-submit-trees" role="radiogroup" :aria-label="tr('出すツリー', 'Tree to submit')" data-daily-submit-trees>
         <p class="daily-submit-trees-head">{{ tr("出すツリーを選んでください (最終チェックを通ったツリーだけ選べます)", "Choose the tree to submit (only trees that passed the final check)") }}</p>
         <button v-for="c in choices" :key="c.i" type="button" role="radio" class="daily-submit-tree" :class="{ on: picked === c.i }" :aria-checked="picked === c.i" :disabled="!c.ok || step === 'sending'" :data-daily-submit-tree="c.i" @click="picked = c.i">
@@ -100,7 +115,7 @@ function close(): void {
       <p class="daily-submit-nums"><b>{{ costText(sent!.cost) }}</b> <small>{{ tr("完成 1 個あたりの費用", "per finished item") }}</small> <b>{{ sent!.rate }}%</b> <small>{{ tr("完成率", "finished") }}</small></p>
       <p v-if="solved || zeroOn">{{ place ? tr(`今の順位は ${place} 位。`, `You're #${place} right now.`) : tr("順位は少し後に出ます。", "Your place shows up shortly.") }}</p>
       <p v-else>{{ tr("完成 0 の記録。順位には載りません。", "Nothing finished, so this isn't ranked.") }}</p>
-      <p class="text-[13px] opacity-80">{{ tr("今日の挑戦はこれで終わり。ツリーは見るだけで開けます。", "Today's challenge is over. You can still view the tree.") }}</p>
+      <p class="text-[13px] opacity-80" data-daily-submit-after>{{ doneText }}</p>
       <div class="flex justify-end gap-2">
         <button type="button" class="g-btn" data-daily-submit-close @click="close">{{ tr("ツリーを見る", "View the tree") }}</button>
         <button type="button" class="g-btn-red" data-daily-submit-rank @click="close(); goDaily({ view: 'detail', q: id })">{{ tr("順位を見る", "See the ranking") }}</button>

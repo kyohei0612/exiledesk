@@ -49,7 +49,7 @@ import "../../styles/forge-tabs.css";
 import "../../styles/forge-tools.css";
 import "../../styles/forge-more.css";
 import { pcViewOn, turnByButton } from "../../utils/phone-pc-view";
-import { closedText, getTry, leftMs, limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, twoOn, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
+import { closedText, getTry, leftMs, otherCourseOf,limitOfTry, slotsOf, SOLVE_RATE, startTry, swapSlot, switchTreeSlot, TIME_LIMIT_MS, twoOn, updateTry, type DailyTopic, type DailyTry, type StartError } from "./daily-api";
 import { clockOf } from "./daily-clock";
 import { anyStarted, loadSlot, openTrees, runKeyOf, treeChoices, type RunNums } from "./daily-trees";
 import DailyTreeTabs from "./DailyTreeTabs.vue";
@@ -378,7 +378,10 @@ function onTab(m: "hand" | "sim"): void { if (m === "hand") closeDailyPage(); }
 function submittedNote(): string {
   const r = tryOf.value?.last;
   if (!r) return tr("提出した挑戦。ツリーは見るだけ。", "Submitted. You can view the tree.");
-  return r.rate >= SOLVE_RATE ? tr(`提出した: 完成 1 個あたり ${r.cost} 神 (完成率 ${r.rate}%)。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: ${r.cost} div per finished item (${r.rate}% finished). Today's challenge is over; the tree is view-only.`) : zeroRanked(props.topic.id) ? tr(`提出した: 完成 0 の記録 (順位は完成した人の下に載る)。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: nothing finished (ranked below those who finished). Today's challenge is over; the tree is view-only.`) : tr(`提出した: 完成 0 で順位に載らない記録。今日の挑戦は終わり、ツリーは見るだけ。`, `Submitted: nothing finished, so not ranked. Today's challenge is over; the tree is view-only.`);
+  // 2 コースの日は「片方は済み、もう片方は挑戦できる」(D-35c・D-39f)
+  const o = otherCourseOf(props.topic.id), nm = (c: "hard" | "easy"): string => (c === "easy" ? tr("初心者", "Beginner") : tr("ハード", "Hard"));
+  const end = !o ? tr("今日の挑戦は終わり、ツリーは見るだけ。", "Today's challenge is over; the tree is view-only.") : o.open ? tr(`${nm(o.done)}は済み、ツリーは見るだけ。${nm(o.other)}はまだ挑戦できる。`, `${nm(o.done)} is done; the tree is view-only. You can still take ${nm(o.other)}.`) : tr(`${nm(o.done)}は済み、今日の挑戦は終わり。ツリーは見るだけ。`, `${nm(o.done)} is done, and today's challenge is over; the tree is view-only.`);
+  return r.rate >= SOLVE_RATE ? tr(`提出した: 完成 1 個あたり ${r.cost} 神 (完成率 ${r.rate}%)。`, `Submitted: ${r.cost} div per finished item (${r.rate}% finished). `) + end : zeroRanked(props.topic.id) ? tr(`提出した: 完成 0 の記録 (順位は完成した人の下に載る)。`, `Submitted: nothing finished (ranked below those who finished). `) + end : tr(`提出した: 完成 0 で順位に載らない記録。`, `Submitted: nothing finished, so not ranked. `) + end;
 }
 const REFUSED: Record<StartError, () => string> = {
   // 締めの字は表 COURSE_CLOCK から作る (D-39e)

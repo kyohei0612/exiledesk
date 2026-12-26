@@ -159,6 +159,13 @@ export function nextCourse(id: string, easy: boolean, now = Date.now()): Course 
   if (ts.length !== 1 || !tryOver(ts[0]!, now)) return null;
   return ts[0]!.course === "easy" ? "hard" : "easy";
 }
+/** 2 コースの日の提出の文 (D-35c・D-39f「片方は済み、もう片方は挑戦できる」): 今の挑戦のコースと、もう片方をまだ始められるか。2 コースでない日・挑戦の無い時は null */
+export function otherCourseOf(id: string, now = Date.now()): { done: Course; other: Course; open: boolean } | null {
+  const t = act(id);
+  if (!twoOn() || !t || !daily.remote?.week.find((d) => d.id === id)?.t?.easyN) return null;
+  const done: Course = t.course === "easy" ? "easy" : "hard", other: Course = done === "easy" ? "hard" : "easy";
+  return { done, other, open: id === todayId(now) && !tryOfCourse(id, other) && canStartCourse(now, other) };
+}
 // 読み込みの時に 1 度、終わった前の日の大きい行が控えに残っていれば縮めて書き直す (D-32c の移し。前は 1 件 ≒ 57 万字を日ごとに足していた)
 if (slimTries(daily.local.tries, todayId(), TIME_LIMIT_MS).changed) save();
 
