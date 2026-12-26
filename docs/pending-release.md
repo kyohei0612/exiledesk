@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| アイテムの保存の名前を「アイテムの保存・一覧」に (オーナー 12-26、M-15c)、見た目 OK 待ち | 4ea241ccf | エミュの「アイテムの保存」の名前を「アイテムの保存・一覧」に変えました。保存した品の一覧もここから開けます。 | Renamed the emulator's save button to "Saved items", so it's easier to find the list of items you've saved. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
