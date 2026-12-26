@@ -5,13 +5,13 @@
 
 ## 数え
 
-- 紙の行 137 (印 125・口 12・表 0)。印のある行 127・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 141 (印 129・口 12・表 0)。印のある行 131・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| E-01 | 印 | scripts/_db-100-tags-1215b.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:GAME_EN・scripts/build-runeforged.mjs:(頭)・scripts/build-tablet-bases.mjs:(頭) ほか 4 |
+| E-01 | 印 | scripts/_db-100-tags-1215b.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:(頭)・scripts/build-mod-text-ja-100.mjs:GAME_EN・scripts/build-runeforged.mjs:(頭)・scripts/build-tablet-bases.mjs:(頭) ほか 5 |
 | E-02 | 印 | src/services/htc/patch.ts:loadHtcPatch |
 | E-03 | 印 | scripts/_weights-w1-1224.mjs:(頭)・scripts/_weights-w1-1224.mjs:mine・scripts/data-backup.mjs:(頭)・src/services/htc/patch.ts:(頭)・src/services/htc/weight-overrides.ts:(頭) ほか 1 |
 | E-03b | 印 | src/services/htc/patch.ts:(頭) |
@@ -28,8 +28,8 @@
 | E-11b | 印 | src/services/craft-stage/apply-currency.ts:implicitSetKey・src/services/craft-stage/apply-currency.ts:over・src/services/craft-stage/apply-force.ts:anyLevel・src/services/craft-stage/run-plan.ts:r・src/services/craft-stage/spec/essence-specs.ts:ESSENCE_SOURCE ほか 13 |
 | E-11c | 印 | scripts/fix-runeforged-100.mjs:(頭)・src/services/craft-stage/stage-bases.ts:REQ_LEVEL_100・src/services/craft-stage/stage-bases.ts:REQ_LEVEL_RATIO・src/services/craft-stage/stage-bases.ts:reqOfItem・tests/engine-rules.test.ts:(頭) ほか 1 |
 | E-11d | 印 | scripts/_mark-floor-probe.test.ts:(頭)・src/services/craft-stage/spec/desecrate-specs.ts:MARK_FLOOR_RATIO・src/services/craft-stage/spec/desecrate-specs.ts:GRADES・src/services/craft-stage/spec/orb-specs.ts:CHAOS_FLOOR・src/services/craft-stage/spec/orb-specs.ts:floorLimits ほか 10 |
-| E-11e | 印 | src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS・src/services/craft-stage/stage-core.ts:MAGIC_LIMIT・src/services/craft-stage/stage-core.ts:limitOf・src/views/simulator/tree/tree-slot-mods.ts:(頭) |
-| E-11f | 印 | src/services/craft-stage/apply-mark.ts:fixMark・src/services/craft-stage/held-odds.ts:sp・src/services/craft-stage/spec/basis.ts:addSidesOf・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/orb-specs.ts:ORBS ほか 3 |
+| E-11e | 印 | scripts/check-waystone.mjs:want・src/services/craft-stage/apply-waystone.ts:addOver・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/orb-specs.ts:ORBS・src/services/craft-stage/stage-core.ts:MAGIC_LIMIT ほか 2 |
+| E-11f | 印 | src/services/craft-stage/apply-mark.ts:fixMark・src/services/craft-stage/held-odds.ts:sp・src/services/craft-stage/spec/basis.ts:addSidesOf・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/orb-specs.ts:ORBS ほか 4 |
 | E-11g | 印 | src/services/craft-stage/spec/basis.ts:removeSideOf・src/services/craft-stage/spec/basis.ts:addSidesOf・src/services/craft-stage/spec/basis.ts:removalOf・src/services/craft-stage/spec/desecrate-specs.ts:OMEN_SPECS・src/services/craft-stage/spec/desecrate-specs.ts:faction ほか 5 |
 | E-11h | 印 | src/services/craft-stage/apply-essence.ts:ASTRID_EN・src/services/craft-stage/apply-essence.ts:craftedLimitOf・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/start-place.ts:PlacedMod・src/services/simulator/tree/tree-hit.ts:isEss ほか 3 |
 | E-11i | 印 | scripts/build-spell-tags-100.mjs:(頭)・scripts/build-spell-tags-from-client.mjs:(頭)・src/components/for-share/mod-list/use-held-shares.ts:blockedTitle・src/services/craft-stage/apply-essence.ts:essenceTierVerdict・src/services/craft-stage/mod-list.ts:ListRow ほか 11 |
@@ -41,12 +41,16 @@
 | E-16 | 印 | scripts/audit-poe2db-tags.mjs:now・src/services/htc/patch.ts:loadHtcPatch |
 | E-17 | 印 | src/vendor/poe2htc/engine/pool.ts:occupiedFamiliesOf |
 | E-18 | 印 | src/services/craft-stage/spec/judge.ts:stateBlock・src/services/craft-stage/spec/judge.ts:modlessBlock |
-| E-18a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/htc/genesis-pools.ts:(頭)・src/services/htc/genesis-pools.ts:FRAGMENTED・src/services/htc/patch.ts:applyExtras・src/services/simulator/paste/item-text.ts:i ほか 4 |
+| E-18a | 印 | scripts/build-waystone-bases.mjs:(頭)・src/services/craft-stage/engine.ts:(頭)・src/services/htc/genesis-pools.ts:(頭)・src/services/htc/genesis-pools.ts:FRAGMENTED・src/services/htc/patch.ts:applyExtras ほか 5 |
 | E-18b | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:startRarityOf・src/views/simulator/tree/tree-jewel-lock.ts:(頭) ほか 1 |
 | E-18c | 印 | src/services/craft-stage/run-plan.ts:freshItem・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/spec/judge.ts:targetBlock・src/services/craft-stage/spec/judge.ts:RARE_START_BASES・src/services/craft-stage/spec/judge.ts:startRarityOf ほか 8 |
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
 | E-18e | 印 | scripts/build-base-art-from-client.mjs:want・src/services/craft-stage/apply-currency.ts:applyCurrency・src/services/craft-stage/spec/judge.ts:noIlvl・src/services/craft-stage/stage-core.ts:hasQuality・src/services/htc/client-100-bases.ts:TABLET_ART ほか 8 |
 | E-18f | 印 | scripts/build-htc-price-keys-from-client.mjs:CURRENCY・src/services/craft-stage/apply-currency.ts:applyInner・src/services/craft-stage/apply-tablet.ts:(頭)・src/services/craft-stage/apply-tablet.ts:TABLET_INFUSER_OUTCOMES・src/services/craft-stage/stage-props.ts:uses ほか 6 |
+| E-18g | 印 | scripts/_waystone-check-entry.ts:(頭)・scripts/build-waystone-bases.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:want ほか 9 |
+| E-18h | 印 | scripts/check-waystone.mjs:want・src/services/craft-stage/apply-waystone.ts:(頭)・src/services/craft-stage/apply-waystone.ts:WAYSTONE_REWARDS・src/services/craft-stage/apply-waystone.ts:waystoneRewardsOf |
+| E-18i | 印 | scripts/check-waystone.mjs:want・src/services/craft-stage/aim-odds.ts:omenSets・src/services/craft-stage/apply-currency.ts:way・src/services/craft-stage/apply-waystone.ts:(頭)・src/services/craft-stage/apply-waystone.ts:grantsReward ほか 9 |
+| E-18j | 印 | scripts/_waystone-check-entry.ts:(頭)・scripts/build-waystone-bases.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:v ほか 5 |
 | E-19 | 印 | src/services/mods/corruption.ts:corruptionRowsFor |
 | E-20 | 印 | src/services/craft-stage/spec/types.ts:CurrencySpec |
 | E-20a | 印 | src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/key.ts:SET_PREFIX・src/services/craft-stage/spec/action-class.ts:(頭)・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/run-spec.ts:k ほか 5 |
@@ -61,12 +65,12 @@
 | E-26b | 印 | src/services/craft-stage/spec/judge.ts:itemStateBlock・src/services/craft-stage/spec/judge.ts:lockedStateBlock |
 | E-27 | 印 | src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/omen-layer.ts:OMEN_EXCLUSIVE・src/services/craft-stage/spec/omen-layer.ts:omensOfKind・src/services/craft-stage/spec/types.ts:OmenSpec・src/services/simulator/tree/tree-hands.ts:CATALYSING ほか 3 |
 | E-27a | 印 | src/services/craft-stage/spec/omen-layer.ts:(頭) |
-| E-28 | 印 | scripts/ai-tree/_entry.ts:(頭)・src/services/craft-stage/apply-currency.ts:applyInner |
+| E-28 | 印 | scripts/ai-tree/_entry.ts:(頭)・src/services/craft-stage/apply-currency.ts:applyInner・src/services/craft-stage/apply-waystone.ts:(頭) |
 | E-29 | 印 | scripts/ai-tree/_entry.ts:(頭)・src/services/craft-stage/apply-currency.ts:applyInner |
 | E-29a | 印 | src/services/craft-stage/apply-currency.ts:qualityFieldMax |
 | E-29b | 印 | src/services/craft-stage/run-plan.ts:StartSpec・src/services/craft-stage/run-plan.ts:startSpecOf・src/services/craft-stage/run-plan.ts:item・src/services/craft-stage/start-place.ts:(頭) |
 | E-30 | 印 | scripts/analysis/chaos-same-mod-back.mjs:(頭)・src/services/craft-stage/spec/orb-specs.ts:ORBS |
-| E-30a | 印 | src/services/craft-stage/held-odds.ts:it2・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/basis.ts:BoneSlot・src/services/craft-stage/spec/odds.ts:addCands ほか 5 |
+| E-30a | 印 | src/services/craft-stage/held-odds.ts:it2・src/services/craft-stage/spec/basis.ts:(頭)・src/services/craft-stage/spec/basis.ts:emotionFitsOf・src/services/craft-stage/spec/basis.ts:BoneSlot・src/services/craft-stage/spec/odds.ts:addCands ほか 6 |
 | E-31 | 印 | src/services/craft-stage/omens.ts:replacesWhenFull・src/services/craft-stage/spec/judge.ts:limitBlock・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS・src/services/craft-stage/spec/types.ts:Limit ほか 1 |
 | E-32 | 印 | scripts/analysis/absent-amulet-ev.mjs:(頭)・scripts/analysis/breach-ring-ev.mjs:(頭)・src/services/craft-stage/spec/basis.ts:catalysingBoost・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/omen-layer.ts:omenWeightOnly ほか 6 |
 | E-33 | 印 | src/components/for-share/item/StageItemCard.vue:<template>・src/services/craft-stage/spec/omen-keys.ts:OMEN_KEY・src/services/craft-stage/spec/orb-specs.ts:ORB_OMEN_SPECS・src/services/simulator/tree/tree-frame.ts:rs・src/services/simulator/tree/tree-whittle.ts:(頭) ほか 3 |
@@ -92,7 +96,7 @@
 | E-60c | 印 | src/services/simulator/sim-engine/start-fracture.ts:flagOf・src/web/release-flags.ts:RELEASED |
 | E-61 | 印 | src/services/craft-stage/held-odds.ts:sp・src/services/craft-stage/omens.ts:omenNoteOf・src/services/craft-stage/spec/basis.ts:BoneSlot・src/services/craft-stage/spec/parts-unrevealed.ts:unrevealedPlan・src/services/craft-stage/spec/parts-unrevealed.ts:addUnrevealed ほか 1 |
 | E-62 | 印 | src/services/craft-stage/apply-force.ts:otherworldlyOnly・src/services/craft-stage/spec/desecrate-specs.ts:REVEAL_SPEC・src/services/craft-stage/spec/parts-unrevealed.ts:drawOffers・src/services/craft-stage/tier-rank.ts:isAnyLevelMod・src/services/craft-stage/tier-rank.ts:isDesecratedSource ほか 3 |
-| E-63 | 印 | src/services/craft-stage/apply-force.ts:anyLevel・src/services/craft-stage/run-plan.ts:r・src/services/craft-stage/spec/desecrate-specs.ts:GRADES・src/services/craft-stage/tier-rank.ts:isAnyLevelMod・src/services/craft-stage/tier-rank.ts:minIlvlFor ほか 3 |
+| E-63 | 印 | scripts/build-htc-price-keys-from-client.mjs:BONES・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:tier・src/services/craft-stage/apply-force.ts:anyLevel ほか 10 |
 | E-64 | 印 | src/services/craft-stage/spec/desecrate-specs.ts:BONE_SPECS・src/vendor/poe2htc/engine/probability.ts:desecrationBoneFor |
 | E-65 | 印 | scripts/_mark-floor-probe.test.ts:(頭)・src/services/craft-stage/engine.ts:(頭)・src/services/craft-stage/spec/basis.ts:BoneSlot・src/services/craft-stage/spec/desecrate-specs.ts:MARK_FLOOR_RATIO・src/services/craft-stage/spec/desecrate-specs.ts:markFloorOf ほか 7 |
 | E-66 | 印 | src/services/craft-stage/spec/desecrate-specs.ts:FACTION_TARGET・src/services/craft-stage/spec/omen-layer.ts:FACTION_TAG |
@@ -153,9 +157,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 93
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 92
 
-E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11d・E-11e・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-17・E-18・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-99・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-104・E-105・E-106・E-107・E-109・E-110・E-111・E-112・E-113・E-96・E-96b・E-97・E-98a
+E-02・E-03・E-03b・E-04・E-05・E-10a・E-11・E-11d・E-11f・E-11g・E-11h・E-11i・E-12・E-14・E-15a・E-17・E-18・E-18d・E-19・E-20・E-21・E-22・E-22a・E-23・E-24・E-26・E-26a・E-26b・E-27a・E-28・E-29・E-29a・E-29b・E-30・E-33・E-34・E-35・E-36・E-37・E-38・E-39・E-42・E-43a・E-50・E-52・E-53・E-55・E-56・E-57・E-60c・E-61・E-64・E-66・E-69・E-69a・E-70・E-71・E-71a・E-74・E-75・E-76・E-76a・E-78・E-79・E-80・E-81・E-82・E-83・E-84・E-99・E-85・E-86・E-87・E-88・E-91・E-92・E-93・E-102・E-103・E-104・E-105・E-106・E-107・E-109・E-110・E-111・E-112・E-113・E-96・E-96b・E-97・E-98a
 
 ## コードだけ (紙に無い行の名前)
 

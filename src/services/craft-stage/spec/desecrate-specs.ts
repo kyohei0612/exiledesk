@@ -43,6 +43,12 @@ const BONE_PARTS = {
     ja: ["[ItemRarity|レア]の[Jewel|ジュエル]を[Abyssalify|冒涜]する"],
     groups: ["jewel"],
   },
+  // 保存された背骨 (E-63、ウェイストーンだけ。発現の置き場はウェイストーンの部位の冒涜 19 本 = waystone-bases.json の pools.desecrated)
+  vertebrae: {
+    en: ["[Abyssalify|Desecrates] a [ItemRarity|Rare] [Waystone]"],
+    ja: ["[ItemRarity|レア]の[Waystone|ウェイストーン]を[Abyssalify|冒涜]する"],
+    groups: ["waystone"],
+  },
 } as const;
 type BonePart = keyof typeof BONE_PARTS;
 
@@ -86,6 +92,7 @@ export const BONE_SPECS: readonly CurrencySpec[] = [
   bone("gnawed", "rib"), bone("preserved", "rib"), bone("ancient", "rib"),
   bone("gnawed", "collarbone"), bone("preserved", "collarbone"), bone("ancient", "collarbone"),
   bone("preserved", "cranium"),
+  bone("preserved", "vertebrae"),
   {
     key: "alteredcollarbone", // E-64 変質した鎖骨は装飾品だけ
     stageKey: "desecrate_altered",

@@ -119,6 +119,11 @@ export type Action =
    * optional (カオスの「augments」の後半) は付かなくても通す
    */
   | { add: { n: number; floor: number; emptyOk?: boolean; optional?: boolean } }
+  /**
+   * この手で前の部品が消した数だけ、普通の MOD の置き場から付け直す。without = そのご褒美を持たない MOD だけ
+   * (カオスのお告げ 4 つ「ウェイストーンのモッドを、◯◯を付与しないモッドに全て置き換える」、E-18i。ご褒美は apply-waystone.ts)
+   */
+  | { refill: { without: "waystone" | "rarity" | "packSize" | "monsterRarity" | "effectiveness" } }
   /** 数値を振り直す (神のオーブ「Randomises the numeric values of modifiers」)。固定の MOD は変わらない (用語集 Fracture「cannot be … altered」) */
   | { reroll: "values" }
   /** 固定以外の 1 つを固定する (フラクチャー「Fracture a random modifier」)。冒涜の MOD は選ばれない (2026-10-10 オーナーが実測) */
@@ -216,8 +221,11 @@ export interface OmenSpec {
   exclusive?: string;
   /** これが効く時は、その組のお告げは効かず減らない (光のお告げ → 左右の消去、2026-10-17 オーナー「使えない、光使ってるから」)。画面の掛け替えも同じ組 */
   supersedes?: string;
-  /** その状態の品では効かず減らない (abyssMark = 固定していないアビサルロードの紋章がある骨、E-67。2026-10-17 オーナー「使えない」) */
-  idleWhen?: "abyssMark";
+  /**
+   * その状態の品では効かず減らない (abyssMark = 固定していないアビサルロードの紋章がある骨、E-67。2026-10-17 オーナー「使えない」 /
+   * notWaystone = ウェイストーンでない品、カオスのお告げ 4 つ「Chaos Orb will replace all Modifiers on a Waystone」、E-18i)
+   */
+  idleWhen?: "abyssMark" | "notWaystone";
   /** お告げを使う前提 (触媒の高貴のお告げは品質が要る)。合わなければ打てない */
   limits?: Limit[];
   source: Source;

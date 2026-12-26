@@ -53,7 +53,7 @@ import { uniqueBaseOf } from "./stage-bases";
 import { itemBaseFor } from "../htc/bridge";
 import { jaTypeName } from "../../i18n/item-names-ja";
 import { OMEN_FOR } from "./omens";
-import { omensOfKind } from "./spec/omen-layer";
+import { omensOfKind, waystoneOnlyOmen } from "./spec/omen-layer";
 import { itemStateBlock, lockedStateBlock, removedOmenBlock, sanctifiedReason, modlessBlock } from "./spec/judge";
 import type { StageApply, StageItem, StageMod, StageSide } from "./types";
 import { ANY_STATE, applyExtra, dropForesight, FOR_CORRUPTED, isExtra } from "./apply-extra";
@@ -67,6 +67,7 @@ import { applyBySpec } from "./spec/run-spec";
 import { applySanctifySet, isSanctifySet } from "./apply-vaal";
 import { applyMark, applyReforge, isMark, REFORGE } from "./apply-mark";
 import { applyAncientInfuser, isAncientInfuser } from "./apply-tablet";
+import { applyWaystoneVaal, isWaystone } from "./apply-waystone";
 
 /** その手の種類 (お告げの対応を引く鍵)。鍵の読みは key.ts の parseKey 1 か所 */
 export const kindOf = (currency: string): string => parseKey(currency).kind;
@@ -99,10 +100,12 @@ export function omensFor(currency: string, held: readonly string[], item?: Stage
  * その手に付けられるお告げ (OMEN_FOR の手の種類の物)。骨 (冒涜) の手には、後の発現で使うアビスの反響も並べる
  * (2026-10-05 オーナー「骨持った瞬間に反響のお告げも ON にできるように」。掛けるだけで、使われるのは発現の手、handOmens)
  */
-export function omensAllowedFor(key: string | null | undefined): string[] {
+export function omensAllowedFor(key: string | null | undefined, item?: StageItem | null): string[] {
   if (!key) return [];
   const kind = kindOf(key);
-  return [...(OMEN_FOR[kind] ?? []), ...(kind === "desecrate" ? OMEN_FOR.reveal ?? [] : [])];
+  // ウェイストーンだけで効くお告げ (カオスのお告げ 4 つ、E-18i) は、品を渡してそれがウェイストーンの時だけ並べる (品を渡さない棚 = 装備は今のまま)
+  const way = !!item && isWaystone(item);
+  return [...(OMEN_FOR[kind] ?? []), ...(kind === "desecrate" ? OMEN_FOR.reveal ?? [] : [])].filter((o) => way || !waystoneOnlyOmen(o));
 }
 
 
@@ -196,7 +199,7 @@ export function applyCurrency(data: PatchData, item: StageItem, currency: string
     return { applied: true, item: { ...item, itemLevel: lv, prefixes: item.prefixes.filter((m) => !over(m)), suffixes: item.suffixes.filter((m) => !over(m)) }, added: [], removed };
   }
   // 石板に品質は無い (E-18e): 品質と上限を手で決める手も打てない
-  if ((currency.startsWith(QUALITY_CAP) || isQualitySet(currency)) && !hasQuality(item)) return skip(item, tr("石板に品質は無い", "Tablets have no Quality"));
+  if ((currency.startsWith(QUALITY_CAP) || isQualitySet(currency)) && !hasQuality(item)) return skip(item, isWaystone(item) ? tr("ウェイストーンに品質は無い", "Waystones have no Quality") : tr("石板に品質は無い", "Tablets have no Quality"));
   if (currency.startsWith(QUALITY_CAP)) {
     const cap = Math.max(0, Number(currency.slice(QUALITY_CAP.length)) || 0);
     return { applied: true, item: { ...item, qualityCap: cap, quality: Math.min(item.quality, cap) }, added: [], removed: [] };
@@ -244,6 +247,8 @@ function applyInner(data: PatchData, item: StageItem, currency: string, rng: () 
   if (isExtra(currency)) return toUniqueBase(data, applyExtra(item, currency, rng, hint.outcome));
   // 石板だけの手: 古代のインフューザー (E-18f、apply-tablet.ts)
   if (isAncientInfuser(currency)) return applyAncientInfuser(data, item, rng, hint.outcome);
+  // ウェイストーンだけのヴァールオーブ (E-18j。装備のヴァールは E-28 のまま「まだ使えない」、apply-waystone.ts)
+  if (currency === "vaal" && isWaystone(item)) return applyWaystoneVaal(data, item, rng, hint.outcome);
   // フラスコ・スキルジェム (MOD の置き場が無い) には、上の物と熟練工以外は打てない
   const modless = modlessBlock(item);
   if (modless) return skip(item, modless);

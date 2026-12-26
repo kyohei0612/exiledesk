@@ -12,11 +12,11 @@ import type { Action } from "./types";
 import { planSpec, specOfKey } from "./run-spec";
 
 /** 動作の部品の名前 (Action の鍵) */
-export type ActionName = "add" | "addUnrevealed" | "addEssence" | "addEmotion" | "remove" | "reveal" | "fracture" | "corrupt" | "setRarity" | "quality" | "catalyst" | "addSocket" | "socketAugment" | "convertElements" | "reroll" | "sanctify";
+export type ActionName = "add" | "refill" | "addUnrevealed" | "addEssence" | "addEmotion" | "remove" | "reveal" | "fracture" | "corrupt" | "setRarity" | "quality" | "catalyst" | "addSocket" | "socketAugment" | "convertElements" | "reroll" | "sanctify";
 /** add = 付ける / remove = 消す / replace = 入れ替える (消してから付ける・発現) / property = 性質を変える (固定・レアリティ・品質・ソケット・元素 …) / values = 値 (神・聖別) */
 export type ActionClass = "add" | "remove" | "replace" | "property" | "values";
 
-const ADDS: ReadonlySet<ActionName> = new Set(["add", "addUnrevealed", "addEssence", "addEmotion"]);
+const ADDS: ReadonlySet<ActionName> = new Set(["add", "refill", "addUnrevealed", "addEssence", "addEmotion"]);
 const VALUES: ReadonlySet<ActionName> = new Set(["reroll", "sanctify"]);
 const actionName = (a: Action): ActionName => Object.keys(a)[0] as ActionName;
 

@@ -75,7 +75,8 @@ export const liftRarity = (base: string, category: string, rarity: StageRarity):
   return rarity in RANK && RANK[rarity] < RANK[s] ? s : rarity;
 };
 /** E-11b の例外 (ジュエル・石板はアイテムレベルを見ない。石板も MOD は全部レベル 1・重みは全部同じ、poe2db 12-25、E-18e) */
-export const noIlvl = (item: StageItem): boolean => inAny(item.cls.category, ["jewel", "tablet"]);
+// ウェイストーンも同じ (MOD は全部レベル 1、poe2db 12-26、E-18g)
+export const noIlvl = (item: StageItem): boolean => inAny(item.cls.category, ["jewel", "tablet", "waystone"]);
 
 /** mods = その手に掛かるお告げの効き目 (空きの判定はお告げの側で見る)。tag = カタリストの品質の種類。ess = エッセンスの手の鍵 (essenceFamilyFree) */
 export function limitBlock(l: Limit, item: StageItem, mods?: Mods, tag?: string | null, ess?: { data: PatchData; key: string }): string | null { // E-21 打てるかは乱数に関係ない条件だけ

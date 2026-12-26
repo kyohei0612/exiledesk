@@ -152,7 +152,8 @@ export const fractureCandidates = (data: PatchData | null | undefined, item: Sta
  * 品質を持つ品か (E-18e)。石板は品質が無い = 品質の上限 0・品質を手で決める手も打てない。画面は品質の帯をこれで出し分ける
  * (poe2db 12-25 の石板の頁に品質の行が無く、品質を上げるカレンシーの説明文 (currency-hover-ja) にも石板が無い)
  */
-export const hasQuality = (item: StageItem): boolean => !inGroup(item.cls.category, "tablet");
+// ウェイストーンも無い扱い (E-18g、仮): poe2db の段の頁は max_quality 20 だが、1.0 にウェイストーンの品質を上げるカレンシーが無い (hover-ja の地図職人のチセルは PoE1 の行)
+export const hasQuality = (item: StageItem): boolean => !inGroup(item.cls.category, "tablet") && !inGroup(item.cls.category, "waystone");
 /**
  * 指輪・アミュレットの品質の上限 (POE2Tube 要望 ㉔-3、2026-10-02): ベースの最大品質 + MOD の「品質の最大値 +N%」
  * (ブリーチのエッセンス Perfect Essence of the Breach = "+20% to Maximum Quality"、ゲームの説明文「宝飾品に付く: 品質の最大値 +20%」)

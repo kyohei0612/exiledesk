@@ -7,6 +7,7 @@
  * 確率の表・数え上げが同じ物を見る。前は光 × 左右の消去・紋章 × ネクロマンシー・腐食をお告げの名前で 2〜3 か所に書いていた
  */
 import { liveAbyssMarkOf } from "../stage-core";
+import { inGroup } from "../../mods/item-classes";
 import type { StageItem, StageSide } from "../types";
 import type { OmenSpec } from "./types";
 import { OMEN_SPECS } from "./desecrate-specs";
@@ -32,6 +33,8 @@ export function omenFor(kind: string, side: StageSide): string | null {
 }
 /** 付く MOD の重みしか変えないお告げか (触媒の高貴 = 付きうる範囲は変えない、E-32) */
 export const omenWeightOnly = (key: string): boolean => { const e = BY_KEY.get(key)?.effect; return !!e && "catalysing" in e; };
+/** ウェイストーンだけで効くお告げか (カオスのお告げ 4 つ、idleWhen notWaystone、E-18i)。棚・狙うの組は品がウェイストーンの時だけ並べる */
+export const waystoneOnlyOmen = (key: string): boolean => BY_KEY.get(key)?.idleWhen === "notWaystone";
 /** 付きうる範囲 (どの MOD が付きうるか) を変えるお告げだけ (重みだけのお告げを抜く。品質の無い見本で範囲を聞く時など) */
 export const reachOmens = (omens: readonly string[]): string[] => omens.filter((o) => !omenWeightOnly(o));
 /** 勢力のお告げ → 発現で保証する勢力の MOD のタグ (E-66) */
@@ -60,7 +63,7 @@ export function toggleOmen(held: readonly string[], key: string): string[] {
 export function omensOfKind(kind: string, held: readonly string[], item?: StageItem): OmenSpec[] {
   const mark = !!item && !!liveAbyssMarkOf(item);
   let used = held.flatMap((k) => { const o = BY_KEY.get(k); return o && o.appliesTo === kind ? [o] : []; });
-  used = used.filter((o) => !(o.idleWhen === "abyssMark" && mark));
+  used = used.filter((o) => !(o.idleWhen === "abyssMark" && mark) && !(o.idleWhen === "notWaystone" && !!item && !inGroup(item.cls.category, "waystone")));
   const alone = used.find((o) => o.alone);
   if (alone) return [alone];
   const over = new Set(used.flatMap((o) => (o.supersedes ? [o.supersedes] : [])));

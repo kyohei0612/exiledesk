@@ -23,6 +23,8 @@ export interface PoolOpts {
   anyLevel?: (mod: Mod) => boolean;
   /** 枠の上限を見る品 (E-30a。その手を打つ前の品、stage-core の room) */
   limitFrom?: StageItem;
+  /** 候補から外す MOD (カオスのお告げ 4 つ: 指定のご褒美を持つウェイストーンの MOD、E-18i) */
+  exclude?: (mod: Mod) => boolean;
 }
 export function candidates(data: PatchData, item: StageItem, sides: readonly StageSide[], floor: number, o: PoolOpts = {}): Candidate[] {
   const taken = takenFamilies(data, item, o.except);
@@ -31,7 +33,7 @@ export function candidates(data: PatchData, item: StageItem, sides: readonly Sta
     const ids = o.pools ? o.pools(side) : effectiveCls(item).pools.normal[side === "prefix" ? "prefixes" : "suffixes"];
     for (const id of ids) {
       const mod = data.mods.get(id);
-      if (!mod || familyBlocked(mod, taken)) continue;
+      if (!mod || familyBlocked(mod, taken) || o.exclude?.(mod)) continue;
       // 使う人が直した重み (stage-tuning.ts、直していなければ 1) × 触媒の高貴
       const k = (o.boost?.test(mod) ? o.boost.mult : 1) * weightScaleOf(mod);
       // 下限 (上級・完全・古代の骨) より上の段が 1 つも無い系統は、一番上の段だけ残す (用語集 BetterCurrencyMinimumLevel、要望 ㉝ の 2)

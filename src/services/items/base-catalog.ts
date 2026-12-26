@@ -55,12 +55,23 @@ export const TABLET_CATALOG_ROW: { ja: string; cls: Array<[string, string]> } = 
   ja: "石板", cls: [["Tablets_breach", "ブリーチの石板"], ["Tablets_expedition", "エクスペディションの石板"], ["Tablets_delirium", "デリリウムの石板"], ["Tablets_ritual", "リチュアルの石板"],
     ["Tablets_irradiated", "照射の石板"], ["Tablets_overseer", "監督者の石板"], ["Tablets_abyss", "アビスの石板"], ["Tablets_temple", "神殿の石板"]],
 };
-/** 段の一覧。tablets: true (エミュ) の時だけ石板の段を後ろに足す */
-export const catalogRows = (tablets = false): Array<{ ja: string; cls: Array<[string, string]> }> => (tablets ? [...CATALOG_ROWS, TABLET_CATALOG_ROW] : CATALOG_ROWS);
+/**
+ * ウェイストーンの段 (2026-12-26 ジン、E-18g。帯ごとの 4 部位 = waystone-bases.json、ベースは段 1〜16)。石板と同じく画面のベース選びには
+ * まだ出さない (エミュ部長の画面ができるまで)。段の一覧は catalogRows(_, true)、ベースは baseCatalog(d, extras, { waystones: true }) の時だけ
+ */
+export const WAYSTONE_CATALOG_ROW: { ja: string; cls: Array<[string, string]> } = {
+  ja: "ウェイストーン", cls: [["Waystones_low", "ウェイストーン (ティア1〜5)"], ["Waystones_medium", "ウェイストーン (ティア6〜10)"], ["Waystones_high", "ウェイストーン (ティア11〜15)"], ["Waystones_highest", "ウェイストーン (ティア16)"]],
+};
+/** 段の一覧。tablets: true (エミュ) の時だけ石板の段を、waystones: true の時だけウェイストーンの段を後ろに足す */
+export const catalogRows = (tablets = false, waystones = false): Array<{ ja: string; cls: Array<[string, string]> }> =>
+  [...CATALOG_ROWS, ...(tablets ? [TABLET_CATALOG_ROW] : []), ...(waystones ? [WAYSTONE_CATALOG_ROW] : [])];
 /** 石板の部位の行 (Tablets_breach など) */
 export const isTabletCls = (cls: string): boolean => cls.startsWith("Tablets_");
 const TABLET_CLS_EN: Record<string, string> = Object.fromEntries(TABLET_CATALOG_ROW.cls.map(([k]) => [k, `${k.slice(8, 9).toUpperCase()}${k.slice(9)} Tablet`]));
-const CATALOG_CLS_JA = new Map([...CATALOG_ROWS, TABLET_CATALOG_ROW].flatMap((r) => r.cls));
+/** ウェイストーンの部位の行 (Waystones_low など) */
+export const isWaystoneCls = (cls: string): boolean => cls.startsWith("Waystones_");
+const WAYSTONE_CLS_EN: Record<string, string> = { Waystones_low: "Waystones (Tier 1-5)", Waystones_medium: "Waystones (Tier 6-10)", Waystones_high: "Waystones (Tier 11-15)", Waystones_highest: "Waystones (Tier 16)" };
+const CATALOG_CLS_JA = new Map([...CATALOG_ROWS, TABLET_CATALOG_ROW, WAYSTONE_CATALOG_ROW].flatMap((r) => r.cls));
 /**
  * 英語の画面 (2026-10-10 動きの揃え): 段と種類はクライアントの英語のまま (手で訳さない)。
  * 種類 = ItemClasses の Name (日本語の表と同じ行)、段 = ClientStrings (EssenceCategory* / CosmeticsPanel…OffhandWeapon / TutorialPanelFlasks / SkillCraftingWindow)、
@@ -68,7 +79,7 @@ const CATALOG_CLS_JA = new Map([...CATALOG_ROWS, TABLET_CATALOG_ROW].flatMap((r)
  */
 export const CATALOG_ROW_EN: Record<string, string> = {
   片手武器: "One Handed Weapon", 両手武器: "Two Handed Weapon", 兜: "Helmets", 鎧: "Body Armours", 手袋: "Gloves", 靴: "Boots",
-  オフハンド: "Off Hand", 宝飾品: "Jewellery", "宝飾品・その他": "Jewellery · Jewels", ジュエル: "Jewels", フラスコ: "Flasks", ジェム: "Skill Gems", 防具: "Armour", 石板: "Tablets",
+  オフハンド: "Off Hand", 宝飾品: "Jewellery", "宝飾品・その他": "Jewellery · Jewels", ジュエル: "Jewels", フラスコ: "Flasks", ジェム: "Skill Gems", 防具: "Armour", 石板: "Tablets", ウェイストーン: "Waystones",
 };
 const CLS_EN: Record<string, string> = {
   Daggers: "Daggers", OneHand_Swords: "One Hand Swords", OneHand_Maces: "One Hand Maces", Spears: "Spears", Wands: "Wands", Sceptres: "Sceptres",
@@ -88,6 +99,8 @@ export function classEn(cls: string, withAttr = true): string {
   if (SHIELDS_EN_100[cls]) return SHIELDS_EN_100[cls]!;
   if (cls === "Tablets") return "Tablets"; // 石板の部位のまとめ (カードの種類の行 = category)
   if (TABLET_CLS_EN[cls]) return TABLET_CLS_EN[cls]!; // 石板はクライアントのベース名 (Breach Tablet)
+  if (cls === "Waystones") return "Waystones"; // ウェイストーンの部位のまとめ (クライアントの ItemClasses の Name)
+  if (WAYSTONE_CLS_EN[cls]) return WAYSTONE_CLS_EN[cls]!;
   const key = Object.keys(CLS_EN).filter((k) => cls === k || cls.startsWith(`${k}_`)).sort((a, b) => b.length - a.length)[0];
   if (!key) return cls.replace(/_/g, " ");
   // ring_ = グラスピングメイルの行 (指輪の MOD も付く鎧、Body_Armours_ring_str_dex_int)。部位の名前は鎧のまま
@@ -103,6 +116,7 @@ export const classLabel = (cls: string, withAttr = true): string => tr(classJa(c
 export function classJa(cls: string, withAttr = true): string {
   if (cls === "Shields") return "盾"; // 属性の無いキー (3 部位をまとめた名前)
   if (cls === "Tablets") return "石板"; // 石板 8 種のまとめ (カードの種類の行 = category。前は最初の行のブリーチの石板を返していた)
+  if (cls === "Waystones") return "ウェイストーン"; // ウェイストーンの帯 4 つのまとめ (カードの種類の行 = category)
   const hit = CATALOG_CLS_JA.get(cls) ?? [...CATALOG_CLS_JA].find(([k]) => k.startsWith(`${cls}_`))?.[1];
   if (!hit) {
     // 一覧に無い行 (3 属性の Body_Armours_str_dex_int、グラスピングメイルの Body_Armours_ring_str_dex_int): 部位の名前 + 属性
@@ -164,11 +178,12 @@ const shelfCls = (row: string): string => {
   return r;
 };
 
-/** 全ベース (extras: フラスコ・スキルジェムも、opts.tablets: 石板 8 種も = エミュだけ、E-18e) */
-export function baseCatalog(d: PatchData, extras: boolean, opts: { tablets?: boolean } = {}): CatalogRow[] { // E-98
+/** 全ベース (extras: フラスコ・スキルジェムも、opts.tablets: 石板 8 種も = エミュだけ、E-18e。opts.waystones: ウェイストーン段 1〜16 も、E-18g) */
+export function baseCatalog(d: PatchData, extras: boolean, opts: { tablets?: boolean; waystones?: boolean } = {}): CatalogRow[] { // E-98
   const out: CatalogRow[] = Object.entries(htcBaseInfo()).flatMap(([en, i]): CatalogRow[] => {
     const row = RUNE_MADE.test(en) || isRemovedBase(en) || isUniqueOnlyBase(en) ? null : classOfBase(d, en);
     if (row && isTabletCls(row.id) && !opts.tablets) return [];
+    if (row && isWaystoneCls(row.id) && !opts.waystones) return [];
     return row ? [{ en, ja: i.ja, cls: shelfCls(row.id), lvl: i.lvl, implicit: (i.implicits ?? []).map((x) => tr(x.ja, x.en || x.ja)).join(" / "), stats: baseStatLine(en) }] : [];
   });
   if (extras) {

@@ -119,6 +119,8 @@ const BONES = {
   collarbone_altered: "Metadata/Items/Currency/AbyssalBenchTicketBreach",
   // 保存された頭蓋骨: ジュエルだけ (2026-10-11)。噛み切られた・古代の頭蓋骨はクライアントに無い
   cranium: "Metadata/Items/Currency/AbyssalBenchTicketJewel",
+  // 保存された背骨: レアのウェイストーンだけ (1.0、2026-12-26 ジン、E-63)
+  vertebrae: "Metadata/Items/Currency/AbyssalBenchTicketWaystone",
 };
 
 /**

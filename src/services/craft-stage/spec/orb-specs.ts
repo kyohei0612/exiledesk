@@ -144,6 +144,14 @@ const omenText = (en: string, ja: string): { en: string[]; ja: string[] } => ({
 });
 const CLIENT: Source = { client: "currency-hover の説明文" };
 
+/** カオスのお告げ 4 つ (ウェイストーンだけ、E-18i): 鍵・hover の鍵・外すご褒美・説明文の言葉 (英・日、currency-hover の行のまま) */
+const CHAOTIC_OMENS = [
+  ["OmenofChaoticRarity", "omenofchaoticrarity", "rarity", "Item Rarity", "アイテムレアリティ"],
+  ["OmenofChaoticQuantity", "omenofchaoticquantity", "packSize", "Pack Size", "パックサイズ"],
+  ["OmenofChaoticMonsters", "omenofchaoticmonsters", "monsterRarity", "Monster Rarity", "モンスターレアリティ"],
+  ["OmenofChaoticEffectiveness", "omenofchaoticeffectiveness", "effectiveness", "Monster Effectiveness", "モンスターエフェクティブ"],
+] as const;
+
 /** オーブに掛かるお告げ (今のゲームにある物。戴冠・錬金・大いなる消去は相場に無い = REMOVED_OMENS で打てない) */
 export const ORB_OMEN_SPECS: readonly OmenSpec[] = [
   { key: "OmenofSinistralExaltation", hover: "omenofsinistralexaltation", appliesTo: "exalt", text: omenText("Exalted Orb will add only prefix modifiers", "次に使用する高貴なオーブはプレフィックスモッドをのみを追加する。"), effect: { side: "prefix" }, exclusive: "exaltationSide", source: CLIENT }, // E-11g
@@ -162,6 +170,14 @@ export const ORB_OMEN_SPECS: readonly OmenSpec[] = [
   { key: "OmenofWhittling", hover: "omenofwhittling", appliesTo: "chaos", text: omenText("Chaos Orb will remove the lowest level modifier", "次に使用する混沌のオーブは最もレベルの低いモッドを取り除く。"), effect: { pickLowest: true }, source: { client: "currency-hover の説明文", poe2wiki: "未発現の枠は MOD レベル 1 (0.3.1、要望 ㉞-6)", coe: "同じ MOD レベルが並んだら等しく (package_poe2.js poe2_chaos の OmenOnChaosLowestLevelMod、2026-10-16)" } }, // E-33
   { key: "OmenofSinistralErasure", hover: "omenofsinistralerasure", appliesTo: "chaos", text: omenText("Chaos Orb will remove only prefix modifiers", "次に使用する混沌のオーブはプレフィックスモッドをのみを取り除く。"), effect: { removeSide: "prefix" }, exclusive: "erasureSide", source: CLIENT }, // E-11g
   { key: "OmenofDextralErasure", hover: "omenofdextralerasure", appliesTo: "chaos", text: omenText("Chaos Orb will remove only suffix modifiers", "次に使用する混沌のオーブはサフィックスモッドをのみを取り除く。"), effect: { removeSide: "suffix" }, exclusive: "erasureSide", source: CLIENT }, // E-11g
+  ...CHAOTIC_OMENS.map(([key, hover, without, en, ja]): OmenSpec => ({
+    key, hover, appliesTo: "chaos", // E-18i ウェイストーンのカオスを「全部消して、そのご褒美を持たない MOD だけで同じ数」に置き換える
+    text: { en: ["While this item is active in your inventory your next", "Chaos Orb will replace all Modifiers on a [Waystone]", `with Modifiers that do not grant ${en}`], ja: ["インベントリ内でアクティブ状態の時", "次回使用するカオスオーブは[Waystone|ウェイストーン]のモッドを", `${ja}を付与しないモッドに全て置き換える`] },
+    effect: { replace: [{ remove: { n: "all", pick: "equal" } }, { refill: { without } }] },
+    // ほかのお告げ (削減・左右の消去) と一緒には効かない (置き換えるので)。ウェイストーン以外の品では効かず減らない
+    alone: true, idleWhen: "notWaystone",
+    source: { client: "currency-hover の説明文 (do not grant)", poe2db: "Omen of Chaotic Rarity ほか 4 枚 (12-25、同じ文)", coe: "CoE は 3 つ (エフェクティブが無い)・絞り方がタグ 1 つで向きが読めないので、説明文どおりに作る (12-25 の調べ)" },
+  })),
   {
     key: "OmenoftheBlessed", hover: "omenoftheblessed", appliesTo: "divine", // E-39
     text: { en: ["While this item is active in your inventory your next", "Divine Orb will only reroll Implicit Modifiers"], ja: ["インベントリ内でアクティブ状態の時", "次回使用する神のオーブは暗黙モッドだけをリロールする"] },

@@ -1,0 +1,6332 @@
+{
+ "generated": "2026-12-26",
+ "source": "poe2db 2026-12-26 の Waystones の頁 (英日の MOD の表 107 + 冒涜 19)・段 1〜16 の頁 (タグ・DropLevel)、帯の一覧と系統は CoE beta 12-24、日本語のベース名はクライアント 1.0",
+ "items": [
+  {
+   "id": "Waystones_low",
+   "name": "Waystones (map_key_low)",
+   "bases": [
+    "Waystone (Tier 1)",
+    "Waystone (Tier 2)",
+    "Waystone (Tier 3)",
+    "Waystone (Tier 4)",
+    "Waystone (Tier 5)"
+   ],
+   "category": "Waystones",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Waystones_low/MapMonsterDamageAsFire1",
+      "Waystones_low/MapMonsterDamageAsCold1",
+      "Waystones_low/MapMonsterDamageAsLightning1",
+      "Waystones_low/MapMonsterDamageIncrease1",
+      "Waystones_low/MapMonsterCritIncrease1",
+      "Waystones_low/MapMonsterLifeIncrease1",
+      "Waystones_low/MapMonsterPoisoning1",
+      "Waystones_low/MapMonsterBleeding1",
+      "Waystones_low/MapMonsterArmourBreak1",
+      "Waystones_low/MapMonsterAccuracy1",
+      "Waystones_low/MapMonsterDamageAsChaos1",
+      "Waystones_low/MapMonsterStunBuildup1",
+      "Waystones_low/MapMonstersElementalPenetration1"
+     ],
+     "suffixes": [
+      "Waystones_low/MapMonsterElementalResistances1",
+      "Waystones_low/MapMonsterArmoured1",
+      "Waystones_low/MapMonsterEvasive1",
+      "Waystones_low/MapMonsterEnergyShield1",
+      "Waystones_low/MapMonsterStunAilmentThreshold1",
+      "Waystones_low/MapMonsterElementAilmentChance1",
+      "Waystones_low/MapPlayerEnfeeble1",
+      "Waystones_low/MapPlayerTemporalChains1",
+      "Waystones_low/MapPlayerElementalWeakness1",
+      "Waystones_low/MapSpreadBurningGround1",
+      "Waystones_low/MapSpreadChilledGround1",
+      "Waystones_low/MapSpreadShockedGround1",
+      "Waystones_low/MapPlayerMaximumResists1",
+      "Waystones_low/MapPlayerFlaskChargeGain1",
+      "Waystones_low/MapPlayerRecoveryRate1",
+      "Waystones_low/MapPlayerCooldownRecovery1",
+      "Waystones_low/MapMonstersBaseSelfCriticalMultiplier1",
+      "Waystones_low/MapMonstersCurseEffectOnSelf1"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [
+      "Waystones_low/Desecrated_MapAbyssalAbyssMonsterExperience",
+      "Waystones_low/Desecrated_MapAbyssalAdditionalPits",
+      "Waystones_low/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+      "Waystones_low/Desecrated_MapAbyssalOverrun",
+      "Waystones_low/Desecrated_MapAbyssAlwaysContainsBoss",
+      "Waystones_low/Desecrated_MapAbyssContainsHarvester",
+      "Waystones_low/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+      "Waystones_low/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+      "Waystones_low/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+      "Waystones_low/Desecrated_MapAbyssGuaranteeRewards",
+      "Waystones_low/Desecrated_MapAbyssRareMonstersAbyssalModifier"
+     ],
+     "suffixes": [
+      "Waystones_low/Desecrated_MapAbyssRareMonstersSoulEater",
+      "Waystones_low/Desecrated_MapAbyssDamageRotation",
+      "Waystones_low/Desecrated_MapAbyssActionSpeed",
+      "Waystones_low/Desecrated_MapAbyssVines",
+      "Waystones_low/Desecrated_MapAbyssMarkedForDeath",
+      "Waystones_low/Desecrated_MapAbyssModManaSiphonGround",
+      "Waystones_low/Desecrated_Union_aawjf7",
+      "Waystones_low/Desecrated_Union_1fa6a5p"
+     ]
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "special": {
+     "prefixes": [
+      "Waystones_low/Special_1nacl2c",
+      "Waystones_low/Special_1j8hopx"
+     ],
+     "suffixes": [
+      "Waystones_low/Special_44nxho",
+      "Waystones_low/Special_1fs1ul4"
+     ]
+    }
+   },
+   "limits": {
+    "prefixes": 3,
+    "suffixes": 3,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Waystones_medium",
+   "name": "Waystones (map_key_medium)",
+   "bases": [
+    "Waystone (Tier 6)",
+    "Waystone (Tier 7)",
+    "Waystone (Tier 8)",
+    "Waystone (Tier 9)",
+    "Waystone (Tier 10)"
+   ],
+   "category": "Waystones",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Waystones_medium/MapMonsterDamageAsFire2",
+      "Waystones_medium/MapMonsterDamageAsCold2",
+      "Waystones_medium/MapMonsterDamageAsLightning2",
+      "Waystones_medium/MapMonsterDamageIncrease2",
+      "Waystones_medium/MapMonsterCritIncrease2",
+      "Waystones_medium/MapMonsterLifeIncrease2",
+      "Waystones_medium/MapMonsterPoisoning2",
+      "Waystones_medium/MapMonsterBleeding2",
+      "Waystones_medium/MapMonsterArmourBreak2",
+      "Waystones_medium/MapMonsterAccuracy2",
+      "Waystones_medium/MapMonsterDamageAsChaos2",
+      "Waystones_medium/MapMonsterStunBuildup2",
+      "Waystones_medium/MapMonstersElementalPenetration2"
+     ],
+     "suffixes": [
+      "Waystones_medium/MapMonsterElementalResistances2",
+      "Waystones_medium/MapMonsterArmoured1",
+      "Waystones_medium/MapMonsterEvasive1",
+      "Waystones_medium/MapMonsterEnergyShield1",
+      "Waystones_medium/MapMonsterStunAilmentThreshold2",
+      "Waystones_medium/MapMonsterElementAilmentChance2",
+      "Waystones_medium/MapPlayerEnfeeble1",
+      "Waystones_medium/MapPlayerTemporalChains1",
+      "Waystones_medium/MapPlayerElementalWeakness1",
+      "Waystones_medium/MapSpreadBurningGround2",
+      "Waystones_medium/MapSpreadChilledGround2",
+      "Waystones_medium/MapSpreadShockedGround2",
+      "Waystones_medium/MapPlayerMaximumResists2",
+      "Waystones_medium/MapPlayerFlaskChargeGain2",
+      "Waystones_medium/MapPlayerRecoveryRate2",
+      "Waystones_medium/MapPlayerCooldownRecovery2",
+      "Waystones_medium/MapMonstersBaseSelfCriticalMultiplier2",
+      "Waystones_medium/MapMonstersCurseEffectOnSelf2"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [
+      "Waystones_medium/Desecrated_MapAbyssalAbyssMonsterExperience",
+      "Waystones_medium/Desecrated_MapAbyssalAdditionalPits",
+      "Waystones_medium/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+      "Waystones_medium/Desecrated_MapAbyssalOverrun",
+      "Waystones_medium/Desecrated_MapAbyssAlwaysContainsBoss",
+      "Waystones_medium/Desecrated_MapAbyssContainsHarvester",
+      "Waystones_medium/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+      "Waystones_medium/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+      "Waystones_medium/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+      "Waystones_medium/Desecrated_MapAbyssGuaranteeRewards",
+      "Waystones_medium/Desecrated_MapAbyssRareMonstersAbyssalModifier"
+     ],
+     "suffixes": [
+      "Waystones_medium/Desecrated_MapAbyssRareMonstersSoulEater",
+      "Waystones_medium/Desecrated_MapAbyssDamageRotation",
+      "Waystones_medium/Desecrated_MapAbyssActionSpeed",
+      "Waystones_medium/Desecrated_MapAbyssVines",
+      "Waystones_medium/Desecrated_MapAbyssMarkedForDeath",
+      "Waystones_medium/Desecrated_MapAbyssModManaSiphonGround",
+      "Waystones_medium/Desecrated_Union_aawjf7",
+      "Waystones_medium/Desecrated_Union_1fa6a5p"
+     ]
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "special": {
+     "prefixes": [
+      "Waystones_medium/Special_1nacl2c",
+      "Waystones_medium/Special_1j8hopx"
+     ],
+     "suffixes": [
+      "Waystones_medium/Special_44nxho",
+      "Waystones_medium/Special_1fs1ul4"
+     ]
+    }
+   },
+   "limits": {
+    "prefixes": 3,
+    "suffixes": 3,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Waystones_high",
+   "name": "Waystones (map_key_high)",
+   "bases": [
+    "Waystone (Tier 11)",
+    "Waystone (Tier 12)",
+    "Waystone (Tier 13)",
+    "Waystone (Tier 14)",
+    "Waystone (Tier 15)"
+   ],
+   "category": "Waystones",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Waystones_high/MapMonsterDamageAsFire3",
+      "Waystones_high/MapMonsterDamageAsCold3",
+      "Waystones_high/MapMonsterDamageAsLightning3",
+      "Waystones_high/MapMonsterDamageIncrease3",
+      "Waystones_high/MapMonsterSpeedIncrease3",
+      "Waystones_high/MapMonsterCritIncrease3",
+      "Waystones_high/MapMonsterLifeIncrease3",
+      "Waystones_high/MapMonsterPoisoning3",
+      "Waystones_high/MapMonsterBleeding3",
+      "Waystones_high/MapMonsterArmourBreak3",
+      "Waystones_high/MapMonsterAccuracy3",
+      "Waystones_high/MapMonsterDamageAsChaos3",
+      "Waystones_high/MapMonsterStunBuildup3",
+      "Waystones_high/MapMonstersElementalPenetration3"
+     ],
+     "suffixes": [
+      "Waystones_high/MapMonsterElementalResistances3",
+      "Waystones_high/MapMonsterArmoured1",
+      "Waystones_high/MapMonsterEvasive1",
+      "Waystones_high/MapMonsterEnergyShield1",
+      "Waystones_high/MapMonsterStunAilmentThreshold3",
+      "Waystones_high/MapMonsterElementAilmentChance3",
+      "Waystones_high/MapPlayerEnfeeble1",
+      "Waystones_high/MapPlayerTemporalChains1",
+      "Waystones_high/MapPlayerElementalWeakness1",
+      "Waystones_high/MapSpreadBurningGround3",
+      "Waystones_high/MapSpreadChilledGround3",
+      "Waystones_high/MapSpreadShockedGround3",
+      "Waystones_high/MapPlayerMaximumResists3",
+      "Waystones_high/MapPlayerFlaskChargeGain3",
+      "Waystones_high/MapPlayerRecoveryRate3",
+      "Waystones_high/MapPlayerCooldownRecovery3",
+      "Waystones_high/MapMonstersBaseSelfCriticalMultiplier3",
+      "Waystones_high/MapMonstersCurseEffectOnSelf3"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [
+      "Waystones_high/Desecrated_MapAbyssalAbyssMonsterExperience",
+      "Waystones_high/Desecrated_MapAbyssalAdditionalPits",
+      "Waystones_high/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+      "Waystones_high/Desecrated_MapAbyssalOverrun",
+      "Waystones_high/Desecrated_MapAbyssAlwaysContainsBoss",
+      "Waystones_high/Desecrated_MapAbyssContainsHarvester",
+      "Waystones_high/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+      "Waystones_high/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+      "Waystones_high/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+      "Waystones_high/Desecrated_MapAbyssGuaranteeRewards",
+      "Waystones_high/Desecrated_MapAbyssRareMonstersAbyssalModifier"
+     ],
+     "suffixes": [
+      "Waystones_high/Desecrated_MapAbyssRareMonstersSoulEater",
+      "Waystones_high/Desecrated_MapAbyssDamageRotation",
+      "Waystones_high/Desecrated_MapAbyssActionSpeed",
+      "Waystones_high/Desecrated_MapAbyssVines",
+      "Waystones_high/Desecrated_MapAbyssMarkedForDeath",
+      "Waystones_high/Desecrated_MapAbyssModManaSiphonGround",
+      "Waystones_high/Desecrated_Union_aawjf7",
+      "Waystones_high/Desecrated_Union_1fa6a5p"
+     ]
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "special": {
+     "prefixes": [
+      "Waystones_high/Special_1nacl2c",
+      "Waystones_high/Special_1j8hopx"
+     ],
+     "suffixes": [
+      "Waystones_high/Special_44nxho",
+      "Waystones_high/Special_1fs1ul4"
+     ]
+    }
+   },
+   "limits": {
+    "prefixes": 3,
+    "suffixes": 3,
+    "crafted": 0
+   }
+  },
+  {
+   "id": "Waystones_highest",
+   "name": "Waystones (map_key_highest)",
+   "bases": [
+    "Waystone (Tier 16)"
+   ],
+   "category": "Waystones",
+   "pools": {
+    "normal": {
+     "prefixes": [
+      "Waystones_highest/MapMonsterDamageAsFire4",
+      "Waystones_highest/MapMonsterDamageAsCold4",
+      "Waystones_highest/MapMonsterDamageAsLightning4",
+      "Waystones_highest/MapMonsterDamageIncrease4",
+      "Waystones_highest/MapMonsterSpeedIncrease4",
+      "Waystones_highest/MapMonsterCritIncrease4",
+      "Waystones_highest/MapMonsterLifeIncrease4",
+      "Waystones_highest/MapMonsterPoisoning4",
+      "Waystones_highest/MapMonsterBleeding4",
+      "Waystones_highest/MapMonsterArmourBreak4",
+      "Waystones_highest/MapMonsterAccuracy4",
+      "Waystones_highest/MapMonsterDamageAsChaos4",
+      "Waystones_highest/MapMonsterStunBuildup4",
+      "Waystones_highest/MapMonstersElementalPenetration4"
+     ],
+     "suffixes": [
+      "Waystones_highest/MapMonsterElementalResistances4",
+      "Waystones_highest/MapMonsterArmoured1",
+      "Waystones_highest/MapMonsterEvasive1",
+      "Waystones_highest/MapMonsterEnergyShield1",
+      "Waystones_highest/MapMonsterStunAilmentThreshold4",
+      "Waystones_highest/MapMonsterElementAilmentChance4",
+      "Waystones_highest/MapPlayerEnfeeble1",
+      "Waystones_highest/MapPlayerTemporalChains1",
+      "Waystones_highest/MapPlayerElementalWeakness1",
+      "Waystones_highest/MapSpreadBurningGround4",
+      "Waystones_highest/MapSpreadChilledGround4",
+      "Waystones_highest/MapSpreadShockedGround4",
+      "Waystones_highest/MapPlayerMaximumResists4",
+      "Waystones_highest/MapPlayerFlaskChargeGain4",
+      "Waystones_highest/MapPlayerRecoveryRate4",
+      "Waystones_highest/MapPlayerCooldownRecovery4",
+      "Waystones_highest/MapMonstersBaseSelfCriticalMultiplier4",
+      "Waystones_highest/MapMonstersCurseEffectOnSelf4"
+     ]
+    },
+    "desecrated": {
+     "prefixes": [
+      "Waystones_highest/Desecrated_MapAbyssalAbyssMonsterExperience",
+      "Waystones_highest/Desecrated_MapAbyssalAdditionalPits",
+      "Waystones_highest/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+      "Waystones_highest/Desecrated_MapAbyssalOverrun",
+      "Waystones_highest/Desecrated_MapAbyssAlwaysContainsBoss",
+      "Waystones_highest/Desecrated_MapAbyssContainsHarvester",
+      "Waystones_highest/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+      "Waystones_highest/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+      "Waystones_highest/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+      "Waystones_highest/Desecrated_MapAbyssGuaranteeRewards",
+      "Waystones_highest/Desecrated_MapAbyssRareMonstersAbyssalModifier"
+     ],
+     "suffixes": [
+      "Waystones_highest/Desecrated_MapAbyssRareMonstersSoulEater",
+      "Waystones_highest/Desecrated_MapAbyssDamageRotation",
+      "Waystones_highest/Desecrated_MapAbyssActionSpeed",
+      "Waystones_highest/Desecrated_MapAbyssVines",
+      "Waystones_highest/Desecrated_MapAbyssMarkedForDeath",
+      "Waystones_highest/Desecrated_MapAbyssModManaSiphonGround",
+      "Waystones_highest/Desecrated_Union_aawjf7",
+      "Waystones_highest/Desecrated_Union_1fa6a5p"
+     ]
+    },
+    "essence": {
+     "prefixes": [],
+     "suffixes": []
+    },
+    "special": {
+     "prefixes": [
+      "Waystones_highest/Special_1nacl2c",
+      "Waystones_highest/Special_1j8hopx"
+     ],
+     "suffixes": [
+      "Waystones_highest/Special_44nxho",
+      "Waystones_highest/Special_1fs1ul4"
+     ]
+    }
+   },
+   "limits": {
+    "prefixes": 3,
+    "suffixes": 3,
+    "crafted": 0
+   }
+  }
+ ],
+ "mods": [
+  {
+   "id": "Waystones_low/MapMonsterDamageAsFire1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_677",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (5-9)% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(5-9)%を追加火ダメージとして与える\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       9
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterDamageAsCold1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_678",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (5-9)% of Damage as Extra Cold\n14% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(5-9)%を追加冷気ダメージとして与える\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       9
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterDamageAsLightning1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_679",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (5-9)% of Damage as Extra Lightning\n8% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(5-9)%を追加雷ダメージとして与える\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       9
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterDamageIncrease1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_680",
+   "tags": [],
+   "displayTags": [],
+   "text": "(5-9)% increased Monster Damage\n25% more Magic and Rare Monsters\nRare Monsters have 25% more chance of Monster Modifiers\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージが(5-9)%増加する\nマジックおよびレアモンスターの数が25%上昇する\nレアモンスターはモンスターモッドを持つ確率が25%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       9
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterCritIncrease1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_681",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (80-120)% increased Critical Hit Chance\nMonsters have +(11-15)% Critical Damage Bonus\n9% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターのクリティカルヒット率が(80-120)%増加する\nモンスターのクリティカルダメージボーナス +(11-15)%\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       80,
+       120
+      ],
+      [
+       11,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterLifeIncrease1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_682",
+   "tags": [],
+   "displayTags": [],
+   "text": "(10-14)% more Monster Life\n23% more Magic and Rare Monsters\nRare Monsters have 23% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターのライフが(10-14)%上昇する\nマジックおよびレアモンスターの数が23%上昇する\nレアモンスターはモンスターモッドを持つ確率が23%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       14
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterElementalResistances1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_683",
+   "tags": [],
+   "displayTags": [],
+   "text": "+(20-24)% Monster Elemental Resistances\n14% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターの元素耐性 +(20-24)%\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       24
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterArmoured1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_654",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Armoured\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターはアーマーが高い\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterEvasive1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_655",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Evasive\n6% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターは回避力が高い\nパックサイズが6%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterEnergyShield1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_656",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters gain (12-25)% of maximum Life as Extra maximum Energy Shield\n13% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターは最大ライフの(12-25)%を追加最大エナジーシールドとして獲得する\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterPoisoning1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_684",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (13-19)% chance to Poison on Hit\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(13-19)%の確率で毒を付与する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       13,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterBleeding1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_685",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (5-10)% chance to inflict Bleeding on Hit\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(5-10)%の確率で出血を付与する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       10
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterStunAilmentThreshold1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_686",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (30-39)% increased Ailment Threshold\nMonsters have (30-39)% increased Stun Threshold\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターは状態異常閾値が(30-39)%増加する\nモンスターのスタン閾値が(30-39)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       39
+      ],
+      [
+       30,
+       39
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterArmourBreak1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_687",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters Break Armour equal to (15-20)% of Physical Damage dealt\n19% more Magic and Rare Monsters\nRare Monsters have 19% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターは与えた物理ダメージの(15-20)%と同量のアーマーを破壊する\nマジックおよびレアモンスターの数が19%上昇する\nレアモンスターはモンスターモッドを持つ確率が19%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterAccuracy1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_688",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-20)% increased Accuracy Rating\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターの命中力が(10-20)%増加する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterDamageAsChaos1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_689",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (5-9)% of Damage as Extra Chaos\n15% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(5-9)%を追加混沌ダメージとして与える\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       5,
+       9
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterStunBuildup1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_690",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (50-60)% increased Stun Buildup\nMonsters have 13% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターのスタン蓄積が(50-60)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonsterElementAilmentChance1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_691",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster have (60-79)% increased Elemental Ailment Application\n11% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターの元素系状態異常付与率が(60-79)%増加する\nエリアで見つかるアイテムのレアリティが11%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       60,
+       79
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapPlayerEnfeeble1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_657",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Enfeeble\nMonsters have 16% more Effectiveness\n20% more Waystones found in Area",
+   "textJa": "エリアはエンフィーブルで定期的に呪われる\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapPlayerTemporalChains1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_658",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Temporal Chains\n8% more Pack size\n20% more Waystones found in Area",
+   "textJa": "エリアはテンポラルチェーンで定期的に呪われる\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapPlayerElementalWeakness1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_659",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Elemental Weakness\n13% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "エリアはエレメンタルウィークネスで定期的に呪われる\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapSpreadBurningGround1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_692",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Ignited Ground\nMonsters have 15% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "エリアには発火領域がまだらに存在する\nモンスターはエフェクティブが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapSpreadChilledGround1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_693",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Chilled Ground\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "エリアには冷却領域がまだらに存在する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapSpreadShockedGround1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_694",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Shocked Ground\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "エリアには感電領域がまだらに存在する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonstersElementalPenetration1",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_695",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster Damage Penetrates (6-8)% Elemental Resistances\n16% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージは(6-8)%の元素耐性を貫通する\nエリアで見つかるアイテムのレアリティが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       6,
+       8
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapPlayerMaximumResists1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_696",
+   "tags": [],
+   "displayTags": [],
+   "text": "(-4--3)% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area",
+   "textJa": "プレイヤーの耐性の最大値が(-4--3)%\nパックサイズが10%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       -4,
+       -3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapPlayerFlaskChargeGain1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_697",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players gain (20-24)% reduced Flask Charges\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーの獲得フラスコチャージが(20-24)%減少する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       24
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapPlayerRecoveryRate1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_698",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (20-29)% less Recovery Rate of Life and Energy Shield\n15% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのライフとエナジーシールドの回復レートが(20-29)%低下する\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       29
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapPlayerCooldownRecovery1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_699",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (15-20)% less Cooldown Recovery Rate\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのクールダウン解消レートが(15-20)%低下する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonstersBaseSelfCriticalMultiplier1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_700",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters take (15-19)% reduced Extra Damage from Critical Hits\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターがクリティカルヒットから受ける追加ダメージが(15-19)%減少する\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/MapMonstersCurseEffectOnSelf1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_701",
+   "tags": [],
+   "displayTags": [],
+   "text": "(20-30)% less effect of Curses on Monsters\n10% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターに対する呪いの効果が(20-30)%低下する\nエリアで見つかるアイテムのレアリティが10%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Special_44nxho",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_1wcmry0",
+   "tags": [],
+   "displayTags": [],
+   "text": "Rare Monsters have 1 additional Modifiers\n10% increased Waystones found in Area\n25% increased Rare Monsters",
+   "textJa": "レアモンスターは追加のモッドを1個持つ\nエリアで見つかるウェイストーンの量が10%増加する\nレアモンスター数が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Special_1nacl2c",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_10vpp1b",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 2 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で2個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Special_1j8hopx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_9z2272",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 3 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で3個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Special_1fs1ul4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_4dqaah",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have 50% increased Area of Effect\n20% more Waystones found in Area",
+   "textJa": "モンスターの効果範囲が50%増加する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssalAbyssMonsterExperience",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAbyssMonsterExperience",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters grant (50-100)% increased Experience\n20% more Waystones found in Area\n16% more Pack size",
+   "textJa": "アビスモンスターが付与する経験値が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが16%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssalAdditionalPits",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAdditionalPits",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains (2-3) additional Abysses\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "エリアにはアビスが追加で(2-3)個出現する\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalIncreasedAbyssMonsters",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses spawn (50-100)% increased Monsters\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビスがスポーンするモンスターの数が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssalOverrun",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalOverrun",
+   "tags": [],
+   "displayTags": [],
+   "text": "3 additional Rare Monsters are spawned from Abysses\nArea is overrun by the Abyssal\nArea contains (14-18) additional Abysses\n25% more Waystones found in Area\n10% more Pack size",
+   "textJa": "アビスでレアモンスターが追加で3体スポーンする\nエリアはアビスに蹂躙されている\nエリアにはアビスが追加で(14-18)個出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       14,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssAlwaysContainsBoss",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssAlwaysContainsBoss",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Boss\n10% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスボスに繋がっている\nエリアで見つかるウェイストーンの量が10%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssContainsHarvester",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssContainsHarvester",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains 1 additional Incubator Queens\n25% more Waystones found in Area\n12% more Pack size",
+   "textJa": "エリアには孵化の女王が追加で1体出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAllMagicMonsterChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits have (50-80)% chance to spawn all Monsters as at least Magic\nAbyss Cracks have (40-60)% chance to spawn all Monsters as at least Magic\n25% more Waystones found in Area",
+   "textJa": "アビスの穴は(50-80)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nアビスの亀裂は(40-60)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       80
+      ],
+      [
+       40,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Depths\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスの深淵に繋がっている\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters have increased Difficulty and Reward for each closed Pit\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビサルモンスターが閉じた穴の数ごとに難易度と報酬が増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssGuaranteeRewards",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssGuaranteeRewards",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits in Area always have Rewards\n25% more Waystones found in Area",
+   "textJa": "エリアのアビスの穴が常に報酬を持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssRareMonstersAbyssalModifier",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersAbyssalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area have 1 extra Abyssal Modifiers\n25% more Waystones found in Area",
+   "textJa": "エリアの天然のレアモンスターはアビスモッドを追加で1個持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssRareMonstersSoulEater",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersSoulEater",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence\nPlayers steal the Eaten Souls of Slain Rare Monsters in Area\n25% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアの天然のレアモンスターはその存在下にいる倒されたモンスターのソウルを喰らう\nプレイヤーはエリアで倒したレアモンスターが喰らったソウルを盗む\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Consumption",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssDamageRotation",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssDamageRotation",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players and their Minions deal no damage for 3 out of every 10 seconds\n40% more Waystones found in Area",
+   "textJa": "プレイヤーとそのミニオンは10秒ごとに3秒間ダメージを与えられない\nエリアで見つかるウェイストーンの量が40%上昇する",
+   "tiers": [
+    {
+     "name": "of Cycling",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssActionSpeed",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssActionSpeed",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently\n25% more Waystones found in Area\n45% more Rarity of Items found in this Area",
+   "textJa": "プレイヤーは直近スキルを使用した回数ごとに移動スピードとスキルスピードが3%低下する\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが45%上昇する",
+   "tiers": [
+    {
+     "name": "of Deceleration",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssVines",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssVines",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters inflict 1 Grasping Vines on Hit\n30% more Waystones found in Area\n22% more Pack size",
+   "textJa": "モンスターはヒット時に束縛するツタを1スタック付与する\nエリアで見つかるウェイストーンの量が30%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Grasping",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssMarkedForDeath",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssMarkedForDeath",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are Marked for Death for 10 seconds\nafter killing a Rare or Unique monster\n25% more Waystones found in Area\n40% more Rarity of Items found in this Area\n10% more Pack size",
+   "textJa": "プレイヤーはレアまたはユニークのモンスターを倒した後\n10秒間死の呪印を受ける\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが40%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "of Retribution",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_MapAbyssModManaSiphonGround",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssModManaSiphonGround",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Mana Siphoning Ground\n35% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアにはマナ吸収領域がまだらに存在する\nエリアで見つかるウェイストーンの量が35%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Siphoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_Union_aawjf7",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_aawjf7",
+   "tags": [],
+   "displayTags": [],
+   "text": "20% more Waystones found in Area\n22% more Pack size",
+   "textJa": "エリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_low/Desecrated_Union_1fa6a5p",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_1fa6a5p",
+   "tags": [],
+   "displayTags": [],
+   "text": "25% more Waystones found in Area",
+   "textJa": "エリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterDamageAsFire2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_677",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (10-14)% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(10-14)%を追加火ダメージとして与える\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       14
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterDamageAsCold2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_678",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (10-14)% of Damage as Extra Cold\n14% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(10-14)%を追加冷気ダメージとして与える\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       14
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterDamageAsLightning2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_679",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (10-14)% of Damage as Extra Lightning\n8% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(10-14)%を追加雷ダメージとして与える\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       14
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterDamageIncrease2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_680",
+   "tags": [],
+   "displayTags": [],
+   "text": "(10-14)% increased Monster Damage\n25% more Magic and Rare Monsters\nRare Monsters have 25% more chance of Monster Modifiers\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージが(10-14)%増加する\nマジックおよびレアモンスターの数が25%上昇する\nレアモンスターはモンスターモッドを持つ確率が25%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       14
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterCritIncrease2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_681",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (140-180)% increased Critical Hit Chance\nMonsters have +(16-20)% Critical Damage Bonus\n9% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターのクリティカルヒット率が(140-180)%増加する\nモンスターのクリティカルダメージボーナス +(16-20)%\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       140,
+       180
+      ],
+      [
+       16,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterLifeIncrease2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_682",
+   "tags": [],
+   "displayTags": [],
+   "text": "(15-19)% more Monster Life\n23% more Magic and Rare Monsters\nRare Monsters have 23% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターのライフが(15-19)%上昇する\nマジックおよびレアモンスターの数が23%上昇する\nレアモンスターはモンスターモッドを持つ確率が23%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterElementalResistances2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_683",
+   "tags": [],
+   "displayTags": [],
+   "text": "+(25-29)% Monster Elemental Resistances\n14% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターの元素耐性 +(25-29)%\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       29
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterArmoured1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_654",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Armoured\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターはアーマーが高い\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterEvasive1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_655",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Evasive\n6% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターは回避力が高い\nパックサイズが6%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterEnergyShield1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_656",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters gain (12-25)% of maximum Life as Extra maximum Energy Shield\n13% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターは最大ライフの(12-25)%を追加最大エナジーシールドとして獲得する\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterPoisoning2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_684",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (20-26)% chance to Poison on Hit\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(20-26)%の確率で毒を付与する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       26
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterBleeding2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_685",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% chance to inflict Bleeding on Hit\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(10-15)%の確率で出血を付与する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterStunAilmentThreshold2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_686",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (50-59)% increased Ailment Threshold\nMonsters have (40-49)% increased Stun Threshold\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターは状態異常閾値が(50-59)%増加する\nモンスターのスタン閾値が(40-49)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       59
+      ],
+      [
+       40,
+       49
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterArmourBreak2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_687",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters Break Armour equal to (20-25)% of Physical Damage dealt\n19% more Magic and Rare Monsters\nRare Monsters have 19% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターは与えた物理ダメージの(20-25)%と同量のアーマーを破壊する\nマジックおよびレアモンスターの数が19%上昇する\nレアモンスターはモンスターモッドを持つ確率が19%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterAccuracy2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_688",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (20-30)% increased Accuracy Rating\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターの命中力が(20-30)%増加する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterDamageAsChaos2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_689",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (10-14)% of Damage as Extra Chaos\n15% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(10-14)%を追加混沌ダメージとして与える\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       14
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterStunBuildup2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_690",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (70-80)% increased Stun Buildup\nMonsters have 13% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターのスタン蓄積が(70-80)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       80
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonsterElementAilmentChance2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_691",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster have (80-99)% increased Elemental Ailment Application\n11% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターの元素系状態異常付与率が(80-99)%増加する\nエリアで見つかるアイテムのレアリティが11%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       80,
+       99
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapPlayerEnfeeble1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_657",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Enfeeble\nMonsters have 16% more Effectiveness\n20% more Waystones found in Area",
+   "textJa": "エリアはエンフィーブルで定期的に呪われる\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapPlayerTemporalChains1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_658",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Temporal Chains\n8% more Pack size\n20% more Waystones found in Area",
+   "textJa": "エリアはテンポラルチェーンで定期的に呪われる\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapPlayerElementalWeakness1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_659",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Elemental Weakness\n13% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "エリアはエレメンタルウィークネスで定期的に呪われる\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapSpreadBurningGround2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_692",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Ignited Ground\nMonsters have 15% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "エリアには発火領域がまだらに存在する\nモンスターはエフェクティブが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapSpreadChilledGround2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_693",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Chilled Ground\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "エリアには冷却領域がまだらに存在する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapSpreadShockedGround2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_694",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Shocked Ground\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "エリアには感電領域がまだらに存在する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonstersElementalPenetration2",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_695",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster Damage Penetrates (9-11)% Elemental Resistances\n16% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージは(9-11)%の元素耐性を貫通する\nエリアで見つかるアイテムのレアリティが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       9,
+       11
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapPlayerMaximumResists2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_696",
+   "tags": [],
+   "displayTags": [],
+   "text": "(-6--4)% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area",
+   "textJa": "プレイヤーの耐性の最大値が(-6--4)%\nパックサイズが10%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       -6,
+       -4
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapPlayerFlaskChargeGain2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_697",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players gain (25-29)% reduced Flask Charges\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーの獲得フラスコチャージが(25-29)%減少する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       29
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapPlayerRecoveryRate2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_698",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (30-35)% less Recovery Rate of Life and Energy Shield\n15% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのライフとエナジーシールドの回復レートが(30-35)%低下する\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapPlayerCooldownRecovery2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_699",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (20-25)% less Cooldown Recovery Rate\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのクールダウン解消レートが(20-25)%低下する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonstersBaseSelfCriticalMultiplier2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_700",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters take (20-25)% reduced Extra Damage from Critical Hits\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターがクリティカルヒットから受ける追加ダメージが(20-25)%減少する\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/MapMonstersCurseEffectOnSelf2",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_701",
+   "tags": [],
+   "displayTags": [],
+   "text": "(30-40)% less effect of Curses on Monsters\n10% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターに対する呪いの効果が(30-40)%低下する\nエリアで見つかるアイテムのレアリティが10%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Special_44nxho",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_1wcmry0",
+   "tags": [],
+   "displayTags": [],
+   "text": "Rare Monsters have 1 additional Modifiers\n10% increased Waystones found in Area\n25% increased Rare Monsters",
+   "textJa": "レアモンスターは追加のモッドを1個持つ\nエリアで見つかるウェイストーンの量が10%増加する\nレアモンスター数が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Special_1nacl2c",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_10vpp1b",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 2 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で2個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Special_1j8hopx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_9z2272",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 3 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で3個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Special_1fs1ul4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_4dqaah",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have 50% increased Area of Effect\n20% more Waystones found in Area",
+   "textJa": "モンスターの効果範囲が50%増加する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssalAbyssMonsterExperience",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAbyssMonsterExperience",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters grant (50-100)% increased Experience\n20% more Waystones found in Area\n16% more Pack size",
+   "textJa": "アビスモンスターが付与する経験値が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが16%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssalAdditionalPits",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAdditionalPits",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains (2-3) additional Abysses\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "エリアにはアビスが追加で(2-3)個出現する\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalIncreasedAbyssMonsters",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses spawn (50-100)% increased Monsters\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビスがスポーンするモンスターの数が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssalOverrun",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalOverrun",
+   "tags": [],
+   "displayTags": [],
+   "text": "3 additional Rare Monsters are spawned from Abysses\nArea is overrun by the Abyssal\nArea contains (14-18) additional Abysses\n25% more Waystones found in Area\n10% more Pack size",
+   "textJa": "アビスでレアモンスターが追加で3体スポーンする\nエリアはアビスに蹂躙されている\nエリアにはアビスが追加で(14-18)個出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       14,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssAlwaysContainsBoss",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssAlwaysContainsBoss",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Boss\n10% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスボスに繋がっている\nエリアで見つかるウェイストーンの量が10%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssContainsHarvester",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssContainsHarvester",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains 1 additional Incubator Queens\n25% more Waystones found in Area\n12% more Pack size",
+   "textJa": "エリアには孵化の女王が追加で1体出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAllMagicMonsterChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits have (50-80)% chance to spawn all Monsters as at least Magic\nAbyss Cracks have (40-60)% chance to spawn all Monsters as at least Magic\n25% more Waystones found in Area",
+   "textJa": "アビスの穴は(50-80)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nアビスの亀裂は(40-60)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       80
+      ],
+      [
+       40,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Depths\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスの深淵に繋がっている\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters have increased Difficulty and Reward for each closed Pit\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビサルモンスターが閉じた穴の数ごとに難易度と報酬が増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssGuaranteeRewards",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssGuaranteeRewards",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits in Area always have Rewards\n25% more Waystones found in Area",
+   "textJa": "エリアのアビスの穴が常に報酬を持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssRareMonstersAbyssalModifier",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersAbyssalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area have 1 extra Abyssal Modifiers\n25% more Waystones found in Area",
+   "textJa": "エリアの天然のレアモンスターはアビスモッドを追加で1個持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssRareMonstersSoulEater",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersSoulEater",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence\nPlayers steal the Eaten Souls of Slain Rare Monsters in Area\n25% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアの天然のレアモンスターはその存在下にいる倒されたモンスターのソウルを喰らう\nプレイヤーはエリアで倒したレアモンスターが喰らったソウルを盗む\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Consumption",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssDamageRotation",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssDamageRotation",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players and their Minions deal no damage for 3 out of every 10 seconds\n40% more Waystones found in Area",
+   "textJa": "プレイヤーとそのミニオンは10秒ごとに3秒間ダメージを与えられない\nエリアで見つかるウェイストーンの量が40%上昇する",
+   "tiers": [
+    {
+     "name": "of Cycling",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssActionSpeed",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssActionSpeed",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently\n25% more Waystones found in Area\n45% more Rarity of Items found in this Area",
+   "textJa": "プレイヤーは直近スキルを使用した回数ごとに移動スピードとスキルスピードが3%低下する\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが45%上昇する",
+   "tiers": [
+    {
+     "name": "of Deceleration",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssVines",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssVines",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters inflict 1 Grasping Vines on Hit\n30% more Waystones found in Area\n22% more Pack size",
+   "textJa": "モンスターはヒット時に束縛するツタを1スタック付与する\nエリアで見つかるウェイストーンの量が30%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Grasping",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssMarkedForDeath",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssMarkedForDeath",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are Marked for Death for 10 seconds\nafter killing a Rare or Unique monster\n25% more Waystones found in Area\n40% more Rarity of Items found in this Area\n10% more Pack size",
+   "textJa": "プレイヤーはレアまたはユニークのモンスターを倒した後\n10秒間死の呪印を受ける\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが40%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "of Retribution",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_MapAbyssModManaSiphonGround",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssModManaSiphonGround",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Mana Siphoning Ground\n35% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアにはマナ吸収領域がまだらに存在する\nエリアで見つかるウェイストーンの量が35%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Siphoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_Union_aawjf7",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_aawjf7",
+   "tags": [],
+   "displayTags": [],
+   "text": "20% more Waystones found in Area\n22% more Pack size",
+   "textJa": "エリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_medium/Desecrated_Union_1fa6a5p",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_1fa6a5p",
+   "tags": [],
+   "displayTags": [],
+   "text": "25% more Waystones found in Area",
+   "textJa": "エリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterDamageAsFire3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_677",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (15-19)% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(15-19)%を追加火ダメージとして与える\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterDamageAsCold3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_678",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (15-19)% of Damage as Extra Cold\n14% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(15-19)%を追加冷気ダメージとして与える\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterDamageAsLightning3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_679",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (15-19)% of Damage as Extra Lightning\n8% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(15-19)%を追加雷ダメージとして与える\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterDamageIncrease3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_680",
+   "tags": [],
+   "displayTags": [],
+   "text": "(15-19)% increased Monster Damage\n25% more Magic and Rare Monsters\nRare Monsters have 25% more chance of Monster Modifiers\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージが(15-19)%増加する\nマジックおよびレアモンスターの数が25%上昇する\nレアモンスターはモンスターモッドを持つ確率が25%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterSpeedIncrease3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_702",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Attack, Cast and Movement Speed\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターのアタックスピード、キャストスピードおよび移動スピードが(10-15)%増加する\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterCritIncrease3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_681",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (200-240)% increased Critical Hit Chance\nMonsters have +(21-25)% Critical Damage Bonus\n9% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターのクリティカルヒット率が(200-240)%増加する\nモンスターのクリティカルダメージボーナス +(21-25)%\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       200,
+       240
+      ],
+      [
+       21,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterLifeIncrease3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_682",
+   "tags": [],
+   "displayTags": [],
+   "text": "(20-25)% more Monster Life\n23% more Magic and Rare Monsters\nRare Monsters have 23% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターのライフが(20-25)%上昇する\nマジックおよびレアモンスターの数が23%上昇する\nレアモンスターはモンスターモッドを持つ確率が23%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterElementalResistances3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_683",
+   "tags": [],
+   "displayTags": [],
+   "text": "+(30-34)% Monster Elemental Resistances\n14% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターの元素耐性 +(30-34)%\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       34
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterArmoured1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_654",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Armoured\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターはアーマーが高い\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterEvasive1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_655",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Evasive\n6% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターは回避力が高い\nパックサイズが6%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterEnergyShield1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_656",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters gain (12-25)% of maximum Life as Extra maximum Energy Shield\n13% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターは最大ライフの(12-25)%を追加最大エナジーシールドとして獲得する\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterPoisoning3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_684",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (27-33)% chance to Poison on Hit\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(27-33)%の確率で毒を付与する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       27,
+       33
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterBleeding3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_685",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (15-20)% chance to inflict Bleeding on Hit\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(15-20)%の確率で出血を付与する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterStunAilmentThreshold3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_686",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (70-79)% increased Ailment Threshold\nMonsters have (60-69)% increased Stun Threshold\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターは状態異常閾値が(70-79)%増加する\nモンスターのスタン閾値が(60-69)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       79
+      ],
+      [
+       60,
+       69
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterArmourBreak3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_687",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters Break Armour equal to (25-30)% of Physical Damage dealt\n19% more Magic and Rare Monsters\nRare Monsters have 19% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターは与えた物理ダメージの(25-30)%と同量のアーマーを破壊する\nマジックおよびレアモンスターの数が19%上昇する\nレアモンスターはモンスターモッドを持つ確率が19%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterAccuracy3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_688",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (30-40)% increased Accuracy Rating\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターの命中力が(30-40)%増加する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterDamageAsChaos3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_689",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (15-19)% of Damage as Extra Chaos\n15% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(15-19)%を追加混沌ダメージとして与える\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterStunBuildup3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_690",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (90-100)% increased Stun Buildup\nMonsters have 13% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターのスタン蓄積が(90-100)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       90,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonsterElementAilmentChance3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_691",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster have (100-119)% increased Elemental Ailment Application\n11% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターの元素系状態異常付与率が(100-119)%増加する\nエリアで見つかるアイテムのレアリティが11%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       100,
+       119
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapPlayerEnfeeble1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_657",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Enfeeble\nMonsters have 16% more Effectiveness\n20% more Waystones found in Area",
+   "textJa": "エリアはエンフィーブルで定期的に呪われる\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapPlayerTemporalChains1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_658",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Temporal Chains\n8% more Pack size\n20% more Waystones found in Area",
+   "textJa": "エリアはテンポラルチェーンで定期的に呪われる\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapPlayerElementalWeakness1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_659",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Elemental Weakness\n13% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "エリアはエレメンタルウィークネスで定期的に呪われる\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapSpreadBurningGround3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_692",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Ignited Ground\nMonsters have 15% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "エリアには発火領域がまだらに存在する\nモンスターはエフェクティブが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapSpreadChilledGround3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_693",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Chilled Ground\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "エリアには冷却領域がまだらに存在する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapSpreadShockedGround3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_694",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Shocked Ground\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "エリアには感電領域がまだらに存在する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonstersElementalPenetration3",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_695",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster Damage Penetrates (12-14)% Elemental Resistances\n16% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージは(12-14)%の元素耐性を貫通する\nエリアで見つかるアイテムのレアリティが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       14
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapPlayerMaximumResists3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_696",
+   "tags": [],
+   "displayTags": [],
+   "text": "(-8--6)% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area",
+   "textJa": "プレイヤーの耐性の最大値が(-8--6)%\nパックサイズが10%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       -8,
+       -6
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapPlayerFlaskChargeGain3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_697",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players gain (30-35)% reduced Flask Charges\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーの獲得フラスコチャージが(30-35)%減少する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapPlayerRecoveryRate3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_698",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (36-40)% less Recovery Rate of Life and Energy Shield\n15% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのライフとエナジーシールドの回復レートが(36-40)%低下する\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       36,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapPlayerCooldownRecovery3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_699",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (25-30)% less Cooldown Recovery Rate\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのクールダウン解消レートが(25-30)%低下する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonstersBaseSelfCriticalMultiplier3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_700",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters take (26-30)% reduced Extra Damage from Critical Hits\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターがクリティカルヒットから受ける追加ダメージが(26-30)%減少する\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       26,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/MapMonstersCurseEffectOnSelf3",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_701",
+   "tags": [],
+   "displayTags": [],
+   "text": "(40-50)% less effect of Curses on Monsters\n10% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターに対する呪いの効果が(40-50)%低下する\nエリアで見つかるアイテムのレアリティが10%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       40,
+       50
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Special_44nxho",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_1wcmry0",
+   "tags": [],
+   "displayTags": [],
+   "text": "Rare Monsters have 1 additional Modifiers\n10% increased Waystones found in Area\n25% increased Rare Monsters",
+   "textJa": "レアモンスターは追加のモッドを1個持つ\nエリアで見つかるウェイストーンの量が10%増加する\nレアモンスター数が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Special_1nacl2c",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_10vpp1b",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 2 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で2個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Special_1j8hopx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_9z2272",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 3 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で3個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Special_1fs1ul4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_4dqaah",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have 50% increased Area of Effect\n20% more Waystones found in Area",
+   "textJa": "モンスターの効果範囲が50%増加する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssalAbyssMonsterExperience",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAbyssMonsterExperience",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters grant (50-100)% increased Experience\n20% more Waystones found in Area\n16% more Pack size",
+   "textJa": "アビスモンスターが付与する経験値が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが16%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssalAdditionalPits",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAdditionalPits",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains (2-3) additional Abysses\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "エリアにはアビスが追加で(2-3)個出現する\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalIncreasedAbyssMonsters",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses spawn (50-100)% increased Monsters\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビスがスポーンするモンスターの数が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssalOverrun",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalOverrun",
+   "tags": [],
+   "displayTags": [],
+   "text": "3 additional Rare Monsters are spawned from Abysses\nArea is overrun by the Abyssal\nArea contains (14-18) additional Abysses\n25% more Waystones found in Area\n10% more Pack size",
+   "textJa": "アビスでレアモンスターが追加で3体スポーンする\nエリアはアビスに蹂躙されている\nエリアにはアビスが追加で(14-18)個出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       14,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssAlwaysContainsBoss",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssAlwaysContainsBoss",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Boss\n10% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスボスに繋がっている\nエリアで見つかるウェイストーンの量が10%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssContainsHarvester",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssContainsHarvester",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains 1 additional Incubator Queens\n25% more Waystones found in Area\n12% more Pack size",
+   "textJa": "エリアには孵化の女王が追加で1体出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAllMagicMonsterChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits have (50-80)% chance to spawn all Monsters as at least Magic\nAbyss Cracks have (40-60)% chance to spawn all Monsters as at least Magic\n25% more Waystones found in Area",
+   "textJa": "アビスの穴は(50-80)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nアビスの亀裂は(40-60)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       80
+      ],
+      [
+       40,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Depths\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスの深淵に繋がっている\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters have increased Difficulty and Reward for each closed Pit\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビサルモンスターが閉じた穴の数ごとに難易度と報酬が増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssGuaranteeRewards",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssGuaranteeRewards",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits in Area always have Rewards\n25% more Waystones found in Area",
+   "textJa": "エリアのアビスの穴が常に報酬を持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssRareMonstersAbyssalModifier",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersAbyssalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area have 1 extra Abyssal Modifiers\n25% more Waystones found in Area",
+   "textJa": "エリアの天然のレアモンスターはアビスモッドを追加で1個持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssRareMonstersSoulEater",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersSoulEater",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence\nPlayers steal the Eaten Souls of Slain Rare Monsters in Area\n25% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアの天然のレアモンスターはその存在下にいる倒されたモンスターのソウルを喰らう\nプレイヤーはエリアで倒したレアモンスターが喰らったソウルを盗む\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Consumption",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssDamageRotation",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssDamageRotation",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players and their Minions deal no damage for 3 out of every 10 seconds\n40% more Waystones found in Area",
+   "textJa": "プレイヤーとそのミニオンは10秒ごとに3秒間ダメージを与えられない\nエリアで見つかるウェイストーンの量が40%上昇する",
+   "tiers": [
+    {
+     "name": "of Cycling",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssActionSpeed",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssActionSpeed",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently\n25% more Waystones found in Area\n45% more Rarity of Items found in this Area",
+   "textJa": "プレイヤーは直近スキルを使用した回数ごとに移動スピードとスキルスピードが3%低下する\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが45%上昇する",
+   "tiers": [
+    {
+     "name": "of Deceleration",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssVines",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssVines",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters inflict 1 Grasping Vines on Hit\n30% more Waystones found in Area\n22% more Pack size",
+   "textJa": "モンスターはヒット時に束縛するツタを1スタック付与する\nエリアで見つかるウェイストーンの量が30%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Grasping",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssMarkedForDeath",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssMarkedForDeath",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are Marked for Death for 10 seconds\nafter killing a Rare or Unique monster\n25% more Waystones found in Area\n40% more Rarity of Items found in this Area\n10% more Pack size",
+   "textJa": "プレイヤーはレアまたはユニークのモンスターを倒した後\n10秒間死の呪印を受ける\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが40%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "of Retribution",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_MapAbyssModManaSiphonGround",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssModManaSiphonGround",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Mana Siphoning Ground\n35% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアにはマナ吸収領域がまだらに存在する\nエリアで見つかるウェイストーンの量が35%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Siphoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_Union_aawjf7",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_aawjf7",
+   "tags": [],
+   "displayTags": [],
+   "text": "20% more Waystones found in Area\n22% more Pack size",
+   "textJa": "エリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_high/Desecrated_Union_1fa6a5p",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_1fa6a5p",
+   "tags": [],
+   "displayTags": [],
+   "text": "25% more Waystones found in Area",
+   "textJa": "エリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterDamageAsFire4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_677",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (20-24)% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(20-24)%を追加火ダメージとして与える\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       24
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterDamageAsCold4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_678",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (20-24)% of Damage as Extra Cold\n14% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(20-24)%を追加冷気ダメージとして与える\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       24
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterDamageAsLightning4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_679",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (20-24)% of Damage as Extra Lightning\n8% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(20-24)%を追加雷ダメージとして与える\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       24
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterDamageIncrease4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_680",
+   "tags": [],
+   "displayTags": [],
+   "text": "(20-24)% increased Monster Damage\n25% more Magic and Rare Monsters\nRare Monsters have 25% more chance of Monster Modifiers\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージが(20-24)%増加する\nマジックおよびレアモンスターの数が25%上昇する\nレアモンスターはモンスターモッドを持つ確率が25%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       24
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterSpeedIncrease4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_702",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (10-15)% increased Attack, Cast and Movement Speed\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターのアタックスピード、キャストスピードおよび移動スピードが(10-15)%増加する\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterCritIncrease4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_681",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (260-300)% increased Critical Hit Chance\nMonsters have +(26-30)% Critical Damage Bonus\n9% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターのクリティカルヒット率が(260-300)%増加する\nモンスターのクリティカルダメージボーナス +(26-30)%\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       260,
+       300
+      ],
+      [
+       26,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterLifeIncrease4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_682",
+   "tags": [],
+   "displayTags": [],
+   "text": "(26-30)% more Monster Life\n23% more Magic and Rare Monsters\nRare Monsters have 23% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターのライフが(26-30)%上昇する\nマジックおよびレアモンスターの数が23%上昇する\nレアモンスターはモンスターモッドを持つ確率が23%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       26,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterElementalResistances4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_683",
+   "tags": [],
+   "displayTags": [],
+   "text": "+(35-40)% Monster Elemental Resistances\n14% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターの元素耐性 +(35-40)%\nエリアで見つかるアイテムのレアリティが14%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       35,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterArmoured1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_654",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Armoured\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n15% more Waystones found in Area",
+   "textJa": "モンスターはアーマーが高い\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterEvasive1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_655",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters are Evasive\n6% more Pack size\n15% more Waystones found in Area",
+   "textJa": "モンスターは回避力が高い\nパックサイズが6%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterEnergyShield1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_656",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters gain (12-25)% of maximum Life as Extra maximum Energy Shield\n13% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターは最大ライフの(12-25)%を追加最大エナジーシールドとして獲得する\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       12,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterPoisoning4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_684",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (34-40)% chance to Poison on Hit\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(34-40)%の確率で毒を付与する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       34,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterBleeding4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_685",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (20-25)% chance to inflict Bleeding on Hit\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターはヒット時に(20-25)%の確率で出血を付与する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       25
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterStunAilmentThreshold4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_686",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (70-79)% increased Ailment Threshold\nMonsters have (70-79)% increased Stun Threshold\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
+   "textJa": "モンスターは状態異常閾値が(70-79)%増加する\nモンスターのスタン閾値が(70-79)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       70,
+       79
+      ],
+      [
+       70,
+       79
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterArmourBreak4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_687",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters Break Armour equal to (30-45)% of Physical Damage dealt\n19% more Magic and Rare Monsters\nRare Monsters have 19% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターは与えた物理ダメージの(30-45)%と同量のアーマーを破壊する\nマジックおよびレアモンスターの数が19%上昇する\nレアモンスターはモンスターモッドを持つ確率が19%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       45
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterAccuracy4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_688",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (40-50)% increased Accuracy Rating\n7% more Pack size\n10% more Waystones found in Area",
+   "textJa": "モンスターの命中力が(40-50)%増加する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       40,
+       50
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterDamageAsChaos4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_689",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters deal (20-24)% of Damage as Extra Chaos\n15% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターはダメージの(20-24)%を追加混沌ダメージとして与える\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       20,
+       24
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterStunBuildup4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_690",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have (100-110)% increased Stun Buildup\nMonsters have 13% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "モンスターのスタン蓄積が(100-110)%増加する\nモンスターはエフェクティブが13%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       100,
+       110
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonsterElementAilmentChance4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_691",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster have (120-130)% increased Elemental Ailment Application\n11% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "モンスターの元素系状態異常付与率が(120-130)%増加する\nエリアで見つかるアイテムのレアリティが11%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       120,
+       130
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapPlayerEnfeeble1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_657",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Enfeeble\nMonsters have 16% more Effectiveness\n20% more Waystones found in Area",
+   "textJa": "エリアはエンフィーブルで定期的に呪われる\nモンスターはエフェクティブが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapPlayerTemporalChains1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_658",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Temporal Chains\n8% more Pack size\n20% more Waystones found in Area",
+   "textJa": "エリアはテンポラルチェーンで定期的に呪われる\nパックサイズが8%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapPlayerElementalWeakness1",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_659",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are periodically Cursed with Elemental Weakness\n13% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "エリアはエレメンタルウィークネスで定期的に呪われる\nエリアで見つかるアイテムのレアリティが13%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapSpreadBurningGround4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_692",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Ignited Ground\nMonsters have 15% more Effectiveness\n15% more Waystones found in Area",
+   "textJa": "エリアには発火領域がまだらに存在する\nモンスターはエフェクティブが15%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapSpreadChilledGround4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_693",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Chilled Ground\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "エリアには冷却領域がまだらに存在する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapSpreadShockedGround4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_694",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Shocked Ground\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "エリアには感電領域がまだらに存在する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonstersElementalPenetration4",
+   "source": "normal",
+   "type": "prefix",
+   "family": "Waystone_695",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monster Damage Penetrates (14-16)% Elemental Resistances\n16% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "モンスターのダメージは(14-16)%の元素耐性を貫通する\nエリアで見つかるアイテムのレアリティが16%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       14,
+       16
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapPlayerMaximumResists4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_696",
+   "tags": [],
+   "displayTags": [],
+   "text": "(-10--8)% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area",
+   "textJa": "プレイヤーの耐性の最大値が(-10--8)%\nパックサイズが10%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       -10,
+       -8
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapPlayerFlaskChargeGain4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_697",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players gain (30-35)% reduced Flask Charges\n7% more Pack size\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーの獲得フラスコチャージが(30-35)%減少する\nパックサイズが7%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       30,
+       35
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapPlayerRecoveryRate4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_698",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (36-40)% less Recovery Rate of Life and Energy Shield\n15% more Rarity of Items found in this Area\n20% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのライフとエナジーシールドの回復レートが(36-40)%低下する\nエリアで見つかるアイテムのレアリティが15%上昇する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       36,
+       40
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapPlayerCooldownRecovery4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_699",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have (25-30)% less Cooldown Recovery Rate\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area",
+   "textJa": "全てのプレイヤーのクールダウン解消レートが(25-30)%低下する\nエリアで見つかるアイテムのレアリティが12%上昇する\nエリアで見つかるウェイストーンの量が15%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       25,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonstersBaseSelfCriticalMultiplier4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_700",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters take (26-30)% reduced Extra Damage from Critical Hits\n18% more Magic and Rare Monsters\nRare Monsters have 18% more chance of Monster Modifiers\n10% more Waystones found in Area",
+   "textJa": "モンスターがクリティカルヒットから受ける追加ダメージが(26-30)%減少する\nマジックおよびレアモンスターの数が18%上昇する\nレアモンスターはモンスターモッドを持つ確率が18%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       26,
+       30
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/MapMonstersCurseEffectOnSelf4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "Waystone_701",
+   "tags": [],
+   "displayTags": [],
+   "text": "(40-50)% less effect of Curses on Monsters\n10% more Rarity of Items found in this Area\n10% more Waystones found in Area",
+   "textJa": "モンスターに対する呪いの効果が(40-50)%低下する\nエリアで見つかるアイテムのレアリティが10%上昇する\nエリアで見つかるウェイストーンの量が10%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       40,
+       50
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Special_44nxho",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_1wcmry0",
+   "tags": [],
+   "displayTags": [],
+   "text": "Rare Monsters have 1 additional Modifiers\n10% increased Waystones found in Area\n25% increased Rare Monsters",
+   "textJa": "レアモンスターは追加のモッドを1個持つ\nエリアで見つかるウェイストーンの量が10%増加する\nレアモンスター数が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Special_1nacl2c",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_10vpp1b",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 2 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で2個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Special_1j8hopx",
+   "source": "normal",
+   "type": "prefix",
+   "family": "WaystoneSpecial_9z2272",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters fire 3 additional Projectiles\n9% more Pack size\n25% more Waystones found in Area",
+   "textJa": "モンスターは投射物を追加で3個放つ\nパックサイズが9%上昇する\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Special_1fs1ul4",
+   "source": "normal",
+   "type": "suffix",
+   "family": "WaystoneSpecial_4dqaah",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters have 50% increased Area of Effect\n20% more Waystones found in Area",
+   "textJa": "モンスターの効果範囲が50%増加する\nエリアで見つかるウェイストーンの量が20%上昇する",
+   "tiers": [
+    {
+     "name": "",
+     "ilvl": 1,
+     "weight": 0,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssalAbyssMonsterExperience",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAbyssMonsterExperience",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters grant (50-100)% increased Experience\n20% more Waystones found in Area\n16% more Pack size",
+   "textJa": "アビスモンスターが付与する経験値が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが16%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssalAdditionalPits",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalAdditionalPits",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains (2-3) additional Abysses\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "エリアにはアビスが追加で(2-3)個出現する\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssalIncreasedAbyssMonsters",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalIncreasedAbyssMonsters",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses spawn (50-100)% increased Monsters\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビスがスポーンするモンスターの数が(50-100)%増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       100
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssalOverrun",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssalOverrun",
+   "tags": [],
+   "displayTags": [],
+   "text": "3 additional Rare Monsters are spawned from Abysses\nArea is overrun by the Abyssal\nArea contains (14-18) additional Abysses\n25% more Waystones found in Area\n10% more Pack size",
+   "textJa": "アビスでレアモンスターが追加で3体スポーンする\nエリアはアビスに蹂躙されている\nエリアにはアビスが追加で(14-18)個出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       14,
+       18
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssAlwaysContainsBoss",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssAlwaysContainsBoss",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Boss\n10% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスボスに繋がっている\nエリアで見つかるウェイストーンの量が10%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssContainsHarvester",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssContainsHarvester",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area contains 1 additional Incubator Queens\n25% more Waystones found in Area\n12% more Pack size",
+   "textJa": "エリアには孵化の女王が追加で1体出現する\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssCracksAllMagicMonsterChance",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAllMagicMonsterChance",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits have (50-80)% chance to spawn all Monsters as at least Magic\nAbyss Cracks have (40-60)% chance to spawn all Monsters as at least Magic\n25% more Waystones found in Area",
+   "textJa": "アビスの穴は(50-80)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nアビスの亀裂は(40-60)%の確率でスポーンする全てのモンスターが最低でもマジックになる\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [
+      [
+       50,
+       80
+      ],
+      [
+       40,
+       60
+      ]
+     ],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssCracksAlwaysLeadToDepths",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abysses lead to an Abyssal Depths\n20% more Waystones found in Area\n25% more Rarity of Items found in this Area",
+   "textJa": "アビスはアビスの深淵に繋がっている\nエリアで見つかるウェイストーンの量が20%上昇する\nエリアで見つかるアイテムのレアリティが25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssDifficultyRewardIncreasePerPit",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyssal Monsters have increased Difficulty and Reward for each closed Pit\n20% more Waystones found in Area\n12% more Pack size",
+   "textJa": "アビサルモンスターが閉じた穴の数ごとに難易度と報酬が増加する\nエリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが12%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssGuaranteeRewards",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssGuaranteeRewards",
+   "tags": [],
+   "displayTags": [],
+   "text": "Abyss Pits in Area always have Rewards\n25% more Waystones found in Area",
+   "textJa": "エリアのアビスの穴が常に報酬を持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssRareMonstersAbyssalModifier",
+   "source": "desecrated",
+   "type": "prefix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersAbyssalModifier",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area have 1 extra Abyssal Modifiers\n25% more Waystones found in Area",
+   "textJa": "エリアの天然のレアモンスターはアビスモッドを追加で1個持つ\nエリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "Abyssal",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssRareMonstersSoulEater",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssRareMonstersSoulEater",
+   "tags": [],
+   "displayTags": [],
+   "text": "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence\nPlayers steal the Eaten Souls of Slain Rare Monsters in Area\n25% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアの天然のレアモンスターはその存在下にいる倒されたモンスターのソウルを喰らう\nプレイヤーはエリアで倒したレアモンスターが喰らったソウルを盗む\nエリアで見つかるウェイストーンの量が25%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Consumption",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssDamageRotation",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssDamageRotation",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players and their Minions deal no damage for 3 out of every 10 seconds\n40% more Waystones found in Area",
+   "textJa": "プレイヤーとそのミニオンは10秒ごとに3秒間ダメージを与えられない\nエリアで見つかるウェイストーンの量が40%上昇する",
+   "tiers": [
+    {
+     "name": "of Cycling",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssActionSpeed",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssActionSpeed",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently\n25% more Waystones found in Area\n45% more Rarity of Items found in this Area",
+   "textJa": "プレイヤーは直近スキルを使用した回数ごとに移動スピードとスキルスピードが3%低下する\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが45%上昇する",
+   "tiers": [
+    {
+     "name": "of Deceleration",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssVines",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssVines",
+   "tags": [],
+   "displayTags": [],
+   "text": "Monsters inflict 1 Grasping Vines on Hit\n30% more Waystones found in Area\n22% more Pack size",
+   "textJa": "モンスターはヒット時に束縛するツタを1スタック付与する\nエリアで見つかるウェイストーンの量が30%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Grasping",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssMarkedForDeath",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssMarkedForDeath",
+   "tags": [],
+   "displayTags": [],
+   "text": "Players are Marked for Death for 10 seconds\nafter killing a Rare or Unique monster\n25% more Waystones found in Area\n40% more Rarity of Items found in this Area\n10% more Pack size",
+   "textJa": "プレイヤーはレアまたはユニークのモンスターを倒した後\n10秒間死の呪印を受ける\nエリアで見つかるウェイストーンの量が25%上昇する\nエリアで見つかるアイテムのレアリティが40%上昇する\nパックサイズが10%上昇する",
+   "tiers": [
+    {
+     "name": "of Retribution",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_MapAbyssModManaSiphonGround",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_MapAbyssModManaSiphonGround",
+   "tags": [],
+   "displayTags": [],
+   "text": "Area has patches of Mana Siphoning Ground\n35% more Waystones found in Area\n18% more Pack size",
+   "textJa": "エリアにはマナ吸収領域がまだらに存在する\nエリアで見つかるウェイストーンの量が35%上昇する\nパックサイズが18%上昇する",
+   "tiers": [
+    {
+     "name": "of Siphoning",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_Union_aawjf7",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_aawjf7",
+   "tags": [],
+   "displayTags": [],
+   "text": "20% more Waystones found in Area\n22% more Pack size",
+   "textJa": "エリアで見つかるウェイストーンの量が20%上昇する\nパックサイズが22%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  },
+  {
+   "id": "Waystones_highest/Desecrated_Union_1fa6a5p",
+   "source": "desecrated",
+   "type": "suffix",
+   "family": "WaystoneDesecrated_1fa6a5p",
+   "tags": [],
+   "displayTags": [],
+   "text": "25% more Waystones found in Area",
+   "textJa": "エリアで見つかるウェイストーンの量が25%上昇する",
+   "tiers": [
+    {
+     "name": "of Union",
+     "ilvl": 1,
+     "weight": 1000,
+     "ranges": [],
+     "stats": []
+    }
+   ],
+   "weightSource": "poe2db-equal"
+  }
+ ],
+ "baseInfo": {
+  "Waystone (Tier 1)": {
+   "cls": "Waystones_low",
+   "ja": "ウェイストーン (ティア1)",
+   "lvl": 58,
+   "areaLevel": 65,
+   "waystoneTier": 1,
+   "implicits": []
+  },
+  "Waystone (Tier 2)": {
+   "cls": "Waystones_low",
+   "ja": "ウェイストーン (ティア2)",
+   "lvl": 66,
+   "areaLevel": 66,
+   "waystoneTier": 2,
+   "implicits": []
+  },
+  "Waystone (Tier 3)": {
+   "cls": "Waystones_low",
+   "ja": "ウェイストーン (ティア3)",
+   "lvl": 67,
+   "areaLevel": 67,
+   "waystoneTier": 3,
+   "implicits": []
+  },
+  "Waystone (Tier 4)": {
+   "cls": "Waystones_low",
+   "ja": "ウェイストーン (ティア4)",
+   "lvl": 68,
+   "areaLevel": 68,
+   "waystoneTier": 4,
+   "implicits": []
+  },
+  "Waystone (Tier 5)": {
+   "cls": "Waystones_low",
+   "ja": "ウェイストーン (ティア5)",
+   "lvl": 69,
+   "areaLevel": 69,
+   "waystoneTier": 5,
+   "implicits": []
+  },
+  "Waystone (Tier 6)": {
+   "cls": "Waystones_medium",
+   "ja": "ウェイストーン (ティア6)",
+   "lvl": 70,
+   "areaLevel": 70,
+   "waystoneTier": 6,
+   "implicits": []
+  },
+  "Waystone (Tier 7)": {
+   "cls": "Waystones_medium",
+   "ja": "ウェイストーン (ティア7)",
+   "lvl": 71,
+   "areaLevel": 71,
+   "waystoneTier": 7,
+   "implicits": []
+  },
+  "Waystone (Tier 8)": {
+   "cls": "Waystones_medium",
+   "ja": "ウェイストーン (ティア8)",
+   "lvl": 72,
+   "areaLevel": 72,
+   "waystoneTier": 8,
+   "implicits": []
+  },
+  "Waystone (Tier 9)": {
+   "cls": "Waystones_medium",
+   "ja": "ウェイストーン (ティア9)",
+   "lvl": 73,
+   "areaLevel": 73,
+   "waystoneTier": 9,
+   "implicits": []
+  },
+  "Waystone (Tier 10)": {
+   "cls": "Waystones_medium",
+   "ja": "ウェイストーン (ティア10)",
+   "lvl": 74,
+   "areaLevel": 74,
+   "waystoneTier": 10,
+   "implicits": []
+  },
+  "Waystone (Tier 11)": {
+   "cls": "Waystones_high",
+   "ja": "ウェイストーン (ティア11)",
+   "lvl": 75,
+   "areaLevel": 75,
+   "waystoneTier": 11,
+   "implicits": []
+  },
+  "Waystone (Tier 12)": {
+   "cls": "Waystones_high",
+   "ja": "ウェイストーン (ティア12)",
+   "lvl": 76,
+   "areaLevel": 76,
+   "waystoneTier": 12,
+   "implicits": []
+  },
+  "Waystone (Tier 13)": {
+   "cls": "Waystones_high",
+   "ja": "ウェイストーン (ティア13)",
+   "lvl": 77,
+   "areaLevel": 77,
+   "waystoneTier": 13,
+   "implicits": []
+  },
+  "Waystone (Tier 14)": {
+   "cls": "Waystones_high",
+   "ja": "ウェイストーン (ティア14)",
+   "lvl": 78,
+   "areaLevel": 78,
+   "waystoneTier": 14,
+   "implicits": []
+  },
+  "Waystone (Tier 15)": {
+   "cls": "Waystones_high",
+   "ja": "ウェイストーン (ティア15)",
+   "lvl": 79,
+   "areaLevel": 79,
+   "waystoneTier": 15,
+   "implicits": []
+  },
+  "Waystone (Tier 16)": {
+   "cls": "Waystones_highest",
+   "ja": "ウェイストーン (ティア16)",
+   "lvl": 80,
+   "areaLevel": 80,
+   "waystoneTier": 16,
+   "implicits": []
+  }
+ },
+ "rewards": {
+  "Waystones_low/MapMonsterDamageAsFire1": {
+   "effectiveness": 16,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterDamageAsCold1": {
+   "rarity": 14,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterDamageAsLightning1": {
+   "packSize": 8,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterDamageIncrease1": {
+   "monsterRarity": 25,
+   "waystone": 20
+  },
+  "Waystones_low/MapMonsterCritIncrease1": {
+   "packSize": 9,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterLifeIncrease1": {
+   "monsterRarity": 23,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterElementalResistances1": {
+   "rarity": 14,
+   "waystone": 10
+  },
+  "Waystones_low/MapMonsterArmoured1": {
+   "monsterRarity": 18,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterEvasive1": {
+   "packSize": 6,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterEnergyShield1": {
+   "rarity": 13,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterPoisoning1": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_low/MapMonsterBleeding1": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_low/MapMonsterStunAilmentThreshold1": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_low/MapMonsterArmourBreak1": {
+   "monsterRarity": 19,
+   "waystone": 10
+  },
+  "Waystones_low/MapMonsterAccuracy1": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_low/MapMonsterDamageAsChaos1": {
+   "rarity": 15,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterStunBuildup1": {
+   "effectiveness": 13,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonsterElementAilmentChance1": {
+   "rarity": 11,
+   "waystone": 15
+  },
+  "Waystones_low/MapPlayerEnfeeble1": {
+   "effectiveness": 16,
+   "waystone": 20
+  },
+  "Waystones_low/MapPlayerTemporalChains1": {
+   "packSize": 8,
+   "waystone": 20
+  },
+  "Waystones_low/MapPlayerElementalWeakness1": {
+   "rarity": 13,
+   "waystone": 20
+  },
+  "Waystones_low/MapSpreadBurningGround1": {
+   "effectiveness": 15,
+   "waystone": 15
+  },
+  "Waystones_low/MapSpreadChilledGround1": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_low/MapSpreadShockedGround1": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonstersElementalPenetration1": {
+   "rarity": 16,
+   "waystone": 20
+  },
+  "Waystones_low/MapPlayerMaximumResists1": {
+   "packSize": 10,
+   "waystone": 25
+  },
+  "Waystones_low/MapPlayerFlaskChargeGain1": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_low/MapPlayerRecoveryRate1": {
+   "rarity": 15,
+   "waystone": 20
+  },
+  "Waystones_low/MapPlayerCooldownRecovery1": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_low/MapMonstersBaseSelfCriticalMultiplier1": {
+   "monsterRarity": 18,
+   "waystone": 10
+  },
+  "Waystones_low/MapMonstersCurseEffectOnSelf1": {
+   "rarity": 10,
+   "waystone": 10
+  },
+  "Waystones_low/Special_1nacl2c": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_low/Special_1j8hopx": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_low/Special_1fs1ul4": {
+   "waystone": 20
+  },
+  "Waystones_low/Desecrated_MapAbyssalAbyssMonsterExperience": {
+   "waystone": 20,
+   "packSize": 16
+  },
+  "Waystones_low/Desecrated_MapAbyssalAdditionalPits": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_low/Desecrated_MapAbyssalIncreasedAbyssMonsters": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_low/Desecrated_MapAbyssalOverrun": {
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_low/Desecrated_MapAbyssAlwaysContainsBoss": {
+   "rarity": 25,
+   "waystone": 10
+  },
+  "Waystones_low/Desecrated_MapAbyssContainsHarvester": {
+   "waystone": 25,
+   "packSize": 12
+  },
+  "Waystones_low/Desecrated_MapAbyssCracksAllMagicMonsterChance": {
+   "waystone": 25
+  },
+  "Waystones_low/Desecrated_MapAbyssCracksAlwaysLeadToDepths": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_low/Desecrated_MapAbyssDifficultyRewardIncreasePerPit": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_low/Desecrated_MapAbyssGuaranteeRewards": {
+   "waystone": 25
+  },
+  "Waystones_low/Desecrated_MapAbyssRareMonstersAbyssalModifier": {
+   "waystone": 25
+  },
+  "Waystones_low/Desecrated_MapAbyssRareMonstersSoulEater": {
+   "waystone": 25,
+   "packSize": 18
+  },
+  "Waystones_low/Desecrated_MapAbyssDamageRotation": {
+   "waystone": 40
+  },
+  "Waystones_low/Desecrated_MapAbyssActionSpeed": {
+   "rarity": 45,
+   "waystone": 25
+  },
+  "Waystones_low/Desecrated_MapAbyssVines": {
+   "waystone": 30,
+   "packSize": 22
+  },
+  "Waystones_low/Desecrated_MapAbyssMarkedForDeath": {
+   "rarity": 40,
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_low/Desecrated_MapAbyssModManaSiphonGround": {
+   "waystone": 35,
+   "packSize": 18
+  },
+  "Waystones_low/Desecrated_Union_aawjf7": {
+   "waystone": 20,
+   "packSize": 22
+  },
+  "Waystones_low/Desecrated_Union_1fa6a5p": {
+   "waystone": 25
+  },
+  "Waystones_medium/MapMonsterDamageAsFire2": {
+   "effectiveness": 16,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterDamageAsCold2": {
+   "rarity": 14,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterDamageAsLightning2": {
+   "packSize": 8,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterDamageIncrease2": {
+   "monsterRarity": 25,
+   "waystone": 20
+  },
+  "Waystones_medium/MapMonsterCritIncrease2": {
+   "packSize": 9,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterLifeIncrease2": {
+   "monsterRarity": 23,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterElementalResistances2": {
+   "rarity": 14,
+   "waystone": 10
+  },
+  "Waystones_medium/MapMonsterArmoured1": {
+   "monsterRarity": 18,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterEvasive1": {
+   "packSize": 6,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterEnergyShield1": {
+   "rarity": 13,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterPoisoning2": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_medium/MapMonsterBleeding2": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_medium/MapMonsterStunAilmentThreshold2": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_medium/MapMonsterArmourBreak2": {
+   "monsterRarity": 19,
+   "waystone": 10
+  },
+  "Waystones_medium/MapMonsterAccuracy2": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_medium/MapMonsterDamageAsChaos2": {
+   "rarity": 15,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterStunBuildup2": {
+   "effectiveness": 13,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonsterElementAilmentChance2": {
+   "rarity": 11,
+   "waystone": 15
+  },
+  "Waystones_medium/MapPlayerEnfeeble1": {
+   "effectiveness": 16,
+   "waystone": 20
+  },
+  "Waystones_medium/MapPlayerTemporalChains1": {
+   "packSize": 8,
+   "waystone": 20
+  },
+  "Waystones_medium/MapPlayerElementalWeakness1": {
+   "rarity": 13,
+   "waystone": 20
+  },
+  "Waystones_medium/MapSpreadBurningGround2": {
+   "effectiveness": 15,
+   "waystone": 15
+  },
+  "Waystones_medium/MapSpreadChilledGround2": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_medium/MapSpreadShockedGround2": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonstersElementalPenetration2": {
+   "rarity": 16,
+   "waystone": 20
+  },
+  "Waystones_medium/MapPlayerMaximumResists2": {
+   "packSize": 10,
+   "waystone": 25
+  },
+  "Waystones_medium/MapPlayerFlaskChargeGain2": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_medium/MapPlayerRecoveryRate2": {
+   "rarity": 15,
+   "waystone": 20
+  },
+  "Waystones_medium/MapPlayerCooldownRecovery2": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_medium/MapMonstersBaseSelfCriticalMultiplier2": {
+   "monsterRarity": 18,
+   "waystone": 10
+  },
+  "Waystones_medium/MapMonstersCurseEffectOnSelf2": {
+   "rarity": 10,
+   "waystone": 10
+  },
+  "Waystones_medium/Special_1nacl2c": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_medium/Special_1j8hopx": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_medium/Special_1fs1ul4": {
+   "waystone": 20
+  },
+  "Waystones_medium/Desecrated_MapAbyssalAbyssMonsterExperience": {
+   "waystone": 20,
+   "packSize": 16
+  },
+  "Waystones_medium/Desecrated_MapAbyssalAdditionalPits": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_medium/Desecrated_MapAbyssalIncreasedAbyssMonsters": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_medium/Desecrated_MapAbyssalOverrun": {
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_medium/Desecrated_MapAbyssAlwaysContainsBoss": {
+   "rarity": 25,
+   "waystone": 10
+  },
+  "Waystones_medium/Desecrated_MapAbyssContainsHarvester": {
+   "waystone": 25,
+   "packSize": 12
+  },
+  "Waystones_medium/Desecrated_MapAbyssCracksAllMagicMonsterChance": {
+   "waystone": 25
+  },
+  "Waystones_medium/Desecrated_MapAbyssCracksAlwaysLeadToDepths": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_medium/Desecrated_MapAbyssDifficultyRewardIncreasePerPit": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_medium/Desecrated_MapAbyssGuaranteeRewards": {
+   "waystone": 25
+  },
+  "Waystones_medium/Desecrated_MapAbyssRareMonstersAbyssalModifier": {
+   "waystone": 25
+  },
+  "Waystones_medium/Desecrated_MapAbyssRareMonstersSoulEater": {
+   "waystone": 25,
+   "packSize": 18
+  },
+  "Waystones_medium/Desecrated_MapAbyssDamageRotation": {
+   "waystone": 40
+  },
+  "Waystones_medium/Desecrated_MapAbyssActionSpeed": {
+   "rarity": 45,
+   "waystone": 25
+  },
+  "Waystones_medium/Desecrated_MapAbyssVines": {
+   "waystone": 30,
+   "packSize": 22
+  },
+  "Waystones_medium/Desecrated_MapAbyssMarkedForDeath": {
+   "rarity": 40,
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_medium/Desecrated_MapAbyssModManaSiphonGround": {
+   "waystone": 35,
+   "packSize": 18
+  },
+  "Waystones_medium/Desecrated_Union_aawjf7": {
+   "waystone": 20,
+   "packSize": 22
+  },
+  "Waystones_medium/Desecrated_Union_1fa6a5p": {
+   "waystone": 25
+  },
+  "Waystones_high/MapMonsterDamageAsFire3": {
+   "effectiveness": 16,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterDamageAsCold3": {
+   "rarity": 14,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterDamageAsLightning3": {
+   "packSize": 8,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterDamageIncrease3": {
+   "monsterRarity": 25,
+   "waystone": 20
+  },
+  "Waystones_high/MapMonsterSpeedIncrease3": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_high/MapMonsterCritIncrease3": {
+   "packSize": 9,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterLifeIncrease3": {
+   "monsterRarity": 23,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterElementalResistances3": {
+   "rarity": 14,
+   "waystone": 10
+  },
+  "Waystones_high/MapMonsterArmoured1": {
+   "monsterRarity": 18,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterEvasive1": {
+   "packSize": 6,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterEnergyShield1": {
+   "rarity": 13,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterPoisoning3": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_high/MapMonsterBleeding3": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_high/MapMonsterStunAilmentThreshold3": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_high/MapMonsterArmourBreak3": {
+   "monsterRarity": 19,
+   "waystone": 10
+  },
+  "Waystones_high/MapMonsterAccuracy3": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_high/MapMonsterDamageAsChaos3": {
+   "rarity": 15,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterStunBuildup3": {
+   "effectiveness": 13,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonsterElementAilmentChance3": {
+   "rarity": 11,
+   "waystone": 15
+  },
+  "Waystones_high/MapPlayerEnfeeble1": {
+   "effectiveness": 16,
+   "waystone": 20
+  },
+  "Waystones_high/MapPlayerTemporalChains1": {
+   "packSize": 8,
+   "waystone": 20
+  },
+  "Waystones_high/MapPlayerElementalWeakness1": {
+   "rarity": 13,
+   "waystone": 20
+  },
+  "Waystones_high/MapSpreadBurningGround3": {
+   "effectiveness": 15,
+   "waystone": 15
+  },
+  "Waystones_high/MapSpreadChilledGround3": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_high/MapSpreadShockedGround3": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonstersElementalPenetration3": {
+   "rarity": 16,
+   "waystone": 20
+  },
+  "Waystones_high/MapPlayerMaximumResists3": {
+   "packSize": 10,
+   "waystone": 25
+  },
+  "Waystones_high/MapPlayerFlaskChargeGain3": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_high/MapPlayerRecoveryRate3": {
+   "rarity": 15,
+   "waystone": 20
+  },
+  "Waystones_high/MapPlayerCooldownRecovery3": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_high/MapMonstersBaseSelfCriticalMultiplier3": {
+   "monsterRarity": 18,
+   "waystone": 10
+  },
+  "Waystones_high/MapMonstersCurseEffectOnSelf3": {
+   "rarity": 10,
+   "waystone": 10
+  },
+  "Waystones_high/Special_1nacl2c": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_high/Special_1j8hopx": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_high/Special_1fs1ul4": {
+   "waystone": 20
+  },
+  "Waystones_high/Desecrated_MapAbyssalAbyssMonsterExperience": {
+   "waystone": 20,
+   "packSize": 16
+  },
+  "Waystones_high/Desecrated_MapAbyssalAdditionalPits": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_high/Desecrated_MapAbyssalIncreasedAbyssMonsters": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_high/Desecrated_MapAbyssalOverrun": {
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_high/Desecrated_MapAbyssAlwaysContainsBoss": {
+   "rarity": 25,
+   "waystone": 10
+  },
+  "Waystones_high/Desecrated_MapAbyssContainsHarvester": {
+   "waystone": 25,
+   "packSize": 12
+  },
+  "Waystones_high/Desecrated_MapAbyssCracksAllMagicMonsterChance": {
+   "waystone": 25
+  },
+  "Waystones_high/Desecrated_MapAbyssCracksAlwaysLeadToDepths": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_high/Desecrated_MapAbyssDifficultyRewardIncreasePerPit": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_high/Desecrated_MapAbyssGuaranteeRewards": {
+   "waystone": 25
+  },
+  "Waystones_high/Desecrated_MapAbyssRareMonstersAbyssalModifier": {
+   "waystone": 25
+  },
+  "Waystones_high/Desecrated_MapAbyssRareMonstersSoulEater": {
+   "waystone": 25,
+   "packSize": 18
+  },
+  "Waystones_high/Desecrated_MapAbyssDamageRotation": {
+   "waystone": 40
+  },
+  "Waystones_high/Desecrated_MapAbyssActionSpeed": {
+   "rarity": 45,
+   "waystone": 25
+  },
+  "Waystones_high/Desecrated_MapAbyssVines": {
+   "waystone": 30,
+   "packSize": 22
+  },
+  "Waystones_high/Desecrated_MapAbyssMarkedForDeath": {
+   "rarity": 40,
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_high/Desecrated_MapAbyssModManaSiphonGround": {
+   "waystone": 35,
+   "packSize": 18
+  },
+  "Waystones_high/Desecrated_Union_aawjf7": {
+   "waystone": 20,
+   "packSize": 22
+  },
+  "Waystones_high/Desecrated_Union_1fa6a5p": {
+   "waystone": 25
+  },
+  "Waystones_highest/MapMonsterDamageAsFire4": {
+   "effectiveness": 16,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterDamageAsCold4": {
+   "rarity": 14,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterDamageAsLightning4": {
+   "packSize": 8,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterDamageIncrease4": {
+   "monsterRarity": 25,
+   "waystone": 20
+  },
+  "Waystones_highest/MapMonsterSpeedIncrease4": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_highest/MapMonsterCritIncrease4": {
+   "packSize": 9,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterLifeIncrease4": {
+   "monsterRarity": 23,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterElementalResistances4": {
+   "rarity": 14,
+   "waystone": 10
+  },
+  "Waystones_highest/MapMonsterArmoured1": {
+   "monsterRarity": 18,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterEvasive1": {
+   "packSize": 6,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterEnergyShield1": {
+   "rarity": 13,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterPoisoning4": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_highest/MapMonsterBleeding4": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_highest/MapMonsterStunAilmentThreshold4": {
+   "effectiveness": 13,
+   "waystone": 10
+  },
+  "Waystones_highest/MapMonsterArmourBreak4": {
+   "monsterRarity": 19,
+   "waystone": 10
+  },
+  "Waystones_highest/MapMonsterAccuracy4": {
+   "packSize": 7,
+   "waystone": 10
+  },
+  "Waystones_highest/MapMonsterDamageAsChaos4": {
+   "rarity": 15,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterStunBuildup4": {
+   "effectiveness": 13,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonsterElementAilmentChance4": {
+   "rarity": 11,
+   "waystone": 15
+  },
+  "Waystones_highest/MapPlayerEnfeeble1": {
+   "effectiveness": 16,
+   "waystone": 20
+  },
+  "Waystones_highest/MapPlayerTemporalChains1": {
+   "packSize": 8,
+   "waystone": 20
+  },
+  "Waystones_highest/MapPlayerElementalWeakness1": {
+   "rarity": 13,
+   "waystone": 20
+  },
+  "Waystones_highest/MapSpreadBurningGround4": {
+   "effectiveness": 15,
+   "waystone": 15
+  },
+  "Waystones_highest/MapSpreadChilledGround4": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_highest/MapSpreadShockedGround4": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonstersElementalPenetration4": {
+   "rarity": 16,
+   "waystone": 20
+  },
+  "Waystones_highest/MapPlayerMaximumResists4": {
+   "packSize": 10,
+   "waystone": 25
+  },
+  "Waystones_highest/MapPlayerFlaskChargeGain4": {
+   "packSize": 7,
+   "waystone": 15
+  },
+  "Waystones_highest/MapPlayerRecoveryRate4": {
+   "rarity": 15,
+   "waystone": 20
+  },
+  "Waystones_highest/MapPlayerCooldownRecovery4": {
+   "rarity": 12,
+   "waystone": 15
+  },
+  "Waystones_highest/MapMonstersBaseSelfCriticalMultiplier4": {
+   "monsterRarity": 18,
+   "waystone": 10
+  },
+  "Waystones_highest/MapMonstersCurseEffectOnSelf4": {
+   "rarity": 10,
+   "waystone": 10
+  },
+  "Waystones_highest/Special_1nacl2c": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_highest/Special_1j8hopx": {
+   "packSize": 9,
+   "waystone": 25
+  },
+  "Waystones_highest/Special_1fs1ul4": {
+   "waystone": 20
+  },
+  "Waystones_highest/Desecrated_MapAbyssalAbyssMonsterExperience": {
+   "waystone": 20,
+   "packSize": 16
+  },
+  "Waystones_highest/Desecrated_MapAbyssalAdditionalPits": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_highest/Desecrated_MapAbyssalIncreasedAbyssMonsters": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_highest/Desecrated_MapAbyssalOverrun": {
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_highest/Desecrated_MapAbyssAlwaysContainsBoss": {
+   "rarity": 25,
+   "waystone": 10
+  },
+  "Waystones_highest/Desecrated_MapAbyssContainsHarvester": {
+   "waystone": 25,
+   "packSize": 12
+  },
+  "Waystones_highest/Desecrated_MapAbyssCracksAllMagicMonsterChance": {
+   "waystone": 25
+  },
+  "Waystones_highest/Desecrated_MapAbyssCracksAlwaysLeadToDepths": {
+   "rarity": 25,
+   "waystone": 20
+  },
+  "Waystones_highest/Desecrated_MapAbyssDifficultyRewardIncreasePerPit": {
+   "waystone": 20,
+   "packSize": 12
+  },
+  "Waystones_highest/Desecrated_MapAbyssGuaranteeRewards": {
+   "waystone": 25
+  },
+  "Waystones_highest/Desecrated_MapAbyssRareMonstersAbyssalModifier": {
+   "waystone": 25
+  },
+  "Waystones_highest/Desecrated_MapAbyssRareMonstersSoulEater": {
+   "waystone": 25,
+   "packSize": 18
+  },
+  "Waystones_highest/Desecrated_MapAbyssDamageRotation": {
+   "waystone": 40
+  },
+  "Waystones_highest/Desecrated_MapAbyssActionSpeed": {
+   "rarity": 45,
+   "waystone": 25
+  },
+  "Waystones_highest/Desecrated_MapAbyssVines": {
+   "waystone": 30,
+   "packSize": 22
+  },
+  "Waystones_highest/Desecrated_MapAbyssMarkedForDeath": {
+   "rarity": 40,
+   "waystone": 25,
+   "packSize": 10
+  },
+  "Waystones_highest/Desecrated_MapAbyssModManaSiphonGround": {
+   "waystone": 35,
+   "packSize": 18
+  },
+  "Waystones_highest/Desecrated_Union_aawjf7": {
+   "waystone": 20,
+   "packSize": 22
+  },
+  "Waystones_highest/Desecrated_Union_1fa6a5p": {
+   "waystone": 25
+  }
+ }
+}

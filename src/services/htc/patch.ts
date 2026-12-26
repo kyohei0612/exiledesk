@@ -42,6 +42,8 @@ import type { Mod, PatchData } from "../../vendor/poe2htc/engine/types";
 import type { BaseInfo, DropOnlyInfo, ExtraBases, JewelBases, PatchExtras, PoolAdd, ReadonlyPool } from "./patch-types";
 /** 石板の部位と MOD (`scripts/build-tablet-bases.mjs` の出力 tablet-bases.json。ジュエルと同じ形で、感情・コラプトの表は無い。E-18e) */
 type TabletBases = Pick<JewelBases, "generated" | "source" | "items" | "mods" | "baseInfo">;
+/** ウェイストーンの部位と MOD (`scripts/build-waystone-bases.mjs` の出力 waystone-bases.json。石板と同じ形。ご褒美の表 rewards は craft-stage/apply-waystone.ts が読む。E-18g) */
+type WaystoneBases = TabletBases;
 export type { BaseInfo, DropOnlyInfo, DropOnlyTier, PatchExtras } from "./patch-types";
 
 let cached: Promise<PatchData> | null = null;
@@ -121,12 +123,13 @@ export function htcFamilyTexts(): Record<string, Record<string, string[]>> {
 export function loadHtcPatch(): Promise<PatchData> { // E-01・E-02・E-10・E-16 poe2db 由来の置き場を 1 か所で読む
   if (!cached) {
     cached = (async () => {
-      const [mods, bases, extraRaw, jewelRaw, tabletRaw] = await Promise.all([
+      const [mods, bases, extraRaw, jewelRaw, tabletRaw, waystoneRaw] = await Promise.all([
         import("../../vendor/poe2htc/data/mods.json"),
         import("../../vendor/poe2htc/data/base_items.json"),
         import("./extra-bases.json"),
         import("./jewel-bases.json"),
         import("./tablet-bases.json"),
+        import("./waystone-bases.json"),
       ]);
       // JSON は上流の ModsFile / BasesFile の形。indexPatch がそのまま受ける
       const data = indexPatch(
@@ -134,7 +137,7 @@ export function loadHtcPatch(): Promise<PatchData> { // E-01・E-02・E-10・E-1
         (bases.default ?? bases) as unknown as Parameters<typeof indexPatch>[1],
       );
       const extra = (extraRaw.default ?? extraRaw) as unknown as ExtraBases;
-      const out = applyExtras(data, extra, (jewelRaw.default ?? jewelRaw) as unknown as JewelBases, (tabletRaw.default ?? tabletRaw) as unknown as TabletBases);
+      const out = applyExtras(data, extra, (jewelRaw.default ?? jewelRaw) as unknown as JewelBases, (tabletRaw.default ?? tabletRaw) as unknown as TabletBases, (waystoneRaw.default ?? waystoneRaw) as unknown as WaystoneBases);
       for (const cb of loadedCbs.splice(0)) cb(out);
       loadedNow = out;
       return out;
@@ -228,16 +231,16 @@ function extraModText(m: Mod): Mod["text"] {
   let k = 0;
   return text.replace(/\d+(?:\.\d+)?/g, (d) => (k++ < n ? "#" : d));
 }
-export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBases, tablets?: TabletBases): PatchData {
+export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBases, tablets?: TabletBases, waystones?: WaystoneBases): PatchData {
   // 1.0.0 で付く物が変わった液化した感情 (E-73 の 1.0 の行、changed-in-100.ts)
   if (jewels) jewels = jewels100(jewels);
   resetFixMisses(); // 当たらずに飛ばした直しの控え (E-06、fix-misses.ts)
   const mods = new Map(data.mods);
   const bases = new Map(data.bases);
-  // ジュエル (2026-10-11、poe2db が正。build-jewel-bases.mjs)・石板 (2026-12-25、E-18e、build-tablet-bases.mjs)。
+  // ジュエル (2026-10-11、poe2db が正。build-jewel-bases.mjs)・石板 (2026-12-25、E-18e、build-tablet-bases.mjs)・ウェイストーン (2026-12-26、E-18g、build-waystone-bases.mjs)。
   // 部位も MOD も同梱・クライアントの追加分とは別の id なので、そのまま足す
-  for (const m of [...(jewels?.mods ?? []), ...(tablets?.mods ?? [])]) if (!mods.has(m.id)) mods.set(m.id, m);
-  for (const it of [...(jewels?.items ?? []), ...(tablets?.items ?? [])]) if (!bases.has(it.id)) bases.set(it.id, it);
+  for (const m of [...(jewels?.mods ?? []), ...(tablets?.mods ?? []), ...(waystones?.mods ?? [])]) if (!mods.has(m.id)) mods.set(m.id, m);
+  for (const it of [...(jewels?.items ?? []), ...(tablets?.items ?? []), ...(waystones?.items ?? [])]) if (!bases.has(it.id)) bases.set(it.id, it);
   const placeholder: string[] = [];
 
   for (const m of extra.mods) {
@@ -294,7 +297,7 @@ export function applyExtras(data: PatchData, extra: ExtraBases, jewels?: JewelBa
   baseLimits = extra.baseLimits ?? {};
   // 暗黙は poe2db に合わせる (ベルトのチャームスロット・同じ名前の別物など、poe2db-implicit-fixes.ts、2026-10-20 J5a)
   // その後に 1.0.0 の暗黙 (クロスボウ・メイス・矢筒・ベルト、implicits-100.ts、E-15 の 1.0 の行)
-  baseInfo = applyImplicits100(applyPoe2dbImplicitFixes({ ...(extra.baseInfo ?? {}), ...(jewels?.baseInfo ?? {}), ...(tablets?.baseInfo ?? {}) }));
+  baseInfo = applyImplicits100(applyPoe2dbImplicitFixes({ ...(extra.baseInfo ?? {}), ...(jewels?.baseInfo ?? {}), ...(tablets?.baseInfo ?? {}), ...(waystones?.baseInfo ?? {}) }));
   // クライアント 1.0.0.1 のベース (名前・レベル・暗黙・元から持つスキル・新しいベース、スイッチ client100。client-100-bases.ts)
   baseInfo = applyBases100(bases, baseInfo);
   jewelEmotions = jewels?.emotions ?? {};

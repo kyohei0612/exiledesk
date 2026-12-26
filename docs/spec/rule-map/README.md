@@ -22,7 +22,7 @@
 | G-08 | 口 | — |
 | G-20 | 印 | .claude/hooks/exiledesk-guard.cjs:ecmd・scripts/check-sim-rules.mjs:(頭)・server/live/src/gates.ts:Num・server/web/limits.js:WEB_LIMITS |
 | G-21 | 口 | — |
-| G-22 | 印 | tests/action-class.test.ts:(頭)・tests/engine-rules.test.ts:(頭)・tests/omen-layer.test.ts:(頭)・tests/step-outcomes-all/sweep.ts:(頭) |
+| G-22 | 印 | scripts/check-waystone.mjs:(頭)・tests/action-class.test.ts:(頭)・tests/engine-rules.test.ts:(頭)・tests/omen-layer.test.ts:(頭)・tests/step-outcomes-all/sweep.ts:(頭) |
 | G-22b | 口 | — |
 | G-22c | 口 | — |
 | G-23 | 口 | — |
@@ -31,7 +31,7 @@
 | G-25 | 口 | — |
 | G-26 | 印 | .claude/hooks/exiledesk-habits.cjs:spawned |
 | G-26b | 印 | .claude/hooks/exiledesk-guard.cjs:plan・.claude/hooks/exiledesk-habits.cjs:idle・.claude/hooks/owner-send.cjs:sendChecks |
-| G-26d | 印 | scripts/build-blood-mods-100.mjs:body・scripts/check-file-lines.mjs:(頭)・scripts/check-gem-fav.mjs:(頭)・scripts/check-gem-math-reset.mjs:(頭)・scripts/check-gem-math.mjs:byId ほか 1 |
+| G-26d | 印 | scripts/build-blood-mods-100.mjs:body・scripts/check-file-lines.mjs:(頭)・scripts/check-gem-fav.mjs:(頭)・scripts/check-gem-math-reset.mjs:(頭)・scripts/check-gem-math.mjs:byId ほか 2 |
 | G-26e | 口 | — |
 | G-28 | 口 | — |
 | G-29 | 印 | .claude/hooks/fixonly.cjs:fs・scripts/check-spec-tidy.mjs:(頭)・scripts/check-spec-tidy.mjs:msg |

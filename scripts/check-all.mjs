@@ -125,6 +125,8 @@ const POE2DB_TRIGGERS = /^(scripts\/(audit-poe2db-(tags|mods)\.mjs|audit-poe2db\
   ["check-sim-rows", [run("scripts/check-sim-rows.mjs"), "--root", tree], 120],
   ["check-sim-rules --all", [run("scripts/check-sim-rules.mjs"), "--root", tree, "--all"], 120],
   ["check-engine-entry (G-40)", [run("scripts/check-engine-entry.mjs")], 180],
+  // ウェイストーン (E-18g〜E-18j・E-63 の背骨、12-26 ジン): 本番の関数で打って数える。入口の取り込み (エンジン・データ) が変わった時だけ
+  ["check-waystone (E-18g〜E-18j)", [run("scripts/check-waystone.mjs")], 180, false, { entries: ["scripts/_waystone-check-entry.ts"], also: /^scripts\/(check-waystone\.mjs|_waystone-check-entry\.ts|build-waystone-bases\.mjs)$/ }],
   [`check-spec-tidy (前の出し ${prevRelease.slice(0, 9) || "?"} から)`, [run("scripts/check-spec-tidy.mjs"), "--root", tree, ...(prevRelease ? ["--base", prevRelease] : [])], 120],
   // 12-11 テストの片付け (表 ⓪ 3〜6、オーナー「あてて」) で外した物: check-release-tidy・check-spec-guards・count-growth (台本がいつも exit 0 = ここで何も止めない。
   // 出した後の片付けの数えで回す)・check-mod-values (tests/mod-values が同じ checkModValues を回す)・

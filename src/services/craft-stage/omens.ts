@@ -13,7 +13,8 @@ import { FACTION_TAG, omenSideOf, omenSpecOf, omensOfKind } from "./spec/omen-la
 import { OMEN_KEY } from "./spec/omen-keys";
 export const OMEN_FOR: Readonly<Record<string, readonly string[]>> = {
   exalt: ["OmenofSinistralExaltation", "OmenofDextralExaltation", "OmenofGreaterExaltation", "OmenofCatalysingExaltation"],
-  chaos: ["OmenofWhittling", "OmenofSinistralErasure", "OmenofDextralErasure"],
+  // カオスのお告げ 4 つはウェイストーンだけで効く (E-18i、OmenSpec の idleWhen notWaystone。棚で品ごとに出し分けるのは画面の部)
+  chaos: ["OmenofWhittling", "OmenofSinistralErasure", "OmenofDextralErasure", "OmenofChaoticRarity", "OmenofChaoticQuantity", "OmenofChaoticMonsters", "OmenofChaoticEffectiveness"],
   annul: ["OmenofSinistralAnnulment", "OmenofDextralAnnulment", "OmenofLight"],
   essence_perfect: ["OmenofSinistralCrystallisation", "OmenofDextralCrystallisation"],
   desecrate: ["OmenofSinistralNecromancy", "OmenofDextralNecromancy", "OmenoftheSovereign", "OmenoftheLiege", "OmenoftheBlackblooded", "OmenofPutrefaction"],

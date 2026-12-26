@@ -16,7 +16,7 @@ import { mulberry32 } from "../htc/rng";
 import type { StageItem, StageMod } from "./types";
 import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import { isCraftedSource, tierNoOf } from "./tier-rank";
-import { omenRivals } from "./spec/omen-layer";
+import { omenRivals, waystoneOnlyOmen } from "./spec/omen-layer";
 import { OMEN_KEY } from "./spec/omen-keys";
 import { actionClassOfKey } from "./spec/action-class";
 import { ANY_ELE_FAMILIES } from "./any-ele";
@@ -47,7 +47,8 @@ const AIM_OMEN_KINDS: ReadonlySet<string> = new Set(["exalt", "chaos", "essence_
 function omenSets(kind: string): string[][] {
   if (!AIM_OMEN_KINDS.has(kind)) return [[]];
   let sets: string[][] = [[]];
-  for (const o of OMEN_FOR[kind] ?? []) {
+  // ウェイストーンだけのお告げ (カオスのお告げ 4 つ、E-18i) は狙うの組に入れない (装備では効かないので答えは同じで、組だけ増える)
+  for (const o of (OMEN_FOR[kind] ?? []).filter((k) => !waystoneOnlyOmen(k))) {
     const rivals = new Set(omenRivals(o));
     sets = [...sets, ...sets.filter((s) => !s.some((x) => rivals.has(x))).map((s) => [...s, o])];
   }

@@ -20,6 +20,7 @@ import type { Action } from "./types";
 import { addUnrevealed, reveal } from "./parts-unrevealed";
 import { tr } from "../../../i18n/lang";
 import { familiesOf } from "../../../vendor/poe2htc/engine/pool";
+import { grantsReward } from "../apply-waystone";
 
 /** 液化した軽蔑の「+1 プレフィックス / サフィックスの MOD を付けられる」の系統 (jewel-bases.json の emotions の families) */
 const CONTEMPT_FAMILY = "MaxPrefixMaxSuffix";
@@ -173,6 +174,28 @@ function add(ctx: PartCtx, item: StageItem, a: Add): StageApply {
   return { applied: true, item: cur, added, removed: [], ...(picked.length ? { picked } : {}), ...(rolled.length ? { rolled } : {}) };
 }
 
+type Refill = Extract<Action, { refill: unknown }>["refill"];
+/**
+ * 前の部品が消した数だけ付け直す。候補は普通の MOD の置き場から、指定のご褒美を持つ MOD を外した物 (カオスのお告げ 4 つ、E-18i)。
+ * 付け方は E-11f (空きのある側の候補をまとめて重みで)、枠は打つ前の品の上限 (E-30a)。1 つも付かなければ弾く
+ */
+function refill(ctx: PartCtx, item: StageItem, a: Refill): StageApply {
+  const n = ctx.removedSoFar.length;
+  if (!n) return skip(item, tr("消せる MOD が無い", "No mod to remove"));
+  let cur = item;
+  const added: StageMod[] = [];
+  const rolled: NonNullable<StageApply["rolled"]> = [];
+  for (let i = 0; i < n; i++) {
+    const r = addOne(ctx.data, cur, 0, ctx.rng, { sides: addSidesOf(ctx.mods), limitFrom: ctx.before, exclude: (m) => grantsReward(m, a.without) });
+    if (!r) break;
+    cur = r.item;
+    added.push(r.mod);
+    rolled.push({ modId: r.mod.modId, tierName: r.mod.tierName, chance: r.chance });
+  }
+  if (!added.length) return skip(item, tr("付けられる MOD が無い", "No mod can be added"));
+  return { applied: true, item: cur, added, removed: [], rolled };
+}
+
 /**
  * 数値を振り直す (神のオーブ)。固定・未発現の枠は変わらない。暗黙の MOD の数値も振り直す (poe2db、2026-10-12 オーナー「暗黙も数値の変動はある」)。
  * ユニークは効果の値を振る種 (rollSeed) を変える。祝福のお告げは暗黙だけ
@@ -287,6 +310,7 @@ export function runPart(ctx: PartCtx, item: StageItem, a: Action): StageApply {
   if ("remove" in a) return remove(ctx, item, a.remove);
   if ("setRarity" in a) return { applied: true, item: { ...item, rarity: a.setRarity }, added: [], removed: [] };
   if ("add" in a) return add(ctx, item, a.add);
+  if ("refill" in a) return refill(ctx, item, a.refill);
   if ("reroll" in a) return reroll(ctx, item);
   if ("fracture" in a) return fracture(ctx, item);
   if ("addEssence" in a) return addEssence(ctx, item, a.addEssence);

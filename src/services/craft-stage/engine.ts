@@ -165,7 +165,7 @@ export { mulberry32, randomSeed } from "../htc/rng";
 export { RUNE_BY_ID } from "../../vendor/poe2htc/engine/runes";
 export { inAny } from "../mods/item-classes";
 export { baseCatalog } from "../items/base-catalog";
-export { jaOfOmen } from "../htc/game-names";
+export { jaOfOmen, boneKindOf, enOfBoneKey } from "../htc/game-names";
 export { parseRuneKey, runeNameOf, RUNE_PREFIX } from "./stage-runes";
 export { hasExtraCatalyst, stageRuneIds } from "./stage-core";
 export { reqOfItem } from "./stage-bases";
@@ -188,3 +188,7 @@ export { sameModId, modIdSet, modsMissing } from "./mod-swap";
 // 打たずに品の形を作る (印・MOD の並び・ソケット・品質。完成形の品を組む・見せる所、12-11 シミュの頼み)・ヴァールの注入の鍵か (12-11 デザインの頼み)
 export { markMods, markModsIn, mapMods, withoutMods, withModsAdded, withModList, withSockets, withQuality, type ModMark } from "./item-shape";
 export { isVaalInfuser } from "./apply-extra";
+// ウェイストーン (2026-12-26 ジン、E-18g〜E-18j。エミュの画面の頼み = 手渡しの紙 waystone-jin-handoff.md)
+export { isWaystone, waystoneRewardsOf, waystoneRewardOf, waystoneTierOf, waystoneBaseOfTier, WAYSTONE_REWARDS, WAYSTONE_REWARD_WORDS, WAYSTONE_VAAL_OUTCOMES, type WaystoneReward, type WaystoneVaalOutcome } from "./apply-waystone";
+export { waystoneOnlyOmen } from "./spec/omen-layer";
+export { isWaystoneCls, WAYSTONE_CATALOG_ROW, catalogRows } from "../items/base-catalog";

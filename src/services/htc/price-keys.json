@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "source": "GGG クライアント BaseItemTypes (data-cache/client-export)。キーは poe2htc の optimizer/cost.ts",
  "currency": {
   "transmute": {
@@ -367,6 +367,10 @@
   "cranium": {
    "en": "Preserved Cranium",
    "ja": "保存された頭蓋骨"
+  },
+  "vertebrae": {
+   "en": "Preserved Vertebrae",
+   "ja": "保存された背骨"
   }
  },
  "omens": {
