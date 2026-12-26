@@ -447,7 +447,7 @@ const JS_WRITE = /\b(?:write|append|copy|cp|rm|rmdir|unlink|rename|truncate|mkdi
 function verbText(seg) {
   const s = String(seg);
   // 1215-R1-4: 旗は - の後ろに字 (読み方は 1 通り)。前の --?[\w-]+ は --a を 2 通りに読めて、旗を並べると倍々に遅くなった
-  const run = /^(\s*node(?:\.exe)?\s+(?:--(?!eval|print|require|import|loader|experimental-loader)[\w-]+(?:=\S+)?\s+)*(?:"[^"]+"|'[^']+'|[^\s"'-]\S*)\.(?:mjs|cjs|js)["']?)((?:\s+(?:-[\w-]+(?:=[\w.,:\/-]*)?|[A-Za-z][\w-]*))+)\s*$/.exec(s);
+  const run = /^(\s*node(?:\.exe)?\s+(?:--(?!eval|print|require|import|loader|experimental-loader)[\w-]+(?:=\S+)?\s+)*(?:"[^"]+"|'[^']+'|[^\s"'-]\S*)\.(?:mjs|cjs|js)["']?)((?:\s+(?:-[\w-]+(?:=[\w.,:\/-]*)?|[A-Za-z][\w-]*))+)\s*$/.exec(s.replace(/\s2>(?:&1|\s*\/dev\/null)?\s*$/, "")); // 末の 2>&1 (& で切れて 2> が残る形も)・2>/dev/null は引数の続きと同じ (12-27 版上げ)
   if (run) return run[1];
   const ev = /^\s*node(?:\.exe)?\s+(?:-[ep]|--eval|--print)\s+("(?:[^"\\]|\\.)*"|'[^']*')(?:\s+[^\s;&|<>]+)*\s*$/.exec(s);
   if (ev && !JS_WRITE.test(ev[1])) return "";
