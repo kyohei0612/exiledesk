@@ -1,4 +1,12 @@
 {
+  "1.0.52": [
+    "Updated the ? help texts in the emulator to match current behavior, and shortened the Spam Simulator \"how to compare\" help so it fits a 1440x900 window (starting state, costs, players, and the Chaos line of Aim for the next step)",
+    "Spam Simulator: unified the English wording for the number of runs as \"players\", and removed the term \"Chaos spam\" from Aim for the next step",
+    "Daily: fixed the submission text on days with two courses to say one is done and the other can still be attempted",
+    "Vaal Balance: updated on-screen texts to match current behavior (the \"4 routes\", the assumption that misses aren't sold, the \"+ to watch\" button, and more)",
+    "Updated the descriptions of the Gnawed bone and the faction omens to match current behavior",
+    "Refreshed the articles, FAQ and About page (how to use the Spam Simulator, Blasphemy numbers, a Cast Speed note, where prices come from, how unfinished crafts are remembered)"
+  ],
   "1.0.51": [
     "Aligned 4 Japanese gem names with the trade site's wording",
     "In Vaal Balance, picking a gem now always opens the three price fields, and typing in them no longer shifts the layout",

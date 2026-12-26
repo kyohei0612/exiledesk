@@ -1,5 +1,47 @@
 [
  {
+  "v": "1.0.52",
+  "date": "2026-12-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュの ? の説明を今の動きに合わせ、スパムシミュレーターの「比べ方」の説明を 1440x900 の窓に収まる長さにしました (始めの状態・費用・人数・次の手で狙うのカオスの行)",
+    "en": "Updated the ? help texts in the emulator to match current behavior, and shortened the Spam Simulator \"how to compare\" help so it fits a 1440x900 window (starting state, costs, players, and the Chaos line of Aim for the next step)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "スパムシミュレーターの英語の人数の言い方を players にそろえ、次の手で狙うから「カオススパム」の言葉を外しました",
+    "en": "Spam Simulator: unified the English wording for the number of runs as \"players\", and removed the term \"Chaos spam\" from Aim for the next step"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "デイリーで 2 コースある日の提出の文を「片方は済み、もう片方は挑戦できる」に直しました",
+    "en": "Daily: fixed the submission text on days with two courses to say one is done and the other can still be attempted"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤の画面の文を今の動きに直しました (「4 つの道」・外れは売らない前提・「監視へ +」など)",
+    "en": "Vaal Balance: updated on-screen texts to match current behavior (the \"4 routes\", the assumption that misses aren't sold, the \"+ to watch\" button, and more)"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "噛み切られた骨と勢力のお告げの説明を今の動きに直しました",
+    "en": "Updated the descriptions of the Gnawed bone and the faction omens to match current behavior"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "記事・よくある質問・about を今の形に直しました (スパムシミュレーターの使い方、冒涜の数、キャストスピードの注、相場の出どころ、作りかけの覚え方)",
+    "en": "Refreshed the articles, FAQ and About page (how to use the Spam Simulator, Blasphemy numbers, a Cast Speed note, where prices come from, how unfinished crafts are remembered)"
+   }
+  ]
+ },
+ {
   "v": "1.0.51",
   "date": "2026-12-26",
   "items": [
@@ -796,30 +838,6 @@
     "area": "",
     "text": "天体の合金の説明に「マーシャル武器に付く: 命中力 +(327-427) / クリティカルヒット率が(5-8)%増加する」の行が抜けていたのを直しました (打った結果は前から 1.0 のとおり)",
     "en": "Restored the missing \"Martial Weapon: +(327-427) to Accuracy Rating / (5-8)% increased Critical Hit Chance\" line in the Celestial Alloy description (the crafting result was already correct for 1.0)"
-   }
-  ]
- },
- {
-  "v": "1.0.12",
-  "date": "2026-12-16",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "エミュの「今の MOD を取引所で検索」で、取引所で検索できない MOD (ブラッドの MOD など) があると、ボタンの横にその MOD を出すようにしました。検索できる MOD が 1 つも無い時は、空の検索を開かずにお知らせします",
-    "en": "Emulator “Search these mods on trade”: mods that can't be searched on trade (such as Blood mods) are now listed next to the button, and an empty search is no longer opened when none of the mods can be searched"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧の文の中のスキル名 (「敵をヘビースタンさせた時にインペイリングブレードをトリガーする」などブラッド MOD ほか) にも破線を付け、マウスを乗せるとスキルの説明の札が出るようにしました",
-    "en": "Skill names inside mod text in the mod list (such as “Triggers Impaling Blade when you Heavy Stun an enemy” on Blood mods) are now underlined too, and hovering them shows the skill card"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "スキルの説明の札をゲームの札と同じ並びにしました。レベルごとの切り替えをやめて値を幅 (レベル (1—20)・基本の(110—343)% など) で出し、説明は斜体、効果は青、一番下にゲームと同じ決まり文句を出します。説明文は日本語のクライアントの文に合わせ、絵の無かったスキルとサポートにも絵を付けました",
-    "en": "Skill cards now follow the in-game tooltip layout: values are shown as ranges (Level (1—20), (110—343)% of base, etc.) instead of a level switch, with the description in italics, effects in blue and the in-game footer line. Descriptions now match the Japanese client text, and skills and supports that had no icon now have one"
    }
   ]
  }
