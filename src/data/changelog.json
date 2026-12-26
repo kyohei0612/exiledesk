@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.53",
+  "date": "2026-12-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュでウェイストーン (ティア 1〜16) を選んで打てるようにしました。MOD を足すとウェイストーンの量・パックサイズなどのご褒美の合計がどう上がるかを、カードの上にまとめて出します。",
+    "en": "Waystones (tiers 1-16) can now be picked and crafted in the emulator. A rewards panel above the item shows how waystone quantity, pack size and the other rewards add up as you add mods."
+   }
+  ]
+ },
+ {
   "v": "1.0.52",
   "date": "2026-12-26",
   "items": [
@@ -796,48 +808,6 @@
     "area": "",
     "text": "同じ一覧の一部の日本語の名前を poe2db の表記に直し、poe2db から無くなった 1 件を外しました",
     "en": "In the same list, updated some Japanese item names to match poe2db and removed one item that poe2db no longer lists"
-   }
-  ]
- },
- {
-  "v": "1.0.13",
-  "date": "2026-12-16",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "✦ の印を付けた木で、止まりの窓や回しの報告に出る箱の名前が、箱のカードの題と同じになるように直しました",
-    "en": "Box names in the stop window and run report now match the box titles in trees with ✦ marks"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの挑戦の画面で、木の板が窓の下まで届かず、下に黒い空きが残っていたのを直しました",
-    "en": "Fixed the Daily Challenge tree board not reaching the bottom of the window, which left a black gap below it"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "チュートリアルの文のお告げの名前を、棚と同じ名前にそろえました",
-    "en": "Omen names in the tutorial text now match the names on the shelf"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ブラッド MOD「スラムした時に…埋もれた刃をトリガーする」の名前の札を、実際に発動するクレーターに直しました (文はゲームの日本語のまま)",
-    "en": "The skill card for the Blood modifier that triggers Crater now shows Crater in the Japanese text too (the in-game Japanese text calls it \"Buried Blade\")"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "スキルの札「マナバースト」に出ていた、ゲームで使われていない英語の作りかけの行を外しました",
-    "en": "Removed an unused placeholder line from the Mana Burst skill card"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "天体の合金の説明に「マーシャル武器に付く: 命中力 +(327-427) / クリティカルヒット率が(5-8)%増加する」の行が抜けていたのを直しました (打った結果は前から 1.0 のとおり)",
-    "en": "Restored the missing \"Martial Weapon: +(327-427) to Accuracy Rating / (5-8)% increased Critical Hit Chance\" line in the Celestial Alloy description (the crafting result was already correct for 1.0)"
    }
   ]
  }
