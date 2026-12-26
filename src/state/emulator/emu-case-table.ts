@@ -112,3 +112,15 @@ export const WAYSTONE_EMU = {
   rewardsUp: true,
   words: ["16 ティア", "シミュの一覧には出さない", "ご褒美の合計", "waystoneRewardsOf", "品のレア度", "重みはみな同じ (公表なし)"],
 } as const;
+
+/**
+ * M-15c アイテムの保存 (12-26、要望 939d54db): 置き場の鍵・数を本物のファイルの字で比べる (emu-case-table --check)。
+ * key = localStorage の鍵 (stage-saves.ts の KEY)、cap = 保存できる数 (SAVE_CAP。シミュのレシピの RECIPE_CAP と同じ数のはず)、
+ * words = 紙の M-15c の行の文に入っているはずの言い回し
+ */
+export const SAVE_EMU = {
+  row: "M-15c",
+  key: "exiledesk.stage.saves.v1",
+  cap: 15,
+  words: ["アイテムの保存", "15 個まで", "exiledesk.stage.saves.v1", "2 タップ", "playBack"],
+} as const;

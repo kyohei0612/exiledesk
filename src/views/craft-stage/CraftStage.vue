@@ -39,6 +39,7 @@ import { openSharedRecipe, simEmuNote } from "../../state/for-share/sim-links";
 import StageAimPicker from "./StageAimPicker.vue";
 import CurrencyShelf from "../../components/for-share/shelf/CurrencyShelf.vue";
 import StageHistory from "./StageHistory.vue";
+import StageSaves from "./StageSaves.vue";
 import StageWaystoneRewards from "./StageWaystoneRewards.vue";
 import { OMEN_KEY, forceKey, tierRankOf, isRune, hasQuality, isWaystone, type StageMod, isSanctifySet, runeNameOf, RUNE_PREFIX, IMPLICIT_SET, isCatalystSet, isQualitySet, QUALITY_CAP, sanctifyPreview } from "../../services/craft-stage/engine";
 import { sanctifyK } from "../../state/for-share/stage-tuning";
@@ -64,6 +65,8 @@ import Icon from "../../components/ui/Icon.vue";
 import { preventMenu } from "../../utils/no-context-menu"; // 右クリックで離す。文字の欄・選んだ文字の上はメニューを残す (U-38)
 
 const s = craftStage;
+/** Web で 50 手より前を消したか (頭の手の番号が 1 より大きい、M-45)。工程の下の一言 (要望 939d54db) */
+const histCut = computed(() => (s.log.value[0]?.out.index ?? 1) > 1);
 // お告げは持った物ごとに覚える (持ち替えで前の物のお告げは外れる。スイッチ omenPerHeld、オーナー 10-26 夜)
 useOmenMemory(() => !!inLesson.value);
 /** ルーンを持ってルーンの入ったソケットを押した: そのソケットを置き換える手 (`rune:<名前>@<n>`)。ルーン以外はアイテムを押したのと同じ */
@@ -355,9 +358,13 @@ function pickMode(m: typeof s.mode.value): void {
         <CourseHost part="under-item" :phone="phone" /><!-- コースの案内はアイテムの下。スマホは今の手もアイテムのすぐ下 (2026-10-17 オーナー) -->
         <div v-if="!courseHidesEmulator" data-rec-part="history" class="g-panel mt-2 w-[480px] max-md:order-last max-md:mt-0 max-md:w-full p-1 text-[12px]"><!-- スマホは棚の後 (M-72、オーナー 11-10「カレンシー打つところと工程の位置逆だろ普通」) -->
           <p class="g-sec-head"><b class="g-sec-title">{{ tr("工程", "Steps") }}</b><span class="g-sec-sub">{{ inApp || s.replay.value ? "" : tr(`最近 ${LOG_KEEP} 手まで`, `last ${LOG_KEEP} steps`) }}</span>
-            <span class="ml-auto tabular-nums opacity-70" data-rec-part="history-cost">{{ tr("累計", "Total") }} {{ displayCurrency.money(s.total.value) }} · {{ tr(`${s.last.value?.out.index ?? 0} 手`, `${s.last.value?.out.index ?? 0} step${(s.last.value?.out.index ?? 0) === 1 ? "" : "s"}`) }}</span></p>
+            <span class="ml-auto tabular-nums opacity-70" data-rec-part="history-cost">{{ tr("累計", "Total") }} {{ displayCurrency.money(s.total.value) }} · {{ tr(`${s.last.value?.out.index ?? 0} 手`, `${s.last.value?.out.index ?? 0} step${(s.last.value?.out.index ?? 0) === 1 ? "" : "s"}`) }}</span><StageSaves v-if="!s.replay.value" /><!-- 保存した品 (M-15c) --></p>
           <!-- 中で送るのはここだけ。伸びるのは 3 手ぶんくらいまで (2026-10-11 オーナー「工程はでかくなる必要ない、ここで固定値」) -->
           <div class="max-h-[200px] overflow-y-auto pr-1"><StageHistory /></div>
+          <!-- 手を押すと戻れる事を指の端末にも出す (PC は乗せた時の文)。50 手より前へは戻れないので、戻りたい所は「保存」(M-15c)。要望 939d54db -->
+          <p v-if="s.log.value.length && !s.replay.value" data-history-hint class="px-1 pt-1 text-[11px] opacity-60" :class="histCut ? '' : 'md:hidden'">
+            <span class="md:hidden">{{ tr("手を押すとその手の直後に戻ります。", "Tap a step to go back to right after it. ") }}</span><span v-if="histCut">{{ tr("50 手より前へは戻れません。戻りたい所は「アイテムの保存」で残せます", "Steps before the last 50 can't be reached; use “Save item” to keep a point to come back to") }}</span>
+          </p>
         </div>
       </div>
 

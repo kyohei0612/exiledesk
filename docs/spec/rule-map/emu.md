@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 72 (印 66・口 6・表 0)。印のある行 66・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 73 (印 67・口 6・表 0)。印のある行 68・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -14,7 +14,7 @@
 | M-01 | 口 | — |
 | M-02 | 印 | src/views/craft-stage/CraftStage.vue:guidePage・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageBasePage.vue:<template>・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/use-stage-base.ts:emuNoBase ほか 2 |
 | M-21b | 印 | src/views/craft-stage/StageRuneforgedBases.vue:<template> |
-| M-03 | 印 | src/views/craft-stage/CraftStage.vue:pickMode・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/use-stage-base.ts:emuNoBase・src/views/craft-stage/use-stage-base.ts:markChosen・src/views/craft-stage/use-stage-keep.ts:(頭) ほか 4 |
+| M-03 | 印 | src/state/emulator/stage-saves.ts:(頭)・src/views/craft-stage/CraftStage.vue:pickMode・src/views/craft-stage/StageHomeBar.vue:<template>・src/views/craft-stage/use-stage-base.ts:emuNoBase・src/views/craft-stage/use-stage-base.ts:markChosen ほか 6 |
 | M-04 | 印 | src/views/craft-stage/CraftStage.vue:guidePage・src/views/craft-stage/StageBasePage.vue:<template>・src/views/craft-stage/StageRoutesPage.vue:<template> |
 | M-05 | 印 | src/components/for-share/item/StageQualityBar.vue:wbtnQ・src/services/craft-stage/trade-search.ts:ModGroupsSearchOpts・src/services/craft-stage/trade-search.ts:modGroupsQuery・src/services/craft-stage/trade-search.ts:searchModGroups・src/services/trade2/query/spec.ts:SpecQueryOptions ほか 9 |
 | M-06 | 印 | src/views/craft-stage/StageSettings.vue:TO_SIM_ON・src/views/simulator/tree/tree-paste.ts:(頭)・src/views/simulator/tree/tree-paste.ts:requestEmuItem・src/views/simulator/tree/tree-paste.ts:aimsOfReading |
@@ -28,11 +28,12 @@
 | M-12b | 印 | src/views/craft-stage/CraftStage.vue:HELD_KEEP |
 | M-13 | 印 | src/state/craft-stage.ts:undoOmensTo |
 | M-14 | 印 | src/state/craft-stage.ts:undoOmensTo・src/state/emulator/omen-memory.ts:useOmenMemory・src/views/craft-stage/CraftStage.vue:HELD_KEEP |
-| M-15 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
+| M-15 | 印 | src/views/craft-stage/StageHistory.vue:cutAt・src/views/craft-stage/StageHistory.vue:<template> |
+| M-15c | 印 | src/state/emulator/emu-case-table.ts:SAVE_EMU・src/state/emulator/stage-saves.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageSaves.vue:<template>・src/views/craft-stage/use-stage-keep.ts:PlayBackSpec ほか 3 |
 | M-16 | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16c | 印 | scripts/_emu-case-entry.ts:tabletCases・scripts/emu-case-table.mjs:T・src/components/for-share/item/StageItemCard.vue:<template>・src/components/items/BaseCardGrid.vue:<template>・src/components/items/BaseCatalog.vue:props ほか 9 |
-| M-16d | 印 | scripts/_emu-case-entry.ts:waystoneCases・scripts/emu-case-table.mjs:W・src/components/for-share/BasePickBody.vue:withDefaults・src/components/for-share/item/StageItemCard.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf ほか 19 |
+| M-16d | 印 | scripts/_emu-case-entry.ts:waystoneCases・scripts/build-base-art-from-client.mjs:want・scripts/emu-case-table.mjs:W・src/components/for-share/BasePickBody.vue:withDefaults・src/components/for-share/item/StageItemCard.vue:<template> ほか 20 |
 | M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog・src/views/craft-stage/CraftStage.vue:<template> |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
 | M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/state/emulator/forge-pick.ts:forgeAttach・src/state/emulator/forge-pick.ts:it・src/state/emulator/forge-pick.ts:forgeReforge・src/views/craft-stage/CraftStage.vue:(頭) ほか 10 |
@@ -57,7 +58,7 @@
 | M-43b | 印 | scripts/_emu-case-entry.ts:SCENES・scripts/_emu-case-entry.ts:UNSEEN・scripts/_emu-case-entry.ts:boneHeld・src/views/craft-stage/StageModList.vue:canStart |
 | M-43c | 印 | scripts/_emu-case-entry.ts:boneHeld・src/state/emulator/emu-case-table.ts:BLOOD_SECTION・src/views/craft-stage/StageModList.vue:canStart |
 | M-44 | 印 | src/views/craft-stage/StageAimPanel.vue:pct |
-| M-45 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
+| M-45 | 印 | src/views/craft-stage/CraftStage.vue:histCut・src/views/craft-stage/StageHistory.vue:cutAt・src/views/craft-stage/StageHistory.vue:<template> |
 | M-46 | 印 | src/views/craft-stage/StageHistory.vue:<template> |
 | M-47 | 印 | src/views/craft-stage/StageForesight.vue:<template> |
 | M-48 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
@@ -80,7 +81,7 @@
 | M-72b | 印 | src/views/craft-stage/CraftStage.vue:rootEl・src/views/craft-stage/CraftStage.vue:<style>・src/views/craft-stage/use-pin-top.ts:(頭) |
 | M-90 | 口 | — |
 | M-91 | 口 | — |
-| M-92 | 口 | — |
+| M-92 | 口 | src/views/craft-stage/StageSaves.vue:<template> |
 | M-93 | 口 | — |
 | M-94 | 口 | — |
 
@@ -88,9 +89,9 @@
 
 無し
 
-## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 62
+## 見張りの無い行 (口・テストや見張りの台本に行の名前の無い印) 61
 
-M-01・M-02・M-21b・M-03・M-04・M-05・M-06・M-06b・M-06c・M-06d・M-07・M-10・M-11・M-12・M-12b・M-13・M-14・M-15・M-16・M-16b・M-17・M-18・M-18b・M-18c・M-19・M-20・M-21・M-21a・M-22・M-30・M-31b・M-32・M-33・M-34・M-40・M-41・M-42・M-44・M-45・M-46・M-47・M-48・M-49・M-50・M-52・M-53・M-54・M-55・M-60・M-60a・M-61・M-62・M-64・M-65・M-70・M-72・M-72b・M-90・M-91・M-92・M-93・M-94
+M-01・M-02・M-21b・M-04・M-05・M-06・M-06b・M-06c・M-06d・M-07・M-10・M-11・M-12・M-12b・M-13・M-14・M-15・M-16・M-16b・M-17・M-18・M-18b・M-18c・M-19・M-20・M-21・M-21a・M-22・M-30・M-31b・M-32・M-33・M-34・M-40・M-41・M-42・M-44・M-45・M-46・M-47・M-48・M-49・M-50・M-52・M-53・M-54・M-55・M-60・M-60a・M-61・M-62・M-64・M-65・M-70・M-72・M-72b・M-90・M-91・M-92・M-93・M-94
 
 ## コードだけ (紙に無い行の名前)
 

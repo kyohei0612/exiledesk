@@ -40,6 +40,8 @@ const want = new Set([
   ...B.filter((b) => /^Metadata\/Items\/Currency\/(DistilledEmotion|EndgameDistilledEmotion|AbyssalBenchTicketJewel$)/.test(b.Id ?? "")).map((b) => b.Name),
   // 石板 8 種 (2026-12-25 ジン、E-18e。エミュのベース選びとカード、エミュ部長の頼み)
   ...B.filter((b) => /^Metadata\/Items\/TowerAugment\//.test(b.Id ?? "")).map((b) => b.Name),
+  // ウェイストーン 16 ティア (2026-12-26 オーナー「ウェイストーン画像なくない？」、M-16d。絵は Art/2DItems/Maps/EndgameMaps/EndgameMap<ティア>.dds)
+  ...B.filter((b) => /^Metadata\/Items\/Maps\/MapKeyTier\d+$/.test(b.Id ?? "")).map((b) => b.Name),
 ]);
 // 同じ名前の行が複数ある (旧版・イベント品) ので、先に見つけた絵のある行を使う
 const dds = new Map();

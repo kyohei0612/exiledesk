@@ -14,6 +14,7 @@ import { htcBaseInfo } from "../../services/craft-stage/engine"; // ベースの
 import { marketStore } from "../../state/market-store";
 import type { CraftStagePlan } from "../../services/craft-stage/contract";
 import type { StartSpec } from "../../services/craft-stage/run-plan";
+import type { Force } from "../../services/craft-stage/stage-core";
 
 const KEY = "exiledesk.stage.keep.v1";
 /** 最後に触ってからこの時間で作りかけを忘れる (おすすめで 24 時間、オーナーの「時間制限で」) */
@@ -107,34 +108,63 @@ export function restoreKept(home: string): boolean {
   const k = read();
   let ok = false;
   if (k) {
-    // 戻せなかった時に読み込みの前の形へ (loadReplay は落ちるとベース・アイテムレベルを手順の値のまま残す)
-    const prev = { mode: s.mode.value, base: s.base.value, itemLevel: s.itemLevel.value };
-    try {
-      s.mode.value = "hand";
-      s.base.value = k.base;
-      s.itemLevel.value = k.itemLevel;
-      if (k.plan) {
-        s.loadReplay(k.plan, 9999);
-        if (s.replay.value) { s.continueFromReplay(); ok = true; }
-      } else if (k.start) { if (s.startWithSpec(k.base, k.itemLevel, k.start)) s.reset(); ok = true; } else { s.reset(); ok = true; }
-      ok = ok && !s.replay.value && !!s.item.value && !s.error.value;
-    } catch { ok = false; }
-    if (ok) {
-      pickedHere.value = true; lastTouch = k.at;
-      // 相場 (/boot.json) より先に戻すと工程の費用が 0 で積まれる → 相場が来たら数え直す (12-04 小さな残り)
-      if (k.plan && !marketStore.items.value.length) void marketStore.ensureMarket().then(recost);
-    } else {
-      drop();
-      s.replay.value = null;
-      s.error.value = null;
-      s.mode.value = prev.mode;
-      s.base.value = prev.base;
-      s.itemLevel.value = prev.itemLevel;
-      s.reset();
-    }
+    ok = playBack(k);
+    if (ok) lastTouch = k.at;
+    else drop();
   }
   arm();
   return ok;
+}
+
+/** 戻す品 (作りかけの覚え・保存した品 M-15c で同じ形) */
+export type PlayBackSpec = Pick<Kept, "base" | "itemLevel" | "plan" | "start"> & {
+  /** 工程が無く始めの MOD だけある時 (保存した品。手順 JSON は手が 0 だと書けない) */
+  mods?: Force[];
+};
+/**
+ * 品をクラフト台に戻す (手順を最後まで再生して続ける = その時の品と工程)。戻せなかった時は前の形 (ベース・アイテムレベル) の白にして false。
+ * 作りかけの覚え (restoreKept) と保存した品を開く (StageSaves.vue、M-15c) の両方から
+ */
+export function playBack(k: PlayBackSpec): boolean {
+  // 戻せなかった時に読み込みの前の形へ (loadReplay は落ちるとベース・アイテムレベルを手順の値のまま残す)
+  const prev = { mode: s.mode.value, base: s.base.value, itemLevel: s.itemLevel.value };
+  let ok = false;
+  try {
+    s.mode.value = "hand";
+    s.base.value = k.base;
+    s.itemLevel.value = k.itemLevel;
+    if (k.plan) {
+      s.loadReplay(k.plan, 9999);
+      if (s.replay.value) { s.continueFromReplay(); ok = true; }
+    } else if (k.start) { if (s.startWithSpec(k.base, k.itemLevel, k.start)) s.reset(); ok = true; }
+    else if (k.mods?.length) ok = s.startWith(k.base, k.itemLevel, k.mods) === null;
+    else { s.reset(); ok = true; }
+    ok = ok && !s.replay.value && !!s.item.value && !s.error.value;
+  } catch { ok = false; }
+  if (ok) {
+    pickedHere.value = true;
+    // 相場 (/boot.json) より先に戻すと工程の費用が 0 で積まれる → 相場が来たら数え直す (12-04 小さな残り)
+    if (k.plan && !marketStore.items.value.length) void marketStore.ensureMarket().then(recost);
+  } else {
+    s.replay.value = null;
+    s.error.value = null;
+    s.mode.value = prev.mode;
+    s.base.value = prev.base;
+    s.itemLevel.value = prev.itemLevel;
+    s.reset();
+  }
+  return ok;
+}
+
+/** 今の品を戻す形にする (保存した品 M-15c)。品が無い・再生中は null */
+export function playBackSpecNow(): PlayBackSpec | null {
+  if (s.replay.value || !s.item.value || !s.data.value) return null;
+  const hasSteps = s.log.value.length > 0;
+  return {
+    base: s.base.value, itemLevel: s.itemLevel.value, plan: hasSteps ? s.plan() : null,
+    ...(!hasSteps && s.startPlaced.value ? { start: s.startPlaced.value } : {}),
+    ...(!hasSteps && !s.startPlaced.value && s.startMods.value.length ? { mods: [...s.startMods.value] } : {}),
+  };
 }
 
 /** 覚え始める (入口で戻さない時 = ?base=・写し・コースなどでも、読み込みが済んだら呼ぶ) */

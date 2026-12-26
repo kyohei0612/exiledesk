@@ -27,6 +27,11 @@ const newestFirst = computed(() => [...craftStage.log.value].reverse());
 const canGo = (index: number): boolean => !craftStage.replay.value && craftStage.log.value[craftStage.log.value.length - 1]?.out.index !== index;
 const go = (index: number): void => { if (canGo(index)) craftStage.goTo(index); };
 const goStart = (): void => craftStage.goToStart();
+/**
+ * 50 手より前を消した時 (Web、M-45) の一番下の行は本当の始めでなく「残っている一番古い手の前」= その手の 1 つ前の手の直後 (M-15)。
+ * 名前を「〇 手目の後」にする (前は「始め」のままで、押すと 70 手目あたりに戻るだけだった。要望 939d54db)。0 = 消した手が無い
+ */
+const cutAt = computed(() => Math.max(0, (craftStage.log.value[0]?.out.index ?? 1) - 1));
 /** M-16d ウェイストーンのご褒美の増減 (手の前後の品の合計を比べるだけ。合計はエンジンの waystoneRewardsOf = E-18h) */
 function rewardDiff(before: StageItem, after: StageItem): string {
   const a = waystoneRewardsOf(after);
@@ -88,15 +93,16 @@ const goTitle =tr("この手を打った直後に戻す (この後に打つと�
       data-rec="step:start"
       class="flex items-center gap-2 rounded-lg border border-white/10 bg-black/20 px-2 py-1.5 text-[12px]"
       :class="craftStage.replay.value ? '' : 'cursor-pointer hover:border-white/30 hover:bg-white/5'"
-      :title="craftStage.replay.value ? undefined : tr('1 手も打っていない状態に戻す (この後に打つと先の手は消える)', 'Go back to the start (later steps are dropped if you craft from here)')"
+      :title="craftStage.replay.value ? undefined : cutAt ? tr(`${cutAt} 手目の直後に戻す (それより前の手は 50 手を超えて消えている。この後に打つと先の手は消える)`, `Go back to right after step ${cutAt} (earlier steps were dropped past ${50}. Later steps are dropped if you craft from here)`) : tr('1 手も打っていない状態に戻す (この後に打つと先の手は消える)', 'Go back to the start (later steps are dropped if you craft from here)')"
       :tabindex="craftStage.replay.value ? undefined : 0"
       @click="goStart()"
       @keydown.enter="goStart()"
     >
-      <span class="w-6 shrink-0 text-right tabular-nums opacity-50">0</span>
-      <b>{{ tr("始め", "Start") }}</b>
+      <span class="w-6 shrink-0 text-right tabular-nums opacity-50">{{ cutAt }}</span>
+      <b>{{ cutAt ? tr(`${cutAt} 手目の後`, `After step ${cutAt}`) : tr("始め", "Start") }}</b>
       <span :class="RARITY_CLS[craftStage.log.value[0]!.before.rarity]">{{ rarityName(craftStage.log.value[0]!.before.rarity) }}</span>
-      <span v-if="craftStage.startMods.value.length" class="text-[11px] opacity-60">{{ tr(`始めの MOD ${craftStage.startMods.value.length} つ`, `${craftStage.startMods.value.length} starting mods`) }}</span>
+      <span v-if="cutAt" data-history-cut class="text-[11px] opacity-60">{{ tr("ここより古い手は 50 手の外", "older steps are past the last 50") }}</span>
+      <span v-else-if="craftStage.startMods.value.length" class="text-[11px] opacity-60">{{ tr(`始めの MOD ${craftStage.startMods.value.length} つ`, `${craftStage.startMods.value.length} starting mods`) }}</span>
     </li>
     <li v-if="!craftStage.log.value.length" class="rounded-lg bg-black/20 px-3 py-2 text-[12px] opacity-50">{{ tr("まだ何も使っていません。", "Nothing used yet. ") }}<span class="max-md:hidden">{{ tr("右の棚からカレンシーを選んでアイテムを押してください", "Pick a currency from the shelf on the right, then click the item") }}</span><span class="md:hidden">{{ tr("上の棚でカレンシーを押して持ち、下の帯の「使う」を押してください", "Tap a currency on the shelf above, then tap “Use” in the bar below") }}</span></li>
   </ol>
