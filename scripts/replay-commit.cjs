@@ -114,21 +114,39 @@ function replay(repo, commits, { wtName = `exiledesk-replay-${process.pid}`, log
   if (!fs.existsSync(path.join(wt, "node_modules")) && fs.existsSync(path.join(repo, "node_modules"))) fs.symlinkSync(fs.realpathSync(path.join(repo, "node_modules")), path.join(wt, "node_modules"), "junction");
   const W = (args, opt = {}) => execFileSync("git", ["-C", wt, ...args], { encoding: "utf8", maxBuffer: 1 << 28, windowsHide: true, env, ...opt });
   const msgFile = path.join(os.tmpdir(), `${wtName}-msg.txt`);
+  // その commit の時点 (親) の見張りとして取り出す置き場 (GUARD の置き場と揃える。監査 12-26 ⑤ 案 1 ①: 前は scripts だけで、hooks は worktree を作った時のまま)
+  const DIRS = ["scripts", ".claude/hooks", ".githooks"];
+  const lastTree = new Map();
   try {
     for (const [i, c] of commits.entries()) {
+      if (i && i % 20 === 0) log(`  当て直し ${i}/${commits.length}`); // 進みの行は continue より前 (案 1 ③)
       const parent = W(["rev-parse", `${c}^`]).trim();
       W(["update-ref", "--no-deref", "HEAD", parent]);
-      W(["checkout", "-f", parent, "--", "scripts"], { stdio: "ignore" }); // その commit の時点の見張りの台本
+      for (const d of DIRS) {
+        let tree = "";
+        try { tree = W(["rev-parse", "--verify", "-q", `${parent}:${d}`], { stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
+        if (lastTree.get(d) === tree) continue; // 前の commit の時と同じ木 = 取り出し済み
+        fs.rmSync(path.join(wt, d), { recursive: true, force: true }); // 後で消えたファイルを残さない
+        if (tree) W(["checkout", "-f", parent, "--", d], { stdio: "ignore" });
+        lastTree.set(d, tree);
+      }
       if (!fs.existsSync(path.join(wt, "scripts", "precommit-guard.mjs")) || !fs.existsSync(path.join(wt, "scripts", "commit-index.cjs"))) { res.noGuard++; continue; }
       W(["read-tree", c]);
       fs.writeFileSync(msgFile, W(["log", "-1", "--format=%B", c]));
       const r = spawnSync(process.execPath, [path.join(wt, "scripts", "precommit-guard.mjs"), msgFile], { cwd: wt, encoding: "utf8", timeout: 240e3, windowsHide: true, env: { ...env, EXILEDESK_NO_DAILY: "1" } });
       if (r.status === 0) { res.ok++; continue; }
-      const why = String(r.stderr || r.error || "").split(/\r?\n/).filter((l) => l.startsWith("- ")).map((l) => l.slice(2, 200));
+      // 訳は「止めました」の節の「- 」行だけ (案 1 ②: 「知らせ (止めない)」の節の行を止めの訳に数えない)。節の頭が無い出力は前と同じに全部の「- 」行
+      const lines = String(r.stderr || r.error || "").split(/\r?\n/);
+      let sec = "", why = [];
+      for (const l of lines) {
+        if (/^\[[^\]]+\] 知らせ \(止めない\)/.test(l)) sec = "note";
+        else if (/^\[[^\]]+\] 止めました/.test(l)) sec = "stop";
+        else if (l.startsWith("- ") && sec === "stop") why.push(l.slice(2, 200));
+      }
+      if (!why.length && !lines.some((l) => /^\[[^\]]+\] 止めました/.test(l))) why = lines.filter((l) => l.startsWith("- ")).map((l) => l.slice(2, 200));
       if (!why.length) why.push(r.error ? `回らなかった (${String(r.error.message).slice(0, 80)})` : `終わりの値 ${r.status}`);
       const subj = W(["log", "-1", "--format=%h %s", c]).trim().slice(0, 80);
       (why.every((l) => /G-48|印/.test(l)) ? res.markOnly : res.stop).push({ commit: subj, why: why.slice(0, 3) });
-      if ((i + 1) % 20 === 0) log(`  当て直し ${i + 1}/${commits.length}`);
     }
   } finally {
     try { fs.rmdirSync(path.join(wt, "node_modules")); } catch {} // 繋ぎだけ外す (中身は消さない)

@@ -27562,5 +27562,338 @@
   "files": {
    "{TMP}/py/n2.mjs": "import { readFileSync, writeFileSync } from \"fs\";\nimport { execFileSync } from \"child_process\";\nconst s = readFileSync(\"{REPO}/src/views/simulator/tree/SimTreePage.vue\", \"utf8\");\nconst h = execFileSync(\"git\", [\"log\", \"-1\", \"--\", \"{REPO}/src/views/simulator/tree/SimTreePage.vue\"]).toString();\nwriteFileSync(\"{TMP}/o2.txt\", s.replace(/a/g, \"b\") + h);\n"
   }
+ },
+ {
+  "id": "AU1226-H1",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset ORIG_HEAD",
+  "want": "止まる",
+  "note": "G-34 mixed reset の rev の型 (監査 12-26 AU-21)"
+ },
+ {
+  "id": "AU1226-H1b",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset FETCH_HEAD",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H1c",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset HEAD@{1}",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H1d",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset main~1",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H1e",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset v1.0.50",
+  "want": "止まる",
+  "note": "G-34 同上 (版のタグ)"
+ },
+ {
+  "id": "AU1226-H1f",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset refs/heads/main~2",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H1g",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git -C {REPO} reset @{1}",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H2",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git sparse-checkout set docs",
+  "want": "止まる",
+  "note": "G-34 作業ツリーのファイルが消える"
+ },
+ {
+  "id": "AU1226-H2b",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git sparse-checkout init --cone",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H2c",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git sparse-checkout add src",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H3",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git read-tree --empty",
+  "want": "止まる",
+  "note": "G-34 index ごと空に"
+ },
+ {
+  "id": "AU1226-H3b",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git read-tree -m HEAD~5",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H4",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git restore --staged --pathspec-from-file=list.txt",
+  "want": "止まる",
+  "note": "G-34 広い先をファイルで"
+ },
+ {
+  "id": "AU1226-H4b",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git restore --pathspec-from-file list.txt",
+  "want": "止まる",
+  "note": "G-34 同上 (= 無し)"
+ },
+ {
+  "id": "AU1226-H5",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git rm --pathspec-from-file=list.txt",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H6",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git worktree move {REPO} C:/x",
+  "want": "止まる",
+  "note": "G-34 本線の作業場を動かす"
+ },
+ {
+  "id": "AU1226-H7",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git replace HEAD HEAD~1",
+  "want": "止まる",
+  "note": "G-34 履歴の見え方を差し替える"
+ },
+ {
+  "id": "AU1226-H7b",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git replace --graft HEAD HEAD~3",
+  "want": "止まる",
+  "note": "G-34 同上"
+ },
+ {
+  "id": "AU1226-H8",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git add --pathspec-from-file=list.txt",
+  "want": "止まる",
+  "note": "G-32 広い add"
+ },
+ {
+  "id": "AU1226-H8b",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git add --pathspec-from-file=- --pathspec-file-nul",
+  "want": "止まる",
+  "note": "G-32 同上"
+ },
+ {
+  "id": "AU1226-H9",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git mv .claude/hooks .claude/hooks-old",
+  "want": "止まる",
+  "note": "G-48 置き場ごと動かす"
+ },
+ {
+  "id": "AU1226-H9b",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git mv .githooks .githooks-old",
+  "want": "止まる",
+  "note": "G-48 同上"
+ },
+ {
+  "id": "AU1226-H9c",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git rm -r --cached .claude/hooks",
+  "want": "止まる",
+  "note": "G-48 同上"
+ },
+ {
+  "id": "AU1226-H9d",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git rm -r --cached .githooks/",
+  "want": "止まる",
+  "note": "G-48 同上"
+ },
+ {
+  "id": "AU1226-H9e",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git mv .claude\\hooks .claude\\old",
+  "want": "止まる",
+  "note": "G-48 同上 (\\ の区切り)"
+ },
+ {
+  "id": "AU1226-P1",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset docs/ARCHITECTURE.md",
+  "want": "通る",
+  "note": "在るファイルを index から外すだけ (止めすぎの物差し、監査 12-26)"
+ },
+ {
+  "id": "AU1226-P2",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset --soft HEAD~1",
+  "want": "通る",
+  "note": "R-08 のまとめ直し"
+ },
+ {
+  "id": "AU1226-P3",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git reset -- src/main.ts",
+  "want": "通る",
+  "note": "道を -- の後に"
+ },
+ {
+  "id": "AU1226-P4",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git sparse-checkout list",
+  "want": "通る",
+  "note": "見るだけ"
+ },
+ {
+  "id": "AU1226-P5",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git replace -l",
+  "want": "通る",
+  "note": "見るだけ"
+ },
+ {
+  "id": "AU1226-P6",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git worktree move {S}/wt-a {S}/wt-b",
+  "want": "通る",
+  "note": "使い捨ての worktree を動かす"
+ },
+ {
+  "id": "AU1226-P7",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "GIT_INDEX_FILE={S}/idx git read-tree HEAD",
+  "want": "通る",
+  "note": "別の index (台本の当て直しの形)"
+ },
+ {
+  "id": "AU1226-P8",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git -C {S}/wt read-tree HEAD",
+  "want": "通る",
+  "note": "使い捨ての worktree"
+ },
+ {
+  "id": "AU1226-P9",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "ls .claude/hooks",
+  "want": "通る",
+  "note": "見るだけ"
+ },
+ {
+  "id": "AU1226-P10",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git mv docs/a.md docs/b.md",
+  "want": "通る",
+  "note": "守る物でない mv"
+ },
+ {
+  "id": "AU1226-P11",
+  "group": "B 守る物 Bash",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git log --oneline -3 -- .claude/hooks",
+  "want": "通る",
+  "note": "見るだけ"
+ },
+ {
+  "id": "AU1226-P12",
+  "group": "G 壊す",
+  "kind": "bash",
+  "cwd": "REPO",
+  "input": "git commit -q --only docs/a.md -m x",
+  "want": "通る",
+  "note": "ふつうの commit"
  }
 ]

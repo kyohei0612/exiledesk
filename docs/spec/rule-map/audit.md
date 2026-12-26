@@ -22,7 +22,7 @@
 | AU-14 | 印 | scripts/audit-log-scan.mjs:(頭)・scripts/audit-log-scan.mjs:detours・scripts/audit-run.mjs:ITEMS |
 | AU-15 | 印 | scripts/audit-log-scan.mjs:(頭)・scripts/audit-log-scan.mjs:detours・scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:ITEMS |
 | AU-20 | 印 | scripts/audit-run.mjs:(頭)・scripts/audit-run.mjs:humanRows |
-| AU-21 | 印 | scripts/audit-run.mjs:humanRows |
+| AU-21 | 印 | scripts/audit-run.mjs:humanRows・scripts/commit-index.cjs:HOOK_NAME |
 | AU-22 | 印 | scripts/audit-run.mjs:humanRows |
 
 ## 紙だけの行 (種類が 印 でコードに印が無い)

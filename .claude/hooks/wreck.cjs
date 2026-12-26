@@ -32,6 +32,12 @@ const WHY = {
   add: "git add -A / -u / . / :/ / * は使わない。自分のファイルだけパスで add する (G-32・R-08)",
   ct: "本体で commit-tree は打たない (commit の見張りを通らずに commit を作れる、B9)。ふつうの git commit で",
   bisect: "本体で git bisect は打たない (HEAD を動かす = ブランチの切り替えと同じ。G-34)。使い捨ての worktree で",
+  // 監査 12-26 AU-21 (H2〜H8) で足した物
+  sparse: "本体で git sparse-checkout set / add / init / reapply はしない (作業ツリーのファイルが消える。G-34)。使い捨ての worktree で",
+  idx: "本体で git read-tree は打たない (index が丸ごと入れ替わる = ほかのセッションが置いた物まで外れる。G-34)。別の index (GIT_INDEX_FILE=<一時の置き場>) か使い捨ての worktree で",
+  pathfile: "--pathspec-from-file で add / rm / restore / checkout の先を渡さない (先が見えない = 広い先を通せる。G-32・G-34)。先を字で書く",
+  wtMove: "本体や、ほかのセッションの作業場を worktree move で動かさない (G-34)。使い捨ての置き場 (Temp・scratchpad) の物だけ",
+  replace: "本体で git replace (足す・消す・--edit・--graft) は打たない (履歴の見え方を差し替える = 見張りの見る commit が変わる。B9・G-34)。見るだけは git replace -l",
   odd: "本体で git のサブコマンドを変数・$@・$( ) で書かない (見張りが読めない。G-34)。字で書く",
   rm: "repo・.git・node_modules・.claude・メモの置き場を丸ごと消さない・動かさない (rm -r・rd /s・Remove-Item -Recurse・find -delete・rimraf・tar --remove-files・mv・robocopy /MIR・rmSync / rename も同じ。変数・$( ) で書いた道は、字に守る名前が在れば止める = 先は字の絶対の道で書く。B9、G-34)。要る時はブラックへ",
   many: "消す・動かす先の {a,b} の並びが多すぎて読めない (64 個まで)。先を字で並べて打ち直す (G-34)",
@@ -97,8 +103,20 @@ function gitWhy(info, g) {
   if (/[$`]/.test(g.sub)) return WHY.odd; // f(){ git -C <本体> "$@"; }・git $X (開けない変数)
   if (g.sub === "reset") {
     if (has(/^--(h(a(r(d)?)?)?|k(e(e(p)?)?)?|me(r(g(e)?)?)?)$/) || odd) return WHY.hard;
-    if (dd < 0 && !has(/^--(s(o(f(t)?)?)?|p(a(t(c(h)?)?)?)?)$/) && !short("p") && pos.length === 1 && /^(?:(?:HEAD|@)(?:[~^]\d*)+|[0-9a-f]{7,40}|(?:origin|upstream)\/\S+|main|master|\$\S*)$/i.test(p0)) return WHY.mixed;
+    // rev の型 (監査 12-26 AU-21 H1 で広げた): HEAD~N・@~N・hash・origin/…・main・master・$… に加え、ORIG_HEAD などの *_HEAD・~ ^ @{…} の付いた名前 (main~1・HEAD@{1}・@{1}・refs/heads/main~2)・refs/…・版のタグ (v1.0.50)。
+    //   在るファイル・置き場の名前は道 (git reset <ファイル> = index から外すだけ) なので通す。字だけの HEAD・@ は前と同じに通す
+    const REV = /^(?:(?:HEAD|@)(?:[~^]\d*|@\{[^}]*\})+|[A-Z_]*_HEAD(?:[~^]\d*|@\{[^}]*\})*|\S*(?:[~^]\d*|@\{[^}]*\})+|[0-9a-f]{7,40}|refs\/\S+|(?:origin|upstream)\/\S+|main|master|v\d[\w.-]*|\$\S*)$/i;
+    const isPath = () => { const p = place.base && cr.resolveAt(place.base, p0); try { return !!p && fs.existsSync(p); } catch { return false; } };
+    if (dd < 0 && !has(/^--(s(o(f(t)?)?)?|p(a(t(c(h)?)?)?)?)$/) && !short("p") && pos.length === 1 && p0 !== "HEAD" && p0 !== "@" && REV.test(p0) && !isPath()) return WHY.mixed;
   }
+  // 監査 12-26 AU-21 H2〜H8: sparse-checkout・read-tree・--pathspec-from-file・worktree move・replace
+  if (g.sub === "sparse-checkout" && /^(set|add|init|reapply)$/.test(p0)) return WHY.sparse;
+  if (/^(add|stage|rm|restore|checkout)$/.test(g.sub) && has(/^--pathspec-from-file(=|$)/)) return WHY.pathfile;
+  if (g.sub === "worktree" && p0 === "move") {
+    const from = pos[1] ? cr.resolveAt(place.base, pos[1].t) || pos[1].t : "";
+    if (!from || !safeAt(from)) return WHY.wtMove;
+  }
+  if (g.sub === "replace" && !(has(/^(-l|--list)$/) || (!pos.length && flags.every((t) => /^--format=/.test(t))))) return WHY.replace;
   if (g.sub === "branch" && (flags.some((t) => /^-[a-zA-Z]*[fDM]/.test(t)) || has(/^--forc/))) return WHY.branch;
   if (g.sub === "update-ref" || (g.sub === "symbolic-ref" && (pos.length > 1 || has(/^(-d|--de\w*|-m)$/)))) return WHY.ref;
   if (g.sub === "switch") return WHY.sw;
@@ -116,6 +134,7 @@ function gitWhy(info, g) {
   }
   if (g.sub === "clean" && (short("f") || has(/^--f/)) && !(short("n") || has(/^--dry/))) return WHY.tree;
   if (g.sub === "read-tree" && (short("u") || has(/^--reset/))) return WHY.tree;
+  if (g.sub === "read-tree" && !info.genv.GIT_INDEX_FILE) return WHY.idx; // -u 無しでも index ごと入れ替わる (監査 12-26 AU-21 H3)
   if (g.sub === "apply" && (short("R") || has(/^--rev/)) && !pos.length) return WHY.tree;
   if (g.sub === "rm" && pos.some((w) => wide(w, place.base, true))) return WHY.tree;
   if (g.sub === "worktree" && p0 === "remove") {

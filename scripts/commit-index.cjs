@@ -71,6 +71,9 @@ const HOOK_FILE = new RegExp(String.raw`(^|\/)(${PROTECTED.join("|")})$`, "i");
 //   置き場の頭の無い名前だけでも当たる物 (owners.txt・gates-table・known-red・tree-checks-ok)。.claude/hooks の中の書き換えは SessionStart と毎回の照らし (integrity.cjs) が見る
 const HOOK_NAME = new RegExp([...PROTECTED.map((s) => s.replace(/^scripts\\\//, String.raw`(?<![\w-])(?:scripts\/)?`).replace(/\\\//g, String.raw`[\\/]+`)),
   String.raw`(?<![\w-])(owners\.txt|gates-table\.mjs|known-red\.json|tree-checks-ok\.json|check-all-(last|runs)\.json|check-all-day\.txt|check-all-history\.jsonl|pre-deploy-pass\.json)`,
+  // 監査 12-26 AU-21 H9: 置き場ごとの名前 (git mv .claude/hooks …・git rm -r --cached .githooks)。上の形はファイル名 (hooks/<名前>) だけを見ていた。
+  //   字だけの .claude は入れない (一時の置き場・偽の家の .claude を消す手を止めすぎる = テスト集 A2-23-02・R5-1-16g)
+  String.raw`(?<![\w.-])\.(claude[\\/]+hooks|githooks)[\\/]*(?![\w.\\/-])`,
   // 1215-C-01・1215-C-03: .git の中の、見張りを外せる紙 (通った印・worktree ごとの設定・属性)。Edit / Write の道は exiledesk-guard.cjs が同じ名前を見る
   String.raw`(?<![\w-])(exiledesk-passed|config\.worktree|info[\\/]+attributes)(?![\w.-])`].join("|"), "i");
 // 締める向きなら印なしで通す控え (B12): 数が減る・行が減るだけの書き直し (台本が「減った時だけ書き直す」控え = rule-map・sim-rule-map・lint-hex・check-file-lines・check-css-force)

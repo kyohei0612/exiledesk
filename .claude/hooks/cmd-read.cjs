@@ -305,8 +305,8 @@ function walk(cmd, o, fn) {
       const info = of.get(it.seg);
       tr.enter(info);
       const dirs = info.dirs;
-      // GIT_DIR・GIT_WORK_TREE は、前の区切りで決めた物 (export・$env:) とこの区切りの頭の物
-      const text = render([it], "plain"), gv = [...text.matchAll(/(?:^|[\s:])(GIT_DIR|GIT_WORK_TREE)\s*=\s*["']?([^\s"';&|]+)/g)];
+      // GIT_DIR・GIT_WORK_TREE・GIT_INDEX_FILE (別の index の read-tree を通す、監査 12-26 AU-21 H3) は、前の区切りで決めた物 (export・$env:) とこの区切りの頭の物
+      const text = render([it], "plain"), gv = [...text.matchAll(/(?:^|[\s:])(GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE)\s*=\s*["']?([^\s"';&|]+)/g)];
       info.genv = { ...genv, ...Object.fromEntries(gv.map((m) => [m[1], m[2]])) };
       if (gv.length && !info.git) genv = info.genv;
       if (info.data === undefined) { const d = info.pipe.every(isData); info.pipe.forEach((p) => (p.data = d)); }
