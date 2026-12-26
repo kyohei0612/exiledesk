@@ -54,7 +54,7 @@ const recentGems = computed(() => recent.value.map((r) => GEMS.find((x) => x.en 
     <!-- 選ぶ前 -->
     <div v-if="!g.selected.value" class="vw-first">
       <h2 class="vw-first-h">{{ tr("ジェム職人になろう！", "Become a Gem Crafter!") }}</h2>
-      <p class="vw-first-p">{{ tr("レベル 21 · 品質 23% にする 5 つの道を、今の相場で比べます", "Compare 5 routes to level 21 / 23% at today's prices") }}</p>
+      <p class="vw-first-p">{{ tr("レベル 21 · 品質 23% にする 4 つの道を、今の相場で比べます", "Compare 4 routes to level 21 / 23% at today's prices") }}</p>
       <div class="vw-first-in">
         <input ref="inputEl" v-model="g.query.value" type="text" role="combobox" aria-autocomplete="list" aria-controls="vw-gem-list" :aria-expanded="listOpen && g.matches.value.length > 0" :aria-activedescendant="listOpen && g.matches.value.length ? `vw-gem-opt-${hi}` : undefined" spellcheck="false" class="vw-in vw-in-l" :placeholder="tr('まず、作るジェムを選ぶ (名前で探す)', 'First, pick the gem to craft')" @input="onInput" @focus="listOpen = true" @blur="listOpen = false" @keydown="onKey" />
         <ul v-if="listOpen && g.matches.value.length > 0" id="vw-gem-list" ref="listEl" class="vw-list" role="listbox" :aria-label="tr('ジェムの候補', 'Gem matches')"><!-- 候補は listbox / option (③ UX の 11、↑↓ と Enter で選べる・読み上げで候補と分かる) -->
@@ -73,7 +73,9 @@ const recentGems = computed(() => recent.value.map((r) => GEMS.find((x) => x.en 
       </div>
       <CraftSteps compact />
       <p class="vw-first-p">{{ tr("次にジェムの値段 3 つを入れると、一番得な道と期待値が出ます (素材の単価は相場で入っています)", "Then type the 3 gem prices to see the best route and its expected value (material prices come from the market)") }}</p>
-      <p class="vw-dim">{{ tr("ジェム名の横の ★ でお気に入りに入れると、次からは「お気に入り」のタブから前回の値段のまま開けます", "Star a gem to reopen it later from the Favorites tab with the same prices") }}</p>
+      <!-- アプリは売値を覚えない (取引所の値が正、お気に入りの札は監視の記録の最安 = A-36) ので字を分ける (監査 12-26 M19) -->
+      <p v-if="v.app" class="vw-dim">ジェム名の横の ★ でお気に入りに入れると、次からは「お気に入り」のタブから開けます (札の値段は自動ジェム監視の記録の最安)</p>
+      <p v-else class="vw-dim">{{ tr("ジェム名の横の ★ でお気に入りに入れると、次からは「お気に入り」のタブから前回の値段のまま開けます", "Star a gem to reopen it later from the Favorites tab with the same prices") }}</p>
     </div>
 
     <!-- 選んだ後 (1 行) -->

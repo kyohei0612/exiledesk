@@ -37,7 +37,7 @@ const c = computed(() => ({
     <li>
       <div class="vw-how-ic"><img :src="c.vaal.icon || undefined" :alt="c.vaal.name" :title="c.vaal.name" /></div>
       <b>{{ tr("1 段目", "Step 1") }}</b>
-      <p>{{ c.vaal.name }}{{ tr("でコラプト。レベル 21 か品質 23% になれば成功。それ以外はショップに出すか売る", " corrupts it. Level 21 or 23% quality is a success; anything else goes to a vendor or the market") }}</p>
+      <p>{{ c.vaal.name }}{{ tr("でコラプト。レベル 21 か品質 23% になれば成功。それ以外は外れ (売らない前提で計算)", " corrupts it. Level 21 or 23% quality is a success; anything else is a miss (counted as unsold)") }}</p>
     </li>
     <li>
       <div class="vw-how-ic"><img :src="c.crystal.icon || undefined" :alt="c.crystal.name" :title="c.crystal.name" /></div>

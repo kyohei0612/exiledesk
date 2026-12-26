@@ -184,7 +184,7 @@ function toneClass(tone: string): string {
           {{ SORT_NOTE[sortBy] }}記録が増えると自動で並び替わります (見出しを押すと並べ替えが変わります)。
         </p>
         <p v-if="gems.length === 0" class="text-[12px] text-[var(--exile-color-text-tertiary)]">
-          まだ 1 つもありません。ジェムコラプトの賭けでジェムを選び、名前の横の『監視』で入れてください (7 ジェムまで)。
+          まだ 1 つもありません。計算のタブでジェムを選び、ジェムの値段の段の頭の『監視へ +』で入れてください (7 ジェムまで)。
         </p>
         <div v-else class="overflow-x-auto">
           <table class="w-full text-[12px]">
