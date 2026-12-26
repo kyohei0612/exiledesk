@@ -2,6 +2,7 @@
 title: PoE2 Cast Speed Weight: 1 on poe2db, 1,000 in CoE
 description: PoE2 ring Cast Speed has modifier weight 1 on poe2db but 1,000 in Craft of Exile and ExileDesk. That decides whether Omen of Dextral Exaltation + Greater Exalted Orb lands Cast Speed T2+ 4.37% or 0.00% of the time.
 date: 2026-10-22
+updated: 2026-12-26
 tags: poe2db, Craft of Exile, weight, Cast Speed, Gold Ring
 craft: /?base=Gold%20Ring
 image: img/poe2db-cast-speed-weight-og.en.png
@@ -30,6 +31,10 @@ Let's line up poe2db, Craft of Exile and the ExileDesk engine and check.
 - poe2db lists ring Cast Speed at weight **1** on all five tiers, which looks like a placeholder
 - Craft of Exile and ExileDesk use **1,000**. With 1, the T2+ rate falls from 4.37% to 0.00%
 - "It took N tries" misreads the weight by several times unless you know which tier was meant
+:::
+
+:::note Weights since 1.0.1
+The 1.0.1 game patch (2026-12-23) made ring Cast Speed roll more often, so since 2026-12-24 ExileDesk uses a **provisional ×1.25 weight for ring Cast Speed (1,250 on all five tiers)**. poe2db still shows 1, so this is the patch note's ratio applied to the 1.0.0 weight. The numbers in this post were calculated at 1,000 and have not been changed.
 :::
 
 :::tip New to this? Words used here
@@ -76,7 +81,7 @@ Gold Ring suffix weights for Cast Speed, Rarity and all Elemental Resistances (t
 |---|---:|---:|---:|---|
 | poe2db ring page (checked 2026-10-22) | **1** | 1,000 | 800 | Only Cast Speed is far smaller |
 | Craft of Exile (local copy, 2026-10-09) | 1,000 | 1,000 | 800 | All three are normal weights |
-| ExileDesk engine | 1,000 | 1,000 | 800 | Same as Craft of Exile |
+| ExileDesk engine | 1,000 | 1,000 | 800 | Same as Craft of Exile (rings: provisional 1,250 since 1.0.1) |
 
 The only difference is poe2db's Cast Speed.
 
@@ -113,7 +118,7 @@ We haven't used poe2db's 1 since 2026-09-23. Any mod at 1 or less on every tier 
 :::
 
 :::metan happy
-So the current value is 1,000, the same as Craft of Exile.
+So the value is 1,000, the same as Craft of Exile. Since 1.0.1 we multiply it by a provisional ×1.25, which makes 1,250.
 :::
 
 ## How Much the Weight Changes the Odds
@@ -195,7 +200,7 @@ Comparing counts without the tier misreads the weight by several times. Check fi
 - The rates were counted on the engine and have not been compared against in-game results.
 :::
 
-poe2db's ring Cast Speed weight of 1 looks like a placeholder, and ExileDesk uses 1,000, the same as Craft of Exile. When you read a weight, always check its source and its tier first.
+poe2db's ring Cast Speed weight of 1 looks like a placeholder, and ExileDesk builds on 1,000, the same as Craft of Exile (with a provisional ×1.25, 1,250, since 1.0.1). When you read a weight, always check its source and its tier first.
 
 ## Where the Numbers Come From
 
@@ -207,11 +212,16 @@ poe2db's ring Cast Speed weight of 1 looks like a placeholder, and ExileDesk use
 
 ## Try It Yourself
 
-On ExileDesk's [crafting bench](/?base=Gold%20Ring), you can craft a Gold Ring while seeing the odds at weight 1,000.
+On ExileDesk's [crafting bench](/?base=Gold%20Ring), you can craft a Gold Ring while seeing the odds at the current weight (a provisional 1,250 since 1.0.1).
 
 **Related posts**
 
 - [PoE2 Ring Suffix Craft: Annul Misses Early, 400 → 220 div](/en/blog/dont-hoard-misses/)
 - [PoE2 Mod Weights Explained: 5x the Weight Isn't 5x the Odds](/en/blog/custom-mod-weights/)
+
+**Update history**
+
+- 2026-12-26: Added a note that since 1.0.1 ExileDesk uses a provisional ×1.25 weight (1,250) for ring Cast Speed. The numbers in the post (calculated at 1,000) are unchanged.
+- 2026-10-22: Published.
 
 VOICEVOX: Zundamon / Shikoku Metan

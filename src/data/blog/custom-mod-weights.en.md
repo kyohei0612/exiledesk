@@ -2,7 +2,7 @@
 title: PoE2 Mod Weights Explained: 5x the Weight Isn't 5x the Odds
 description: A PoE2 mod's chance is its weight over the total weight. Gold Ring Cast Speed at weight 200, 1,000, 5,000: 1.14%, 5.43%, 22.30%. Why 5x the weight isn't 5x the odds.
 date: 2026-10-22
-updated: 2026-10-31
+updated: 2026-12-26
 tags: weight, odds, Cast Speed, Gold Ring, mod list
 craft: /?base=Gold%20Ring
 ready: true
@@ -30,6 +30,10 @@ Because the number you divide by grows too. We changed the weight three ways on 
 - On a Gold Ring with an Orb of Augmentation, Cast Speed at weight 200, 1,000 and 5,000 rolls 1.14%, 5.43% and 22.30% of the time
 - 5x the weight doesn't give 5x the chance (1,000 → 5,000 is about 4.1x). The bigger the weight, the bigger the gap
 - In the ExileDesk mod list, you can edit a mod's weight yourself and compare the odds
+:::
+
+:::note Weights since 1.0.1
+The 1.0.1 game patch (2026-12-23) made ring Cast Speed roll more often, so since 2026-12-24 ExileDesk uses a **provisional ×1.25 weight for ring Cast Speed (1,250 on all five tiers)**. poe2db still shows 1, so this is the patch note's ratio applied to the 1.0.0 weight. The numbers in this post were calculated at 1,000 and have not been changed.
 :::
 
 :::tip New to this? Words used here
@@ -65,7 +69,7 @@ Here is the chance of Cast Speed when using an Orb of Augmentation on a magic Go
 | Cast Speed weight | Odds table | 4,000 engine rolls | Versus 5x less weight | How it looks |
 |---:|---:|---:|---|---|
 | 200 | **1.14%** | 1.13% | — | Rare |
-| 1,000 (ExileDesk default) | **5.43%** | 5.03% | About 4.8x weight 200 | ExileDesk's current odds |
+| 1,000 (ExileDesk default) | **5.43%** | 5.03% | About 4.8x weight 200 | ExileDesk's odds before 1.0.1 (now a provisional 1,250) |
 | 5,000 | 22.30% | 21.80% | About 4.1x weight 1,000 | More than 1 in 5 |
 
 The odds table and 4,000 engine rolls landed close together.
@@ -88,7 +92,7 @@ PoE2's game data doesn't include mod weights, so every tool takes them from outs
 
 | Mod | How sources differ | Post |
 |---|---|---|
-| Ring Cast Speed | 1 on poe2db, 1,000 in Craft of Exile and ExileDesk | [Cast Speed weight](/en/blog/poe2db-cast-speed-weight/) |
+| Ring Cast Speed | 1 on poe2db, 1,000 in Craft of Exile and ExileDesk (ExileDesk: provisional ×1.25, 1,250, since 1.0.1) | [Cast Speed weight](/en/blog/poe2db-cast-speed-weight/) |
 | Desecrated-only mods | Nobody has measured them; ExileDesk made them equal | [Desecration weights](/en/blog/desecration-weights/) |
 | Omen of Catalysing Exaltation multiplier | No official number | [Catalysing Exaltation multiplier](/en/blog/catalysing-exaltation-multiplier/) |
 
@@ -131,7 +135,7 @@ A mod's chance is its weight over the total weight of everything that can roll. 
 :::fold Show sources (3)
 - Augmentation odds (odds table, 4,000 rolls): ExileDesk engine, check script (2026-10-22, engine team (docs/org/emulator) note 2026-10-22-mod-weight-edit). Engine
 - How the weight field behaves (odds change, Reset all, replay and share): the same note and a local check on screen. Engine
-- Where weights come from (poe2db 1, Craft of Exile 1,000, ExileDesk 1,000 since 2026-09-23): the table in [the Cast Speed weight post](/en/blog/poe2db-cast-speed-weight/). poe2db, Craft of Exile
+- Where weights come from (poe2db 1, Craft of Exile 1,000, ExileDesk 1,000 since 2026-09-23 and a provisional 1,250 since 2026-12-24): the table in [the Cast Speed weight post](/en/blog/poe2db-cast-speed-weight/). poe2db, Craft of Exile
 :::
 
 ## Try It Yourself
@@ -146,6 +150,7 @@ Open a Gold Ring on the ExileDesk [crafting bench](/?base=Gold%20Ring), expand t
 
 **Update history**
 
+- 2026-12-26: Added a note that since 1.0.1 ExileDesk uses a provisional ×1.25 weight (1,250) for ring Cast Speed. The numbers in the post (calculated at 1,000) are unchanged.
 - 2026-10-31: The weight field went live on 2026-10-25, so we removed "not released yet". We refocused the post on how weights change the odds, shortened the implementation details, and added why 5x the weight isn't 5x the chance. We dropped the weight-1 (poe2db) row, which repeats [the Cast Speed weight post](/en/blog/poe2db-cast-speed-weight/). No other numbers changed.
 - 2026-10-22: Published.
 

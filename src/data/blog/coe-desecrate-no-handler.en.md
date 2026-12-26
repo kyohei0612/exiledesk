@@ -2,6 +2,7 @@
 title: PoE2 Craft of Exile Desecrate: No Handler, No Weights
 description: We checked Desecration odds on PoE2 Intelligence gloves (Item Level 82) in Craft of Exile. The 15-mod table has no Weight column, and Desecrate shows "No handler". What the three Ribs show, and how to plan.
 date: 2026-10-22
+updated: 2026-12-26
 tags: Desecration, Craft of Exile, Rib, gloves, weight
 craft: /?base=Sirenscale%20Gloves
 image: img/coe-desecrate-no-handler-og.en.png
@@ -27,7 +28,7 @@ We tried a glove craft with a Desecrated suffix, and only the Desecration step h
 :::
 
 :::summary What you'll learn
-- Craft of Exile lists 15 Desecrated suffixes for Intelligence gloves. The only columns are tiers and modifier level: **no Weight column**
+- Craft of Exile listed 15 Desecrated suffixes for Intelligence gloves (in 0.4, 2026-10-21; 11 as of 1.0). The only columns are tiers and modifier level: **no Weight column**
 - Choosing "Desecrate" plus a bone shows "**No handler for crafting this method**". No Desecration odds are calculated
 - What the bones show, and how to plan a craft that includes Desecration. ExileDesk calculates it with all weights equal
 :::
@@ -72,7 +73,7 @@ Only the Desecrated table is missing the whole Weight column!
 :::
 
 :::metan normal
-The 15 mods match poe2db's glove page: Amanamu 3, Kurgal 5, Ulaman 7.
+The 15 mods matched poe2db's glove page at the time (0.4): Amanamu 3, Kurgal 5, Ulaman 7.
 :::
 
 :::metan normal
@@ -191,7 +192,7 @@ There are 15 mods, so one of them is 1 in 15!
 :::
 
 :::metan troubled
-That's a rough guide if every weight is equal. It comes to about 6.7%, but there's no guarantee. We found no measurements for gloves either.
+That's a rough guide if every weight is equal. And those 15 are the 0.4 table: 1.0 took four out, so it's 11 now. The guide comes to 1 in 11 (about 9.1%), but there's no guarantee. We found no measurements for gloves either.
 :::
 
 :::zundamon normal
@@ -204,7 +205,7 @@ The Omen of the Blackblooded forces a Kurgal mod, but poe2db's text says it's fo
 
 | For your plan | What it means | Why |
 |---|---|---|
-| Desecration hit rate | Any number is an assumption. Rough guide: 1 in 15 (about 6.7%) | No weights, and no measurements for gloves |
+| Desecration hit rate | Any number is an assumption. Rough guide: 1 in 11 (about 9.1%, the 11 mods of 1.0) | No weights, and no measurements for gloves |
 | Narrowing to one family | Not possible on gloves | The Omen of the Blackblooded only works on weapons or jewellery |
 | Choosing a bone | Choose by Item Level limit | At Item Level 82, the Gnawed Rib can't be used. The Ancient Rib's 40 removes no mods |
 
@@ -258,7 +259,7 @@ Craft of Exile tells you which mods Desecration can roll and which bones are all
 - The 15-mod Desecrated table, its columns (tiers and modifier level only), the missing Weight column (the 247 mods are all 1 in the data, as in [the Desecration weights post](/en/blog/desecration-weights/)), "No handler for crafting this method", the three bones' labels and the "Pricing" figures: Craft of Exile's screen (beta.craftofexile.com, Intelligence gloves, Sirenscale Gloves, Item Level 82), 2026-10-21 (poe2db / CoE).
 - The 15-mod breakdown, suffix-only, modifier level 65, the Omen of the Blackblooded text and the Ancient Rib's Minimum Modifier Level 40: poe2db's Intelligence gloves page and its omen and bone pages (poe2db / CoE).
 - Bone prices (6.39 / 6.75 / 4,702 Exalted Orbs): ExileDesk server market prices (2026-10-20).
-- 1 in 15 (about 6.7%): a rough guide assuming equal weights, not a measurement (estimate).
+- 1 in 11 (about 9.1%): a rough guide over the 11 mods of 1.0 (ExileDesk's data, with the mods the 1.0.0 patch notes removed taken out, 2026-12-26), assuming equal weights; not a measurement (estimate).
 - Equal weights: the owner's decision (2026-10-16), the ExileDesk engine (engine).
 :::
 
@@ -271,5 +272,10 @@ Use a Rib on Sirenscale Gloves on the [crafting bench](/?base=Sirenscale%20Glove
 - [PoE2 Desecration Weights: Nobody Knows, So We Made Them Equal](/en/blog/desecration-weights/)
 - [PoE2 Arcane Surge Desecrated Gloves: Where It Rolls and How Often](/en/blog/arcane-surge-desecrated-gloves/)
 - [PoE2 Desecration and Omen of Necromancy: Which Side?](/en/blog/desecration-bone-sides/)
+
+**Update history**
+
+- 2026-12-26: Updated ExileDesk's rough guide for the 1.0 data from 1 in 15 (about 6.7%) to 1 in 11 (about 9.1%); Intelligence gloves now have 11 Desecrated mods. The 15-row Craft of Exile table is still what we saw on 2026-10-21 (0.4).
+- 2026-10-22: Published.
 
 VOICEVOX: Zundamon / Shikoku Metan

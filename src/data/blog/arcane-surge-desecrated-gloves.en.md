@@ -1,13 +1,14 @@
 ---
 title: PoE2 Arcane Surge Desecrated Gloves: Where It Rolls and How Often
-description: In PoE2, the Desecrated Arcane Surge mod (of Kurgal) only rolls on gloves with Intelligence; on Intelligence gloves it is one of 15 Desecrated mods. It appears among the 3 reveal options 7.4% of the time on the ExileDesk engine. Which bone to use, and why Craft of Exile can't calculate it either.
+description: PoE2 Desecrated Arcane Surge: only on Intelligence gloves, one of 11 Desecrated mods in 1.0, and in the 3 reveal options about 10.7% of the time.
 date: 2026-10-22
+updated: 2026-12-26
 tags: Desecration, Arcane Surge, gloves, Rib, Kurgal
 craft: /?base=Sirenscale%20Gloves
 image: img/arcane-surge-desecrated-gloves-og.en.png
 ready: true
 ---
-In PoE2, the Desecrated Arcane Surge mod (of Kurgal: "(10–15)% chance to Gain Arcane Surge when you deal a Critical Hit") rolls only on **gloves with Intelligence** (Intelligence, Strength/Intelligence and Dexterity/Intelligence). On Intelligence gloves it is one of 15 Desecrated mods, and on the ExileDesk engine it appeared among the three reveal options 7.4% of the time.
+In PoE2, the Desecrated Arcane Surge mod (of Kurgal: "(10–15)% chance to Gain Arcane Surge when you deal a Critical Hit") rolls only on **gloves with Intelligence** (Intelligence, Strength/Intelligence and Dexterity/Intelligence). On Intelligence gloves it is one of 11 Desecrated mods as of 1.0, and on the ExileDesk engine it appeared among the three reveal options about 10.7% of the time.
 
 :::zundamon normal
 There's an ES glove craft that fills one suffix with a Desecrated Arcane Surge.
@@ -26,8 +27,8 @@ We recounted on poe2db and Craft of Exile. Let's go through it step by step.
 :::
 
 :::summary What you'll learn
-- Arcane Surge rolls only on gloves with Intelligence (Intelligence, Strength/Intelligence, Dexterity/Intelligence). Intelligence gloves have 15 Desecrated mods
-- You pick one of three options on Reveal, so the odds are not 1/15 but "shows up among the options": **7.40%** on the engine
+- Arcane Surge rolls only on gloves with Intelligence (Intelligence, Strength/Intelligence, Dexterity/Intelligence). Intelligence gloves have 11 Desecrated mods as of 1.0 (15 back in 0.4)
+- You pick one of three options on Reveal, so the odds are not 1/11 but "shows up among the options": **about 10.7%** on the engine
 - A Preserved Rib (6.75 Exalted Orbs) is enough. Craft of Exile can't calculate Desecration weights either
 :::
 
@@ -52,19 +53,21 @@ I heard it only rolls on Intelligence gloves.
 Close. It rolls on any gloves that *include* Intelligence, so Strength/Intelligence and Dexterity/Intelligence gloves get it too.
 :::
 
+The table below is today's 1.0 data, after removing what the 1.0.0 patch notes took off Desecrated gloves.
+
 | Glove attributes | Desecrated mods | Breakdown (Amanamu / Kurgal / Ulaman) | Arcane Surge |
 |---|---:|---|---|
-| Intelligence | 15 | 3 / 5 / 7 | yes |
-| Strength | 11 | 3 / 3 / 5 | no |
-| Dexterity | 13 | 5 / 3 / 5 | no |
-| Strength + Intelligence | 15 | 3 / 5 / 7 | yes |
-| Dexterity + Intelligence | 17 | 5 / 5 / 7 | yes |
-| Strength + Dexterity | 13 | 5 / 3 / 5 | no |
+| Intelligence | 11 | 2 / 5 / 4 | yes |
+| Strength | 8 | 2 / 3 / 3 | no |
+| Dexterity | 10 | 4 / 3 / 3 | no |
+| Strength + Intelligence | 11 | 2 / 5 / 4 | yes |
+| Dexterity + Intelligence | 13 | 4 / 5 / 4 | yes |
+| Strength + Dexterity | 10 | 4 / 3 / 3 | no |
 
 Only gloves with Intelligence get five Kurgal mods, and Arcane Surge is one of them.
 
 :::zundamon surprised
-Not nine at all. Intelligence gloves have 15!
+Not nine at all. Intelligence gloves have 11!
 :::
 
 :::metan normal
@@ -72,7 +75,7 @@ Right. Kurgal's five are Arcane Surge, Cast Speed while on Full Life, Mana Cost 
 :::
 
 :::metan normal
-Craft of Exile also lists 15 Desecrated suffixes for Intelligence gloves (Item Level 82). That matches poe2db.
+Back in 0.4 (2026-10-21), Craft of Exile listed 15 Desecrated suffixes for Intelligence gloves (Item Level 82), matching poe2db at the time. 1.0.0 took four of them out, so it's 11 now.
 :::
 
 :::zundamon normal
@@ -84,15 +87,15 @@ That's the Omen of the Blackblooded. Its poe2db text says "weapon or jewellery,"
 :::
 
 :::metan normal
-So on gloves, you draw from all 15.
+So on gloves, you draw from all 11.
 :::
 
-## The Odds Are Not 1/15 but 7.4% to Show Up Among the Options
+## The Odds Are Not 1/11 but About 10.7% to Show Up Among the Options
 
 An Unrevealed mod from Desecration lets you **pick one of three options** when you Reveal it. So the odds are "how often Arcane Surge is among the three options."
 
 :::zundamon normal
-One out of 15 means 1/15, right?
+One out of 11 means 1/11, right?
 :::
 
 :::metan normal
@@ -128,16 +131,16 @@ We Desecrated Intelligence gloves with full prefixes (Sirenscale Gloves, Item Le
 :::
 
 :::metan happy
-Counting the reveal options 5,000 times, Arcane Surge was there **7.40%** of the time.
+Counting the reveal options 20,000 times, Arcane Surge was there **about 10.7%** of the time (1.0 data; with the 15 mods of 0.4 it was 7.40% over 5,000 tries).
 :::
 
 | How to count | Odds | Why |
 |---|---:|---|
-| One of 15 (1/15) | not used | You pick from three options on Reveal, so this doesn't fit |
-| Among the three options (engine, 5,000 times) | **7.40%** | Assumes all Desecrated-only mods have equal weight |
+| One of 11 (1/11) | not used | You pick from three options on Reveal, so this doesn't fit |
+| Among the three options (engine, 20,000 times) | **about 10.7%** | Assumes all Desecrated-only mods have equal weight |
 
 :::zundamon troubled
-Is 7.40% an actual count on gloves?
+Is 10.7% an actual count on gloves?
 :::
 
 :::metan troubled
@@ -248,17 +251,17 @@ So there are no numbers for Desecration weights anywhere...
 :::
 
 :::note fold Not yet verified (2)
-- 7.40% comes from the engine's assumption that all Desecrated-only mods have equal weight. It is not a count on gloves.
+- About 10.7% comes from the engine's assumption that all Desecrated-only mods have equal weight. It is not a count on gloves.
 - Whether the bone changes what appears in the reveal options is not stated on poe2db or Craft of Exile, and is unverified.
 :::
 
-Arcane Surge rolls only on gloves with Intelligence, and it shows up among the three reveal options 7.40% of the time on the engine. A Preserved Rib is enough, and Omen of Light is the shortcut for removing misses.
+Arcane Surge rolls only on gloves with Intelligence, and it shows up among the three reveal options about 10.7% of the time on the engine (1.0). A Preserved Rib is enough, and Omen of Light is the shortcut for removing misses.
 
 ## Where the Numbers Come From
 
 :::fold Show sources (3)
-- Counts and names by attribute: poe2db's six glove pages. The 15 on Intelligence gloves also match Craft of Exile's screen.
-- 7.40%: the ExileDesk engine, 5,000 tries. It assumes equal weights for Desecrated-only mods; it is not a measurement on gloves.
+- Counts and names by attribute: poe2db's six glove pages (2026-10-21; back in 0.4 Intelligence gloves had 15, matching Craft of Exile's screen). The 1.0 counts were recounted from ExileDesk's data, with the mods the 1.0.0 patch notes removed taken out (2026-12-26).
+- About 10.7%: the ExileDesk engine, 20,000 tries (1.0 data, 2026-12-26, ±0.4%). It assumes equal weights for Desecrated-only mods; it is not a measurement on gloves.
 - Bones: Craft of Exile's screen. Prices: ExileDesk server market (2026-10-20 16:00 UTC).
 :::
 
@@ -271,5 +274,10 @@ You can Desecrate gloves on the [crafting bench](/?base=Sirenscale%20Gloves) to 
 - [PoE2 Energy Shield Gloves Craft: Greater Exalt Beats Perfect](/en/blog/es-gloves-greater-exalt/)
 - [PoE2 Kolr's Hunt Gloves: Where +2 Projectile and Crit Chance Come From](/en/blog/kolrs-hunt-gloves/)
 - [PoE2 Desecration Weights: Nobody Knows, So We Made Them Equal](/en/blog/desecration-weights/)
+
+**Update history**
+
+- 2026-12-26: Updated for the 1.0 data: the Desecrated mod counts on gloves (Intelligence 15 → 11 and so on) and how often Arcane Surge shows up among the reveal options (7.40% → about 10.7%).
+- 2026-10-22: Published.
 
 VOICEVOX: Zundamon / Shikoku Metan

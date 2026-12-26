@@ -2,6 +2,7 @@
 title: PoE2 Desecration Weights: Nobody Knows, So We Made Them Equal
 description: PoE2 desecration weights for Desecrated-only mods are all 1 on poe2db's crafting data and in Craft of Exile. Where the 85/14/1% reveal split comes from (563 ring reveals), and why ExileDesk now treats every mod as equal.
 date: 2026-10-22
+updated: 2026-12-26
 tags: Desecration, weight, Reveal, Craft of Exile, poe2db
 image: img/desecration-weights-og.en.png
 ready: true
@@ -27,7 +28,7 @@ Until recently, it ran on a guess built on a guess: ring measurements stretched 
 :::summary What you'll learn
 - Desecrated-only mod weights are all 1 on poe2db's crafting data and in Craft of Exile. **Nobody knows** the real values
 - The **85/14/1%** reveal split comes from a Reddit user who revealed 563 rings and counted the options
-- In v0.1.528, ExileDesk made the weights **all equal**. On Intelligence gloves, any one Desecrated mod is about 1 in 15 (about 6.7%) as a rule of thumb
+- In v0.1.528, ExileDesk made the weights **all equal**. On Intelligence gloves, any one Desecrated mod is about 1 in 11 (about 9.1%, as of 1.0) as a rule of thumb
 :::
 
 :::tip New to this? Words used here
@@ -59,7 +60,7 @@ But Craft of Exile calculates odds for you, right?
 :::
 
 :::metan normal
-I opened Intelligence gloves there (Sirenscale Gloves, Item Level 82). The Desecrated suffix table listed 15 mods.
+I opened Intelligence gloves there (Sirenscale Gloves, Item Level 82). The Desecrated suffix table listed 15 mods (back in 0.4, 2026-10-21; it's 11 as of 1.0).
 :::
 
 :::metan troubled
@@ -180,22 +181,22 @@ What about Intelligence gloves?
 :::
 
 :::metan normal
-Intelligence gloves have 15 Desecrated mods, all suffixes: Amanamu 3, Kurgal 5, Ulaman 7.
+As of 1.0, Intelligence gloves have 11 Desecrated mods, all suffixes: Amanamu 2, Kurgal 5, Ulaman 4 (there were 15 in 0.4; 1.0.0 took four out).
 :::
 
 :::metan normal
-So any one of them comes up 1 in 15 of the time, about 6.7%, as a rule of thumb.
+So any one of them comes up 1 in 11 of the time, about 9.1%, as a rule of thumb.
 :::
 
 | Desecrated mods on Intelligence gloves | Count | Chance of one mod (equal weights) |
 |---|---:|---|
-| Amanamu | 3 | — |
+| Amanamu | 2 | — |
 | Kurgal | 5 | — |
-| Ulaman | 7 | — |
-| Total | 15 | 1 in 15 (about 6.7%) |
+| Ulaman | 4 | — |
+| Total | 11 | 1 in 11 (about 9.1%) |
 
 :::zundamon happy
-So my target Desecrated mod shows up 6.7% of the time!
+So my target Desecrated mod shows up 9.1% of the time!
 :::
 
 :::metan troubled
@@ -253,9 +254,9 @@ Right now, no real weights for Desecrated-only mods exist anywhere. ExileDesk tr
 - 85/14/1% and ring mod shares (11.8% to 1.2%, 19.4% to 9.8%): a community count on Reddit r/PathOfExile2 (563 ring reveals, Preserved Collarbone). In-game data, but rings only and not recounted by ExileDesk (estimate).
 - Switching from 80/15/5% to 85/14/1%: the owner's decision (2026-10-09), our crafting rule checklist (2026-10-17).
 - All Desecrated-only weights at 1: poe2db crafting data and Craft of Exile data (247 mods in a 2026-10-09 copy) (poe2db / CoE).
-- No weight column in the glove table, the "No handler for crafting this method" message, and the 15 Desecrated mods on Intelligence gloves: Craft of Exile and poe2db glove pages (2026-10-21) (poe2db / CoE).
+- No weight column in the glove table, the "No handler for crafting this method" message, and the 15 Desecrated mods on Intelligence gloves (in 0.4): Craft of Exile and poe2db glove pages (2026-10-21) (poe2db / CoE). The 11 mods and breakdown as of 1.0: recounted from ExileDesk's data, with the mods the 1.0.0 patch notes removed taken out (2026-12-26).
 - Making them all equal: the owner's decision (2026-10-16), changelog v0.1.528 (engine).
-- 1 in 15 (about 6.7%): a rule of thumb assuming equal weights (estimate).
+- 1 in 11 (about 9.1%): a rule of thumb assuming equal weights (estimate).
 - 576 listings: a trade site search (2026-10-09) (in-game).
 :::
 
@@ -267,5 +268,10 @@ Put a bone on a Gold Ring on the [crafting bench](/?base=Gold%20Ring) and Reveal
 
 - [PoE2 Arcane Surge Desecrated Gloves: Where It Rolls and How Often](/en/blog/arcane-surge-desecrated-gloves/)
 - [PoE2 Cast Speed Weight: 1 on poe2db, 1,000 in CoE](/en/blog/poe2db-cast-speed-weight/)
+
+**Update history**
+
+- 2026-12-26: Updated for the 1.0 data: Intelligence gloves now have 11 Desecrated mods instead of 15 (Amanamu 2, Kurgal 5, Ulaman 4), so the rule of thumb for one mod is 1 in 11 (about 9.1%) instead of 1 in 15 (about 6.7%).
+- 2026-10-22: Published.
 
 VOICEVOX: Zundamon / Shikoku Metan

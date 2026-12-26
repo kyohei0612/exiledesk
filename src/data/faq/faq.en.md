@@ -1,7 +1,7 @@
 ---
 title: ExileDesk FAQ | PoE2 Crafting Simulator
 description: Answers to common questions about ExileDesk, the PoE2 crafting emulator: where odds and weights come from, Desecration, Fracturing and Sanctified rules, market prices, data use, phone and English support, and feedback.
-updated: 2026-10-22
+updated: 2026-12-26
 ready: true
 ---
 ## What is ExileDesk?
@@ -22,7 +22,7 @@ Yes. Press R to undo one step at a time, or use "Reset" to start again from the 
 
 ## What is the Spam simulator?
 
-Pick one mod, and it runs augment and chaos spam at Regular, Greater and Perfect grades many times over, to show which route gets there cheapest. On PC you can turn each route on or off and pick 30, 100 or 500 runs (default: both on, 30 runs). Phones run both routes 10 times each. Open it with the "Spam simulator" button on the Craft Stage. A luck test also shows where your own run would rank among the others.
+Pick up to three target mods (any one of them counts as a hit), and it runs augment and chaos spam at Regular, Greater and Perfect grades many times over, to show which route gets there cheapest. On PC you can turn each route on or off and pick 30, 100 or 500 players (default: both on, 30 players). Phones run both routes with 10 players each. Open it with the "Spam simulator" button on the Craft Stage. A luck test also shows where your own run would rank among the other players.
 
 ## Are the chances official values?
 

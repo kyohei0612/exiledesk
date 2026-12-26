@@ -2,6 +2,7 @@
 title: PoE2 Gnawed, Preserved, Ancient Bone: Which to Use
 description: We checked PoE2 desecration bones on poe2db and Craft of Exile. Bones split by slot (Jawbone, Rib, Collarbone); on Ribs, Gnawed works up to Item Level 64 and Ancient has Minimum Modifier Level 40. Prices and which bone is enough.
 date: 2026-10-22
+updated: 2026-12-26
 tags: Desecration, bones, Ancient Rib, Preserved Rib, Craft of Exile
 image: img/desecration-bone-types-og.en.png
 ready: true
@@ -132,7 +133,7 @@ A floor of 40 cuts the weak Desecrated mods, so it's a win!
 :::
 
 :::metan normal
-On Intelligence gloves, nothing gets cut. There are 15 Desecrated mods, and **every one is modifier level 65 with a single tier**.
+On Intelligence gloves, nothing gets cut. There are 11 Desecrated mods as of 1.0 (15 back in 0.4), and **every one is modifier level 65 with a single tier**.
 :::
 
 | Intelligence glove Desecrated mods | Count | Modifier level | Tiers | With an Ancient Rib (floor 40) |
@@ -234,7 +235,7 @@ Bones split into three slots and three grades, and the grades differ only in lev
 :::fold Show sources (5)
 - What each slot's bone desecrates and the Altered Collarbone text: in-game item descriptions (ExileDesk's currency text table, poe2db) (poe2db / CoE).
 - Gnawed Rib Item Level 64 cap, no restriction on the Preserved Rib, Ancient Rib Minimum Modifier Level 40: Craft of Exile bone hovers (Gloves (INT), Sirenscale Gloves, Item Level 82, 2026-10-21); the level 40 floor also matches poe2db (poe2db / CoE).
-- 15 Desecrated mods on Intelligence gloves, all modifier level 65 with one tier: poe2db's Intelligence gloves page and Craft of Exile's Desecrated suffix list (poe2db / CoE).
+- Desecrated mods on Intelligence gloves, all modifier level 65 with one tier: poe2db's Intelligence gloves page and Craft of Exile's Desecrated suffix list (15 mods back in 0.4, 2026-10-21) (poe2db / CoE). The 11 mods as of 1.0: recounted from ExileDesk's data, with the mods the 1.0.0 patch notes removed taken out (2026-12-26).
 - Prices: poe2db in-page trade rates (2026-10-21, direction estimated) and the ExileDesk server prices (2026-10-20) (estimate).
 - ExileDesk's handling: changelog v0.1.467, v0.1.531, v0.1.508 (engine).
 :::
@@ -248,5 +249,10 @@ Try different bones on Sirenscale Gloves on the [crafting bench](/?base=Sirensca
 - [PoE2 Desecration and Omen of Necromancy: Which Side?](/en/blog/desecration-bone-sides/)
 - [PoE2 Craft of Exile Desecrate: No Handler, No Weights](/en/blog/coe-desecrate-no-handler/)
 - [PoE2 Arcane Surge Desecrated Gloves: Where It Rolls and How Often](/en/blog/arcane-surge-desecrated-gloves/)
+
+**Update history**
+
+- 2026-12-26: Updated for the 1.0 data: Intelligence gloves now have 11 Desecrated mods instead of 15 (still all modifier level 65 with one tier).
+- 2026-10-22: Published.
 
 VOICEVOX: Zundamon / Shikoku Metan
