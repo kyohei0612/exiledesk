@@ -32,7 +32,8 @@ const canSave = computed(() => !s.replay.value && !!s.item.value);
 const inMaking = computed(() => s.log.value.length > 0 || s.startMods.value.length > 0 || !!s.startPlaced.value);
 const askOpen = ref<string | null>(null);
 // ベースを変えた・白に戻した後は、もう保存から来た品ではない (開く時は確かめる)
-watch(() => [s.base.value, s.log.value.length === 0 && s.startMods.value.length === 0], () => { if (!opening) cameFromSave.value = null; });
+// (源は 1 つずつ。配列を返す getter にすると手を打つたびに新しい配列で動き、保存から来た印が毎回消えていた)
+watch([() => s.base.value, () => s.log.value.length === 0 && s.startMods.value.length === 0], () => { if (!opening) cameFromSave.value = null; });
 let opening = false;
 const askDel = ref<string | null>(null);
 const RARITY = { normal: ["ノーマル", "Normal"], magic: ["マジック", "Magic"], rare: ["レア", "Rare"], unique: ["ユニーク", "Unique"] } as const;
