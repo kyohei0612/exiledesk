@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.54",
+  "date": "2026-12-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュに「アイテムの保存」を足しました。今の品に名前を付けて保存し、一覧から開いてそこから打ち直せます。ウェイストーンに絵を付け、ベース選びでは MOD の帯ごとにまとめました。",
+    "en": "Added \"Save item\" to the emulator: name and save the current item, then reopen it from the list to keep crafting from there. Waystones now have art and are grouped by mod band in the base picker."
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ツリーで削減のカオスなどが外れの MOD を同じ MOD の高いティアに付け替えた時、「行き先と中身が違います」で止まる人が出ていたのを直しました。",
+    "en": "Fixed runs stopping with \"the result doesn't match the next box\" in the tree when an omen-guided Chaos Orb replaced a missed mod with a higher tier of the same mod."
+   }
+  ]
+ },
+ {
   "v": "1.0.53",
   "date": "2026-12-26",
   "items": [
@@ -790,24 +808,6 @@
     "area": "",
     "text": "コスメティックの一覧で「すべての種類」を ExileDesk に登録が新しい順にし、並び順 (発売日・名前・値段など) を選べるようにしました",
     "en": "The Cosmetics list now shows \"All types\" with the most recently added items first, and you can choose the sort order (release date, name, price and more)"
-   }
-  ]
- },
- {
-  "v": "1.0.14",
-  "date": "2026-12-16",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "コスメティックの一覧 (PoE2 で使える PoE1 のスキン) に、180 件以上を足しました (1.0 で使えるようになった物など)",
-    "en": "Added 180+ items to the Cosmetics list (PoE1 skins usable in PoE2), including ones that became usable with 1.0"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "同じ一覧の一部の日本語の名前を poe2db の表記に直し、poe2db から無くなった 1 件を外しました",
-    "en": "In the same list, updated some Japanese item names to match poe2db and removed one item that poe2db no longer lists"
    }
   ]
  }

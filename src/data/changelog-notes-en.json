@@ -1,4 +1,8 @@
 {
+  "1.0.54": [
+    "Added \"Save item\" to the emulator: name and save the current item, then reopen it from the list to keep crafting from there. Waystones now have art and are grouped by mod band in the base picker.",
+    "Fixed runs stopping with \"the result doesn't match the next box\" in the tree when an omen-guided Chaos Orb replaced a missed mod with a higher tier of the same mod."
+  ],
   "1.0.53": [
     "Waystones (tiers 1-16) can now be picked and crafted in the emulator. A rewards panel above the item shows how waystone quantity, pack size and the other rewards add up as you add mods."
   ],
