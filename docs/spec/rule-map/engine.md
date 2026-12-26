@@ -47,7 +47,7 @@
 | E-18d | 印 | src/services/items/base-catalog.ts:UNIQUE_ONLY |
 | E-18e | 印 | scripts/build-base-art-from-client.mjs:want・src/services/craft-stage/apply-currency.ts:applyCurrency・src/services/craft-stage/spec/judge.ts:noIlvl・src/services/craft-stage/stage-core.ts:hasQuality・src/services/htc/client-100-bases.ts:TABLET_ART ほか 8 |
 | E-18f | 印 | scripts/build-htc-price-keys-from-client.mjs:CURRENCY・src/services/craft-stage/apply-currency.ts:applyInner・src/services/craft-stage/apply-tablet.ts:(頭)・src/services/craft-stage/apply-tablet.ts:TABLET_INFUSER_OUTCOMES・src/services/craft-stage/stage-props.ts:uses ほか 6 |
-| E-18g | 印 | scripts/_waystone-check-entry.ts:(頭)・scripts/build-waystone-bases.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:want ほか 10 |
+| E-18g | 印 | scripts/_waystone-check-entry.ts:(頭)・scripts/build-waystone-bases.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:want ほか 11 |
 | E-18h | 印 | scripts/check-waystone.mjs:want・src/services/craft-stage/apply-waystone.ts:(頭)・src/services/craft-stage/apply-waystone.ts:WAYSTONE_REWARDS・src/services/craft-stage/apply-waystone.ts:waystoneRewardsOf・src/views/craft-stage/StageHistory.vue:rewardDiff ほか 1 |
 | E-18i | 印 | scripts/check-waystone.mjs:want・src/services/craft-stage/aim-odds.ts:omenSets・src/services/craft-stage/apply-currency.ts:way・src/services/craft-stage/apply-waystone.ts:(頭)・src/services/craft-stage/apply-waystone.ts:grantsReward ほか 11 |
 | E-18j | 印 | scripts/_waystone-check-entry.ts:(頭)・scripts/build-waystone-bases.mjs:(頭)・scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-waystone.mjs:(頭)・scripts/check-waystone.mjs:v ほか 6 |

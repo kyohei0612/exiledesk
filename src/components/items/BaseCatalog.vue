@@ -58,10 +58,24 @@ const WAYSTONE_FAM = "ウェイストーン";
 // ウェイストーンも同じ (16 ティアを全部並べる。エミュだけ = waystones、M-16d)
 const JOINED = new Set(["ジュエル", TABLET_FAM, WAYSTONE_FAM]);
 const joined = computed(() => !!family.value && JOINED.has(family.value.name));
+/**
+ * ウェイストーンは 16 ティアを並べず、MOD の帯 4 つ (ティア 1〜5 / 6〜10 / 11〜15 / 16、E-18g) で 1 枚ずつ。並びは 11〜15 → 16 → 6〜10 → 1〜5、
+ * 押すとその帯の一番上のティア (15・16・10・5) を白から (オーナー 12-26「ウェイストーンは同じMOD帯でまとめてくれ」「ティア15から表示して欲しいな」、M-16d)。
+ * 名前は帯 (日本語は帯の名前、英語は選ぶティアの名前のまま = 押した時の鍵)
+ */
+const WAYSTONE_BANDS: ReadonlyArray<readonly [string, number]> = [["Waystones_high", 15], ["Waystones_highest", 16], ["Waystones_medium", 10], ["Waystones_low", 5]];
+function waystoneBands(): CatalogRowT[] {
+  const bandJa = new Map(family.value!.variants.map((v) => [v.cls, v.label] as const));
+  return WAYSTONE_BANDS.flatMap(([c, tier]) => {
+    const b = all.value.find((x) => x.cls === c && x.en === `Waystone (Tier ${tier})`);
+    return b ? [{ ...b, ja: bandJa.get(c) ?? b.ja }] : [];
+  });
+}
 const list = computed(() => {
   const q = query.value.trim().toLowerCase();
   if (q) return all.value.filter((b) => b.ja.toLowerCase().includes(q) || b.en.toLowerCase().includes(q)).slice(0, 80);
   if (joined.value) {
+    if (family.value!.name === WAYSTONE_FAM) return waystoneBands();
     const order = family.value!.variants.map((v) => v.cls);
     return all.value.filter((b) => order.includes(b.cls)).sort((a, b) => order.indexOf(a.cls) - order.indexOf(b.cls));
   }
@@ -129,7 +143,7 @@ const artOf = (en: string): string | null => baseArt(en) ?? gemArt(en);
 /** 部位のタイルの絵 = その部位の一番高いレベルのベースの絵 (ゲーム内の絵) */
 /** 部位のタイルの絵を決めて出すベース (2026-10-12 オーナーが選んだ: ジュエル = ダイヤモンド、指輪 = ブリーチリング、ベルト = 招来、アミュレット = 不在 (コロナは指輪に見える)、バックラー = ブレードガード、フォーカス = カルト信者、盾 = 貴族のタワーシールド、スタッフ = 鐘鳴、タリスマン = 雷、セプター = ラトリング、片手メイス = フランジ) */
 const FAM_ART: Record<string, string> = {
-  ジュエル: "Diamond", 石板: "Breach Tablet", 指輪: "Breach Ring", ベルト: "Invoking Belt", アミュレット: "Absent Amulet", バックラー: "Bladeguard Buckler", フォーカス: "Cultist Focus",
+  ジュエル: "Diamond", 石板: "Breach Tablet", ウェイストーン: "Waystone (Tier 15)", 指輪: "Breach Ring", ベルト: "Invoking Belt", アミュレット: "Absent Amulet", バックラー: "Bladeguard Buckler", フォーカス: "Cultist Focus",
   盾: "Noble Tower Shield", スタッフ: "Chiming Staff", タリスマン: "Thunder Talisman", セプター: "Rattling Sceptre", 片手メイス: "Flanged Mace",
 };
 /**
