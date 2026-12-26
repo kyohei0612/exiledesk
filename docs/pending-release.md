@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| ツリーで削減のカオスなどが外れの MOD を同じ MOD の高いティアに付け替えた時に止まる人が出た (要望 38511547、S-21b2・hand C6、シミュ部長) | c598b8ae5 | ツリーで削減のカオスなどが外れの MOD を同じ MOD の高いティアに付け替えた時、「行き先と中身が違います」で止まる人が出ていたのを直しました。 | Fixed runs stopping with "the result doesn't match the next box" in the tree when an omen-guided Chaos Orb replaced a missed mod with a higher tier of the same mod. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
