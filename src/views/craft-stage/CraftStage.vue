@@ -363,7 +363,7 @@ function pickMode(m: typeof s.mode.value): void {
           <div class="max-h-[200px] overflow-y-auto pr-1"><StageHistory /></div>
           <!-- 手を押すと戻れる事を指の端末にも出す (PC は乗せた時の文)。50 手より前へは戻れないので、戻りたい所は「保存」(M-15c)。要望 939d54db -->
           <p v-if="s.log.value.length && !s.replay.value" data-history-hint class="px-1 pt-1 text-[11px] opacity-60" :class="histCut ? '' : 'md:hidden'">
-            <span class="md:hidden">{{ tr("手を押すとその手の直後に戻ります。", "Tap a step to go back to right after it. ") }}</span><span v-if="histCut">{{ tr("50 手より前へは戻れません。戻りたい所は「アイテムの保存」で残せます", "Steps before the last 50 can't be reached; use “Save item” to keep a point to come back to") }}</span>
+            <span class="md:hidden">{{ tr("手を押すとその手の直後に戻ります。", "Tap a step to go back to right after it. ") }}</span><span v-if="histCut">{{ tr("50 手より前へは戻れません。戻りたい所は「アイテムの保存・一覧」で残せます", "Steps before the last 50 can't be reached; use “Saved items” to keep a point to come back to") }}</span>
           </p>
         </div>
       </div>

@@ -88,9 +88,9 @@ function del(r: StageSave): void {
 
 <template>
   <button type="button" data-stage-saves-open class="g-btn sm shrink-0" :title="tr('今のアイテムを保存する・保存したアイテムを開く', 'Save this item, or open a saved one')" @click="show">
-    <Icon name="save" class="size-3.5" />{{ tr("アイテムの保存", "Save item") }}<span v-if="stageSaves.length" class="tabular-nums opacity-60">{{ stageSaves.length }}</span>
+    <Icon name="save" class="size-3.5" />{{ tr("アイテムの保存・一覧", "Saved items") }}<span v-if="stageSaves.length" class="tabular-nums opacity-60">{{ stageSaves.length }}</span>
   </button>
-  <ModalShell :open="open" :title="tr('アイテムの保存', 'Saved items')" width="w-full max-w-[26rem]" body-class="flex min-h-0 flex-col gap-2 px-3 py-2" @close="close">
+  <ModalShell :open="open" :title="tr('アイテムの保存・一覧', 'Saved items')" width="w-full max-w-[26rem]" body-class="flex min-h-0 flex-col gap-2 px-3 py-2" @close="close">
     <div data-stage-saves-new class="flex min-w-0 flex-wrap items-center gap-1.5">
       <input
         ref="nameInput" v-model="name" type="text" maxlength="60" data-stage-saves-name

@@ -122,5 +122,5 @@ export const SAVE_EMU = {
   row: "M-15c",
   key: "exiledesk.stage.saves.v1",
   cap: 15,
-  words: ["アイテムの保存", "15 個まで", "exiledesk.stage.saves.v1", "2 タップ", "playBack"],
+  words: ["アイテムの保存・一覧", "15 個まで", "exiledesk.stage.saves.v1", "2 タップ", "playBack"],
 } as const;
