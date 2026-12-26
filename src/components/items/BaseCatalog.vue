@@ -20,6 +20,7 @@ import type { PatchData } from "../../vendor/poe2htc/engine/types";
 import popularData from "../../data/popular-bases.json";
 import { cameByTab, justPickedBase, markBasePick } from "../../utils/tab-arrive";
 import { vFitText } from "../../utils/fit-text";
+import { waystoneBaseOfTier } from "../../services/craft-stage/engine";
 
 /** popular: 一番上に「人気のベース」の段を出す (初めての人のベース選び。2026-10-11 オーナー「解析で人気のベースをそのまま選択させる」) */
 const props = defineProps<{ data: PatchData | null; selected?: string | null; extras?: boolean; note?: (en: string) => string; height?: string; popular?: boolean; /** 開いているのは人が選んだベースでない (シミュの白紙の木の既定の金の指輪)。上のタブで来ても送らない */ notChosen?: boolean; /** 選べないベース: 文を返したらカードを灰色・その文をホバー (スマホはカードの下)・押しても選ばない (U-16。シミュのジュエル start C9) */ lock?: (en: string) => string | null; /** 石板 8 種も出す (エミュだけ。渡さなければ今と同じ、M-16c) */ tablets?: boolean; /** ウェイストーン 16 ティアも出す (エミュだけ、M-16d) */ waystones?: boolean }>();
@@ -34,8 +35,7 @@ const count = computed(() => {
 /** 今の種類。selected が空文字 = 未選択の時は種類も選ばない (クラフトステージのシミュレーションのリセット後・最初。2026-10-05) */
 const cls = ref<string | null>(all.value.find((b) => b.en === props.selected)?.cls ?? (props.selected === "" ? null : "Rings"));
 const query = ref("");
-/** 部位のタイルを元のベースの絵に・光と粒なし (チェック。このブラウザに覚える) */
-const PLAIN_KEY = "exiledesk.baseTiles.plain";
+const PLAIN_KEY = "exiledesk.baseTiles.plain"; // 部位のタイルを元のベースの絵に・光と粒なし (チェック。このブラウザに覚える)
 const plainArt = ref((() => { try { return localStorage.getItem(PLAIN_KEY) === "1"; } catch { return false; } })());
 watch(plainArt, (v) => { try { localStorage.setItem(PLAIN_KEY, v ? "1" : "0"); } catch { /* 覚えられなくても動く */ } });
 /**
@@ -52,10 +52,8 @@ const popularTop = computed(() => [...all.value].filter((b) => hot.value.has(b.e
  * 高い方を押したアイコンの近くに (2026-10-10 オーナー「アイコンに近い方をレベルが高い順で、近くて即押しやすい方がいい」。前は低い順)
  */
 /** 札で分けずに、押したら中のベースを全部並べる部位 (2026-10-11 オーナー「ジュエル押したら全部出しておけ」)。並びは札の順 */
-const TABLET_FAM = "石板";
-// 石板も同じ (8 種を全部並べる。エミュだけ = tablets、M-16c)
-const WAYSTONE_FAM = "ウェイストーン";
-// ウェイストーンも同じ (16 ティアを全部並べる。エミュだけ = waystones、M-16d)
+const TABLET_FAM = "石板"; // 石板も同じ (8 種を全部並べる。エミュだけ = tablets、M-16c)
+const WAYSTONE_FAM = "ウェイストーン"; // ウェイストーンも同じ (16 ティアを全部並べる。エミュだけ = waystones、M-16d)
 const JOINED = new Set(["ジュエル", TABLET_FAM, WAYSTONE_FAM]);
 const joined = computed(() => !!family.value && JOINED.has(family.value.name));
 /**
@@ -67,7 +65,7 @@ const WAYSTONE_BANDS: ReadonlyArray<readonly [string, number]> = [["Waystones_hi
 function waystoneBands(): CatalogRowT[] {
   const bandJa = new Map(family.value!.variants.map((v) => [v.cls, v.label] as const));
   return WAYSTONE_BANDS.flatMap(([c, tier]) => {
-    const b = all.value.find((x) => x.cls === c && x.en === `Waystone (Tier ${tier})`);
+    const b = all.value.find((x) => x.cls === c && x.en === waystoneBaseOfTier(tier));
     return b ? [{ ...b, ja: bandJa.get(c) ?? b.ja }] : [];
   });
 }
@@ -140,10 +138,9 @@ const families = computed((): Array<{ ja: string; en: string; fams: Family[] }> 
 const ARMOUR = new Set(["手袋", "靴", "鎧", "兜"]);
 /** ベースの絵 (スキルジェムはジェムの絵) */
 const artOf = (en: string): string | null => baseArt(en) ?? gemArt(en);
-/** 部位のタイルの絵 = その部位の一番高いレベルのベースの絵 (ゲーム内の絵) */
-/** 部位のタイルの絵を決めて出すベース (2026-10-12 オーナーが選んだ: ジュエル = ダイヤモンド、指輪 = ブリーチリング、ベルト = 招来、アミュレット = 不在 (コロナは指輪に見える)、バックラー = ブレードガード、フォーカス = カルト信者、盾 = 貴族のタワーシールド、スタッフ = 鐘鳴、タリスマン = 雷、セプター = ラトリング、片手メイス = フランジ) */
+/** 部位のタイルの絵 = その部位の一番高いレベルのベースの絵 (ゲーム内の絵)。下は絵を決めて出すベース (ウェイストーン = 帯の先頭のティア 15、M-16d。2026-10-12 オーナーが選んだ: ジュエル = ダイヤモンド、指輪 = ブリーチリング、ベルト = 招来、アミュレット = 不在 (コロナは指輪に見える)、バックラー = ブレードガード、フォーカス = カルト信者、盾 = 貴族のタワーシールド、スタッフ = 鐘鳴、タリスマン = 雷、セプター = ラトリング、片手メイス = フランジ) */
 const FAM_ART: Record<string, string> = {
-  ジュエル: "Diamond", 石板: "Breach Tablet", ウェイストーン: "Waystone (Tier 15)", 指輪: "Breach Ring", ベルト: "Invoking Belt", アミュレット: "Absent Amulet", バックラー: "Bladeguard Buckler", フォーカス: "Cultist Focus",
+  ジュエル: "Diamond", 石板: "Breach Tablet", ウェイストーン: waystoneBaseOfTier(WAYSTONE_BANDS[0]![1])!,指輪: "Breach Ring", ベルト: "Invoking Belt", アミュレット: "Absent Amulet", バックラー: "Bladeguard Buckler", フォーカス: "Cultist Focus",
   盾: "Noble Tower Shield", スタッフ: "Chiming Staff", タリスマン: "Thunder Talisman", セプター: "Rattling Sceptre", 片手メイス: "Flanged Mace",
 };
 /**
