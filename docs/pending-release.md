@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| エミュのアイテムの保存 (シミュの保存と同じ形、要望 939d54db、M-15c)・工程の 50 手の頭の名前と一言・ウェイストーンの絵と MOD の帯 4 つ (M-16d)、見た目 OK 待ち | 4d8207387・2dddfa03c・c908e1b7b・06cd39665・083089fc7 | エミュに「アイテムの保存」を足しました。今の品に名前を付けて保存し、一覧から開いてそこから打ち直せます。ウェイストーンに絵を付け、ベース選びでは MOD の帯ごとにまとめました。 | Added "Save item" to the emulator: name and save the current item, then reopen it from the list to keep crafting from there. Waystones now have art and are grouped by mod band in the base picker. |
 | ツリーで削減のカオスなどが外れの MOD を同じ MOD の高いティアに付け替えた時に止まる人が出た (要望 38511547、S-21b2・hand C6、シミュ部長) | c598b8ae5 | ツリーで削減のカオスなどが外れの MOD を同じ MOD の高いティアに付け替えた時、「行き先と中身が違います」で止まる人が出ていたのを直しました。 | Fixed runs stopping with "the result doesn't match the next box" in the tree when an omen-guided Chaos Orb replaced a missed mod with a higher tier of the same mod. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
