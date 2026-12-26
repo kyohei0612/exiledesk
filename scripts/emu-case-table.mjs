@@ -67,6 +67,7 @@ export function wordGaps(t, text) {
   for (const k of Object.keys(t.QUALITY_HOLD)) want.push(["M-51", holdWords(t, k), `M-51 の ${k} = ${t.QUALITY_HOLD[k]}`]);
   for (const w of t.TABLET_EMU.words) want.push([t.TABLET_EMU.row, w, "M-16c の石板"]);
   for (const w of t.WAYSTONE_EMU.words) want.push([t.WAYSTONE_EMU.row, w, "M-16d のウェイストーン"]);
+  for (const w of t.SAVE_EMU.words) want.push([t.SAVE_EMU.row, w, "M-15c のアイテムの保存"]);
   const B = t.BLOOD_SECTION;
   for (const w of [`「${B.ja}」`, `"${B.en}"`, ...B.words]) want.push([B.row, w, "M-43 のブラッド MOD の節"]);
   const bad = [];
@@ -149,7 +150,22 @@ export async function codeGaps(t, root = ROOT) {
   const up = wc.sums.every((v, i) => i === 0 || v > wc.sums[i - 1]);
   if (up !== W.rewardsUp) bad.push(`M-16d 変成 → 王者 → 高貴 のご褒美の合計 ${wc.sums.join(" → ")} が上がり続けない (waystoneRewardsOf)`);
   note.push(`M-16d ウェイストーン ${wc.emu} ティア・ご褒美 ${wc.sums.join("→")}`);
+  // M-15c アイテムの保存 (12-26): 置き場の鍵・15 個 (シミュのレシピと同じ数) をファイルの字で
+  bad.push(...saveGaps(t.SAVE_EMU, root));
+  note.push(`M-15c アイテムの保存 ${t.SAVE_EMU.cap} 個`);
   return { bad, note };
+}
+
+/** M-15c: stage-saves.ts の KEY・SAVE_CAP とシミュの RECIPE_CAP (tree-room.ts) が表と同じか */
+export function saveGaps(S, root = ROOT) {
+  const bad = [];
+  const src = readFileSync(path.join(root, "src/state/emulator/stage-saves.ts"), "utf8");
+  const sim = readFileSync(path.join(root, "src/state/simulator/tree-room.ts"), "utf8");
+  const key = /const KEY = "([^"]+)"/.exec(src)?.[1], cap = Number(/SAVE_CAP = (\d+)/.exec(src)?.[1]), simCap = Number(/RECIPE_CAP = (\d+)/.exec(sim)?.[1]);
+  if (key !== S.key) bad.push(`M-15c 置き場の鍵 ${key} ≠ 表 ${S.key} (stage-saves.ts の KEY)`);
+  if (cap !== S.cap) bad.push(`M-15c 保存できる数 ${cap} ≠ 表 ${S.cap} (SAVE_CAP)`);
+  if (simCap !== S.cap) bad.push(`M-15c シミュのレシピの数 ${simCap} とアイテムの保存の数 ${S.cap} が違う (RECIPE_CAP、M-15c はシミュと同じ数)`);
+  return bad;
 }
 
 /** src のどこが modListFor に blood を頼むか (vue の :blood= と modListFor(…blood…))。passOnly と via 以外にあれば・passOnly / via に無ければ違い */

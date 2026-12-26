@@ -29,7 +29,7 @@
 | M-13 | 印 | src/state/craft-stage.ts:undoOmensTo |
 | M-14 | 印 | src/state/craft-stage.ts:undoOmensTo・src/state/emulator/omen-memory.ts:useOmenMemory・src/views/craft-stage/CraftStage.vue:HELD_KEEP |
 | M-15 | 印 | src/views/craft-stage/StageHistory.vue:cutAt・src/views/craft-stage/StageHistory.vue:<template> |
-| M-15c | 印 | src/state/emulator/emu-case-table.ts:SAVE_EMU・src/state/emulator/stage-saves.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template>・src/views/craft-stage/StageSaves.vue:<template>・src/views/craft-stage/use-stage-keep.ts:PlayBackSpec ほか 3 |
+| M-15c | 印 | scripts/emu-case-table.mjs:codeGaps・scripts/emu-case-table.mjs:saveGaps・src/state/emulator/emu-case-table.ts:SAVE_EMU・src/state/emulator/stage-saves.ts:(頭)・src/views/craft-stage/CraftStage.vue:<template> ほか 5 |
 | M-16 | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16c | 印 | scripts/_emu-case-entry.ts:tabletCases・scripts/emu-case-table.mjs:T・src/components/for-share/item/StageItemCard.vue:<template>・src/components/items/BaseCardGrid.vue:<template>・src/components/items/BaseCatalog.vue:props ほか 9 |
