@@ -33,8 +33,9 @@ function goalOnly(data: PatchData, doc: TreeDoc, at: string, before: StageItem, 
   const hits = hitAimsOf(doc, at), goal = missAims(data, doc.memoAims);
   const t = hits.length ? missAims(data, hits) : null;
   const out = t ? marks.filter((g) => held(after, g.modId)).map((g) => { const m = held(before, g.modId); return !g.aimed && m && !isMissMod(m, t, before) ? { ...g, aimed: true } : g; }) : marks.filter((g) => held(after, g.modId));
-  // 新しく付いた完成形の狙い: 狙い無しの手は全部、☑ のある手は ☑ に無い狙いだけ (S-21b2「☑ に無い狙いの手」。11-28 木 oqNt1q3Z の 8 段目、☑ 詠唱速度のカオスで火ダメージが付いた人が木の不具合で止まった)
-  for (const m of modsOf(after)) if (!held(before, m.modId) && !m.fractured && !m.unrevealed && !isMissMod(m, goal, after) && (!t || isMissMod(m, t, after))) out.push({ box: at, modId: m.modId, aimed: false });
+  // 新しく付いた完成形の狙い: 狙い無しの手は全部、☑ のある手は ☑ に無い狙いだけ (S-21b2「☑ に無い狙いの手」。11-28 木 oqNt1q3Z の 8 段目、☑ 詠唱速度のカオスで火ダメージが付いた人が木の不具合で止まった)。
+  // 「新しく」= 打つ前に同じ MOD が無い か、あっても狙いのティアに届かない外れだった (要望 38511547: ☑ 冷気だけの削減カオスで雷耐性 T3 が消えて T1 が付き、印が付かず木の不具合で止まった)
+  for (const m of modsOf(after)) { const was = held(before, m.modId); if ((!was || isMissMod(was, goal, before)) && !m.fractured && !m.unrevealed && !isMissMod(m, goal, after) && (!t || isMissMod(m, t, after)) && !out.some((g) => sameModId(g.modId, m.modId))) out.push({ box: at, modId: m.modId, aimed: false }); }
   return out;
 }
 
