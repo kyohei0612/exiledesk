@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
 import { itemLevelKey } from "../../services/emulator/emu-engine";
-import { allMods, inGroup, ITEM_LEVEL_SET, SANCTIFIED_REASON } from "../../services/craft-stage/engine";
+import { allMods, inGroup, isWaystone, waystoneBaseOfTier, waystoneTierOf, ITEM_LEVEL_SET, SANCTIFIED_REASON } from "../../services/craft-stage/engine";
 import { ARMED_CLASS, useArmed } from "../../utils/use-armed";
 import { tr } from "../../i18n/lang";
 import { inLesson } from "../tutorial/course-entry";
@@ -57,9 +57,13 @@ function setIlvl(lv: number): void {
   if (lv !== curIlvl.value) s.use(itemLevelKey(lv));
 }
 /** アイテムレベルの欄を出さないベース: ジュエル (M-05) と石板 (M-16c、エンジンはアイテムレベルを見ない = E-18e) */
-const jewelBase = computed(() => !!s.item.value && (inGroup(s.item.value.cls.category, "jewel") || inGroup(s.item.value.cls.category, "tablet")));
-/** 欄に出すベース (M-16c): 石板は古代のインフューザーで別の種類になるので今の品のベース。ほかは選んだベース */
-const shownBase = computed(() => (s.item.value && inGroup(s.item.value.cls.category, "tablet") ? s.item.value.base : s.base.value));
+const jewelBase = computed(() => !!s.item.value && (inGroup(s.item.value.cls.category, "jewel") || inGroup(s.item.value.cls.category, "tablet") || isWaystone(s.item.value)));
+/** 欄に出すベース (M-16c・M-16d): 石板は古代のインフューザー、ウェイストーンはヴァールで別の種類 / ティアになるので今の品のベース。ほかは選んだベース */
+const shownBase = computed(() => (s.item.value && (inGroup(s.item.value.cls.category, "tablet") || isWaystone(s.item.value)) ? s.item.value.base : s.base.value));
+/** M-16d ウェイストーンはアイテムレベルの欄の代わりにティア 1〜16 (選ぶとそのティアのウェイストーンを白から = ベースを変えるのと同じ。中身はエンジンの waystoneTierOf・waystoneBaseOfTier) */
+const wsTier = computed(() => (s.item.value ? waystoneTierOf(s.item.value) : null));
+const WS_TIERS = Array.from({ length: 16 }, (_, i) => i + 1);
+function setWsTier(t: number): void { const en = waystoneBaseOfTier(t); if (en && t !== wsTier.value) pickSimBase(en); }
 /** JSON をコピー (POE2Tube に渡す / CLI の --prices に使う)。「コピーしました」を 2.5 秒出す知らせは 11-07 に消した (オーナー「こういうのいらん」) */
 async function copy(label: string, v: unknown): Promise<void> {
   try {
@@ -129,6 +133,12 @@ function armReset(): void {
         <option v-for="lv in ILVL_LIST" :key="lv" :value="lv">{{ lv }}</option>
       </select>
     </span>
+    <label v-if="s.mode.value === 'hand' && !handNoBase && wsTier != null" data-waystone-tier class="flex items-center gap-1" :title="tr('ティアを変えると、そのティアのウェイストーンを白から (ベースを変えるのと同じ)', 'Changing the tier starts that tier\'s waystone from Normal (same as changing the base)')">
+      <span class="mr-1 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("ティア", "Tier") }}</span>
+      <select class="h-[30px] cursor-pointer rounded border border-white/15 bg-black/60 px-1.5 tabular-nums max-md:h-10" :value="wsTier" @change="setWsTier(Number(($event.target as HTMLSelectElement).value))">
+        <option v-for="t in WS_TIERS" :key="t" :value="t">{{ t }}</option>
+      </select>
+    </label>
     <template v-if="s.mode.value === 'hand' && !handNoBase">
     <!-- 白に戻すは 1 手戻すでは戻せないので 2 回押し (2026-10-08 完成判定: 9 手分が確認無しで消えた) -->
     <button type="button" data-rec="reset" :class="resetArm.is() ? ARMED_CLASS : btn" :disabled="!s.log.value.length && !s.startMods.value.length && !s.startPlaced.value" @click="armReset">{{ resetArm.is() ? tr("もう一度押すと白に戻す", "Click again to reset") : tr("白に戻す", "Reset") }}</button>

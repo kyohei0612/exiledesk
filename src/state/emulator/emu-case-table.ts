@@ -94,3 +94,21 @@ export const TABLET_EMU = {
   shelf: ["ancient_infuser"],
   words: ["8 種", "シミュの一覧には出さない", "古代のインフューザー", "hasQuality"],
 } as const;
+
+/**
+ * M-16d ウェイストーン (12-26): エミュに出す物を本物の関数で回して比べる (emu-case-table --check)。
+ * kinds = waystones を渡した時に増えるウェイストーンの数 (渡さないシミュは 0)、start = 選んだ時のレアリティ、quality = 品質の帯を出すか (hasQuality)、
+ * shelf = ウェイストーンの時だけ棚に足す鍵 (waystoneShelf。ほかの品は 0)、bones = 棚の骨 (bonesFor)、chaosOmens = カオスを持った時のお告げに入るウェイストーンだけのお告げの数 (金の指輪は 0)、
+ * rewardsUp = 変成 → 王者 → 高貴 と打つたびにご褒美の合計 (waystoneRewardsOf の 5 つの和) が上がるか、words = 紙の M-16d の行の文に入っているはずの言い回し
+ */
+export const WAYSTONE_EMU = {
+  row: "M-16d",
+  kinds: 16,
+  start: "normal",
+  quality: false,
+  shelf: ["vaal"],
+  bones: ["desecrate"],
+  chaosOmens: 4,
+  rewardsUp: true,
+  words: ["16 ティア", "シミュの一覧には出さない", "ご褒美の合計", "waystoneRewardsOf", "品のレア度", "重みはみな同じ (公表なし)"],
+} as const;

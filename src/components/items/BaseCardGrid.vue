@@ -85,8 +85,8 @@ const rest = computed(() => Math.max(0, props.list.length - shown.value.length))
         <span class="flex items-baseline gap-2 max-md:flex-col max-md:items-center max-md:gap-0" :class="'min-w-0'">
           <b class="text-[13px] md:text-[15px]" :class="[b.en === selected ? 'text-amber-100' : '', 'min-w-0 truncate max-md:max-w-full max-md:overflow-visible max-md:whitespace-normal']" :title="nameOf(b)">{{ nameOf(b) }}</b>
           <span v-if="hot?.has(b.en)" class="shrink-0 rounded bg-amber-500/25 px-1 text-[9.5px] font-bold leading-[14px] text-amber-200 md:text-[10.5px]">{{ tr("人気", "Popular") }}</span>
-          <!-- ジュエルはレベルを出さない (付く物がアイテムレベルで変わらない。2026-10-12 オーナー「ジュエルはベースからも」)。石板も同じ (M-16c) -->
-          <span v-if="b.lvl && !inGroup(b.cls, 'jewel') && !inGroup(b.cls, 'tablet')" class="ml-auto shrink-0 text-[10px] opacity-50 max-md:ml-0 md:text-[12px]">Lv {{ b.lvl }}</span>
+          <!-- ジュエルはレベルを出さない (付く物がアイテムレベルで変わらない。2026-10-12 オーナー「ジュエルはベースからも」)。石板・ウェイストーンも同じ (M-16c・M-16d、ウェイストーンは名前にティアがある) -->
+          <span v-if="b.lvl && !inGroup(b.cls, 'jewel') && !inGroup(b.cls, 'tablet') && !inGroup(b.cls, 'waystone')" class="ml-auto shrink-0 text-[10px] opacity-50 max-md:ml-0 md:text-[12px]">Lv {{ b.lvl }}</span>
         </span>
         <span v-if="showCls" class="block text-[10px] opacity-50">{{ classLabel(b.cls) }}</span>
         <span v-if="b.stats" class="block truncate max-md:overflow-visible max-md:whitespace-normal text-[11px] text-rarity-magic md:text-[13px]">{{ b.stats }}</span>

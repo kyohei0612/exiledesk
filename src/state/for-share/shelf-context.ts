@@ -7,6 +7,7 @@
 import type { PatchData, StageItem } from "../../services/craft-stage/engine";
 import { inject, provide, type InjectionKey, type Ref } from "vue";
 import { craftStage } from "../craft-stage";
+import { waystoneHidden } from "./craft-stage-shelf";
 
 interface ShelfCtx {
   data: Ref<PatchData | null>;
@@ -38,6 +39,8 @@ const handCtx = (): ShelfCtx => ({
   data: craftStage.data, item: craftStage.item, omens: craftStage.omens, held: craftStage.held,
   usable: (k) => craftStage.usable(k), usableBare: (k) => craftStage.usableBare(k), toggleOmen: (id) => craftStage.toggleOmen(id),
   maintFree: () => craftStage.play.value === "lesson",
+  // ウェイストーンの時は品質・フラックスを棚に出さない (M-16d、craft-stage-shelf の waystoneHidden)
+  hidden: (k) => waystoneHidden(craftStage.item.value, k),
 });
 export const provideShelf = (ctx: ShelfCtx): void => provide(KEY, ctx);
 export const useShelf = (): ShelfCtx => inject(KEY, handCtx, true);

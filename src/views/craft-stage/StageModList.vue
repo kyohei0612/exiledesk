@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { TIER } from "../../state/for-share/tier-word";
 import { computed, nextTick, ref, watch } from "vue";
-import { aimHits, aimTierKey, heldAnyOf, sameAimTarget, tierRankLabel, type AimTarget, type ListRow, type ListTier } from "../../services/craft-stage/engine";
+import { isWaystone, waystoneTierOf, classLabel, aimHits, aimTierKey, heldAnyOf, sameAimTarget, tierRankLabel, type AimTarget, type ListRow, type ListTier } from "../../services/craft-stage/engine";
 import { fmtPct } from "../../utils/format-pct";
 import { baseNameOf, tr } from "../../i18n/lang";
 import { keepPlace, scrollToTop } from "../../utils/keep-place";
@@ -18,12 +18,15 @@ import HelpTip from "../../components/ui/HelpTip.vue";
 import Disclosure from "../../components/ui/Disclosure.vue";
 import ModTable from "../../components/for-share/mod-list/ModTable.vue";
 import { useHeldShares } from "../../components/for-share/mod-list/use-held-shares";
+import DataNote from "../../components/ui/DataNote.vue";
 import StageWeightEdit from "./StageWeightEdit.vue"; // 重みの札 (推定・直した) と直す 1 行
 import ModAddPicker from "./ModAddPicker.vue";
 
 const props = defineProps<{ embedded?: boolean; overlay?: boolean }>();
 const s = craftStage;
 const item = computed(() => s.item.value);
+/** M-16d ウェイストーンの帯の 1 行 (帯の名前は品の部位の行 cls.id = Waystones_low など をエンジンの classLabel で =「ウェイストーン (ティア1〜5)」など、E-18g) */
+const wsBand = computed(() => (item.value && isWaystone(item.value) ? tr(`ティア ${waystoneTierOf(item.value) ?? "?"} → 「${classLabel(item.value.cls.id, false)}」の帯の MOD (帯ごとに MOD のティアは 1 つ)`, `Tier ${waystoneTierOf(item.value) ?? "?"} → mods of the “${classLabel(item.value.cls.id, false)}” band (one mod tier per band)`) : ""));
 const table = ref<InstanceType<typeof ModTable> | null>(null);
 /** 始めの状態を組める (まだ打っていない・再生でない) */
 const canStart = computed(() => !s.log.value.length && !s.replay.value);
@@ -132,6 +135,8 @@ watch(() => s.modJump.value, (j) => {
     </div>
 
     <div v-if="open" :class="props.overlay ? '' : 'border-t border-white/10 px-3 pb-3 pt-2'">
+      <!-- M-16d ウェイストーン: ティアは帯ごとに 1 つ・重みはみな同じ (公表なし) を 1 行で (行ごとの札にしない) -->
+      <p v-if="wsBand" data-waystone-modlist-note class="mb-1.5 flex flex-wrap items-center gap-2 text-[11px] text-white/60"><span>{{ wsBand }}</span><DataNote small :text="tr('重みはみな同じ (公表なし)', 'Equal weights (unpublished)')" :hint="[tr('ウェイストーンの MOD の重みはゲームの公表なし', 'Waystone mod weights are not published by the game'), tr('Craft of Exile もゲームのファイル (0.x) も全部同じ重み。ここも同じで引く', 'Craft of Exile and the 0.x client files use equal weights; so do we')]" /></p>
       <!-- :blood = その部位のブラッド MOD の節も出す (M-43、オーナー 12-14。v1.0.6 で本番、スイッチ bloodModList は 12-18 に道を片付けた、G-56) -->
       <ModTable
         ref="table" :data="s.data.value" :item="item" :overlay="props.overlay" :blood="true"

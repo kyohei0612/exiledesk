@@ -69,7 +69,7 @@ function toggle(k: string): void { if (on.value === k) off(); else if (canUse(k)
  */
 const wish = ref<string[]>([]);
 function omensFor(k: string): string[] {
-  const ok = heldOmensOf(k).filter((o) => !props.hidden?.(o, item.value));
+  const ok = heldOmensOf(k, item.value).filter((o) => !props.hidden?.(o, item.value));
   return wish.value.reduce<string[]>((out, o) => (ok.includes(o) && !omenBlock(s.data.value, item.value, k, out, o) ? toggleHeld(out, o) : out), []);
 }
 /** 今の品に打てるか (エンジンの useReason、棚の「使用可能」と同じ判定)。打てない札は薄くして押せない (場所は残す) */
@@ -94,7 +94,7 @@ const chips = computed((): string[] => {
   return [...ORBS.filter((g) => inBand(g.kind)).flatMap((g) => g.keys), ...bonesFor(it).filter((k) => !boneOutOfBand(k))].filter((k) => !props.hidden?.(k, it));
 });
 /** オンの物に掛けられるお告げ (エミュ・木の手の窓と同じ入口。帯に出さない物は除く)。掛けられない物を押せなくするのは札の側 (エンジンの omenBlock) */
-const omenChips = computed(() => (on.value ? heldOmensOf(on.value).filter((o) => !props.hidden?.(o, item.value)) : []));
+const omenChips = computed(() => (on.value ? heldOmensOf(on.value, item.value).filter((o) => !props.hidden?.(o, item.value)) : []));
 function toggleOmen(o: string): void {
   const next = toggleHeld(omens.value, o);
   const w = wish.value.filter((x) => !omens.value.includes(x) || next.includes(x));

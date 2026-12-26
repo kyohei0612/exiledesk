@@ -30,6 +30,8 @@ withDefaults(defineProps<{
   lock?: (en: string) => string | null;
   /** 石板 8 種も出す (BaseCatalog の tablets、エミュだけ) */
   tablets?: boolean;
+  /** ウェイストーン 16 ティアも出す (BaseCatalog の waystones、エミュだけ。M-16d) */
+  waystones?: boolean;
 }>(), { popular: false, intro: false, title: undefined, lead: undefined, quick: true });
 /** pick = カタログで選んだベース、quick = 「すぐ試す」(カタログの選択とは分ける。エミュは人が選んだベースだけを選んだ見た目にする、2026-10-23) */
 const emit = defineEmits<{ pick: [en: string]; quick: [] }>();
@@ -48,6 +50,6 @@ const emit = defineEmits<{ pick: [en: string]; quick: [] }>();
       <button v-if="quick" type="button" data-base-quick class="g-btn-red min-h-11 shrink-0 px-2 text-[14px] vo:w-full" @click="emit('quick')">{{ tr("金の指輪ですぐ試す", "Try now with a Gold Ring") }}</button>
     </div>
     <!-- 未選択の時は前のベース・種類を選んだ状態にしない・人気のベースを上に -->
-    <div class="rounded-lg bg-black/30 p-4 vo:p-2"><BaseCatalog :data="s.data.value" :selected="selected" :popular="popular" :not-chosen="notChosen" :lock="lock" :tablets="tablets" @pick="(en) => emit('pick', en)"><template v-if="$slots['attr-end']" #attr-end="p"><slot name="attr-end" v-bind="p" /></template><template v-if="$slots.list" #list="p"><slot name="list" v-bind="p" /></template></BaseCatalog></div>
+    <div class="rounded-lg bg-black/30 p-4 vo:p-2"><BaseCatalog :data="s.data.value" :selected="selected" :popular="popular" :not-chosen="notChosen" :lock="lock" :tablets="tablets" :waystones="waystones" @pick="(en) => emit('pick', en)"><template v-if="$slots['attr-end']" #attr-end="p"><slot name="attr-end" v-bind="p" /></template><template v-if="$slots.list" #list="p"><slot name="list" v-bind="p" /></template></BaseCatalog></div>
   </div>
 </template>

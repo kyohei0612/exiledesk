@@ -6,7 +6,7 @@
  * カタリスト (指輪・アミュレット)、お告げ。キーは計算機と同じ price-keys.json / essence-keys.json の物。
  * 値段とアイコンは相場 (market-store) の行を英語名で引く (計算機の buildHtcPrices と同じ引き方)。
  */
-import { isEmotion, ESSENCE_KEYS, ESSENCE_TABLE, OMEN_FOR, PRICE_KEYS, isGem, parseKey, isRune, runeEffectFor, runeOf, type PatchData, type StageItem } from "../../services/craft-stage/engine";
+import { isEmotion, ESSENCE_KEYS, ESSENCE_TABLE, OMEN_FOR, PRICE_KEYS, waystoneOnlyOmen, enOfBoneKey, isGem, parseKey, isRune, runeEffectFor, runeOf, type PatchData, type StageItem } from "../../services/craft-stage/engine";
 import { isSpam, parseSpam } from "../../services/craft-stage/apply-spam";
 import { isMark, markKeys, markNameOf, MARK_PREFIX } from "../../services/craft-stage/apply-mark";
 import { emotionNameOf } from "../../services/craft-stage/apply-emotion";
@@ -97,6 +97,8 @@ export function bonesFor(item: StageItem | null): string[] {
   // 2026-10-11 オーナー「骨は打てるが候補は普通の 3 つ」。2026-10-13 に一度隠したのを 10-14 に戻した)
   // ジュエルは保存された頭蓋骨だけ (噛み切られた・古代の頭蓋骨は無い。2026-10-11 poe2db とクライアント)
   if (desecrationBoneFor(item.cls.category) === "cranium") return ["desecrate"];
+  // ウェイストーンは保存された背骨だけ (レアのウェイストーンを冒涜する、E-63・M-16d)。噛み切られた・古代の骨はこの部位に無い (エンジンの理由「この部位に使える骨が無い」)
+  if (inGroup(item.cls.category, "waystone")) return ["desecrate"];
   return desecrationBoneFor(item.cls.category) === "collarbone" ? BONES : BONES.filter((k) => k !== "desecrate_altered");
 }
 /** 棚のカタリスト (指輪・アミュレット用。ジュエル用の精製された物は棚に出さない) */
@@ -109,8 +111,16 @@ const OMEN_LABEL_EN: Record<string, string> = {
   exalt: "Exalted", regal: "Regal", alchemy: "Alchemy", chaos: "Chaos", annul: "Annulment", essence_perfect: "Perfect Essence",
   desecrate: "Desecration", reveal: "Reveal", divine: "Divine",
 };
-/** お告げ (掛かる手の種類ごと) */
-export const OMEN_GROUPS: ShelfGroup[] = Object.entries(OMEN_FOR).map(([kind, keys]) => ({ kind, get label() { return tr(OMEN_LABEL[kind] ?? kind, OMEN_LABEL_EN[kind] ?? kind); }, keys: [...keys] }));
+/** お告げ (掛かる手の種類ごと)。ウェイストーンだけのお告げ (カオスの 4 つ、E-18i) は品を見ない棚なので外す (ウェイストーンの棚はエミュの画面で) */
+export const OMEN_GROUPS: ShelfGroup[] = Object.entries(OMEN_FOR).map(([kind, keys]) => ({ kind, get label() { return tr(OMEN_LABEL[kind] ?? kind, OMEN_LABEL_EN[kind] ?? kind); }, keys: keys.filter((k) => !waystoneOnlyOmen(k)) }));
+/** 棚のお告げのタブに並べるお告げ (M-16d): ウェイストーンの時だけ、外したウェイストーンだけのお告げ (カオスの 4 つ) も入れる */
+export const omenGroupsFor = (item: StageItem | null): ShelfGroup[] =>
+  !!item && inGroup(item.cls.category, "waystone") ? Object.entries(OMEN_FOR).map(([kind, keys]) => ({ kind, get label() { return tr(OMEN_LABEL[kind] ?? kind, OMEN_LABEL_EN[kind] ?? kind); }, keys: [...keys] })) : OMEN_GROUPS;
+/** ウェイストーンの時だけ棚に足す物: ヴァールオーブ (ウェイストーンのコラプトの 4 通り、E-18j。装備には棚に出さないまま。棚に出すかはオーナーの決め待ち) */
+export const waystoneShelf = (item: StageItem | null): ShelfGroup[] => (item && inGroup(item.cls.category, "waystone") ? [{ kind: "waystone", get label() { return tr("ウェイストーン", "Waystones"); }, keys: ["vaal"] }] : []);
+/** ウェイストーンの時に棚に出さない物 (M-16d): 品質 (ウェイストーンの品質を上げるカレンシーは 1.0 に無い)・耐性のフラックス (耐性の MOD が無い) */
+const WAYSTONE_HIDDEN = new Set(["whetstone", "etcher", "scrap", "flux_fire", "flux_cold", "flux_lightning", "flux_chaos"]);
+export const waystoneHidden = (item: StageItem | null, key: string): boolean => !!item && inGroup(item.cls.category, "waystone") && WAYSTONE_HIDDEN.has(key);
 
 /** そのベースで使えるエッセンス (名前ごとに レッサー / 普通 / グレーター / パーフェクト) */
 export function essenceShelf(data: PatchData | null, item: StageItem | null): ShelfGroup[] {
@@ -150,12 +160,8 @@ export function enOf(key: string, item: StageItem | null): string {
   if (isEmotion(key)) return emotionNameOf(key);
   if (isRune(key)) return runeEnNow(runeNameOf(key)); // いつも 1.0 の英語名 (1.0 で名前が替わった 2 つの相場の行と画面の名前をそろえる、U-13f)
   if (isMark(key)) return key.slice(MARK_PREFIX.length);
-  if (BONES.includes(key) && item) {
-    const bone = desecrationBoneFor(item.cls.category);
-    const suffix = /^desecrate_(ancient|altered|gnawed)$/.exec(key)?.[1];
-    const k = suffix ? `${bone}_${suffix}` : bone;
-    return KEYS.bones[k]?.en ?? key;
-  }
+  // 部位 → 骨はエンジンの boneKindOf 1 か所 (ウェイストーン = 背骨、12-26 ジン)
+  if (BONES.includes(key) && item) return enOfBoneKey(key, item.cls.category) ?? key;
   return KEYS.currency[key]?.en ?? KEYS.omens[key]?.en ?? KEYS.bones[key]?.en ?? key;
 }
 const row = (key: string, item: StageItem | null) => marketStore.items.value.find((x) => x.Text === enOf(key, item));

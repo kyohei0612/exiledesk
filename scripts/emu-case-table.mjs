@@ -66,6 +66,7 @@ export function wordGaps(t, text) {
   for (const c of t.ROUTE_FROM_CHECKS) want.push(["M-63", c.words, `M-63 の ${c.key}`]);
   for (const k of Object.keys(t.QUALITY_HOLD)) want.push(["M-51", holdWords(t, k), `M-51 の ${k} = ${t.QUALITY_HOLD[k]}`]);
   for (const w of t.TABLET_EMU.words) want.push([t.TABLET_EMU.row, w, "M-16c の石板"]);
+  for (const w of t.WAYSTONE_EMU.words) want.push([t.WAYSTONE_EMU.row, w, "M-16d のウェイストーン"]);
   const B = t.BLOOD_SECTION;
   for (const w of [`「${B.ja}」`, `"${B.en}"`, ...B.words]) want.push([B.row, w, "M-43 のブラッド MOD の節"]);
   const bad = [];
@@ -135,6 +136,19 @@ export async function codeGaps(t, root = ROOT) {
   if (tc.shelf.join() !== T.shelf.join()) bad.push(`M-16c 石板の棚 ${tc.shelf.join("・") || "(無し)"} ≠ 表 ${T.shelf.join("・")} (tabletShelf)`);
   if (tc.ringShelf !== 0) bad.push(`M-16c 石板でない品 (金の指輪) にも石板の棚が出る (tabletShelf)`);
   note.push(`M-16c 石板 ${tc.emu} 種`);
+  // M-16d ウェイストーン (12-26): エミュに 16 ティア・シミュは 0・ノーマルから・品質の帯なし・棚はウェイストーンの時だけヴァール・骨は背骨だけ・カオスのお告げ 4 つ・MOD を足すとご褒美が上がる
+  const W = t.WAYSTONE_EMU, wc = M.waystoneCases();
+  if (wc.emu !== W.kinds) bad.push(`M-16d エミュのベース選びのウェイストーン ${wc.emu} ≠ 表 ${W.kinds} (baseCatalog の waystones)`);
+  if (wc.sim !== 0) bad.push(`M-16d waystones を渡さない一覧 (シミュ) にウェイストーンが ${wc.sim} (0 のはず)`);
+  if (wc.start.join() !== W.start) bad.push(`M-16d 選んだ時のレアリティ ${wc.start.join("・")} ≠ 表 ${W.start} (freshItem)`);
+  if (wc.quality.join() !== String(W.quality)) bad.push(`M-16d 品質の帯 (hasQuality) ${wc.quality.join("・")} ≠ 表 ${W.quality}`);
+  if (wc.shelf.join() !== W.shelf.join()) bad.push(`M-16d ウェイストーンの棚 ${wc.shelf.join("・") || "(無し)"} ≠ 表 ${W.shelf.join("・")} (waystoneShelf)`);
+  if (wc.ringShelf !== 0) bad.push(`M-16d ウェイストーンでない品 (金の指輪) にもウェイストーンの棚が出る (waystoneShelf)`);
+  if (wc.bones.join() !== W.bones.join()) bad.push(`M-16d ウェイストーンの骨 ${wc.bones.join("・")} ≠ 表 ${W.bones.join("・")} (bonesFor)`);
+  if (wc.chaosOmens !== W.chaosOmens || wc.ringChaosOmens !== 0) bad.push(`M-16d カオスのお告げ ウェイストーン ${wc.chaosOmens}・金の指輪 ${wc.ringChaosOmens} ≠ 表 ${W.chaosOmens}・0 (omensAllowedFor)`);
+  const up = wc.sums.every((v, i) => i === 0 || v > wc.sums[i - 1]);
+  if (up !== W.rewardsUp) bad.push(`M-16d 変成 → 王者 → 高貴 のご褒美の合計 ${wc.sums.join(" → ")} が上がり続けない (waystoneRewardsOf)`);
+  note.push(`M-16d ウェイストーン ${wc.emu} ティア・ご褒美 ${wc.sums.join("→")}`);
   return { bad, note };
 }
 

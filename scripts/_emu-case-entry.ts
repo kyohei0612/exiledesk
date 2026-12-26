@@ -14,7 +14,9 @@ import { loadPatchSync } from "./_htc-bridge-entry";
 import { baseCatalog, hasQuality } from "../src/services/craft-stage/engine";
 import { applyExtras } from "../src/services/htc/patch";
 import tablets from "../src/services/htc/tablet-bases.json";
-import { tabletShelf } from "../src/state/for-share/craft-stage-shelf";
+import { bonesFor, tabletShelf, waystoneShelf } from "../src/state/for-share/craft-stage-shelf";
+import waystones from "../src/services/htc/waystone-bases.json";
+import { omensAllowedFor, waystoneOnlyOmen, waystoneRewardsOf } from "../src/services/craft-stage/engine";
 
 /** 種の決まった乱数 (毎回同じ品) */
 function rngOf(seed: number): () => number {
@@ -192,5 +194,35 @@ export function tabletCases(): { emu: number; sim: number; start: string[]; qual
     quality: [...new Set(items.map((i) => hasQuality(i)))],
     shelf: [...new Set(items.flatMap((i) => tabletShelf(i).flatMap((g) => g.keys)))],
     ringShelf: tabletShelf(freshItem(data, "Gold Ring", 82)).length,
+  };
+}
+
+/**
+ * M-16d ウェイストーン (12-26): ベース選び (waystones を渡す / 渡さない)・選んだ時のレアリティ・品質の帯・棚 (waystoneShelf・bonesFor)・
+ * カオスを持った時のウェイストーンだけのお告げ (omensAllowedFor)・変成 → 王者 → 高貴 でご褒美の合計が上がるか (waystoneRewardsOf) を本物の関数で回す
+ */
+export function waystoneCases(): { emu: number; sim: number; start: string[]; quality: boolean[]; shelf: string[]; ringShelf: number; bones: string[]; chaosOmens: number; ringChaosOmens: number; sums: number[] } {
+  type Ex = Parameters<typeof applyExtras>;
+  const data: PatchData = applyExtras(loadPatchSync(), { mods: [], items: [] } as unknown as Ex[1], undefined, tablets as unknown as Ex[3], waystones as unknown as Ex[4]);
+  const isWs = (cls: string): boolean => cls.startsWith("Waystones_");
+  const emuRows = baseCatalog(data, false, { tablets: true, waystones: true }).filter((b) => isWs(b.cls));
+  const sim = baseCatalog(data, false).filter((b) => isWs(b.cls)).length;
+  const items = emuRows.map((b) => freshItem(data, b.en, 82));
+  const ring = freshItem(data, "Gold Ring", 82);
+  const rng = rngOf(16);
+  let it = freshItem(data, "Waystone (Tier 16)", 82);
+  const sum = (x: StageItem): number => Object.values(waystoneRewardsOf(x) ?? {}).reduce((a, b) => a + b, 0);
+  const sums = [sum(it)];
+  for (const k of ["transmute", "regal", "exalt"]) { it = applyCurrency(data, it, k, rng, []).item; sums.push(sum(it)); }
+  return {
+    emu: emuRows.length, sim,
+    start: [...new Set(items.map((i) => i.rarity))],
+    quality: [...new Set(items.map((i) => hasQuality(i)))],
+    shelf: [...new Set(items.flatMap((i) => waystoneShelf(i).flatMap((g) => g.keys)))],
+    ringShelf: waystoneShelf(ring).length,
+    bones: bonesFor(it),
+    chaosOmens: omensAllowedFor("chaos", it).filter(waystoneOnlyOmen).length,
+    ringChaosOmens: omensAllowedFor("chaos", ring).filter(waystoneOnlyOmen).length,
+    sums,
   };
 }

@@ -39,7 +39,8 @@ import { openSharedRecipe, simEmuNote } from "../../state/for-share/sim-links";
 import StageAimPicker from "./StageAimPicker.vue";
 import CurrencyShelf from "../../components/for-share/shelf/CurrencyShelf.vue";
 import StageHistory from "./StageHistory.vue";
-import { OMEN_KEY, forceKey, tierRankOf, isRune, hasQuality, type StageMod, isSanctifySet, runeNameOf, RUNE_PREFIX, IMPLICIT_SET, isCatalystSet, isQualitySet, QUALITY_CAP, sanctifyPreview } from "../../services/craft-stage/engine";
+import StageWaystoneRewards from "./StageWaystoneRewards.vue";
+import { OMEN_KEY, forceKey, tierRankOf, isRune, hasQuality, isWaystone, type StageMod, isSanctifySet, runeNameOf, RUNE_PREFIX, IMPLICIT_SET, isCatalystSet, isQualitySet, QUALITY_CAP, sanctifyPreview } from "../../services/craft-stage/engine";
 import { sanctifyK } from "../../state/for-share/stage-tuning";
 import { previewUse, unsocketKey, sanctifySetKey, catalystSetKey, implicitSetKey, qualityCapKey, qualitySetKey } from "../../services/emulator/emu-engine";
 import { courseActive as inLesson, courseHidesEmulator, courseHidesShelf, endLesson, CourseHost } from "../tutorial/course-entry"; // チュートリアルのコースの間 (2026-10-17)。隠す判定は course-host に 1 か所 (R4 手 2)
@@ -149,7 +150,8 @@ useDismiss(() => !!s.held.value && !s.replay.value, [shelfEl, () => cardEl.value
 /** M-18b 1.0 の印の素材を持ってカードを押すと付けた状態 (打たない)、そこで MOD を押して印を選ぶ。外を押す・Esc は付けた状態だけやめる (固定はリフォージ = M-18c) */
 const forge = useForgeRows((reason) => { s.miss.value = { n: (s.miss.value?.n ?? 0) + 1, reason }; });
 /** 持っている物に掛けられるお告げ (欄は HeldOmens.vue。ここは slot を出すかだけ) */
-const heldOmens = computed(() => heldOmensOf(s.held.value));
+// 品も渡す (ウェイストーンだけのカオスのお告げ 4 つはウェイストーンの時だけ並ぶ = エンジンの omensAllowedFor、E-18i・M-16d)
+const heldOmens = computed(() => heldOmensOf(s.held.value, s.item.value));
 /** M-40 持っている物を打つ前に光らせる: 変わる候補の MOD (オレンジの文字) と付く空き (緑の枠)。エンジンの previewUse から (2026-10-17 オーナー、前は削減のカオスだけ) */
 const preview = computed(() => (s.held.value && s.item.value && s.data.value && !s.replay.value ? previewUse(s.data.value, s.item.value, s.held.value, s.omens.value) : null));
 const doomed = computed(() => preview.value?.change ?? []);
@@ -316,6 +318,8 @@ function pickMode(m: typeof s.mode.value): void {
         <!-- 聖別した品は聖別の帯を付与スキルの横に並べて 1 列に・カードの枠に食い込まない (U-12h2、スイッチ barOneRow、オーナー 11-19「聖別時はどれでもの横に置こうか1列で」) -->
         <div v-if="!courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-4 flex w-full max-w-[480px] flex-wrap items-center justify-end gap-x-3 gap-y-1 empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /><StageSanctifyBar v-if="s.item.value.sanctified" data-rec-part="sanctify" class="w-auto!" :item="s.item.value" @set="setSanctify" /></div>
         <div v-else-if="!courseHidesEmulator && s.item.value && !s.replay.value" data-stage-skill-row class="-mb-6 flex w-full max-w-[480px] justify-end empty:hidden max-md:-mb-2"><GrantedSkillPick v-model="tradeSkill" :base="s.item.value.base" /></div>
+        <!-- M-16d ウェイストーンの品の上のご褒美の合計 (5 行・直前の手の増減。中身はエンジンの waystoneRewardsOf) -->
+        <StageWaystoneRewards v-if="!courseHidesEmulator && s.item.value && !s.replay.value && isWaystone(s.item.value)" :item="s.item.value" class="relative z-10 mt-6 max-md:mt-2" />
         <!-- 聖別の数値を決める帯 (聖別したアイテムだけ、品質の帯の下。2026-10-20) -->
         <!-- スマホはカードそのものを上に貼る (下へ送っても打っている物が見える。前の文字だけの要約の帯の代わり、オーナー 11-10「今打ってるアイテムカードから固定に」) -->
         <div ref="cardEl" data-stage-well data-item-pin class="relative max-md:sticky max-md:top-[var(--stage-pin-top,0px)] max-md:z-30" :class="[fxCls, forgeKey ? 'forge-hold' : '']" :style="fx ? { '--fx': fx.color } : undefined" @click.capture="onWellClick">

@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 71 (印 65・口 6・表 0)。印のある行 65・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 72 (印 66・口 6・表 0)。印のある行 66・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -32,6 +32,7 @@
 | M-16 | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16b | 印 | src/views/craft-stage/StageSettings.vue:resetArm |
 | M-16c | 印 | scripts/_emu-case-entry.ts:tabletCases・scripts/emu-case-table.mjs:T・src/components/for-share/item/StageItemCard.vue:<template>・src/components/items/BaseCardGrid.vue:<template>・src/components/items/BaseCatalog.vue:props ほか 9 |
+| M-16d | 印 | scripts/_emu-case-entry.ts:waystoneCases・scripts/emu-case-table.mjs:W・src/components/for-share/BasePickBody.vue:withDefaults・src/components/for-share/item/StageItemCard.vue:<template>・src/components/for-share/mod-list/ModTable.vue:noteOf ほか 19 |
 | M-17 | 印 | src/views/craft-stage/CraftStage.vue:otherDialog・src/views/craft-stage/CraftStage.vue:<template> |
 | M-18 | 印 | src/components/for-share/item/StageItemCard.vue:onRowClick |
 | M-18b | 印 | src/state/emulator/forge-pick.ts:(頭)・src/state/emulator/forge-pick.ts:forgeAttach・src/state/emulator/forge-pick.ts:it・src/state/emulator/forge-pick.ts:forgeReforge・src/views/craft-stage/CraftStage.vue:(頭) ほか 10 |

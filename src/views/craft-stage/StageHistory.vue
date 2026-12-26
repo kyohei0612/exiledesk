@@ -12,6 +12,7 @@ import { modText, tr } from "../../i18n/lang";
 import { stageModText } from "../../components/for-share/item/base-values";
 import { craftStage, iconOf, stepNameOf, stepOmenOf } from "../../state/craft-stage";
 import { displayCurrency } from "../../state/display-currency";
+import { waystoneRewardsOf, WAYSTONE_REWARDS, WAYSTONE_REWARD_WORDS, type StageItem } from "../../services/craft-stage/engine";
 
 const RARITY_JA = { normal: "ノーマル", magic: "マジック", rare: "レア", unique: "ユニーク" } as const;
 const RARITY_EN = { normal: "Normal", magic: "Magic", rare: "Rare", unique: "Unique" } as const;
@@ -26,7 +27,14 @@ const newestFirst = computed(() => [...craftStage.log.value].reverse());
 const canGo = (index: number): boolean => !craftStage.replay.value && craftStage.log.value[craftStage.log.value.length - 1]?.out.index !== index;
 const go = (index: number): void => { if (canGo(index)) craftStage.goTo(index); };
 const goStart = (): void => craftStage.goToStart();
-const goTitle = tr("この手を打った直後に戻す (この後に打つと先の手は消える)", "Go back to right after this step (later steps are dropped if you craft from here)");
+/** M-16d ウェイストーンのご褒美の増減 (手の前後の品の合計を比べるだけ。合計はエンジンの waystoneRewardsOf = E-18h) */
+function rewardDiff(before: StageItem, after: StageItem): string {
+  const a = waystoneRewardsOf(after);
+  const b = waystoneRewardsOf(before);
+  if (!a || !b) return "";
+  return WAYSTONE_REWARDS.filter((k) => a[k] !== b[k]).map((k) => `${tr(WAYSTONE_REWARD_WORDS[k].ja, WAYSTONE_REWARD_WORDS[k].en)} ${a[k] > b[k] ? "+" : "−"}${Math.abs(a[k] - b[k])}%`).join(" · ");
+}
+const goTitle =tr("この手を打った直後に戻す (この後に打つと先の手は消える)", "Go back to right after this step (later steps are dropped if you craft from here)");
 </script>
 
 <template>
@@ -66,6 +74,7 @@ const goTitle = tr("この手を打った直後に戻す (この後に打つと�
         <!-- 石板の古代のインフューザー (M-16c): 種類が変わった・使える回数が増えた・壊れた (品の値を比べるだけ、結果はエンジン E-18f) -->
         <p v-if="s.after.base !== s.before.base" class="text-sky-200">{{ tr(`→ ${s.after.baseJa ?? s.after.base}`, `→ ${s.after.base}`) }}</p>
         <p v-if="s.after.tabletUses != null && s.after.tabletUses !== s.before.tabletUses" class="text-sky-200">{{ tr(`＋ 残り使用可能回数 ${s.after.tabletUses}回`, `+ ${s.after.tabletUses} uses remaining`) }}</p>
+        <p v-if="rewardDiff(s.before, s.after)" data-history-rewards class="text-amber-100/80"><span class="text-[10px] opacity-70">{{ tr("ご褒美", "Rewards") }}</span> {{ rewardDiff(s.before, s.after) }}</p>
         <p v-if="s.after.destroyed && !s.before.destroyed" class="text-[#ff5050]">{{ tr("壊れた", "Destroyed") }}</p>
         <p v-if="s.after.corrupted && !s.before.corrupted" class="text-[#ff5050]">{{ tr("コラプト", "Corrupted") }}<span v-if="!s.added.length && !s.removed.length && s.after.enchant === s.before.enchant && s.after.sockets === s.before.sockets && s.after.base === s.before.base && s.after.tabletUses === s.before.tabletUses">{{ tr(" (変化なし)", " (no change)") }}</span></p>
         <p v-if="s.after.sanctified && !s.before.sanctified" class="text-amber-200">{{ tr("聖別", "Sanctified") }}</p>

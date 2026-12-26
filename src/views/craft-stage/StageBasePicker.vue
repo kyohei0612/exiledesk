@@ -18,7 +18,7 @@ import { glideBy, scrollBoxOf } from "../../utils/keep-place";
 const props = defineProps<{ base: string; data: PatchData | null; /** まだ選んでいない (開いた状態で始まり、今のベースは出さない) */ unpicked?: boolean; /** Web: 「ベースを変える」は下に開かず、ベース選びのページへ (openPage、StageBasePage.vue。2026-10-18) */ page?: boolean }>();
 const emit = defineEmits<{ pick: [en: string]; openPage: [] }>();
 
-const current = computed(() => (props.data ? (baseCatalog(props.data, true, { tablets: true }).find((b) => b.en === props.base) ?? null) : null));
+const current = computed(() => (props.data ? (baseCatalog(props.data, true, { tablets: true, waystones: true }).find((b) => b.en === props.base) ?? null) : null));
 const open = ref(!!props.unpicked);
 // ベースを選ぶ画面を開いた (広告を入れ替えられる所の数え、src/web/track.ts の screen。2026-10-17)
 watch(open, (v) => { if (v) logRecord("screen", { to: "picker" }); });

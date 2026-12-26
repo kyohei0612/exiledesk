@@ -242,7 +242,7 @@ function jump(g: string): void {
 /** スマホ: 種類の節は見出しを押して畳める。全部開いた状態が既定 (2026-10-26 オーナー「基本スマホは省略したらダメ」。前は普通だけ開いていた)、検索中は全部開く */
 const phone = isPhoneShape();
 /** 節の見出しの青の札 (U-18)。ジュエルは全部の節、ほかは一般・ルーン・冒涜専用・異界 (11-09 オーナー「ジュエルに関しては注意書きないし一般に」「全部それで」) */
-const noteOf = (sec: ModSection) => sectionNote(sec.g, !!sec.rune, props.item?.cls.category === "Jewels");
+const noteOf = (sec: ModSection) => props.item?.cls.category === "Waystones" ? null : sectionNote(sec.g, !!sec.rune, props.item?.cls.category === "Jewels"); // ウェイストーンは節の札なし (重みはみな同じ = 一覧の頭の札、M-16d)
 const secClosed = ref(new Set<string>());
 function toggleSec(sid: string): void {
   const n = new Set(secClosed.value);
