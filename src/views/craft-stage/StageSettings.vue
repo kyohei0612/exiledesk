@@ -135,7 +135,7 @@ function armReset(): void {
     </span>
     <label v-if="s.mode.value === 'hand' && !handNoBase && wsTier != null" data-waystone-tier class="flex items-center gap-1" :title="tr('ティアを変えると、そのティアのウェイストーンを白から (ベースを変えるのと同じ)', 'Changing the tier starts that tier\'s waystone from Normal (same as changing the base)')">
       <span class="mr-1 whitespace-nowrap text-[12px] text-[var(--exile-color-text-secondary)]">{{ tr("ティア", "Tier") }}</span>
-      <select class="h-[30px] cursor-pointer rounded border border-white/15 bg-black/60 px-1.5 tabular-nums max-md:h-10" :value="wsTier" @change="setWsTier(Number(($event.target as HTMLSelectElement).value))">
+      <select data-ui="stage-settings-ws-tier" class="h-[30px] cursor-pointer rounded border border-white/15 bg-black/60 px-1.5 tabular-nums max-md:h-10" :value="wsTier" @change="setWsTier(Number(($event.target as HTMLSelectElement).value))">
         <option v-for="t in WS_TIERS" :key="t" :value="t">{{ t }}</option>
       </select>
     </label>
