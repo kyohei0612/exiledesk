@@ -79,7 +79,8 @@
 | 回す / N 人回す / 回している | Run / Run N / Running (「Play」は使わない) |
 | 止まり / 打ち止め | stuck / capped |
 | この箱のメモ / メモを消す (メモは文だけ。前の「欲しい MOD のメモ」の欄は外した) | Note for this box / Delete note |
-| カオスオーブで振り直し続ける (前の「カオススパム」、10-27 オーナー「スパムとかっていうけどそういうのいらない」) | reroll with Chaos Orbs (「chaos spam」は使わない) |
+| カオスオーブで振り直し続ける (前の「カオススパム」、10-27 オーナー「スパムとかっていうけどそういうのいらない」)。**スパムシミュレーターの道の名前「増強スパム / カオススパム」と、その道を指す所 (スパムシミュの中の札・吹き出し) だけは使ってよい** (監査 12-26 ⑤-5、オーナー 12-26「たてて」)。次の手で狙うなどほかの所では使わない | reroll with Chaos Orbs (「chaos spam」は使わない。スパムシミュの道の名前だけ Augment spam / Chaos spam) |
+| スパムシミュレーターの人数 (N 人・N 人中・N 人ずつ) | N players (「people」「runs」にしない。監査 12-26 ⑤-8、オーナー 12-26) |
 | 触媒のお告げ (= 触媒の高貴のお告げ) | Omen of Catalysing Exaltation (poe2db、items-ja-poe2db.json)。「Catalysing omen」と縮めない |
 | 区切りの「・」 | 英語は ", " |
 | 未設定 (回すのを止める足りない所。前の「穴」は使わない、11-08) / 未設定 N 個 / 未設定が N 個残っている / 未設定は無かった | Unset / N unset / N unset left / Nothing unset (「hole」「gap」は箱には使わない。操作の名前は「最終チェック = Final check」) |
