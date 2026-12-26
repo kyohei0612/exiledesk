@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.55",
+  "date": "2026-12-26",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "エミュの「アイテムの保存」の名前を「アイテムの保存・一覧」に変えました。保存した品の一覧もここから開けます。",
+    "en": "Renamed the emulator's save button to \"Saved items\", so it's easier to find the list of items you've saved."
+   }
+  ]
+ },
+ {
   "v": "1.0.54",
   "date": "2026-12-26",
   "items": [
@@ -796,18 +808,6 @@
     "area": "",
     "text": "コスメティックの一覧で、札の無かった約 300 件に入手方法の札 (無料・チャレンジ報酬・ヴォールトパス・配布・限定販売など) を付けました",
     "en": "Added source labels (Free, Challenge reward, Vault Pass, Promo, Limited and more) to about 300 items in the Cosmetics list that had none"
-   }
-  ]
- },
- {
-  "v": "1.0.15",
-  "date": "2026-12-16",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "コスメティックの一覧で「すべての種類」を ExileDesk に登録が新しい順にし、並び順 (発売日・名前・値段など) を選べるようにしました",
-    "en": "The Cosmetics list now shows \"All types\" with the most recently added items first, and you can choose the sort order (release date, name, price and more)"
    }
   ]
  }

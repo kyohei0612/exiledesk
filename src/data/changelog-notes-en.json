@@ -1,4 +1,7 @@
 {
+  "1.0.55": [
+    "Renamed the emulator's save button to \"Saved items\", so it's easier to find the list of items you've saved."
+  ],
   "1.0.54": [
     "Added \"Save item\" to the emulator: name and save the current item, then reopen it from the list to keep crafting from there. Waystones now have art and are grouped by mod band in the base picker.",
     "Fixed runs stopping with \"the result doesn't match the next box\" in the tree when an omen-guided Chaos Orb replaced a missed mod with a higher tier of the same mod."
