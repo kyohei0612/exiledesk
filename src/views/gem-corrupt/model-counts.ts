@@ -132,6 +132,8 @@ function spread(idx: number[], x: number[], total: number, out: number[], worst?
  * (A-31、オーナー 12-23「なら切り捨てで小数点。そしたら最低限の期待値出るやん」「個数に小数点入らないって話やなデフォルトで」)。
  *   - 売る物は行ごと (レベル 21・品質 23%・完成品・その他) に 回数 × 率 を切り捨てる。行の中に結果が 2 つ以上あれば端数の大きい方へ
  *   - 残りの回数は売らない結果 (破壊・捨てる外れ) へ、1 回の損益の低い順 (同じなら端数の大きい順) に寄せる (売らない結果が無い道だけ、売る結果へ)
+ *   - 段ごと (12-27): 結晶を打つ結果 (o.crystal > 0、売る物も入れて) の回数の和は floor(n × その率の和) = 結晶の段に来た数の切り捨て
+ *     (craftMix なら品質 23% ができた数) に合わせ、それより多くしない。残りは結晶を打たない売らない結果 (ヴァールの外れ) へ
  */
 export function outcomeCounts(r: RouteResult, attempts: number): number[] {
   const n = Math.max(0, Math.floor(attempts));
@@ -149,7 +151,17 @@ export function outcomeCounts(r: RouteResult, attempts: number): number[] {
     sold += t;
   }
   const rest = n - sold;
-  if (unsold.some((i) => x[i] > 0)) spread(unsold, x, rest, out, os.map((o) => o.profit));
+  const worst = os.map((o) => o.profit);
+  const cr = os.map((_, i) => i).filter((i) => os[i].crystal > 0 && x[i] > 0);
+  const crU = unsold.filter((i) => os[i].crystal > 0), noU = unsold.filter((i) => !(os[i].crystal > 0));
+  if (cr.length > 0 && crU.some((i) => x[i] > 0) && noU.some((i) => x[i] > 0)) {
+    // 段ごと: 結晶の段の数 (売る物を引いた残り) を結晶の外れ・壊れるへ、残りをヴァールの外れへ
+    const want = floorCount(cr.reduce((a, i) => a + x[i], 0));
+    const have = cr.filter((i) => os[i].sale).reduce((a, i) => a + out[i], 0);
+    const t = Math.max(0, Math.min(rest, want - have));
+    spread(crU, x, t, out, worst);
+    spread(noU, x, rest - t, out, worst);
+  } else if (unsold.some((i) => x[i] > 0)) spread(unsold, x, rest, out, worst);
   else {
     // 売らない結果が無い道 (前提で外れの値打ちを入れ、壊れる率も 0 の時など): 残りは売る結果へ端数の大きい順に
     const all = os.map((_, i) => i).filter((i) => x[i] > 0);
