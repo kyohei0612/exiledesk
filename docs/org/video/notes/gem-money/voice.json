@@ -1,76 +1,4 @@
 {
- "1-01-when": [
-  {
-   "wav": "cache/voice/zundamon_9860704f0beef4b01104.wav",
-   "sec": 1.877,
-   "spoken": "でもぼく、装備も買いたいのだ。"
-  },
-  {
-   "wav": "cache/voice/metan_17f428ea8671c27fcee3.wav",
-   "sec": 7.977,
-   "spoken": "それでいいの。個人的な意見として、先に装備を更新するのがおすすめよ。装備にお金を回している間は、コネるお金が残らないものね。"
-  }
- ],
- "1-03-start": [
-  {
-   "wav": "cache/voice/metan_98705220aa44dcbbc1bc.wav",
-   "sec": 7.343,
-   "spoken": "装備が落ち着いて、次の更新はしばらく先だなと感じたら、そこがコネ始めどき。装備を後回しにしてまで、コネる事はないわ。"
-  }
- ],
- "1-04-seed": [
-  {
-   "wav": "cache/voice/metan_2cf9bf1554d4d87146a5.wav",
-   "sec": 10.484,
-   "spoken": "始める時は、まずファームで50神をためて、これを種にするの。種は、コネる素材を買うためのお金。素材に使っても、売上で50神に戻して、増えた分だけで遊ぶ考え方よ。"
-  },
-  {
-   "wav": "cache/voice/zundamon_73dd17192795223385e6.wav",
-   "sec": 1.696,
-   "spoken": "なんで50神も要るのだ？"
-  }
- ],
- "1-06-cost": [
-  {
-   "wav": "cache/voice/metan_e842486b635408cd9040.wav",
-   "sec": 8.5,
-   "spoken": "売上が戻るのは1日くらい後だからよ。1回コネるのに使うのは、およそ42神。残りの8神は、当たりが多かった時のために取っておくの。",
-   "joined": [
-    "ヨンジュウニカミ"
-   ]
-  }
- ],
- "1-06b-two": [
-  {
-   "wav": "cache/voice/metan_d100c0696a2d9a1d6e10.wav",
-   "sec": 3.093,
-   "spoken": "この動画の数字は、全部ある日の値段の例で出しているわ。"
-  }
- ],
- "1-07-gold": [
-  {
-   "wav": "cache/voice/zundamon_b20233dfc6c846962853.wav",
-   "sec": 2.4,
-   "spoken": "用意するのは、50神だけでいいのだ？"
-  },
-  {
-   "wav": "cache/voice/metan_1a4a285960c69a92ff34.wav",
-   "sec": 4.73,
-   "spoken": "ゴールドも要るの。コネる時はゴールドもたくさん使うから、余裕を持って用意しておいてね。"
-  }
- ],
- "1-08-gold100": [
-  {
-   "wav": "cache/voice/zundamon_489f8ce90bebf10f9af9.wav",
-   "sec": 1.579,
-   "spoken": "どれくらいあればいいのだ？"
-  },
-  {
-   "wav": "cache/voice/metan_14e3088cebbd54ee4690.wav",
-   "sec": 5.487,
-   "spoken": "個人的な目安だと、100万くらい。それだけあれば、途中で止まらずに、最後まで一気にできるわ。"
-  }
- ],
  "2-01-steps": [
   {
    "wav": "cache/voice/metan_9a471e2725c3b9f63c7b.wav",
@@ -798,6 +726,75 @@
    "wav": "cache/voice/metan_456052cd12bd3ea5265c.wav",
    "sec": 7.497,
    "spoken": "必ずではないわ。外れが続く夜もあるの。だから始める前に、エグザイルデスクのヴァールの天秤で、先に数字を見ておくのよ。"
+  }
+ ],
+ "1-01-when": [
+  {
+   "wav": "cache/voice/zundamon_9860704f0beef4b01104.wav",
+   "sec": 1.877,
+   "spoken": "でもぼく、装備も買いたいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_17f428ea8671c27fcee3.wav",
+   "sec": 7.977,
+   "spoken": "それでいいの。個人的な意見として、先に装備を更新するのがおすすめよ。装備にお金を回している間は、コネるお金が残らないものね。"
+  }
+ ],
+ "1-03-start": [
+  {
+   "wav": "cache/voice/metan_98705220aa44dcbbc1bc.wav",
+   "sec": 7.343,
+   "spoken": "装備が落ち着いて、次の更新はしばらく先だなと感じたら、そこがコネ始めどき。装備を後回しにしてまで、コネる事はないわ。"
+  }
+ ],
+ "1-04-seed": [
+  {
+   "wav": "cache/voice/metan_2cf9bf1554d4d87146a5.wav",
+   "sec": 10.484,
+   "spoken": "始める時は、まずファームで50神をためて、これを種にするの。種は、コネる素材を買うためのお金。素材に使っても、売上で50神に戻して、増えた分だけで遊ぶ考え方よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_73dd17192795223385e6.wav",
+   "sec": 1.696,
+   "spoken": "なんで50神も要るのだ？"
+  }
+ ],
+ "1-06-cost": [
+  {
+   "wav": "cache/voice/metan_c0ba7da24406fe51dc7e.wav",
+   "sec": 8.969,
+   "spoken": "売上が戻るのは1日くらい後だからよ。寝る前にまとめてコネると、使うのはおよそ42神。残りの8神は、当たりが多かった時のために取っておくの。"
+  }
+ ],
+ "1-06b-two": [
+  {
+   "wav": "cache/voice/metan_d100c0696a2d9a1d6e10.wav",
+   "sec": 3.093,
+   "spoken": "この動画の数字は、全部ある日の値段の例で出しているわ。"
+  }
+ ],
+ "1-07-gold": [
+  {
+   "wav": "cache/voice/zundamon_b20233dfc6c846962853.wav",
+   "sec": 2.4,
+   "spoken": "用意するのは、50神だけでいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1a4a285960c69a92ff34.wav",
+   "sec": 4.73,
+   "spoken": "ゴールドも要るの。コネる時はゴールドもたくさん使うから、余裕を持って用意しておいてね。"
+  }
+ ],
+ "1-08-gold100": [
+  {
+   "wav": "cache/voice/zundamon_489f8ce90bebf10f9af9.wav",
+   "sec": 1.579,
+   "spoken": "どれくらいあればいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_14e3088cebbd54ee4690.wav",
+   "sec": 5.487,
+   "spoken": "個人的な目安だと、100万くらい。それだけあれば、途中で止まらずに、最後まで一気にできるわ。"
   }
  ]
 }
