@@ -143,7 +143,7 @@ def flash(color: str, L: int, o: float) -> str:
              BX - 40, BY - 40, L=L, o=o, fx="pop", d=0.3, out_L=L, out_o=o + 0.5, se="plaque", ok="打った光", style="z-index:5")
 
 
-def base(lv: str = "17", q: str = "0%", so: str = "0") -> list[str]:
+def base(lv: str = "17", q: str = "0%", so: str = "● ●") -> list[str]:
     """ゲームの画面の土台 (スタッシュ・持ち物・大きな 1 個・説明の窓と今の値)。t=0 から出ている"""
     return [stash(), inventory(), big_gem(t=0.0, fx="fade", d=0.3, se="none"), tooltip(t=0.0, fx="fade", d=0.3, se="none"),
             value(lv, "lv", t=0.0, fx="fade", d=0.3)]
@@ -167,7 +167,7 @@ S6_GEMS = S("6-10-gems", "", "6-10", "6-10", lambda w: [
     tooltip(L=0, o=w(0, "段ごと", -0.1), fx="fade", d=0.3, se="none"),
     value("17", "lv", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
     value("0%", "q", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3, out_L=0, out_o=w(0, "20%", 0.05)),
-    value("0", "so", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
+    value("● ●", "so", GOLD, L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
     # プリズムを持って打つ → 品質 20%
     cursor("gemcutter", cell_xy(1), 0, w(0, "品質", -0.5), w(0, "20%", 0.4), d=0.7),
     flash(GREEN, 0, w(0, "20%", -0.05)),
@@ -178,7 +178,7 @@ S6_GEMS = S("6-10-gems", "", "6-10", "6-10", lambda w: [
 
 S7_SOCKET = S("6-11-orbs", "", "6-11", "6-12", lambda w: [
     *base(q="+20%"), value("+20%", "q", GREEN, t=0.0, fx="fade", d=0.3),
-    value("0", "so", t=0.0, fx="fade", d=0.3, out_L=0, out_o=w(0, "5 個", 0.05)),
+    value("● ●", "so", GOLD, t=0.0, fx="fade", d=0.3, out_L=0, out_o=w(0, "5 個", 0.05)),
     *mat(2, [("55", {"t": 0.0, "out_L": 0, "out_o": w(0, "5 個", -0.05)}), ("54", {"L": 0, "o": w(0, "5 個", -0.05), "out_L": 1, "out_o": 0.3})]),
     *mat(3, [("55", {"t": 0.0, "out_L": 1, "out_o": w(1, "ヴァール", 0.25)}), ("54", {"L": 1, "o": w(1, "ヴァール", 0.25), "out_L": 1, "out_o": w(1, "ヴァール", 1.6)})]),
     *stay(4),
