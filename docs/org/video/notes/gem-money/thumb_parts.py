@@ -95,7 +95,9 @@ def bg() -> Image.Image:
 
 # 案 a の置き方 (ずんだもんの高さ 700 の全身を胸から上 0.62 で切り、原石 216px を胸に) を元の絵の比で大きくする
 CROP, ZH = 0.62, 700
-GEM, DROP = 180, 40  # 原石の大きさ (案 a の大きさで) と、案 a より下げる量  # 切った後の高さ ≒ 700 (元の絵 1388 の 0.62 = 860 を 0.81 倍、引き伸ばさない)
+# 切った後の高さ ≒ 700 (元の絵 1388 の 0.62 = 860 を 0.81 倍、引き伸ばさない)
+# 原石は外した (オーナー 12-28「ずんだもんの真ん中の原石いらんな」)。原石ありの版は GEM = 180 (案 a の大きさで)・DROP = 40 (案 a より下げる量)
+GEM, DROP = 0, 40
 
 
 def zundamon() -> tuple[Image.Image, float]:
@@ -106,15 +108,19 @@ def zundamon() -> tuple[Image.Image, float]:
     body = body.resize((round(body.width * k), ZH), Image.LANCZOS)
     s = k / (700 / art.height)  # 案 a からの大きさの倍
     # 案 a: ずんだもん (全身の高さ 700) の上の端から 101px・左右の真ん中に、原石 216px (光の縁 18px 込みで置いた)
-    gem = A.gem_art(round(GEM * s))  # 案 a の 216px より少し小さく (顔を隠さない・引き伸ばしのぼけを減らす)
-    gx = body.width // 2 - gem.width // 2
-    gy = round((101 + DROP) * s) - round(18 * s) + round((216 - GEM) * s) // 2
-    pad = max(0, -gy)
-    out = Image.new("RGBA", (body.width, body.height + pad), (0, 0, 0, 0))
-    out.alpha_composite(body, (0, pad))
-    out.alpha_composite(gem, (gx, gy + pad))
-    out = out.crop((0, 0, out.width, ZH + pad))
-    return glow(out, (255, 255, 255), round(7 * s)), s
+    out = body
+    if GEM:
+        gem = A.gem_art(round(GEM * s))  # 案 a の 216px より少し小さく (顔を隠さない・引き伸ばしのぼけを減らす)
+        gx = body.width // 2 - gem.width // 2
+        gy = round((101 + DROP) * s) - round(18 * s) + round((216 - GEM) * s) // 2
+        pad = max(0, -gy)
+        out = Image.new("RGBA", (body.width, body.height + pad), (0, 0, 0, 0))
+        out.alpha_composite(body, (0, pad))
+        out.alpha_composite(gem, (gx, gy + pad))
+        out = out.crop((0, 0, out.width, ZH + pad))
+    g = glow(out, (255, 255, 255), round(7 * s))
+    edge = (g.height - out.height) // 2  # 白い縁の分。切った下の端に縁は要らないので落とす (画面の下の端まで届かせる)
+    return g.crop((0, 0, g.width, g.height - edge)), s
 
 
 def zzz(s: float) -> Image.Image:
@@ -132,13 +138,14 @@ def zzz(s: float) -> Image.Image:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     back = bg()
-    back.convert("RGB").save(OUT / "背景だけ_1280x720.png")
     z, s = zundamon()
-    z.save(OUT / "透過_ずんだもん_寝る.png")
     zz = zzz(s)
-    zz.save(OUT / "透過_Z.png")
+    if "--all" in sys.argv:  # 背景だけと Z は 12-28 の 1 回目で済み (同じ物ができる)
+        back.convert("RGB").save(OUT / "背景だけ_1280x720.png")
+        zz.save(OUT / "透過_Z.png")
+    z.save(OUT / "透過_ずんだもん_寝る.png")
     comp = back.copy()
-    zx, zy = (W - z.width) // 2, H - z.height + 10
+    zx, zy = (W - z.width) // 2, H - z.height  # 下の端まで
     comp.alpha_composite(z, (zx, zy))
     comp.alpha_composite(zz, (zx + z.width // 2 + round(120 * s) - 30, zy + round(20 * s)))
     comp.convert("RGB").save(OUT / "背景とずんだもん_1280x720.png")
