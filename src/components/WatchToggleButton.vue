@@ -27,7 +27,7 @@ defineProps<{ gemEn: string; nameJa: string }>();
 </template>
 
 <style scoped>
-.watch-toggle { display: inline-grid; justify-items: center; }
+.watch-toggle { display: inline-grid; justify-items: center; align-items: center; align-content: center; }
 .watch-toggle > span { grid-area: 1 / 1; }
 .watch-toggle-off { visibility: hidden; }
 </style>
