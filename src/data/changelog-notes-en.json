@@ -1,4 +1,7 @@
 {
+  "1.0.57": [
+    "Vaal Scales odds now match real results: a Vaal Orb gives 23% quality about 1.1% of the time. Added a route that sells +1 level gems and uses crystals only on 23% quality ones, and removed the routes that used crystals on +1 level gems. Every route's profit is now always listed, and gems marked as not listed count as unsellable."
+  ],
   "1.0.56": [
     "Vaal Scales now prices each material in Chaos or Divine, whichever is cheaper right now, and shows how many of that currency you need next to the usual total. Uncut gems use the cheapest of levels 15 to 20, and the page now uses only Chaos and Divine."
   ],

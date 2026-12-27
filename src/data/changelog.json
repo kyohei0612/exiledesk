@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.57",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤の確率を、実際に打った結果に合わせて直しました。ヴァールオーブで品質 23% になる率は約 1.1% です。「自作して、レベル +1 は売り、品質 23% は結晶」の道を足し、レベル +1 に結晶を打つ道は外しました。全部の道の収支がいつも並び、「出品なし」のジェムは売れない物として数えます。",
+    "en": "Vaal Scales odds now match real results: a Vaal Orb gives 23% quality about 1.1% of the time. Added a route that sells +1 level gems and uses crystals only on 23% quality ones, and removed the routes that used crystals on +1 level gems. Every route's profit is now always listed, and gems marked as not listed count as unsellable."
+   }
+  ]
+ },
+ {
   "v": "1.0.56",
   "date": "2026-12-27",
   "items": [
@@ -349,7 +361,7 @@
  },
  {
   "v": "1.0.36",
-  "date": "2026-12-22",
+  "date": "2026-12-27",
   "items": [
    {
     "kind": "",
@@ -796,18 +808,6 @@
     "area": "",
     "text": "棚のフォージマークの素材 (皮・血の小瓶など) にも相場の値段が出るようにしました (取引の少ない物は「—」のままです)",
     "en": "Forgemark materials on the shelf (hides, Bloodvials and more) now show market prices (rarely traded ones still show “—”)"
-   }
-  ]
- },
- {
-  "v": "1.0.17",
-  "date": "2026-12-17",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "コスメティックの一覧の値段と入手方法の札を公式ショップに合わせ、同じ名前の物を見分けやすくしました",
-    "en": "Updated price and source labels in the Cosmetics list to match the official shop, and made items that share a name easier to tell apart"
    }
   ]
  }
