@@ -60,7 +60,7 @@
 | Y-53b | 印 | scripts/check-all.mjs:NOTICE・scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:bad・scripts/check-poe2db-daily.mjs:urls・scripts/check-poe2db-daily.mjs:outside ほか 1 |
 | Y-53c | 印 | scripts/check-all.mjs:NOTICE・scripts/check-poe2db-daily.mjs:(頭)・scripts/check-poe2db-daily.mjs:skill |
 | Y-60 | 印 | server/live/src/gates.ts:Num・server/live/src/logs.ts:MAX_BODY・src/views/daily/paste-log.ts:logPaste |
-| Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭) |
+| Y-60b | 印 | src/views/simulator/tree/tree-odd-log.ts:(頭)・src/views/simulator/tree/tree-stop-log.ts:(頭) |
 | Y-61 | 印 | server/live/src/events.ts:MAX_EVENTS・server/live/src/gates.ts:Num |
 | Y-62 | 印 | scripts/admin/comments.mjs:(頭)・scripts/admin/log.mjs:(頭)・scripts/admin/read.mjs:(頭)・scripts/admin/read.mjs:prev・scripts/admin/read.mjs:boxList ほか 6 |
 | Y-63 | 印 | server/live/src/forget.ts:MAX・server/live/src/gates.ts:Num・src/views/daily/daily-api.ts:livePost・src/views/daily/daily-api.ts:viewPost・src/views/daily/paste-log.ts:logPaste ほか 1 |

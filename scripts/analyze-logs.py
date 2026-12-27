@@ -207,7 +207,7 @@ opened = [s for s in sessions if "routes" in s["screens"]]
 print(f"開いた訪問 {len(opened)} ({len({s['uid'] for s in opened})} 人)")
 calc = recs["routes_calc"]
 if calc:
-    print(f"計算: {len(calc)} 回 (最後まで {sum(1 for c in calc if c['d'].get('done'))}・中止 {sum(1 for c in calc if not c['d'].get('done'))})、人数 {top(collections.Counter(c['d'].get('n') for c in calc), 3)}")
+    print(f"計算: {len(calc)} 回 (最後まで {sum(1 for c in calc if c['d'].get('done'))}・中止 {sum(1 for c in calc if not c['d'].get('done'))})、人数 {top(collections.Counter(str(c['d'].get('n')) for c in calc), 3)}")
     print("一番安かった道:", top(collections.Counter(c["d"].get("best") for c in calc), 9))
     print("ルーンを嵌めた計算:", sum(1 for c in calc if c["d"].get("runes")))
 spam = recs["emu_spam"]
@@ -249,6 +249,14 @@ if recs["visit"] and any("lang" in r["d"] for r in recs["visit"]):
     print("初めての人の言語:", top(collections.Counter(d.get("lang") for d in lv if d.get("first")), 4))
 if recs["lang"]:
     print("言語を押して替えた:", top(collections.Counter(f'{r["d"].get("from")}→{r["d"].get("to")}' for r in recs["lang"]), 4), f'/ 開いてから (中央) {med([r["d"].get("s", 0) for r in recs["lang"]])} 秒')
+if recs["tree_stop"]:  # サイトの不具合の止まり (Y-60b、シミュの run D14b)
+    ts = recs["tree_stop"]
+    print("ツリーの不具合の止まり (件 / 端末 / 木):", len(ts), "/", len({r["uid"] for r in ts}), "/", len({r["d"].get("t") for r in ts}))
+    cs = [(r, c) for r in ts for c in r["d"].get("cards", [])]
+    print("  止まり方:", top(collections.Counter(c.get("kind") for _, c in cs), 6))
+    print("  段と手:", top(collections.Counter(f'{c.get("step")}段 {"+".join([c.get("hand", "-"), *c.get("omens", [])])}' for _, c in cs), 8))
+    print("  ベース:", top(collections.Counter(r["d"].get("base") for r in ts), 6))
+    for r, c in cs[:5]: print(f'  例 v{r.get("v")} {r["d"].get("base")} t={r["d"].get("t")} {c.get("step")}段: {c.get("s")} ({c.get("n")}/{r["d"].get("n")} 人)')
 if recs["tree_recipe_open"]:
     print("共有のレシピを開いた:", top(collections.Counter(r["d"].get("ok") for r in recs["tree_recipe_open"]), 2))
 if recs["blog_read"]:
