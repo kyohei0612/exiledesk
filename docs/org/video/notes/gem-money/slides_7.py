@@ -151,7 +151,7 @@ S7_SEED = S("7-06-seed", "", "7-6", "7-6", lambda w: [
 ])
 
 S7_DESK = S("7-07-desk", "", "7-7", "7-8", lambda w: [
-    big("ExileDesk", 360, 100, 1200, size=120, color="#ffe27a", t=0.1)  # 頭から (12-28 頭が空になる所の直し),
+    big("ExileDesk", 360, 100, 1200, size=120, color="#ffe27a", t=0.1),  # 頭から (12-28 頭が空になる所の直し)
     shot("vaal-full", (0, 0, 1100, 175), 410, 290, 1100, t=0.4, fx="fade", d=0.4),
     chip("無料", 460, 520, GREEN, size=44, L=0, o=w(0, "無料")),
     chip("Web で開ける", 660, 520, BLUE, size=44, L=0, o=w(0, "Web で開ける")),

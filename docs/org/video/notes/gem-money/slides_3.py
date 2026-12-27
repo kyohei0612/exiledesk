@@ -60,7 +60,7 @@ S1_VAAL = S("3-01-vaal", "", "3-1", "3-1", lambda w: [
 
 S2_ROUTES = S("3-02-routes", "", "3-2", "3-2b", lambda w: [
     head3(),
-    shot(FULL, ROUTE_BOX, RX, RY, RW, t=0.2, fx="up", se="plaque")  # 頭から (12-28 頭が空になる所の直し),
+    shot(FULL, ROUTE_BOX, RX, RY, RW, t=0.2, fx="up", se="plaque"),  # 頭から (12-28 頭が空になる所の直し)
     chip("3 つの道 (もうかる順)", RX, 545, GOLD, size=40, L=0, o=w(0, "もうかる順")),
     P('<div style="font-size:26px;font-weight:700;color:#b8a888;line-height:1.4">この例は品質 23% が 0 個<br>→ 上の 2 つは同じ +6.1 神</div>',
       640, 542, L=0, o=w(0, "もうかる順", 0.4), fx="fade", d=0.4, se="none"),
