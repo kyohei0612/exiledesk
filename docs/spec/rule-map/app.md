@@ -33,7 +33,7 @@
 | A-21 | 印 | src-tauri/src/trade_history.rs:<rust>・src/services/trade-history.ts:(頭)・src/state/poe-session.ts:(頭) |
 | A-22 | 印 | src/services/trade-history/store.ts:Game・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:maybeAutoFetch |
 | A-23 | 印 | src/services/trade-history.ts:leaguesCache・src/views/TradeHistory.vue:<template>・src/views/trade-history/use-trade-session.ts:(頭)・src/views/trade-history/use-trade-session.ts:loadLeagues・src/views/trade-history/use-trade-session.ts:market |
-| A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:priceAmount・src/views/trade-history/EntryTable.vue:<template> |
+| A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:priceAmount・src/views/trade-history/EntryTable.vue:jaName・src/views/trade-history/EntryTable.vue:<template> |
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
 | A-30 | 印 | src/web/release-flags.ts:RELEASED・src/web/vaal/VaalAppPage.vue:<template>・src/web/vaal/VaalWebPage.vue:<template>・src/web/vaal/use-vaal-web.ts:(頭) |
 | A-31 | 印 | scripts/check-gem-math.mjs:byId・scripts/check-gem-math.mjs:most・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/ledger-stage.ts:ledgerCounts・src/views/gem-corrupt/model-counts.ts:outcomeCounts ほか 8 |

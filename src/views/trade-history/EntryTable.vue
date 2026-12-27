@@ -10,6 +10,7 @@ import { computed } from "vue";
 import { displayCurrency } from "../../state/display-currency";
 import { currencyFullName } from "../../services/trade-history/currency-name";
 import { jaTypeName, jaUniqueName } from "../../services/trade2/localize";
+import { rareNameJa } from "../../services/pob-check/item-text";
 import { toExalted } from "../../services/trade2/pricing";
 import { marketStore } from "../../state/market-store";
 import { dayKey, dayLabel, fmtAmount, fmtHM, rarityClass, startOfDay } from "./format";
@@ -22,8 +23,11 @@ const money = (n: number | null | undefined): string => displayCurrency.money(n)
 /** 売値は公式トレードの履歴と同じ「3x」+ 少し落とした色の「カオスオーブ」(名前はジンのデータの正式名、A-24) */
 const priceAmount = (e: TradeEntry): string => (e.amount != null ? `${fmtAmount(e.amount)}x` : "—");
 const priceCur = (e: TradeEntry): string => (e.amount != null ? currencyFullName(e.currency) : "");
-/** クライアントと同じ日本語名 (ユニーク名とベース名を別々に引く) */
-const jaName = (e: TradeEntry): string => (e.name ? jaUniqueName(e.name) : "");
+/**
+ * クライアントと同じ日本語名 (ユニーク名とベース名を別々に引く)。
+ * レアの名前は rare-names-ja.json の前と後ろをつなぐ (「激変する握り」、A-24)。片方でも辞書に無ければ英語のまま (半分だけの訳は出さない)
+ */
+const jaName = (e: TradeEntry): string => (!e.name ? "" : e.rarity === "Rare" ? (rareNameJa(e.name) ?? e.name) : jaUniqueName(e.name));
 const jaType = (e: TradeEntry): string => (e.typeLine ? jaTypeName(e.typeLine) : "");
 /** PoE2 の通貨だけ高貴に換算できる (換算レートは PoE2 の相場) */
 function exaltedOf(e: TradeEntry): number | null {
