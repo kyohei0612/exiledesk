@@ -114,6 +114,12 @@ export function expectedSales(r: RouteResult): Record<SaleSlot, { qty: number; p
   return out;
 }
 
+/**
+ * n 回でやった時の道 (A-33 12-27)。r.at があれば素材の値を n 回の個数を買える一番安い通貨の値で計算し直した道、無ければ r のまま。
+ * n 回の数を出す口 (runProfit・runCost・floorSales・runMaterialCounts ほか) はみなこれを通すので、答え・最も得・内訳・収支が同じ値を使う
+ */
+export const atRun = (r: RouteResult, attempts: number): RouteResult => (r.at ? r.at(attempts) : r);
+
 /** 個数の切り捨て (+1e-9 は 15 × 0.2 = 2.9999… の誤差よけ) */
 const floorCount = (x: number): number => (Number.isFinite(x) && x > 0 ? Math.floor(x + 1e-9) : 0);
 
@@ -172,7 +178,8 @@ export interface FloorSale {
   net: number;
 }
 /** n 回で売る物の数 (売る物の行ごと、outcomeCounts の和)。平均は整数の回数の重み (無ければ率の重み) で、qty × net = 売上 − 原石代 になる */
-export function floorSales(r: RouteResult, attempts: number): Record<SaleSlot, FloorSale> {
+export function floorSales(r0: RouteResult, attempts: number): Record<SaleSlot, FloorSale> {
+  const r = atRun(r0, attempts);
   const k = outcomeCounts(r, attempts);
   const acc: Record<SaleSlot, { q: number; w: number; gross: number; uncut: number; net: number }> = {
     level21: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 }, quality23: { q: 0, w: 0, gross: 0, uncut: 0, net: 0 },
@@ -195,7 +202,8 @@ export function floorSales(r: RouteResult, attempts: number): Record<SaleSlot, F
   return out;
 }
 /** n 回の収支 = 答えの大きな数字 (A-31) = Σ 結果ごとの整数の回数 × その結果の 1 回の損益。内訳の表の行を足すとこの数 */
-export function runProfit(r: RouteResult, attempts: number): number {
+export function runProfit(r0: RouteResult, attempts: number): number {
+  const r = atRun(r0, attempts);
   if (!r.ok || !Number.isFinite(r.ev)) return Number.NaN;
   const k = outcomeCounts(r, attempts);
   return r.outcomes.reduce((t, o, i) => t + k[i] * o.profit, 0);
@@ -208,7 +216,8 @@ export interface UnlistedNeed {
   need: number | null;
 }
 /** 値段不明の物が出来る道だけ (無ければ null) */
-export function unlistedNeed(r: RouteResult, attempts: number): UnlistedNeed | null {
+export function unlistedNeed(r0: RouteResult, attempts: number): UnlistedNeed | null {
+  const r = atRun(r0, attempts);
   if (!r.ok || !r.outcomes.some((o) => o.unlisted && o.p > 0)) return null;
   const k = outcomeCounts(r, attempts);
   const parts: UnlistedNeed["parts"] = [];
@@ -222,13 +231,18 @@ export function unlistedNeed(r: RouteResult, attempts: number): UnlistedNeed | n
   return { parts, qty, need: qty > 0 ? Math.max(0, -runProfit(r, attempts) / qty) : null };
 }
 /** n 回の費用 = Σ 結果ごとの整数の回数 × その結果の 1 回の費用 (売上 − 損益)。収支の費用合計と同じ数 */
-export function runCost(r: RouteResult, attempts: number): number {
+export function runCost(r0: RouteResult, attempts: number): number {
+  const r = atRun(r0, attempts);
   if (!r.ok) return Number.NaN;
   const k = outcomeCounts(r, attempts);
   return r.outcomes.reduce((t, o, i) => t + k[i] * (o.gross - o.profit), 0);
 }
 /** n 回で使う結晶と原石の数 (整数の回数で数える。買って賭ける道の結晶は 1 回に 1 本 = n)。収支・素材の表の既定 */
 export function runMaterialCounts(r: RouteResult, attempts: number): { crystals: number; uncut20: number } {
+  return runMaterialCountsRaw(atRun(r, attempts), attempts);
+}
+/** 上の数を、渡した道のまま数える (値を選ぶ個数を決める model-pay.ts が、1 個の値の道で読む) */
+export function runMaterialCountsRaw(r: RouteResult, attempts: number): { crystals: number; uncut20: number } {
   const n = Math.max(0, Math.floor(attempts));
   if (!r.ok) return { crystals: 0, uncut20: 0 };
   const k = outcomeCounts(r, n);
@@ -240,7 +254,8 @@ export function runMaterialCounts(r: RouteResult, attempts: number): { crystals:
   };
 }
 /** n 回で出来上がる完成品の数 (売らない完成品も数える、outcomeCounts の和)。答えの下の「完成品 3 個 (切り捨て)」 */
-export function finishedFloor(r: RouteResult, attempts: number): number {
+export function finishedFloor(r0: RouteResult, attempts: number): number {
+  const r = atRun(r0, attempts);
   if (!r.ok) return 0;
   const k = outcomeCounts(r, attempts);
   return r.outcomes.reduce((t, o, i) => t + ((o.made ?? o.sale) === "finished" ? k[i] : 0), 0);
@@ -287,6 +302,8 @@ export function runsOf(r: RouteResult, amount: RunAmount): number | null {
   if (!r.ok || !(r.expectedCost > 0) || !(b > 0)) return null;
   const fits = (n: number): boolean => runCost(r, n) <= b + 1e-9;
   let n = Math.max(1, Math.floor(b / r.expectedCost + 1e-9));
+  // n 回の道 (A-33 12-27): 個数が多いと安い通貨で買い切れず値が上がるので、その回数の道の 1 回の費用で割り直してから探す (輪にしない)
+  if (r.at) n = Math.max(1, Math.floor(b / Math.max(r.expectedCost, r.at(n).expectedCost) + 1e-9));
   const cap = n * 2 + 64;
   while (n < cap && fits(n + 1)) n++;
   while (n >= 1 && !fits(n)) n--;
@@ -339,17 +356,18 @@ export interface BudgetRisk {
  * 結果ごとの 1 回の損益 (OutcomeLine.profit) を回数ぶん引く試行を `trials` 回やって集計する。
  * 乱数は種を固定しているので、同じ入力なら同じ数字が出る (表示がちらつかない)。
  */
-export function budgetRisk(r: RouteResult, amount: number | RunAmount, trials = 10000): BudgetRisk | null {
-  if (!r.ok || !(r.expectedCost > 0)) return null;
+export function budgetRisk(r0: RouteResult, amount: number | RunAmount, trials = 10000): BudgetRisk | null {
+  if (!r0.ok || !(r0.expectedCost > 0)) return null;
   // 比べる量 (RunAmount) なら runsOf の回数 (予算は n 回の費用が予算に収まる一番大きい回数、12-23)。
   // 数だけ渡すのは前の形 (回数 × 1 回の期待費用 を渡して回数を戻す呼び方の互換): 1 回の期待費用で割って切り捨て
   const n =
     typeof amount === "number"
       ? amount > 0
-        ? Math.max(1, Math.floor(amount / r.expectedCost + 1e-9))
+        ? Math.max(1, Math.floor(amount / r0.expectedCost + 1e-9))
         : null
-      : runsOf(r, amount);
+      : runsOf(r0, amount);
   if (n == null) return null;
+  const r = atRun(r0, n); // n 回の道 (素材の値は n 回の個数で選ぶ、A-33 12-27)
   const lines = r.outcomes.filter((o) => o.p > 0);
   const total = lines.reduce((s, o) => s + o.p, 0);
   if (lines.length === 0 || !(total > 0)) return null;

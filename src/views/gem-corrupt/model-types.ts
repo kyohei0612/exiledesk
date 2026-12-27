@@ -140,6 +140,23 @@ export interface RouteResult {
   missing: string[];
   /** 買う物がトレードに無いので外した道 (出品なし、A-34)。ok は false */
   unlisted?: boolean;
+  /**
+   * n 回でやった時の道 (A-33 12-27)。素材ごとに n 回で使う個数を取引で買える通貨のうち一番安い値で計算し直した物を返す (model-pay.ts)。
+   * 通貨別の値が無い時・n 回の道 (それ自身) には無い。n 回の数 (runCost・runProfit ほか) は model-counts の atRun がこれを通す
+   */
+  at?: (attempts: number) => RouteResult;
+  /** n 回の道で素材ごとに選んだ値 (鍵は MaterialPrices)。収支の行・素材の行が答えと同じ値と通貨を読む */
+  payUnits?: Partial<Record<keyof MaterialPrices, PayPick>>;
+}
+
+/** 素材 1 個の値の選び (A-33 12-27): 高貴に直した値・払う通貨・その通貨で 1 個いくら (通貨別の値が無く相場の値の時は null)・原石のレベル */
+export interface PayPick {
+  exalted: number;
+  currency: "chaos" | "divine" | "exalted" | null;
+  perUnit: number | null;
+  level?: number | null;
+  /** 手で打った単価 (選ばずにそのまま) */
+  hand?: boolean;
 }
 
 /** 「賭ける前に何が出来上がるか」の確率 (1 回あたり) */

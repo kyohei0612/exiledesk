@@ -71,13 +71,14 @@ export function useGemMaterials(
   });
   /** 素材表に出す名前 (どのレベルの原石を使うか / 現物を買うか) */
   // 英語の画面では英語に (U-60)。原石の名前はジンのデータから (material-names.ts、G-05)
-  const baseGemLabel = computed(() => {
+  const baseGemLabel = computed(() => baseGemLabelAt(baseGemSource.value.level));
+  /** 原石のレベル lv の時の名前 (n 回の個数で選び直したレベルを素材の行・収支に出す、A-33 12-27) */
+  function baseGemLabelAt(lv: number | null | undefined): string {
     if (baseGemSource.value.mode === "buy") return tr("低レベルのジェム本体 (トレードで現物を買う)", "Low-level gem (buy on trade)");
-    const lv = baseGemSource.value.level;
     const kind = isSpirit.value ? "スピリットジェムの原石" : "スキルジェムの原石";
     if (lv == null) return tr("低レベルのジェム本体", "Low-level gem");
     return tr(`低レベルのジェム本体 (${kind} レベル ${lv})`, `Low-level gem (${withoutLevel(dataName(uncutKey(isSpirit.value, lv), kind))}, Level ${lv})`);
-  });
+  }
   /** 素材の単価 = 相場と取引所 (繰り上げ後) の安い方。自動ジェム監視の期待値と同じ決め方 */
   const materials = computed<MaterialPrices>(() => {
     void marketStore.items.value;
@@ -117,6 +118,7 @@ export function useGemMaterials(
     baseBuyTotalFor,
     baseBuyInfo,
     baseGemLabel,
+    baseGemLabelAt,
     materials,
     materialApiIds,
     exchangeLoading,

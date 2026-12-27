@@ -16,9 +16,10 @@ import { saleKeyOf, type EachKey, type RowKey } from "../../views/gem-corrupt/le
 import type { FavSaleOf, TypedSale } from "../../views/gem-corrupt/vaal-memory";
 import { useGemLedger } from "../../views/gem-corrupt/ledger";
 import { useExactLedger } from "./ledger-exact";
-import { bestByRun, runProfit, runsOf, budgetRisk, roi, type BudgetRisk, type RouteId, type RouteResult, type SocketPlan } from "../../views/gem-corrupt/model";
+import { atRun, bestByRun, runProfit, runsOf, budgetRisk, roi, type BudgetRisk, type RouteId, type RouteResult, type SocketPlan } from "../../views/gem-corrupt/model";
 import type { GemInfo, SaleKey } from "../../views/gem-corrupt/gem-list";
 import { loadSetup, pushHistory, recent, saleCurPref, saveSaleCurPref, saveSetup, touchRecent } from "../../views/gem-corrupt/vaal-memory";
+import { vaalCur, vaalTyped } from "./vaal-cur";
 import { budgetExaltedOf, defaultBudget, inPick, openShape, type BudgetTyped, type CompareMode } from "../../views/gem-corrupt/open-shape";
 import { GEMS } from "../../views/gem-corrupt/gem-list";
 import { vaalTab } from "./vaal-tab";
@@ -115,9 +116,11 @@ export function useVaalWeb(opts: VaalAppOptions = {}) {
   /** 表示通貨 100 を高貴にした額 (100 あたりの損益) */
   const hundredEx = computed(() => displayCurrency.fromDisplay(100) ?? 100);
   /** ジェムの値段の単位 (行ごと)。既定は表示通貨が 高貴 / カオス ならそれ、ほかは神 */
-  const c0: DisplayCurrency = displayCurrency.choice.value === "chaos" || displayCurrency.choice.value === "exalted" ? displayCurrency.choice.value : "divine";
+  // 天秤では高貴を使わない (表示通貨が高貴でもカオス、前に高貴で覚えた単位もカオスで出す、12-27 vaal-cur.ts)
+  const c0: DisplayCurrency = displayCurrency.choice.value === "chaos" || displayCurrency.choice.value === "exalted" ? "chaos" : "divine";
   // 選んだ単位はブラウザに覚える (読み直しで既定に戻っていた、12-22 総当たり J。覚える所はジェム部長の口 vaal-memory)
-  const saleCurs = ref<SaleCurs>({ level21: c0, quality23: c0, finished: c0, ...saleCurPref() });
+  const pref = saleCurPref();
+  const saleCurs = ref<SaleCurs>({ level21: vaalCur(pref.level21 ?? c0), quality23: vaalCur(pref.quality23 ?? c0), finished: vaalCur(pref.finished ?? c0) });
   watch(saleCurs, (c) => saveSaleCurPref(c));
   /** ジェムの値段が 3 つそろったか */
   const salesReady = computed(() => {
@@ -151,7 +154,10 @@ export function useVaalWeb(opts: VaalAppOptions = {}) {
         const byBudget = compareMode.value === "budget";
         const short = byBudget && r.ok && (budgetEmpty.value || runsOf(r, amount.value) == null); // 1 回も回せない (runsOf と同じ線)
         const run = !r.ok || short ? null : budgetRisk(r, amount.value); // 予算は n 回の費用が予算に収まる最大の回数 (runsOf、12-23 オーナー「マックス回せる回数」)
-        return { r, per100: v == null ? null : v * hundredEx.value, run, short, best: webBest.value?.id === r.id, chosen: ledger.ledgerRouteId.value === r.id };
+        // 札と内訳は n 回の道 (素材は n 回の個数を買える一番安い通貨の値、A-33 12-27)。内訳の行の損益を足すと大きな数字になる
+        const rr = run ? atRun(r, run.attempts) : r;
+        const vv = run ? roi(rr) : v;
+        return { r: rr, per100: vv == null ? null : vv * hundredEx.value, run, short, best: webBest.value?.id === r.id, chosen: ledger.ledgerRouteId.value === r.id };
       }),
   );
   const chosen = computed(() => views.value.find((v) => v.chosen) ?? views.value[0] ?? null);
@@ -233,7 +239,7 @@ export function useVaalWeb(opts: VaalAppOptions = {}) {
     g.params.value = sh.params;
     attempts.value = sh.attempts;
     compareMode.value = sh.mode;
-    budgetTyped.value = sh.budgetTyped;
+    budgetTyped.value = vaalTyped(sh.budgetTyped); // 高貴で打って覚えた予算は今のレートでカオスに (額は変えない、12-27)
     budgetTouched.value = sh.budgetTouched; // 前に打った予算を入れた時も打った扱い (印は出さない、U-31)
     chooseRoute(sh.route ?? "");
     kept.value = false;

@@ -8,16 +8,21 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { tr } from "../../i18n/lang";
-import CurrencyPicker from "../../components/vaal-scales/CurrencyPicker.vue";
 import NumStep from "../../components/NumStep.vue";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import { ATTEMPT_OPTIONS } from "../../views/gem-corrupt/ui";
-import { currencyJa, type DisplayCurrency } from "../../state/display-currency";
+import { currencyJa, displayCurrency, setDisplayCurrency, type DisplayChoice, type DisplayCurrency } from "../../state/display-currency";
 import { BUDGET_MAX_DIVINE, budgetMaxIn, capBudget } from "../../views/gem-corrupt/open-shape";
 import type { RouteId } from "../../views/gem-corrupt/model";
 import type { CompareMode, VaalWeb } from "./use-vaal-web";
 
 const props = defineProps<{ v: VaalWeb }>();
+/**
+ * 表示通貨 (アプリ全体で共通の displayCurrency を読み書き)。天秤では高貴を使わないので 適正 / カオス / 神 だけ (オーナー 12-27、vaal-cur.ts)。
+ * ほかの画面で高貴を選んでいる時はカオスとして出す (天秤の字もカオス)。共通の部品 CurrencyPicker と同じ見た目
+ */
+const CUR_OPTIONS = computed(() => displayCurrency.options.filter((o) => o.value !== "exalted"));
+const curValue = computed<DisplayChoice>(() => (displayCurrency.choice.value === "exalted" ? "chaos" : displayCurrency.choice.value));
 // 道 (帳簿の道と同じ。空 = 最も得に合わせる)
 const routeValue = computed(() => props.v.ledger.ledger.value.route ?? "");
 function onRoute(e: Event): void {
@@ -74,6 +79,11 @@ const atMax = computed(() => budgetMax.value != null && (props.v.budgetTyped.val
         <option v-for="r in v.g.routes.value" :key="r.id" :value="r.id">{{ r.label }}</option>
       </select>
     </label>
-    <CurrencyPicker />
+    <label class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[11px] text-[var(--exile-color-text-secondary)]">
+      <span class="max-md:hidden">{{ tr("表示通貨", "Currency") }}</span>
+      <select data-ui=".currency" :value="curValue" class="text-[12px] px-2 py-0.5 rounded bg-[var(--exile-color-bg-surface)] border border-[var(--exile-color-border-subtle)] focus:outline-none focus:border-[var(--exile-color-accent-focus)]" @change="setDisplayCurrency(($event.target as HTMLSelectElement).value as DisplayChoice)">
+        <option v-for="o in CUR_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
+      </select>
+    </label>
   </div>
 </template>

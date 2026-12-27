@@ -29,7 +29,9 @@
 //   model-probs.ts  … ヴァールと結晶の当たり確率
 //   model-routes.ts … 4 経路の組み立てと evaluateRoutes
 //   model-counts.ts … N 回の個数 (切り下げの連鎖) と利回り・分布
+//   model-pay.ts    … n 回の道 r.at (素材ごとに n 回の個数を買える一番安い通貨の値、A-33 12-27)
 export * from "./model-types";
 export * from "./model-probs";
 export * from "./model-routes";
 export * from "./model-counts";
+export * from "./model-pay";

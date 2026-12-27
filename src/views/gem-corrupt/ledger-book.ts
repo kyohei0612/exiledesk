@@ -5,7 +5,7 @@
  * 画面と受け渡す API の型をここに置く。状態 (ref) は持たない。
  */
 import type { ComputedRef, Ref } from "vue";
-import type { RouteId, SaleSlot } from "./model";
+import type { PayPick, RouteId, SaleSlot } from "./model";
 
 export const LEDGER_KEY = "exiledesk.gem.ledger";
 
@@ -121,6 +121,10 @@ export interface GemLedgerApi {
   ledgerRows: ComputedRef<(LedgerRowDef & {
     auto: number; override: number | null; qty: number;
     each: number | null; unit: number | null; cost: number | null;
+    /** 丸める前の単価 (素材は使う個数を買える一番安い通貨の値、A-33 12-27) */
+    avg: number | null;
+    /** 素材の値の選び (通貨・その通貨で 1 個いくら・原石のレベル)。買うジェム・手で打った単価は null */
+    pick: PayPick | null;
   })[]>;
   ledgerSales: ComputedRef<{
     slot: SaleSlot; qtyKey: SoldKey; eachKey: EachKey; label: string;

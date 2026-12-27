@@ -21,13 +21,14 @@ import { computed, ref, watch } from "vue";
 import { isEn, nameOf } from "../../i18n/lang";
 import { marketStore } from "../../state/market-store";
 import { setBaseSource as saveBaseSource, type BaseSource } from "../../state/gem-base-source";
-import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices, type SocketPlan, type Unlisted } from "./model";
+import { bestRoute, DEFAULT_PARAMS, evaluateRoutes, withPays, type MaterialPick, vaalProbabilities, type CorruptParams, type MaterialPrices, type RouteResult, type SalePrices, type SocketPlan, type Unlisted } from "./model";
 import { setSockets, socketsOf } from "./gem-sockets";
 import { buy23Line, type Buy23Line } from "./buy23-line";
 import { isMaterialKey, materialOverridesOf, saveMaterialOverrides, type MaterialOverrides, type TypedSale } from "./vaal-memory";
 import { searchGems } from "./search";
 import type { GemInfo } from "./gem-list";
 import { useGemMaterials } from "./use-gem-materials";
+import { materialPickFor } from "./materials";
 import type { GemCorruptSources } from "./gem-sources";
 
 export { GEMS, SALE_ROWS, type GemInfo, type SaleKey, type SaleRow } from "./gem-list";
@@ -107,6 +108,7 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     bestBuy,
     roundCurrencyOf,
     uncutLabel,
+    baseGemLabelAt,
   } = useGemMaterials(selected, tradeLeague, attempts, sources.exchange);
 
   // ---- 売値はアプリ = use-gem-sale.ts (取引所から自動)、Web = use-gem-sale-manual.ts (手で打つ) ----
@@ -207,7 +209,16 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     const on = (k: keyof SalePrices): boolean => !!saleNone?.value[k] && s[k] == null;
     return { level21: on("level21"), quality23: on("quality23"), finished: on("finished") };
   });
-  const routes = computed<RouteResult[]>(() => evaluateRoutes(materials.value, calcSale.value, params.value, undefined, sockets.value, unlisted.value));
+  /** 素材を count 個買う時の値 (取引の個数が足りる通貨で一番安い物、A-33 12-27)。n 回の道と収支の行が読む */
+  const materialPick = computed<MaterialPick>(() => {
+    void marketStore.items.value;
+    return materialPickFor(isSpirit.value, baseGemSource.value);
+  });
+  // 道ごとに n 回の道 (r.at = 素材ごとに n 回の個数を買える一番安い通貨の値) を付ける。手で打った単価はそのまま (A-33 12-27、model-pay.ts)
+  const routes = computed<RouteResult[]>(() => {
+    const m = materials.value, s = calcSale.value, p = params.value;
+    return withPays(evaluateRoutes(m, s, p, undefined, sockets.value, unlisted.value), { m, s, p, sockets: sockets.value, no: unlisted.value, fixed: new Set(Object.keys(materialOverrides.value)), pick: materialPick.value });
+  });
   const best = computed<RouteResult | null>(() => bestRoute(routes.value));
   /** 品質 23% を買って結晶の「安い」の境目 (A-31b、無い時は null) */
   const buy23 = computed<Buy23Line | null>(() => buy23Line(materials.value, calcSale.value, params.value, sockets.value, unlisted.value));
@@ -248,6 +259,8 @@ export function useGemCorrupt(sources: GemCorruptSources) {
     marketMaterials,
     materialOverrides,
     setMaterialOverride,
+    materialPick,
+    baseGemLabelAt,
     uncutLabel,
     isSpirit,
     spiritMeasured,

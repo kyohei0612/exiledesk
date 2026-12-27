@@ -38,7 +38,8 @@ export function capBudget(t: BudgetTyped): BudgetTyped {
  */
 export function defaultBudget(): BudgetTyped {
   const ch = displayCurrency.choice.value;
-  const c: DisplayCurrency = ch === "chaos" || ch === "exalted" ? ch : "divine";
+  // 天秤では高貴を使わない (表示通貨が高貴でもカオスで、12-27)
+  const c: DisplayCurrency = ch === "chaos" || ch === "exalted" ? "chaos" : "divine";
   const div = rateOf("divine");
   if (c === "divine" || !(div > 1)) return { v: 100, c: "divine" };
   const x = (100 * div) / rateOf(c);

@@ -16,6 +16,7 @@ import { tidyMoney } from "../../views/gem-corrupt/ui";
 import { inUnit, unitFor } from "./one-unit";
 import { fmtWhen } from "./vaal-tab";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
+import { vaalCur, vaalTyped } from "./vaal-cur";
 import type { VaalWeb } from "./use-vaal-web";
 import HomeAppTradeNote from "../../components/for-share/trade/HomeAppTradeNote.vue";
 import { onTradeLinkClick } from "../../utils/home-app-trade";
@@ -32,12 +33,13 @@ const saleCurs = props.v.saleCurs;
 const typedSale = g.typedSale;
 /** 欄と要約に出す読む桁 (1 以上 = fmtNum、1 より下 = 3 桁) */
 const shownNum = (y: number): number => Number(Math.abs(y) >= 1 ? fmtNum(y) : y.toPrecision(3));
-const curOf = (k: SaleKey): DisplayCurrency => typedSale?.value[k]?.c ?? saleCurs.value[k];
+// 天秤では高貴を使わない: 高貴で打って覚えた値は今のレートでカオスに直して出す (額は変えない、12-27 vaal-cur.ts)
+const curOf = (k: SaleKey): DisplayCurrency => vaalCur(typedSale?.value[k]?.c ?? saleCurs.value[k]);
 const sale = (k: SaleKey) =>
   computed({
     get: () => {
       const t = typedSale?.value[k];
-      if (t) return t.v;
+      if (t) return t.c === "exalted" ? shownNum(vaalTyped(t).v) : t.v;
       const x = g.sale.value[k];
       // 打っていない値 (アプリの取引所から自動で入った値) は読む桁に丸めて出す (12-25 オーナー「アプリ適正でおｋ 表示」:
       // 高貴の値を神で出すと 0.972839898 神・11.3498094 神 と出ていた)。丸めは要約の字 (shortNum) と同じ: 1 以上は fmtNum (100 以上は整数・

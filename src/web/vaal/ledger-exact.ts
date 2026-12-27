@@ -31,7 +31,8 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
       // 素材は答えと同じ置き場 (g.materials = 相場 + 手で打った単価) の値だけ。帳簿の単価 (each) を先にすると、
       // 帳簿にだけ前の手打ちが残った時に答えとずれる (12-23 の検算で踏んだ)。買うジェムの行 (buy…) も答えと同じ ② のジェムの値段
       // (r.market)。直すと ② に書く (setSalePrice)。前は収支の中の上書き (each) を使い、答えに効かずずれた (12-23 オーナー 品質 23% を買う道)
-      const unit = r.market;
+      // 素材は使う個数を買える一番安い通貨の値 (帳簿の avg = 答えの道が n 回で使った値、A-33 12-27)
+      const unit = r.avg;
       const hand = r.buy == null && (g.materialOverrides.value as Record<string, number | undefined>)[r.key] != null;
       return { ...r, unit, hand, cost: unit == null ? null : unit * r.qty };
     }),

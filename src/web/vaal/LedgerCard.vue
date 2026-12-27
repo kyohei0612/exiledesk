@@ -15,12 +15,15 @@ import { nameOf, tr } from "../../i18n/lang";
 import CountInput from "../../components/CountInput.vue";
 import MoneyCell from "./MoneyCell.vue";
 import { evClass, tidyMoney } from "../../views/gem-corrupt/ui";
-import { currencyJa, displayCurrency, rateOf } from "../../state/display-currency";
+import { currencyJa, rateOf } from "../../state/display-currency";
 import { fmtQty } from "../../views/gem-corrupt/ledger";
 import type { VaalWeb } from "./use-vaal-web";
 import { computed } from "vue";
 import { inUnit, unitFor } from "./one-unit";
 import { cantText, overBudget, triesEn, unlistedOf } from "./route-text";
+import { materialPayOf, payTotalText, payWords } from "../../views/gem-corrupt/material-use";
+import { unitOf } from "./unit-memory";
+import { vaalCur } from "./vaal-cur";
 
 const props = defineProps<{ v: VaalWeb }>();
 const g = props.v.g;
@@ -33,12 +36,12 @@ const open = computed(() => !!g.selected.value && props.v.resultsOpen.value);
 /** 売上・合計は計算で出るので適正 (1 以上の一番大きい単位) の字だけ、行の費用は単価と同じ通貨。丸めない (答えと同じ値、オーナー 12-23) */
 /** 0 の時は単位を付けない (0 は一番下の通貨 = 高貴に落ちて、列の中で単位がばらつくため) */
 /** 1000 未満は小数 2 桁まで (1 桁だと 売上合計 − 費用合計 が下の収支と字の上で合わない、12-23 の画面で 11.6 − 9.22 ≠ 2.41) */
-/** like = 行の単価。渡すとその単価と同じ通貨で書く (使った物の行の費用。オーナー 12-25「ここは素材に合わせるべき。ただ費用合計は適正でおｋ」) */
-function amt(v: number | null | undefined, like?: number | null): string {
+/** 額の適正 (1 以上の一番大きい単位、カオスか神) で書く。使った物の行の費用も合計の額の適正で、下の「払い カオス 635 個」と 2 つ (オーナー 12-27、12-25 の「単価と同じ通貨」を置き換え) */
+function amt(v: number | null | undefined): string {
   if (v == null || !Number.isFinite(v)) return "—";
   if (v === 0) return "0";
-  const cur = like ? unitFor([like]) : null;
-  const u = cur ? { value: v / rateOf(cur), label: currencyJa(cur) } : displayCurrency.unit(v);
+  const cur = unitFor([v]); // 天秤では高貴を使わない (カオスか神、12-27)
+  const u = { value: v / rateOf(cur), label: currencyJa(cur) };
   const n = Math.abs(u.value) >= 1000 ? Math.round(u.value) : Number(u.value.toFixed(Math.abs(u.value) >= 1 ? 2 : 3));
   return tidyMoney(`${n} ${u.label}`);
 }
@@ -53,6 +56,14 @@ const stop = computed<string | null>(() => {
   if (!c.r.ok) return cantText(c.r);
   return null;
 });
+/**
+ * 素材の行の 2 つ目の字「払い カオス 607 個」(使う個数を買える一番安い通貨、整数に切り上げ。上の素材の行と同じ部品と値 = material-use.ts)。
+ * 使った数を手で直すとその個数で選び直す (帳簿の行の pick)。手で打った単価の行は打った単位で。オーナー 12-27「収支のとこも何個いるか見れるようにしてくれ　適正と2つ表示で」
+ */
+const pays = computed(() => E.rows.value.map((r) => materialPayOf(r, vaalCur(unitOf(`vaal-mat-cur=${r.key}`) ?? unitFor([r.unit])))));
+const payOfRow = (i: number): string => { const x = pays.value[i]; return x ? payWords(x) : ""; };
+/** 費用合計の下の 1 行 (通貨ごとの要る個数) */
+const payTotal = computed(() => payTotalText(pays.value));
 const sumUnit = computed(() => unitFor([E.totals.value.profit, E.totals.value.perFinished]));
 /** 出品なしの行 (A-34): 売値は「値段不明」、売上は足さない */
 const noPrice = (slot: string): boolean => (g.unlisted.value as Record<string, boolean | undefined>)[slot] === true;
@@ -112,7 +123,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
             <tr><th>{{ tr("使った物", "Used") }}</th><th>{{ tr("単価", "Each") }}</th><th>{{ tr("1 回の数", "Per try") }}</th><th>{{ tr("使った数", "Used") }}</th><th>{{ tr("費用", "Cost") }}</th></tr>
           </thead>
           <tbody>
-            <tr v-for="r in E.rows.value" :key="r.key">
+            <tr v-for="(r, i) in E.rows.value" :key="r.key">
               <td>{{ r.label }}<div v-if="r.hint" class="vw-dim">{{ hintOf(r.hint) }}</div></td>
               <td class="vw-num" :data-k="tr('単価', 'Each')"><span class="vw-mat-v vw-cellm"><span class="vw-mat-n" :class="{ 'vw-old': r.hand }">{{ amt(r.unit) }}</span><button type="button" class="vw-lnk" :data-ui="`vaal-ledger-each=${r.key}:edit`" :title="tr('値段は上の 1 か所で直す (直すと上の答えも収支も一緒に変わる)', 'Prices are edited in one place above (the estimate and the ledger both follow)')" @click="v.goEditAbove(r.key)">{{ tr("上で直す", "Edit above") }}</button></span></td>
               <td class="vw-num" :data-k="tr('1 回の数', 'Per try')">{{ perTry(r.perAttempt) }}</td>
@@ -120,9 +131,12 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
                 <CountInput width="w-16" :model-value="r.override ?? null" :placeholder-value="r.auto" :placeholder-text="fmtQty(r.auto)" :class="E.pending.value.has(r.key) ? 'vw-need' : { 'vw-hand': r.override != null }" @update:model-value="setUsed(r.key, $event)" />
                 <button type="button" class="vw-x" :class="{ off: r.override == null }" :disabled="r.override == null" data-ui="vaal-ledger-qty-clear" @click="E.touch(r.key); L.setQtyValue(r.key, null)">×</button>
               </td>
-              <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(r.cost, r.unit) }}</td>
+              <!-- 費用は 2 つ: 適正の値と、払う通貨の個数 (無い行も 1 行の高さを取る = 打っても動かない、オーナー 12-25) -->
+              <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(r.cost) }}<small class="vw-pay" :data-vaal-ledger-pay="r.key">{{ payOfRow(i) || "\u00a0" }}</small></td>
             </tr>
             <tr class="vw-tot"><td>{{ tr("費用合計", "Total cost") }}</td><td /><td /><td /><td class="vw-num">{{ stop ? "—" : amt(E.totals.value.cost) }}</td></tr>
+            <!-- 費用合計の下に通貨ごとの要る個数を横いっぱいの 1 行で (列に押し込むと 360px で折れて高さが動く)。無い時も高さを取る -->
+            <tr class="vw-tot-pay"><td colspan="5" class="vw-num"><small class="vw-pay" data-vaal-ledger-pay="total">{{ (!stop && payTotal) || "\u00a0" }}</small></td></tr>
           </tbody>
           <thead>
             <tr><th class="pt-3">{{ tr("売れた物", "Sold") }}</th><th>{{ tr("売値", "Price") }}</th><th /><th>{{ tr("売れた数", "Sold") }}</th><th>{{ tr("売上", "Revenue") }}</th></tr>

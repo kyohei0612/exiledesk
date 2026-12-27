@@ -10,7 +10,8 @@ import { currencyJa, type DisplayCurrency } from "../../state/display-currency";
 export type UnitChoice = DisplayCurrency | "auto";
 defineProps<{ modelValue: UnitChoice; auto?: boolean; ui: string; label: string }>();
 defineEmits<{ "update:modelValue": [v: UnitChoice] }>();
-const CURS: DisplayCurrency[] = ["exalted", "chaos", "divine"];
+// 天秤では高貴を使わない (カオスと神だけ、オーナー 12-27「高貴は捨ててカオス以上にしようか」、vaal-cur.ts)
+const CURS: DisplayCurrency[] = ["chaos", "divine"];
 </script>
 
 <template>

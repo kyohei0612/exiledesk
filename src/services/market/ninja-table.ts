@@ -5,7 +5,7 @@
  * アプリのランキング (views/currency/ninja-economy.ts)・Web のランキング・相場ストア (state/market-store.ts) はみなこの形を読む。
  * Tauri の物を読まない (Web の束にも入る)。形はサーバーの同じ名前の型と 1 対 1
  */
-import type { CurrencyItem, League } from "../../api/poe2scout";
+import type { CurrencyItem, League, PayOption } from "../../api/poe2scout";
 
 export interface NinjaRow {
   id: string;
@@ -21,7 +21,13 @@ export interface NinjaRow {
   /** 7 日の変化 (日ごと、最初の日の前 = 1 の倍率) */
   spark: number[];
   change: number;
+  /**
+   * 通貨別の今の値 (天秤の素材の行だけ、A-33 12-27。サーバーが poe.ninja の details から足す。取れない時・前の表には無い)。
+   * c = 通貨、rate = その通貨で 1 個いくら、n = 取引された個数 (その通貨の取引の量 ÷ 1 個の神の値)
+   */
+  pays?: NinjaPay[];
 }
+export interface NinjaPay { c: "chaos" | "divine" | "exalted"; rate: number; n: number }
 export interface NinjaEconomy {
   league: string;
   /** 取った時刻 (ミリ秒) */
@@ -45,6 +51,15 @@ export function ninjaMarket(e: NinjaEconomy): { leagues: League[]; items: Curren
     ChaosCurrencyText: "Chaos Orb", ChaosCurrencyIconUrl: e.icons.chaos,
   };
   // ItemId は poe2scout の番号でないので 0 (取引所のペアのレートは引かない、services/trade2/exchange)
-  const items: CurrencyItem[] = e.rows.map((r) => ({ ItemId: 0, CategoryApiId: r.type, Text: r.name, Name: null, Type: null, ApiId: r.id, CurrentPrice: r.divine * e.exalted, IconUrl: r.image }));
+  const items: CurrencyItem[] = e.rows.map((r) => ({ ItemId: 0, CategoryApiId: r.type, Text: r.name, Name: null, Type: null, ApiId: r.id, CurrentPrice: r.divine * e.exalted, IconUrl: r.image, ...paysOf(r, e) }));
   return { leagues: [league], items };
+}
+
+/** 通貨別の値 (高貴に直す。1 神 = e.exalted 高貴、1 カオス = e.exalted / e.chaos 高貴)。形の違う物は捨て、1 つも無ければ欄ごと出さない */
+function paysOf(r: NinjaRow, e: NinjaEconomy): { Pays?: PayOption[] } {
+  const exPer = { divine: e.exalted, exalted: 1, chaos: e.chaos > 0 ? e.exalted / e.chaos : 0 };
+  const list = (Array.isArray(r.pays) ? r.pays : [])
+    .filter((p) => (p?.c === "divine" || p?.c === "exalted" || p?.c === "chaos") && p.rate > 0 && Number.isFinite(p.rate) && p.n >= 0 && exPer[p.c] > 0)
+    .map((p): PayOption => ({ currency: p.c, perUnit: p.rate, exalted: p.rate * exPer[p.c], traded: p.n }));
+  return list.length ? { Pays: list } : {};
 }

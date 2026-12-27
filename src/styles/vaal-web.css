@@ -53,6 +53,8 @@
 [data-vaal-web] .vw-tbl .vw-cellm { justify-content: flex-end; } /* 収支の単価・売値の「直す」(MoneyCell) は右に寄せる */
 [data-vaal-web] .vw-mat-tag { margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; color: var(--exile-color-vaal-hand); font-size: 12px; font-weight: 400; } /* 12-22 オーナーの確かめ: 10px は小さい */
 [data-vaal-web] .vw-mat small { grid-column: 1 / -1; color: var(--exile-color-text-tertiary); font-size: 11px; }
+[data-vaal-web] .vw-pay { display: block; color: var(--exile-color-text-tertiary); font-size: 11px; font-weight: 400; white-space: nowrap; } /* 収支の費用の 2 つ目「払い カオス 607 個」(12-27) */
+[data-vaal-web] .vw-tbl .vw-tot-pay td { padding-top: 0; border-top: 0; background: none; } /* 費用合計の下の通貨ごとの個数 (12-27) */
 [data-vaal-web] .vw-hand { box-shadow: 0 0 0 1px var(--exile-color-vaal-hand); border-radius: 6px; }
 [data-vaal-web] .vw-x { width: 12px; margin-left: 4px; color: var(--exile-color-vaal-hand); font-size: 11px; }
 [data-vaal-web] .vw-x.off { visibility: hidden; }
@@ -335,6 +337,7 @@
   [data-vaal-web] .vw-tbl .vw-tot td:first-child { grid-column: auto; }
   [data-vaal-web] .vw-tbl .vw-tot { border-top: 1px solid var(--exile-color-border-brass); }
   [data-vaal-web] .vw-tbl .vw-tot td { border-top: 0; }
+  [data-vaal-web] .vw-tbl tbody tr.vw-tot-pay { padding-top: 0; background: none; } /* 費用合計の下の通貨ごとの個数 (12-27) は合計の札の続き */
   [data-vaal-web] .vw-tbl tbody td:has(label.vw-cellm) { grid-column: 1 / -1; } /* 直している単価・売値は札を横いっぱいに (欄と単位が隣の札に重ならない) */
   [data-vaal-web] .vw-flow > .vw-card { margin-left: 24px; }
   [data-vaal-web] .vw-flow > .vw-card::before { left: -24px; }

@@ -7,7 +7,7 @@
  * 値段が無い間は経路の名前どおり (自作 = 当たったら結晶で賭ける、自作で賭けない = 賭けない) とする。
  * 完成品を買う経路は「1 回 = 完成品 1 個」(段の確率で表せないので、ここで足す)。
  */
-import { clamp01, crystalHitLevel, crystalHitQuality, expectedCounts, normalizedVaal, runMaterialCounts, type CorruptParams, type RouteId, type RouteResult, type StageProbs } from "./model";
+import { atRun, clamp01, crystalHitLevel, crystalHitQuality, expectedCounts, normalizedVaal, runMaterialCounts, type CorruptParams, type RouteId, type RouteResult, type StageProbs } from "./model";
 
 type Counts = ReturnType<typeof expectedCounts>;
 
@@ -43,7 +43,8 @@ function stageOf(id: RouteId, p: CorruptParams, r: RouteResult | undefined): Sta
  * 経路が計算できている時の結晶と原石は、結果ごとの整数の回数 (outcomeCounts) で数える (答えの runProfit・runCost と同じ数、A-31 12-23。
  * オーナー「個数に小数点入らないって話やなデフォルトで」)
  */
-export function ledgerCounts(id: RouteId, route: RouteResult | undefined, p: CorruptParams, attempts: number): Counts {
+export function ledgerCounts(id: RouteId, route0: RouteResult | undefined, p: CorruptParams, attempts: number): Counts {
+  const route = route0 ? atRun(route0, attempts) : undefined; // n 回の道 (素材の値が n で替わり賭けるかが変わっても答えと同じ数、A-33 12-27)
   const stage = route?.ok && route.stage ? route.stage : stageOf(id, p, route);
   const c = expectedCounts({ ...(route ?? ({ id } as RouteResult)), ok: true, stage }, attempts, { exact: true });
   const whole = route?.ok ? runMaterialCounts(route, attempts) : { crystals: c.crystals, uncut20: c.uncut20 };

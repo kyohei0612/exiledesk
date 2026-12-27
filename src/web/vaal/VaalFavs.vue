@@ -10,7 +10,8 @@ import GemName from "../../components/decor/GemName.vue";
 import { GEMS } from "../../views/gem-corrupt/gem-list";
 import { favs, quickBest, recent, routeLabel, saleAge, socketsOf, toggleFav, type QuickBest } from "../../views/gem-corrupt/vaal-memory";
 import { evClass, tidyMoney } from "../../views/gem-corrupt/ui";
-import { currencyJa } from "../../state/display-currency";
+import { currencyJa, fmtNum } from "../../state/display-currency";
+import { vaalTyped } from "./vaal-cur";
 import { fmtWhen, vaalTab } from "./vaal-tab";
 import type { VaalWeb } from "./use-vaal-web";
 import { triesEn, unlistedText } from "./route-text";
@@ -46,7 +47,8 @@ const bigText = (b: QuickBest): string =>
 /** 「/ 10 回」「/ 予算 100 神 (最大 6 回)」(計算のタブの perLabel と同じ形。予算は打った数と単位のまま) */
 const perText = (b: QuickBest): string => {
   if (b.budgetTyped == null) return b.attempts == null ? "" : `/ ${b.attempts} ${tr("回", triesEn(b.attempts))}`;
-  const bt = b.budgetTyped.v != null && b.budgetTyped.v > 0 ? tidyMoney(`${b.budgetTyped.v} ${currencyJa(b.budgetTyped.c)}`) : "—";
+  const t = vaalTyped(b.budgetTyped); // 高貴で打って覚えた予算はカオスに直して出す (12-27)
+  const bt = t.v != null && t.v > 0 ? tidyMoney(`${t.c === b.budgetTyped.c ? t.v : fmtNum(t.v)} ${currencyJa(t.c)}`) : "—";
   const n = b.attempts == null ? "" : tr(` (最大 ${tidyMoney(String(b.attempts))} 回)`, ` (up to ${tidyMoney(String(b.attempts))} ${triesEn(b.attempts)})`);
   return `/ ${tr("予算", "budget")} ${bt}${n}`;
 };

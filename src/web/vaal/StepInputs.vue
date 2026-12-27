@@ -5,20 +5,21 @@
   素材の単価は丸めず答え・収支と同じ値を出す (単位は 1 以上の一番大きい単位。直すの中で選べる)。固定した単価は使わない (答えの道は ② の今の値)。
   値の意味と計算はジェム部長の部品 (素材 A-33・前提 A-32)。12-22 までは StepPrices.vue の値段の段の中にあった
   12-23 オーナー「あと素材は何個なのか表示してくれ　値段だけで分からん」→「1回にとかはいらんな結局合計いくら使うかだけ知れたらおk」:
-  素材の行の下に「155 回で計 620 個 · 計 1,730 高貴」(今の道と回数。数と費用は収支の使った物の行と同じ = ジェム部長の material-use.ts)。
+  素材の行の下に「60 回で計 60 個 · 計 25.4 神」と「払い カオス 635 個」(今の道と回数。数と費用は収支の使った物の行と同じ = ジェム部長の material-use.ts)。
   今の道で使わない素材は「この道では使わない」
 -->
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import NumStep from "../../components/NumStep.vue";
-import { currencyJa, fmtNum, rateOf, roundMoney, type DisplayCurrency } from "../../state/display-currency";
+import { currencyJa, fmtNum, rateOf, type DisplayCurrency } from "../../state/display-currency";
 import { MATERIAL_DATA_KEY, type NamedMaterial } from "../../views/gem-corrupt/material-names";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { pct } from "../../views/gem-corrupt/ui";
 import type { RowKey } from "../../views/gem-corrupt/ledger";
-import { materialTotalText } from "../../views/gem-corrupt/material-use";
+import { materialPayText, materialTotalText } from "../../views/gem-corrupt/material-use";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
+import { vaalCur, vaalFair } from "./vaal-cur";
 import { openOf, setUnitOf, unitOf } from "./unit-memory";
 import type { VaalWeb } from "./use-vaal-web";
 
@@ -58,17 +59,22 @@ const named = (k: RowKey): string | null => (k in MATERIAL_DATA_KEY ? currencyHo
 const mats = computed(() =>
   MAT_KEYS.map((key) => {
     const market = (g.marketMaterials.value as unknown as Record<string, number | null>)[key] ?? null; // 灰色の参考値は相場だけの値 (手で打った上書きを重ねない、ジェム部長の口)
-    const label = key === "baseGem" ? g.baseGemLabel.value : key === "uncut20" ? g.uncutLabel.value : (named(key) ?? key);
+    // 収支の使った物の行 (今の道・回数)。素材の値は使う個数を買える一番安い通貨の値で、原石のレベルもその個数で選んだ物 (A-33 12-27)
+    const row = props.v.exact.rows.value.find((x) => x.key === key);
+    const label = key === "baseGem" ? (row?.label ?? g.baseGemLabel.value) : key === "uncut20" ? g.uncutLabel.value : (named(key) ?? key);
     const hand = (g.materialOverrides.value as Record<string, number | undefined>)[key] ?? null; // 答えの道が使う手打ちの単価 (帳簿の単価でなく、答え・収支と同じ置き場)
     // 単位は既定で 1 以上になる一番大きい単位 (神 → カオス → 高貴。20 カオスを 0.95 神とは書かない)。相場の値で決め、打っている間に変わらない。
     // 「直す」で開いた時だけ単位を選べる (オーナー 12-22「素材に関しては…必ず1以上の一番大きい単位で書くこと」「単位とかは修正するときにつけて」)。
     // 額は丸めない (答えの道と同じ値。固定した単価も使わない、12-23)
     const picked = unitOf(matKey(key));
-    const cur: DisplayCurrency = picked ?? roundMoney(market, "up", "divine")?.cur ?? "divine";
-    const auto = inCur(market, cur);
+    // 天秤では高貴を使わない (カオスか神、前に高貴で選んだ・打った単位もカオスで出す。額は変えない、12-27 vaal-cur.ts)
+    const cur: DisplayCurrency = vaalCur(picked ?? vaalFair(market));
+    const auto = inCur(row?.unit ?? market, cur); // 答えの道が n 回で使う値 (今の道で使わない素材は 1 個の値)
     // 合計の数と費用は今の道 (答えの道) と回数 (予算の時は予算で回せる最大の回数) で、収支の使った物の行と同じ
-    const useText = materialTotalText(props.v.exact.rows.value, key, props.v.ledgerAttempts.value, g.sockets.value, cur); // 収支の使った物の行 (数・費用) と同じ数
-    return { key, label, cur, hand, shown: hand != null ? r3(hand / rateOf(cur)) : auto, useText };
+    const useText = materialTotalText(props.v.exact.rows.value, key, props.v.ledgerAttempts.value, g.sockets.value); // 収支の使った物の行 (数・費用) と同じ数・同じ単位 (合計の額の適正、12-27)
+    // 払う通貨での合計 (答えの道が選んだ一番安い通貨、手で打った行は打った単位、A-33 12-27)
+    const payText = materialPayText(props.v.exact.rows.value, key, props.v.ledgerAttempts.value, cur);
+    return { key, label, cur, hand, shown: hand != null ? r3(hand / rateOf(cur)) : auto, useText, payText };
   }),
 );
 function r3(x: number): number {
@@ -162,6 +168,8 @@ const handCount = computed(() => mats.value.filter((m) => m.hand != null).length
             </label>
             </span>
             <small :data-vaal-mat-use="m.key">{{ m.useText }}</small>
+            <!-- 払う通貨での合計は 2 行目。無い時も 1 行の高さを取る (打っても行が動かない、オーナー 12-25「１ｍｍもずれないでほしい」) -->
+            <small :data-vaal-mat-pay="m.key">{{ m.payText || "\u00a0" }}</small>
           </div>
         </div>
         <div class="vw-tiny">

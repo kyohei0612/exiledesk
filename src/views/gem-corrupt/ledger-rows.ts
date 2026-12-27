@@ -8,7 +8,7 @@ import { computed, type ComputedRef } from "vue";
 import { tr } from "../../i18n/lang";
 import { roundMoney } from "../../state/display-currency";
 import { materialName } from "./material-names";
-import { expectedSales, type RouteId, type SaleSlot } from "./model";
+import { atRun, expectedSales, MATERIAL_KEYS, type MaterialPrices, type PayPick, type RouteId, type SaleSlot } from "./model";
 import { ledgerCounts } from "./ledger-stage";
 import { fmtQty, type EachKey, type GemLedger, type LedgerRowDef, type SoldKey } from "./ledger-book";
 import type { useGemCorrupt } from "./useGemCorrupt";
@@ -16,7 +16,7 @@ import type { useGemCorrupt } from "./useGemCorrupt";
 type Gem = ReturnType<typeof useGemCorrupt>;
 
 /** その経路で使う物の行 (名前・相場・1 回の数) */
-export function routeRows(g: Gem, id: RouteId): LedgerRowDef[] {
+export function routeRows(g: Gem, id: RouteId, attempts?: number): LedgerRowDef[] {
   const m = g.materials.value;
   const s = g.calcSale.value; // 0 は未入力 (useGemCorrupt の calcSale)
   const r = g.routes.value.find((x) => x.id === id);
@@ -43,7 +43,8 @@ export function routeRows(g: Gem, id: RouteId): LedgerRowDef[] {
         // オーナー 2026-09-19「収支のところ、原石と現物で変わるところ一緒に変えて同期して」)
         {
           key: "baseGem",
-          label: g.baseGemLabel.value,
+          // 原石のレベルは n 回の個数で選んだ物 (A-33 12-27)
+          label: attempts != null && r?.ok ? g.baseGemLabelAt(atRun(r, attempts).payUnits?.baseGem?.level ?? g.baseGemSource.value.level) : g.baseGemLabel.value,
           market: m.baseGem,
           buy: null,
           perAttempt: 1,
@@ -85,10 +86,27 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
     return ledgerCounts(ledgerRouteId.value, route, g.params.value, ledger.value.attempts);
   });
 
+  /** n 回の道 (答えと同じ値・通貨・原石のレベルを読む、A-33 12-27) */
+  const runRoute = computed(() => {
+    const route = g.routes.value.find((x) => x.id === ledgerRouteId.value);
+    return route?.ok ? atRun(route, ledger.value.attempts) : null;
+  });
+  /**
+   * 素材の行の値の選び (A-33 12-27): 数が既定のままなら答えの道が選んだ物そのもの、手で直した数ならその個数で選び直す。
+   * 買うジェムの行・手で打った単価は選ばない (null = 上の値のまま)
+   */
+  function pickOf(key: string, qty: number, auto: number, hand: boolean): PayPick | null {
+    if (hand || !(MATERIAL_KEYS as readonly string[]).includes(key)) return null;
+    const k = key as keyof MaterialPrices;
+    const fromRoute = runRoute.value?.payUnits?.[k];
+    if (qty === auto && fromRoute) return fromRoute;
+    return qty > 0 ? g.materialPick.value(k, qty) : null;
+  }
+
   const ledgerRows = computed(() => {
     const l = ledger.value;
     const c = counts.value;
-    return routeRows(g, ledgerRouteId.value).map((r) => {
+    return routeRows(g, ledgerRouteId.value, l.attempts).map((r) => {
       // 結晶と原石は「できた個数」から連鎖で数える (期待値 × 回数 ではない)
       const auto =
         r.key === "crystal" ? c.crystals : r.key === "uncut20" ? c.uncut20 : r.perAttempt == null ? 0 : r.perAttempt * l.attempts;
@@ -97,14 +115,17 @@ export function useLedgerTotals(g: Gem, ledger: ComputedRef<GemLedger>, ledgerRo
       // 単価は上の値段だけ (② 素材 = 相場か上で直した値、買うジェム = ① 売値)。収支の中の上書き (l.unit) と 09-16 の固定 (l.prices) は
       // 12-23 から読まない (A-35、オーナー「アプリもウェブに合わせて同じ仕組みで」)。each は「上で直した」の印 (素材の手直し) にだけ使う
       const each = r.buy == null ? ((g.materialOverrides.value as Record<string, number | undefined>)[r.key] ?? null) : null;
-      const unit = r.market;
+      // 素材は使う個数を買える一番安い通貨の値 (A-33 12-27、手で打った単価はそのまま)。数が既定のままなら答えの道の値そのもの
+      const pick = pickOf(r.key, qty, auto, each != null);
+      const unit = pick?.exalted ?? r.market;
       // 費用は**切り上げた単価**で数え直す (オーナー指示 2026-09-20:「丸めた単価で計算し直す」
       // 「基本経費は多く、収入は厳しくのスタンス」)。画面の縦の掛け算が必ず合う
       // 取引所で買う素材は買う通貨の単位で切り上げる (高貴で買う物を 2 カオスに切り上げない)
       const apiId = g.materialApiIds.value.find((m) => m.key === r.key)?.apiId;
       const from = each == null ? g.roundCurrencyOf(apiId, unit) : undefined;
       const unitUp = unit == null ? null : (roundMoney(unit, "up", from)?.exalted ?? unit);
-      return { ...r, auto, override, qty, each, unit: unitUp, cost: unitUp == null ? null : unitUp * qty };
+      // avg = 丸める前の単価 (Web の収支 ledger-exact.ts が読む)、pick = 選んだ通貨 (素材の行の「払い カオス 607 個」)
+      return { ...r, auto, override, qty, each, avg: unit, pick, unit: unitUp, cost: unitUp == null ? null : unitUp * qty };
     });
   });
 

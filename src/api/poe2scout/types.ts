@@ -19,6 +19,19 @@ export interface CurrencyItem {
   ApiId: string | null;
   CurrentPrice: number | null;
   IconUrl: string;
+  /** 通貨別の今の値と取引の個数 (相場の表の pays、天秤の素材の行だけ。無い / 取れない時は無い)。天秤の素材の値はこの中の一番安い物 (A-33 12-27) */
+  Pays?: PayOption[];
+}
+
+/** 1 つの通貨で買う時の値 (A-33 12-27) */
+export interface PayOption {
+  currency: "chaos" | "divine" | "exalted";
+  /** その通貨で 1 個いくら */
+  perUnit: number;
+  /** 高貴に直した 1 個の値 (同じ表の 1 神 = ? 高貴 / カオスで換える) */
+  exalted: number;
+  /** 取引された個数 (取引の量 ÷ 1 個の値)。要る個数より少ない通貨は選ばない */
+  traded: number;
 }
 
 export interface League {

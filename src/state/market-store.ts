@@ -11,7 +11,7 @@
  * オーナー指示 (2026-09-12): 「カレンシーの管理がそのまま素材に自動反映される」ように、手入力は相場が無い物だけにする。
  */
 import { computed, ref } from "vue";
-import type { CurrencyItem, League } from "../api/poe2scout";
+import type { CurrencyItem, League, PayOption } from "../api/poe2scout";
 import { fetchRankingTable } from "../services/market/ranking";
 import { ninjaMarket } from "../services/market/ninja-table";
 import type { ExaltedRates } from "../services/trade2/pricing";
@@ -110,6 +110,12 @@ export function priceOf(apiId: string): number | null {
   return positivePrice(items.value.find((it) => it.ApiId === apiId));
 }
 
+/** 通貨別の今の値 (天秤の素材の行だけ。無ければ空、A-33 12-27) */
+export function paysOf(apiId: string | null | undefined): PayOption[] {
+  if (!apiId) return [];
+  return items.value.find((it) => it.ApiId === apiId)?.Pays ?? [];
+}
+
 /** 英語名そのままで相場を引く (services/htc/prices.ts のエンジンの価格表)。見つからない / 0 以下は null */
 export function priceByText(textEn: string): number | null {
   return positivePrice(items.value.find((it) => it.Text === textEn));
@@ -166,6 +172,7 @@ export const marketStore = {
   refreshMarket,
   adoptMarket,
   priceOf,
+  paysOf,
   itemIdOf,
   apiIdByText,
   uniquePriceOf,

@@ -10,9 +10,10 @@
 import { computed, ref } from "vue";
 import { tr } from "../../i18n/lang";
 import NumStep from "../../components/NumStep.vue";
-import { currencyJa, fmtNum, rateOf, roundMoney, type DisplayCurrency } from "../../state/display-currency";
+import { currencyJa, fmtNum, rateOf, type DisplayCurrency } from "../../state/display-currency";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import { setUnitOf, unitOf } from "./unit-memory";
+import { vaalCur, vaalFair } from "./vaal-cur";
 
 const props = defineProps<{
   /** 今使っている額 (高貴)。直した時は直した額 */
@@ -34,8 +35,9 @@ const editing = ref(false);
 const picked = computed<DisplayCurrency | null>({ get: () => unitOf(props.ui), set: (c) => setUnitOf(props.ui, c) });
 const r3 = (x: number): number => Math.round(x * 1000) / 1000;
 /** 単位は 1 以上になる一番大きい単位 (神 → カオス → 高貴)。額は丸めない (切り上げ・切り下げると答えの値とずれる、オーナー 12-23) */
-const fair = computed(() => roundMoney(props.value, "up", "divine")?.cur ?? null);
-const cur = computed<DisplayCurrency>(() => picked.value ?? fair.value ?? "divine");
+const fair = computed(() => (props.value == null ? null : vaalFair(props.value)));
+// 天秤では高貴を使わない (前に高貴で選んだ単位もカオスで出す、12-27 vaal-cur.ts)
+const cur = computed<DisplayCurrency>(() => vaalCur(picked.value ?? fair.value ?? "divine"));
 const shown = computed<number | null>(() => {
   const v = props.value;
   if (v == null || !Number.isFinite(v)) return null;

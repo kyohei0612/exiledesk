@@ -8,7 +8,8 @@ import { computed, ref } from "vue";
 import { nameOf, tr } from "../../i18n/lang";
 import { GEMS, type GemInfo } from "../../views/gem-corrupt/gem-list";
 import { clearHistory, history, isFav, recent, removeHistory, routeLabel, summarizeHistory, toggleFav } from "../../views/gem-corrupt/vaal-memory";
-import { evClass, money } from "../../views/gem-corrupt/ui";
+import { evClass } from "../../views/gem-corrupt/ui";
+import { inUnit, unitFor } from "./one-unit";
 import { fmtWhen } from "./vaal-tab";
 import type { VaalWeb } from "./use-vaal-web";
 
@@ -21,7 +22,8 @@ const byGem = ref(false);
 const rows = computed(() => history.value);
 const sum = computed(() => summarizeHistory(rows.value));
 /** 収支 0 は単位を付けない (0 は一番下の通貨 = 高貴に落ちて列の中で単位がばらつく、LedgerCard と同じ) */
-const pl = (n: number): string => (n === 0 ? "0" : money(n, true));
+// 天秤では高貴を使わない (カオスか神、12-27 vaal-cur.ts)
+const pl = (n: number): string => (n === 0 ? "0" : inUnit(n, unitFor([n]), true));
 const confirmClear = ref(false);
 function onClear(): void {
   if (!confirmClear.value) { confirmClear.value = true; return; }

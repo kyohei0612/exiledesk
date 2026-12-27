@@ -10,8 +10,8 @@
  * 売値の 3 つのどれかが欠けている時と、その道が素材の欠けで数えられない時 (計算のタブの「不足」) は null (札は「値段を入れる」)。値段の古さは saleAge(en) で別に出す。
  */
 import { isSpiritGem } from "../../state/gem-spirit";
-import { bestByRun, bestRoute, evaluateRoutes, runCost, runProfit, runsOf, unlistedNeed, type RouteId, type SalePrices, type SocketPlan, type UnlistedNeed } from "./model";
-import { baseGemSourceFor, materialPricesFor } from "./materials";
+import { bestByRun, bestRoute, evaluateRoutes, withPays, runCost, runProfit, runsOf, unlistedNeed, type RouteId, type SalePrices, type SocketPlan, type UnlistedNeed } from "./model";
+import { baseGemSourceFor, materialPickFor, materialPricesFor } from "./materials";
 import { loadSetup, savedNoneOf, savedSaleOf } from "./vaal-memory";
 import { amountOfShape, budgetExaltedOf, openShape, type BudgetTyped } from "./open-shape";
 import type { GemInfo } from "./gem-list";
@@ -53,7 +53,10 @@ export function quickBest(gem: GemInfo, saleOf?: FavSaleOf): QuickBest | null {
   // 素材が欠けていても打ち切らない (計算のタブは欠けた素材を使わない道 = 買う道で答えを出す。前は札だけ null で「値段を入れる」だった、12-23 総当たり)
   const materials = { ...materialPricesFor(spirit, () => null, baseGemSourceFor(spirit, gem.en)), ...(setup?.materials ?? {}) };
   const amount = amountOfShape(shape);
-  const routes = evaluateRoutes(materials, sale, shape.params, undefined, shape.sockets, no); // 売るソケットも計算のタブと同じ (A-31s・A-36)
+  // 売るソケットも計算のタブと同じ (A-31s・A-36)。素材の値も n 回の個数を買える一番安い通貨の値で同じ (手で打った単価はそのまま、A-33 12-27)
+  const fixed = new Set(Object.keys(setup?.materials ?? {}));
+  const base = baseGemSourceFor(spirit, gem.en);
+  const routes = withPays(evaluateRoutes(materials, sale, shape.params, undefined, shape.sockets, no), { m: materials, s: sale, p: shape.params, sockets: shape.sockets, no, fixed, pick: materialPickFor(spirit, base) });
   // 道は計算のタブの ledgerRouteId と同じ順: 選んだ道 → 最も得 (bestByRun) → 費用あたりの最も得 (bestRoute) → 自作
   const id = shape.route ?? bestByRun(routes, amount)?.id ?? bestRoute(routes)?.id ?? "craft";
   const r = routes.find((x) => x.id === id);
