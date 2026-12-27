@@ -86,9 +86,9 @@ export async function run({ bundle, check, dir }) {
     await tick();
     check("A-35 Web 回数 15 → 20: 消える", Object.keys(L().qty).length === 0 && Object.keys(L().sold).length === 0, `qty=${JSON.stringify(L().qty)} sold=${JSON.stringify(L().sold)}`);
     await typeAll();
-    v.chooseRoute("craft");
+    v.chooseRoute("craftMix");
     await tick();
-    check("A-35 Web 道を替える: 消える", v.ledger.ledgerRouteId.value === "craft" && Object.keys(L().qty).length === 0 && Object.keys(L().sold).length === 0, `route=${v.ledger.ledgerRouteId.value}`);
+    check("A-35 Web 道を替える: 消える", v.ledger.ledgerRouteId.value === "craftMix" && Object.keys(L().qty).length === 0 && Object.keys(L().sold).length === 0, `route=${v.ledger.ledgerRouteId.value}`);
     await typeAll();
     v.g.params.value = { ...v.g.params.value, crystalDestroy: 0.4 };
     await tick();
@@ -114,7 +114,7 @@ export async function run({ bundle, check, dir }) {
     const finNow = () => v.g.sale.value.finished;
     const sock = async (n) => { v.g.setSocketPlan(n); await tick(); await tick(); };
     v.g.typedSale.value = q2(5, 2, 17);
-    v.chooseRoute("craft");
+    v.chooseRoute("craftMix");
     await tick();
     await typeAll();
     const s5 = { typed: Object.keys(L().qty).length, jew: jew(), min: minSock(), up: v.chosen.value.r.upfront };
@@ -123,7 +123,7 @@ export async function run({ bundle, check, dir }) {
     check("A-31s 2 の売値は別の行 (まだ無い = 空)", finNow() == null, `完成品 ${finNow()}`);
     v.g.typedSale.value = q2(4, 1.5, 12);
     await tick();
-    v.chooseRoute("craft");
+    v.chooseRoute("craftMix");
     await tick();
     check("A-31s 2 は宝飾職人を使わない (数の字・確定費用)", !s5.jew.includes("使わない") && jew().includes("使わない") && Math.abs(s5.up - v.chosen.value.r.upfront - 40) < 1e-6, `5 = ${s5.jew} / 2 = ${jew()}、費用の差 ${s5.up - v.chosen.value.r.upfront}`);
     check("A-31s トレードの条件: 5 は 5 以上、2 は 2 以上", s5.min === "5" && minSock() === "2", `5: ${s5.min} / 2: ${minSock()}`);

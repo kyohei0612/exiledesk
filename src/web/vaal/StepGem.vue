@@ -54,7 +54,7 @@ const recentGems = computed(() => recent.value.map((r) => GEMS.find((x) => x.en 
     <!-- 選ぶ前 -->
     <div v-if="!g.selected.value" class="vw-first">
       <h2 class="vw-first-h">{{ tr("ジェム職人になろう！", "Become a Gem Crafter!") }}</h2>
-      <p class="vw-first-p">{{ tr("レベル 21 · 品質 23% にする 5 つの道を、今の相場で比べます", "Compare 5 routes to level 21 / 23% at today's prices") }}</p>
+      <p class="vw-first-p">{{ tr("レベル 21 · 品質 23% にする 3 つの道を、今の相場で比べます", "Compare 3 routes to level 21 / 23% at today's prices") }}</p>
       <div class="vw-first-in">
         <input ref="inputEl" v-model="g.query.value" type="text" role="combobox" aria-autocomplete="list" aria-controls="vw-gem-list" :aria-expanded="listOpen && g.matches.value.length > 0" :aria-activedescendant="listOpen && g.matches.value.length ? `vw-gem-opt-${hi}` : undefined" spellcheck="false" class="vw-in vw-in-l" :placeholder="tr('まず、作るジェムを選ぶ (名前で探す)', 'First, pick the gem to craft')" @input="onInput" @focus="listOpen = true" @blur="listOpen = false" @keydown="onKey" />
         <ul v-if="listOpen && g.matches.value.length > 0" id="vw-gem-list" ref="listEl" class="vw-list" role="listbox" :aria-label="tr('ジェムの候補', 'Gem matches')"><!-- 候補は listbox / option (③ UX の 11、↑↓ と Enter で選べる・読み上げで候補と分かる) -->

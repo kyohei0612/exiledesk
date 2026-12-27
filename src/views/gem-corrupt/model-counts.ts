@@ -5,7 +5,7 @@
  * 外から使う時は今まで通り `./model` から読む (model.ts がまとめて出している)。
  */
 import { type CorruptParams, type RouteResult, type SaleSlot } from "./model-types";
-import { normalizedVaal } from "./model-probs";
+import { normalizedVaal, qualityTopShare } from "./model-probs";
 
 
 /** N 回やった時の個数 (段ごとに切り下げ) */
@@ -30,7 +30,7 @@ export interface ExpectedCounts {
  *
  *   1. できた レベル 21 の素体 = floor(N × pLevel21)
  *   2. できた 品質 23%        = floor(N × pQuality23)
- *   3. 賭ける方に結晶を 1 本ずつ  → 当たりは floor(個数 × 当たり確率)
+ *   3. 品質 23% を賭ける道は結晶を 1 本ずつ → 当たりは floor(個数 × 当たり確率) (レベル 21 はどの道もそのまま売る、12-27)
  *   4. 原石は売る物 (完成品・21・23%・原石代より高く売れる外れ) の個数だけ (12-22 に外れを足した)
  *
  * 切り下げは「収入は厳しく」の方針どおり (オーナー:「ジェムの期待値も切り下げ」)。
@@ -53,17 +53,9 @@ export function expectedCounts(r: RouteResult, attempts: number, opts: { exact?:
   // 3. 結晶を使う方は、できた個数ぶん 1 本ずつ賭ける
   let crystals = 0;
   let finished = 0;
-  let level21 = made21;
+  const level21 = made21;
   let quality23 = made23;
-  let miss21 = 0;
   let miss23 = 0;
-  if (st.gambleLevel21 && made21 > 0) {
-    crystals += made21;
-    finished += fl(made21 * st.hitFromLevel21);
-    miss21 = fl(made21 * (st.survive - st.hitFromLevel21));
-    other += miss21;
-    level21 = 0; // 全部賭けたので 21 のままでは残らない
-  }
   if (st.gambleQuality23 && made23 > 0) {
     crystals += made23;
     finished += fl(made23 * st.hitFromQuality23);
@@ -76,7 +68,7 @@ export function expectedCounts(r: RouteResult, attempts: number, opts: { exact?:
   // 外れの分は期待値 (model-routes の leveledSaleLine) と同じ (12-22 照らし: 前は外れの原石を数えず、収支の原石の数が期待値より少なかった)
   const uncut20 =
     (st.uncutForFinished ? finished : 0) + (st.uncutForLevel21 ? level21 : 0) + (st.uncutForQuality23 ? quality23 : 0) +
-    (st.uncutForMiss21 ? miss21 : 0) + (st.uncutForMiss23 ? miss23 : 0) + (st.uncutForJunk ? junk : 0);
+    (st.uncutForMiss23 ? miss23 : 0) + (st.uncutForJunk ? junk : 0);
   return { level21, quality23, finished, other, crystals, uncut20 };
 }
 
@@ -392,8 +384,8 @@ export function budgetRisk(r0: RouteResult, amount: number | RunAmount, trials =
 /** ヴァールオーブの表示用確率 (正規化後) */
 export function vaalProbabilities(p: CorruptParams): { levelUp: number; qualityTop: number; junk: number } {
   const v = normalizedVaal(p);
-  const steps = Math.max(2, Math.round(p.qualitySteps));
+  const share = qualityTopShare(p);
   const levelUp = v.level / 2;
-  const qualityTop = v.quality / steps;
+  const qualityTop = v.quality * share;
   return { levelUp, qualityTop, junk: 1 - levelUp - qualityTop };
 }

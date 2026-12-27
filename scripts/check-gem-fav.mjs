@@ -34,6 +34,7 @@ const ITEMS = [
 const DIMS = {
   kind: ["skill", "spirit", "meta", "buyOnly", "buyOnlyNoBase"],
   setup: ["none", "count20", "count37", "count299", "budgetDiv30", "budgetChaos5000", "budgetOld9000ex", "budgetNoBudget", "budgetTiny", "countWithBudget"],
+  // craft・buy21 は 12-27 に消した道 = 古い覚え。開くと道は読まれず「最も得に合わせる」へ戻る (下の「消した道」の照らし)
   route: ["none", "craft", "craftPlain", "craftMix", "buy21", "buy23", "buyFinished"],
   params: ["default", "diff"],
   mats: ["none", "vaal50", "baseGem"],
@@ -100,6 +101,7 @@ function makeStore(c, K) {
   if (c.last === "other400chaos") setups[K.other.en] = { attempts: 10, mode: "budget", budgetTyped: { v: 400, c: "chaos" }, at: now };
   mem.set("exiledesk.gem.setup", JSON.stringify(setups));
   // 帳簿 (アプリと共通の置き場、回数と道が残る。開いた時に設定より勝ってはいけない)
+  // stale30 = 帳簿に消した道 (buy21、12-27) が残っている古い覚え。帳簿の道は読まれず最も得へ戻る
   if (c.book === "stale30") mem.set("exiledesk.gem.ledger", JSON.stringify({ [gem.en]: { attempts: 30, route: "buy21" } }));
   if (c.book === "stale7") mem.set("exiledesk.gem.ledger", JSON.stringify({ [gem.en]: { attempts: 7 } }));
   if (c.book === "routeOnly") mem.set("exiledesk.gem.ledger", JSON.stringify({ [gem.en]: { route: "craftPlain" } }));
@@ -184,8 +186,18 @@ async function runRange(url, repo, from, to) {
         if (w.routeLabel(q.route) !== calc.label) d.push(`名前: 札=${w.routeLabel(q.route)} 計算=${calc.label}`);
         if (d.length === 0 && favText !== calcText) d.push(`字: 札=${favText} 計算=${calcText}`);
       }
+      // 消した道 (craft・buy21、12-27) を覚えていた時: 道は読まれず「最も得に合わせる」= 最も得の道が選ばれ、消した道は出ない
+      const retired = (x) => x === "craft" || x === "buy21";
+      if (retired(c.route) || (c.book === "stale30" && c.route === "none")) { // 覚えに今ある道があればそれが勝つ (帳簿より設定)
+        const bestId = v.views.value.find((x) => x.best)?.r.id;
+        const ids = v.views.value.map((x) => x.r.id);
+        if (ids.some(retired)) d.push(`消した道が出る: ${ids.join(",")}`);
+        if (calc && bestId && calc.route !== bestId) d.push(`消した道: 最も得へ戻らない 計算=${calc.route} 最も得=${bestId}`);
+        if (q && retired(q.route)) d.push(`消した道: 札=${q.route}`);
+      }
       if (before !== after) {
-        const strip = (x) => x && JSON.stringify({ ...x, at: 0 });
+        // 消した道の覚えは開くと読まれない (route だけ落ちるのはよい)
+        const strip = (x) => x && JSON.stringify({ ...x, at: 0, ...(retired(x.route) ? { route: undefined } : {}) });
         const b = strip(JSON.parse(before ?? "{}")[gj.en] ?? null), a = strip(JSON.parse(after ?? "{}")[gj.en] ?? null);
         if (b !== a) d.push(`開くと覚えが替わる: ${b} → ${a}`);
       }

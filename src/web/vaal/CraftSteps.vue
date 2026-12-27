@@ -2,7 +2,7 @@
   CraftSteps.vue — ヴァールの天秤 (Web) の「作り方」= アイコン付きのクラフトの手順 3 段 (U-49g、オーナー 12-22 デザイン部長)
   オーナー「最初のページにざっとでいいからアイコン付きでクラフト方法を簡潔にかいて分かりやすく」「作り方ってボタンあると便利よねポップアップで」。
   最初の画面 (StepGem.vue) と見出しの「作り方」のポップアップ (HowToDialog.vue) の両方でこの 1 つを使う。
-  用意 → 1 段目 (ヴァールオーブでコラプト = 道「自作して完成品を売る」の前半。「自作して品質 23% かレベル +1 を売る」はここで止めて売る、12-22。「自作して、レベル +1 は売り、品質 23% は結晶」はレベル +1 だけここで売る、12-27) → 2 段目 (成功品にコラプトの結晶で二重コラプト)。
+  用意 → 1 段目 (ヴァールオーブでコラプト。「自作して品質 23% かレベル +1 を売る」はここで止めて売る、12-22。「自作して、レベル +1 は売り、品質 23% は結晶」はレベル +1 だけここで売る、12-27) → 2 段目 (品質 23% の成功品にコラプトの結晶で二重コラプト。レベル 21 に結晶を打つ道は 12-27 に消した)。
   カレンシーの名前はジンのデータ (currency-hover-ja / en.json) を鍵で引くだけ、絵は相場の絵 (iconOfEn)。動きの字はデータの説明と照らした (12-22)
 -->
 <script setup lang="ts">
@@ -42,7 +42,7 @@ const c = computed(() => ({
     <li>
       <div class="vw-how-ic"><img :src="c.crystal.icon || undefined" :alt="c.crystal.name" :title="c.crystal.name" /></div>
       <b>{{ tr("2 段目", "Step 2") }}<small>{{ tr("完成品を狙うなら", "for the finished gem") }}</small></b>
-      <p>{{ tr("成功品に", "On a success, use ") }}{{ c.crystal.name }}{{ tr("を打って二重コラプトを賭ける。当たればレベル 21 · 品質 23% の完成品、壊れることもある", " to gamble a double corruption. A hit is the finished level 21 / 23% gem; it can also be destroyed") }}</p>
+      <p>{{ tr("品質 23% の成功品に", "On a 23% quality success, use ") }}{{ c.crystal.name }}{{ tr("を打って二重コラプトを賭ける。当たればレベル 21 · 品質 23% の完成品、壊れることもある (レベル 21 はそのまま売る)", " to gamble a double corruption. A hit is the finished level 21 / 23% gem; it can also be destroyed (level 21 gems are sold as they are)") }}</p>
     </li>
   </ol>
 </template>

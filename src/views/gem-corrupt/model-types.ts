@@ -11,11 +11,15 @@ export interface CorruptParams {
   vaalLevel: number;
   vaalQuality: number;
   vaalSockets: number;
-  /** 品質系統の段数 (−3〜+3 なら 7)。23% になるのは最大段 (+3) だけ */
-  qualitySteps: number;
+  /**
+   * 品質の引き直しの数: 品質系統に当たった時に品質を 1〜23% の何通りから引き直すか (既定 23)。23% になるのはそのうち 1 通りだけ。
+   * 幅 1〜23% は実物 (オーナー 12-27「1％まであるよ」「20% から打った」)、均等に引くのは推定 (A-32)。
+   * 前は `qualitySteps` (−3〜+3 の増減の段、既定 7)。意味が変わったので鍵を替え、覚えた `qualitySteps` は読まずに新しい既定へ戻す (12-27)
+   */
+  qualityRolls: number;
   /** コラプトの結晶で破壊される確率 */
   crystalDestroy: number;
-  /** 当たりを外した生存品 (レベル −1、ソケット減、品質 21〜22% 等) を「元の値段の何割」で見るか */
+  /** 当たりを外した生存品 (レベル −1、ソケット増減、品質 22% 以下 等) を「元の値段の何割」で見るか */
   leftoverFraction: number;
 }
 
@@ -24,7 +28,7 @@ export const DEFAULT_PARAMS: CorruptParams = {
   vaalLevel: 1,
   vaalQuality: 1,
   vaalSockets: 1,
-  qualitySteps: 7,
+  qualityRolls: 23,
   crystalDestroy: 0.5,
   // 外れ (レベル −1・品質 22% 以下などの生存品) は捨てる前提 = 売らず原石も使わない (オーナー 12-23「ハズレは捨てる前提で計算してくれまず」。前は 0.5)
   leftoverFraction: 0,
@@ -53,13 +57,18 @@ export interface SalePrices {
 }
 
 /**
- * craftPlain = 自作で賭けない (レベル 21 と品質 23% をそのまま売る)。
- * オーナー指示 2026-09-20:「完成品を売るより普通に品質ジェム 23% とプラ 1 ジェムをそれぞれ
- * 売った方が得、も追加して欲しい。全計算に加えて」。craft は結晶を賭けるかを期待値で決めるが、
- * こちらは常に賭けないので、両方並べれば「賭ける価値があるか」が一目で分かる。
+ * 道 (A-31)。craftPlain = 自作して賭けない (レベル 21 と品質 23% をそのまま売る、オーナー 2026-09-20)。
+ * craftMix = 自作して、レベル +1 は売り、品質 23% は結晶 (12-27)。buy23 = 品質 23% を買って結晶。buyFinished = 比べる基準。
  */
-// craftMix = 自作して、レベル +1 は売り、品質 23% は結晶 (12-27、A-31)
-export type RouteId = "craft" | "craftPlain" | "craftMix" | "buy21" | "buy23" | "buyFinished";
+export type RouteId = "craftPlain" | "craftMix" | "buy23" | "buyFinished";
+export const ROUTE_IDS: readonly RouteId[] = ["craftPlain", "craftMix", "buy23", "buyFinished"];
+/**
+ * 消した道 (12-27 オーナー「レべ１に結晶天秤ではずしてよさそうだねそのルート消してくれ」)。レベル +1 に結晶を打つ道
+ * (craft = 自作して完成品を売る、buy21 = レベル 21 を買って結晶) は、品質の引き直しとソケットの決め (A-32) で当たりが約 1.1% になり外した。
+ * 計算には使わない。残した履歴の道の名前を読むためだけに id を持つ
+ */
+export type RetiredRouteId = "craft" | "buy21";
+export const isRouteId = (v: unknown): v is RouteId => typeof v === "string" && (ROUTE_IDS as readonly string[]).includes(v);
 
 /**
  * 売るソケット (A-31s、12-24)。5 = 自作で宝飾職人のオーブ (完全) を 1 回 1 個使う (既定、今まで通り)。
@@ -124,8 +133,7 @@ export interface RouteResult {
   expectedUncut?: number;
   /** 内訳 */
   outcomes: OutcomeLine[];
-  /** 自作経路で「片方当たり → 結晶で賭ける」を選ぶか (期待値で決めた結果) */
-  gambleAfterLevel?: boolean;
+  /** 自作経路で品質 23% が出たら結晶で賭けるか (craftMix だけ true) */
   gambleAfterQuality?: boolean;
   /**
    * 「N 回やったら何個できるか」を段ごとに数えるための確率 (2026-09-20)。
@@ -168,9 +176,6 @@ export interface StageProbs {
   pQuality23: number;
   /** どちらも外れ */
   pJunk: number;
-  /** レベル 21 に結晶を使うか / 使った時の当たり (品質 23% になる) 確率 */
-  gambleLevel21: boolean;
-  hitFromLevel21: number;
   /** 品質 23% に結晶を使うか / 使った時の当たり (レベル +1 になる) 確率 */
   gambleQuality23: boolean;
   hitFromQuality23: number;
@@ -178,8 +183,7 @@ export interface StageProbs {
   survive: number;
   /**
    * 1 個売るのに原石 (レベル 20) が要るか。経路で違う
-   * (自作の完成品と 21 は要る / 買った 21 は既に 21 なので要らない /
-   *  品質 23% はレベル不問で売るので要らない)。
+   * (自作の完成品と 21 は要る / 買った 23% から出来た物は結晶の後に原石でレベル 20 にする)。
    */
   uncutForFinished: boolean;
   uncutForLevel21: boolean;
@@ -190,10 +194,9 @@ export interface StageProbs {
    */
   uncutForQuality23: boolean;
   /**
-   * 結晶で外れて残った物 (21 から / 23% から) を原石でレベル 20 にして売るか (外れの値が原石代より高い時だけ)。
+   * 結晶で外れて残った物 (23% から) を原石でレベル 20 にして売るか (外れの値が原石代より高い時だけ)。
    * 期待値 (OutcomeLine.uncut) と同じ数え方にするため、個数の連鎖 (expectedCounts) でも原石を数える (12-22 照らし)。無い時は売らない扱い
    */
-  uncutForMiss21?: boolean;
   uncutForMiss23?: boolean;
   /** ヴァールで外れた物 (自作の pJunk) を原石でレベル 20 にして売るか (本体の値 × 外れの値の割合が原石代より高い時だけ) */
   uncutForJunk?: boolean;

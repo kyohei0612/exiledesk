@@ -377,6 +377,8 @@
 [data-vaal-web] .vw-slot > * { grid-area: 1 / 1; }
 [data-vaal-web] .vw-subrow-r { display: inline-flex; align-items: center; gap: 10px; }
 [data-vaal-web] .vw-mat-slot > *, [data-vaal-web] .vw-cell-slot > * { justify-content: flex-end; }
+/* 収支の「その他」の売値 (MoneyCell): 隠れている直す時の欄 (欄・単位・ボタン) は幅を取らない。取ると列より 39px 広くなり「直す」が隣の列へはみ出して上の行の「上で直す」とずれた (12-27) */
+[data-vaal-web] .vw-tbl .vw-cell-slot > label.vw-keep-hidden { width: 0; min-width: 0; overflow: hidden; }
 /* 答えの置き場の文と答えは同じ高さを先に取る (3 つ目の値段を打つと下の比べ方の段が 80px 下がっていた、オーナー 12-25「入力しても１ｍｍもずれないでほしい」)。
    道の名前 + 大きな数字 + 1 行の添え字の高さ。出品なしの添え字が足される時だけ 1 行伸びる */
 [data-vaal-web] .vw-res .vw-hero { min-height: 114px; }

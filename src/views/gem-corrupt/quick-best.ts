@@ -54,7 +54,7 @@ export function quickBest(gem: GemInfo, saleOf?: FavSaleOf): QuickBest | null {
   const base = baseGemSourceFor(spirit, gem.en);
   const routes = withPays(evaluateRoutes(materials, sale, shape.params, undefined, shape.sockets, no), { m: materials, s: sale, p: shape.params, sockets: shape.sockets, no, fixed, pick: materialPickFor(spirit, base) });
   // 道は計算のタブの ledgerRouteId と同じ順: 選んだ道 → 最も得 (bestByRun) → 費用あたりの最も得 (bestRoute) → 自作
-  const id = shape.route ?? bestByRun(routes, amount)?.id ?? bestRoute(routes)?.id ?? "craft";
+  const id = shape.route ?? bestByRun(routes, amount)?.id ?? bestRoute(routes)?.id ?? "craftMix";
   const r = routes.find((x) => x.id === id);
   if (!r || !r.ok) return null;
   const byBudget = shape.mode === "budget";

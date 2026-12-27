@@ -17,7 +17,7 @@
 import { ref, type Ref } from "vue";
 import { marketStore } from "../../state/market-store";
 import { rateOf } from "../../state/display-currency";
-import { DEFAULT_PARAMS, type CorruptParams, type MaterialPrices, type RouteId, type SalePrices, type SocketPlan, type Unlisted } from "./model";
+import { DEFAULT_PARAMS, isRouteId, type CorruptParams, type MaterialPrices, type RetiredRouteId, type RouteId, type SalePrices, type SocketPlan, type Unlisted } from "./model";
 import { saleBookKey } from "./gem-sockets";
 
 const VERSION_KEY = "exiledesk.gem.web.v";
@@ -37,8 +37,8 @@ export const HISTORY_MAX = 500;
 /** 売値が古いの線 (3 日)。画面はこれを読む */
 export const SALE_STALE_MS = 3 * 24 * 60 * 60 * 1000;
 
-const ROUTES: readonly RouteId[] = ["craft", "craftPlain", "craftMix", "buy21", "buy23", "buyFinished"];
-const isRoute = (v: unknown): v is RouteId => typeof v === "string" && (ROUTES as readonly string[]).includes(v);
+// 覚えた道は今ある道だけ読む (消した craft・buy21 は読まない = 最も得へ、12-27)。残した履歴は消した道の行も名前のまま読む
+const isHistoryRoute = (v: unknown): v is RouteId | RetiredRouteId => isRouteId(v) || v === "craft" || v === "buy21";
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
@@ -191,7 +191,7 @@ function cleanSetup(x: unknown): GemSetup | null {
   if (bt && bv != null && bv > 0 && (bt.c === "exalted" || bt.c === "chaos" || bt.c === "divine")) s.budgetTyped = { v: bv, c: bt.c };
   const params = paramDiff(isObj(x.params) ? (x.params as Partial<CorruptParams>) : undefined);
   if (params) s.params = params;
-  if (isRoute(x.route)) s.route = x.route;
+  if (isRouteId(x.route)) s.route = x.route;
   const materials = cleanMaterialOverrides(x.materials);
   if (materials) s.materials = materials;
   return s;
@@ -426,7 +426,7 @@ export interface HistoryRow {
   at: number;
   league: string;
   en: string;
-  route: RouteId;
+  route: RouteId | RetiredRouteId; // 消した道の行は名前を読むだけ (12-27)
   attempts: number;
   /** 収支 (高貴) */
   profit: number;
@@ -440,7 +440,7 @@ function cleanHistory(x: unknown): HistoryRow | null {
   const en = str(x.en);
   const attempts = num(x.attempts);
   const profit = num(x.profit);
-  if (!id || at == null || !en || !isRoute(x.route) || attempts == null || profit == null) return null;
+  if (!id || at == null || !en || !isHistoryRoute(x.route) || attempts == null || profit == null) return null;
   return { id, at, league: typeof x.league === "string" ? x.league : "", en, route: x.route, attempts, profit, ...(x.sockets === 2 ? { sockets: 2 as const } : {}) };
 }
 const historySlot = slot<HistoryRow[]>(HISTORY_KEY, (v) =>

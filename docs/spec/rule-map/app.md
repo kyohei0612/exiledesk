@@ -36,10 +36,10 @@
 | A-24 | 印 | src/services/trade-history/currency-name.ts:(頭)・src/views/TradeHistory.vue:<template>・src/views/trade-history/EntryTable.vue:priceAmount・src/views/trade-history/EntryTable.vue:jaName・src/views/trade-history/EntryTable.vue:shownName ほか 1 |
 | A-25 | 印 | src/services/trade-history.ts:(頭)・src/services/trade-history/store.ts:Game |
 | A-30 | 印 | src/web/release-flags.ts:RELEASED・src/web/vaal/VaalAppPage.vue:<template>・src/web/vaal/VaalWebPage.vue:<template>・src/web/vaal/use-vaal-web.ts:(頭) |
-| A-31 | 印 | scripts/check-gem-math.mjs:mx・scripts/check-gem-math.mjs:byId・scripts/check-gem-math.mjs:most・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/ledger-stage.ts:ledgerCounts ほか 14 |
+| A-31 | 印 | scripts/check-gem-math.mjs:r・scripts/check-gem-math.mjs:byId・scripts/check-gem-math.mjs:most・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/ledger-stage.ts:ledgerCounts ほか 15 |
 | A-31s | 印 | scripts/check-gem-fav.mjs:DIMS・scripts/check-gem-math-reset.mjs:q2・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/gem-list.ts:SOCKET_PLANS・src/views/gem-corrupt/gem-sockets.ts:(頭) ほか 26 |
 | A-31b | 印 | scripts/check-gem-math.mjs:byId・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:buy23・src/web/vaal/StepPrices.vue:b23 |
-| A-32 | 印 | scripts/check-gem-math.mjs:P5・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/buy23-line.ts:(頭)・src/web/vaal/StepInputs.vue:<template>・src/web/vaal/StepPrices.vue:<template> |
+| A-32 | 印 | scripts/check-gem-math.mjs:P5・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/buy23-line.ts:(頭)・src/views/gem-corrupt/model-probs.ts:qualityTopShare・src/views/gem-corrupt/model-types.ts:CorruptParams ほか 3 |
 | A-33 | 印 | scripts/check-gem-math.mjs:byId・server/live/src/market/ninja.ts:(頭)・server/live/src/market/ninja.ts:PAY_IDS・server/live/src/market/ninja.ts:NinjaRow・server/live/src/market/ninja.ts:payRows ほか 43 |
 | A-34 | 印 | src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:buy23Line・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:GemSaleApi・src/views/gem-corrupt/model-counts.ts:outcomeCounts ほか 32 |
 | A-35 | 印 | scripts/check-gem-math-reset.mjs:run・scripts/check-gem-math.mjs:byId・scripts/check-vaal-look.mjs:led0・src/components/CountInput.vue:expected・src/components/CountInput.vue:<template> ほか 37 |

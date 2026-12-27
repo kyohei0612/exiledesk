@@ -36,7 +36,6 @@ export function routeRows(g: Gem, id: RouteId, attempts?: number): LedgerRowDef[
     };
   };
   switch (id) {
-    case "craft":
     case "craftPlain":
     case "craftMix":
       return [
@@ -58,15 +57,13 @@ export function routeRows(g: Gem, id: RouteId, attempts?: number): LedgerRowDef[
         {
           ...crystal,
           perAttempt: r?.ok ? (r.expectedCrystals ?? 0) : null,
-          // craftMix は品質 23% が出た時だけ (レベル +1 は売る、12-27)
-          hint: ((n: string) => id === "craftMix"
-            ? tr(`品質 23% が出た時だけ使う。空欄は期待 ${n} 本 × 回数`, `Only used on 23% quality. Blank = expected ${n} × tries`)
-            : tr(`片方当たった時だけ使う。空欄は期待 ${n} 本 × 回数`, `Only used when one side hits. Blank = expected ${n} × tries`))(r?.ok ? fmtQty(r.expectedCrystals ?? 0) : "—"),
+          // craftMix は品質 23% が出た時だけ (レベル +1 は売る、12-27)。賭けない道は使わない
+          hint: id === "craftMix"
+            ? tr(`品質 23% が出た時だけ使う。空欄は期待 ${r?.ok ? fmtQty(r.expectedCrystals ?? 0) : "—"} 本 × 回数`, `Only used on 23% quality. Blank = expected ${r?.ok ? fmtQty(r.expectedCrystals ?? 0) : "—"} × tries`)
+            : tr("この道では使わない", "Not used on this route"),
         },
         uncut(tr("売る物にだけ使う", "Only for gems to sell")),
       ];
-    case "buy21":
-      return [{ key: "buyLevel21", label: tr("レベル 21 (品質 20%) のジェム", "Level 21 gem (20% quality)"), market: s.level21, buy: "buyLevel21", perAttempt: 1, hint: bought }, crystal];
     case "buy23":
       return [
         { key: "buyQuality23", label: tr("品質 23% のジェム", "23% quality gem"), market: s.quality23, buy: "buyQuality23", perAttempt: 1, hint: bought },

@@ -16,14 +16,23 @@ export function normalizedVaal(p: CorruptParams): { none: number; level: number;
 }
 
 /**
- * コラプトの結晶を「品質系統がまだ」の状態 (レベル 21) に使った時の当たり確率。
- * 生存 × 品質段のうち最大段 (0 を除く qualitySteps−1 段の 1 つ)。
+ * 品質系統に当たった時に 23% になる率 = 1 ÷ 品質の引き直しの数 (既定 1〜23% の 23 通り、A-32 12-27)。
+ * 幅は実物 (オーナー「1％まであるよ」「20% から打った」)、均等は推定。前の ±3 の 7 段 (1/7) は置き換え
  */
-export function crystalHitQuality(p: CorruptParams): number {
-  const steps = Math.max(2, Math.round(p.qualitySteps)) - 1;
-  return (1 - clamp01(p.crystalDestroy)) / steps;
+export function qualityTopShare(p: CorruptParams): number {
+  return 1 / Math.max(2, Math.round(p.qualityRolls));
 }
-/** コラプトの結晶を「レベル系統がまだ」の状態 (品質 23%) に使った時の当たり確率 (生存 × 半々) */
+
+/**
+ * 品質 23% に結晶を打って残った時に、レベルが動く割合 (残りはソケットが動く)。品質は動かない (12-27 オーナー:
+ * 品質が変わった物に打つと「必ず変化するから品質は動かない」、23% に打ってソケットの数が変わった事が「ある」)。
+ * レベルかソケットかは実物、半々なのは推定。ここ 1 か所の数で替えられる
+ */
+export const CRYSTAL_LEVEL_SHARE = 0.5;
+/**
+ * コラプトの結晶を品質 23% の物に打った時の当たり (レベル +1) の率 = 残る率 × レベルが動く割合 × +1 (±1 の半々)。
+ * 既定 50% × 1/2 × 1/2 = 12.5% (12-27。前は 25% = ソケットは動かない前提)。外れはレベル −1 とソケット増減 (売らない前提)
+ */
 export function crystalHitLevel(p: CorruptParams): number {
-  return (1 - clamp01(p.crystalDestroy)) / 2;
+  return (1 - clamp01(p.crystalDestroy)) * CRYSTAL_LEVEL_SHARE / 2;
 }

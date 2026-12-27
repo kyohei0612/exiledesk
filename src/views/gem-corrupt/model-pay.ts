@@ -26,12 +26,9 @@ export function routeMaterialCounts(r: RouteResult, attempts: number, sockets: S
   if (!r.ok) return {};
   const w = runMaterialCountsRaw(r, n);
   switch (r.id) {
-    case "craft":
     case "craftPlain":
     case "craftMix":
       return { baseGem: n, gcp: 4 * n, perfectJeweller: sockets === 2 ? 0 : n, vaal: n, crystal: w.crystals, uncut20: w.uncut20 };
-    case "buy21":
-      return { crystal: w.crystals };
     case "buy23":
       return { crystal: w.crystals, uncut20: w.uncut20 };
     default:

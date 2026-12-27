@@ -14,10 +14,8 @@ import type { RouteView, VaalWeb } from "./use-vaal-web";
  */
 export function routeShort(id: RouteId): string {
   switch (id) {
-    case "craft": return tr("自作 · 両方結晶", "Craft · crystal both");
     case "craftPlain": return tr("自作 · 両方売る", "Craft · sell both");
     case "craftMix": return tr("自作 · +1 売り · 23% 結晶", "Craft · sell +1 · crystal 23%");
-    case "buy21": return tr("21 を買って結晶", "Buy 21 + crystal");
     case "buy23": return tr("23% を買って結晶", "Buy 23% + crystal");
     case "buyFinished": return tr("完成品を買う", "Buy finished");
   }
@@ -90,13 +88,12 @@ export function perLabel(v: VaalWeb, x: RouteView): string {
   return `/ ${tr("予算", "budget")} ${budgetText(v)}${x.run ? tr(` (最大 ${cnt(x.run.attempts)} 回)`, ` (up to ${cnt(x.run.attempts)} ${triesEn(x.run.attempts)})`) : ""}`;
 }
 /**
- * 予算不足の理由の 1 行「予算 5 神 では レベル 21 のジェム 1 個 (…) も買えない」(買う道は買う物、自作は 1 回分の素材)。
+ * 予算不足の理由の 1 行「予算 5 神 では 品質 23% のジェム 1 個と結晶 (…) も買えない」(買う道は買う物、自作は 1 回分の素材)。
  * 額は 1 回の期待費用 (買う物 + 結晶など)。完成品の道だけでなく全部の道で出す (12-22 3 回目の確かめ)
  */
 export function shortReason(v: VaalWeb, x: RouteView, cost: string): string {
   const what: Record<string, [string, string]> = {
     buyFinished: ["完成品 1 個", "one finished gem"],
-    buy21: ["レベル 21 のジェム 1 個と結晶", "one level 21 gem and a crystal"],
     buy23: ["品質 23% のジェム 1 個と結晶", "one 23% quality gem and a crystal"],
   };
   if (v.budgetEmpty.value) return tr("予算の欄に数を入れてください (0 や空では 1 回も回せない)", "Type a budget amount (0 or blank can't run a single try)");

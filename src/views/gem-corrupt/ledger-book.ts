@@ -9,7 +9,7 @@ import type { PayPick, RouteId, SaleSlot } from "./model";
 
 export const LEDGER_KEY = "exiledesk.gem.ledger";
 
-export type BuyKey = "buyLevel21" | "buyQuality23" | "buyFinished";
+export type BuyKey = "buyQuality23" | "buyFinished";
 export type RowKey = "baseGem" | "gcp" | "perfectJeweller" | "vaal" | "crystal" | "uncut20" | BuyKey;
 export type SoldKey = "soldLevel21" | "soldQuality23" | "soldFinished" | "soldOther";
 export type EachKey = "eachLevel21" | "eachQuality23" | "eachFinished" | "eachOther";
@@ -20,7 +20,7 @@ export type EachKey = "eachLevel21" | "eachQuality23" | "eachFinished" | "eachOt
  */
 export function saleKeyOf(k: RowKey | EachKey): "level21" | "quality23" | "finished" | null {
   switch (k) {
-    case "buyLevel21": case "eachLevel21": return "level21";
+    case "eachLevel21": return "level21";
     case "buyQuality23": case "eachQuality23": return "quality23";
     case "buyFinished": case "eachFinished": return "finished";
     default: return null;

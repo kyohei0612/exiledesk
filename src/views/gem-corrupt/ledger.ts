@@ -20,7 +20,7 @@
 import { computed, ref, watch, type Ref } from "vue";
 import { tr } from "../../i18n/lang";
 import { askConfirm } from "../../state/confirm-dialog";
-import type { RouteId } from "./model";
+import { isRouteId, type RouteId } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { EMPTY_LEDGER, LEDGER_KEY, loadBook, type EachKey, type GemLedger, type GemLedgerApi, type LedgerBook, type RowKey, type SoldKey } from "./ledger-book";
 import { useLedgerTotals } from "./ledger-rows";
@@ -47,7 +47,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     const raw = book.value[ledgerGem.value] ?? {};
     return {
       ...EMPTY_LEDGER,
-      route: raw.route ?? null,
+      route: isRouteId(raw.route) ? raw.route : null, // 消した道 (craft・buy21、12-27) を覚えていたら「最も得に合わせる」へ
       // 回数は素材・経路と共通の値を使う (保存は下の setAttempts でジェムごとに残す)
       attempts: attempts.value,
       qty: { ...(raw.qty ?? {}) },
@@ -68,7 +68,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   }
 
   // 道は保存した物を直に読む (ledger は回数も読むので、Web の「予算の時は選んだ道の回数」を回数に渡すと輪になる。12-22 総当たり C)
-  const ledgerRouteId = computed<RouteId>(() => book.value[ledgerGem.value]?.route ?? bestId?.value ?? g.best.value?.id ?? "craft");
+  const ledgerRouteId = computed<RouteId>(() => ledger.value.route ?? bestId?.value ?? g.best.value?.id ?? "craftMix");
 
   /**
    * 回数が変わった時にジェムごとの帳簿へ書く。回数を入れた時点の「最も得」で経路を固定する (2026-09-15)。
