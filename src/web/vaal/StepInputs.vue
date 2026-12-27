@@ -16,6 +16,7 @@ import { currencyJa, fmtNum, rateOf, type DisplayCurrency } from "../../state/di
 import { MATERIAL_DATA_KEY, type NamedMaterial } from "../../views/gem-corrupt/material-names";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { pct } from "../../views/gem-corrupt/ui";
+import { crystalHitLevel } from "../../views/gem-corrupt/model";
 import type { RowKey } from "../../views/gem-corrupt/ledger";
 import { materialPayText, materialTotalText } from "../../views/gem-corrupt/material-use";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
@@ -121,10 +122,13 @@ watch(() => props.v.editAbove.value, async (j) => {
 });
 const premOpen = openOf("vaal-prem");
 /** 要約の破壊の率。欄を空にすると "" が入り字が消え、1 を超えると 200% と出ていた (計算は 0〜1 に収める)。計算と同じ幅で書く (12-22 UX の総当たり) */
-const destroyPct = computed(() => {
+const destroyRate = computed(() => {
   const x = Number(g.params.value.crystalDestroy);
-  return pct(Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
+  return Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0;
 });
+const destroyPct = computed(() => pct(destroyRate.value));
+/** 要約の結晶の当たり (品質 23% に結晶でレベル +1)。字で書かず計算の crystalHitLevel から (破壊の率を変えると動く、12-27 オーナー「足して」) */
+const crystalHitPct = computed(() => pct(crystalHitLevel({ ...g.params.value, crystalDestroy: destroyRate.value })));
 /** 前提の欄は計算が使う幅 (重み 0 以上・刻み 2 以上の整数・率 0〜1) に欄を抜けた時に収める。-5 と出たまま計算は 0 で食い違っていた (12-22 総当たり2、E と同じ) */
 type ParamKey = "vaalNone" | "vaalLevel" | "vaalQuality" | "vaalSockets" | "qualityRolls" | "crystalDestroy" | "leftoverFraction";
 function fitParam(k: ParamKey, lo: number, hi?: number): void {
@@ -188,7 +192,7 @@ const handCount = computed(() => mats.value.filter((m) => m.hand != null).length
       <div class="vw-sumrow">
         <span class="vw-sum-k">{{ tr("確率の前提", "Odds") }}</span>
         <span class="vw-ok">{{ tr("推定値 ✓", "Estimated ✓") }}</span>
-        <span class="vw-dim">{{ tr("レベル +1", "Level +1") }} <b>{{ pct(g.vaalP.value.levelUp) }}</b> · {{ tr("品質 23%", "23% quality") }} <b>{{ pct(g.vaalP.value.qualityTop) }}</b> · {{ tr("破壊", "Destroy") }} <b>{{ destroyPct }}</b></span>
+        <span class="vw-dim">{{ tr("レベル +1", "Level +1") }} <b>{{ pct(g.vaalP.value.levelUp) }}</b> · {{ tr("品質 23%", "23% quality") }} <b>{{ pct(g.vaalP.value.qualityTop) }}</b> · {{ tr("結晶で破壊", "Crystal destroys") }} <b>{{ destroyPct }}</b> · {{ tr("結晶の当たり", "Crystal hits") }} <b>{{ crystalHitPct }}</b></span>
         <button type="button" class="vw-lnk vw-sum-btn" :aria-expanded="premOpen" data-ui="vaal-prem-toggle" @click="premOpen = !premOpen">{{ premOpen ? tr("▾ 閉じる", "▾ Close") : tr("▸ 直す", "▸ Edit") }}</button>
       </div>
       <div v-if="premOpen" class="vw-prem">
