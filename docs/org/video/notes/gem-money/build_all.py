@@ -27,7 +27,12 @@ def load():
     out = []
     for name in [f"slides_{n}" for n in range(10)]:  # 台本 v2 (章ごと)。前の slides_a/b/c は使わない
         if (HERE / f"{name}.py").exists():
-            out += importlib.import_module(name).SLIDES
+            try:
+                out += importlib.import_module(name).SLIDES
+            except Exception as e:  # noqa: BLE001  章ごとに並べて組む間、書きかけの章で他の章を止めない (その章は外して知らせる)
+                if os.environ.get("GEM_STRICT") == "1":
+                    raise
+                print(f"[build_all] {name} を読めない ({type(e).__name__}: {str(e)[:120]})。この章は外した", file=sys.stderr)
     return out
 
 

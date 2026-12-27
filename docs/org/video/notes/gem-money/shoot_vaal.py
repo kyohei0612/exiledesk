@@ -84,6 +84,11 @@ def main() -> None:
         ver = pg.evaluate("() => (document.body.innerText.match(/v1\\.0\\.\\d+/) || [''])[0]")
         pg.screenshot(path=str(OUT / "vaal-view.png"))
         pg.screenshot(path=str(OUT / "vaal-full.png"), full_page=True)
+        # 下の 2 つの欄を開いた全体 (「他の結果も見る」= 内訳・赤字の率、「収支をつける」= 6-22〜6-25 の欄。打つ物は無し)
+        for head in ("他の結果も見る", "収支をつける"):
+            pg.get_by_text(head).first.click()
+            pg.wait_for_timeout(800)
+        pg.screenshot(path=str(OUT / "vaal-full-open.png"), full_page=True)
         print(f"撮った: {OUT} 版の字={ver!r} 題={pg.title()!r}", file=sys.stderr)
         br.close()
 

@@ -6,7 +6,7 @@
 基準の速さ 1.2 → 1.32 (1.1 倍)・句読点の間 pauseLengthScale 1.0 → 0.5・声の前後の無音 0.1 → 0.05 秒。
 声は video/cache/voice/ に溜まる (同じ台詞・同じ数値は作り直さない。数値はキャッシュの鍵に入れる)。
 
-使い方: video/.venv/Scripts/python.exe -I voice.py
+使い方: video/.venv/Scripts/python.exe -I voice.py [絵の id の頭 (例 3-)...]
 """
 
 from __future__ import annotations
@@ -107,7 +107,8 @@ def main() -> None:
     vv = FlowClient(speed=SPEED)
     vv.ensure_engine()
     out: dict[str, list[dict[str, object]]] = {}
-    slides = load()
+    pre = [x for x in sys.argv[1:] if not x.startswith("--")]  # 絵の id の頭 (例 3-)。指すとその絵だけ作り、voice.json の他の絵は残す
+    slides = [s for s in load() if not pre or any(s.id.startswith(x) for x in pre)]
     log(f"声を作り始め: {sum(len(s.lines) for s in slides)} 行")
     for s in slides:
         rows = []
@@ -120,8 +121,33 @@ def main() -> None:
             rows.append({"wav": p.relative_to(HERE.parents[4] / "video").as_posix(), "sec": round(wav_sec(p), 3), "spoken": ln.spoken})
         out[s.id] = rows
         log(f"声 {s.id} 済み ({len(rows)} 行、{sum(float(r['sec']) for r in rows):.1f} 秒)")
-    VOICE.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    import os  # noqa: PLC0415
+
+    lock = VOICE.with_suffix(".lock")  # 章ごとに並べて回しても voice.json を同時に書かない
+    for _ in range(600):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            time.sleep(0.1)
+    else:
+        raise SystemExit("voice.lock が 60 秒外れない (前の回しが落ちたなら消す)")
+    try:
+        _write(out, pre)
+    finally:
+        os.close(fd)
+        lock.unlink()
     log("済み: 声を全部作り voice.json に書いた")
+
+
+def _write(out: dict, pre: list[str]) -> None:
+    from anim_lib import VOICE  # noqa: PLC0415
+
+    if pre and VOICE.exists():  # 章ごとに組む時: 他の章の行は消さずに足し込む
+        old = json.loads(VOICE.read_text(encoding="utf-8"))
+        old = {k: v for k, v in old.items() if not any(k.startswith(x) for x in pre)}
+        out = {**old, **out}
+    VOICE.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

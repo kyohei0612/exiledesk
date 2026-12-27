@@ -130,6 +130,29 @@ def cast_card(img: str, name: str, role: str, x: int, y: int, color: str, **kw) 
 
 
 NPC = HERE.parents[4] / "data-cache" / "npc-portraits"
+SHOTS = HERE.parents[4] / "video" / "cache" / "gem-money" / "shots"  # 天秤の本番の撮影 (shoot_vaal.py、git の外)
+
+
+@cache
+def shot_uri(name: str, box: tuple[int, int, int, int] | None = None) -> str:
+    """天秤の撮影 (shots/<name>.png) を data URI に。box = (左, 上, 右, 下) で切り出す (vaal-full.png は 1920 x 縦長)"""
+    import io  # noqa: PLC0415
+
+    from PIL import Image  # noqa: PLC0415
+
+    im = Image.open(SHOTS / f"{name}.png").convert("RGB")
+    if box:
+        im = im.crop(box)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def shot(name: str, box: tuple[int, int, int, int], x: int, y: int, w: int, note: str = "この値段は例 (相場は毎日動く)", **kw) -> str:
+    """天秤の画面の切り出しを幅 w で置く (枠つき)。note = 右下の小さい字 (ブラック 12-27「この値段は例」と分かる字を 1 つ)"""
+    n = f'<div style="position:absolute;right:10px;bottom:6px;font-size:22px;font-weight:700;color:#d8c8a4;background:rgba(0,0,0,.7);padding:2px 10px;border-radius:6px">{note}</div>' if note else ""
+    return P(f'<div style="position:relative;width:{w}px;border:3px solid #8a3a30;border-radius:10px;overflow:hidden;box-shadow:0 0 30px #000">'
+             f'<img src="{shot_uri(name, box)}" style="display:block;width:{w}px">{n}</div>', x, y, **kw)
 
 
 @cache
@@ -214,5 +237,5 @@ def recap(text: str, **kw) -> str:
              210, 280, se="plaque", fx="up", **kw)
 
 
-__all__ = ["P", "game", "TEAL", "row", "boss", "recap", "GOLD", "RED", "GREEN", "BLUE", "PINK", "slides_of", "box", "chip", "big", "quote", "arrow", "stamp", "xmark", "chdoor",
+__all__ = ["shot", "shot_uri", "P", "game", "TEAL", "row", "boss", "recap", "GOLD", "RED", "GREEN", "BLUE", "PINK", "slides_of", "box", "chip", "big", "quote", "arrow", "stamp", "xmark", "chdoor",
            "scene", "face", "who_box"]
