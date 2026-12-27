@@ -43,7 +43,7 @@
 | A-33 | 印 | scripts/check-gem-math.mjs:byId・server/live/src/market/ninja.ts:(頭)・server/live/src/market/ninja.ts:PAY_IDS・server/live/src/market/ninja.ts:NinjaRow・server/live/src/market/ninja.ts:payRows ほか 43 |
 | A-34 | 印 | src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:buy23Line・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:GemSaleApi・src/views/gem-corrupt/model-counts.ts:outcomeCounts ほか 32 |
 | A-35 | 印 | scripts/check-gem-math-reset.mjs:run・scripts/check-gem-math.mjs:byId・scripts/check-vaal-look.mjs:led0・src/components/CountInput.vue:expected・src/components/CountInput.vue:<template> ほか 41 |
-| A-36 | 印 | scripts/check-gem-fav.mjs:(頭)・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/gem-sockets.ts:(頭)・src/views/gem-corrupt/model-routes.ts:routeLabel・src/views/gem-corrupt/open-shape.ts:(頭) ほか 18 |
+| A-36 | 印 | scripts/check-gem-fav.mjs:(頭)・scripts/check-gem-math.mjs:dir・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/gem-sockets.ts:(頭)・src/views/gem-corrupt/model-routes.ts:routeLabel ほか 19 |
 | A-37 | 印 | scripts/check-gem-math.mjs:byId・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/quick-best.ts:FavSaleOf・src/views/gem-corrupt/use-gem-sale-app.ts:(頭)・src/web/vaal/AppSaleHead.vue:<template> ほか 6 |
 | A-40 | 印 | scripts/check-all.mjs:POE2DB_TRIGGERS・scripts/check-cargo-test.mjs:(頭)・src-tauri/src/lib.rs:<rust>・src-tauri/src/trade2/gate.rs:<rust>・src-tauri/src/trade2/pace.rs:<rust> ほか 6 |
 | A-41 | 印 | src/components/WatchToggleButton.vue:<template>・src/state/watch-replace.ts:(頭)・src/state/watch-settings-defaults.ts:WatchSettings・src/state/watch-settings.ts:(頭)・src/state/watch-settings.ts:dropWatchGem ほか 11 |

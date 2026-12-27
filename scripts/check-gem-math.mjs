@@ -13,8 +13,14 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+import { LIGHT as FAV_N } from "./check-gem-fav.mjs";
+// 速さ (12-28): A-36 お気に入りの札 (下の終わり) は 1 件ごとにバンドルを読み直して重い (1 本で 23 秒)。同じ件 (0〜99・種固定) を子の node 6 本に分けて始めに走らせ、下の照らしと並べる
+const dir = mkdtempSync(join(tmpdir(), "gemmath-")); // 子の束 (gemfav-) もこの中に作らせる (TEMP)
+const FAV = fileURLToPath(new URL("./check-gem-fav.mjs", import.meta.url)), FAV_PER = Math.ceil(FAV_N / 6), favT0 = Date.now();
+const favKids = Array.from({ length: Math.ceil(FAV_N / FAV_PER) }, (_, k) => new Promise((res) => { // 1 本 = check-gem-fav の単独の子 (--batch from to repo → 1 行の JSON)
+  const c = spawn(process.execPath, [FAV, "--batch", String(k * FAV_PER), String(Math.min(FAV_N, (k + 1) * FAV_PER)), process.cwd()], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, TEMP: dir, TMP: dir } }); let out = "", err = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (err += d)); c.on("close", (code) => res({ code, out, err })); }));
 const require_ = createRequire(import.meta.url);
 function findEsbuild() {
   try { return require_.resolve("esbuild"); } catch {
@@ -24,7 +30,6 @@ function findEsbuild() {
   }
 }
 const { build } = await import(pathToFileURL(findEsbuild()).href);
-const dir = mkdtempSync(join(tmpdir(), "gemmath-"));
 const bundle = async (entry, name) => {
   const out = join(dir, name);
   await build({ entryPoints: [entry], outfile: out, bundle: true, format: "esm", platform: "neutral", logLevel: "error", define: { "import.meta.env.DEV": "false", "import.meta.env": "{}" } }); // 読む先が VITE_WEB_API などを見る (無い時は undefined)
@@ -486,8 +491,10 @@ try {
 
 // A-35 上が変わったら収支の数を既定へ (12-23) は隣の台本 (500 行の決まり、G-26d)。同じ bundle と check で回す
 await (await import("./check-gem-math-reset.mjs")).run({ bundle, check, dir });
-// A-36 お気に入りの札 = 押して開いた計算のタブ (12-23) も隣の台本。軽い件数・種固定 (全部は node scripts/check-gem-fav.mjs all)
-await (await import("./check-gem-fav.mjs")).run({ bundle, check, dir });
+// A-36 お気に入りの札 = 押して開いた計算のタブ (12-23) も隣の台本。軽い件数・種固定 (全部は node scripts/check-gem-fav.mjs all)。上で走らせた子を待つ。名前と字は check-gem-fav の run と同じ
+{ const rs = await Promise.all(favKids), bad = rs.find((r) => r.code !== 0 || !r.out.trim()); if (bad) check("A-36 お気に入りの札 = 計算のタブ (読み込み)", false, (bad.err || bad.out || `exit ${bad.code}`).slice(0, 300));
+  else { const xs = rs.map((r) => JSON.parse(r.out.trim().split("\n").pop())), ok = xs.reduce((a, x) => a + x.ok, 0), fng = xs.flatMap((x) => x.ng), sec = ((Date.now() - favT0) / 1000).toFixed(1), say =fng.slice(0, 3).map((x) => `#${x.i} ${x.c.kind}/${x.c.setup}/${x.c.route}/${x.c.sockets}: ${x.d.join(" / ")}`).join("\n    ") + (fng.length > 3 ? `\n    ほか ${fng.length - 3} 件 (全 ${FAV_N} 件)` : "");
+    check(`A-36 お気に入りの札 = 押して開いた計算のタブ (道・名前・収支・回数・予算・字・売るソケット 5 / 2、開いても覚えが替わらない。${FAV_N} 件・種固定・${sec} 秒)`, fng.length === 0 && ok === FAV_N, fng.length === 0 && ok === FAV_N ? `${ok}/${FAV_N} 件同じ (全部は node scripts/check-gem-fav.mjs all)` : fng.length === 0 ? `回った数 ${ok}/${FAV_N} (子が件を回さずに返した)` : `ずれ ${fng.length} 件 (同じ ${ok}/${FAV_N})\n    ${say}`); } }
 
 console.log(ng === 0 ? "\n全部 OK" : `\nNG ${ng} 件`);
 process.exit(ng === 0 ? 0 : 1);
