@@ -157,7 +157,7 @@
 - S-60d → box D9・box D10 (5 か所)
 - S-106 → recipe E4・recipe E5 (5 か所)
 - S-147f → layout A2・layout H1・layout H2 (5 か所)
-- S-72f → run D14・run D15 (5 か所)
+- S-72f → run D14・run D14b・run D14c・run D15 (5 か所)
 - S-103b → recipe B7・recipe B8 (5 か所)
 - S-03c → start B9・start B10 (5 か所)
 - S-94hx2 → view A9・view A10 (5 か所)

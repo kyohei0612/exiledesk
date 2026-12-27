@@ -58,3 +58,38 @@ describe("run D18 取引所で探すのアイテムレベルの下限", () => {
     expect(searchIlvlMin(d, { ...ring(20), memoAims: [{ modId: LIFE, tier: 1 }] }, "white")).toBe(20);
   });
 });
+
+// run D14b・D14c: 100 人回しのサイトの不具合の止まりだけ解析の記録 tree_stop を 1 件 (オーナー 12-27「たてて」)。未設定は送らない、同じ木の同じ止まりは 1 回、名前・木の全体は入れない
+import { vi } from "vitest";
+import { STOP } from "../src/services/simulator/tree/tree-run";
+import { noteStopRun } from "../src/views/simulator/tree/tree-stop-log";
+import { routeKeyOf } from "../src/views/simulator/tree/use-tree-check";
+const sentLogs = vi.hoisted(() => [] as { kind: string; rec: Record<string, unknown> }[]);
+vi.mock("../src/utils/log-record", () => ({ logRecord: (kind: string, rec: Record<string, unknown>) => void sentLogs.push({ kind, rec }) }));
+
+describe("run D14b 不具合の止まりの記録 tree_stop (中身は run D14c)", () => {
+  const mem = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) });
+  const tree = () => { const t = newTree("Quickslip Shoes", 82); t.boxes.start!.hand = { currency: "chaos_perfect", omens: ["OmenofWhittling"], catalyst: null, quality: 0 }; return t; };
+  const ran = (why: Partial<TreeRunResult["stuckWhy"][string]>, n = 7): TreeRunResult =>
+    ({ n: 100, stuck: n, stuckAt: { start: n }, stuckWhy: { start: { reason: "r", item: {}, backs: [], ...why } } }) as unknown as TreeRunResult;
+  it("未設定 (open) の止まりは送らない", () => {
+    noteStopRun(tree(), ran({ short: STOP.open(), open: true, noBox: true }, 100));
+    expect(sentLogs).toHaveLength(0);
+  });
+  // run D14c: 中身は人数・種類・段と手・短い訳・ベース・木の短い鍵だけ (名前・木の全体は入れない)
+  it("不具合の止まりは 1 件、中身は人数・種類・段と手・短い訳・ベース・木の短い鍵だけ", () => {
+    const t = tree();
+    noteStopRun(t, ran({ short: STOP.shape("プレの外れ 0 (見本 1)"), bug: true, noBox: true, from: "start", to: "b9", diff: ["x"] }));
+    expect(sentLogs).toHaveLength(1);
+    const { kind, rec } = sentLogs[0]!;
+    expect(kind).toBe("tree_stop");
+    expect(Object.keys(rec).sort()).toEqual(["base", "bug", "cards", "n", "stuck", "t", "v"]);
+    expect(rec).toMatchObject({ n: 100, stuck: 7, bug: 7, base: "Quickslip Shoes", cards: [{ kind: "shape", step: 1, hand: "chaos_perfect", omens: ["OmenofWhittling"], n: 7 }] });
+    expect(JSON.stringify(rec)).not.toContain(routeKeyOf(t));
+  });
+  it("同じ木の同じ止まりの 2 回目は送らない", () => {
+    noteStopRun(tree(), ran({ short: STOP.shape("プレの外れ 0 (見本 1)"), bug: true, noBox: true, from: "start", to: "b9", diff: ["x"] }, 3));
+    expect(sentLogs).toHaveLength(1);
+  });
+});
