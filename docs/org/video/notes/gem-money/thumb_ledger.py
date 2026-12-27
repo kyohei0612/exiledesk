@@ -216,15 +216,34 @@ def a1() -> tuple[Image.Image, Image.Image]:
     rtilt = rl.rotate(A1_TILT, resample=Image.BICUBIC, expand=True)
     ccx, ccy = _old_center()
     ox, oy = round(ccx - tilt.width / 2), round(ccy - tilt.height / 2)
-    led = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 170), (ox + 10, oy + 14), tilt.getchannel("A"))
-    led.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
-    led.alpha_composite(tilt, (ox, oy))
+    # 12-28 の 3 回目 (オーナー「画像の右端はくっつけておｋ→枠に」): 札の右上の角が画面の右の枠に届くまで右へ。
+    # 右下の角の白縁は枠の外へ少し切れてよい。字と赤丸は切らない
+    th = math.radians(A1_TILT)
+    bx, by = big.width / 2, big.height / 2
+    tr_x = tilt.width / 2 + (pad + card.width - bx) * math.cos(th) + (pad - by) * math.sin(th)
+    ox += math.ceil(W - (ox + tr_x)) + 1  # 角のにじみの分 1px 外へ
+    shadow_full = Image.new("RGBA", (tilt.width + 60, tilt.height + 60), (0, 0, 0, 0))
+    shp = Image.new("RGBA", shadow_full.size, (0, 0, 0, 0))
+    shp.paste((0, 0, 0, 170), (30 + 10, 30 + 14), tilt.getchannel("A"))
+    shadow_full.alpha_composite(shp.filter(ImageFilter.GaussianBlur(12)))
+    shadow_full.alpha_composite(tilt, (30, 30))
+    whole = shadow_full.crop(shadow_full.getbbox())  # 切れていない札 (オーナーが自分で動かす用)
+    whole.save(OUT / "透過_売れた履歴_A1_全体.png")
+    wide = Image.new("RGBA", (W + tilt.width + 200, H + 200), (0, 0, 0, 0))  # 枠の外へ出る分を置いてから切る
+    wide.alpha_composite(shadow_full, (ox - 30 + 100, oy - 30 + 100))
+    led = wide.crop((100, 100, 100 + W, 100 + H))
     ringl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ringl.alpha_composite(rtilt, (ox, oy))
     rb = ringl.getbbox()
-    assert rb and rb[1] >= SAFE_TOP and rb[3] <= SAFE_BOTTOM, ("赤丸が上下の字の場所に入る", rb)
+    assert rb and rb[1] >= SAFE_TOP and rb[3] <= SAFE_BOTTOM and rb[2] < W, ("赤丸が上下の字の場所に入るか切れる", rb)
+    assert rtilt.getbbox()[2] + ox < W, "赤丸が右で切れる"
+    text = card.convert("L").point(lambda v: 255 if v > 70 else 0)
+    ImageDraw.Draw(text).rectangle((0, 0, card.width, card.height), outline=0, width=16)  # 白い縁は字でない
+    tl = Image.new("L", big.size, 0)
+    tl.paste(text, (pad, pad))
+    tb = tl.rotate(A1_TILT, resample=Image.BICUBIC, expand=True).getbbox()
+    assert tb and ox + tb[2] < W - 4, ("字が右で切れる", ox + tb[2])
+    print("A1 右上の角", round(ox + tr_x, 1), "字の右の端", ox + tb[2], "赤丸", rb, file=sys.stderr)
     ringl.save(OUT / "透過_赤丸.png")
     canvas, *_ = base(0)
     canvas.alpha_composite(led)
