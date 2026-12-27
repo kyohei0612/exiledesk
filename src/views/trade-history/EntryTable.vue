@@ -3,7 +3,7 @@
   2026-09-19 に TradeHistory.vue から切り出した。
   12-27: 公式トレードの履歴と同じ並び (A-24)。1 行 = 絵と名前 → すぐ右に「3x カオスオーブ」→ 右の端に時刻。
   幅は 680px までで左寄せ (時間・名前・売値を 1 枚に小さく撮れるように)。数は 2 個以上の時だけ名前の後ろに「×20」。
-  行ごとの換算は出さない。日付の横の合計は換算のまま。
+  行ごとの換算は出さない。日付の横の合計は換算のまま。名前は 1 つだけ (ベース名・ilvl は出さない)。
 -->
 <script setup lang="ts">
 import { computed } from "vue";
@@ -29,6 +29,8 @@ const priceCur = (e: TradeEntry): string => (e.amount != null ? currencyFullName
  */
 const jaName = (e: TradeEntry): string => (!e.name ? "" : e.rarity === "Rare" ? (rareNameJa(e.name) ?? e.name) : jaUniqueName(e.name));
 const jaType = (e: TradeEntry): string => (e.typeLine ? jaTypeName(e.typeLine) : "");
+/** 行に出す名前は 1 つだけ: 名前のある物 (レア・ユニーク) は名前、無い物は typeLine。ベース名と ilvl は出さず title で見る (A-24、12-27) */
+const shownName = (e: TradeEntry): string => (e.name ? jaName(e) : jaType(e));
 /** PoE2 の通貨だけ高貴に換算できる (換算レートは PoE2 の相場) */
 function exaltedOf(e: TradeEntry): number | null {
   if (game.value !== "poe2" || e.amount == null || !e.currency) return null;
@@ -71,8 +73,7 @@ const dayGroups = computed(() => {
           <div v-for="e in g.list" :key="e.key" class="flex items-center gap-2 py-1 border-t border-[var(--exile-color-border-subtle)] min-w-0">
             <img v-if="e.icon" :src="e.icon" alt="" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
             <span class="min-w-0 truncate" :class="rarityClass(e.rarity)" :title="`${e.name} ${e.typeLine}`.trim()">
-              <span v-if="e.name" class="mr-1.5">{{ jaName(e) }}</span><span :class="e.name ? 'text-[var(--exile-color-text-secondary)]' : ''">{{ jaType(e) }}</span>
-              <span v-if="e.ilvl" class="text-[10px] text-[var(--exile-color-text-tertiary)]"> ilvl {{ e.ilvl }}</span>
+              {{ shownName(e) }}
             </span>
             <span v-if="(e.stack ?? 0) >= 2" class="shrink-0 tabular-nums text-[var(--exile-color-text-secondary)]">×{{ e.stack }}</span>
             <span class="shrink-0 ml-2 whitespace-nowrap tabular-nums">{{ priceAmount(e) }}<span v-if="priceCur(e)" class="ml-1 text-[var(--exile-color-text-secondary)]">{{ priceCur(e) }}</span></span>
