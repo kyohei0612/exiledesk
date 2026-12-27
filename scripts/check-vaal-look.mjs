@@ -56,7 +56,7 @@ for (const [f, t] of Object.entries(src)) {
   if (f === "CompareRow.vue" || f === "UnitPick.vue") continue; // UnitPick は単位 (高貴 / カオス / 神) の選びで、回数・道ではない
   if (/ATTEMPT_OPTIONS|AttemptsSelect|setAttemptsValue|onRoute|<select/.test(t)) bad.push(`U-49g ④ ${f} に回数・道の選びがある (② の頭の「比べ方」1 か所だけ、12-22)`);
 }
-if (!/ATTEMPT_OPTIONS/.test(cmpRow) || !/chooseRoute/.test(cmpRow) || !/<CurrencyPicker/.test(cmpRow)) bad.push("U-49g ④ CompareRow.vue に回数・道・表示通貨の選びが無い");
+if (!/ATTEMPT_OPTIONS/.test(cmpRow) || !/chooseRoute/.test(cmpRow) || !/<select data-ui="\.currency"[^>]*setDisplayCurrency\(/.test(cmpRow)) bad.push("U-49g ④ CompareRow.vue に回数・道・表示通貨の選びが無い");
 if (!/<CompareRow /.test(src["RouteCards.vue"] ?? "")) bad.push("U-49g ④ 比べ方 (CompareRow) が答えの札 (RouteCards.vue) のすぐ下に無い (12-22)");
 // ⑩ 12-22: 素材の単価は白の字 (灰色の placeholder-exalted を使わない)・ジェムの値段は行ごとに 高貴 / カオス / 神 を選ぶ・収支の単位の付いた列も選ぶ・答えと収支は値段がそろうまで閉じる
 if (/placeholder-exalted/.test(inputs)) bad.push("U-49g ⑩ StepPrices.vue の素材の単価が灰色の参考値 (白の字で入れる、12-22)");
