@@ -75,7 +75,7 @@ def sentences(spoken: str) -> list[str]:
 def load(ch: str) -> list[tuple[str, str, str, str]]:
     """台本の表 (| 2-1 | m | 台詞 | ふりがな | 絵 |) からその章の行を読む"""
     rows = []
-    for line in (HERE / "script-all.md").read_text(encoding="utf-8").splitlines():
+    for line in (HERE / ("short-script.md" if ch == "9" else "script-all.md")).read_text(encoding="utf-8").splitlines():  # 9 = ショート (12-28)
         m = re.match(rf"^\| ({ch}-\d+[a-z]?) \| ([zm]) \| (.+?) \| (.+?) \| .*\|$", line)
         if m:
             rows.append(m.groups())

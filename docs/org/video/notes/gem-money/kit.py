@@ -21,7 +21,7 @@ GOLD, RED, GREEN, BLUE, PINK = "#ffd36b", "#e0503a", "#5fd068", "#7fb2ff", "#ff8
 def script(ch: str) -> list[tuple[str, str, str, str]]:
     """script-all.md の表 → 章 ch の [(行の番号 6-7a, 話す人 z/m, 台詞, 絵の指示)] (台本の並びのまま)。"""
     out = []
-    for ln in (HERE / "script-all.md").read_text(encoding="utf-8").splitlines():
+    for ln in (HERE / ("short-script.md" if ch == "9" else "script-all.md")).read_text(encoding="utf-8").splitlines():  # 9 = ショート (12-28)
         m = _ROW.match(ln)
         if m and m.group(2) == ch:
             out.append((m.group(1), m.group(3), m.group(4), m.group(5)))

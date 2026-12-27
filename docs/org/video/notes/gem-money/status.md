@@ -14,3 +14,4 @@
   - YouTube 側で読み直した: private・予約なし・ja・題・サムネ (1920×1080)・説明文の頭の段・チャプター 8 つ。同じ題の上げは 1 本だけ。
   - 公開・ショート・X はまだ (オーナーの次の OK の後)。
 - **12-28 公開にした** (オーナー 12-28「おｋ公開後ショート作っておｋ」、set_privacy.py で status だけ)。読み直し: public・11:36・題とサムネはそのまま。
+- **12-28 ショートを作った** (オーナー 12-28「おｋ公開後ショート作っておｋ」)。video/output/gem_money-short.mp4 (45.8 秒) と _phone.mp4。台本 short-script.md (12 行、実践編の 1 晩)・絵 slides_short.py・説明文 description-short.md・投稿情報 video/data/publish/gem_money-short.json (private のまま)。上げはオーナーが見てからの別の OK。

@@ -1,0 +1,76 @@
+{
+ "s-01-hook": [
+  {
+   "wav": "cache/voice/zundamon_8460024cbd4642205782.wav",
+   "sec": 2.688,
+   "spoken": "寝る前に40回コネたら、朝どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4a3e0cc1813fd0e31119.wav",
+   "sec": 5.221,
+   "spoken": "天秤だと、42神で40回コネられるの。結果は計算どおりならこうなる、という例ね。"
+  }
+ ],
+ "s-02-steps": [
+  {
+   "wav": "cache/voice/metan_04d4e3680f3d5272b6bd.wav",
+   "sec": 5.285,
+   "spoken": "まずは全部の品質を20%に。全部に宝飾職人のオーブ(完全)を打って、ソケットを5個に。"
+  },
+  {
+   "wav": "cache/voice/metan_6d1f9b8bda7e655740b5.wav",
+   "sec": 1.323,
+   "spoken": "そして全部にヴァールオーブ。"
+  }
+ ],
+ "s-03-result": [
+  {
+   "wav": "cache/voice/metan_de105a86baafaed64a86.wav",
+   "sec": 4.256,
+   "spoken": "この例だと、レベルプラス1が5個、品質23%が4個、失敗品が31個。"
+  },
+  {
+   "wav": "cache/voice/zundamon_8b619e22418780855d98.wav",
+   "sec": 2.027,
+   "spoken": "品質23%は、どうするのだ？"
+  }
+ ],
+ "s-04-crystal": [
+  {
+   "wav": "cache/voice/metan_156ef2839c0fb466805a.wav",
+   "sec": 5.257,
+   "spoken": "4個に結晶を打つわね。2個は壊れて消えて、1個は外れ。1個が完成品になったわ。"
+  }
+ ],
+ "s-05-night": [
+  {
+   "wav": "cache/voice/metan_ce014a76383ee63c08a4.wav",
+   "sec": 1.365,
+   "spoken": "あとは出品して寝るだけ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_233568264a561968bb44.wav",
+   "sec": 2.138,
+   "spoken": "おはようなのだ。売れているのだ！"
+  }
+ ],
+ "s-06-sum": [
+  {
+   "wav": "cache/voice/metan_1ca7bf46d1ddf0fdf5c3.wav",
+   "sec": 7.54,
+   "spoken": "レベル21の5個と、完成品の1個が全部売れると、67神。素材代は、およそ42神。だから、約25神のプラスの計算ね。"
+  },
+  {
+   "wav": "cache/voice/metan_0ca0a5d3abf49bd8299c.wav",
+   "sec": 5.093,
+   "spoken": "値段はある日の例、確率は天秤の推定よ。手順と計算の中身は、本編で話しているわ。"
+  }
+ ],
+ "s-07-end": [
+  {
+   "wav": "cache/voice/zundamon_2507694adf5a656d1fc3.wav",
+   "sec": 1.141,
+   "spoken": "続きは本編なのだ！"
+  }
+ ]
+}
