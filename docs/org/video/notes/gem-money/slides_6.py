@@ -331,7 +331,7 @@ def cards(**kw) -> list[str]:
     """出品の札 (成功品 6 + 失敗品の束)"""
     step = (lambda i: {**kw, "o": kw["o"] + 0.08 * i}) if "L" in kw else (lambda i: kw)
     return [*[listing(200 + (i % 3) * 380, 200 + (i // 3) * 140, "9", "出品中・レベル 21", **step(i)) for i in range(6)],
-            listing(1380, 200, "1〜3", "出品中・失敗品 × 49", gray=True, coin="chaos", **kw)]
+            listing(1380, 200, "1〜3", "出品中・失敗品 × 31", gray=True, coin="chaos", **kw)]
 
 
 S14_NIGHT = S("6-26-night", "", "6-26", "6-26", lambda w: [

@@ -287,9 +287,9 @@ S2_SAVE = S("2-09-save", "", "2-9", "2-10", lambda w: [
     big("？", 1030, 70, 200, size=150, color=PINK, t=0.3, fx="pop", d=0.4, se="plaque", out_L=1, out_o=0.0),
     chip("高い", 1020, 110, RED, fg="#fff", size=56, L=1, o=w(1, "高いの", -0.3)),
     outcome("当たり", "売ると決まった物", GREEN, 240, 380, w=560, t=0.5, fx="up"),  # 頭から当たりと外れの箱 (ブラック 12-28 ③)
-    chip("55 個のうち 6 個 (例)", 330, 680, GREEN, size=32, t=0.8, fx="fade", d=0.3, se="none"),
+    chip("40 個のうち 6 個 (例)", 330, 680, GREEN, size=32, t=0.8, fx="fade", d=0.3, se="none"),
     outcome("外れ", "失敗品", GRAY, 1120, 380, w=560, gray=True, fg="#fff", t=0.7, fx="up"),
-    chip("49 個 (例)", 1290, 680, GRAY, fg="#fff", size=32, t=1.0, fx="fade", d=0.3, se="none"),
+    chip("残り 34 個 (例)", 1260, 680, GRAY, fg="#fff", size=32, t=1.0, fx="fade", d=0.3, se="none"),
     fly(UNCUT, (790, 80), (680, 500), 100, L=1, o=w(1, "当たりにだけ", -0.2)),
     P(f'<img src="{ic_uri(UNCUT)}" style="width:100px;height:100px;object-fit:contain;filter:grayscale(1) brightness(.5)">', 1560, 500,
       L=1, o=w(1, "外れの分", -0.4), fx="fade", d=0.3, se="none", ok="外れの箱の行かない原石"),
