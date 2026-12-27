@@ -103,9 +103,9 @@ S3_PLUS = S("4-05-plus", "", "4-5", "4-7", lambda w: [
     chip("今日の道がプラス → コネる", RX, 470, GREEN, size=38, L=0, o=w(0, "プラスになる物だけ")),
     chip("人気でも レベル 21 が安いと マイナス", 670, 470, RED, fg="#fff", size=38, L=0, o=w(0, "マイナス"), fx="fade", d=0.3),
     ask(1580, 540, L=1, o=0.1, fx="pop", out_L=2, out_o=0.0, se="none"),
-    # 4-7 仕上げの原石 (レベル 20) + 4 神くらい (見本の値の例) → 天秤で見る
-    box(f'<img src="{ic_uri("gem_uncut_skill")}" style="width:64px;height:64px;vertical-align:middle;margin-right:14px">仕上げの原石 (レベル 20) + 4 神くらい',
-        RX, 640, 1160, size=40, sub="レベル 21 の売値の目安・見本の値の例", L=2, o=w(2, "仕上げの原石", -0.2), fx="fade", d=0.4),
+    # 4-7 仕上げの原石 (レベル 20) より少しでも高く (見本の値の例) → 天秤で見る
+    box(f'<img src="{ic_uri("gem_uncut_skill")}" style="width:64px;height:64px;vertical-align:middle;margin-right:14px">仕上げの原石 (レベル 20) より 少しでも高く',
+        RX, 640, 1160, size=40, sub="レベル 21 の売値の目安 (約 4 神)・見本の値の例", L=2, o=w(2, "仕上げの原石", -0.2), fx="fade", d=0.4),
     chip("目安は天秤で見る", 1340, 680, GOLD, size=40, L=2, o=w(2, "天秤で見る")),
 ])
 

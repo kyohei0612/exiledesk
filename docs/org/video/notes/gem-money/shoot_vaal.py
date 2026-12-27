@@ -8,12 +8,13 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 URL = "https://exiledesk.com/web.html?page=vaal"
 GEM_JA, GEM_EN = "スパーク", "Spark"  # 例のジェム (章 6 の見本の絵と同じ)。台詞はジェムの名前を言わない
-PRICES = {0: 9, 1: 3, 2: 22, 3: 50}  # 欄の並び: レベル 21・品質 23%・完成品・予算 (神、台本の見本の値)
+PRICES = {0: 9, 1: 3, 2: 22, 3: 42}  # 欄の並び: レベル 21・品質 23%・完成品・予算 (神、台本の見本の値。実践編は 50 神のうち 42 神を入れる = 12-28)
 ROUTE = "自作して、レベル +1 は売り、品質 23% は結晶"  # 今日の道 (台詞 3-2)
 # 素材の単価も台本の見本の値 (神) に直す (本番の相場のままだと 60 回・別の道が一番上になり、台詞の「50 神で 55 回」と合わない)
 MATERIALS = {"低レベルのジェム本体": 0.046, "宝石細工師のプリズム": 0.0099, "宝飾職人のオーブ (完全)": 0.408,
@@ -89,6 +90,14 @@ def main() -> None:
             pg.get_by_text(head).first.click()
             pg.wait_for_timeout(800)
         pg.screenshot(path=str(OUT / "vaal-full-open.png"), full_page=True)
+        # 切り出しの位置を合わせるため、目印の字の箱 (ページの 1 倍の画素) を残す (1.0.58 で答えの下に「先に買う · 当たり用に残す」の行が増えた、12-28)
+        rects = pg.evaluate("""(keys) => { const out = {}; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+          while ((n = w.nextNode())) { const s = n.textContent.trim(); const k = keys.find((k) => s.includes(k)); if (!k || out[k]) continue;
+            const r = n.parentElement.getBoundingClientRect(); if (!r.width) continue;
+            out[k] = [Math.round(r.left), Math.round(r.top + scrollY), Math.round(r.right), Math.round(r.bottom + scrollY), s.slice(0, 60)]; } return out; }""",
+                            ["先に買う", "最大", "選んだ道", "自作して品質 23% かレベル +1 を売る", "品質 23% を買って結晶", "収支をつける", "この収支を履歴に残す",
+                             "売れた物", "使った物", "レベル 21 (品質 20%)", "完成品 (21", "予算で計算"])
+        (OUT / "rects.json").write_text(json.dumps(rects, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"撮った: {OUT} 版の字={ver!r} 題={pg.title()!r}", file=sys.stderr)
         br.close()
 

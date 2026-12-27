@@ -218,7 +218,7 @@ S2_ORBS = S("2-04-orbs", "", "2-4", "2-5", lambda w: [
     cursor(JEWEL, cell_xy(2), 0, w(0, "宝飾職人", -0.4), w(0, "5 個", 0.3)),
     flash(GOLD, 0, w(0, "5 個", -0.05)),
     value("● ● ● ● ●", "so", GOLD, L=0, o=w(0, "5 個", 0.1), fx="pop"),
-    chip("5 ソケット ＝ トレードで値段が見やすい", *CHIP_LOW, GOLD, size=30, L=0, o=w(0, "トレード", -0.3), out_L=1, out_o=0.0),
+    chip("5 ソケット ＝ サポートジェムをはめるのに必要", *CHIP_LOW, GOLD, size=30, L=0, o=w(0, "必要", -0.3), out_L=1, out_o=0.0),
     cursor(VAAL, cell_xy(3), 1, w(1, "ヴァールオーブ", -0.6), w(1, "コラプトして", 0.3)),
     flash(RED, 1, w(1, "コラプトして", -0.1)),
     P(f'<div style="width:{BS + 20}px;height:{BS + 20}px;border-radius:12px;box-shadow:0 0 40px {RED},inset 0 0 40px {RED}"></div>', BX - 10, BY - 10,

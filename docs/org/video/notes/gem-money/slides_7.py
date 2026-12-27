@@ -4,7 +4,7 @@ slides_6.py がここの部品を読む (ここは slides_6 を読まない)。
 """
 
 from anim_kit import P, ic_uri, lock
-from kit import BLUE, GOLD, GREEN, PINK, big, chip, row, shot, slides_of
+from kit import BLUE, GOLD, GREEN, PINK, RED, big, chip, row, shot, slides_of
 
 GEM = "SkillGemSpark_gem"  # 例のジェム (スパーク、slides_6 と同じ)
 
@@ -126,7 +126,7 @@ def mini(**kw) -> str:
 
 S7_STEPS = S("7-01-steps", "", "7-1", "7-2", lambda w: [
     *[step_card(i, t=0.2 + 0.12 * i, fx="up", d=0.5, se="none", out_L=1, out_o=w(1, "覚えて", -0.4)) for i in range(5)],
-    chip("× 20 (寝る前の 1 晩)", 740, 520, GOLD, size=44, L=0, o=w(0, "20 回"), out_L=1, out_o=w(1, "覚えて", -0.4)),
+    chip("寝る前に 少しだけ", 740, 520, GOLD, size=44, L=0, o=w(0, "少しだけ"), out_L=1, out_o=w(1, "覚えて", -0.4)),
     mini(L=1, o=w(1, "覚えて", 0.2), fx="fade", se="none"),
     big("覚える事 3 つ", 360, 340, 1200, size=110, color=GOLD, L=1, o=w(1, "3 つ")),
 ])
@@ -143,7 +143,8 @@ S7_THREE = S("7-03-three", "", "7-3", "7-5", lambda w: [
 S7_SEED = S("7-06-seed", "", "7-6", "7-6", lambda w: [
     purse("50 神", 200, 250, t=0.1, fx="fade", d=0.3, se="none"),
     doll(t=0.1),
-    chip("増えた分 +6.10 神", 1290, 400, GREEN, size=40, L=0, o=w(0, "増えた分", -0.1), fx="move", d=1.0,
+    chip("予算は 必ず守る", 140, 130, RED, fg="#fff", size=40, L=0, o=w(0, "必ず守って", -0.2)),
+    chip("増えた分 +25.09 神", 1290, 400, GREEN, size=40, L=0, o=w(0, "増えた分", -0.1), fx="move", d=1.0,
          style="--dx:-1060px;--dy:-60px;z-index:6", ok="袋から装備の枠へ飛ぶ"),
     chip("次の装備の更新に", 1250, 790, GOLD, size=36, L=0, o=w(0, "次の装備")),
     chip("種の 50 神は 残しておく", 140, 540, GOLD, size=36, L=0, o=w(0, "種の 50 神")),
