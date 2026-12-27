@@ -166,7 +166,11 @@ def upload_video(
         log.info("video uploaded", video_id=video_id)
     else:
         service.videos().update(
-            part="status", body={"id": video_id, "status": video_body(meta)["status"]}
+            part="status",
+            body={
+                "id": video_id,
+                "status": merged_status(service, video_id, video_body(meta)["status"]),
+            },
         ).execute()
         log.info("privacy set", video_id=video_id, privacy=when)
     if thumb is not None:
@@ -224,6 +228,31 @@ def in_playlist(service: Any, playlist_id: str, video_id: str) -> bool:
     return bool(res.get("items"))
 
 
+STATUS_WRITABLE = (
+    "privacyStatus",
+    "embeddable",
+    "license",
+    "publicStatsViewable",
+    "publishAt",
+    "selfDeclaredMadeForKids",
+    "containsSyntheticMedia",
+)
+
+
+def merged_status(service: Any, video_id: str, changes: dict[str, Any]) -> dict[str, Any]:
+    """今の status の書ける欄に changes を重ねた物 (part="status" の update は status を丸ごと置き換える).
+
+    privacyStatus だけ送ると embeddable・publicStatsViewable が false に落ちた (12-28、20 本。
+    戻しは scripts/fix_embed_stats.py)。changes に publishAt が無ければ予約は外す (公開範囲を変えると予約は解除)。
+    """
+    items = service.videos().list(part="status", id=video_id).execute().get("items") or []
+    if not items:
+        raise ValueError(f"動画が見つからない: {video_id}")
+    cur = items[0]["status"]
+    out = {k: cur[k] for k in STATUS_WRITABLE if k in cur and k != "publishAt"}
+    return {**out, **changes}
+
+
 def set_privacy(service: Any, video_id: str, privacy: str, execute: bool = False) -> Action:
     """上げ済み動画の公開範囲を変える (予約は解除される)."""
     act = Action("公開範囲を変える", f"{video_id} → {privacy}")
@@ -232,7 +261,9 @@ def set_privacy(service: Any, video_id: str, privacy: str, execute: bool = False
             part="status",
             body={
                 "id": video_id,
-                "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+                "status": merged_status(
+                    service, video_id, {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}
+                ),
             },
         ).execute()
         log.info("privacy changed", video_id=video_id, privacy=privacy)

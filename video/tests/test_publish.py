@@ -71,6 +71,22 @@ class FakeYouTube:
             "playlists.list": {"items": items},
             "playlists.insert": {"id": "PL_new"},
             "channelBanners.insert": {"url": "https://banner"},
+            # 上げ済みの動画の今の status (merged_status が読む。12-28 の埋め込みが落ちた件)
+            "videos.list": {
+                "items": [
+                    {
+                        "id": "VID",
+                        "status": {
+                            "privacyStatus": "private",
+                            "embeddable": True,
+                            "publicStatsViewable": True,
+                            "license": "youtube",
+                            "publishAt": "2026-12-29T09:00:00Z",
+                            "uploadStatus": "processed",
+                        },
+                    }
+                ]
+            },
         }
 
     def __getattr__(self, name: str) -> Any:
@@ -276,3 +292,7 @@ def test_set_privacy() -> None:
     set_privacy(fake, "VID", "public", execute=True)
     body = dict(fake.calls)["videos.update"]["body"]
     assert body["status"]["privacyStatus"] == "public" and body["id"] == "VID"
+    # 今の embeddable・統計・ライセンスはそのまま、予約は外し、読むだけの欄は送らない
+    assert body["status"]["embeddable"] is True and body["status"]["publicStatsViewable"] is True
+    assert body["status"]["license"] == "youtube"
+    assert "publishAt" not in body["status"] and "uploadStatus" not in body["status"]
