@@ -1,12 +1,12 @@
 <!--
-  AppSaleHead.vue — アプリだけ: 値段の段の頭の「↻ 取引所から取り直す · 何分前」・売れたリスト・自動ジェム監視に入れる (12-25 アプリの統一 A-37、モック progress/owner-snaps/vaal-app-unify/mock-1280.png でオーナーの OK)
+  AppSaleHead.vue — アプリだけ: 値段の段の頭の「↻ 取引所から取り直す · 何分前」・売れたリスト (12-25 アプリの統一 A-37、モック progress/owner-snaps/vaal-app-unify/mock-1280.png でオーナーの OK)
+  「監視へ +」は 12-27 にジェムの名前の ★ の隣へ移した (段を畳むと隠れた、A-41 = VaalAppPage の extras.gemSide)。
   取引所の門番・間隔 (A-40) は use-gem-sale.ts のまま。ここは押す口と状態の字だけ (前の SalePanel.vue の頭と同じ動き)
 -->
 <script setup lang="ts">
 import { computed, onActivated, onDeactivated, onMounted, onUnmounted, watch } from "vue";
 import { tradeLock, tradeRefetch } from "../../state/trade-lock";
 import SoldListDialog from "../../components/SoldListDialog.vue";
-import WatchToggleButton from "../../components/WatchToggleButton.vue";
 import { SALE_KEYS, SALE_KEY_LABEL, watchKey } from "../../views/gem-corrupt/row-query";
 import type { VaalWeb } from "./use-vaal-web";
 import { agoText, fetchedAt, flowStore, nowMs, reloadFlow, soldOnly, soldOpen, startFlow, stopFlow, openSold } from "./app-flow";
@@ -44,7 +44,6 @@ const soldTitle = computed(() => `${g.selected.value?.ja ?? ""}${soldOnly.value 
     <button type="button" class="vw-trade vw-refetch" :class="{ on: refetch.action === 'stop' }" :disabled="!g.selected.value || refetch.disabled" data-ui="vaal-app-refetch" title="3 条件の最安を取引所から取り直す" @click="onRefetch">{{ refetch.label }}</button>
     <span v-if="when" class="vw-dim" data-vaal-app-when>{{ when }}</span>
     <button type="button" class="vw-lnk" data-ui="vaal-app-sold" title="このジェムの追跡記録 (売れた出品の値段・出品者・寿命、追跡中の出品) を一覧で見る" @click="openSold(null)">売れたリスト</button>
-    <WatchToggleButton v-if="g.selected.value" :gem-en="g.selected.value.en" :name-ja="g.selected.value.ja" class="text-[11px] py-0.5" />
   </div>
   <p v-if="g.priceError.value" class="vw-old vw-age" data-vaal-app-error>{{ g.priceError.value }}</p>
   <SoldListDialog :open="soldOpen" :title="soldTitle" :keys="soldKeys" :store="flowStore" @close="soldOpen = false" />

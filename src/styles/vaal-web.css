@@ -179,6 +179,8 @@
 [data-vaal-web] .vw-star { color: var(--exile-color-text-tertiary); font-size: 18px; line-height: 1; }
 [data-vaal-web] .vw-star.on { color: var(--exile-color-vaal-hand); }
 [data-vaal-web] .vw-star:hover { color: var(--exile-color-accent-focus); }
+/* アプリだけ: ★ の隣の「監視へ +」(A-41)。名前の大きな字を継がず 12px の本文の字 */
+[data-vaal-web] .vw-gemside { font: 400 12px/1.4 var(--exile-font-family-sans); letter-spacing: normal; padding-top: 1px; padding-bottom: 1px; }
 
 /* ② (左 = ジェムの値段 3 つ、右 = 素材の単価。12-22 から畳まない) */
 [data-vaal-web] .vw-old { color: var(--exile-color-vaal-hand); }

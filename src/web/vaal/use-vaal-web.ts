@@ -64,7 +64,8 @@ export interface VaalAppOptions {
   sale?: SaleSource;
   record?: RecordHistory;
   /** アプリだけの札と、お気に入りの札の売値の出どころ (A-37。Web は渡さない = 覚えた売値) */
-  extras?: { head?: Component; row?: Component; favSale?: FavSaleOf; favAge?: (en: string, sockets: SocketPlan) => { at: number | null; stale: boolean } };
+  /** gemSide = ジェムの名前の ★ の隣 (アプリの「監視へ +」= A-41、props は gem-en・name-ja) */
+  extras?: { head?: Component; row?: Component; gemSide?: Component; favSale?: FavSaleOf; favAge?: (en: string, sockets: SocketPlan) => { at: number | null; stale: boolean } };
 }
 export function useVaalWeb(opts: VaalAppOptions = {}) {
   const g = useGemCorrupt({ sale: opts.sale ?? useGemSaleManual, record: opts.record });

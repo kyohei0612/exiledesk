@@ -1,6 +1,6 @@
 <!--
   StepGem.vue — ヴァールの天秤 (Web) の段 ① ジェム (U-49g、U1T 12-21 デザイン部長)
-  選ぶ前 = 大きな探し (最近見たジェムの札から開ける)。選んだ後 = 1 行 (ジェム名と ★・選び直す)。表示通貨・道・回数 / 予算は ② の頭の「比べ方」へ移した (オーナー 12-22「1 のここは 2 で設定させた方が良い」、CompareRow.vue)
+  選ぶ前 = 大きな探し (最近見たジェムの札から開ける)。選んだ後 = 1 行 (ジェム名と ★・選び直す、アプリは ★ の隣に「監視へ +」= extras.gemSide)。表示通貨・道・回数 / 予算は ② の頭の「比べ方」へ移した (オーナー 12-22「1 のここは 2 で設定させた方が良い」、CompareRow.vue)
   ★ と最近見たジェムはジェム部長の覚える口 (gem-corrupt/vaal-memory.ts、A-36) を呼ぶだけ
 -->
 <script setup lang="ts">
@@ -84,6 +84,8 @@ const recentGems = computed(() => recent.value.map((r) => GEMS.find((x) => x.en 
         <div class="font-display vw-gem-name">
           <GemName :en="g.selected.value.en" :label="nameOf(g.selected.value)" />
           <button type="button" class="vw-star" :class="{ on: isFav(g.selected.value.en) }" :aria-pressed="isFav(g.selected.value.en)" :title="tr('お気に入り', 'Favorite')" data-ui="vaal-gem-fav" @click="toggleFav(g.selected.value.en)">{{ isFav(g.selected.value.en) ? "★" : "☆" }}</button>
+          <!-- アプリだけ: ★ の隣に「監視へ +」(いつも見える 1 か所、A-41。Web は渡さないので出ない) -->
+          <component :is="v.app.gemSide" v-if="v.app?.gemSide" :gem-en="g.selected.value.en" :name-ja="g.selected.value.ja" class="vw-gemside" />
         </div>
         <div class="vw-dim">
           {{ g.selected.value.en }} · {{ g.selected.value.spirit ? tr("スピリットジェム", "Spirit gem") : tr("スキルジェム", "Skill gem") }}<template v-if="g.selected.value.minLevel > 0"> · {{ tr("必要レベル", "Req. level") }} {{ g.selected.value.minLevel }}</template>

@@ -2,7 +2,7 @@
   VaalAppPage.vue — アプリのヴァールの天秤 = Web の天秤と同じ部品・同じ見た目 (12-25 アプリの統一、A-37・A-30〜A-36・U-49g)
   オーナー 12-25「アプリ版もUIウェブ版に統一して　見づらいし同じ管理した方が良いわ」「違うのはトレードの検索が自動なところ以外は一緒なはず」。
   モック progress/owner-snaps/vaal-app-unify/mock-1280.png (OK 済み): 上のタブ 計算 / ★ お気に入り / 履歴 + 右端に 自動ジェム監視 (アプリだけ)。
-  違いはトレードの自動検索から来る物だけ: 売値が自動で入る (use-gem-sale-app.ts)・値段の段の頭の「取り直す」(AppSaleHead)・行ごとの捌き速度 (AppSaleRow)・自動ジェム監視のタブ。
+  違いはトレードの自動検索から来る物だけ: 売値が自動で入る (use-gem-sale-app.ts)・値段の段の頭の「取り直す」(AppSaleHead)・ジェムの名前の ★ の隣の「監視へ +」(WatchToggleButton、A-41)・行ごとの捌き速度 (AppSaleRow)・自動ジェム監視のタブ。
   素材の相場も計算も Web と同じ 1 か所 (取引所のペアのレートは使わない = Web と同じ marketOnly)。前のアプリの画面 (GemCorrupt.vue と 5 つのパネル) は消した
 -->
 <script setup lang="ts">
@@ -14,6 +14,7 @@ import VaalFavs from "./VaalFavs.vue";
 import VaalHistory from "./VaalHistory.vue";
 import HowToDialog from "./HowToDialog.vue";
 import AppSaleHead from "./AppSaleHead.vue";
+import WatchToggleButton from "../../components/WatchToggleButton.vue";
 import AppSaleRow from "./AppSaleRow.vue";
 import { recordedFavSale, recordedFavAge, reloadFlow } from "./app-flow";
 import GemWatch from "../../views/GemWatch.vue";
@@ -28,7 +29,7 @@ import { vaalTab, type VaalTab } from "./vaal-tab";
 
 // アプリの前の予算 (全ジェムで 1 つ) を、覚えの無いジェムの既定の種に (A-31・A-36)
 seedLastBudget(loadAppBudget());
-const v = useVaalWeb({ sale: useGemSaleApp, record: recordHistory, extras: { head: AppSaleHead, row: AppSaleRow, favSale: recordedFavSale, favAge: recordedFavAge } });
+const v = useVaalWeb({ sale: useGemSaleApp, record: recordHistory, extras: { head: AppSaleHead, row: AppSaleRow, gemSide: WatchToggleButton, favSale: recordedFavSale, favAge: recordedFavAge } });
 const TABS: { id: VaalTab; label: string }[] = [
   { id: "calc", label: "計算" },
   { id: "fav", label: "★ お気に入り" },
