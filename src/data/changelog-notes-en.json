@@ -1,4 +1,7 @@
 {
+  "1.0.58": [
+    "Vaal Scales now uses about a 10% chance for a Vaal Orb to give 23% quality. The previous 1.1% was wrong and did not match real results. The answer also splits your budget into what to buy first and what to keep for hits, so you can plan for crystals and finishing Uncut Gems."
+  ],
   "1.0.57": [
     "Vaal Scales odds now match real results: a Vaal Orb gives 23% quality about 1.1% of the time. Added a route that sells +1 level gems and uses crystals only on 23% quality ones, and removed the routes that used crystals on +1 level gems. Every route's profit is now always listed, and gems marked as not listed count as unsellable."
   ],
