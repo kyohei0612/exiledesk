@@ -44,15 +44,16 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
    */
   const unsoldMade = computed(() => {
     const r0 = route.value;
-    const out: Partial<Record<SaleSlot, { qty: number; price: number }>> = {};
+    const out: Partial<Record<SaleSlot, { qty: number; unlisted: boolean }>> = {};
     if (!r0?.ok) return out;
     const n = L.ledger.value.attempts;
     const r = atRun(r0, n);
     const k = outcomeCounts(r, n);
     r.outcomes.forEach((o, i) => {
       const slot = o.made;
-      if (o.sale != null || o.unlisted || !slot || slot === "other" || !(k[i] > 0)) return;
-      const x = out[slot] ?? { qty: 0, price: o.worth ?? 0 };
+      if (o.sale != null || !slot || slot === "other" || !(k[i] > 0)) return;
+      // 出品なし (A-34 12-27) は「売れない」、原石代の方が高いのは「売らない」の字
+      const x = out[slot] ?? { qty: 0, unlisted: !!o.unlisted };
       x.qty += k[i];
       out[slot] = x;
     });

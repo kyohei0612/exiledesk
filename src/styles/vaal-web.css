@@ -282,7 +282,6 @@
 [data-vaal-web] .vw-row-l small.vw-b23.is-cheap { color: var(--exile-color-vaal-cheap); }
 [data-vaal-web] .vw-row-l small.vw-b23.is-near { color: var(--exile-color-vaal-hand); }
 [data-vaal-web] .vw-row-l small.vw-b23.is-high { color: var(--exile-color-vaal-red-hi); }
-[data-vaal-web] .vw-per.vw-unlisted { color: var(--exile-color-text-primary); font-weight: 600; }
 /* 素材の単価・確率の前提 = 1 行の要約 (✓) → 直す */
 [data-vaal-web] .vw-sumrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 12px; }
 [data-vaal-web] .vw-sum-k { min-width: 6.5em; color: var(--exile-color-text-primary); font-weight: 600; font-size: 13px; }

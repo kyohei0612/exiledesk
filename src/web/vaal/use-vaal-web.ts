@@ -34,9 +34,9 @@ export type SaleCurs = Record<SaleKey, DisplayCurrency>;
  */
 export type { BudgetTyped, CompareMode };
 
-/** 結果の行の色分け (出品なしの物は 完成品 = hit・ほか = mid。値段が分からないだけで外れではない) */
+/** 結果の行の色分け (出品なしの物は売れないので外れと同じ色、A-34 12-27) */
 export const kindOf = (o: { label: string; net: number; unlisted?: string }): OutcomeKind =>
-  o.unlisted ? (o.unlisted === "finished" ? "hit" : "mid") : outcomeKind(o.label, o.net);
+  o.unlisted ? "miss" : outcomeKind(o.label, o.net);
 /** 結果の行の色分け (札の細い帯と内訳の印)。hit = 完成品・lost = 破壊・mid = 売れて得・miss = 外れ */
 export type OutcomeKind = "hit" | "mid" | "miss" | "lost";
 export function outcomeKind(label: string, net: number): OutcomeKind {

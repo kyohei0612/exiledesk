@@ -48,9 +48,13 @@ function leveledSaleLine(label: string, p: number, price: number, sale: SaleSlot
     ? { label, p, net: price - uncut, gross: price, sale, uncut: 1, crystal, profit: 0, made: sale, worth: price }
     : { ...lostLine(label, p, crystal), made: sale, worth: price };
 }
-/** 出品が無く値段の分からない物が出来上がる結果 (A-34)。原石で上げる所までの費用は払い、売上は足さない */
-function unlistedLine(label: string, p: number, slot: SaleSlot, uncutPrice: number, uncut: 0 | 1, crystal = 0): OutcomeLine {
-  return { label, p, net: -uncut * uncutPrice, gross: 0, sale: null, uncut, crystal, profit: 0, made: slot, unlisted: slot };
+/**
+ * トレードに出品が無い物が出来上がる結果 (A-34)。売れない物として扱う: 売上 0・売るための原石も使わない (壊れた物・捨てる外れと同じ)。
+ * そこまでに使った結晶は残す。印 (unlisted) は訳の字「N 個できるが、トレードに出品が無いので売れない」のためだけ。
+ * オーナー 12-27「取引なしのものは実質価値無しとして売らない方向で」「うらないというか売れないとして扱おうか」(12-25 の値段不明の扱いを置き換え)
+ */
+function unlistedLine(label: string, p: number, slot: SaleSlot, crystal = 0): OutcomeLine {
+  return { ...lostLine(label, p, crystal), made: slot, unlisted: slot };
 }
 /** そのまま売る結果 (原石なし) */
 function saleLine(label: string, p: number, price: number, sale: SaleSlot): OutcomeLine {
@@ -137,13 +141,13 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain: b
   const pj = usesJeweller ? m.perfectJeweller! : 0;
   const vaal = m.vaal!;
   const uncut = m.uncut20!;
-  // 出品なし (値段不明) は 0 で持ち、出来上がる行だけ unlistedLine にする
+  // 出品なし (売れない) は 0 で持ち、出来上がる行だけ unlistedLine にする
   const s21 = no.level21 ? 0 : s.level21!;
   const s23 = no.quality23 ? 0 : s.quality23!;
   const sF = no.finished ? 0 : s.finished!;
-  /** 売る物が出来上がる結果 (出品なしなら値段不明の行) */
+  /** 売る物が出来上がる結果 (出品なしなら売れない行) */
   const sellLine = (label: string, prob: number, slot: "level21" | "quality23" | "finished", price: number, crystals = 0): OutcomeLine =>
-    no[slot] ? unlistedLine(label, prob, slot, uncut, 1, crystals) : leveledSaleLine(label, prob, price, slot, uncut, crystals);
+    no[slot] ? unlistedLine(label, prob, slot, crystals) : leveledSaleLine(label, prob, price, slot, uncut, crystals);
   const crystal = m.crystal;
   const lf = clamp01(p.leftoverFraction);
   const v = normalizedVaal(p);
@@ -189,9 +193,10 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain: b
     hitFromQuality23: hitL,
     survive,
     // 原石は売る物にだけ (原石代より安い物は売らない = 期待値の leveledSaleLine と同じ線、12-22 総当たり H)
-    uncutForFinished: !!no.finished || sF > uncut,
-    uncutForLevel21: !!no.level21 || s21 > uncut,
-    uncutForQuality23: !!no.quality23 || s23 > uncut,
+    // 出品なし (売れない) の物には原石を使わない (A-34 12-27)
+    uncutForFinished: !no.finished && sF > uncut,
+    uncutForLevel21: !no.level21 && s21 > uncut,
+    uncutForQuality23: !no.quality23 && s23 > uncut,
     // 外れを売る時の原石 (期待値の leveledSaleLine と同じ線 = 外れの値が原石代より高い時だけ)
     uncutForMiss21: lf * s21 > uncut,
     uncutForMiss23: lf * s23 > uncut,
@@ -235,7 +240,7 @@ function buy21Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
   const hit = crystalHitQuality(p);
   const outcomes: OutcomeLine[] = [
     no.finished
-      ? unlistedLine(tr("品質 23% 当たり (完成品)", "Hits 23% quality (finished)"), hit, "finished", 0, 0)
+      ? unlistedLine(tr("品質 23% 当たり (完成品)", "Hits 23% quality (finished)"), hit, "finished")
       : saleLine(tr("品質 23% 当たり (完成品)", "Hits 23% quality (finished)"), hit, s.finished!, "finished"),
     saleLine(tr("外れ (レベル 21 のまま、品質は崩れる)", "Miss (stays level 21, quality changes)"), survive - hit, lf * s21, "other"),
     lostLine(tr("破壊", "Destroyed"), 1 - survive),
@@ -272,7 +277,7 @@ function buy23Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
   const hit = crystalHitLevel(p);
   const outcomes: OutcomeLine[] = [
     no.finished
-      ? unlistedLine(tr("レベル +1 当たり (完成品)", "Hits level +1 (finished)"), hit, "finished", uncut, 1)
+      ? unlistedLine(tr("レベル +1 当たり (完成品)", "Hits level +1 (finished)"), hit, "finished")
       : leveledSaleLine(tr("レベル +1 当たり (完成品)", "Hits level +1 (finished)"), hit, s.finished!, "finished", uncut),
     leveledSaleLine(tr("外れ (レベル −1)", "Miss (level −1)"), survive - hit, lf * s23, "other", uncut),
     lostLine(tr("破壊", "Destroyed"), 1 - survive),
@@ -281,7 +286,7 @@ function buy23Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
     pLevel21: 0, pQuality23: 1, pJunk: 0,
     gambleLevel21: false, hitFromLevel21: 0,
     gambleQuality23: true, hitFromQuality23: hit,
-    survive, uncutForFinished: !!no.finished || s.finished! > uncut, uncutForLevel21: false, uncutForQuality23: false,
+    survive, uncutForFinished: !no.finished && s.finished! > uncut, uncutForLevel21: false, uncutForQuality23: false,
     uncutForMiss23: lf * s23 > uncut, // 外れも原石代より高く売れる時は原石でレベル 20 にして売る (期待値と同じ)
   };
   return finish(base, cost23! + m.crystal!, 0, uncut, outcomes, { expectedCrystals: 1, stage });
@@ -306,7 +311,7 @@ function buyFinishedRoute(s: SalePrices, no: Unlisted = {}): RouteResult {
  * @param buy 買う経路の仕入れ値 (省略時は売値と同じ)。自動ジェム監視は「今の最安値」を渡す
  *            (売値は実売の中央値、売れていなければ 0。仕入れ値とは別物)
  * @param sockets 売るソケット (A-31s、既定 5 = 今まで通り。自動ジェム監視は渡さない = 5)
- * @param no 出品なしの印 (A-34、Web だけ)。その物を買う道は外し、作って売る道では値段不明の行にする (収支に足さない)
+ * @param no 出品なしの印 (A-34)。その物を買う道は外し、作って売る道では売れない物にする (売上 0・原石も使わない)
  */
 export function evaluateRoutes(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: SalePrices, sockets: SocketPlan = 5, no: Unlisted = {}): RouteResult[] {
   return [craftRoute(m, s, p, false, sockets, no), craftRoute(m, s, p, true, sockets, no), craftRoute(m, s, p, "mix", sockets, no), buy21Route(m, s, p, buy, no), buy23Route(m, s, p, buy, no), buyFinishedRoute(s, no)];

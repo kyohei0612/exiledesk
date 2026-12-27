@@ -12,7 +12,7 @@ import { evClass, pct, tidyMoney } from "../../views/gem-corrupt/ui";
 import { kindOf, type RouteView, type VaalWeb } from "./use-vaal-web";
 import { outcomeCounts } from "../../views/gem-corrupt/model";
 import { fair } from "./one-unit";
-import { cantText, costLabel, finishedText, isBase, overBudget, perLabel, runLabel, shortReason, triesEn, unlistedOf, unpriced } from "./route-text";
+import { cantText, costLabel, finishedText, isBase, overBudget, perLabel, runLabel, shortReason, triesEn } from "./route-text";
 
 const props = defineProps<{ v: VaalWeb }>();
 const open = ref<Record<string, boolean>>({});
@@ -51,7 +51,7 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
         <div><small>{{ tr("収支の期待値", "Expected profit") }}</small><b :class="evClass(isBase(c) ? null : c.run.profit)">{{ fair(c.run.profit, true) }}</b></div>
         <div><small>{{ costLabel(c, v) }}</small><b>{{ fair(c.run.cost) }}</b></div>
         <div><small>{{ tr("完成品の見込み", "Finished gems") }}</small><b>{{ finishedText(c) }}</b></div>
-        <div><small>{{ tr("赤字の率", "Loss chance") }} <span class="vw-help" tabindex="0" role="note" :title="LOSS_HELP" :aria-label="LOSS_HELP">?</span></small><b>{{ isBase(c) || unpriced(c) ? "—" : pct(c.run.pLoss) }}</b></div>
+        <div><small>{{ tr("赤字の率", "Loss chance") }} <span class="vw-help" tabindex="0" role="note" :title="LOSS_HELP" :aria-label="LOSS_HELP">?</span></small><b>{{ isBase(c) ? "—" : pct(c.run.pLoss) }}</b></div>
         <div><small>{{ tr("完成品 1 個以上", "1+ finished") }}</small><b>{{ pct(c.run.pAnyFinished) }}</b></div>
       </div>
       <!-- 幅 390 の英語で表が 5px はみ出していた (12-22 UX の総当たり)。表の中だけ横に送る -->
@@ -79,9 +79,8 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
           <dl class="vw-dl">
             <template v-if="x.run"><dt>{{ costLabel(x, v) }}</dt><dd>{{ fair(x.run.cost) }}</dd>
             <dt>{{ tr("完成品の見込み", "Finished gems") }}</dt><dd>{{ finishedText(x) }}</dd>
-            <dt>{{ tr("赤字の率", "Loss chance") }}</dt><dd>{{ unpriced(x) ? "—" : pct(x.run.pLoss) }}</dd></template>
+            <dt>{{ tr("赤字の率", "Loss chance") }}</dt><dd>{{ pct(x.run.pLoss) }}</dd></template>
           </dl>
-          <p v-if="unlistedOf(x)" class="vw-dim vw-unlisted">{{ unlistedOf(x) }}</p><!-- 値段の分からない物が 1 個以上出来る道は赤字の率を出さない (A-34) -->
           <p v-if="x.short" class="vw-dim">{{ shortReason(v, x, fair(x.r.expectedCost)) }}</p>
           <!-- 回数が無い (予算不足) 札は結果の分かれの帯を出さない (数の無い棒に見えた、12-22 3 回目の確かめ) -->
           <div v-if="x.run" class="vw-strip"><i v-for="(o, i) in x.r.outcomes" :key="i" :class="'k-' + kindOf(o)" :style="{ width: o.p * 100 + '%' }" /></div>

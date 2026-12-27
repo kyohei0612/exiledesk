@@ -10,7 +10,7 @@
  * 売値の 3 つのどれかが欠けている時と、その道が素材の欠けで数えられない時 (計算のタブの「不足」) は null (札は「値段を入れる」)。値段の古さは saleAge(en) で別に出す。
  */
 import { isSpiritGem } from "../../state/gem-spirit";
-import { bestByRun, bestRoute, evaluateRoutes, withPays, runProfit, runsOf, unlistedNeed, type RouteId, type SalePrices, type SocketPlan, type UnlistedNeed } from "./model";
+import { bestByRun, bestRoute, evaluateRoutes, withPays, runProfit, runsOf, type RouteId, type SalePrices, type SocketPlan } from "./model";
 import { baseGemSourceFor, materialPickFor, materialPricesFor } from "./materials";
 import { loadSetup, savedNoneOf, savedSaleOf } from "./vaal-memory";
 import { amountOfShape, budgetExaltedOf, openShape, type BudgetTyped } from "./open-shape";
@@ -32,8 +32,6 @@ export interface QuickBest {
   short: boolean;
   /** 売るソケット (札の「2 ソケット」は 2 の時だけ、A-36) */
   sockets: SocketPlan;
-  /** 出品なしの物の数と黒字の境目 (無い道は null、A-34) */
-  unlisted: UnlistedNeed | null;
 }
 
 /** 売値の出どころ (アプリの札 = 自動ジェム監視の記録の一番安い値段、A-37)。渡さない時は Web の覚えた売値 */
@@ -71,6 +69,5 @@ export function quickBest(gem: GemInfo, saleOf?: FavSaleOf): QuickBest | null {
     budgetTyped: byBudget ? { ...shape.budgetTyped } : null,
     short: n == null,
     sockets: shape.sockets,
-    unlisted: n == null ? null : unlistedNeed(r, n),
   };
 }

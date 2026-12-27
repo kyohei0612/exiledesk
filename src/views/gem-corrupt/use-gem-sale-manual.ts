@@ -76,7 +76,7 @@ export function useGemSaleManual({ selected, tradeLeague, sockets }: GemSaleDeps
       typedSale.value = next;
     },
   });
-  /** 出品なしの印 (A-34、オーナー 12-25「トレードにないものはないとして扱いたいけど0神ではないから」)。値段を打った行は外れる */
+  /** 出品なしの印 (A-34、出来ても売れない物として数える = オーナー 12-27「売れないとして扱おうか」)。値段を打った行は外れる */
   const saleNone = ref<Unlisted>({});
   function setSaleNone(key: SaleKey, on: boolean): void {
     if (on) typedSale.value = { ...typedSale.value, [key]: null };
