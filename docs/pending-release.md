@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| ヴァールの天秤の収支に「その他経費」の欄 (A-35・A-36、オーナー 12-28「出して たてて」・見た目 OK 済み、Web とアプリ) | 9557245bf・eea2512c7 | ヴァールの天秤の「収支をつける」に「その他経費」の欄を足しました。装備や指輪など、素材のほかに使った額をカオスか神で入れると、収支から引かれます。初めは 0 で、ジェムごとに覚え、履歴にも残ります。 | The Vaal Scales ledger now has an "Other costs" field. Enter what you spent on gear, rings and anything else in Chaos or Divine, and it is taken off your profit. It starts at 0, is remembered per gem, and is saved to history. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
