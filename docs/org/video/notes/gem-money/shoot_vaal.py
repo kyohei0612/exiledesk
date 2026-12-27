@@ -14,6 +14,7 @@ from pathlib import Path
 URL = "https://exiledesk.com/web.html?page=vaal"
 GEM_JA, GEM_EN = "スパーク", "Spark"  # 例のジェム (章 6 の見本の絵と同じ)。台詞はジェムの名前を言わない
 PRICES = {0: 9, 1: 3, 2: 22, 3: 50}  # 欄の並び: レベル 21・品質 23%・完成品・予算 (神、台本の見本の値)
+ROUTE = "自作して、レベル +1 は売り、品質 23% は結晶"  # 今日の道 (台詞 3-2)
 # 素材の単価も台本の見本の値 (神) に直す (本番の相場のままだと 60 回・別の道が一番上になり、台詞の「50 神で 55 回」と合わない)
 MATERIALS = {"低レベルのジェム本体": 0.046, "宝石細工師のプリズム": 0.0099, "宝飾職人のオーブ (完全)": 0.408,
              "ヴァールオーブ": 0.014, "コラプトの結晶": 0.407, "スキルジェムの原石 (レベル 20)": 3.33}
@@ -73,6 +74,10 @@ def main() -> None:
             pg.wait_for_timeout(300)
         pg.wait_for_timeout(800)
         set_materials(pg)
+        pg.wait_for_timeout(800)
+        # 「道」の欄で今日の道を選ぶ (ブラック 12-27 (a): 大きな札をこの道に。55 回だと 23% が 0 個で隣の道と同点のため)
+        road = next(s for s in pg.locator("select").all() if s.is_visible() and ROUTE in s.inner_text())
+        road.select_option(label=ROUTE)
         pg.wait_for_timeout(1500)
         info = pg.evaluate("() => (document.body.innerText.match(/予算[^\\n]*回[^\\n]*/) || [''])[0]")
         print(f"答えの行: {info}", file=sys.stderr)

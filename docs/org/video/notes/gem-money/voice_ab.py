@@ -75,7 +75,7 @@ def load(ch: str) -> list[tuple[str, str, str, str]]:
     """台本の表 (| 2-1 | m | 台詞 | ふりがな | 絵 |) からその章の行を読む"""
     rows = []
     for line in (HERE / "script-all.md").read_text(encoding="utf-8").splitlines():
-        m = re.match(rf"^\| ({ch}-\d+[ab]?) \| ([zm]) \| (.+?) \| (.+?) \| .*\|$", line)
+        m = re.match(rf"^\| ({ch}-\d+[a-z]?) \| ([zm]) \| (.+?) \| (.+?) \| .*\|$", line)
         if m:
             rows.append(m.groups())
     return rows

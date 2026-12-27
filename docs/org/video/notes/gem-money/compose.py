@@ -26,6 +26,14 @@ import numpy as np
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
+
+import re  # noqa: E402
+
+from poe2tube.render import overlay_fx as _fx  # noqa: E402
+
+# 字幕の強調 (赤) を小数ごと 1 つの塊に (ブラック 12-27「0.6 個 が 0. と 6個 に割れる」)。共通の overlay_fx は触らず、この動画だけ差し替える。
+# 元の形との違いは最後の「数 + 個など」に小数 (\.\d+) を許した所だけ
+_fx.EMPHASIS = re.compile(r"(T\d+|[+＋−-]\s?\d+(?:\.\d+)?%?|\d+(?:\.\d+)?%|\d+(?:\.\d+)?(?:つ|個|手目|手|枠))")
 ROOT = HERE.parents[4]
 LOG = Path("C:/Users/kyohei/AppData/Roaming/Claude/side-session-notes/local_9865418d-e8cb-4994-9a7a-d3d368e4355a/progress/video-gem-money-run.log")
 OUTDIR = ROOT / "video" / "output"

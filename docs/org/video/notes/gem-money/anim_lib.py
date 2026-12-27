@@ -201,7 +201,10 @@ A(document.getElementById('glow'),[{transform:'scale(1)',opacity:.7},{transform:
 const T=(e,k)=>e.dataset['t'+k]!==undefined?+e.dataset['t'+k]:(STARTS[+e.dataset['l'+k]]+(+e.dataset['o'+k]||0)*SC[+e.dataset['l'+k]]);
 document.querySelectorAll('[data-fx]').forEach(e=>{
  const fx=e.dataset.fx,t=T(e,''),d=Math.max(0.3,+(e.dataset.d||0.7)*(e.dataset.l!==undefined&&e.dataset.l!=='None'?SC[+e.dataset.l]:1));
- if(fx==='break'){ // 震えて薄く消える (赤い破片は出さない。オーナー 12-08「変な赤矢印」)
+ if(fx==='move'){ // (gem-money) カーソルがオーブを持って (--dx,--dy) の所から今の所へ動いて来る。出てすぐ動き出す
+  const cs=getComputedStyle(e),dx=parseFloat(cs.getPropertyValue('--dx'))||0,dy=parseFloat(cs.getPropertyValue('--dy'))||0;
+  A(e,[{opacity:0,transform:`translate(${dx}px,${dy}px)`},{opacity:1,transform:`translate(${dx}px,${dy}px)`,offset:.12},{opacity:1,transform:'none'}],t,d,'cubic-bezier(.45,0,.25,1)');
+ } else if(fx==='break'){ // 震えて薄く消える (赤い破片は出さない。オーナー 12-08「変な赤矢印」)
   A(e,[{transform:'translateX(0)',opacity:1},{transform:'translateX(-12px)',offset:.15},{transform:'translateX(12px)',offset:.3},{transform:'translateX(-8px)',offset:.45},
    {transform:'translateX(8px)',opacity:1,offset:.6},{transform:'translateX(0)',opacity:0,offset:1}],t,0.9,'linear','forwards');
  } else if(fx==='shake'){ // 揺れて出る (揺れだけだと出る前から見えてしまう → 先に薄く出す)

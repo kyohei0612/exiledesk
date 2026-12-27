@@ -14,7 +14,7 @@ from anim_kit import P, door
 from anim_lib import Slide, at_word
 
 HERE = Path(__file__).parent
-_ROW = re.compile(r"^\| ((\d+)-\d+[ab]?) \| ([zm]) \| (.+?) \| .+? \| (.*?) \|$")
+_ROW = re.compile(r"^\| ((\d+)-\d+[a-z]?) \| ([zm]) \| (.+?) \| .+? \| (.*?) \|$")
 GOLD, RED, GREEN, BLUE, PINK = "#ffd36b", "#e0503a", "#5fd068", "#7fb2ff", "#ff8fc8"
 
 
