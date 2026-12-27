@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| (アプリだけ、次は v1.0.37) 取引履歴の一覧を公式トレードの並びに (A-24)、見た目 OK オーナー 12-27「おｋ」 | c767e8c4f・abc3d8264・27dc6c514・dd7558dda | 取引履歴を公式トレードと同じ並び (名前・売値・時刻) にしました。レアの名前も日本語で出ます。 | Trade History now uses the same layout as the official trade site (name, price, time). |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
