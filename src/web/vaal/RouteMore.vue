@@ -11,7 +11,7 @@ import { tr } from "../../i18n/lang";
 import { evClass, pct, tidyMoney } from "../../views/gem-corrupt/ui";
 import { kindOf, type RouteView, type VaalWeb } from "./use-vaal-web";
 import { outcomeCounts } from "../../views/gem-corrupt/model";
-import { inUnit, unitFor } from "./one-unit";
+import { fair } from "./one-unit";
 import { cantText, costLabel, finishedText, isBase, overBudget, perLabel, runLabel, shortReason, triesEn, unlistedOf, unpriced } from "./route-text";
 
 const props = defineProps<{ v: VaalWeb }>();
@@ -19,8 +19,6 @@ const open = ref<Record<string, boolean>>({});
 const shown = computed(() => !!props.v.g.selected.value && props.v.resultsOpen.value);
 const c = computed(() => props.v.chosen.value);
 const others = computed(() => props.v.others.value.filter((x) => !isBase(x)));
-/** 札 1 枚の中の額は 1 つの通貨で (③ UX の 6) */
-const cardUnit = (x: RouteView) => unitFor([x.r.expectedCost, x.run?.cost, x.run?.profit]);
 /** 回数 n (予算の時は予算で回せる回数) */
 const runs = (x: RouteView): number => x.run?.attempts ?? 0;
 /**
@@ -31,13 +29,12 @@ const outRows = (x: RouteView) => {
   const k = outcomeCounts(x.r, runs(x));
   return x.r.outcomes.map((o, i) => ({ o, times: k[i] ?? 0, share: (k[i] ?? 0) * o.profit }));
 };
-const outUnit = (x: RouteView) => unitFor([...outRows(x).map((r) => r.share), x.run?.profit]);
 /** 回数は整数 (千の区切り) */
 const timesText = (t: number): string => {
   const s = tidyMoney(String(t));
   return tr(`${s} 回`, `${s}`);
 };
-const bigText = (x: RouteView): string => (x.run ? inUnit(x.run.profit, cardUnit(x), true) : x.short ? overBudget(props.v) : "—");
+const bigText = (x: RouteView): string => (x.run ? fair(x.run.profit, true) : x.short ? overBudget(props.v) : "—");
 /** 言語を替えても追う (定数にしていたので、英語に替えても赤字の率の (?) が日本語のままだった。12-22 UX の総当たり) */
 const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試して赤字で終わった割合。出来た物は全部 入れた値段で売れた前提", "Share of 10,000 simulated runs that ended in a loss, assuming everything made sells at the prices you typed"));
 </script>
@@ -51,8 +48,8 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
     <p class="vw-dim vw-more-cap">{{ c.r.label }} · {{ runLabel(v, c) }}</p>
     <div v-if="c.r.ok" class="vw-more-top">
       <div v-if="c.run" class="vw-kv">
-        <div><small>{{ tr("収支の期待値", "Expected profit") }}</small><b :class="evClass(isBase(c) ? null : c.run.profit)">{{ inUnit(c.run.profit, cardUnit(c), true) }}</b></div>
-        <div><small>{{ costLabel(c, v) }}</small><b>{{ inUnit(c.run.cost, cardUnit(c)) }}</b></div>
+        <div><small>{{ tr("収支の期待値", "Expected profit") }}</small><b :class="evClass(isBase(c) ? null : c.run.profit)">{{ fair(c.run.profit, true) }}</b></div>
+        <div><small>{{ costLabel(c, v) }}</small><b>{{ fair(c.run.cost) }}</b></div>
         <div><small>{{ tr("完成品の見込み", "Finished gems") }}</small><b>{{ finishedText(c) }}</b></div>
         <div><small>{{ tr("赤字の率", "Loss chance") }} <span class="vw-help" tabindex="0" role="note" :title="LOSS_HELP" :aria-label="LOSS_HELP">?</span></small><b>{{ isBase(c) || unpriced(c) ? "—" : pct(c.run.pLoss) }}</b></div>
         <div><small>{{ tr("完成品 1 個以上", "1+ finished") }}</small><b>{{ pct(c.run.pAnyFinished) }}</b></div>
@@ -65,9 +62,9 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
             <td>{{ row.o.label }}</td>
             <td><span class="vw-pbar"><i :class="'k-' + kindOf(row.o)" :style="{ width: Math.max(row.o.p * 100, 3) + '%' }" /></span></td>
             <td class="vw-num">{{ timesText(row.times) }}</td>
-            <td class="vw-num" :class="evClass(row.share)">{{ inUnit(row.share, outUnit(c), true) }}</td>
+            <td class="vw-num" :class="evClass(row.share)">{{ fair(row.share, true) }}</td>
           </tr>
-          <tr><td>{{ tr("合計 (収支の期待値)", "Total (expected profit)") }}</td><td /><td class="vw-num">{{ timesText(runs(c)) }}</td><td class="vw-num" :class="evClass(c.run.profit)"><b>{{ inUnit(c.run.profit, outUnit(c), true) }}</b></td></tr>
+          <tr><td>{{ tr("合計 (収支の期待値)", "Total (expected profit)") }}</td><td /><td class="vw-num">{{ timesText(runs(c)) }}</td><td class="vw-num" :class="evClass(c.run.profit)"><b>{{ fair(c.run.profit, true) }}</b></td></tr>
         </tbody>
       </table></div>
     </div>
@@ -79,12 +76,12 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
         <template v-if="x.r.ok">
           <div class="vw-p" :class="evClass(x.run ? x.run.profit : null)">{{ bigText(x) }}<span class="vw-dim vw-p-per"> {{ perLabel(v, x) }}</span></div>
           <dl class="vw-dl">
-            <template v-if="x.run"><dt>{{ costLabel(x, v) }}</dt><dd>{{ inUnit(x.run.cost, cardUnit(x)) }}</dd>
+            <template v-if="x.run"><dt>{{ costLabel(x, v) }}</dt><dd>{{ fair(x.run.cost) }}</dd>
             <dt>{{ tr("完成品の見込み", "Finished gems") }}</dt><dd>{{ finishedText(x) }}</dd>
             <dt>{{ tr("赤字の率", "Loss chance") }}</dt><dd>{{ unpriced(x) ? "—" : pct(x.run.pLoss) }}</dd></template>
           </dl>
           <p v-if="unlistedOf(x)" class="vw-dim vw-unlisted">{{ unlistedOf(x) }}</p><!-- 値段の分からない物が 1 個以上出来る道は赤字の率を出さない (A-34) -->
-          <p v-if="x.short" class="vw-dim">{{ shortReason(v, x, inUnit(x.r.expectedCost, unitFor([x.r.expectedCost]))) }}</p>
+          <p v-if="x.short" class="vw-dim">{{ shortReason(v, x, fair(x.r.expectedCost)) }}</p>
           <!-- 回数が無い (予算不足) 札は結果の分かれの帯を出さない (数の無い棒に見えた、12-22 3 回目の確かめ) -->
           <div v-if="x.run" class="vw-strip"><i v-for="(o, i) in x.r.outcomes" :key="i" :class="'k-' + kindOf(o)" :style="{ width: o.p * 100 + '%' }" /></div>
         </template>
@@ -96,7 +93,7 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
         <!-- 小さな札 (幅 200px) に 3 列の表が入りきらず 4〜10px はみ出していた (幅 500 前後、12-22 UX の総当たり)。札の中で横に送る -->
         <div v-if="open[x.r.id] && x.run" class="overflow-x-auto"><table class="vw-out vw-out-s">
           <thead><tr><th>{{ tr("結果", "Outcome") }}</th><th class="vw-num">{{ tr(`${runs(x)} 回のうち`, `Of ${runs(x)} ${triesEn(runs(x))}`) }}</th><th class="vw-num">{{ tr("収支の期待値の分", "Share of profit") }}</th></tr></thead>
-          <tbody><tr v-for="(row, i) in outRows(x)" :key="i"><td>{{ row.o.label }}</td><td class="vw-num">{{ timesText(row.times) }}</td><td class="vw-num" :class="evClass(row.share)">{{ inUnit(row.share, outUnit(x), true) }}</td></tr></tbody>
+          <tbody><tr v-for="(row, i) in outRows(x)" :key="i"><td>{{ row.o.label }}</td><td class="vw-num">{{ timesText(row.times) }}</td><td class="vw-num" :class="evClass(row.share)">{{ fair(row.share, true) }}</td></tr></tbody>
         </table></div>
       </section>
     </div>

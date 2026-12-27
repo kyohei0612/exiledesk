@@ -15,7 +15,7 @@ import { vaalTyped } from "./vaal-cur";
 import { fmtWhen, vaalTab } from "./vaal-tab";
 import type { VaalWeb } from "./use-vaal-web";
 import { triesEn, unlistedText } from "./route-text";
-import { inUnit, unitFor } from "./one-unit";
+import { fair } from "./one-unit";
 
 const props = defineProps<{ v: VaalWeb }>();
 type Sort = "profit" | "recent";
@@ -40,10 +40,10 @@ const goCalc = (): void => void (vaalTab.value = "calc");
 const isBase = (route: string | undefined) => route === "buyFinished";
 /**
  * 大きな数字 = 開いた計算のタブの答えと同じ字 (A-36 12-23 ジェム部長: 札の数字 = 札を押して開いた計算のタブの答え)。
- * 1 つの通貨は答えと同じ額 (1 回の期待費用・n 回の費用・n 回の収支) で決める (RouteCards の big と同じ unitFor)。予算で 1 回も回せない時は「予算不足」
+ * 単位は出す額だけで決める (答えの RouteCards の big と同じ fair、12-27)。予算で 1 回も回せない時は「予算不足」
  */
 const bigText = (b: QuickBest): string =>
-  b.short ? tr("予算不足", "Not enough budget") : isBase(b.route) ? tr("0 基準", "0 baseline") : inUnit(b.expected, unitFor(b.unitBasis), true);
+  b.short ? tr("予算不足", "Not enough budget") : isBase(b.route) ? tr("0 基準", "0 baseline") : fair(b.expected, true);
 /** 「/ 10 回」「/ 予算 100 神 (最大 6 回)」(計算のタブの perLabel と同じ形。予算は打った数と単位のまま) */
 const perText = (b: QuickBest): string => {
   if (b.budgetTyped == null) return b.attempts == null ? "" : `/ ${b.attempts} ${tr("回", triesEn(b.attempts))}`;

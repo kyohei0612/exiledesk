@@ -13,7 +13,7 @@ import { SALE_ROWS, SOCKET_PLANS, socketCondition, type SaleKey } from "../../vi
 import { materialDataName } from "../../views/gem-corrupt/material-names";
 import { saleAge } from "../../views/gem-corrupt/vaal-memory";
 import { tidyMoney } from "../../views/gem-corrupt/ui";
-import { inUnit, unitFor } from "./one-unit";
+import { fair } from "./one-unit";
 import { fmtWhen } from "./vaal-tab";
 import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import { vaalCur, vaalTyped } from "./vaal-cur";
@@ -100,13 +100,12 @@ const none = (k: SaleKey): boolean => g.unlisted.value[k] === true;
 const b23 = computed(() => {
   const b = g.buy23.value;
   if (!b) return null;
-  const u = unitFor([b.line, b.price]);
   const kind = b.kind === "cheap" ? tr("安い", "cheap") : b.kind === "near" ? tr("ほぼ境目", "near the line") : tr("高い", "expensive");
   const cc = materialDataName("crystal");
   const head = b.line > 0
-    ? tr(`境目 ${inUnit(b.line, u)} (これより安ければ買って結晶で黒字)`, `Break-even ${inUnit(b.line, u)} (cheaper = buying + ${cc} pays)`)
+    ? tr(`境目 ${fair(b.line)} (これより安ければ買って結晶で黒字)`, `Break-even ${fair(b.line)} (cheaper = buying + ${cc} pays)`)
     : tr("境目なし (いくらで買っても買って結晶は赤字)", `No break-even (buying + ${cc} loses at any price)`);
-  return { text: `${head} · ${tr(`今 ${inUnit(b.price, u)} = ${kind}`, `now ${inUnit(b.price, u)} = ${kind}`)}`, cls: `is-${b.kind}` };
+  return { text: `${head} · ${tr(`今 ${fair(b.price)} = ${kind}`, `now ${fair(b.price)} = ${kind}`)}`, cls: `is-${b.kind}` };
 });
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */
 const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(String(shownNum(x))));

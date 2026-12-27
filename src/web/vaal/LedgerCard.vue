@@ -19,7 +19,7 @@ import { currencyJa, rateOf } from "../../state/display-currency";
 import { fmtQty } from "../../views/gem-corrupt/ledger";
 import type { VaalWeb } from "./use-vaal-web";
 import { computed } from "vue";
-import { inUnit, unitFor } from "./one-unit";
+import { fair, unitFor } from "./one-unit";
 import { cantText, overBudget, triesEn, unlistedOf } from "./route-text";
 import { materialPayOf, payTotalText, payWords } from "../../views/gem-corrupt/material-use";
 import { unitOf } from "./unit-memory";
@@ -64,7 +64,6 @@ const pays = computed(() => E.rows.value.map((r) => materialPayOf(r, vaalCur(uni
 const payOfRow = (i: number): string => { const x = pays.value[i]; return x ? payWords(x) : ""; };
 /** 費用合計の下の 1 行 (通貨ごとの要る個数) */
 const payTotal = computed(() => payTotalText(pays.value));
-const sumUnit = computed(() => unitFor([E.totals.value.profit, E.totals.value.perFinished]));
 /** 出品なしの行 (A-34): 売値は「値段不明」、売上は足さない */
 const noPrice = (slot: string): boolean => (g.unlisted.value as Record<string, boolean | undefined>)[slot] === true;
 /** 使った数の欄を空にしたら 0 (オーナー 12-22「空欄は0とする」)。期待値に戻すのは × だけ */
@@ -157,8 +156,8 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
         </table>
       </div>
       <div class="vw-sum">
-        <div><small>{{ tr("収支", "Profit") }}</small><b v-if="stop" class="vw-old" data-vaal-ledger-profit data-vaal-ledger-stop>{{ stop }}</b><b v-else :class="evClass(E.totals.value.profit)" data-vaal-ledger-profit>{{ inUnit(E.totals.value.profit, sumUnit, true) }}</b></div>
-        <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ stop ? "—" : inUnit(E.totals.value.perFinished, sumUnit) }}</b></div>
+        <div><small>{{ tr("収支", "Profit") }}</small><b v-if="stop" class="vw-old" data-vaal-ledger-profit data-vaal-ledger-stop>{{ stop }}</b><b v-else :class="evClass(E.totals.value.profit)" data-vaal-ledger-profit>{{ fair(E.totals.value.profit, true) }}</b></div>
+        <div><small>{{ tr("完成品 1 個あたり", "Per finished") }}</small><b>{{ stop ? "—" : fair(E.totals.value.perFinished) }}</b></div>
         <span v-if="!stop && v.chosen.value && unlistedOf(v.chosen.value)" class="vw-dim vw-unlisted w-full">{{ tr("値段不明の物の売上は入っていない。売れたら「上で直す」で値段を入れると足される", "Unpriced items aren't in the revenue. Once one sells, type its price with Edit above") }}</span>
         <span class="vw-dim self-end">{{ tr("数は期待値を整数に切り捨てて入れているので、何も直さなければ収支は上の答えと同じ。琥珀の枠 = 手で打った数 (空にした欄は 0、× で期待値へ)。「全部 0 に」で全部の数を 0 にして実際の数を打てる", "Counts start at the expected value rounded down to whole numbers, so left as is the profit equals the estimate above. Amber = typed count (an emptied box counts as 0; × puts it back to expected). “Reset all” sets every count to 0 so you can type your real counts") }}<br />{{ tr("単価・売値は上の答えと同じ値で計算する (切り上げ・切り下げない)", "Prices are the same values the estimate uses (no rounding)") }}</span>
       </div>

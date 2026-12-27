@@ -120,7 +120,7 @@ async function makeBundle(bundle, dir, repo) {
     `export { GEMS } from ${src("views/gem-corrupt/gem-list.ts")};`,
     `export { quickBest, routeLabel } from ${src("views/gem-corrupt/vaal-memory.ts")};`,
     `export { money } from ${src("views/gem-corrupt/ui.ts")};`,
-    `export { inUnit, unitFor } from ${src("web/vaal/one-unit.ts")};`,
+    `export { fair, inUnit, unitFor } from ${src("web/vaal/one-unit.ts")};`,
   ].join("\n"));
   return bundle(entry, "fav.mjs");
 }
@@ -162,9 +162,9 @@ async function runRange(url, repo, from, to) {
       await tick(); await tick();
       const ch = v.chosen.value;
       const calc = !ch || !ch.r.ok ? null : { route: ch.r.id, label: ch.r.label, run: ch.run, short: ch.short, budget: v.compareMode.value === "budget" ? v.budgetExalted.value : null };
-      const calcText = !calc ? "—" : calc.route === "buyFinished" ? (calc.short ? "short" : "0base") : !calc.run ? (calc.short ? "short" : "—") : w.inUnit(calc.run.profit, w.unitFor([ch.r.expectedCost, calc.run.cost, calc.run.profit]), true);
-      // 札の字 = VaalFavs と同じ (予算不足・0 基準・1 つの通貨 = unitBasis)。unitBasis の無い前の形は money
-      const favText = !q ? "—" : q.short ? "short" : q.route === "buyFinished" ? "0base" : q.unitBasis ? w.inUnit(q.expected, w.unitFor(q.unitBasis), true) : w.money(q.expected, true);
+      const calcText = !calc ? "—" : calc.route === "buyFinished" ? (calc.short ? "short" : "0base") : !calc.run ? (calc.short ? "short" : "—") : w.fair(calc.run.profit, true); // RouteCards の big と同じ (その額だけで単位、12-27)
+      // 札の字 = VaalFavs と同じ (予算不足・0 基準・その額だけで単位 = fair、12-27)
+      const favText = !q ? "—" : q.short ? "short" : q.route === "buyFinished" ? "0base" : w.fair(q.expected, true);
       await flush();
       const after = mem.get("exiledesk.gem.setup");
       const d = [];

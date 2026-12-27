@@ -11,7 +11,7 @@ import { computed } from "vue";
 import { tr } from "../../i18n/lang";
 import { evClass } from "../../views/gem-corrupt/ui";
 import { cantText, expLabel, isBase, overBudget, shortReason, unlistedOf } from "./route-text";
-import { inUnit, unitFor } from "./one-unit";
+import { fair } from "./one-unit";
 import type { VaalWeb } from "./use-vaal-web";
 import CompareRow from "./CompareRow.vue";
 
@@ -25,7 +25,7 @@ const big = computed(() => {
   // 予算が完成品 1 個の値段に届かない時は「0 (基準)・0 回」でなく予算不足 (12-22 2 回目の総当たり)
   if (isBase(x)) return x.short ? overBudget(props.v) : tr("0 (基準)", "0 (baseline)");
   if (!x.run) return x.short ? overBudget(props.v) : "—";
-  return inUnit(x.run.profit, unitFor([x.r.expectedCost, x.run.cost, x.run.profit]), true);
+  return fair(x.run.profit, true); // その額だけで単位を決める (12-27)
 });
 const bigClass = computed(() => {
   const x = c.value;
@@ -37,7 +37,7 @@ const note = computed(() => {
   if (!x || !x.r.ok) return "";
   // 最も得が基準の時だけ「どの道も損」。手で基準を選んだ時は、ほかの道が得でもそう読めないように基準の意味だけ (12-22 総当たり A)
   // 予算不足はどの道でも理由の 1 行 (買う道は買う物、12-22 3 回目の確かめ)
-  if (x.short) return shortReason(props.v, x, inUnit(x.r.expectedCost, unitFor([x.r.expectedCost])));
+  if (x.short) return shortReason(props.v, x, fair(x.r.expectedCost));
   if (isBase(x))
     return x.best
       ? tr("どの道も、完成品を買うより損になる", "Every route loses against buying the finished gem")
