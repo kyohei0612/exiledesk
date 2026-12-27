@@ -180,6 +180,7 @@ window.__fitReport=()=>_flat(()=>_blocks().map(b=>{const ls=_lines(b);const why=
  const p=b.closest('[data-fx]');return {why,lines:ls,L:p&&p.dataset.l!==undefined?p.dataset.l:(p&&p.dataset.t!==undefined?'t'+p.dataset.t:'')}}).filter(Boolean));
 const POP='cubic-bezier(.34,1.56,.64,1)',OUT='cubic-bezier(.16,1,.3,1)';
 const FX={
+ none:[{opacity:1},{opacity:1}], // 前の絵の続き: 出たまま (kit.still)
  pop:[{opacity:0,transform:'scale(.35)'},{opacity:1,transform:'none'}],
  left:[{opacity:0,transform:'translateX(-800px) rotate(-7deg)'},{opacity:1,transform:'none'}],
  right:[{opacity:0,transform:'translateX(800px) rotate(7deg)'},{opacity:1,transform:'none'}],
@@ -215,7 +216,7 @@ document.querySelectorAll('[data-fx]').forEach(e=>{
  }
  if(e.dataset.pulse!==undefined)A(e,[{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],t+d,1.4,'ease-in-out','none').effect.updateTiming({iterations:Infinity});
  if(e.dataset.ol!==undefined||e.dataset.to!==undefined){const to=e.dataset.to!==undefined?+e.dataset.to:(STARTS[+e.dataset.ol]+(+e.dataset.oo||0)*SC[+e.dataset.ol]);
-  A(e,e.closest('.slot')?[{opacity:1},{opacity:0}]:[{opacity:1},{opacity:0,transform:'translateX(-70px)'}],to,0.4,OUT,'forwards');} // 行の入れ替え (.slot) は横に滑らせない (カードの外に字の影が出る)
+  A(e,e.closest('.slot')||e.classList.contains('fadeout')?[{opacity:1},{opacity:0}]:[{opacity:1},{opacity:0,transform:'translateX(-70px)'}],to,0.4,OUT,'forwards');} // 行の入れ替え (.slot) は横に滑らせない (カードの外に字の影が出る)
 });
 window.seek=(t)=>document.getAnimations().forEach(a=>{a.currentTime=t*1000});
 """

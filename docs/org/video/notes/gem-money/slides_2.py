@@ -93,7 +93,7 @@ def tooltip(**kw) -> str:
 
 
 def value(text: str, row: str, color: str = "#f0e2bd", **kw) -> str:
-    kw = {"ok": "説明の窓の中の値", "se": "none", "fx": "fade", "d": 0.3, **kw}
+    kw = {"ok": "説明の窓の中の値", "se": "none", "fx": "fade", "d": 0.3, "cls": "fadeout", **kw}  # 値の入れ替えは横に滑らせない
     return P(f'<div style="width:300px;text-align:right;font-size:34px;font-weight:900;color:{color}">{text}</div>', TX + TW - 330, ROW_Y[row] - 2, **kw)
 
 
@@ -116,7 +116,8 @@ def cursor(key: str, from_xy: tuple[int, int], L: int, o: float, out: float, d: 
 def flash(color: str, L: int, o: float) -> str:
     """打った所が光る"""
     return P(f'<div style="width:{BS + 80}px;height:{BS + 80}px;border-radius:50%;background:radial-gradient(circle,{color}ee,{color}00 70%)"></div>',
-             BX - 40, BY - 40, L=L, o=o, fx="pop", d=0.3, out_L=L, out_o=o + 0.5, se="plaque", ok="打った光", style="z-index:5")
+             BX - 40, BY - 40, L=L, o=o, fx="fade", d=0.5, out_L=L, out_o=o + 1.0, se="plaque", ok="打った光", style="z-index:5",
+             cls="fadeout")  # ゆっくり 1 回光って、その場で薄く消える (オーナー 12-28「ちらつき」)
 
 
 def step_card(i: int, **kw) -> str:
@@ -186,7 +187,7 @@ S2_MAKE = S("2-02-make", "", "2-2", "2-3", lambda w: [
     chip("原石 → ジェム 1 つ", *CHIP_LOW, GOLD, size=34, L=0, o=w(0, "作るの", 0.3), out_L=1, out_o=0.0),
     cursor(PRISM, cell_xy(1), 1, w(1, "宝石細工師", -0.4), w(1, "20%", 0.3)),
     flash(GREEN, 1, w(1, "20%", -0.05)),
-    value("+20%", "q", GREEN, L=1, o=w(1, "20%", 0.1), fx="pop"),
+    value("+20%", "q", GREEN, L=1, o=w(1, "20%", 0.1), d=0.4),
     chip("品質 0% → 20%", *CHIP_LOW, GREEN, size=34, L=1, o=w(1, "20%", 0.2)),
     chip("プリズム 4 個で 20%", *CHIP_TOP, GREEN, size=30, L=1, o=w(1, "プリズム 4 個", -0.2)),
 ])
@@ -225,7 +226,7 @@ S2_ORBS = S("2-04-orbs", "", "2-4", "2-5", lambda w: [
     corrupted(L=1, o=w(1, "コラプトして", 0.2), fx="pop"),
     chip("予測できない変化", *CHIP_TOP, RED, fg="#fff", size=30, L=1, o=w(1, "予測", -0.2)),
     chip("コラプトの後は できる事が とても少ない", *CHIP_LOW, "#3a2020", fg="#ffb0a0", size=30, L=1, o=w(1, "そのあと", -0.3)),
-])
+], cont=True)  # 前の絵と同じ画面の続き: 頭から出たまま (オーナー 12-28「ちらつき」)
 
 
 # 2-6・2-7 「？」→ 3 つの箱: レベル +1・品質 23%・失敗品

@@ -33,11 +33,23 @@ def slides_of(ch: str):  # noqa: ANN201
     rows = script(ch)
     ids = [r[0] for r in rows]
 
-    def S(sid: str, head: str, a: str, b: str, build, tail: float = 0.1) -> Slide:  # noqa: ANN001, N802
+    def S(sid: str, head: str, a: str, b: str, build, tail: float = 0.1, cont: bool = False) -> Slide:  # noqa: ANN001, N802
+        """cont = 前の絵と同じ画面の続き。頭 (t=0) から出ている部品を、消えて出直さず出たままにする (オーナー 12-28「ちらつき」)"""
         ls = [(w, txt, what) for _, w, txt, what in rows[ids.index(a): ids.index(b) + 1]]
-        return Slide(sid, "", head, ls, build(lambda L, word, lead=0.0: at_word(sid, L, ls[L][1], word, lead)), tail=tail)
+        parts = build(lambda L, word, lead=0.0: at_word(sid, L, ls[L][1], word, lead))
+        if cont:
+            parts = [still(x) for x in parts]
+        return Slide(sid, "", head, ls, parts, tail=tail)
 
     return S
+
+
+_HEAD0 = re.compile(r'^(<div class="abs[^>]*?)data-fx="[^"]*"([^>]*?data-t="0(?:\.0+)?")')
+
+
+def still(part: str) -> str:
+    """頭 (t=0) から出る部品を、出す動き無しで初めから出ている形にする"""
+    return _HEAD0.sub(r'\1data-fx="none"\2', part, count=1)
 
 
 def box(text: str, x: int, y: int, w: int, color: str = GOLD, size: int = 48, sub: str = "", **kw) -> str:

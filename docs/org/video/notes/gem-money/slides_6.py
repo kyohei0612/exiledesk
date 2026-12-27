@@ -197,7 +197,7 @@ S7_SOCKET = S("6-11-orbs", "", "6-11", "6-12", lambda w: [
     *[P(f'<div style="width:{IC - 2}px;height:{IROWS * IC - 2}px;border-radius:6px;background:{RED}55;box-shadow:0 0 18px {RED}"></div>',
         IX + 7 + c * IC, IY + 54, L=1, o=w(1, "ヴァール", 0.6) + 0.08 * c, fx="fade", d=0.25, se="none", ok="持ち物の列を光らせる早送り") for c in range(ICOLS)],
     chip("▶▶ 55 個ぜんぶ コラプト", IX + 40, IY + 330, RED, fg="#fff", size=34, L=1, o=w(1, "ヴァール", 0.6)),
-])
+], cont=True)  # 前の絵と同じ画面の続き: 頭から出たまま (オーナー 12-28「ちらつき」)
 
 
 def sorted_tab(title: str, color: str, x: int, n: int, cols: int, gray: bool = False, y: int = 200, **kw) -> str:
