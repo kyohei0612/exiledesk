@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| ヴァールの天秤の品質 23% を 10% に・「先に買う · 当たり用に残す」の 1 行と助言 (A-31・A-31s・A-32、オーナー 12-28「出して たてて」・見た目 OK 済み、Web とアプリ) | b7db12dc2・a761d0877・0437cbf90 | ヴァールの天秤の、ヴァールオーブで品質 23% になる率を約 10% に直しました。前の約 1.1% は間違いで、実際に打った結果と合っていませんでした。答えの下に「先に買う」額と「当たり用に残す」額も分けて出るので、当たりが多い時の結晶や仕上げの原石の分まで見て予算を決められます。 | Vaal Scales now uses about a 10% chance for a Vaal Orb to give 23% quality. The previous 1.1% was wrong and did not match real results. The answer also splits your budget into what to buy first and what to keep for hits, so you can plan for crystals and finishing Uncut Gems. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
