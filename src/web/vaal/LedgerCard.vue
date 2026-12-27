@@ -24,7 +24,6 @@ import { cantText, overBudget, triesEn } from "./route-text";
 import { materialPayOf, payTotalText, payWords } from "../../views/gem-corrupt/material-use";
 import { setUnitOf, unitOf } from "./unit-memory";
 import NumStep from "../../components/NumStep.vue";
-import UnitPick, { type UnitChoice } from "./UnitPick.vue";
 import type { OtherCostCur } from "../../views/gem-corrupt/other-cost";
 import { vaalCur } from "./vaal-cur";
 
@@ -112,8 +111,7 @@ function onUsedOut(key: QtyKey, ev: FocusEvent): void {
 const OTHER_CUR_UI = "vaal-ledger-other-cur";
 const otherCur = computed<OtherCostCur>(() => L.ledger.value.otherCost?.c ?? (unitOf(OTHER_CUR_UI) === "chaos" ? "chaos" : "divine"));
 const setOther = (x: number | null): void => L.setOtherCost(x, otherCur.value);
-function pickOtherCur(c: UnitChoice): void {
-  const cur: OtherCostCur = c === "chaos" ? "chaos" : "divine";
+function pickOtherCur(cur: OtherCostCur): void {
   setUnitOf(OTHER_CUR_UI, cur);
   const o = L.ledger.value.otherCost;
   if (o) L.setOtherCost(o.v, cur); // 欄の数はそのまま、単位だけ替える (ほかの額の欄と同じ、オーナー 12-22)
@@ -165,7 +163,13 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
             <!-- その他経費 (A-35 12-28)。売れた物の「その他 (外れの生存品など)」とは別の名前。欄はいつも出ている (打っても行が動かない) -->
             <tr data-vaal-other-cost>
               <td>{{ tr("その他経費", "Other costs") }}<div class="vw-dim">{{ tr("装備・指輪など、上に無い出費 (既定 0)", "Gear, rings and other spending not listed above (default 0)") }}</div></td>
-              <td colspan="3" class="vw-num whitespace-nowrap" :data-k="tr('その他経費', 'Other costs')"><span class="vw-moneyin"><NumStep width="w-20" :model-value="v.ledger.ledger.value.otherCost?.v ?? null" placeholder-text="0" :class="{ 'vw-hand': v.ledger.ledger.value.otherCost != null }" @update:model-value="setOther" /><UnitPick :model-value="otherCur" ui="vaal-ledger-other-cur" :label="tr('その他経費の単位', 'Other costs currency')" @update:model-value="pickOtherCur" /></span></td>
+              <!-- 上の行と同じ形 (オーナー 12-28「UI同じ大きさとかにしてなんか目立つなその他経費」): 単位は単価の列に「上で直す」と同じ小さい字、額は使った数の列に同じ欄と × -->
+              <td class="vw-num" :data-k="tr('単価', 'Each')"><span class="vw-mat-v vw-cellm"><button type="button" class="vw-lnk" data-ui="vaal-ledger-other-cur" :aria-label="tr('その他経費の単位 (押すとカオス / 神が替わる)', 'Other costs currency (click to switch chaos / divine)')" @click="pickOtherCur(otherCur === 'divine' ? 'chaos' : 'divine')">{{ currencyJa(otherCur) }} ▾</button></span></td>
+              <td />
+              <td class="vw-num whitespace-nowrap" :data-k="tr('その他経費', 'Other costs')">
+                <NumStep width="w-16" :model-value="v.ledger.ledger.value.otherCost?.v ?? null" placeholder-text="0" :class="{ 'vw-hand': v.ledger.ledger.value.otherCost != null }" @update:model-value="setOther" />
+                <button type="button" class="vw-x" :class="{ off: v.ledger.ledger.value.otherCost == null }" :disabled="v.ledger.ledger.value.otherCost == null" data-ui="vaal-ledger-other-clear" @click="setOther(null)">×</button>
+              </td>
               <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(E.other.value) }}<small class="vw-pay">{{ "\u00a0" }}</small></td>
             </tr>
             <tr class="vw-tot"><td>{{ tr("費用合計", "Total cost") }}</td><td /><td /><td /><td class="vw-num">{{ stop ? "—" : amt(E.totals.value.cost) }}</td></tr>
