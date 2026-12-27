@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| ヴァールの天秤の抽選を実物に合わせる (ヴァールの品質は 1〜23% の引き直し)・道を足して消す・道の一覧・出品なし・結晶の本数・前提の行に結晶の当たり (A-31・A-31b・A-32・A-34・A-35・A-36・U-49g、スイッチ無し、見た目 OK オーナー 12-27)。Web とアプリの両方 (同じ部品)、server/live は無し | 56fece319・9fecb8aab・bd6ccd7f5・487ce2617・7ebfb9e5b・2049511e9 | ヴァールの天秤の確率を、実際に打った結果に合わせて直しました。ヴァールオーブで品質 23% になる率は約 1.1% です。「自作して、レベル +1 は売り、品質 23% は結晶」の道を足し、レベル +1 に結晶を打つ道は外しました。全部の道の収支がいつも並び、「出品なし」のジェムは売れない物として数えます。 | Vaal Scales odds now match real results: a Vaal Orb gives 23% quality about 1.1% of the time. Added a route that sells +1 level gems and uses crystals only on 23% quality ones, and removed the routes that used crystals on +1 level gems. Every route's profit is now always listed, and gems marked as not listed count as unsellable. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
