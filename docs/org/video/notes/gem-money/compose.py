@@ -101,7 +101,7 @@ def overlay(speaker: str, text: str, mouth: int) -> tuple[np.ndarray, np.ndarray
         short_characters(img, ln, mouth)
         short_telop(img, ln)
     else:
-        _telop(img, ln, compact=True)  # type: ignore[arg-type]
+        gem_telop(img, ln)
         _busts(img, ln, mouth)  # type: ignore[arg-type]
     if LOW:
         img = img.resize((W, H), Image.LANCZOS)
@@ -128,6 +128,58 @@ def short_characters(img, ln, mouth: int) -> None:  # noqa: ANN001
             im.putalpha(im.getchannel("A").point(lambda a: int(a * 0.75)))
         x = CHAR_X[0] if speaker == "metan" else CHAR_X[1] - im.width
         img.alpha_composite(im, (x, CHAR_TOP))  # 上 (顔) をそろえる。足は画面の下の枠
+
+
+def telop_rows(text: str) -> list[str]:
+    """字幕を 1 行か 2 行に分ける (共通の draw_emphasis_text の分け方と同じ: 40px で幅を超えたら真ん中に近い句読点で)"""
+    from PIL import Image, ImageDraw  # noqa: PLC0415
+    from poe2tube.render.draw import font  # noqa: PLC0415
+    from poe2tube.render.overlay_fx import tight_spaces  # noqa: PLC0415
+
+    text = tight_spaces(text)
+    d = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    if d.textlength(text, font=font(40)) <= TELOP_MAX_W:
+        return [text]
+    cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in "。、！？" and text[i + 1] not in "」』、。！？"]
+    if not cuts:
+        return [text]
+    k = min(cuts, key=lambda i: abs(i - len(text) / 2))
+    return [text[:k], text[k:]]
+
+
+TELOP_MAX_W = 1920 - 240 - (360 - 90)  # 共通の _telop(compact) と同じ幅
+TELOP_2 = (38, 997, 1039)  # 2 行の時の字の大きさと各行の中心 y (名札の下 968 と枠の下 1062 の間に収める、ブラック 12-28 ①)
+
+
+def gem_telop(img, ln, text_only: bool = False) -> list[tuple[int, int, int, int]]:  # noqa: ANN001
+    """共通の _telop(compact) の写し。2 行の字幕だけ、行を名札 (四国めたん・ずんだもん) の下へ下げて少し小さくする
+    (12-28 ブラック ①「5:57 の字幕の 1 行目が名札に重なる」。共通の部品は触らない)。
+    text_only = 字だけ描く (見張り用)。返す物 = 名札の箱と枠の内側 (見張り用)。"""
+    from PIL import ImageDraw  # noqa: PLC0415
+    from poe2tube.render.draw import WHITE, pill  # noqa: PLC0415
+    from poe2tube.render.frame import FOOT_FONT, FOOT_TELOP_H  # noqa: PLC0415
+    from poe2tube.render.overlay_fx import draw_emphasis_text  # noqa: PLC0415
+
+    w, h = img.size
+    th, size, bottom = FOOT_TELOP_H, FOOT_FONT, 18
+    y0 = h - th - (bottom - 20)
+    color = (46, 160, 67) if ln.speaker == "zundamon" else (214, 90, 160)
+    left = 360
+    frame = (60, y0, w - 60, h - bottom)
+    if text_only:
+        name_box = (left, y0 - 24, left + 200, y0 + 18)
+    else:
+        ImageDraw.Draw(img).rounded_rectangle(frame, 24, fill=WHITE, outline=color, width=5)
+        name_box = pill(img, (left, y0 - 24), "ずんだもん" if ln.speaker == "zundamon" else "四国めたん", color, size=24)
+    cx = (left + 40 + w - 60) // 2
+    rows = telop_rows(ln.text)
+    if len(rows) == 1:
+        draw_emphasis_text(img, rows[0], (cx, y0 + (h - bottom - y0) // 2 - 2), TELOP_MAX_W, size, split=False)
+    else:
+        s, c1, c2 = TELOP_2
+        for row, cy in zip(rows, (c1, c2)):
+            draw_emphasis_text(img, row, (cx, cy), TELOP_MAX_W, s, split=False)
+    return [name_box, (frame[0] + 5, frame[1] + 5, frame[2] - 5, frame[3] - 5)]
 
 
 def short_telop(img, ln) -> None:  # noqa: ANN001

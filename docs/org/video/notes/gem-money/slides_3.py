@@ -14,6 +14,7 @@ import random
 
 from anim_kit import P, ic
 from kit import BLUE, GOLD, GREEN, RED, big, box, chip, shot, slides_of
+from shots import ANSWER, BUDGET, GEM_CARD, LEDGER_HEAD, PRICE_COLS, PRICE_ROWS, ROUTE_COLS, ROUTE_ROWS, Grid, note
 
 S = slides_of("3")
 FULL = "vaal-full-open"  # 道の欄と「他の結果も見る」「収支をつける」を開いた全体 (タブの帯は y 1350〜1390 にあるので避ける)
@@ -45,30 +46,54 @@ def row_glow(row: tuple[int, int, int, int], color: str, **kw) -> str:
              int(RX + 3 + x1 * RS - 6), int(RY + 3 + y1 * RS - 3), ok="撮影の行に重ねる光る枠", **kw)
 
 
+# 3-1・3-2 は話している所だけ大きく (ブラック 12-28 ②)。売値の 3 欄 → 答え → 道の一覧 → 収支をつける の順に出す。
+SC = 2.4  # 撮影の 1 倍の画素 → 画面の px (字は 14〜16px → 34〜38px)
+G_GEM = Grid(*GEM_CARD, x=90, y=120, scale=SC)
+G_PRICE = Grid(PRICE_COLS, PRICE_ROWS, x=90, y=300, scale=SC)
+G_BUDGET = Grid(*BUDGET, x=90, y=120, scale=SC)
+G_ANSWER = Grid(*ANSWER, x=90, y=130, scale=2.0)
+G_ROUTE = Grid(ROUTE_COLS, ROUTE_ROWS, x=90, y=420, scale=SC)
+G_LEDGER = Grid(*LEDGER_HEAD, x=90, y=735, scale=2.0)
+
+
+PRICE_Y = [290, 470, 690]  # 売値の 3 行の置き場 (行ごとに別の枠、間 24px)
+
+
+def price_row(r: int, **kw) -> str:
+    """売値の 1 行 (名前・説明 / 値の欄)"""
+    return Grid(PRICE_COLS, [PRICE_ROWS[r]], x=90, y=PRICE_Y[r], scale=1.9).html(**{"fx": "fade", "d": 0.35, **kw})
+
+
 S1_VAAL = S("3-01-vaal", "", "3-1", "3-1", lambda w: [
-    # 頭: 大きな「③」と題 → 天秤のジェム選び・売値の 3 行・予算の欄
+    # 頭: 大きな「③」と題 → 天秤のジェム選び → 売値の 3 行 (1 行ずつ) → 予算の欄
     big("③", 0, 110, 1920, size=240, color="#c9a95a", t=0.0, out_L=0, out_o=w(0, "ジェムを選んで", -0.7), se="chapter"),
     big("ヴァールの天秤", 0, 480, 1920, size=110, t=0.2, out_L=0, out_o=w(0, "ジェムを選んで", -0.7), se="none"),
-    chip("③ ヴァールの天秤", 60, 50, "#3a3022", fg="#ffe27a", size=30, L=0, o=w(0, "ジェムを選んで", -0.1), fx="fade", d=0.3, se="none"),
-    shot(FULL, GEM_BOX, 100, 140, 1200, note="", L=0, o=w(0, "ジェムを選んで", -0.5), fx="up", se="none"),
-    chip("ジェムを選ぶ", 1340, 150, GOLD, size=40, L=0, o=w(0, "ジェムを選んで", 0.1)),
-    shot(FULL, PRICE_BOX, 100, 250, 1200, L=0, o=w(0, "レベル 21"), fx="up", se="none"),
-    box("売値を 3 つ", 1340, 300, 500, size=44, sub="レベル 21・品質 23%・完成品", L=0, o=w(0, "レベル 21", 0.1), fx="up"),
-    shot(FULL, BUDGET_BOX, 100, 610, 700, note="", L=0, o=w(0, "予算"), fx="up", se="none"),
-    chip("予算を入れる", 840, 620, GOLD, size=40, L=0, o=w(0, "予算", 0.1)),
+    chip("③ ヴァールの天秤", 60, 50, "#3a3022", fg="#ffe27a", size=30, L=0, o=w(0, "ジェムを選んで", -0.5), fx="fade", d=0.3, se="none"),
+    note(1430, 56, L=0, o=w(0, "ジェムを選んで", -0.5)),
+    G_GEM.html(L=0, o=w(0, "ジェムを選んで", -0.5), out_L=0, out_o=w(0, "予算", -0.2)),
+    chip("ジェムを選ぶ", 860, 150, GOLD, size=40, L=0, o=w(0, "ジェムを選んで", 0.1), out_L=0, out_o=w(0, "予算", -0.2)),
+    chip("売値を 3 つ ↓", 1240, 150, GOLD, size=40, L=0, o=w(0, "レベル 21", -0.1), out_L=0, out_o=w(0, "予算", -0.2)),
+    price_row(0, L=0, o=w(0, "レベル 21", -0.2)),
+    price_row(1, L=0, o=w(0, "品質 23%", -0.2)),
+    price_row(2, L=0, o=w(0, "完成品", -0.2)),
+    G_BUDGET.html(L=0, o=w(0, "予算", -0.1), fx="fade", d=0.3),
+    chip("予算を入れる", 1280, 150, GOLD, size=40, L=0, o=w(0, "予算", 0.1)),
 ])
 
 S2_ROUTES = S("3-02-routes", "", "3-2", "3-2b", lambda w: [
     head3(),
-    shot(FULL, ROUTE_BOX, RX, RY, RW, t=0.2, fx="up", se="plaque"),  # 頭から (12-28 頭が空になる所の直し)
-    chip("3 つの道 (もうかる順)", RX, 545, GOLD, size=40, L=0, o=w(0, "もうかる順")),
-    P('<div style="font-size:26px;font-weight:700;color:#b8a888;line-height:1.4">この例は品質 23% が 0 個<br>→ 上の 2 つは同じ +6.1 神</div>',
-      640, 542, L=0, o=w(0, "もうかる順", 0.4), fx="fade", d=0.4, se="none"),
-    row_glow(ROW2, GOLD, L=0, o=w(0, "今日の道"), fx="fade", d=0.3, pulse=True, se="none"),
-    chip("◀ 今日の道", 1525, 336, GOLD, size=36, L=0, o=w(0, "今日の道", 0.1)),
-    ask(1580, 560, L=1, o=0.1, fx="pop", out_L=2, out_o=0.0, se="none"),
-    shot(FULL, LEDGER_BOX, RX, 670, RW, note="", L=2, o=w(2, "収支をつける", -0.3), fx="up", se="none"),
-    chip("使い方は 実践編で", RX, 750, "#3a3022", fg="#ffe27a", size=36, L=2, o=w(2, "実践編")),
+    note(1430, 56, t=0.0),
+    # 答え (選んだ道と +6.1 神) → 道の一覧 3 行 (もうかる順、今日の道が光る) → 収支をつける
+    G_ANSWER.html(t=0.2, se="plaque"),
+    G_ROUTE.html(L=0, o=w(0, "3 つの道", -0.3)),
+    chip("3 つの道 (もうかる順)", 1340, 150, GOLD, size=40, L=0, o=w(0, "もうかる順")),
+    P('<div style="font-size:30px;font-weight:700;color:#cbbd9c;line-height:1.45">この例は品質 23% が 0 個<br>→ 上の 2 つは同じ +6.1 神</div>',
+      1340, 250, L=0, o=w(0, "もうかる順", 0.4), fx="fade", d=0.4, se="none"),
+    G_ROUTE.glow(r=(1, 1), color=GOLD, pulse=True, L=0, o=w(0, "今日の道")),
+    chip("◀ 今日の道", G_ROUTE.x + G_ROUTE.width + 30, G_ROUTE.row_y(1) + 8, GOLD, size=36, L=0, o=w(0, "今日の道", 0.1)),
+    big("？", 1640, 630, 200, size=150, color=GOLD, L=1, o=0.1, fx="pop", out_L=2, out_o=0.0, se="none"),
+    G_LEDGER.html(L=2, o=w(2, "収支をつける", -0.3), fx="fade", d=0.3),
+    chip("使い方は 実践編で", G_LEDGER.x + G_LEDGER.width + 30, 760, "#3a3022", fg="#ffe27a", size=36, L=2, o=w(2, "実践編")),
 ])
 
 # --- 種の線 (自分で描く図) ---------------------------------------------------------

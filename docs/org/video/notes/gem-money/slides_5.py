@@ -7,6 +7,7 @@
 
 from anim_kit import P, ic
 from kit import BLUE, GOLD, GREEN, RED, big, box, chdoor, chip, shot, slides_of, stamp, xmark
+from shots import ROUTE_COLS, ROUTE_ROWS, Grid, note
 
 S = slides_of("5")
 GRAY = "#8a8478"
@@ -106,9 +107,14 @@ def seg(text: str, x: int, y: int, w: int, color: str, fg: str = "#111", inner: 
              f'display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:{fg}">{inner}{text}</div>', x, y, **kw)
 
 
+def rgrid(x: int, y: int) -> Grid:
+    """天秤の道の一覧 3 行を大きく (名前・最も得・収支の列だけ、ブラック 12-28 ②)"""
+    return Grid(ROUTE_COLS, ROUTE_ROWS, x=x, y=y, scale=2.4)
+
+
 def routes(x: int, y: int, **kw) -> str:
     """天秤の道の一覧 (3 行)"""
-    return shot("vaal-full", ROUTES_BOX, x, y, SHOT_W, **{"fx": "fade", "d": 0.4, **kw})
+    return rgrid(x, y).html(**{"fx": "fade", "d": 0.4, **kw})
 
 
 def route_row(x: int, y: int, row_y: int) -> tuple[int, int, int, int]:
@@ -251,15 +257,16 @@ S6_BARS = S("5-22-bars", "そのまま売る？ 結晶を打つ？", "5-22", "5-
 ])
 
 # ---- 5-25 天秤にもその道が無い
-RY = 430
+RY = 400
 R3 = route_row(210, RY, 1033)
 S7_ROUTES = S("5-25-routes", "天秤の道は 3 つ", "5-25", "5-25", lambda w: [
     box("レベル +1 に結晶", 120, 230, 620, GREEN, size=44, sub="1 個あたり ほぼ 0 神", L=0, o=0.1, fx="up", se="none"),
     xmark(610, 245, 120, L=0, o=w(0, "打つ意味"), ok="札に打つ ✕"),
     routes(210, RY, L=0, o=w(0, "天秤")),
+    note(1430, 56, L=0, o=w(0, "天秤")),
     P(f'<div class=serif style="width:900px;border:3px dashed {GRAY};border-radius:12px;padding:14px 24px;font-size:36px;font-weight:900;color:#9a9080;'
-      f'background:rgba(20,16,11,.6)"><s>レベル +1 に結晶を打つ道</s></div>', 210, 690, L=0, o=w(0, "その道"), fx="fade", d=0.4, se="none"),
-    stamp("無い", 1180, 680, L=0, o=w(0, "道が無い", 0.2)),
+      f'background:rgba(20,16,11,.6)"><s>レベル +1 に結晶を打つ道</s></div>', 210, 720, L=0, o=w(0, "その道"), fx="fade", d=0.4, se="none"),
+    stamp("無い", 1200, 730, L=0, o=w(0, "道が無い", 0.2)),
 ])
 
 # ---- 5-26〜5-29 主役と、23% が出たら
@@ -303,10 +310,11 @@ B3 = route_row(210, BY, 1033)
 S10_BUY = S("5-33-buy", "品質 23% を買って結晶する道", "5-33", "5-34", lambda w: [
     ask(900, 400, 140, L=0, o=0.1, out_L=1, out_o=0.0),
     routes(210, BY, L=1, o=0.5),
-    glow(B3[0], B3[1], B3[2], B3[3], GOLD, L=1, o=w(1, "買って結晶"), ok="天秤の行が光る (撮影に重ねる)"),
-    chip("安く売っていたら → 買って結晶を打つ道も", 210, 520, GREEN, size=40, L=1, o=w(1, "安く")),
-    chip("高いとマイナス", 210, 620, RED, fg="#fff", size=40, L=1, o=w(1, "高いと")),
-    box("天秤で確かめて、収支がいちばん良い道を選ぶ", 210, 720, 1200, GOLD, size=44, L=1, o=w(1, "天秤で"), fx="fade", d=0.4, se="plaque"),
+    note(1430, 56, L=1, o=0.5),
+    rgrid(210, BY).glow(r=(2, 2), color=GOLD, L=1, o=w(1, "買って結晶")),
+    chip("安く売っていたら → 買って結晶を打つ道も", 210, 570, GREEN, size=40, L=1, o=w(1, "安く")),
+    chip("高いとマイナス", 1150, 570, RED, fg="#fff", size=40, L=1, o=w(1, "高いと")),
+    box("天秤で確かめて、収支がいちばん良い道を選ぶ", 210, 700, 1200, GOLD, size=44, L=1, o=w(1, "天秤で"), fx="fade", d=0.4, se="plaque"),
 ])
 
 SLIDES = [S1_DOOR, S2_TREE, S3_CRYSTAL, S4_TREES, S5_FORMULA, S6_BARS, S7_ROUTES, S8_STAR, S9_RISK, S10_BUY]

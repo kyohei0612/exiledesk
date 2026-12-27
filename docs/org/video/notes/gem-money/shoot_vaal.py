@@ -56,7 +56,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         br = p.chromium.launch(channel="chrome")
-        pg = br.new_page(viewport={"width": 1920, "height": 1080}, locale="ja-JP")
+        pg = br.new_page(viewport={"width": 1920, "height": 1080}, locale="ja-JP", device_scale_factor=2)  # 2 倍で撮る (ブラック 12-28 ②「倍率を上げて」。並びは 1 倍と同じ、画素だけ 2 倍)
         pg.goto(URL, wait_until="networkidle", timeout=60000)
         pg.get_by_role("button", name="日本語").last.click()  # 初めての人の言語の窓
         pg.wait_for_timeout(400)

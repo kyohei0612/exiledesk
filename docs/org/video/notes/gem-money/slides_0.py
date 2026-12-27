@@ -128,6 +128,15 @@ S03 = S("0-03-loop", "", "0-3", "0-3", lambda w: [
 # ---- 0-4・0-5 すぐ売る ✕ → 寝ている間に売れていく ----
 S04 = S("0-04-sleep", "", "0-4", "0-5", lambda w: [
     box("すぐ売って すぐもうかる？", 510, 120, 900, BLUE, size=56, L=0, o=0.1),
+    # 頭: 前の絵の流れ (コネる → 出品して寝る → 売れた → またコネる) を薄く残す (ブラック 12-28 ③「札 1 枚で寂しい」)
+    P('<div style="opacity:.42;display:grid;grid-template-columns:360px 80px 360px;row-gap:26px;align-items:center;text-align:center;'
+      'font-family:serif;font-size:40px;font-weight:900;color:#f0e2bd">'
+      '<div style="border:3px solid #c9a95a;border-radius:14px;padding:16px">コネる</div><div style="font-size:50px">→</div>'
+      '<div style="border:3px solid #5a8adf;border-radius:14px;padding:16px">出品して寝る</div>'
+      '<div style="font-size:50px">↑</div><div></div><div style="font-size:50px">↓</div>'
+      '<div style="border:3px solid #c9a95a;border-radius:14px;padding:16px">またコネる</div><div style="font-size:50px">←</div>'
+      '<div style="border:3px solid #4caf6a;border-radius:14px;padding:16px">売れた</div></div>',
+      560, 300, t=0.0, fx="fade", d=0.3, se="none", out_L=1, out_o=w(1, "寝ている間", -0.6)),
     xmark(880, 90, size=170, L=1, o=w(1, "じゃないの", -0.2), ok="札に打つ ✕"),
     moon(150, x=170, y=470, L=1, o=w(1, "寝ている間", -0.4), fx="fade", se="none"),
     P('<div class=serif style="font-size:46px;font-weight:900;color:#cfe0ff;letter-spacing:6px">Zzz…</div>', 160, 650,

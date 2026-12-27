@@ -219,99 +219,6 @@
    "spoken": "たいていはね。なぜそう分けるのかは、あとで計算の章で話すわね。"
   }
  ],
- "3-01-vaal": [
-  {
-   "wav": "cache/voice/metan_6b65d2513e13d8748968.wav",
-   "sec": 7.439,
-   "spoken": "ここでエグザイルデスクのヴァールの天秤よ。ジェムを選んで、レベル21、品質23%、完成品の3つの売値と、予算を入れるの。",
-   "joined": [
-    "ニジュウイチ",
-    "ニジュウサンパアセント"
-   ]
-  }
- ],
- "3-02-routes": [
-  {
-   "wav": "cache/voice/metan_1f8964a37d2b8a5bd668.wav",
-   "sec": 9.513,
-   "spoken": "すると答えの下に、作り方と売り方の組み合わせ、3つの道の収支が並ぶわ。もうかる順に並ぶの。今日の道は、レベルプラス1は売り、品質23%は結晶、ね。",
-   "joined": [
-    "ニジュウサンパアセントワ"
-   ]
-  },
-  {
-   "wav": "cache/voice/zundamon_3e4d9039d6ed2cd0118c.wav",
-   "sec": 2.229,
-   "spoken": "収支って、自分でもつけられるのだ？"
-  },
-  {
-   "wav": "cache/voice/metan_ef4e617193f701956815.wav",
-   "sec": 5.801,
-   "spoken": "ええ。実際にやった数は、収支をつける、という欄に入れられるわ。使い方は実践編で見せるわね。",
-   "joined": [
-    "トイウ"
-   ]
-  }
- ],
- "3-03-lines": [
-  {
-   "wav": "cache/voice/zundamon_b6cb969b2ddd99cc5831.wav",
-   "sec": 2.581,
-   "spoken": "続けたら、50神より減らなくなるのだ？"
-  },
-  {
-   "wav": "cache/voice/metan_db6f263cfe588a60bc6b.wav",
-   "sec": 7.855,
-   "spoken": "言い切れないの。例の値段と推定の確率で何万回も試すと、10晩続けた後に、種が最初より減っているのは、100回に4回くらい。"
-  },
-  {
-   "wav": "cache/voice/zundamon_0ae1014d8df59046d9fe.wav",
-   "sec": 1.461,
-   "spoken": "思ったより少ないのだ。"
-  },
-  {
-   "wav": "cache/voice/metan_b493f4a9cb711bd66c95.wav",
-   "sec": 4.399,
-   "spoken": "長く続けるほど減りにくくなるわ。でも赤字の夜は、よばんに1回くらいあるの。"
-  },
-  {
-   "wav": "cache/voice/zundamon_947eeeb166629b3f4edf.wav",
-   "sec": 1.493,
-   "spoken": "えっ、そんなにあるのだ？"
-  },
-  {
-   "wav": "cache/voice/metan_c47dd7088b0692409116.wav",
-   "sec": 6.271,
-   "spoken": "ええ。途中で40神より減る事も、5回に1回くらい。だから負けた夜があっても、慌てなくていいのよ。"
-  }
- ],
- "3-05-price": [
-  {
-   "wav": "cache/voice/metan_e93b0f0d70d4106154c1.wav",
-   "sec": 5.21,
-   "spoken": "それと、レベル21の値段にも気をつけて。2神安くなるだけで、ずっと減りやすくなるの。",
-   "joined": [
-    "ニジュウイチノ"
-   ]
-  },
-  {
-   "wav": "cache/voice/zundamon_c3b3b21a157e10c0a39f.wav",
-   "sec": 1.803,
-   "spoken": "どれくらい減りやすくなるのだ？"
-  },
-  {
-   "wav": "cache/voice/metan_c736c83e11d58d4a4184.wav",
-   "sec": 6.97,
-   "spoken": "30晩続けた後に、半分くらいは、種が最初より減っている計算よ。値段が下がったら手を止めて、天秤で見直してね。"
-  }
- ],
- "3-06-oni": [
-  {
-   "wav": "cache/voice/metan_9a4df340d813590e03fc.wav",
-   "sec": 7.427,
-   "spoken": "鬼バナナから一言。外れたから取り返そうと、予算を決めずに続けるのはだめ。1晩20回で止める。これだけは守ってね。"
-  }
- ],
  "4-01-pick": [
   {
    "wav": "cache/voice/zundamon_03910116e25772b1ae7a.wav",
@@ -912,6 +819,86 @@
    "wav": "cache/voice/zundamon_2ed13cd0979b35a78242.wav",
    "sec": 2.123,
    "spoken": "クラフト、少しずつやってみるのだ！"
+  }
+ ],
+ "3-01-vaal": [
+  {
+   "wav": "cache/voice/metan_6b65d2513e13d8748968.wav",
+   "sec": 7.439,
+   "spoken": "ここでエグザイルデスクのヴァールの天秤よ。ジェムを選んで、レベル21、品質23%、完成品の3つの売値と、予算を入れるの。"
+  }
+ ],
+ "3-02-routes": [
+  {
+   "wav": "cache/voice/metan_1f8964a37d2b8a5bd668.wav",
+   "sec": 9.513,
+   "spoken": "すると答えの下に、作り方と売り方の組み合わせ、3つの道の収支が並ぶわ。もうかる順に並ぶの。今日の道は、レベルプラス1は売り、品質23%は結晶、ね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3e4d9039d6ed2cd0118c.wav",
+   "sec": 2.229,
+   "spoken": "収支って、自分でもつけられるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_ef4e617193f701956815.wav",
+   "sec": 5.801,
+   "spoken": "ええ。実際にやった数は、収支をつける、という欄に入れられるわ。使い方は実践編で見せるわね。"
+  }
+ ],
+ "3-03-lines": [
+  {
+   "wav": "cache/voice/zundamon_b6cb969b2ddd99cc5831.wav",
+   "sec": 2.581,
+   "spoken": "続けたら、50神より減らなくなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_db6f263cfe588a60bc6b.wav",
+   "sec": 7.855,
+   "spoken": "言い切れないの。例の値段と推定の確率で何万回も試すと、10晩続けた後に、種が最初より減っているのは、100回に4回くらい。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0ae1014d8df59046d9fe.wav",
+   "sec": 1.461,
+   "spoken": "思ったより少ないのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_b493f4a9cb711bd66c95.wav",
+   "sec": 4.399,
+   "spoken": "長く続けるほど減りにくくなるわ。でも赤字の夜は、よばんに1回くらいあるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_947eeeb166629b3f4edf.wav",
+   "sec": 1.493,
+   "spoken": "えっ、そんなにあるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c47dd7088b0692409116.wav",
+   "sec": 6.271,
+   "spoken": "ええ。途中で40神より減る事も、5回に1回くらい。だから負けた夜があっても、慌てなくていいのよ。"
+  }
+ ],
+ "3-05-price": [
+  {
+   "wav": "cache/voice/metan_e93b0f0d70d4106154c1.wav",
+   "sec": 5.21,
+   "spoken": "それと、レベル21の値段にも気をつけて。2神安くなるだけで、ずっと減りやすくなるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c3b3b21a157e10c0a39f.wav",
+   "sec": 1.803,
+   "spoken": "どれくらい減りやすくなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c736c83e11d58d4a4184.wav",
+   "sec": 6.97,
+   "spoken": "30晩続けた後に、半分くらいは、種が最初より減っている計算よ。値段が下がったら手を止めて、天秤で見直してね。"
+  }
+ ],
+ "3-06-oni": [
+  {
+   "wav": "cache/voice/metan_9a4df340d813590e03fc.wav",
+   "sec": 7.427,
+   "spoken": "鬼バナナから一言。外れたから取り返そうと、予算を決めずに続けるのはだめ。1晩20回で止める。これだけは守ってね。"
   }
  ]
 }

@@ -11,6 +11,7 @@
 from anim_kit import P, ic
 from kit import BLUE, GOLD, GREEN, PINK, RED, arrow, big, box, chdoor, chip, shot, slides_of, stamp, xmark
 from slides_7 import doll, gold, img, in_slot, item, listing, night, orb, purse, ring_icon, seq, sky, spot
+from shots import HISTORY_BTN, LEDGER_HEAD, SOLD_COLS, SOLD_ROWS, USED_COLS, USED_ROW0, USED_ROWS, Grid, note
 
 S = slides_of("6")
 GRAY = "#8a8478"
@@ -404,26 +405,33 @@ S12_COUNT = S("6-22-count", "", "6-22", "6-22", lambda w: [
     chip("コネた分の収支が ひと目で分かる", 700, 640, GREEN, size=38, L=0, o=w(0, "ひと目で")),
 ])
 
-AT = (60, 50, 1342)  # 収支をつけるの撮影の置き場 (x, y, 幅)
+# 6-23〜6-25 収支をつける: 表を部分ごとに大きく (ブラック 12-28 ②)。見出し → 売れた物 → その他 → 使った物 → 売値 → 履歴のボタン
+L_HEAD = Grid(*LEDGER_HEAD, x=90, y=90, scale=2.0)
+L_SOLD = Grid(SOLD_COLS, SOLD_ROWS, x=90, y=220, scale=2.4)
+L_USED = Grid(USED_COLS, USED_ROWS, x=90, y=200, scale=2.0, row_cols={0: USED_ROW0})
+L_BTN = Grid(*HISTORY_BTN, x=1000, y=724, scale=2.2)
+RX6 = 1530  # 右の札の左
 S13_LEDGER = S("6-23-ledger", "", "6-23", "6-25", lambda w: [
-    shot(VSHOT, LEDGER, *AT, t=0.0, fx="fade", d=0.3, se="none"),
-    spot(LEDGER, AT, 272, 2295, 1683, 2323, L=0, o=0.1, out_L=1, out_o=0.0),
-    box("天秤の「収支をつける」", 1430, 60, 440, GOLD, size=30, L=0, o=0.1, out_L=2, out_o=0.0),
-    # 6-24 売れた物 → その他 (失敗品) → 使った数 (期待値) のうち違う所だけ
-    spot(LEDGER, AT, 1412, 2824, 1502, 2964, GREEN, L=1, o=w(1, "売れた物", -0.1), out_L=2, out_o=0.0),
-    box("売れた数を入れる", 1430, 520, 440, GREEN, size=30, L=1, o=w(1, "売れた物"), out_L=2, out_o=0.0),
-    spot(LEDGER, AT, 268, 2968, 1686, 3008, "#d8c8a4", L=1, o=w(1, "失敗品", -0.1)),
-    box("その他 ＝ 失敗品の<br>数と売値", 1430, 640, 440, GRAY, size=30, L=1, o=w(1, "失敗品")),
-    spot(LEDGER, AT, 1414, 2452, 1520, 2738, BLUE, L=1, o=w(1, "使った素材", -0.1), out_L=1, out_o=w(1, "違う所だけ", -0.1)),
-    box("使った数は<br>期待値で入っている", 1430, 230, 440, BLUE, size=30, L=1, o=w(1, "使った素材"), out_L=2, out_o=0.0),
-    spot(LEDGER, AT, 1414, 2650, 1520, 2687, AMBER, L=1, o=w(1, "違う所だけ")), spot(LEDGER, AT, 1414, 2698, 1520, 2735, AMBER, L=1, o=w(1, "違う所だけ", 0.15)),
-    box("違う所だけ直す", 1430, 390, 440, AMBER, size=30, L=1, o=w(1, "違う所だけ", 0.1), out_L=2, out_o=0.0),
-    # 6-25 売値は見込み → 売れたら直す → 履歴に残す
-    spot(LEDGER, AT, 1175, 2824, 1300, 3008, GOLD, L=2, o=0.5),
-    box("売値は 並べた時の<br>見込み → 売れたら直す", 1430, 390, 440, GOLD, size=30, L=2, o=0.6),
-    spot(LEDGER, AT, 1510, 2330, 1686, 2373, PINK, L=2, o=w(2, "履歴に残す", -0.2), pulse=True),
-    box("この収支を履歴に残す<br>→ 夜ごとに残せる", 1430, 60, 440, PINK, size=30, L=2, o=w(2, "履歴に残す")),
-    stamp("履歴に残した ✓", 1460, 250, size=40, color=GREEN, L=2, o=w(2, "夜ごと")),
+    L_HEAD.html(t=0.0, fx="fade", d=0.3),
+    note(1350, 112, t=0.2),
+    # 6-24 売れた物 (売れた数) → その他 = 失敗品 → 使った物 (期待値で入っている、違う所だけ直す)
+    L_SOLD.html(L=1, o=w(1, "売れた物", -0.4), out_L=1, out_o=w(1, "使った素材", -0.3)),
+    L_SOLD.glow(c=2, r=(0, 2), color=GREEN, L=1, o=w(1, "売れた物", -0.1), out_L=1, out_o=w(1, "使った素材", -0.3)),
+    box("売れた数を入れる", 90, 730, 520, GREEN, size=34, L=1, o=w(1, "売れた物"), out_L=1, out_o=w(1, "使った素材", -0.3)),
+    L_SOLD.glow(r=(3, 3), color="#d8c8a4", L=1, o=w(1, "失敗品", -0.1), out_L=1, out_o=w(1, "使った素材", -0.3)),
+    box("その他 ＝ 失敗品の 数と売値", 660, 730, 640, GRAY, size=34, L=1, o=w(1, "失敗品"), out_L=1, out_o=w(1, "使った素材", -0.3)),
+    L_USED.html(L=1, o=w(1, "使った素材", -0.2), out_L=2, out_o=0.0, fx="fade", d=0.3),
+    L_USED.glow(c=1, color=BLUE, L=1, o=w(1, "使った素材", 0.1), out_L=1, out_o=w(1, "違う所だけ", -0.1)),
+    box("使った数は<br>期待値で入っている", 1140, 260, 460, BLUE, size=34, L=1, o=w(1, "使った素材", 0.1), out_L=2, out_o=0.0),
+    L_USED.glow(c=1, r=(4, 5), color=AMBER, L=1, o=w(1, "違う所だけ"), out_L=2, out_o=0.0),
+    box("違う所だけ直す<br>(結晶・仕上げの原石)", 1140, 600, 460, AMBER, size=34, L=1, o=w(1, "違う所だけ", 0.1), out_L=2, out_o=0.0),
+    # 6-25 売値は見込み → 売れたら直す → 履歴に残すボタン
+    L_SOLD.html(L=2, o=0.1),
+    L_SOLD.glow(c=1, r=(0, 2), color=GOLD, L=2, o=0.4),
+    box("売値は 並べた時の見込み → 売れたら直す", 90, 730, 860, GOLD, size=34, L=2, o=0.5),
+    L_BTN.html(L=2, o=w(2, "履歴に残す", -0.4)),
+    L_BTN.glow(color=PINK, pulse=True, L=2, o=w(2, "履歴に残す", -0.1)),
+    box("→ 夜ごとに残せる", 1460, 730, 380, PINK, size=34, L=2, o=w(2, "夜ごと")),
 ])
 
 

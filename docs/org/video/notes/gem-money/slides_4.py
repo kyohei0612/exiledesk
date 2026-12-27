@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from anim_kit import P, ic, ic_uri
 from kit import GOLD, GREEN, RED, big, box, chip, shot, slides_of, xmark
-from slides_3 import FULL, ROUTE_BOX, ROW2, RW, RX, RY, ask, row_glow
+from shots import ROUTE_COLS, ROUTE_ROWS, Grid, note
+from slides_3 import FULL, ROUTE_BOX, ROW2, RW, RX, RY, ask, row_glow  # noqa: F401
+
+G4 = Grid(ROUTE_COLS, ROUTE_ROWS, x=RX, y=140, scale=2.4)
 
 S = slides_of("4")
 GEM = "SkillGemSpark_gem"  # 例のジェム (天秤の撮影と同じスパーク)
@@ -91,13 +94,14 @@ S2_TRADE = S("4-04-trade", "", "4-4", "4-4b", lambda w: [
 S3_PLUS = S("4-05-plus", "", "4-5", "4-7", lambda w: [
     head4(),
     chip("3 天秤", 1600, 50, GOLD, size=30, t=0.0, fx="fade", d=0.3, se="none"),
-    shot(FULL, ROUTE_BOX, RX, RY, RW, L=0, o=w(0, "天秤に", -0.3), fx="up", se="none"),
-    # 4-5 プラスは緑・マイナスは赤
-    row_glow(ROW1, GREEN, L=0, o=w(0, "プラス", -0.1), fx="fade", d=0.3, se="none"),
-    row_glow(ROW2, GREEN, L=0, o=w(0, "プラス", 0.0), fx="fade", d=0.3, pulse=True, se="none"),
-    row_glow(ROW3, RED, L=0, o=w(0, "マイナス", -0.2), fx="fade", d=0.3, se="none"),
-    chip("今日の道がプラス → コネる", RX, 528, GREEN, size=38, L=0, o=w(0, "プラスになる物だけ")),
-    chip("人気でも レベル 21 が安いと マイナス", 670, 528, RED, fg="#fff", size=38, L=0, o=w(0, "マイナス"), fx="fade", d=0.3),
+    G4.html(L=0, o=w(0, "天秤に", -0.3)),
+    note(1100, 56, L=0, o=w(0, "天秤に", -0.3)),
+    # 4-5 プラスは緑・マイナスは赤 (道の一覧を大きく、ブラック 12-28 ②)
+    G4.glow(r=(0, 0), color=GREEN, L=0, o=w(0, "プラス", -0.1), fx="fade", d=0.3),
+    G4.glow(r=(1, 1), color=GREEN, L=0, o=w(0, "プラス", 0.0), fx="fade", d=0.3, pulse=True),
+    G4.glow(r=(2, 2), color=RED, L=0, o=w(0, "マイナス", -0.2), fx="fade", d=0.3),
+    chip("今日の道がプラス → コネる", RX, 470, GREEN, size=38, L=0, o=w(0, "プラスになる物だけ")),
+    chip("人気でも レベル 21 が安いと マイナス", 670, 470, RED, fg="#fff", size=38, L=0, o=w(0, "マイナス"), fx="fade", d=0.3),
     ask(1580, 540, L=1, o=0.1, fx="pop", out_L=2, out_o=0.0, se="none"),
     # 4-7 仕上げの原石 (レベル 20) + 4 神くらい (見本の値の例) → 天秤で見る
     box(f'<img src="{ic_uri("gem_uncut_skill")}" style="width:64px;height:64px;vertical-align:middle;margin-right:14px">仕上げの原石 (レベル 20) + 4 神くらい',

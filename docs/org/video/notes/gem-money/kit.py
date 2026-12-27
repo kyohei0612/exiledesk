@@ -141,8 +141,9 @@ def shot_uri(name: str, box: tuple[int, int, int, int] | None = None) -> str:
     from PIL import Image  # noqa: PLC0415
 
     im = Image.open(SHOTS / f"{name}.png").convert("RGB")
+    k = im.width / 1920  # 2 倍で撮った物 (12-28) も、box は 1 倍の画素で書いたまま使える
     if box:
-        im = im.crop(box)
+        im = im.crop(tuple(round(v * k) for v in box))
     buf = io.BytesIO()
     im.save(buf, "PNG")
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()

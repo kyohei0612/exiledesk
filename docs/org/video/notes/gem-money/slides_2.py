@@ -285,14 +285,16 @@ S2_SAVE = S("2-09-save", "", "2-9", "2-10", lambda w: [
     chip("レベル 20", 780, 250, GOLD, size=30, t=0.2, fx="fade", d=0.3, se="none"),
     big("？", 1030, 70, 200, size=150, color=PINK, t=0.3, fx="pop", d=0.4, se="plaque", out_L=1, out_o=0.0),
     chip("高い", 1020, 110, RED, fg="#fff", size=56, L=1, o=w(1, "高いの", -0.3)),
-    outcome("当たり", "売ると決まった物", GREEN, 240, 380, w=560, L=1, o=w(1, "売ると", -0.3), fx="up"),
-    outcome("外れ", "失敗品", GRAY, 1120, 380, w=560, gray=True, fg="#fff", L=1, o=w(1, "売ると", -0.1), fx="up"),
+    outcome("当たり", "売ると決まった物", GREEN, 240, 380, w=560, t=0.5, fx="up"),  # 頭から当たりと外れの箱 (ブラック 12-28 ③)
+    chip("55 個のうち 6 個 (例)", 330, 680, GREEN, size=32, t=0.8, fx="fade", d=0.3, se="none"),
+    outcome("外れ", "失敗品", GRAY, 1120, 380, w=560, gray=True, fg="#fff", t=0.7, fx="up"),
+    chip("49 個 (例)", 1290, 680, GRAY, fg="#fff", size=32, t=1.0, fx="fade", d=0.3, se="none"),
     fly(UNCUT, (790, 80), (680, 500), 100, L=1, o=w(1, "当たりにだけ", -0.2)),
     P(f'<img src="{ic_uri(UNCUT)}" style="width:100px;height:100px;object-fit:contain;filter:grayscale(1) brightness(.5)">', 1560, 500,
       L=1, o=w(1, "外れの分", -0.4), fx="fade", d=0.3, se="none", ok="外れの箱の行かない原石"),
     xmark(1550, 480, size=130, L=1, o=w(1, "外れの分", -0.1), fx="pop", d=0.3, ok="行かない原石に打つ ✕"),
-    chip("外れの分の原石代が かからない", 240, 730, GOLD, size=40, L=1, o=w(1, "原石代", -0.3)),
-    stamp("節約", 1120, 720, size=60, color=GREEN, L=1, o=w(1, "かからない", -0.2)),
+    chip("外れの分の原石代が かからない", 240, 760, GOLD, size=36, L=1, o=w(1, "原石代", -0.3)),
+    stamp("節約", 1000, 740, size=60, color=GREEN, L=1, o=w(1, "かからない", -0.2)),
 ])
 
 
