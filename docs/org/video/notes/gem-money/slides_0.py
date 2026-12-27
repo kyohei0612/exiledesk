@@ -76,7 +76,7 @@ GX, GY = cell(3, 1)
 S02 = S("0-02-koneru", "", "0-2", "0-2", lambda w: [
     bag_panel(t=0.0, fx="fade", d=0.4, se="none"),
     note_mimic(CX + CC * CS - 160, CY + CR * CS + 76, t=0.0, fx="fade", d=0.4, se="none"),
-    chip("寝る前に 少しだけ", 1060, 220, "#3a3022", fg="#ffe27a", size=40, L=0, o=w(0, "寝る前に", -0.1)),
+    chip("寝る前に コネる", 1060, 220, "#3a3022", fg="#ffe27a", size=40, L=0, o=w(0, "寝る前に", -0.1)),
     chip("簡単なクラフト", 1060, 320, GOLD, size=44, L=0, o=w(0, "簡単な", -0.1)),
     cursor_hit("vaal", cell(2, 0), (GX, GY), 0, w(0, "オーブを打って", -0.6), w(0, "良い物に", 0.4)),
     P(f'<div style="width:{CS + 80}px;height:{CS + 80}px;border-radius:50%;background:radial-gradient(circle,{GOLD}ee,{GOLD}00 70%)"></div>',

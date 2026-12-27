@@ -126,7 +126,7 @@ def mini(**kw) -> str:
 
 S7_STEPS = S("7-01-steps", "", "7-1", "7-2", lambda w: [
     *[step_card(i, t=0.2 + 0.12 * i, fx="up", d=0.5, se="none", out_L=1, out_o=w(1, "覚えて", -0.4)) for i in range(5)],
-    chip("寝る前に 少しだけ", 740, 520, GOLD, size=44, L=0, o=w(0, "少しだけ"), out_L=1, out_o=w(1, "覚えて", -0.4)),
+    chip("これなら できそう", 740, 520, GOLD, size=44, L=0, o=w(0, "できそう"), out_L=1, out_o=w(1, "覚えて", -0.4)),
     mini(L=1, o=w(1, "覚えて", 0.2), fx="fade", se="none"),
     big("覚える事 3 つ", 360, 340, 1200, size=110, color=GOLD, L=1, o=w(1, "3 つ")),
 ])

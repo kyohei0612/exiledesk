@@ -1,7 +1,7 @@
 """章 1 装備が先・50 神の種 (1-1〜1-8b)。scenes.md の 章 1 (いつ始める・50 神の種・ゴールドも) と script-all.md の絵の欄に合わせる。
 
 - 1-1〜1-3 大きな「①」と「いつ始める？」→ 装備の枠に ？ → 装備の更新が先・コネるは後 →「次の更新はしばらく先」→「コネ始め」の旗。
-- 1-4〜1-6b 袋に 50 神 (神のオーブの絵) →「種」→ 素材へ出て売上で袋に戻る → 1 晩 20 回で約 17 神 → 2 晩で 34 神くらい・残り約 16 神 → 朝に売上が戻る。
+- 1-4〜1-6b 袋に 50 神 (神のオーブの絵) →「種」→ 素材へ出て売上で袋に戻る → 1 回に約 42 神・残り 8 神は当たり用 (12-28) (前は 2 晩で 34 神くらい・残り約 16 神 → 朝に売上が戻る。
   数は台本の数だけ (見本の値 = ある日の値段の例、の札を添える)。
 - 1-7〜1-8b 袋の 50 神に ？ → 袋の横にゴールドの山 →「ゴールド 100 万くらい (目安)」「一気通貫」。
 """
@@ -103,44 +103,25 @@ S03 = S("1-04-seed", "", "1-4", "1-5", lambda w: [
     q(1560, 560, L=1, o=0.1),
 ])
 
-# ---- 1-6 1 晩 20 回で約 17 神 ----
-
-
-def night(label: str, cost: str, x: int, y: int, **kw) -> str:
-    """夜の費用の札 (月 + 夜 n + −神)"""
-    return P(f'<div style="width:620px;display:flex;align-items:center;gap:24px;border:4px solid {RED};border-radius:16px;background:rgba(40,12,8,.9);'
-             f'box-shadow:0 0 22px {RED}55;padding:14px 26px"><div style="width:70px;height:70px;border-radius:50%;box-shadow:14px 9px 0 0 #ffe9a8;transform:translate(-14px,-9px)"></div>'
-             f'<div class=serif style="font-size:44px;font-weight:900;color:#f0e2bd">{label}</div>'
-             f'<div class=serif style="margin-left:auto;font-size:52px;font-weight:900;color:#ff8a7a">{cost}</div></div>', x, y, **kw)
-
-
+# ---- 1-6 1 回コネるのに 約 42 神・残り 8 神は当たり用 (オーナー 12-28「41神の方を正」= 画面の 42 神) ----
 EXAMPLE = "見本の値 ＝ ある日の値段の例"
 S04 = S("1-06-cost", "", "1-6", "1-6", lambda w: [
     bag(t=0.0, fx="fade", d=0.3, se="none"),
-    bag_num("50 神", t=0.0, fx="fade", d=0.3),
+    bag_num("50 神", t=0.0, fx="fade", d=0.3, out_L=0, out_o=w(0, "残りの 8 神", -0.7)),
     chip("売上が戻るのは 1 日くらい後", 560, 170, BLUE, size=40, L=0, o=0.1),
-    box("例えば 20 回", 560, 290, 520, GOLD, size=60, L=0, o=w(0, "20 回コネる", -0.1), se="plaque"),
-    arr(450, 520, "←", RED, size=80, L=0, o=w(0, "素材代", -0.3)),
-    night("夜 1 の素材代", "およそ 18 神", 560, 500, L=0, o=w(0, "およそ 18 神", -0.4), fx="up"),
-    chip(EXAMPLE, 560, 680, DARK, fg="#ffe27a", size=40, L=0, o=w(0, "ある日の値段", -0.2)),
+    arr(450, 330, "→", RED, size=80, L=0, o=w(0, "42 神", -0.3)),
+    box("1 回コネるのに 約 42 神", 560, 290, 760, RED, size=56, sub="素材と 当たりが出た時の分", L=0, o=w(0, "42 神", -0.2), se="plaque"),
+    bag_num("残り 8 神", GREEN, size=48, L=0, o=w(0, "残りの 8 神", -0.2), fx="pop"),
+    chip("当たりが多かった時のために 取っておく", 560, 520, GREEN, size=40, L=0, o=w(0, "取っておく", -0.3)),
 ])
 
-# ---- 1-6a・1-6b 2 晩続けたら ----
-S05 = S("1-06b-two", "", "1-6a", "1-6b", lambda w: [
+# ---- 1-6b この動画の数字 = ある日の値段の例 ----
+S05 = S("1-06b-two", "", "1-6b", "1-6b", lambda w: [
     bag(t=0.0, fx="fade", d=0.3, se="none"),
-    bag_num("50 神", t=0.0, fx="fade", d=0.3, out_L=1, out_o=w(1, "35 神", 0.2)),
-    chip("2 晩 続けたら？", 560, 150, BLUE, size=48, L=0, o=0.1),
-    q(1000, 110, size=150, L=0, o=0.3, out_L=1, out_o=0.0),
-    night("夜 1", "−18 神", 560, 260, L=1, o=w(1, "次の晩", -0.4), fx="up"),
-    night("夜 2", "−18 神", 560, 400, L=1, o=w(1, "次の晩", 0.1), fx="up"),
-    chip("2 晩で 35 神くらい 先に出ていく", 560, 550, RED, fg="#fff", size=40, L=1, o=w(1, "35 神", -0.2)),
-    bag_num("残り約 15 神", GREEN, size=42, L=1, o=w(1, "35 神", 0.3), fx="pop"),
-    chip("50 神あれば 足りる", BX, BY + 430, GREEN, size=36, L=1, o=w(1, "足りる", -0.4)),
-    P('<div style="width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#fff6c8,#ffb347 60%,#ff8a2a);box-shadow:0 0 50px #ffb347"></div>',
-      1340, 250, L=1, o=w(1, "50 神あれば", -0.2), fx="fade", se="none"),
-    chip("朝 売上が戻る", 1270, 410, GREEN, size=40, L=1, o=w(1, "50 神あれば", 0.0)),
-    box("この動画の数字 ＝ ある日の値段の例", 640, 670, 1180, GOLD, size=46, L=1, o=w(1, "この動画の数字", -0.1), se="plaque"),
-])
+    bag_num("残り 8 神", GREEN, size=48, t=0.0, fx="fade", d=0.3, se="none"),
+    box("この動画の数字 ＝ ある日の値段の例", 560, 300, 1180, GOLD, size=50, L=0, o=w(0, "この動画の数字", -0.1), se="plaque"),
+    chip(EXAMPLE, 560, 470, DARK, fg="#ffe27a", size=40, L=0, o=w(0, "ある日の値段", -0.1)),
+], cont=True)  # 1-6 と同じ袋の続き
 
 # ---- 1-7・1-8 ゴールドも ----
 S06 = S("1-07-gold", "", "1-7", "1-8", lambda w: [

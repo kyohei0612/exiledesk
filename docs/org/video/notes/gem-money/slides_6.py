@@ -157,7 +157,7 @@ def attr_red(i: int, x: int, y: int, w: int = 460, **kw) -> str:
 
 S1_DOOR = S("6-01-door", "", "6-1", "6-1", lambda w: chdoor("⑥", "実践編", "画面は説明用の作り物 ・ 結果は計算どおりならこうなる例", GOLD))
 
-S1_READY = S("6-02-ready", "", "6-2", "6-4", lambda w: [
+S1_READY = S("6-02-ready", "", "6-2", "6-3", lambda w: [
     tag(t=0.0, fx="fade", d=0.3, se="none"),
     purse("50 神", 140, 150, L=0, o=w(0, "50 神", -0.2), se="plaque"),
     gold(440, 250, L=0, o=w(0, "ゴールド", -0.1)),
@@ -170,9 +170,7 @@ S1_READY = S("6-02-ready", "", "6-2", "6-4", lambda w: [
     spot(BUDGET, (940, 120, 900), *BUDGET_IN, GREEN, L=2, o=w(2, "42 神", -0.1)),
     spot(BUDGET, (940, 120, 900), *BUDGET_RUNS, L=2, o=w(2, "40 回", -0.1)),
     chip("42 神 → 40 回", 1000, 785, GOLD, size=40, L=2, o=w(2, "40 回", 0.1)),
-    # 6-4 例えば 1 晩 20 回 × 2 晩ぶんをまとめて
-    *[night(i + 1, n, 140 + i * 260, 560, L=3, o=w(3, "1 晩", -0.1) + 0.3 * i, fx="up") for i, n in enumerate(("20", "20"))],
-    chip("今日は 2 晩ぶんを まとめて見せる", 140, 720, BLUE, size=34, L=3, o=w(3, "まとめて")),
+    chip("今日は 40 回を 一気に", 140, 600, BLUE, size=40, L=2, o=w(2, "一気に", -0.2)),
 ])
 
 # 6-4a〜6-4c 先に買う分と、当たり用に残す分 (天秤の答えの下の 1 行を大きく、ブラック 12-28)
@@ -361,7 +359,7 @@ S16_TOTAL = S("6-28-total", "", "6-28", "6-30", lambda w: [
     chip("約 25 神のプラス", 1240, 450, GREEN, size=40, L=1, o=w(1, "約 25 神")),
     purse("50 神の種", 160, 580, L=2, o=w(2, "50 神の種", -0.3), se="plaque"),
     chip("+25.09 神 は残り", 460, 660, GREEN, size=36, L=2, o=w(2, "50 神の種", 0.3)),
-    *[night(i + 1, n, 900 + i * 260, 640, L=2, o=w(2, "次の晩", -0.1) + 0.25 * i, fx="up") for i, n in enumerate(("20", "20"))],
+    chip("また次の晩に コネる", 900, 660, BLUE, size=40, L=2, o=w(2, "次の晩", -0.2)),
 ])
 
 SLIDES = [S1_DOOR, S1_READY, S1B_SPLIT, S2_BUY, S3_STAT, S4_GEAR, S5_AMULET, S5B_NEED, S6_GEMS, S7_SOCKET, S9_BOXES, S10_FINISH,

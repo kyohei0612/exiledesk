@@ -4,7 +4,7 @@
   道の一覧は 3 行 (収支の大きい順)、今日の道の行を光らせる (撮影でもその行に印がある)。55 回だと上 2 つが同じ +6.1 神なのは
   品質 23% が 0 個だから (ブラック 12-27: 台詞はそのまま、強調は今日の道の行)。
 - 種の線 (3-3〜3-5b) は自分で描く図 (SVG)。線の数・形は見た目の例 (乱数の歩みを seed で固定)。数の札は台本の数だけ
-  (100 回に 4 回・4 晩に 1 回・5 回に 1 回・半分くらい、どれも「推定」)。軸の目盛りの数は出さない (50 神・40 神の線と晩の数だけ)。
+  (100 回に 1 回も無い・10 セットに 1 回・100 回に 3 回・10 回に 1 回、どれも「推定」。1 セット = 42 神ぶん 40 回、12-28)。軸の目盛りの数は出さない (50 神・40 神の線と晩の数だけ)。
 - 3-6 は鬼バナナの札 (決まり 10 ④、この動画で 1 回だけ)。
 """
 
@@ -98,19 +98,20 @@ S2_ROUTES = S("3-02-routes", "", "3-2", "3-2b", lambda w: [
 CX, CY, CW, CH = 80, 140, 1160, 640  # 図の置き場 (SVG の大きさ)
 PL, PR, PT, PB = 70, 1130, 60, 570  # 線を描く枠 (SVG の中)
 FINISH = 3.33  # 仕上げの原石 (レベル 20) の見本の値 (神)
-MATS = 10.15  # 1 晩 20 回の素材 (結晶は 23% の数だけ別、script-all.md の数字の出どころ)
+MATS = 20.30  # 1 セット (42 神ぶん = 40 回) の先に買う素材 (結晶と仕上げの原石は当たりの数だけ別、天秤の 1.0.58 の撮影と同じ)
+RUNS = 40  # 1 セットの回数 (オーナー 12-28「41神の方を正」= 画面の 42 神・40 回)
 
 
 def night(rng: random.Random, price: float) -> float:
-    """1 晩 20 回の収支 (見た目の例の線を作るだけの粗い歩み。台詞の数は天秤の試しの数で、ここからは出さない)"""
-    lv = sum(rng.random() < 0.125 for _ in range(20))
-    q = sum(rng.random() < 0.10 for _ in range(20))  # 品質 23% = 10 回に 1 回 (体感、12-28)
+    """1 セット (40 回) の収支 (見た目の例の線を作るだけの粗い歩み。台詞の数は 4 万回の試しの数で、ここからは出さない)"""
+    lv = sum(rng.random() < 0.125 for _ in range(RUNS))
+    q = sum(rng.random() < 0.10 for _ in range(RUNS))  # 品質 23% = 10 回に 1 回 (体感、12-28)
     hit = sum(rng.random() < 0.25 for _ in range(q))
     return lv * (price - FINISH) - MATS - q * 0.407 + hit * (22 - FINISH)
 
 
 def walk(seed: int, n: int, price: float) -> tuple[list[float], list[int]]:
-    """種 50 神から n 晩の線 (晩ごとの種) と赤字の夜の番号"""
+    """種 50 神から n セットの線 (セットごとの種) と赤字のセットの番号"""
     rng, v, out, red = random.Random(seed), 50.0, [50.0], []
     for i in range(1, n + 1):
         d = night(rng, price)
@@ -145,14 +146,14 @@ def svg(inner: str) -> str:
 
 
 def axis(n: int, top: float, ends: str, **kw) -> str:
-    """図の土台 (枠・軸・50 神の線・晩の札)。数の目盛りは出さない"""
+    """図の土台 (枠・軸・50 神の線・セットの札)。数の目盛りは出さない"""
     _, y50 = xy(0, 50, n, top)
     s = (f'<rect x="0" y="0" width="{CW}" height="{CH}" rx="16" fill="rgba(20,16,11,.9)" stroke="#6b5a3a" stroke-width="3"/>'
          f'<line x1="{PL}" y1="{PB}" x2="{PR}" y2="{PB}" stroke="#8a7a5a" stroke-width="3"/><line x1="{PL}" y1="{PT}" x2="{PL}" y2="{PB}" stroke="#8a7a5a" stroke-width="3"/>'
          f'<line x1="{PL}" y1="{y50:.0f}" x2="{PR}" y2="{y50:.0f}" stroke="{GOLD}" stroke-width="4" stroke-dasharray="14 10"/>'
          f'<text x="{PL}" y="{PB + 46}" font-size="28" font-weight="700" fill="#d8c8a4">始め</text>'
          f'<text x="{PR}" y="{PB + 46}" font-size="28" font-weight="700" fill="#d8c8a4" text-anchor="end">{ends}</text>'
-         f'<text x="{(PL + PR) // 2}" y="{PB + 46}" font-size="26" font-weight="700" fill="#9a9080" text-anchor="middle">夜ごと →</text>'
+         f'<text x="{(PL + PR) // 2}" y="{PB + 46}" font-size="26" font-weight="700" fill="#9a9080" text-anchor="middle">セットごと →</text>'
          f'<text x="{PL}" y="{PT - 18}" font-size="26" font-weight="700" fill="#9a9080">↑ 種 (神)</text>')
     return P(svg(s), CX, CY, **kw)
 
@@ -198,35 +199,35 @@ def level(v: float, n: int, top: float, color: str, label: str, **kw) -> str:
     return P(svg(s), CX, CY, **kw)
 
 
-N10, TOP10 = 10, 240.0
-L10 = pick(N10, 9, [("dip", 2), ("up", 18)], 100)  # 20 本: 途中で 40 神より下 2 本 (10 回に 1 回)・最後に下は無し (100 回に 1 回も無い)
+N10, TOP10 = 5, 260.0  # 5 セット (名前は前の 10 晩のまま)
+L10 = pick(N10, 9, [("dip", 1), ("up", 19)], 100)  # 20 本: 途中で 40 神より下 1 本 (100 回に 3 回)・最後に下は無し (100 回に 1 回も無い)
 DIP10 = L10[0]
 
 S3_LINES = S("3-03-lines", "", "3-3", "3-4d", lambda w: [
-    axis(N10, TOP10, "10 晩", t=0.0, fx="fade", d=0.4, se="none"),
+    axis(N10, TOP10, "5 セット", t=0.0, fx="fade", d=0.4, se="none"),
     ask(1450, 300, t=0.2, fx="pop", out_L=1, out_o=0.0, se="none"),
     # 3-4 例の値段・推定の確率 → 線が何本も重なる → 50 神の線の下は 100 回に 1 回も無い
     chip("例の値段・推定の確率", 1280, 150, "#2a3b5c", fg="#cfe0ff", size=36, L=1, o=w(1, "例の値段")),
     lines([x[0] for x in L10[1:]], N10, TOP10, GREEN, L=1, o=w(1, "何万回", -0.2), fx="wipe", d=1.4),
     label50(N10, TOP10, t=0.0, fx="fade", d=0.4),
-    box("100 回に 1 回も無い", 1280, 250, 580, size=44, sub="10 晩後に 50 神より下 (推定)", color=GREEN, L=1, o=w(1, "100 回に 1 回")),
+    box("100 回に 1 回も無い", 1280, 250, 580, size=44, sub="5 セット後に 50 神より下 (推定)", color=GREEN, L=1, o=w(1, "100 回に 1 回")),
     big("ほっ…", 1280, 480, 580, size=72, color=GREEN, L=2, o=0.2, out_L=3, out_o=0.0, fx="up", se="none"),
-    # 3-4b〜3-4c 赤字の夜の赤い印 (はじめは数本 → 増える)
-    marks(L10[:3], N10, TOP10, L=3, o=w(3, "赤字の夜", -0.2), fx="fade", d=0.4),
-    box("赤字の夜 5 晩に 1 回くらい", 1280, 470, 580, size=40, sub="▼ = 赤字の夜 (推定)", color=RED, L=3, o=w(3, "5 晩に 1 回")),
+    # 3-4b〜3-4c 赤字のセットの赤い印 (はじめは数本 → 増える)
+    marks(L10[:3], N10, TOP10, L=3, o=w(3, "赤字のセット", -0.2), fx="fade", d=0.4),
+    box("赤字のセット 10 セットに 1 回くらい", 1280, 470, 580, size=36, sub="▼ = 赤字のセット (推定)", color=RED, L=3, o=w(3, "10 セットに 1 回")),
     marks(L10[3:], N10, TOP10, L=4, o=0.2, fx="fade", d=0.6),
     # 3-4d 40 神の線を下に抜けてから戻る線
     level(40, N10, TOP10, BLUE, "40 神", L=5, o=w(5, "40 神", -0.3), fx="wipe", d=0.6),
     lines([DIP10[0]], N10, TOP10, BLUE, width=7, op=1, L=5, o=w(5, "40 神", 0.2), fx="wipe", d=1.2),
-    box("10 回に 1 回くらい", 1280, 680, 580, size=40, sub="途中で 40 神より下 (推定)", color=BLUE, L=5, o=w(5, "10 回に 1 回")),
-    chip("負けた夜があっても 慌てなくていい", 380, 800, GREEN, size=38, L=5, o=w(5, "慌てなくて"), fx="fade", d=0.4),
+    box("100 回に 3 回くらい", 1280, 680, 580, size=40, sub="途中で 40 神より下 (推定)", color=BLUE, L=5, o=w(5, "100 回に 3 回")),
+    chip("負けたセットがあっても 慌てなくていい", 380, 800, GREEN, size=38, L=5, o=w(5, "慌てなくて"), fx="fade", d=0.4),
 ])
 
 L10_9 = pick(N10, 9, [("up", 8)], 300)  # 9 神のとき (灰色で薄く)
-L10_6 = pick(N10, 6, [("low", 2), ("dip", 4), ("up", 14)], 500)  # 6 神のとき: 10 晩後に 10 回に 1 回くらいが下 (20 本に 2 本)
+L10_6 = pick(N10, 6, [("low", 2), ("dip", 4), ("up", 14)], 500)  # 6 神のとき: 5 セット後に 10 回に 1 回くらいが下 (20 本に 2 本)
 
 S4_PRICE = S("3-05-price", "", "3-5", "3-5b", lambda w: [
-    axis(N10, TOP10, "10 晩", t=0.0, fx="fade", d=0.4, se="none"),
+    axis(N10, TOP10, "5 セット", t=0.0, fx="fade", d=0.4, se="none"),
     lines([x[0] for x in L10_9], N10, TOP10, "#9a9080", width=3, op=.6, t=0.2, fx="wipe", d=1.0),
     chip("灰 = 9 神のとき", 1280, 150, "#4a4438", fg="#eee", size=32, t=0.3, fx="fade", d=0.3, se="none"),
     # 3-5 レベル 21 の売値の札が 9 → 6
@@ -240,7 +241,7 @@ S4_PRICE = S("3-05-price", "", "3-5", "3-5b", lambda w: [
     lines([x[0] for x in L10_6], N10, TOP10, RED, width=3, op=.9, L=2, o=0.0, fx="wipe", d=1.4),
     chip("赤 = 6 神のとき", 1280, 530, RED, fg="#fff", size=32, L=2, o=0.3, fx="fade", d=0.3, se="none"),
     label50(N10, TOP10, t=0.0, fx="fade", d=0.4),
-    box("10 回に 1 回くらい", 1280, 620, 580, size=48, sub="10 晩後に 50 神より下 (推定)", color=RED, L=2, o=w(2, "10 回に 1 回")),
+    box("10 回に 1 回くらい", 1280, 620, 580, size=48, sub="5 セット後に 50 神より下 (推定)", color=RED, L=2, o=w(2, "10 回に 1 回")),
     chip("値段が下がったら 手を止めて 天秤で見直す", 380, 800, GOLD, size=38, L=2, o=w(2, "手を止めて"), fx="fade", d=0.4),
 ], cont=True)  # 3-03 と同じ軸の続き (つなぎ目で出直さない、12-28)
 
