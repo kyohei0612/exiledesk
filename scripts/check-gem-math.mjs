@@ -54,34 +54,36 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
   const r = byId.craftMix;
   check("A-31 craftMix: レベル +1 は賭けず、品質 23% だけ賭ける", r.ok && r.gambleAfterQuality === true && r.stage.gambleQuality23 === true && !("gambleAfterLevel" in r) && !("gambleLevel21" in r.stage),
     `ok=${r.ok} Q=${r.gambleAfterQuality} stageQ=${r.stage?.gambleQuality23}`);
-  // 見本の値段 (神) の 1 回の期待値をブラック 274 の手計算 (12-27、品質 1〜23% の引き直し・23% に結晶でレベル +1 = 25%、12.5% にして同じ日に戻した) と照らす:
-  // 23% に結晶 = 0.25 × (22 − 3.33) − 0.407 ≈ +4.26 / 新しい道 +0.247 / 両方売る +0.201 / 23% を 3 神で買って結晶 +1.26
-  // 新しい道 = 0.125 × (9 − 3.33) + 0.25/23 × (0.25 × (22 − 3.33) − 0.407) − (0.046 + 4 × 0.0099 + 0.408 + 0.014)
+  // 見本の値段 (神) の 1 回の期待値をブラック 274 の手計算 (12-28、ヴァールで品質 23% = 25% × 40% = 10%・23% に結晶でレベル +1 = 25%) と照らす:
+  // 23% に結晶 = 0.25 × (22 − 3.33) − 0.407 ≈ +4.26 / 23% だけ結晶 +0.627 / 両方売る +0.201 (23% の 3 神 < 原石 3.33 で売らない) / 23% を 3 神で買って結晶 +1.26
+  // 23% だけ結晶 = 0.125 × (9 − 3.33) + 0.10 × (0.25 × (22 − 3.33) − 0.407) − (0.046 + 4 × 0.0099 + 0.408 + 0.014)。赤字にならないレベル 21 = 3.98 神
   const mD = { baseGem: 0.046, gcp: 0.0099, perfectJeweller: 0.408, vaal: 0.014, crystal: 0.407, uncut20: 3.33 };
   const sD = { level21: 9, quality23: 3, finished: 22 };
   const rD = Object.fromEntries(evaluateRoutes(mD, sD, DEFAULT_PARAMS).map((x) => [x.id, x]));
   const stepQ = 0.25 * (22 - 3.33) - 0.407;
-  const handMix = 0.125 * (9 - 3.33) + (0.25 / 23) * stepQ - (0.046 + 4 * 0.0099 + 0.408 + 0.014);
-  check("A-31 craftMix: 1 回の期待値が手計算と合う (見本の値段)", Math.abs(rD.craftMix.ev - handMix) < 1e-9 && Math.abs(rD.craftMix.ev - 0.2475) < 0.001, `ev=${rD.craftMix.ev.toFixed(4)} 手計算=${handMix.toFixed(4)} (23% に結晶 ${stepQ.toFixed(3)})`);
+  const handMix = 0.125 * (9 - 3.33) + 0.1 * stepQ - (0.046 + 4 * 0.0099 + 0.408 + 0.014);
+  check("A-31 craftMix: 1 回の期待値が手計算と合う (見本の値段)", Math.abs(rD.craftMix.ev - handMix) < 1e-9 && Math.abs(rD.craftMix.ev - 0.6272) < 0.001, `ev=${rD.craftMix.ev.toFixed(4)} 手計算=${handMix.toFixed(4)} (23% に結晶 ${stepQ.toFixed(3)})`);
+  const mixAt = (l21) => evaluateRoutes(mD, { ...sD, level21: l21 }, DEFAULT_PARAMS).find((x) => x.id === "craftMix").ev;
+  check("A-31 craftMix: 赤字にならないレベル 21 ≈ 3.98 神 (見本の値段)", mixAt(3.97) < 0 && mixAt(3.99) > 0, `3.97 → ${mixAt(3.97).toFixed(4)} / 3.99 → ${mixAt(3.99).toFixed(4)}`);
   check("A-31 残る道の値 (見本の値段: 両方売る +0.201・23% を 3 神で買って結晶 +1.26・完成品を買う 0)",
     Math.abs(rD.craftPlain.ev - 0.201) < 0.001 && Math.abs(rD.buy23.ev - 1.2605) < 0.001 && rD.buyFinished.ev === 0,
     `plain=${rD.craftPlain.ev.toFixed(4)} buy23=${rD.buy23.ev.toFixed(4)} buyFinished=${rD.buyFinished.ev}`);
   const st = r.stage;
-  // 既定の確率 (A-32 12-27): レベル+1 = 1/4 × 1/2 = 12.5% / 品質 23% = 1/4 × 1/23 (1〜23% の引き直し) ≈ 1.09% /
-  // 23% に結晶の当たり = 残る 50% × レベル ±1 の半々 = 25% (ソケット・品質は動かない)
-  check("段の確率 (既定)", Math.abs(st.pLevel21 - 0.125) < 1e-9 && Math.abs(st.pQuality23 - 1 / 92) < 1e-9 && Math.abs(st.hitFromQuality23 - 0.25) < 1e-9,
+  // 既定の確率 (A-32 12-28): レベル+1 = 1/4 × 1/2 = 12.5% / 品質 23% = 1/4 × 40% (品質が動いた時に 23% になる割合) = 10%
+  // (オーナー 12-28「60回ヴァールうって７－１０個くらい」。前の 1/92 は間違い) / 23% に結晶の当たり = 残る 50% × レベル ±1 の半々 = 25%
+  check("段の確率 (既定)", Math.abs(st.pLevel21 - 0.125) < 1e-9 && Math.abs(st.pQuality23 - 0.1) < 1e-9 && Math.abs(st.hitFromQuality23 - 0.25) < 1e-9,
     `21=${st.pLevel21} 23%=${st.pQuality23.toFixed(5)} 結晶当たり=${st.hitFromQuality23}`);
   check("賭けない自作は 23% も賭けない", byId.craftPlain.gambleAfterQuality === false && byId.craftPlain.stage.gambleQuality23 === false, `plain Q=${byId.craftPlain.gambleAfterQuality}`);
-  // 100 回: 21 = floor(12.5)=12 はそのまま売る・23% = floor(1.087)=1 → 結晶 1 → 完成品 floor(0.125)=0・外れ floor(0.375)=0 → 原石 = 21 の 12
+  // 100 回: 21 = floor(12.5)=12 はそのまま売る・23% = 10 → 結晶 10 → 完成品 floor(2.5)=2・外れ floor(2.5)=2 (外れ 0.5 × 400 = 200 > 原石 4 で売る) → 原石 = 12 + 2 + 2 = 16
   const c = expectedCounts(r, 100);
-  check("100 回の連鎖: 21 12 (売る) + 23% 1 → 結晶 1 → 完成品 0 / 原石 12", c.level21 === 12 && c.crystals === 1 && c.finished === 0 && c.quality23 === 0 && c.uncut20 === 12,
+  check("100 回の連鎖: 21 12 (売る) + 23% 10 → 結晶 10 → 完成品 2 / 原石 16", c.level21 === 12 && c.crystals === 10 && c.finished === 2 && c.quality23 === 0 && c.uncut20 === 16,
     JSON.stringify(c));
-  // 1000 回: 21 = 125・23% = floor(10.87)=10 → 結晶 10 → 完成品 floor(2.5)=2、外れ floor(2.5)=2 (23% から 200 > 原石 4 なので原石で 20 にして売る) → 原石 = 2 + 125 + 2 = 129
+  // 1000 回: 21 = 125・23% = 100 → 結晶 100 → 完成品 25、外れ 25 (23% から 200 > 原石 4 なので原石で 20 にして売る) → 原石 = 125 + 25 + 25 = 175
   const c2 = expectedCounts(r, 1000);
-  check("1000 回の連鎖: 23% 10 → 結晶 10 → 完成品 2 / 原石 129 (21 の 125・外れ 2 を含む)", c2.crystals === 10 && c2.finished === 2 && c2.level21 === 125 && c2.uncut20 === 129, JSON.stringify(c2));
-  // 賭けない道: 21 12・23% 1 をそのまま売る → 原石 13、結晶 0
+  check("1000 回の連鎖: 23% 100 → 結晶 100 → 完成品 25 / 原石 175 (21 の 125・外れ 25 を含む)", c2.crystals === 100 && c2.finished === 25 && c2.level21 === 125 && c2.uncut20 === 175, JSON.stringify(c2));
+  // 賭けない道: 21 12・23% 10 をそのまま売る → 原石 22、結晶 0
   const cp = expectedCounts(byId.craftPlain, 100);
-  check("100 回 (賭けない道): 21 12・23% 1 → 原石 13・結晶 0", cp.level21 === 12 && cp.quality23 === 1 && cp.crystals === 0 && cp.uncut20 === 13, JSON.stringify(cp));
+  check("100 回 (賭けない道): 21 12・23% 10 → 原石 22・結晶 0", cp.level21 === 12 && cp.quality23 === 10 && cp.crystals === 0 && cp.uncut20 === 22, JSON.stringify(cp));
   // 収支の使った数の既定 (期待値そのまま) の原石 = 回数 × 期待値の原石の個数 (外れを売る分も同じ数え方)
   for (const x of routes.filter((y) => y.ok && y.stage)) {
     const e = expectedCounts(x, 100, { exact: true });
@@ -93,8 +95,8 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
 {
   const r = byId.craftPlain;
   const c = expectedCounts(r, 200);
-  // 200 回: 21 = 25・23% = floor(2.17)=2 をそのまま売る → 原石 27
-  check("賭けない自作: 結晶 0、23% はそのまま売る (2 個)、原石 = 21 + 23% = 27", r.ok && c.crystals === 0 && c.quality23 === 2 && c.level21 === 25 && c.finished === 0 && c.uncut20 === 27, JSON.stringify(c));
+  // 200 回: 21 = 25・23% = 20 をそのまま売る → 原石 45
+  check("賭けない自作: 結晶 0、23% はそのまま売る (20 個)、原石 = 21 + 23% = 45", r.ok && c.crystals === 0 && c.quality23 === 20 && c.level21 === 25 && c.finished === 0 && c.uncut20 === 45, JSON.stringify(c));
   check("賭けない自作は結晶を使わない (期待本数 0)", (r.expectedCrystals ?? 0) === 0, `expectedCrystals=${r.expectedCrystals}`);
 }
 // A-31 (12-22「予算と回数どっちもいけるように」「アプリも合わせてくれ」): 最も得 = 選んだ物差し (回数 / 予算) の収支の期待値が一番大きい道。
@@ -190,9 +192,9 @@ const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
   }
   const c = expectedCounts(d.buy23, 40);
   check("A-32 既定の 23% を買う道 40 回: 原石は完成品の 10 だけ (外れ 10 に使わない)", c.finished === 10 && c.uncut20 === 10 && c.other === 10, JSON.stringify(c));
-  // 12-27: 消した「自作して完成品を売る」の照らしは craftMix に替えた。1000 回: 23% 10 → 完成品 2・外れ 2 (捨てる)、21 の 125 は売る
+  // 12-27: 消した「自作して完成品を売る」の照らしは craftMix に替えた。1000 回: 23% 100 → 完成品 25・外れ 25 (捨てる)、21 の 125 は売る (12-28 の 10%)
   const c2 = expectedCounts(d.craftMix, 1000);
-  check("A-32 既定の craftMix 1000 回: 原石は完成品 2 と 21 の 125 だけ (外れ 2 に使わない)", c2.finished === 2 && c2.level21 === 125 && c2.uncut20 === 127, JSON.stringify(c2));
+  check("A-32 既定の craftMix 1000 回: 原石は完成品 25 と 21 の 125 だけ (外れ 25 に使わない)", c2.finished === 25 && c2.level21 === 125 && c2.uncut20 === 150, JSON.stringify(c2));
   // オーナーの例 (ヘラルドオブアイス・品質 23% を買って結晶・15 回、神で: 買値 2・結晶 13.9 カオス (1 神 = 55 カオス)・原石 3.33・完成品 17)
   const own = evaluateRoutes({ ...m, crystal: 13.9 / 55, uncut20: 3.33 }, { level21: 5, quality23: 2, finished: 17 }, DEFAULT_PARAMS).find((r) => r.id === "buy23");
   const hand = 15 * (0.25 * (17 - 3.33) - 2 - 13.9 / 55); // 当たり 25% (12-27 に 12.5% にして戻した)

@@ -130,11 +130,11 @@ const destroyPct = computed(() => pct(destroyRate.value));
 /** 要約の結晶の当たり (品質 23% に結晶でレベル +1)。字で書かず計算の crystalHitLevel から (破壊の率を変えると動く、12-27 オーナー「足して」) */
 const crystalHitPct = computed(() => pct(crystalHitLevel({ ...g.params.value, crystalDestroy: destroyRate.value })));
 /** 前提の欄は計算が使う幅 (重み 0 以上・刻み 2 以上の整数・率 0〜1) に欄を抜けた時に収める。-5 と出たまま計算は 0 で食い違っていた (12-22 総当たり2、E と同じ) */
-type ParamKey = "vaalNone" | "vaalLevel" | "vaalQuality" | "vaalSockets" | "qualityRolls" | "crystalDestroy" | "leftoverFraction";
+type ParamKey = "vaalNone" | "vaalLevel" | "vaalQuality" | "vaalSockets" | "quality23Share" | "crystalDestroy" | "leftoverFraction";
 function fitParam(k: ParamKey, lo: number, hi?: number): void {
   const x = Number(g.params.value[k]);
   if (String(g.params.value[k]) === "" || !Number.isFinite(x)) return;
-  const v = Math.min(hi ?? Infinity, Math.max(lo, k === "qualityRolls" ? Math.round(x) : x));
+  const v = Math.min(hi ?? Infinity, Math.max(lo, x));
   if (v !== x) g.params.value[k] = v;
 }
 const handCount = computed(() => mats.value.filter((m) => m.hand != null).length);
@@ -198,9 +198,9 @@ const handCount = computed(() => mats.value.filter((m) => m.hand != null).length
       <div v-if="premOpen" class="vw-prem">
         <label>{{ tr("変化なし", "No change") }}</label><input v-model.number="g.params.value.vaalNone" type="number" min="0" @change="fitParam('vaalNone', 0)" step="0.05" class="num" />
         <label>{{ tr("レベル ±1 (半々)", "Level ±1 (half each)") }}</label><input v-model.number="g.params.value.vaalLevel" type="number" min="0" @change="fitParam('vaalLevel', 0)" step="0.05" class="num" />
-        <label>{{ tr("品質 (1〜23% を引き直す)", "Quality (re-rolled 1–23%)") }}</label><input v-model.number="g.params.value.vaalQuality" type="number" min="0" @change="fitParam('vaalQuality', 0)" step="0.05" class="num" />
+        <label>{{ tr("品質の増減", "Quality change") }}</label><input v-model.number="g.params.value.vaalQuality" type="number" min="0" @change="fitParam('vaalQuality', 0)" step="0.05" class="num" />
         <label>{{ tr("ソケット ±1", "Sockets ±1") }}</label><input v-model.number="g.params.value.vaalSockets" type="number" min="0" @change="fitParam('vaalSockets', 0)" step="0.05" class="num" />
-        <label>{{ tr("品質の引き直しの数 (1〜23%)", "Quality re-roll outcomes (1–23%)") }}<small>{{ tr("品質の系統に当たると 1〜23% の何通りから引き直すか。23% になるのはそのうち 1 通り (幅は実物、均等は推定)", "How many values quality is re-rolled from (1–23%); only one of them is 23% (the range is observed, even odds are an estimate)") }}</small></label><input v-model.number="g.params.value.qualityRolls" type="number" min="2" @change="fitParam('qualityRolls', 2)" step="1" class="num" />
+        <label>{{ tr("品質が動いた時に 23% になる割合", "Share of quality changes that land on 23%") }}<small>{{ tr("品質の系統に当たった時のうち 23% になる分 (0.4 = 40%)。既定は実物 (ヴァール 60 回で 23% が 7〜10 個 ≈ 10%) に合わせた数。20% から −10〜+10 動き 23% で止まるとみると 40% (推定)", "Of the quality outcomes, the share that ends at 23% (0.4 = 40%). The default matches real results (7-10 gems at 23% from 60 Vaal Orbs ≈ 10%); quality moving −10 to +10 from 20% and capping at 23% also gives 40% (an estimate)") }}</small></label><input v-model.number="g.params.value.quality23Share" type="number" min="0" max="1" @change="fitParam('quality23Share', 0, 1)" step="0.05" class="num" />
         <label>{{ tr("破壊される確率", "Destroy chance") }}<small>{{ tr("品質 23% に結晶を打った時。残ればレベル ±1 が半々 (ソケット・品質は動かない)、レベル +1 の完成品は 残る率 × 1/2 (実物 26 個で見た形、半々は推定)", `For ${materialDataName("crystal")} on 23% quality. If it survives, level goes ±1 half each (sockets and quality never change); the level +1 finished gem is survive × 1/2 (seen on 26 real gems, the halves are an estimate)`) }}</small></label><input v-model.number="g.params.value.crystalDestroy" type="number" min="0" max="1" @change="fitParam('crystalDestroy', 0, 1)" step="0.05" class="num" />
         <label>{{ tr("外れた生存品の価値", "Leftover value") }}<small>{{ tr("当たりを外して残ったジェム (レベル −1・品質 22% 以下など) を、元の値段の何割で売れるとみるか (0.5 = 半値、既定 0 = 売らない)", "Share of the original price a missed-but-surviving gem (level −1, quality 22% or less, etc.) still sells for (0.5 = half, default 0 = unsold)") }}</small></label><input v-model.number="g.params.value.leftoverFraction" type="number" min="0" max="1" @change="fitParam('leftoverFraction', 0, 1)" step="0.05" class="num" />
         <p class="vw-dim col-span-2">{{ tr("確率は公開されていないので推定。重みは比 (足して 1 でなくてよい) · ジェムごとに覚える", "Odds are not public, so these are estimates. Weights are ratios · kept per gem") }} · {{ tr("外れ", "Miss") }} {{ pct(g.vaalP.value.junk) }}</p>

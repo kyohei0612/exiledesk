@@ -16,11 +16,12 @@ export function normalizedVaal(p: CorruptParams): { none: number; level: number;
 }
 
 /**
- * 品質系統に当たった時に 23% になる率 = 1 ÷ 品質の引き直しの数 (既定 1〜23% の 23 通り、A-32 12-27)。
- * 幅は実物 (オーナー「1％まであるよ」「20% から打った」)、均等は推定。前の ±3 の 7 段 (1/7) は置き換え
+ * 品質系統に当たった時に 23% になる率 = 前提の quality23Share (0〜1 に収める。既定 40%、A-32 12-28)。
+ * 既定はオーナー 12-28 の実物 (ヴァール 60 回で 23% が 7〜10 個 ≈ 10% = 25% × 40%)。
+ * 前の 1〜23% の 23 通りの引き直し (1/23、23% = 1/92) は実物と合わず置き換え
  */
 export function qualityTopShare(p: CorruptParams): number {
-  return 1 / Math.max(2, Math.round(p.qualityRolls));
+  return clamp01(p.quality23Share);
 }
 
 /**

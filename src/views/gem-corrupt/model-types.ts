@@ -12,11 +12,13 @@ export interface CorruptParams {
   vaalQuality: number;
   vaalSockets: number;
   /**
-   * 品質の引き直しの数: 品質系統に当たった時に品質を 1〜23% の何通りから引き直すか (既定 23)。23% になるのはそのうち 1 通りだけ。
-   * 幅 1〜23% は実物 (オーナー 12-27「1％まであるよ」「20% から打った」)、均等に引くのは推定 (A-32)。
-   * 前は `qualitySteps` (−3〜+3 の増減の段、既定 7)。意味が変わったので鍵を替え、覚えた `qualitySteps` は読まずに新しい既定へ戻す (12-27)
+   * 品質が動いた時に 23% になる割合 (0〜1、既定 0.4)。品質系統に当たった時のうち 23% になる分。
+   * 既定は実物 (オーナー 12-28「60回ヴァールうって７－１０個くらい」= ヴァール 1 回で約 10%) に合わせた数。
+   * 見立て (推測): 20% から −10〜+10 のどれか (0 は無し = 20 通り)、23% を超えた分は 23% で止まる → +3〜+10 の 8/20 = 40% (A-32)。
+   * 前は `qualityRolls` (1〜23% の 23 通りの引き直し、23% = 1/92、12-27) と `qualitySteps` (−3〜+3 の 7 段)。
+   * どちらも意味が違うので読まず、新しい既定へ戻す (12-28)
    */
-  qualityRolls: number;
+  quality23Share: number;
   /** コラプトの結晶で破壊される確率 */
   crystalDestroy: number;
   /** 当たりを外した生存品 (レベル −1、ソケット増減、品質 22% 以下 等) を「元の値段の何割」で見るか */
@@ -28,7 +30,7 @@ export const DEFAULT_PARAMS: CorruptParams = {
   vaalLevel: 1,
   vaalQuality: 1,
   vaalSockets: 1,
-  qualityRolls: 23,
+  quality23Share: 0.4,
   crystalDestroy: 0.5,
   // 外れ (レベル −1・品質 22% 以下などの生存品) は捨てる前提 = 売らず原石も使わない (オーナー 12-23「ハズレは捨てる前提で計算してくれまず」。前は 0.5)
   leftoverFraction: 0,
@@ -64,7 +66,8 @@ export type RouteId = "craftPlain" | "craftMix" | "buy23" | "buyFinished";
 export const ROUTE_IDS: readonly RouteId[] = ["craftPlain", "craftMix", "buy23", "buyFinished"];
 /**
  * 消した道 (12-27 オーナー「レべ１に結晶天秤ではずしてよさそうだねそのルート消してくれ」)。レベル +1 に結晶を打つ道
- * (craft = 自作して完成品を売る、buy21 = レベル 21 を買って結晶) は、品質の引き直し (A-32) で当たりが 1/46 ≈ 2.2% になり外した。
+ * (craft = 自作して完成品を売る、buy21 = レベル 21 を買って結晶) は、12-27 に外した (その時の前提の 1〜23% の引き直しで当たりが 1/46 ≈ 2.2%。12-28 にその前提は間違いと分かり
+ * 品質が動いた時に 23% = 40% にしたが、オーナーの決めで道は消したまま = A-31)。
  * 計算には使わない。残した履歴の道の名前を読むためだけに id を持つ
  */
 export type RetiredRouteId = "craft" | "buy21";
