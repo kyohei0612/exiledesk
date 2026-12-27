@@ -1,4 +1,606 @@
 {
+ "0-01-title": [
+  {
+   "wav": "cache/voice/zundamon_05c46d816d48fd3dc2ae.wav",
+   "sec": 4.986,
+   "spoken": "エンドまで来たけど、クラフトはまだ1回もした事が無いのだ。難しそうなのだ。"
+  }
+ ],
+ "0-02-koneru": [
+  {
+   "wav": "cache/voice/metan_96c31faa48a499e8e4f3.wav",
+   "sec": 7.86,
+   "spoken": "大丈夫。今日のは、寝る前に少しだけジェムをコネる、簡単なクラフトよ。コネるっていうのは、オーブを打って、良い物に化けるのを狙う事ね。"
+  }
+ ],
+ "0-03-loop": [
+  {
+   "wav": "cache/voice/metan_c6ac72dd8729720a6bcf.wav",
+   "sec": 6.132,
+   "spoken": "寝る前にコネて、出品して寝る。だいたい1日で売れたら、その売上で次の晩にまたコネる。この流れね。"
+  }
+ ],
+ "0-04-sleep": [
+  {
+   "wav": "cache/voice/zundamon_f94146429ecd0d4f993b.wav",
+   "sec": 2.24,
+   "spoken": "すぐ売ってすぐもうかる、じゃないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_af2c10b5cca3a7f5b7b0.wav",
+   "sec": 5.765,
+   "spoken": "ええ、すぐ回収する遊び方じゃないの。寝ている間に売れていく、くらいの気持ちでやるのがちょうどいいわ。"
+  }
+ ],
+ "0-06-check": [
+  {
+   "wav": "cache/voice/zundamon_7244f52452f52c016d20.wav",
+   "sec": 1.909,
+   "spoken": "それで、ちゃんともうかるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_d19b913c0a0f0fe9ff8f.wav",
+   "sec": 7.497,
+   "spoken": "必ずではないわ。外れが続く夜もあるの。だから始める前に、エグザイルデスクのヴァールの天秤で、先に数字を見ておくのよ。"
+  }
+ ],
+ "1-01-when": [
+  {
+   "wav": "cache/voice/zundamon_83b0e3c06ef70d7ef309.wav",
+   "sec": 1.877,
+   "spoken": "でもぼく、装備も買いたいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_af7334181e3f9e4b7107.wav",
+   "sec": 7.977,
+   "spoken": "それでいいの。個人的な意見として、先に装備を更新するのがおすすめよ。装備にお金を回している間は、コネるお金が残らないものね。"
+  }
+ ],
+ "1-03-start": [
+  {
+   "wav": "cache/voice/metan_e0fa081e1752840f4a6a.wav",
+   "sec": 7.343,
+   "spoken": "装備が落ち着いて、次の更新はしばらく先だなと感じたら、そこがコネ始めどき。装備を後回しにしてまで、コネる事はないわ。"
+  }
+ ],
+ "1-04-seed": [
+  {
+   "wav": "cache/voice/metan_8e02e17d13986a3c16b9.wav",
+   "sec": 10.484,
+   "spoken": "始める時は、まずファームで50神をためて、これを種にするの。種は、コネる素材を買うためのお金。素材に使っても、売上で50神に戻して、増えた分だけで遊ぶ考え方よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a062c8daadc521c9cccc.wav",
+   "sec": 1.696,
+   "spoken": "なんで50神も要るのだ？"
+  }
+ ],
+ "1-06-cost": [
+  {
+   "wav": "cache/voice/metan_5c419146fc6a69eb430f.wav",
+   "sec": 9.375,
+   "spoken": "売上が戻るのは1日くらい後だからよ。今日は、寝る前に1晩20回コネる、で考えるわね。ある日の値段を例にすると、20回の素材代でおよそ17神。"
+  }
+ ],
+ "1-06b-two": [
+  {
+   "wav": "cache/voice/zundamon_014cd88243508f1c9fef.wav",
+   "sec": 1.813,
+   "spoken": "2晩続けたら、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_289022d42f53290eb45b.wav",
+   "sec": 9.961,
+   "spoken": "売上が戻る前に次の晩もコネると、2晩ぶんで34かみくらい先に出ていくの。50神あれば、それでも足りるわ。この動画の数字は、全部この例の値段で出しているの。"
+  }
+ ],
+ "1-07-gold": [
+  {
+   "wav": "cache/voice/zundamon_42eae60457bcd775ed91.wav",
+   "sec": 2.4,
+   "spoken": "用意するのは、50神だけでいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f81caba2ddbe8793ae18.wav",
+   "sec": 4.73,
+   "spoken": "ゴールドも要るの。コネる時はゴールドもたくさん使うから、余裕を持って用意しておいてね。"
+  }
+ ],
+ "1-08-gold100": [
+  {
+   "wav": "cache/voice/zundamon_edaa0d5b682b34b9afdf.wav",
+   "sec": 1.579,
+   "spoken": "どれくらいあればいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_c2ab0bdaa7a48223d1d3.wav",
+   "sec": 5.487,
+   "spoken": "個人的な目安だと、100万くらい。それだけあれば、途中で止まらずに、最後まで一気にできるわ。"
+  }
+ ],
+ "2-01-steps": [
+  {
+   "wav": "cache/voice/metan_7475b03228d0944dcc9b.wav",
+   "sec": 7.865,
+   "spoken": "次は手順よ。手順は5つ。ジェムを作る、品質を上げる、ソケットを増やす、コラプトする、最後に仕上げ。1つずつ見ていくわね。"
+  }
+ ],
+ "2-02-make": [
+  {
+   "wav": "cache/voice/metan_175add9348f2edb9cbe8.wav",
+   "sec": 4.346,
+   "spoken": "1つ目。安い低レベルのスキルジェムの原石を使って、ジェムを1つ作るの。"
+  },
+  {
+   "wav": "cache/voice/metan_2451e92edd92451fd54b.wav",
+   "sec": 6.26,
+   "spoken": "2つ目。宝石細工師のプリズムで、品質を20%まで上げるの。プリズム4個で20%になる計算よ。"
+  }
+ ],
+ "2-04-orbs": [
+  {
+   "wav": "cache/voice/metan_4b4d5573a9c09256f189.wav",
+   "sec": 8.873,
+   "spoken": "3つ目。宝飾職人のオーブ(完全)で、サポートジェムをはめる穴、ソケットを5個に。5ソケットはトレードで値段が見やすいから、今日はこれで作るわ。"
+  },
+  {
+   "wav": "cache/voice/metan_c7d00f2061a5146b5c6e.wav",
+   "sec": 7.753,
+   "spoken": "4つ目がヴァールオーブ。アイテムをコラプトして、予測できない変化を与えるの。コラプトしたアイテムは、そのあとにできる事がとても少なくなるわ。"
+  }
+ ],
+ "2-06-boxes": [
+  {
+   "wav": "cache/voice/zundamon_3691d3cc1faec035f344.wav",
+   "sec": 1.941,
+   "spoken": "何が起きるかは選べないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_7fad192eda67b62e9490.wav",
+   "sec": 6.147,
+   "spoken": "選べないわ。当たりは2つ。レベルが1上がるか、品質が23%になるか。それ以外は失敗品よ。"
+  }
+ ],
+ "2-08-finish": [
+  {
+   "wav": "cache/voice/metan_7171a406e2da9438c658.wav",
+   "sec": 9.966,
+   "spoken": "5つ目が仕上げ。レベルプラス1が出たら、レベル20の原石を使うの。ジェムのレベルが20になって、そこにプラス1が付いているから、レベル21になるわ。これを売るのよ。"
+  }
+ ],
+ "2-09-save": [
+  {
+   "wav": "cache/voice/zundamon_950286ef5b4726012410.wav",
+   "sec": 2.763,
+   "spoken": "最初からレベル20の原石で作らないのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_1dece7f7b3dc8fda1ac6.wav",
+   "sec": 5.679,
+   "spoken": "レベル20の原石は高いの。売ると決まった当たりにだけ使えば、外れの分の原石代がかからないわ。"
+  }
+ ],
+ "2-11-kansei": [
+  {
+   "wav": "cache/voice/metan_40dcdfc056d44ebdcbe0.wav",
+   "sec": 8.863,
+   "spoken": "品質23%には、コラプトの結晶を打つの。うまくいってレベルプラス1も付いたら、仕上げてレベル21で品質23%。これを完成品と呼ぶわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_96211c63a3ed932705c7.wav",
+   "sec": 2.24,
+   "spoken": "完成品が、いちばん高く売れるのだ？"
+  }
+ ],
+ "2-13-split": [
+  {
+   "wav": "cache/voice/metan_20c764fd817d84f002bc.wav",
+   "sec": 3.802,
+   "spoken": "たいていはね。なぜそう分けるのかは、あとで計算の章で話すわね。"
+  }
+ ],
+ "5-01-door": [
+  {
+   "wav": "cache/voice/metan_d69b68df7166353661ec.wav",
+   "sec": 5.701,
+   "spoken": "実践の前に、計算の中身を見ておくわ。ここの率は公開されていないから、全部天秤の推定よ。"
+  }
+ ],
+ "5-02-tree": [
+  {
+   "wav": "cache/voice/metan_8d47fd93cc0c08ed714d.wav",
+   "sec": 6.879,
+   "spoken": "ヴァールオーブの中身はこう。まず4つの系統から1つ。変化なし、レベル、品質、ソケットが、4ぶんの1ずつよ。"
+  },
+  {
+   "wav": "cache/voice/metan_1c301b57babf237d7399.wav",
+   "sec": 5.039,
+   "spoken": "レベルの枝なら、上がるか下がるかが半々。だからレベルプラス1は、ハチ回に1回くらいね。"
+  },
+  {
+   "wav": "cache/voice/metan_516601b772f18876ac31.wav",
+   "sec": 4.245,
+   "spoken": "品質の枝なら、1%から23%までの23通りから、1つを引き直すの。"
+  },
+  {
+   "wav": "cache/voice/metan_86a609c064b3d4b7f3ef.wav",
+   "sec": 3.392,
+   "spoken": "だから、品質20%のジェムが、1%に化ける事もあるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_345f66af5fb4d0765483.wav",
+   "sec": 2.165,
+   "spoken": "20%が1%に！？こわいのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_ab6061ba2c37f49d00a7.wav",
+   "sec": 5.423,
+   "spoken": "23%は23通りの1つだけ。だから品質23%が出るのは、92回に1回くらいなの。"
+  }
+ ],
+ "5-08-crystal": [
+  {
+   "wav": "cache/voice/metan_546d6c30b7a46e38d22f.wav",
+   "sec": 8.692,
+   "spoken": "次に結晶。結晶は、コラプト状態のスキルジェムを予測できない形に変えるか、壊してしまう素材よ。もう一度コラプトするから、二重コラプトと呼ぶわ。"
+  },
+  {
+   "wav": "cache/voice/metan_cfffc84e8cecac4d340b.wav",
+   "sec": 2.027,
+   "spoken": "打つと、まず半分は壊れて消えるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e1973fe4a0343d537163.wav",
+   "sec": 1.589,
+   "spoken": "残ったら、どうなるのだ？"
+  }
+ ],
+ "5-11-trees": [
+  {
+   "wav": "cache/voice/metan_dc8a51a8c906be4f7d01.wav",
+   "sec": 5.056,
+   "spoken": "品質23%に打った時は、品質の23%は消えずに残って、動くのはレベルだけなの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_599b235be45fa52121b7.wav",
+   "sec": 1.291,
+   "spoken": "レベルは上がるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_8537655187d9e4220c3e.wav",
+   "sec": 4.73,
+   "spoken": "上がるか下がるかが半々。だから、レベルプラス1が付く当たりは、4回に1回よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c3b2fdd72fcef11c790c.wav",
+   "sec": 3.659,
+   "spoken": "じゃあ、レベルプラス1のジェムにも、結晶を打てばいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_51be462263305688fa56.wav",
+   "sec": 9.588,
+   "spoken": "それは打たない方がいいの。レベルプラス1から欲しいのは、品質がちょうど23%になる事。それに、残っても、品質は1%から23%までの引き直しなの。"
+  },
+  {
+   "wav": "cache/voice/metan_54378110184ae7016307.wav",
+   "sec": 4.805,
+   "spoken": "23%になるのはその中の1つだけ。だから当たりは2%くらいしか無いの。"
+  }
+ ],
+ "5-17-formula": [
+  {
+   "wav": "cache/voice/metan_12d737a63192d4ccb10e.wav",
+   "sec": 7.807,
+   "spoken": "打つか打たないかは、式1本で決めるの。あたるりつかける当たった時に残る額、ひく使った額。プラスなら打つ、マイナスなら打たない、よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_d5a4ad77912d6a26688f.wav",
+   "sec": 1.845,
+   "spoken": "数を入れると、どうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_f9b3af7e25ea9a7a7d42.wav",
+   "sec": 8.879,
+   "spoken": "例の値段で、品質23%に打つ方を入れるわね。当たった時に残る額は、完成品の売値22神から、仕上げのレベル20の原石、約3神を引いた額よ。"
+  },
+  {
+   "wav": "cache/voice/metan_319bfba0a3b73c087996.wav",
+   "sec": 3.307,
+   "spoken": "これにあたるりつの4ぶんの1を掛けると、約4.7神。"
+  },
+  {
+   "wav": "cache/voice/metan_efa0f72201095950d342.wav",
+   "sec": 3.733,
+   "spoken": "そこから結晶代の約0.4神を引いて、約4.3神のプラスよ。"
+  }
+ ],
+ "5-22-bars": [
+  {
+   "wav": "cache/voice/zundamon_54bd227ba85c76778f8e.wav",
+   "sec": 1.749,
+   "spoken": "ほかの場合はどうなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_2806b7161aaee1bcf7bd.wav",
+   "sec": 3.157,
+   "spoken": "品質23%をそのまま売ると、約0.3神のマイナス。"
+  },
+  {
+   "wav": "cache/voice/metan_9f411c7733e27f9046fb.wav",
+   "sec": 5.466,
+   "spoken": "レベルプラス1は、そのまま売ると5.7かみくらいのプラス。結晶を打つと、ほとんど残らないの。"
+  }
+ ],
+ "5-25-routes": [
+  {
+   "wav": "cache/voice/zundamon_9c2c0280f4e170e17592.wav",
+   "sec": 5.408,
+   "spoken": "レベルプラス1は、確率が低すぎて、打つ意味が無いのだ！だから天秤にも、その道が無いのだ。"
+  }
+ ],
+ "5-26-star": [
+  {
+   "wav": "cache/voice/metan_89fa278242df93d3068f.wav",
+   "sec": 6.687,
+   "spoken": "その通り。だから主役はレベルプラス1を売る事。品質23%は92回に1回だから、出たら超ラッキーね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a743f19b6530b154eb87.wav",
+   "sec": 1.44,
+   "spoken": "出たら、どうするのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_4ff00f8da437a995eca5.wav",
+   "sec": 8.927,
+   "spoken": "そのまま売るとマイナスだから、個人的な意見として、結晶を打ってみるのがおすすめ。ただし当たりは4回に1回よ。当たれば完成品で、大きくプラスになるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_028de4992163f88e0d5b.wav",
+   "sec": 1.472,
+   "spoken": "完成品！大当たりなのだ！"
+  }
+ ],
+ "5-30-risk": [
+  {
+   "wav": "cache/voice/metan_66a42e6e155676baceac.wav",
+   "sec": 6.964,
+   "spoken": "でも、これだけは覚えておいて。結晶は、半分は壊れて消えるの。残るけど外れが4ぶんの1、当たりが4ぶんの1。"
+  },
+  {
+   "wav": "cache/voice/zundamon_f416a63c9bd6a5e3be0d.wav",
+   "sec": 1.301,
+   "spoken": "半分も消えるのだ……。"
+  },
+  {
+   "wav": "cache/voice/metan_3119b45d7c4bb3bead61.wav",
+   "sec": 5.338,
+   "spoken": "だから、消えるのは覚悟して打ってね。高く売れる23%なら、売る方が得な事もあるわ。"
+  }
+ ],
+ "5-33-buy": [
+  {
+   "wav": "cache/voice/zundamon_1662642982413ce6bf07.wav",
+   "sec": 3.403,
+   "spoken": "品質23%を、トレードで買って打つのは、だめなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_228bfd7c10428fe990f2.wav",
+   "sec": 9.631,
+   "spoken": "それもありよ。品質23%が安く売っているなら、買って結晶を打つ道もあるの。高いとマイナスになるから、天秤で確かめて、収支がいちばん良い道を選んでね。"
+  }
+ ],
+ "3-01-vaal": [
+  {
+   "wav": "cache/voice/metan_7905599c60173d2a3810.wav",
+   "sec": 7.439,
+   "spoken": "ここでエグザイルデスクのヴァールの天秤よ。ジェムを選んで、レベル21、品質23%、完成品の3つの売値と、予算を入れるの。"
+  }
+ ],
+ "3-02-routes": [
+  {
+   "wav": "cache/voice/metan_b8ba571d248a22385548.wav",
+   "sec": 9.513,
+   "spoken": "すると答えの下に、作り方と売り方の組み合わせ、3つの道の収支が並ぶわ。もうかる順に並ぶの。今日の道は、レベルプラス1は売り、品質23%は結晶、ね。"
+  },
+  {
+   "wav": "cache/voice/zundamon_dafc82b52b9694ec77de.wav",
+   "sec": 2.229,
+   "spoken": "収支って、自分でもつけられるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_dcaec6568bee376ca42c.wav",
+   "sec": 5.801,
+   "spoken": "ええ。実際にやった数は、収支をつける、という欄に入れられるわ。使い方は実践編で見せるわね。"
+  }
+ ],
+ "3-03-lines": [
+  {
+   "wav": "cache/voice/zundamon_4ff07d2926260285f0aa.wav",
+   "sec": 2.581,
+   "spoken": "続けたら、50神より減らなくなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_64d293a845f41258a834.wav",
+   "sec": 7.855,
+   "spoken": "言い切れないの。例の値段と推定の確率で何万回も試すと、10晩続けた後に、種が最初より減っているのは、100回に4回くらい。"
+  },
+  {
+   "wav": "cache/voice/zundamon_e368fea3bb110c799e77.wav",
+   "sec": 1.461,
+   "spoken": "思ったより少ないのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_41583832d1094ffe500f.wav",
+   "sec": 4.399,
+   "spoken": "長く続けるほど減りにくくなるわ。でも赤字の夜は、よばんに1回くらいあるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_0f39b9aa0a8944f6ea2f.wav",
+   "sec": 1.493,
+   "spoken": "えっ、そんなにあるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_9b1fe0c99a366090a757.wav",
+   "sec": 6.271,
+   "spoken": "ええ。途中で40神より減る事も、5回に1回くらい。だから負けた夜があっても、慌てなくていいのよ。"
+  }
+ ],
+ "3-05-price": [
+  {
+   "wav": "cache/voice/metan_0603c75cf6a496081c18.wav",
+   "sec": 5.21,
+   "spoken": "それと、レベル21の値段にも気をつけて。2神安くなるだけで、ずっと減りやすくなるの。"
+  },
+  {
+   "wav": "cache/voice/zundamon_a3d8d6280337e48278a9.wav",
+   "sec": 1.803,
+   "spoken": "どれくらい減りやすくなるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_421c78e56c77c8e7727c.wav",
+   "sec": 6.97,
+   "spoken": "30晩続けた後に、半分くらいは、種が最初より減っている計算よ。値段が下がったら手を止めて、天秤で見直してね。"
+  }
+ ],
+ "3-06-oni": [
+  {
+   "wav": "cache/voice/metan_100b2f950be7fae5cd68.wav",
+   "sec": 7.427,
+   "spoken": "鬼バナナから一言。外れたから取り返そうと、予算を決めずに続けるのはだめ。1晩20回で止める。これだけは守ってね。"
+  }
+ ],
+ "4-01-pick": [
+  {
+   "wav": "cache/voice/zundamon_9f7ec32b9d67eeb8da3a.wav",
+   "sec": 1.749,
+   "spoken": "どのジェムをコネればいいのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_3fa1edba1386e545a418.wav",
+   "sec": 8.089,
+   "spoken": "選び方は3つの順番で見るの。1つ目はぽえにんじゃ。忍者とも呼ばれるサイトね。ここのビルドの一覧で、よく使われているスキルを見るの。"
+  },
+  {
+   "wav": "cache/voice/metan_2a888f325258bf35eee9.wav",
+   "sec": 8.037,
+   "spoken": "使う人が多いスキルは、欲しい人も多いから売れ残りにくいわ。個人的な意見として、もうけは大きくないけど、大きく負けにくい選び方だと思うの。"
+  }
+ ],
+ "4-04-trade": [
+  {
+   "wav": "cache/voice/metan_ba8cb892efa14c9656b9.wav",
+   "sec": 9.977,
+   "spoken": "2つ目。トレードで、同じジェムの売り物を探すの。レベル21、品質20%、コラプトずみ、5ソケットね。出品がいくつもあって、値段が付いているかを見るのよ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_4114427f283d57442dc7.wav",
+   "sec": 1.675,
+   "spoken": "出品が無いと、だめなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_aedd3b9196682b7ecd92.wav",
+   "sec": 2.682,
+   "spoken": "ええ。出品が無い物は、売れないとして外すわ。"
+  }
+ ],
+ "4-05-plus": [
+  {
+   "wav": "cache/voice/metan_47e316a815fe53a96362.wav",
+   "sec": 7.732,
+   "spoken": "3つ目。天秤に売値を3つ入れて、今日の道がプラスになる物だけコネるの。人気のスキルでも、レベル21が安いとマイナスになるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_dbf93e3e36ed67687f18.wav",
+   "sec": 1.995,
+   "spoken": "どれくらいで売れたらプラスなのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_a414768115b51f3f1b39.wav",
+   "sec": 8.869,
+   "spoken": "例の値段だと、レベル21が、仕上げの原石より4かみくらい高く売れれば、プラスになる計算ね。素材の値で動くから、目安は天秤で見るのが一番よ。"
+  }
+ ],
+ "4-08-sell": [
+  {
+   "wav": "cache/voice/metan_fd10b0abae110de548d8.wav",
+   "sec": 7.497,
+   "spoken": "売れるまでは、個人的な感覚だと1日くらい。でもジェムと値段しだいで、必ず売れるわけじゃないの。売れない時は値段を見直してね。"
+  }
+ ],
+ "6-01-door": [
+  {
+   "wav": "cache/voice/metan_13b1b95658f54a090784.wav",
+   "sec": 5.551,
+   "spoken": "最後に実践編よ。画面は説明用に作った物で、結果は計算どおりならこうなる、という例ね。"
+  }
+ ],
+ "6-02-ready": [
+  {
+   "wav": "cache/voice/metan_94382469d3b54c23d763.wav",
+   "sec": 3.136,
+   "spoken": "50神とゴールド100万くらい、用意できたら始めるわね。"
+  },
+  {
+   "wav": "cache/voice/metan_1e6392caa24ef692e653.wav",
+   "sec": 2.4,
+   "spoken": "天秤だと、50神で55回コネられるの。"
+  },
+  {
+   "wav": "cache/voice/metan_2b313c93df37b2392746.wav",
+   "sec": 4.389,
+   "spoken": "1晩20回なら3晩ぶんくらい。今日は見やすいように、まとめて見せるわね。"
+  }
+ ],
+ "6-05-buy": [
+  {
+   "wav": "cache/voice/metan_74eca3307f354b6b4054.wav",
+   "sec": 4.171,
+   "spoken": "まず、安い低レベルの原石を55個買って、スキルジェムに変えていくわね。"
+  }
+ ],
+ "6-06-stat": [
+  {
+   "wav": "cache/voice/zundamon_ac4cff01e433299dae73.wav",
+   "sec": 2.944,
+   "spoken": "あれ、能力値が足りなくて、ジェムを作れないのだ。"
+  }
+ ],
+ "6-07-gear": [
+  {
+   "wav": "cache/voice/metan_1bdc2da047cf5f556dc5.wav",
+   "sec": 8.25,
+   "spoken": "自分で使わないジェムだと、筋力、器用さ、知性が足りなくて、原石からジェムを作れない事があるの。その時は、コネる時だけ装備を付け替えるわ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_c4ec355731287d469fd3.wav",
+   "sec": 1.12,
+   "spoken": "何を付けるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_63632dc234de17babd23.wav",
+   "sec": 3.663,
+   "spoken": "まずは、全ての能力値が高い指輪。1高貴くらいが目安よ。"
+  },
+  {
+   "wav": "cache/voice/metan_a0f65e9779c3154c9f79.wav",
+   "sec": 4.683,
+   "spoken": "それでも足りなければ、全ての能力値が50から100上がるアミュレット、アストラメンティスね。"
+  }
+ ],
+ "6-09-amulet": [
+  {
+   "wav": "cache/voice/metan_1420f1a1d7fcb4125c34.wav",
+   "sec": 7.631,
+   "spoken": "ただ、ふざいのアミュレットみたいに、スキルが付いたアミュレットは、外すとそのスキルが使えなくなるわ。その時は触らずに、指輪でそろえてね。"
+  }
+ ],
+ "6-09a-need": [
+  {
+   "wav": "cache/voice/metan_b61164032d6de28a845d.wav",
+   "sec": 8.015,
+   "spoken": "仕上げのレベル20の原石には、もっと高い能力値が要るの。だから、ジェムを選ぶ時に、レベル20で要る能力値まで届くかを先に見ておいてね。"
+  }
+ ],
  "6-10-gems": [
   {
    "wav": "cache/voice/metan_7fcb285326f12100397d.wav",
@@ -45,6 +647,131 @@
    "wav": "cache/voice/metan_2db27d356484927c8123.wav",
    "sec": 9.838,
    "spoken": "次は仕上げ。当たりの6個にだけ、レベル20の原石を使うの。プラス1が付いているから、全部レベル21になるわ。ここでも、能力値が足りる装備に付け替えてね。"
+  }
+ ],
+ "6-18-sell": [
+  {
+   "wav": "cache/voice/metan_dfceeb05c4b0730ba1cc.wav",
+   "sec": 5.263,
+   "spoken": "失敗品も捨てなくていいの。そうばが良ければ、1から3カオスで出品すると、よく売れるわ。"
+  },
+  {
+   "wav": "cache/voice/metan_a6a3154c34773e5d8215.wav",
+   "sec": 4.602,
+   "spoken": "リーグの序盤くらいしか売れないから、早い時期ほどとくね。これは個人的な経験よ。"
+  },
+  {
+   "wav": "cache/voice/metan_2481552e833577c6cafa.wav",
+   "sec": 3.829,
+   "spoken": "失敗品の49個が全部売れたら、2神からろっかみくらい戻るわ。"
+  },
+  {
+   "wav": "cache/voice/metan_97af414d8eac241d6de3.wav",
+   "sec": 3.861,
+   "spoken": "天秤は失敗品を売らない前提だから、売れた分はそのまま上乗せよ。"
+  }
+ ],
+ "6-22-count": [
+  {
+   "wav": "cache/voice/metan_13d1605403881fab86c4.wav",
+   "sec": 8.244,
+   "spoken": "ここでおすすめ。成功品をスタッシュに並べて数を数えて、天秤の、収支をつける、という欄に入れるの。コネた分の収支が、ひと目で分かるわ。"
+  }
+ ],
+ "6-23-ledger": [
+  {
+   "wav": "cache/voice/zundamon_956ba1bedda1689260ea.wav",
+   "sec": 1.12,
+   "spoken": "何を入れるのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_fcbe9b3e9a4dc1bc76b9.wav",
+   "sec": 5.925,
+   "spoken": "売れた物と失敗品の、数と売値を入れるだけ。使った素材はもう入っているから、違う所だけ直してね。"
+  },
+  {
+   "wav": "cache/voice/metan_11bdab2deabc9fc3696c.wav",
+   "sec": 5.967,
+   "spoken": "値段は並べた時の見込みで入れて、売れたら直すの。最後に、履歴に残すボタンで、よるごとに残せるわ。"
+  }
+ ],
+ "6-26-night": [
+  {
+   "wav": "cache/voice/metan_227a9cb7477cc3a07f49.wav",
+   "sec": 1.365,
+   "spoken": "あとは出品して寝るだけ。"
+  }
+ ],
+ "6-27-morning": [
+  {
+   "wav": "cache/voice/zundamon_ccb0c5fa42f187427498.wav",
+   "sec": 2.138,
+   "spoken": "おはようなのだ。売れているのだ！"
+  }
+ ],
+ "6-28-total": [
+  {
+   "wav": "cache/voice/metan_3b0934003ef35b131729.wav",
+   "sec": 2.517,
+   "spoken": "レベル21の6個が全部売れると、54神。"
+  },
+  {
+   "wav": "cache/voice/metan_34ae8b0021a7f4295c05.wav",
+   "sec": 5.306,
+   "spoken": "素材代は、仕上げの原石も入れて、およそ48神。だから、約ろっかみのプラスの計算ね。"
+  },
+  {
+   "wav": "cache/voice/metan_67e1d7568f5d2dc55c77.wav",
+   "sec": 3.093,
+   "spoken": "売上で50神の種に戻して、また次の晩にコネるの。"
+  }
+ ],
+ "7-01-steps": [
+  {
+   "wav": "cache/voice/zundamon_cb23e54e8e8bd528d788.wav",
+   "sec": 2.859,
+   "spoken": "寝る前の20回なら、ぼくにもできそうなのだ。"
+  },
+  {
+   "wav": "cache/voice/metan_f04e52775f484095938a.wav",
+   "sec": 3.226,
+   "spoken": "ええ。手順は5つあったけど、覚えておくのは3つだけ。"
+  }
+ ],
+ "7-03-three": [
+  {
+   "wav": "cache/voice/metan_10721d2ad4acc976a469.wav",
+   "sec": 2.443,
+   "spoken": "1つ目は、装備が落ち着いてから始める事。"
+  },
+  {
+   "wav": "cache/voice/metan_e051562bb94fec8ee831.wav",
+   "sec": 4.917,
+   "spoken": "2つ目は、レベルプラス1は仕上げて売って、品質23%は覚悟して結晶を打つ事。"
+  },
+  {
+   "wav": "cache/voice/metan_918191a59f98bd062a40.wav",
+   "sec": 2.667,
+   "spoken": "3つ目は、始める前に天秤で数字を見る事よ。"
+  }
+ ],
+ "7-06-seed": [
+  {
+   "wav": "cache/voice/metan_7b0aa16501bc689e9291.wav",
+   "sec": 4.399,
+   "spoken": "増えた分は、次の装備の更新に使ってね。種の50神は残しておくのよ。"
+  }
+ ],
+ "7-07-desk": [
+  {
+   "wav": "cache/voice/metan_9dc53aed3c599bc9322c.wav",
+   "sec": 10.409,
+   "spoken": "今日のヴァールの天秤は、エグザイルデスクという無料の自作ツールの中にあるわ。Webでひらけるから、概要欄から使ってみてね。初心者向けの記事も、これからエグザイルデスクに書いていく予定よ。"
+  },
+  {
+   "wav": "cache/voice/zundamon_3db97402ad88f2b2765a.wav",
+   "sec": 2.123,
+   "spoken": "クラフト、少しずつやってみるのだ！"
   }
  ]
 }

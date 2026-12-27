@@ -9,7 +9,8 @@
 """
 
 from anim_kit import P, ic
-from kit import BLUE, GOLD, GREEN, RED, chip, slides_of
+from kit import BLUE, GOLD, GREEN, PINK, RED, arrow, big, box, chdoor, chip, shot, slides_of, stamp, xmark
+from slides_7 import doll, gold, img, in_slot, item, listing, night, orb, purse, ring_icon, seq, sky, spot
 
 S = slides_of("6")
 GRAY = "#8a8478"
@@ -250,4 +251,215 @@ S10_FINISH = S("6-15-finish", "", "6-15", "6-17", lambda w: [
     chip("能力値が足りる装備で", 1300, 690, "#3a3022", fg="#ffe27a", size=34, L=2, o=w(2, "能力値")),
 ])
 
-SLIDES = [S6_GEMS, S7_SOCKET, S9_BOXES, S10_FINISH]
+# ---- 6-1〜6-9a (S1〜S5b) と 6-18〜6-30 (S11〜S16)。上の部品をそのまま使い、足りない物 (袋・能力値・装備の枠・出品の札など) はここで描く ----
+AMBER, UNIQ = "#ffb040", "#c87a3a"
+VSHOT = "vaal-full-open"  # 天秤の撮影 (収支をつけるを開いた全体、本番 v1.0.57・見本の値)
+BUDGET = (250, 760, 820, 1132)  # 撮影の「選んだ道」の左 (+6.1 神・予算 50 神で最大 55 回・予算の欄)
+LEDGER = (250, 2285, 1700, 3125)  # 撮影の「収支をつける」(使った物・売れた物・収支。上のタブの帯は入らない所)
+ATTR = ("筋力", "器用さ", "知性")
+
+
+def tag(**kw) -> str:
+    """作り物の画面と分かる札 (6-1「画面は説明用に作った物で、結果は計算どおりならこうなる例」)"""
+    return chip("説明用の作り物の画面 ・ 計算どおりならこうなる例", 140, 56, "#3a3022", fg="#d8c8a4", size=26, **kw)
+
+
+def attrs(x: int, y: int, w: int = 460, fill: tuple[float, ...] = (.62, .5, .4), **kw) -> str:
+    """能力値の窓 (筋力・器用さ・知性の棒。数字は出さない、ジェムごとに違う)。高さ 274"""
+    rows = "".join(f'<div style="display:flex;align-items:center;gap:16px;height:48px;margin-top:18px"><div class=serif style="width:110px;font-size:32px;font-weight:900;color:#f0e2bd">{n}</div>'
+                   f'<div style="flex:1;height:22px;border:2px solid #6b5a3a;background:#0d0b08"><div style="width:{f * 100:.0f}%;height:100%;background:linear-gradient(90deg,#8a7a5a,#d8c8a4)"></div></div></div>'
+                   for n, f in zip(ATTR, fill))
+    return P(f'<div style="width:{w}px;border:3px solid #6b5a3a;border-radius:6px;background:rgba(10,8,6,.94);box-shadow:0 0 30px #000;padding:0 24px 24px">'
+             f'<div class=serif style="margin:0 -24px;height:46px;line-height:44px;text-align:center;font-size:26px;font-weight:900;color:#e8d29a;letter-spacing:4px;'
+             f'background:linear-gradient(#3a2f18,#1d170c);border-bottom:2px solid #6b5a3a">能力値</div>{rows}</div>', x, y, **{"t": 0.0, "fx": "fade", "d": 0.3, "se": "none", **kw})
+
+
+def attr_red(i: int, x: int, y: int, w: int = 460, **kw) -> str:
+    """能力値の窓の行 i を赤く光らせる (足りない)"""
+    kw = {"fx": "fade", "d": 0.2, "se": "miss", "pulse": True, "ok": "能力値の行を赤く光らせる", **kw}
+    return P(f'<div style="width:{w - 24}px;height:60px;border:3px solid {RED};border-radius:8px;background:{RED}33;box-shadow:0 0 18px {RED}"></div>', x + 12, y + 61 + 66 * i, **kw)
+
+
+S1_DOOR = S("6-01-door", "", "6-1", "6-1", lambda w: chdoor("⑥", "実践編", "画面は説明用の作り物 ・ 結果は計算どおりならこうなる例", GOLD))
+
+S1_READY = S("6-02-ready", "", "6-2", "6-4", lambda w: [
+    tag(t=0.0, fx="fade", d=0.3, se="none"),
+    purse("50 神", 140, 150, L=0, o=w(0, "50 神", -0.2), se="plaque"),
+    gold(440, 250, L=0, o=w(0, "ゴールド", -0.1)),
+    chip("ゴールド 100 万くらい (目安)", 140, 440, GOLD, size=34, L=0, o=w(0, "100 万")),
+    # 6-3 天秤の撮影: 予算 50 神 → 最大 55 回
+    shot(VSHOT, BUDGET, 940, 120, 900, L=1, o=w(1, "天秤", -0.3), fx="fade", d=0.4),
+    spot(BUDGET, (940, 120, 900), 470, 1082, 595, 1120, GREEN, L=1, o=w(1, "50 神", -0.1)),
+    spot(BUDGET, (940, 120, 900), 268, 903, 425, 934, L=1, o=w(1, "55 回", -0.1)),
+    chip("50 神 → 55 回", 1200, 750, GOLD, size=40, L=1, o=w(1, "55 回", 0.1)),
+    # 6-4 1 晩 20 回 × 3 晩ぶんをまとめて
+    *[night(i + 1, n, 140 + i * 260, 560, L=2, o=w(2, "1 晩", -0.1) + 0.3 * i, fx="up") for i, n in enumerate(("20", "20", "15"))],
+    chip("今日は 3 晩ぶんを まとめて見せる", 140, 720, BLUE, size=34, L=2, o=w(2, "まとめて")),
+])
+
+BUY = [("gem_uncut_skill", "スキルジェムの原石 (レベル17)", "安い低レベルの原石", "55", "2.53 神"),
+       ("gemcutter", "宝石細工師のプリズム", "品質を 20% に (1 個に 4 個)", "220", "2.18 神"),
+       ("jeweller_perfect", "宝飾職人のオーブ (完全)", "ソケットを 5 個に", "55", "22.44 神"),
+       ("vaal", "ヴァールオーブ", "コラプト", "55", "0.77 神"),
+       ("gem_uncut_skill", "スキルジェムの原石 (レベル20)", "仕上げ用 (レベル +1 の 6 個にだけ)", "6", "19.98 神"),
+       ("crystallised_corruption", "コラプトの結晶", "この例では 0 本 (品質 23% ができた数だけ買う)", "0", "0 神")]
+
+
+def buy_row(i: int, key: str, name: str, sub: str, n: str, price: str, **kw) -> str:
+    """買い物の表の 1 行"""
+    return P(f'<div style="width:1180px;height:76px;display:flex;align-items:center;gap:18px;border:2px solid #4a3e2a;border-radius:8px;background:rgba(14,11,8,.94);padding:0 22px;line-height:1.2">'
+             f'{img(key, 56)}<div style="flex:1"><div class=serif style="font-size:30px;font-weight:900;color:#f0e2bd;white-space:nowrap">{name}</div>'
+             f'<div style="font-size:20px;font-weight:700;color:#9a9080;white-space:nowrap">{sub}</div></div>'
+             f'<div class=serif style="width:140px;text-align:right;font-size:34px;font-weight:900;color:#ffe27a">× {n}</div>'
+             f'<div class=serif style="width:180px;text-align:right;font-size:34px;font-weight:900;color:#f0e2bd">{price}</div></div>', 680, 130 + 90 * i, **kw)
+
+
+S2_BUY = S("6-05-buy", "", "6-5", "6-5", lambda w: [
+    stash(),
+    chip("買い物 (見本の値)", 680, 50, GOLD, size=30, t=0.2),
+    *[buy_row(i, *r, L=0, o=w(0, "安い", -0.2) + 0.35 * i, fx="fade", d=0.25, se="plaque") for i, r in enumerate(BUY)],
+    *[x for c in range(5) for x in mat(c, [(MATS[c][1], {"L": 0, "o": w(0, "安い", -0.2) + 0.35 * c})])],
+    P('<div class=serif style="width:1180px;text-align:right;font-size:38px;font-weight:900;color:#ffe27a;border-top:3px solid #8a7a5a;padding-top:8px">素材代の合計 47.90 神</div>',
+      680, 670, L=0, o=w(0, "安い", -0.2) + 2.2, fx="fade", d=0.3),
+    chip("能力値の指輪 (足りない人だけ)・約 1 高貴・50 神の外", 680, 770, "#3a3022", fg="#b8a888", size=26, L=0, o=w(0, "安い", -0.2) + 2.5),
+])
+
+S3_STAT = S("6-06-stat", "", "6-6", "6-6", lambda w: [
+    stash(), *stay(0), *stay(1), *stay(2), *stay(3), *stay(4),
+    big_gem("gem_uncut_skill", t=0.0, fx="fade", d=0.3, se="none"),
+    attrs(1260, 150, 580),
+    attr_red(2, 1260, 150, 580, L=0, o=w(0, "能力値", -0.1)),
+    arrow(805, 378, "↓", size=80, color=RED, L=0, o=w(0, "足りなくて"), fx="fade"),
+    P(f'<div style="width:{BS}px;height:{BS}px;border:3px dashed #6a6458;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center">'
+      f'{img(GEM, 120, "filter:grayscale(1) brightness(.5)")}<div style="font-size:24px;font-weight:700;color:#8a8478">スパーク？</div></div>', BX, 486, L=0, o=w(0, "足りなくて", 0.2), fx="fade"),
+    xmark(BX + 22, 496, size=160, L=0, o=w(0, "作れない", -0.1), ok="作れないジェムに打つ ✕"),
+    chip("能力値が足りない → ジェムを作れない", 680, 720, RED, fg="#fff", size=38, L=0, o=w(0, "作れない")),
+])
+
+S4_GEAR = S("6-07-gear", "", "6-7", "6-8", lambda w: [
+    attrs(60, 120, 500),
+    *[attr_red(i, 60, 120, 500, L=0, o=w(0, n, -0.1), out_L=2 if i < 2 else 3, out_o=w(2, "1 高貴", 0.3) if i < 2 else w(3, "アストラメンティス", 0.5)) for i, n in enumerate(ATTR)],
+    box("能力値が足りないと<br>ジェムを作れない", 60, 430, 500, RED, size=36, L=0, o=w(0, "作れない")),
+    box("コネる時だけ<br>付け替え", 60, 620, 500, GOLD, size=40, L=0, o=w(0, "付け替える")),
+    doll(L=0, o=w(0, "装備", -0.3), fx="up", t=None),
+    *[in_slot(n, '<div class=serif style="width:60px;text-align:center;font-size:56px;font-weight:900;color:#ffe27a;line-height:1">？</div>', 60, L=1, o=0.1 + 0.15 * i,
+              out_L=2 if i < 2 else 3, out_o=w(2, "指輪", 0.4) if i < 2 else w(3, "アストラメンティス", 0.3), se="none") for i, n in enumerate(("指輪", "指輪 2", "アミュレット"))],
+    item(ring_icon(80), "全ての能力値が<br>高い指輪", f'{img("regal", 28)} 約 1 高貴 (目安)<br>値段は動く', 600, 160, L=2, o=w(2, "指輪", -0.3), fx="up"),
+    in_slot("指輪", ring_icon(60), 60, L=2, o=w(2, "指輪", 0.5)), in_slot("指輪 2", ring_icon(60), 60, L=2, o=w(2, "指輪", 0.7)),
+    item(img("Amulets_Uniques_Astramentis", 96), "アストラメンティス", "全ての能力値 +50〜100<br>足りない時の 2 段目", 600, 400, color=UNIQ, L=3, o=w(3, "足りなければ"), fx="up"),
+    in_slot("アミュレット", img("Amulets_Uniques_Astramentis", 72), 72, L=3, o=w(3, "アストラメンティス", 0.3)),
+])
+
+
+def attr_strip(color: str, **kw) -> str:
+    """能力値の 3 つの札 (赤 = 足りない、白 = そろった)"""
+    pills = "".join(f'<div class=serif style="padding:6px 26px;border:3px solid {color};border-radius:12px;font-size:34px;font-weight:900;color:{color};background:rgba(14,11,8,.94)">{n}</div>' for n in ATTR)
+    return P(f'<div style="display:flex;gap:20px;align-items:center"><div style="font-size:28px;font-weight:700;color:#b8a888">能力値</div>{pills}</div>', 560, 620, **kw)
+
+
+S5_AMULET = S("6-09-amulet", "", "6-9", "6-9", lambda w: [
+    item(img("Amulets_Basetypes_AbsentAmulet", 96), "スキルが付いた<br>アミュレット", "例: 不在のアミュレット", 80, 130, 820, RED, L=0, o=w(0, "不在", -0.3)),
+    chip("✕ 外すと そのスキルが使えない", 80, 330, RED, fg="#fff", size=34, L=0, o=w(0, "外すと")),
+    chip("→ 触らずに 指輪でそろえる", 80, 430, GREEN, size=34, L=0, o=w(0, "触らずに")),
+    P(ring_icon(64), 610, 430, L=0, o=w(0, "指輪でそろえて"), se="plaque"),
+    item(img("Amulets_Basetypes_GoldAmulet", 96), "普通のアミュレット", "スキルが付いていない物", 980, 130, 860, GREEN, L=0, o=w(0, "指輪でそろえて", 0.3)),
+    chip("→ アストラメンティスに 付け替えても可", 980, 330, GREEN, size=34, L=0, o=w(0, "指輪でそろえて", 0.5)),
+    attr_strip(RED, L=0, o=w(0, "外すと", 0.3), out_L=0, out_o=w(0, "そろえて", 0.3), ok="赤い能力値 (白に変わる)"),
+    attr_strip("#f0e2bd", L=0, o=w(0, "そろえて", 0.4), fx="fade"),
+])
+
+S5B_NEED = S("6-09a-need", "", "6-9a", "6-9a", lambda w: [
+    ic("gem_uncut_skill", 120, 200, 100, L=0, o=w(0, "レベル 20 の原石", -0.3)),
+    chip("仕上げの原石 (レベル 20)", 350, 130, GOLD, size=36, L=0, o=w(0, "レベル 20 の原石", -0.2)),
+    chip("もっと高い能力値が要る", 960, 130, RED, fg="#fff", size=36, L=0, o=w(0, "もっと高い")),
+    P('<div style="font-size:26px;font-weight:700;color:#b8a888">能力値 (数字はジェムごとに違う)</div>', 200, 250, t=0.2, fx="fade"),
+    P('<div style="width:1500px;height:56px;border:3px solid #6b5a3a;background:#0d0b08;box-shadow:0 0 20px #000"></div>', 200, 310, t=0.2, fx="fade", se="none"),
+    P('<div style="width:750px;height:50px;background:linear-gradient(90deg,#8a7a5a,#f0e2bd)"></div>', 203, 313, t=0.4, fx="wipe", d=0.6, se="none", ok="能力値の棒の中身"),
+    chip("今の装備", 203, 390, "#d8c8a4", size=28, t=0.6, fx="fade"),
+    P(f'<div style="width:520px;height:50px;border:3px dashed {RED};background:{RED}33"></div>', 953, 313, L=0, o=w(0, "もっと高い", 0.3), fx="wipe", d=0.5, ok="能力値の棒の足りない所"),
+    P(f'<div style="width:10px;height:96px;background:{GOLD};box-shadow:0 0 16px {GOLD}"></div>', 1468, 290, L=0, o=w(0, "もっと高い"), fx="fade", ok="レベル 20 の目盛り"),
+    chip("足りない分", 1060, 390, RED, fg="#fff", size=28, L=0, o=w(0, "もっと高い", 0.4)),
+    chip("レベル 20 で要る", 1330, 390, GOLD, size=28, L=0, o=w(0, "もっと高い", 0.1)),
+    box("ジェムを選ぶ時に<br>レベル 20 で要る能力値まで届くかを先に見る", 260, 520, 1400, GOLD, size=44, L=0, o=w(0, "ジェムを選ぶ")),
+])
+
+S11_SELL = S("6-18-sell", "", "6-18", "6-21", lambda w: [
+    sorted_tab("失敗品", GRAY, 80, 49, 10, gray=True, y=130, t=0.0, fx="fade", d=0.3, se="none"),
+    *[listing(720 + (i % 3) * 380, 130 + (i // 3) * 130, "1〜3", "出品中・失敗品", gray=True, coin="chaos", L=0, o=w(0, "出品", -0.3) + 0.15 * i, se="none") for i in range(6)],
+    chip("▶▶ 49 個ぶん出品", 720, 390, GRAY, fg="#fff", size=32, L=0, o=w(0, "出品", 0.6)),
+    box("リーグの序盤ほど売れる", 80, 520, 600, BLUE, size=40, sub="個人的な経験", L=1, o=w(1, "リーグの序盤"), fx="up"),
+    box("49 個 × 1〜3 カオス ＝ 約 2〜6 神", 720, 470, 1120, GOLD, size=44, sub="見本の値 (1 神 = 24.9 カオス)", L=2, o=w(2, "49 個"), fx="up"),
+    box("天秤は 失敗品を売らない前提", 720, 660, 560, GRAY, size=34, L=3, o=w(3, "売らない前提", -0.3)),
+    arrow(1300, 668, "→", size=70, color=GREEN, L=3, o=w(3, "上乗せ", -0.3)),
+    chip("そのまま上乗せ", 1400, 680, GREEN, size=34, L=3, o=w(3, "上乗せ")),
+])
+
+S12_COUNT = S("6-22-count", "", "6-22", "6-22", lambda w: [
+    stash(),
+    *[P(f'<div style="position:relative">{img(GEM, 72)}<div style="position:absolute;right:-4px;bottom:-6px;font-size:22px;font-weight:900;color:{GREEN};text-shadow:0 0 4px #000">21</div></div>',
+        cell_xy(i)[0] + 8, cell_xy(i)[1] + 8, L=0, o=w(0, "並べて", -0.2) + 0.3 * i, fx="pop", d=0.25, ok="スタッシュのマスに並べる") for i in range(6)],
+    chip("成功品 (レベル 21)", 700, 140, GREEN, size=34, L=0, o=w(0, "成功品", -0.1)),
+    *seq([f"{i} 個" for i in range(1, 7)], 700, 230, 0, w(0, "並べて", -0.1), 0.3, size=110, color=GREEN),
+    box("天秤の「収支をつける」に入れる", 700, 470, 1100, GOLD, size=44, L=0, o=w(0, "収支をつける", -0.2)),
+    chip("コネた分の収支が ひと目で分かる", 700, 640, GREEN, size=38, L=0, o=w(0, "ひと目で")),
+])
+
+AT = (60, 50, 1342)  # 収支をつけるの撮影の置き場 (x, y, 幅)
+S13_LEDGER = S("6-23-ledger", "", "6-23", "6-25", lambda w: [
+    shot(VSHOT, LEDGER, *AT, t=0.0, fx="fade", d=0.3, se="none"),
+    spot(LEDGER, AT, 272, 2295, 1683, 2323, L=0, o=0.1, out_L=1, out_o=0.0),
+    box("天秤の「収支をつける」", 1430, 60, 440, GOLD, size=30, L=0, o=0.1, out_L=2, out_o=0.0),
+    # 6-24 売れた物 → その他 (失敗品) → 使った数 (期待値) のうち違う所だけ
+    spot(LEDGER, AT, 1412, 2824, 1502, 2964, GREEN, L=1, o=w(1, "売れた物", -0.1), out_L=2, out_o=0.0),
+    box("売れた数を入れる", 1430, 520, 440, GREEN, size=30, L=1, o=w(1, "売れた物"), out_L=2, out_o=0.0),
+    spot(LEDGER, AT, 268, 2968, 1686, 3008, "#d8c8a4", L=1, o=w(1, "失敗品", -0.1)),
+    box("その他 ＝ 失敗品の<br>数と売値", 1430, 640, 440, GRAY, size=30, L=1, o=w(1, "失敗品")),
+    spot(LEDGER, AT, 1414, 2452, 1520, 2738, BLUE, L=1, o=w(1, "使った素材", -0.1), out_L=1, out_o=w(1, "違う所だけ", -0.1)),
+    box("使った数は<br>期待値で入っている", 1430, 230, 440, BLUE, size=30, L=1, o=w(1, "使った素材"), out_L=2, out_o=0.0),
+    spot(LEDGER, AT, 1414, 2650, 1520, 2687, AMBER, L=1, o=w(1, "違う所だけ")), spot(LEDGER, AT, 1414, 2698, 1520, 2735, AMBER, L=1, o=w(1, "違う所だけ", 0.15)),
+    box("違う所だけ直す", 1430, 390, 440, AMBER, size=30, L=1, o=w(1, "違う所だけ", 0.1), out_L=2, out_o=0.0),
+    # 6-25 売値は見込み → 売れたら直す → 履歴に残す
+    spot(LEDGER, AT, 1175, 2824, 1300, 3008, GOLD, L=2, o=0.5),
+    box("売値は 並べた時の<br>見込み → 売れたら直す", 1430, 390, 440, GOLD, size=30, L=2, o=0.6),
+    spot(LEDGER, AT, 1510, 2330, 1686, 2373, PINK, L=2, o=w(2, "履歴に残す", -0.2), pulse=True),
+    box("この収支を履歴に残す<br>→ 夜ごとに残せる", 1430, 60, 440, PINK, size=30, L=2, o=w(2, "履歴に残す")),
+    stamp("履歴に残した ✓", 1460, 250, size=40, color=GREEN, L=2, o=w(2, "夜ごと")),
+])
+
+
+def cards(**kw) -> list[str]:
+    """出品の札 (成功品 6 + 失敗品の束)"""
+    step = (lambda i: {**kw, "o": kw["o"] + 0.08 * i}) if "L" in kw else (lambda i: kw)
+    return [*[listing(200 + (i % 3) * 380, 200 + (i // 3) * 140, "9", "出品中・レベル 21", **step(i)) for i in range(6)],
+            listing(1380, 200, "1〜3", "出品中・失敗品 × 49", gray=True, coin="chaos", **kw)]
+
+
+S14_NIGHT = S("6-26-night", "", "6-26", "6-26", lambda w: [
+    *cards(L=0, o=0.0, fx="pop", d=0.3, se="none"),
+    sky("radial-gradient(ellipse at 80% 70%,rgba(20,30,80,.35),rgba(4,6,20,.72))", L=0, o=w(0, "寝る", -0.3)),
+    orb(1560, 560, L=0, o=w(0, "寝る", -0.2)),
+    chip("出品して 寝るだけ", 700, 560, "#4a5a8a", fg="#fff", size=44, L=0, o=w(0, "寝る")),
+])
+
+S15_MORNING = S("6-27-morning", "", "6-27", "6-27", lambda w: [
+    *cards(t=0.0, fx="fade", d=0.3, se="none"),
+    sky("radial-gradient(ellipse at 85% 85%,rgba(255,170,80,.35),rgba(255,200,120,0) 60%)", t=0.0, d=0.6),
+    orb(1560, 560, sun=True, t=0.1),
+    *[stamp("売れた", 200 + (i % 3) * 380 + 170, 200 + (i // 3) * 140 + 24, size=38, L=0, o=w(0, "売れて", -0.3) + 0.15 * i, ok="出品の札に押す判子") for i in range(6)],
+    chip("約 1 日で売れる (個人的な感覚・必ず売れるわけではない)", 200, 720, "#3a3022", fg="#ffe27a", size=30, L=0, o=w(0, "売れて", 0.6)),
+])
+
+S16_TOTAL = S("6-28-total", "", "6-28", "6-30", lambda w: [
+    *[ic(GEM, 80, 160 + i * 90, 130, L=0, o=0.1 + 0.08 * i, fx="fade", d=0.3, se="none") for i in range(6)],
+    chip("× 9 神 (見本の値)", 720, 145, GOLD, size=36, L=0, o=w(0, "6 個")),
+    *seq([f"{9 * i} 神" for i in range(1, 7)], 1200, 110, 0, w(0, "全部", -0.1), 0.2, size=96, color=GREEN),
+    box("素材代 47.90 神", 160, 300, 760, RED, size=48, sub="うち仕上げの原石 6 個 19.98 神 (見本の値)", L=1, o=w(1, "素材代")),
+    big("54 − 47.90 ＝ +6.10 神", 960, 320, 900, size=60, color=GREEN, L=1, o=w(1, "48 神", 0.2)),
+    chip("約 6 神のプラス", 1240, 430, GREEN, size=40, L=1, o=w(1, "約 6 神")),
+    purse("50 神の種", 160, 560, L=2, o=w(2, "50 神の種", -0.3), se="plaque"),
+    chip("+6.10 神 は残り", 460, 640, GREEN, size=36, L=2, o=w(2, "50 神の種", 0.3)),
+    *[night(i + 1, n, 900 + i * 260, 640, L=2, o=w(2, "次の晩", -0.1) + 0.25 * i, fx="up") for i, n in enumerate(("20", "20", "15"))],
+])
+
+SLIDES = [S1_DOOR, S1_READY, S2_BUY, S3_STAT, S4_GEAR, S5_AMULET, S5B_NEED, S6_GEMS, S7_SOCKET, S9_BOXES, S10_FINISH,
+          S11_SELL, S12_COUNT, S13_LEDGER, S14_NIGHT, S15_MORNING, S16_TOTAL]
