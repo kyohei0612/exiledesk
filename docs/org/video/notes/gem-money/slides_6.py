@@ -56,7 +56,31 @@ def stack(key: str, n: str, c: int, cell: int = SC, size: int = 72) -> str:
 
 
 def stash() -> str:
-    return panel("スタッシュ", SX, SY, SCOLS, SROWS, SC, "".join(stack(k, n, c) for c, (k, n) in enumerate(MATS)))
+    """スタッシュの窓 (マスだけ)。素材の束は mat() で別に置き、使ったら数が減って 0 で消える (ブラック 12-27 の直し ②)"""
+    return panel("スタッシュ", SX, SY, SCOLS, SROWS, SC)
+
+
+def mat(c: int, steps: list[tuple[str, dict]], key: str | None = None) -> list[str]:
+    """スタッシュの c 番目のマスの束。steps = [(数, 出る時と消える時の kw)...]。数が "" の段は置かない (0 = 絵を消す)"""
+    key = key or MATS[c][0]
+    out = []
+    for n, kw in steps:
+        if not n:
+            continue
+        kw = {"fx": "fade", "d": 0.15, "se": "none", "ok": "スタッシュのマスの束", **kw}
+        # 窓の枠 (3px) の内側から測る。stack() の中の位置は窓の左上から (マスは左 8・上 52)
+        out.append(P(f'<div style="position:relative;width:{SC + 4}px;height:{SC + 52}px">{stack(key, n, 0)}</div>', SX + 3 + c * SC, SY + 3, **kw))
+    return out
+
+
+def stay(c: int) -> list[str]:
+    """使わない束 (その絵の間ずっと同じ数)"""
+    return mat(c, [(MATS[c][1], {"t": 0.0})])
+
+
+def gem_uri() -> str:
+    from anim_kit import ic_uri  # noqa: PLC0415
+    return ic_uri(GEM)
 
 
 def inv_gems(gray_after: int | None = None) -> str:
@@ -119,7 +143,7 @@ def flash(color: str, L: int, o: float) -> str:
              BX - 40, BY - 40, L=L, o=o, fx="pop", d=0.3, out_L=L, out_o=o + 0.5, se="plaque", ok="打った光", style="z-index:5")
 
 
-def base(lv: str = "1", q: str = "0%", so: str = "0") -> list[str]:
+def base(lv: str = "17", q: str = "0%", so: str = "0") -> list[str]:
     """ゲームの画面の土台 (スタッシュ・持ち物・大きな 1 個・説明の窓と今の値)。t=0 から出ている"""
     return [stash(), inventory(), big_gem(t=0.0, fx="fade", d=0.3, se="none"), tooltip(t=0.0, fx="fade", d=0.3, se="none"),
             value(lv, "lv", t=0.0, fx="fade", d=0.3)]
@@ -128,13 +152,20 @@ def base(lv: str = "1", q: str = "0%", so: str = "0") -> list[str]:
 S6_GEMS = S("6-10-gems", "", "6-10", "6-10", lambda w: [
     stash(),
     panel("持ち物", IX, IY, ICOLS, IROWS, IC),
-    # 原石 55 個がジェムに変わって持ち物に入る
-    P(f'<div style="position:relative;width:{ICOLS * IC + 12}px;height:{IROWS * IC + 60}px">{inv_gems()}</div>', IX + 3, IY + 3,
-      L=0, o=w(0, "ジェムに変えて", -0.2), fx="fade", d=0.5, ok="持ち物のマスに入るジェム"),
-    chip("原石 → ジェム 55 個", IX + 40, IY + 330, GOLD, size=34, L=0, o=w(0, "ジェムに変えて", 0.2), out_L=0, out_o=w(0, "品質", -0.4)),
+    # 頭ですぐ: スタッシュの原石 55 が光って 0 になり、持ち物に 1 段ずつジェムが入る (直し ③)
+    *mat(0, [("55", {"t": 0.0, "to": 1.3})]),
+    P(f'<div style="width:{SC + 20}px;height:{SC + 20}px;border-radius:50%;background:radial-gradient(circle,{GOLD}ee,{GOLD}00 70%)"></div>',
+      SX - 7, SY + 45, t=0.5, fx="pop", d=0.3, to=1.2, ok="原石が光る", se="plaque"),
+    *[P(f'<div style="position:relative;width:{ICOLS * IC}px;height:{IC}px">'
+        + "".join(f'<img src="{gem_uri()}" style="position:absolute;left:{(i % ICOLS) * IC + 4}px;top:4px;width:40px;height:40px">'
+                  for i in range(r * ICOLS, min(55, (r + 1) * ICOLS)))
+        + '</div>', IX + 11, IY + 55 + r * IC, t=0.7 + 0.15 * r, fx="up", d=0.3, se="none", ok="持ち物のマスに入るジェム") for r in range(IROWS)],
+    chip("原石 → ジェム 55 個", IX + 40, IY + 330, GOLD, size=34, t=0.8, out_L=0, out_o=w(0, "品質", -0.4)),
+    *mat(1, [("220", {"t": 0.0, "out_L": 0, "out_o": w(0, "20%", -0.05)}), ("216", {"L": 0, "o": w(0, "20%", -0.05), "out_L": 0, "out_o": w(0, "20%", 1.2)})]),
+    *stay(2), *stay(3), *stay(4),
     big_gem(L=0, o=w(0, "段ごと", -0.3), fx="pop", d=0.4),
     tooltip(L=0, o=w(0, "段ごと", -0.1), fx="fade", d=0.3, se="none"),
-    value("1", "lv", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
+    value("17", "lv", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
     value("0%", "q", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3, out_L=0, out_o=w(0, "20%", 0.05)),
     value("0", "so", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
     # プリズムを持って打つ → 品質 20%
@@ -148,6 +179,9 @@ S6_GEMS = S("6-10-gems", "", "6-10", "6-10", lambda w: [
 S7_SOCKET = S("6-11-orbs", "", "6-11", "6-12", lambda w: [
     *base(q="+20%"), value("+20%", "q", GREEN, t=0.0, fx="fade", d=0.3),
     value("0", "so", t=0.0, fx="fade", d=0.3, out_L=0, out_o=w(0, "5 個", 0.05)),
+    *mat(2, [("55", {"t": 0.0, "out_L": 0, "out_o": w(0, "5 個", -0.05)}), ("54", {"L": 0, "o": w(0, "5 個", -0.05), "out_L": 1, "out_o": 0.3})]),
+    *mat(3, [("55", {"t": 0.0, "out_L": 1, "out_o": w(1, "ヴァール", 0.25)}), ("54", {"L": 1, "o": w(1, "ヴァール", 0.25), "out_L": 1, "out_o": w(1, "ヴァール", 1.6)})]),
+    *stay(4),
     # 6-11 宝飾職人のオーブ (完全) → ソケット 5
     cursor("jeweller_perfect", cell_xy(2), 0, w(0, "宝飾職人", -0.4), w(0, "5 個", 0.4), d=0.8),
     flash(GOLD, 0, w(0, "5 個", -0.05)),
@@ -191,6 +225,7 @@ S9_BOXES = S("6-13-boxes", "", "6-13", "6-14", lambda w: [
 S10_FINISH = S("6-15-finish", "", "6-15", "6-17", lambda w: [
     # 頭から 6 個のタブ (直し ③)。説明の窓はレベル +1 の 1 個
     stash(),
+    *mat(4, [("6", {"t": 0.0, "out_L": 2, "out_o": w(2, "レベル 21", -0.3)}), ("5", {"L": 2, "o": w(2, "レベル 21", -0.3), "out_L": 2, "out_o": w(2, "レベル 21", 0.6)})]),
     sorted_tab("レベル +1", GREEN, 1300, 6, 3, y=160, t=0.0, fx="fade", d=0.3, se="none"),
     chip("品質 23% は この例では 0 個", 1300, 530, BLUE, size=34, L=0, o=0.2),
     # 6-16 もし出たら結晶 (影で出て薄れる)
@@ -202,7 +237,7 @@ S10_FINISH = S("6-15-finish", "", "6-15", "6-17", lambda w: [
     # 6-17 仕上げ: 大きな 1 個に原石 (レベル 20) → レベル 21、残りは早送り
     big_gem(L=1, o=w(1, "今回の主役", 0.2), fx="pop", d=0.4),
     tooltip(L=1, o=w(1, "今回の主役", 0.25), fx="fade", d=0.3, se="none"),
-    value("2 (+1)", "lv", GREEN, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3, out_L=2, out_o=w(2, "レベル 21", 0.05)),
+    value("18 (+1)", "lv", GREEN, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3, out_L=2, out_o=w(2, "レベル 21", 0.05)),
     value("+20%", "q", GREEN, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3),
     value("● ● ● ● ●", "so", GOLD, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3),
     P('<div style="width:480px;font-size:34px;font-weight:900;color:#ff5a4a">コラプト済</div>', TX + 30, ROW_Y["co"] - 2,
