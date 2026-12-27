@@ -87,8 +87,8 @@ S2_ROUTES = S("3-02-routes", "", "3-2", "3-2b", lambda w: [
     G_ANSWER.html(t=0.2, se="plaque"),
     G_ROUTE.html(L=0, o=w(0, "3 つの道", -0.3)),
     chip("3 つの道 (もうかる順)", 1340, 150, GOLD, size=40, L=0, o=w(0, "もうかる順")),
-    G_ROUTE.glow(r=(1, 1), color=GOLD, pulse=True, L=0, o=w(0, "今日の道")),
-    chip("◀ 今日の道", G_ROUTE.x + G_ROUTE.width + 30, G_ROUTE.row_y(1) + 8, GOLD, size=36, L=0, o=w(0, "今日の道", 0.1)),
+    G_ROUTE.glow(r=(0, 0), color=GOLD, pulse=True, L=0, o=w(0, "今日の道")),  # 1.0.58 は今日の道が 1 行目 (最も得)
+    chip("◀ 今日の道", G_ROUTE.x + G_ROUTE.width + 30, G_ROUTE.row_y(0) + 8, GOLD, size=36, L=0, o=w(0, "今日の道", 0.1)),
     big("？", 1640, 630, 200, size=150, color=GOLD, L=1, o=0.1, fx="pop", out_L=2, out_o=0.0, se="none"),
     G_LEDGER.html(L=2, o=w(2, "収支をつける", -0.3), fx="fade", d=0.3),
     chip("使い方は 実践編で", G_LEDGER.x + G_LEDGER.width + 30, 760, "#3a3022", fg="#ffe27a", size=36, L=2, o=w(2, "実践編")),

@@ -97,9 +97,9 @@ S3_PLUS = S("4-05-plus", "", "4-5", "4-7", lambda w: [
     G4.html(L=0, o=w(0, "天秤に", -0.3)),
     note(1100, 56, L=0, o=w(0, "天秤に", -0.3)),
     # 4-5 プラスは緑・マイナスは赤 (道の一覧を大きく、ブラック 12-28 ②)
-    G4.glow(r=(0, 0), color=GREEN, L=0, o=w(0, "プラス", -0.1), fx="fade", d=0.3),
-    G4.glow(r=(1, 1), color=GREEN, L=0, o=w(0, "プラス", 0.0), fx="fade", d=0.3, pulse=True),
-    G4.glow(r=(2, 2), color=RED, L=0, o=w(0, "マイナス", -0.2), fx="fade", d=0.3),
+    # 1.0.58 の撮影は 3 つの道がみなプラス。今日の道 = 1 行目 (最も得) を光らせる (12-28)
+    G4.glow(r=(0, 0), color=GREEN, L=0, o=w(0, "プラス", -0.1), fx="fade", d=0.3, pulse=True),
+    G4.glow(r=(1, 2), color=GREEN, L=0, o=w(0, "プラス", 0.0), fx="fade", d=0.3),
     chip("今日の道がプラス → コネる", RX, 470, GREEN, size=38, L=0, o=w(0, "プラスになる物だけ")),
     chip("人気でも レベル 21 が安いと マイナス", 670, 470, RED, fg="#fff", size=38, L=0, o=w(0, "マイナス"), fx="fade", d=0.3),
     ask(1580, 540, L=1, o=0.1, fx="pop", out_L=2, out_o=0.0, se="none"),
