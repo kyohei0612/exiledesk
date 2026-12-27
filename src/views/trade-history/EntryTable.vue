@@ -1,11 +1,12 @@
 <!--
   EntryTable.vue — 売れた品の一覧 (日付ごとにまとめて、その日の合計つき)
-  2026-09-19 に TradeHistory.vue から切り出した。中身は変えていない。
+  2026-09-19 に TradeHistory.vue から切り出した。
+  12-27: 売値は公式トレードの履歴と同じ「3x カオスオーブ」、行ごとの換算の列は消した (A-24)。日付の横の合計は換算のまま。
 -->
 <script setup lang="ts">
 import { computed } from "vue";
 import { displayCurrency } from "../../state/display-currency";
-import { currencyName } from "../../services/trade-history/currency-name";
+import { currencyFullName } from "../../services/trade-history/currency-name";
 import { jaTypeName, jaUniqueName } from "../../services/trade2/localize";
 import { toExalted } from "../../services/trade2/pricing";
 import { marketStore } from "../../state/market-store";
@@ -16,8 +17,8 @@ const props = defineProps<{ entries: TradeEntry[]; visible: TradeEntry[]; game: 
 const entries = computed(() => props.entries);
 const game = computed(() => props.game);
 const money = (n: number | null | undefined): string => displayCurrency.money(n);
-/** 売値の通貨はジンのデータの日本語名で (A-24) */
-const curLabel = currencyName;
+/** 売値は公式トレードの履歴と同じ「3x カオスオーブ」(名前はジンのデータの正式名、A-24) */
+const priceLabel = (e: TradeEntry): string => (e.amount != null ? `${fmtAmount(e.amount)}x ${currencyFullName(e.currency)}` : "—");
 /** クライアントと同じ日本語名 (ユニーク名とベース名を別々に引く) */
 const jaName = (e: TradeEntry): string => (e.name ? jaUniqueName(e.name) : "");
 const jaType = (e: TradeEntry): string => (e.typeLine ? jaTypeName(e.typeLine) : "");
@@ -58,13 +59,12 @@ const dayGroups = computed(() => {
             <th class="text-left font-normal pb-1 pl-3">アイテム</th>
             <th class="text-right font-normal pb-1 pl-3">数</th>
             <th class="text-right font-normal pb-1 pl-3">売値</th>
-            <th v-if="game === 'poe2'" class="text-right font-normal pb-1 pl-3">換算</th>
           </tr>
         </thead>
         <tbody v-for="g in dayGroups" :key="g.start">
           <!-- 日付の見出し (その日の合計つき) -->
           <tr class="border-t border-[var(--exile-color-border-brass)]">
-            <td :colspan="game === 'poe2' ? 5 : 4" class="pt-3 pb-1">
+            <td colspan="4" class="pt-3 pb-1">
               <div class="flex items-baseline gap-3">
                 <span class="text-[13px] font-bold text-amber-100">{{ dayLabel(g.start) }}</span>
                 <span v-if="game === 'poe2'" class="tabular-nums text-emerald-300">{{ money(g.total) }}</span>
@@ -84,8 +84,7 @@ const dayGroups = computed(() => {
               </div>
             </td>
             <td class="py-1 pl-3 text-right tabular-nums">{{ e.stack ?? "" }}</td>
-            <td class="py-1 pl-3 text-right tabular-nums whitespace-nowrap">{{ e.amount != null ? `${fmtAmount(e.amount)} ${curLabel(e.currency)}` : "—" }}</td>
-            <td v-if="game === 'poe2'" class="py-1 pl-3 text-right tabular-nums whitespace-nowrap text-[var(--exile-color-text-secondary)]">{{ money(exaltedOf(e)) }}</td>
+            <td class="py-1 pl-3 text-right tabular-nums whitespace-nowrap">{{ priceLabel(e) }}</td>
           </tr>
         </tbody>
       </table>
