@@ -17,6 +17,7 @@ import { computed, ref, watch } from "vue";
 import { atRun, floorSales, outcomeCounts, type SaleSlot } from "../../views/gem-corrupt/model";
 import type { GemLedgerApi } from "../../views/gem-corrupt/ledger-book";
 import type { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
+import { otherCostEx } from "../../views/gem-corrupt/other-cost";
 
 type Gem = ReturnType<typeof useGemCorrupt>;
 
@@ -72,8 +73,10 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
     });
   });
 
+  /** その他経費 (高貴、無い = 0)。実際の収支と費用合計にだけ入れる (答え・最も得・回数は変えない、A-35 12-28) */
+  const other = computed(() => otherCostEx(L.ledger.value.otherCost));
   const totals = computed(() => {
-    const cost = rows.value.reduce((t, r) => t + (r.cost ?? 0), 0);
+    const cost = rows.value.reduce((t, r) => t + (r.cost ?? 0), 0) + other.value;
     const revenue = sales.value.reduce((t, s) => t + (s.revenue ?? 0), 0);
     const finished = sales.value.find((s) => s.slot === "finished")?.qty ?? 0;
     return { cost, revenue, profit: revenue - cost, perFinished: finished > 0 ? cost / finished : null };
@@ -102,8 +105,9 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
   function zeroCounts(): void {
     for (const r of L.ledgerRows.value) L.setQtyValue(r.key, 0);
     for (const s of L.ledgerSales.value) L.setSoldValue(s.qtyKey, 0);
+    if (L.ledger.value.otherCost) L.setOtherCost(null, L.ledger.value.otherCost.c); // その他経費も 0 に (単位は残す)
     pending.value = new Set([...L.ledgerRows.value.map((r) => r.key as string), ...L.ledgerSales.value.map((s) => s.qtyKey as string)]);
   }
 
-  return { rows, sales, totals, toExpected, zeroCounts, pending, touch };
+  return { rows, sales, other, totals, toExpected, zeroCounts, pending, touch };
 }

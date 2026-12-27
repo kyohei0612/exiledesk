@@ -22,7 +22,10 @@ import { computed } from "vue";
 import { fair, unitFor } from "./one-unit";
 import { cantText, overBudget, triesEn } from "./route-text";
 import { materialPayOf, payTotalText, payWords } from "../../views/gem-corrupt/material-use";
-import { unitOf } from "./unit-memory";
+import { setUnitOf, unitOf } from "./unit-memory";
+import NumStep from "../../components/NumStep.vue";
+import UnitPick, { type UnitChoice } from "./UnitPick.vue";
+import type { OtherCostCur } from "../../views/gem-corrupt/other-cost";
 import { vaalCur } from "./vaal-cur";
 
 const props = defineProps<{ v: VaalWeb }>();
@@ -101,6 +104,20 @@ function onUsedOut(key: QtyKey, ev: FocusEvent): void {
   const el = ev.target as HTMLInputElement | null;
   if (el?.tagName === "INPUT" && el.value.trim() === "") L.setQtyValue(key, 0);
 }
+/**
+ * その他経費 (A-35 12-28、オーナー「収支にその他経費って欄作って自分で入れれるようにしたいな　デフォは０でおｋだから」)。
+ * 打った数と単位のまま帳簿に覚える (空・0・マイナスは 0)。単位は帳簿の物、まだ打っていない間はページの中の選び (既定は神)。
+ * 実際の収支と費用合計にだけ入る (上の答え・最も得は変えない = ledger-exact.ts の other)
+ */
+const OTHER_CUR_UI = "vaal-ledger-other-cur";
+const otherCur = computed<OtherCostCur>(() => L.ledger.value.otherCost?.c ?? (unitOf(OTHER_CUR_UI) === "chaos" ? "chaos" : "divine"));
+const setOther = (x: number | null): void => L.setOtherCost(x, otherCur.value);
+function pickOtherCur(c: UnitChoice): void {
+  const cur: OtherCostCur = c === "chaos" ? "chaos" : "divine";
+  setUnitOf(OTHER_CUR_UI, cur);
+  const o = L.ledger.value.otherCost;
+  if (o) L.setOtherCost(o.v, cur); // 欄の数はそのまま、単位だけ替える (ほかの額の欄と同じ、オーナー 12-22)
+}
 /** 売れた数も同じ (空 = 0、× で期待値へ) */
 type SoldKey = Parameters<typeof L.setSoldValue>[0];
 function onSoldOut(key: SoldKey, ev: FocusEvent): void {
@@ -144,6 +161,12 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
               </td>
               <!-- 費用は 2 つ: 適正の値と、払う通貨の個数 (無い行も 1 行の高さを取る = 打っても動かない、オーナー 12-25) -->
               <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(r.cost) }}<small class="vw-pay" :data-vaal-ledger-pay="r.key">{{ payOfRow(i) || "\u00a0" }}</small></td>
+            </tr>
+            <!-- その他経費 (A-35 12-28)。売れた物の「その他 (外れの生存品など)」とは別の名前。欄はいつも出ている (打っても行が動かない) -->
+            <tr data-vaal-other-cost>
+              <td>{{ tr("その他経費", "Other costs") }}<div class="vw-dim">{{ tr("装備・指輪など、上に無い出費 (既定 0)", "Gear, rings and other spending not listed above (default 0)") }}</div></td>
+              <td colspan="3" class="vw-num whitespace-nowrap" :data-k="tr('その他経費', 'Other costs')"><span class="vw-moneyin"><NumStep width="w-20" :model-value="v.ledger.ledger.value.otherCost?.v ?? null" placeholder-text="0" :class="{ 'vw-hand': v.ledger.ledger.value.otherCost != null }" @update:model-value="setOther" /><UnitPick :model-value="otherCur" ui="vaal-ledger-other-cur" :label="tr('その他経費の単位', 'Other costs currency')" @update:model-value="pickOtherCur" /></span></td>
+              <td class="vw-num" :data-k="tr('費用', 'Cost')">{{ amt(E.other.value) }}<small class="vw-pay">{{ "\u00a0" }}</small></td>
             </tr>
             <tr class="vw-tot"><td>{{ tr("費用合計", "Total cost") }}</td><td /><td /><td /><td class="vw-num">{{ stop ? "—" : amt(E.totals.value.cost) }}</td></tr>
             <!-- 費用合計の下に通貨ごとの要る個数を横いっぱいの 1 行で (列に押し込むと 360px で折れて高さが動く)。無い時も高さを取る -->

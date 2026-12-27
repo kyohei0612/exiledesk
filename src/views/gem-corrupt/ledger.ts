@@ -24,6 +24,7 @@ import { isRouteId, type RouteId } from "./model";
 import type { useGemCorrupt } from "./useGemCorrupt";
 import { EMPTY_LEDGER, LEDGER_KEY, loadBook, type EachKey, type GemLedger, type GemLedgerApi, type LedgerBook, type RowKey, type SoldKey } from "./ledger-book";
 import { useLedgerTotals } from "./ledger-rows";
+import { cleanOtherCost, type OtherCost } from "./other-cost";
 
 export { fmtQty, type EachKey, type GemLedger, type GemLedgerApi, type LedgerRowDef, type RowKey, type SoldKey } from "./ledger-book";
 
@@ -59,6 +60,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
       eachQuality23: raw.eachQuality23 ?? null,
       eachFinished: raw.eachFinished ?? null,
       eachOther: raw.eachOther ?? null,
+      otherCost: cleanOtherCost(raw.otherCost) ?? null, // 欄の無い前の帳簿は 0 (A-35 12-28)
     };
   });
 
@@ -107,6 +109,10 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
   }
   function setEach(key: EachKey, v: number | null): void {
     setLedger(key, usable(v));
+  }
+  /** その他経費 (空・0・マイナスは無し = 0、打った数と単位のまま覚える) */
+  function setOtherCost(v: number | null, c: OtherCost["c"]): void {
+    setLedger("otherCost", cleanOtherCost({ v, c }) ?? null);
   }
   function setRoute(ev: Event): void {
     const v = (ev.target as HTMLSelectElement).value;
@@ -173,8 +179,8 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     // 英語の画面では英語に (U-60)
     const ok = await askConfirm(
       tr(
-        `${g.selected.value?.ja ?? en} の帳簿を全部消します。\n回数・経路・使った数・売れた数・「その他」の売値が消えて、元に戻せません。`,
-        `This clears the whole ledger for ${en}.\nTries, route, used counts, sold counts and the “Other” price are deleted. This can't be undone.`,
+        `${g.selected.value?.ja ?? en} の帳簿を全部消します。\n回数・経路・使った数・売れた数・「その他」の売値・その他経費が消えて、元に戻せません。`,
+        `This clears the whole ledger for ${en}.\nTries, route, used counts, sold counts, the “Other” price and other costs are deleted. This can't be undone.`,
       ),
       { title: tr("帳簿を全部 0 に", "Reset all"), okLabel: tr("全部消す", "Delete all"), cancelLabel: tr("キャンセル", "Cancel"), danger: true },
     );
@@ -214,6 +220,7 @@ export function useGemLedger(g: ReturnType<typeof useGemCorrupt>, attempts: Ref<
     resetLedger,
     clearCounts,
     clearEach,
+    setOtherCost,
     clearTyped,
     resetTick,
   };

@@ -8,7 +8,8 @@ import { computed, ref } from "vue";
 import { nameOf, tr } from "../../i18n/lang";
 import { GEMS, type GemInfo } from "../../views/gem-corrupt/gem-list";
 import { clearHistory, history, isFav, recent, removeHistory, routeLabel, summarizeHistory, toggleFav } from "../../views/gem-corrupt/vaal-memory";
-import { evClass } from "../../views/gem-corrupt/ui";
+import { evClass, tidyMoney } from "../../views/gem-corrupt/ui";
+import { currencyJa } from "../../state/display-currency";
 import { inUnit, unitFor } from "./one-unit";
 import { fmtWhen } from "./vaal-tab";
 import type { VaalWeb } from "./use-vaal-web";
@@ -69,7 +70,7 @@ function onClear(): void {
             <tbody v-if="!byGem">
               <tr v-for="r in rows" :key="r.id">
                 <td class="vw-dim">{{ fmtWhen(r.at, false) }}</td>
-                <td>{{ gemOf(r.en) ? nameOf(gemOf(r.en)!) : r.en }}<div class="vw-dim">{{ routeLabel(r.route) }}<template v-if="r.sockets === 2"> · {{ tr("2 ソケット", "2 sockets") }}</template></div></td>
+                <td>{{ gemOf(r.en) ? nameOf(gemOf(r.en)!) : r.en }}<div class="vw-dim">{{ routeLabel(r.route) }}<template v-if="r.sockets === 2"> · {{ tr("2 ソケット", "2 sockets") }}</template><template v-if="r.otherCost"> · {{ tr("その他経費", "Other costs") }} {{ tidyMoney(`${r.otherCost.v} ${currencyJa(r.otherCost.c)}`) }}</template></div></td>
                 <td class="vw-num">{{ r.attempts }}</td>
                 <td class="vw-num" :class="evClass(r.profit)">{{ pl(r.profit) }}</td>
                 <td class="vw-num"><button type="button" class="vw-x" :title="tr('この行を消す', 'Remove')" data-ui="vaal-hist-remove" @click="removeHistory(r.id)">×</button></td>

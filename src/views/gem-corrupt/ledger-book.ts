@@ -6,6 +6,7 @@
  */
 import type { ComputedRef, Ref } from "vue";
 import type { PayPick, RouteId, SaleSlot } from "./model";
+import type { OtherCost } from "./other-cost";
 
 export const LEDGER_KEY = "exiledesk.gem.ledger";
 
@@ -46,11 +47,13 @@ export interface GemLedger {
   eachQuality23: number | null;
   eachFinished: number | null;
   eachOther: number | null;
+  /** その他経費 (打った数と単位のまま、null = 0。A-35 12-28 オーナー「デフォは０でおｋ」)。売れた物の「その他 (外れの生存品など)」とは別 */
+  otherCost: OtherCost | null;
 }
 
 export const EMPTY_LEDGER: GemLedger = {
   route: null, attempts: 0, qty: {}, unit: {}, prices: {}, pricesAt: 0, sold: {},
-  eachLevel21: null, eachQuality23: null, eachFinished: null, eachOther: null,
+  eachLevel21: null, eachQuality23: null, eachFinished: null, eachOther: null, otherCost: null,
 };
 
 /**
@@ -151,4 +154,6 @@ export interface GemLedgerApi {
   resetTick: Readonly<Ref<number>>;
   /** 売れた物の 1 個の売値の上書きを消す (空欄 = 上の売値に戻る)。2026-09-20 */
   clearEach: () => void;
+  /** その他経費を打つ (空・0・マイナスは 0 = 無し)。単位はカオスか神 (A-35 12-28) */
+  setOtherCost: (v: number | null, c: OtherCost["c"]) => void;
 }

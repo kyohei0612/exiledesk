@@ -278,7 +278,8 @@ export function useVaalWeb(opts: VaalAppOptions = {}) {
     const gem = g.selected.value;
     const c = chosen.value;
     if (!gem || !c) return;
-    pushHistory({ en: gem.en, route: c.r.id, attempts: ledgerAttempts.value, profit: exact.totals.value.profit, sockets: g.sockets.value });
+    // その他経費は収支に入った後の額 (profit) と、打った数と単位のまま (A-36 12-28)
+    pushHistory({ en: gem.en, route: c.r.id, attempts: ledgerAttempts.value, profit: exact.totals.value.profit, sockets: g.sockets.value, otherCost: ledger.ledger.value.otherCost ?? undefined });
     kept.value = true;
   }
   watch([ledgerAttempts, () => exact.totals.value.profit], () => (kept.value = false));

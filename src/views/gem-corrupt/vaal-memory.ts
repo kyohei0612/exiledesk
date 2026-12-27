@@ -19,6 +19,7 @@ import { marketStore } from "../../state/market-store";
 import { rateOf } from "../../state/display-currency";
 import { DEFAULT_PARAMS, isRouteId, type CorruptParams, type MaterialPrices, type RetiredRouteId, type RouteId, type SalePrices, type SocketPlan, type Unlisted } from "./model";
 import { saleBookKey } from "./gem-sockets";
+import { cleanOtherCost, type OtherCost } from "./other-cost";
 
 const VERSION_KEY = "exiledesk.gem.web.v";
 const VERSION = "1";
@@ -422,14 +423,12 @@ export function forgetGem(en: string): void {
 
 // ---- ⑤ 残した収支 ----
 export interface HistoryRow {
-  id: string;
-  at: number;
-  league: string;
+  id: string; at: number; league: string;
   en: string;
   route: RouteId | RetiredRouteId; // 消した道の行は名前を読むだけ (12-27)
   attempts: number;
-  /** 収支 (高貴) */
-  profit: number;
+  profit: number; // 収支 (高貴、その他経費を引いた後)
+  otherCost?: OtherCost; // その他経費 (打った数と単位のまま。無い = 0 = 前の履歴、A-36 12-28)
   /** 2 ソケットで残した収支 (A-31s。5 は書かない、履歴の字は 2 の時だけ「2 ソケット」) */
   sockets?: 2;
 }
@@ -441,7 +440,8 @@ function cleanHistory(x: unknown): HistoryRow | null {
   const attempts = num(x.attempts);
   const profit = num(x.profit);
   if (!id || at == null || !en || !isHistoryRoute(x.route) || attempts == null || profit == null) return null;
-  return { id, at, league: typeof x.league === "string" ? x.league : "", en, route: x.route, attempts, profit, ...(x.sockets === 2 ? { sockets: 2 as const } : {}) };
+  const otherCost = cleanOtherCost(x.otherCost);
+  return { id, at, league: typeof x.league === "string" ? x.league : "", en, route: x.route, attempts, profit, ...(x.sockets === 2 ? { sockets: 2 as const } : {}), ...(otherCost ? { otherCost } : {}) };
 }
 const historySlot = slot<HistoryRow[]>(HISTORY_KEY, (v) =>
   Array.isArray(v)
@@ -455,7 +455,7 @@ const historySlot = slot<HistoryRow[]>(HISTORY_KEY, (v) =>
 /** 残した収支 (新しい順) */
 export const history: Readonly<Ref<HistoryRow[]>> = historySlot.data;
 /** 「この収支を履歴に残す」。id・時刻・リーグはここで付ける。500 を超えたら古い物から捨てる */
-export function pushHistory(row: { en: string; route: RouteId; attempts: number; profit: number; sockets?: SocketPlan }): HistoryRow | null {
+export function pushHistory(row: { en: string; route: RouteId; attempts: number; profit: number; sockets?: SocketPlan; otherCost?: OtherCost }): HistoryRow | null {
   const r = cleanHistory({
     ...row,
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
