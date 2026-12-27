@@ -169,7 +169,7 @@ S1_READY = S("6-02-ready", "", "6-2", "6-4", lambda w: [
     shot(VSHOT, BUDGET, 940, 120, 900, L=2, o=w(2, "天秤", -0.3), fx="fade", d=0.4),
     spot(BUDGET, (940, 120, 900), *BUDGET_IN, GREEN, L=2, o=w(2, "42 神", -0.1)),
     spot(BUDGET, (940, 120, 900), *BUDGET_RUNS, L=2, o=w(2, "40 回", -0.1)),
-    chip("42 神 → 40 回", 1200, 750, GOLD, size=40, L=2, o=w(2, "40 回", 0.1)),
+    chip("42 神 → 40 回", 1000, 785, GOLD, size=40, L=2, o=w(2, "40 回", 0.1)),
     # 6-4 例えば 1 晩 20 回 × 2 晩ぶんをまとめて
     *[night(i + 1, n, 140 + i * 260, 560, L=3, o=w(3, "1 晩", -0.1) + 0.3 * i, fx="up") for i, n in enumerate(("20", "20"))],
     chip("今日は 2 晩ぶんを まとめて見せる", 140, 720, BLUE, size=34, L=3, o=w(3, "まとめて")),
