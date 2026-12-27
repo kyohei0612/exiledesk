@@ -218,6 +218,14 @@ export function runCost(r0: RouteResult, attempts: number): number {
   const k = outcomeCounts(r, attempts);
   return r.outcomes.reduce((t, o, i) => t + k[i] * (o.gross - o.profit), 0);
 }
+/**
+ * n 回で必ず先に買う分 (高貴) = n × その回数の道の確定費用 (自作 = 本体・プリズム・宝飾職人・ヴァール、23% を買う道 = 23% のジェムと結晶)。
+ * runCost との差が、当たりが出てから買う結晶・仕上げの原石 (A-31 12-28 オーナー「予算にコラプト結晶が含まれてないから予算オーバーする時ある」)
+ */
+export function runUpfront(r0: RouteResult, attempts: number): number {
+  const r = atRun(r0, attempts);
+  return r.ok ? Math.max(0, Math.floor(attempts)) * r.upfront : Number.NaN;
+}
 /** n 回で使う結晶と原石の数 (整数の回数で数える。買って賭ける道の結晶は 1 回に 1 本 = n)。収支・素材の表の既定 */
 export function runMaterialCounts(r: RouteResult, attempts: number): { crystals: number; uncut20: number } {
   return runMaterialCountsRaw(atRun(r, attempts), attempts);

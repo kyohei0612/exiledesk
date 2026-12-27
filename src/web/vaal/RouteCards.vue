@@ -12,6 +12,7 @@ import { tr } from "../../i18n/lang";
 import { evClass } from "../../views/gem-corrupt/ui";
 import { cantText, expLabel, isBase, overBudget, shortReason } from "./route-text";
 import { fair } from "./one-unit";
+import { splitHelp, splitText } from "./budget-split";
 import type { VaalWeb } from "./use-vaal-web";
 import CompareRow from "./CompareRow.vue";
 import RouteList from "./RouteList.vue";
@@ -46,6 +47,9 @@ const note = computed(() => {
   if (!x.run) return "";
   return `${expLabel(props.v, x)} ${tr("(− は損)", "(− = loss)")}`;
 });
+/** 「先に買う · 当たり用に残す」の 1 行と ? (A-31 12-28)。出さない時も 1 行の高さを取る (打っても行が動かない、オーナー 12-25「１ｍｍもずれないでほしい」) */
+const split = computed(() => splitText(props.v, c.value));
+const splitTip = computed(() => splitHelp(props.v));
 </script>
 
 <template>
@@ -57,6 +61,7 @@ const note = computed(() => {
       <template v-if="c.r.ok">
         <div class="vw-big" :class="bigClass">{{ big }}</div>
         <div v-if="note" class="vw-per">{{ note }}</div>
+        <div class="vw-per vw-split" data-vaal-split><template v-if="split">{{ split }} <span class="vw-help" tabindex="0" role="note" :title="splitTip" :aria-label="splitTip">?</span></template><template v-else>&nbsp;</template></div>
       </template>
       <p v-else class="vw-dim">{{ cantText(c.r) }}</p>
     </div>
