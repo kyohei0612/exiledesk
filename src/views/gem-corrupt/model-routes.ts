@@ -114,7 +114,7 @@ function finish(
  * 原石代は「売る物」にだけ掛かる (壊れた物・売らない物には掛からない)。
  */
 function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, mix: boolean, sockets: SocketPlan = 5, no: Unlisted = {}): RouteResult {
-  // 2 ソケットで売る時は宝飾職人のオーブ (完全) を使わない (A-31s。原石のジェムは最初から 2 ソケットという推定)
+  // 2 ソケットで売る時は宝飾職人のオーブ (完全) を使わない (A-31s。原石のジェムは最初から 2 ソケット = 実物、オーナー 12-28「2 個」)
   const usesJeweller = sockets !== 2;
   const missing: string[] = [];
   if (m.baseGem == null) missing.push(tr("低レベルジェム", "Low-level gem"));

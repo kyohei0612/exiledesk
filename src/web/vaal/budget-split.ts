@@ -28,11 +28,14 @@ export function splitText(v: VaalWeb, x: RouteView | null | undefined): string {
   return tr(`先に買う ${inUnit(s.first, u)} · 当たり用に残す ${inUnit(s.rest, u)}`, `Buy first ${inUnit(s.first, u)} · keep for hits ${inUnit(s.rest, u)}`);
 }
 
-/** レベル 20 の原石 2 個分を、その額の単位で切りよく上げた額 (高貴)。原石の値段が無ければ null */
+/**
+ * 残す額 = レベル 20 の原石 2 個分に 2 割の余裕を足し、その額の単位で切り上げた額 (高貴)。原石の値段が無ければ null。
+ * 原石 × 2 × 1.2 (3 神 → 8 神、3.33 神 → 8 神 = オーナー 12-28「原石3神なら8神くらい」「50神あったら42神」、動画も 42 神)。字は「2 個分くらい」のまま
+ */
 function spareOf(v: VaalWeb): { ex: number; u: ReturnType<typeof unitFor> } | null {
   const uncut = v.g.materials.value.uncut20;
   if (uncut == null || !(uncut > 0)) return null;
-  const two = 2 * uncut;
+  const two = 2 * uncut * 1.2;
   const u = unitFor([two]);
   const inU = two / rateOf(u);
   const up = inU >= 1 ? Math.ceil(inU - 1e-9) : Math.ceil(inU * 10 - 1e-9) / 10;
