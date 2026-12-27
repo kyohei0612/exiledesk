@@ -9,7 +9,7 @@
  * 単独で全部回す:  node scripts/check-gem-fav.mjs all [repo]   (3000 件、250 件ずつ子の node で回す。数を書けばその件数)
  *   repo を書くとその木の src を読む (直す前のコードを scratchpad に書き出して赤になるのを見る時)。依存はこの repo の node_modules。
  */
-import { readFileSync, writeFileSync, mkdtempSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
@@ -234,7 +234,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const findEsbuild = () => { try { return require_.resolve("esbuild"); } catch { const store = join(HOME, "node_modules/.pnpm"); const d = readdirSync(store).find((x) => x.startsWith("esbuild@")); return require_.resolve("esbuild", { paths: [join(store, d, "node_modules")] }); } };
   const { build } = await import(pathToFileURL(findEsbuild()).href);
   const dir = mkdtempSync(join(tmpdir(), "gemfav-"));
-  const bundle = async (entry, name) => { const out = join(dir, name); await build({ entryPoints: [entry], outfile: out, bundle: true, format: "esm", platform: "neutral", logLevel: "error", nodePaths: [join(HOME, "node_modules")], define: { "import.meta.env.DEV": "false", "import.meta.env": "{}" } }); return import(pathToFileURL(out).href); };
+  process.on("exit", () => { try { rmSync(dir, { recursive: true, force: true }); } catch { /* 消せなくても結果は変えない */ } }); // 自分の作業の場所だけ、終わり・落ちた時に消す (12-28)
+  // 速さ (12-28): JSON (mods-bundle など 数 MB) を JS の値として束に埋めると、1 件ごとの読み直しで毎回 V8 が組み立て直して重い (1 件 230ms の大半)。
+  // 文字のまま子の中で 1 回だけ読み、読み直しごとに JSON.parse で新しく作る = 1 件ごとに新しい物なのは前と同じ (src の JSON は default の読み込みだけ)
+  const jsonText = new Map();
+  globalThis.__gemFavJson = (p) => { if (!jsonText.has(p)) jsonText.set(p, readFileSync(p, "utf8")); return jsonText.get(p); };
+  const jsonOnce = { name: "json-once", setup(b) { b.onLoad({ filter: /\.json$/ }, (x) => ({ contents: `export default JSON.parse(globalThis.__gemFavJson(${JSON.stringify(x.path)}));`, loader: "js" })); } };
+  const bundle = async (entry, name) => { const out = join(dir, name); await build({ entryPoints: [entry], outfile: out, bundle: true, format: "esm", platform: "neutral", logLevel: "error", plugins: [jsonOnce], nodePaths: [join(HOME, "node_modules")], define: { "import.meta.env.DEV": "false", "import.meta.env": "{}" } }); return import(pathToFileURL(out).href); };
   if (a[0] === "--batch") { // 子: from to repo → 1 行の JSON
     const [, from, to, repo] = a;
     process.chdir(repo);
