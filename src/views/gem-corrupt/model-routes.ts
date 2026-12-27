@@ -171,7 +171,7 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, mix: boo
   outcomes.push(sellLine(tr("レベル +1 → そのまま売る", "Level +1 → sell as is"), pLevelUp, "level21", s21));
   if (gambleAfterQuality) {
     outcomes.push(sellLine(tr("品質 23% → 結晶でレベル +1 当たり (完成品)", "23% quality → Crystallised Corruption hits level +1 (finished)"), pQualityTop * hitL, "finished", sF, 1));
-    outcomes.push(leveledSaleLine(tr("品質 23% → 結晶で外れ (レベル −1・ソケット増減)", "23% quality → Crystallised Corruption misses (level −1 / socket change)"), pQualityTop * (survive - hitL), lf * s23, "other", uncut, 1));
+    outcomes.push(leveledSaleLine(tr("品質 23% → 結晶で外れ (レベル −1)", "23% quality → Crystallised Corruption misses (level −1)"), pQualityTop * (survive - hitL), lf * s23, "other", uncut, 1));
     outcomes.push(lostLine(tr("品質 23% → 結晶で破壊", "23% quality → destroyed by Crystallised Corruption"), pQualityTop * (1 - survive), 1));
   } else {
     outcomes.push(sellLine(tr("品質 23% → そのまま売る", "23% quality → sell as is"), pQualityTop, "quality23", s23));
@@ -240,7 +240,7 @@ function buy23Route(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: Sa
     no.finished
       ? unlistedLine(tr("レベル +1 当たり (完成品)", "Hits level +1 (finished)"), hit, "finished")
       : leveledSaleLine(tr("レベル +1 当たり (完成品)", "Hits level +1 (finished)"), hit, s.finished!, "finished", uncut),
-    leveledSaleLine(tr("外れ (レベル −1・ソケット増減)", "Miss (level −1 / socket change)"), survive - hit, lf * s23, "other", uncut),
+    leveledSaleLine(tr("外れ (レベル −1)", "Miss (level −1)"), survive - hit, lf * s23, "other", uncut),
     lostLine(tr("破壊", "Destroyed"), 1 - survive),
   ];
   const stage: StageProbs = {

@@ -64,7 +64,7 @@ export type RouteId = "craftPlain" | "craftMix" | "buy23" | "buyFinished";
 export const ROUTE_IDS: readonly RouteId[] = ["craftPlain", "craftMix", "buy23", "buyFinished"];
 /**
  * 消した道 (12-27 オーナー「レべ１に結晶天秤ではずしてよさそうだねそのルート消してくれ」)。レベル +1 に結晶を打つ道
- * (craft = 自作して完成品を売る、buy21 = レベル 21 を買って結晶) は、品質の引き直しとソケットの決め (A-32) で当たりが約 1.1% になり外した。
+ * (craft = 自作して完成品を売る、buy21 = レベル 21 を買って結晶) は、品質の引き直し (A-32) で当たりが 1/46 ≈ 2.2% になり外した。
  * 計算には使わない。残した履歴の道の名前を読むためだけに id を持つ
  */
 export type RetiredRouteId = "craft" | "buy21";
