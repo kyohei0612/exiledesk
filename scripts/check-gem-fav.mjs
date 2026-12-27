@@ -34,7 +34,7 @@ const ITEMS = [
 const DIMS = {
   kind: ["skill", "spirit", "meta", "buyOnly", "buyOnlyNoBase"],
   setup: ["none", "count20", "count37", "count299", "budgetDiv30", "budgetChaos5000", "budgetOld9000ex", "budgetNoBudget", "budgetTiny", "countWithBudget"],
-  route: ["none", "craft", "craftPlain", "buy21", "buy23", "buyFinished"],
+  route: ["none", "craft", "craftPlain", "craftMix", "buy21", "buy23", "buyFinished"],
   params: ["default", "diff"],
   mats: ["none", "vaal50", "baseGem"],
   last: ["none", "other7div", "other400chaos"],

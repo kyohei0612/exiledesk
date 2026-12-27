@@ -14,7 +14,7 @@
  * 何も触らなければ 収支 = 答えの大きな数字 (runProfit = 売る数を切り捨てた n 回の収支)。確かめは scripts/check-gem-math.mjs
  */
 import { computed, ref, watch } from "vue";
-import { floorSales } from "../../views/gem-corrupt/model";
+import { atRun, floorSales, outcomeCounts, type SaleSlot } from "../../views/gem-corrupt/model";
 import type { GemLedgerApi } from "../../views/gem-corrupt/ledger-book";
 import type { useGemCorrupt } from "../../views/gem-corrupt/useGemCorrupt";
 
@@ -38,6 +38,27 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
     }),
   );
 
+  /**
+   * 出来るのに売らない数 (行ごと)。原石で上げる代が売値より高い物は売らない (leveledSaleLine、A-31) ので売れた数が 0 に見える訳を行の下に書く。
+   * 数は内訳の表と同じ整数の回数 (outcomeCounts)。オーナー 12-27「その品質23％が出来る期待値で収支に入って無くない」(ブラック 274 経由)。計算は変えない
+   */
+  const unsoldMade = computed(() => {
+    const r0 = route.value;
+    const out: Partial<Record<SaleSlot, { qty: number; price: number }>> = {};
+    if (!r0?.ok) return out;
+    const n = L.ledger.value.attempts;
+    const r = atRun(r0, n);
+    const k = outcomeCounts(r, n);
+    r.outcomes.forEach((o, i) => {
+      const slot = o.made;
+      if (o.sale != null || o.unlisted || !slot || slot === "other" || !(k[i] > 0)) return;
+      const x = out[slot] ?? { qty: 0, price: o.worth ?? 0 };
+      x.qty += k[i];
+      out[slot] = x;
+    });
+    return out;
+  });
+
   const sales = computed(() => {
     const exp = floors.value;
     return L.ledgerSales.value.map((s) => {
@@ -46,7 +67,7 @@ export function useExactLedger(g: Gem, L: GemLedgerApi) {
       // 売値は答えと同じ (② のジェムの値段の平均)。直すと ② に書く (setSalePrice)。「その他」だけは ② に置き場が無いので収支の中の上書き
       const other = s.slot === "other";
       const price = (other ? s.each : null) ?? exp?.[s.slot].price ?? s.market;
-      return { ...s, auto, qty, price, hand: other && s.each != null, revenue: price == null ? (qty > 0 ? null : 0) : price * qty };
+      return { ...s, auto, qty, price, hand: other && s.each != null, revenue: price == null ? (qty > 0 ? null : 0) : price * qty, unsold: unsoldMade.value[s.slot] ?? null };
     });
   });
 

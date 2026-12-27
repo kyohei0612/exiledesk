@@ -38,6 +38,7 @@ export function routeRows(g: Gem, id: RouteId, attempts?: number): LedgerRowDef[
   switch (id) {
     case "craft":
     case "craftPlain":
+    case "craftMix":
       return [
         // 名前と値段は素材表と同じ物 (原石から作る / トレードで現物を買う で変わる。
         // オーナー 2026-09-19「収支のところ、原石と現物で変わるところ一緒に変えて同期して」)
@@ -57,7 +58,10 @@ export function routeRows(g: Gem, id: RouteId, attempts?: number): LedgerRowDef[
         {
           ...crystal,
           perAttempt: r?.ok ? (r.expectedCrystals ?? 0) : null,
-          hint: ((n: string) => tr(`片方当たった時だけ使う。空欄は期待 ${n} 本 × 回数`, `Only used when one side hits. Blank = expected ${n} × tries`))(r?.ok ? fmtQty(r.expectedCrystals ?? 0) : "—"),
+          // craftMix は品質 23% が出た時だけ (レベル +1 は売る、12-27)
+          hint: ((n: string) => id === "craftMix"
+            ? tr(`品質 23% が出た時だけ使う。空欄は期待 ${n} 本 × 回数`, `Only used on 23% quality. Blank = expected ${n} × tries`)
+            : tr(`片方当たった時だけ使う。空欄は期待 ${n} 本 × 回数`, `Only used when one side hits. Blank = expected ${n} × tries`))(r?.ok ? fmtQty(r.expectedCrystals ?? 0) : "—"),
         },
         uncut(tr("売る物にだけ使う", "Only for gems to sell")),
       ];

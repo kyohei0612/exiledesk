@@ -5,10 +5,24 @@
 import { tr } from "../../i18n/lang";
 import { tidyMoney } from "../../views/gem-corrupt/ui";
 import { currencyJa } from "../../state/display-currency";
-import { unlistedNeed, type RouteResult, type SaleSlot, type UnlistedNeed } from "../../views/gem-corrupt/model";
+import { unlistedNeed, type RouteId, type RouteResult, type SaleSlot, type UnlistedNeed } from "../../views/gem-corrupt/model";
 import { inUnit, unitFor } from "./one-unit";
 import type { RouteView, VaalWeb } from "./use-vaal-web";
 
+/**
+ * 道の短い名前 (答えの下の道の一覧で、幅 560 以下だけ。長い名前は 1 行に入らず「…品…」で切れて違いが読めなかった、12-27)。
+ * 長い名前は routeLabel (model-routes.ts) が正で、ここは言い換えだけ
+ */
+export function routeShort(id: RouteId): string {
+  switch (id) {
+    case "craft": return tr("自作 · 両方結晶", "Craft · crystal both");
+    case "craftPlain": return tr("自作 · 両方売る", "Craft · sell both");
+    case "craftMix": return tr("自作 · +1 売り · 23% 結晶", "Craft · sell +1 · crystal 23%");
+    case "buy21": return tr("21 を買って結晶", "Buy 21 + crystal");
+    case "buy23": return tr("23% を買って結晶", "Buy 23% + crystal");
+    case "buyFinished": return tr("完成品を買う", "Buy finished");
+  }
+}
 /** 完成品を買う道 = 0 の基準 (札は出さない、12-22) */
 export const isBase = (x: RouteView): boolean => x.r.id === "buyFinished";
 /** 予算が 1 回分に届かない時の言い方 (英語は "Not enough budget"、12-22 3 回目の確かめ)。予算が空・0 の時は「予算を入れてください」(12-23 予算を手で打つ形に) */

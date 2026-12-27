@@ -85,12 +85,23 @@
 [data-vaal-web] .k-mid { background: var(--exile-color-vaal-mid); }
 [data-vaal-web] .k-miss { background: var(--exile-color-vaal-miss); }
 [data-vaal-web] .k-lost { background: repeating-linear-gradient(135deg, var(--exile-color-vaal-red) 0 3px, var(--exile-color-vaal-red-deep) 3px 6px); }
+/* 答えの下の道の一覧 (RouteList、12-27)。1 行の高さを決め、名前は 1 行で … (順が替わっても高さが同じ、スマホも 1 行) */
+[data-vaal-web] .vw-rlist { display: grid; gap: 2px; margin: 10px 0 12px; padding: 0; list-style: none; }
+[data-vaal-web] .vw-rl { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 7.5rem; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 13px; text-align: left; cursor: pointer; }
+[data-vaal-web] .vw-rl:hover { background: rgba(255, 255, 255, 0.04); }
+[data-vaal-web] .vw-rl.on { background: var(--exile-color-vaal-red-soft); box-shadow: inset 2px 0 0 var(--exile-color-vaal-red); }
+[data-vaal-web] .vw-rl-dot { font-size: 8px; color: var(--exile-color-vaal-red-hi); }
+[data-vaal-web] .vw-rl-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-vaal-web] .vw-rl-tag { margin-left: 0; white-space: nowrap; }
+[data-vaal-web] .vw-rl-v { text-align: right; white-space: nowrap; font-family: var(--exile-font-family-display); font-variant-numeric: tabular-nums; }
+[data-vaal-web] .vw-rl-short { display: none; }
+@media (max-width: 560px) { [data-vaal-web] .vw-rl { grid-template-columns: 10px minmax(0, 1fr) auto 4.75rem; gap: 6px; padding: 0 6px; font-size: 12px; } [data-vaal-web] .vw-rl-full { display: none; } [data-vaal-web] .vw-rl-short { display: inline; } }
 [data-vaal-web] .vw-four { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
 [data-vaal-web] .vw-rn-s { min-height: 42px; font-family: var(--exile-font-family-display); font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
 [data-vaal-web] .vw-tag { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--exile-color-vaal-red-soft); color: var(--exile-color-vaal-red-hi); font: 400 12px var(--exile-font-family-sans); } /* 最も得の札、12-22 に 10 → 12px */
 [data-vaal-web] .vw-p { font-family: var(--exile-font-family-display); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; }
-[data-vaal-web] .vw-dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; margin: 8px 0 0; font-size: 11px; color: var(--exile-color-text-tertiary); }
-[data-vaal-web] .vw-dl dd { margin: 0; text-align: right; color: var(--exile-color-text-secondary); font-variant-numeric: tabular-nums; }
+[data-vaal-web] .vw-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 1px 8px; margin: 8px 0 0; font-size: 11px; color: var(--exile-color-text-tertiary); }
+[data-vaal-web] .vw-dl dd { margin: 0; text-align: right; min-width: 0; /* 札が 4 枚で狭いと長い完成品の字が見出しを縦 1 字に潰していた (12-27)。見出しは字の幅、値は折り返す */ color: var(--exile-color-text-secondary); font-variant-numeric: tabular-nums; }
 [data-vaal-web] .vw-dl-h { grid-column: 1 / -1; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--exile-color-border-subtle); }
 [data-vaal-web] .vw-strip { display: flex; height: 6px; margin-top: 8px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.06); }
 

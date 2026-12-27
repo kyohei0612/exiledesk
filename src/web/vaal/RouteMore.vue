@@ -72,7 +72,8 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
     <h4 v-if="others.length" class="vw-sub vw-sub-gap">{{ tr("ほかの道", "Other routes") }}</h4>
     <div class="vw-four">
       <section v-for="x in others" :key="x.r.id" class="vw-card" :data-vaal-route="x.r.id">
-        <h3 class="vw-rn-s">{{ x.r.label }}<span v-if="x.best" class="vw-tag">{{ tr("最も得", "Best") }}</span></h3>
+        <!-- 「最も得」の札と「この道にする」は答えの下の道の一覧 (RouteList) の 1 か所だけ (12-27、1 つの物は 1 か所)。札は費用・完成品・赤字の率・内訳を見る所 -->
+        <h3 class="vw-rn-s">{{ x.r.label }}</h3>
         <template v-if="x.r.ok">
           <div class="vw-p" :class="evClass(x.run ? x.run.profit : null)">{{ bigText(x) }}<span class="vw-dim vw-p-per"> {{ perLabel(v, x) }}</span></div>
           <dl class="vw-dl">
@@ -88,7 +89,6 @@ const LOSS_HELP = computed(() => tr("赤字の率 = この回数を 1 万回試�
         <p v-else class="vw-dim">{{ cantText(x.r) }}</p>
         <div class="vw-tiny">
           <button v-if="x.r.ok && x.run" type="button" class="vw-lnk" data-ui="vaal-route-details" @click="open[x.r.id] = !open[x.r.id]">{{ tr("内訳", "Details") }} {{ open[x.r.id] ? "▴" : "▾" }}</button>
-          <button type="button" class="vw-lnk" data-ui="vaal-route-choose" @click="v.chooseRoute(x.r.id)">{{ tr("この道にする", "Choose") }}</button>
         </div>
         <!-- 小さな札 (幅 200px) に 3 列の表が入りきらず 4〜10px はみ出していた (幅 500 前後、12-22 UX の総当たり)。札の中で横に送る -->
         <div v-if="open[x.r.id] && x.run" class="overflow-x-auto"><table class="vw-out vw-out-s">

@@ -47,7 +47,21 @@ const routes = evaluateRoutes(m, s, P5);
 const byId = Object.fromEntries(routes.map((r) => [r.id, r]));
 {
   const r = byId.craft;
-  check("経路が 5 本 (賭けない自作を含む)", routes.length === 5 && !!byId.craftPlain, routes.map((x) => x.id).join(", "));
+  check("経路が 6 本 (賭けない自作と、レベル +1 は売り 23% は結晶の自作を含む)", routes.length === 6 && !!byId.craftPlain && !!byId.craftMix, routes.map((x) => x.id).join(", "));
+  // 12-27 A-31: craftMix = レベル +1 はそのまま売り、品質 23% だけ必ず結晶 (オーナー「たてて」)
+  const mx = byId.craftMix;
+  check("A-31 craftMix: レベル +1 は賭けず、品質 23% だけ賭ける", mx.ok && mx.gambleAfterLevel === false && mx.gambleAfterQuality === true && mx.stage.gambleLevel21 === false && mx.stage.gambleQuality23 === true,
+    `ok=${mx.ok} L=${mx.gambleAfterLevel} Q=${mx.gambleAfterQuality}`);
+  // 見本の値段 (神) の 1 回の期待値をブラック 274 の手計算 (12-27) と照らす: 両方結晶 −0.212 / 両方売る +0.201 / 新しい道 +0.353。
+  // 新しい道 = 0.125 × (9 − 3.33) + 1/28 × (0.25 × (22 − 3.33) − 0.407) − (0.046 + 4 × 0.0099 + 0.408 + 0.014)
+  const mD = { baseGem: 0.046, gcp: 0.0099, perfectJeweller: 0.408, vaal: 0.014, crystal: 0.407, uncut20: 3.33 };
+  const sD = { level21: 9, quality23: 3, finished: 22 };
+  const rD = Object.fromEntries(evaluateRoutes(mD, sD, DEFAULT_PARAMS).map((x) => [x.id, x]));
+  const handMix = 0.125 * (9 - 3.33) + (1 / 28) * (0.25 * (22 - 3.33) - 0.407) - (0.046 + 4 * 0.0099 + 0.408 + 0.014);
+  check("A-31 craftMix: 1 回の期待値が手計算と合う (見本の値段)", Math.abs(rD.craftMix.ev - handMix) < 1e-9 && Math.abs(rD.craftMix.ev - 0.353) < 0.001, `ev=${rD.craftMix.ev.toFixed(4)} 手計算=${handMix.toFixed(4)}`);
+  check("A-31 前の道の値は前のまま (見本の値段: 両方結晶 −0.212・両方売る +0.201・23% を買う +1.261)",
+    Math.abs(rD.craft.ev + 0.212) < 0.001 && Math.abs(rD.craftPlain.ev - 0.201) < 0.001 && Math.abs(rD.buy23.ev - 1.261) < 0.001 && Math.abs(rD.buy21.ev + 7.574) < 0.001 && rD.buyFinished.ev === 0,
+    `craft=${rD.craft.ev.toFixed(4)} plain=${rD.craftPlain.ev.toFixed(4)} buy23=${rD.buy23.ev.toFixed(4)} buy21=${rD.buy21.ev.toFixed(4)}`);
   check("自作: 相場が揃えば 23% に結晶を賭ける", r.ok && r.gambleAfterQuality === true, `ok=${r.ok} gambleQ=${r.gambleAfterQuality} gambleL=${r.gambleAfterLevel}`);
   const st = r.stage;
   // 既定の確率: レベル+1 = 1/4 × 1/2 = 12.5% / 品質 23% = 1/4 × 1/7 ≈ 3.57% / 結晶の当たり = 50% × 1/2 = 25%

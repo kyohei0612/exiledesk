@@ -58,7 +58,8 @@ export interface SalePrices {
  * 売った方が得、も追加して欲しい。全計算に加えて」。craft は結晶を賭けるかを期待値で決めるが、
  * こちらは常に賭けないので、両方並べれば「賭ける価値があるか」が一目で分かる。
  */
-export type RouteId = "craft" | "craftPlain" | "buy21" | "buy23" | "buyFinished";
+// craftMix = 自作して、レベル +1 は売り、品質 23% は結晶 (12-27、A-31)
+export type RouteId = "craft" | "craftPlain" | "craftMix" | "buy21" | "buy23" | "buyFinished";
 
 /**
  * 売るソケット (A-31s、12-24)。5 = 自作で宝飾職人のオーブ (完全) を 1 回 1 個使う (既定、今まで通り)。

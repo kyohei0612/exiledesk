@@ -37,7 +37,7 @@ export const HISTORY_MAX = 500;
 /** 売値が古いの線 (3 日)。画面はこれを読む */
 export const SALE_STALE_MS = 3 * 24 * 60 * 60 * 1000;
 
-const ROUTES: readonly RouteId[] = ["craft", "craftPlain", "buy21", "buy23", "buyFinished"];
+const ROUTES: readonly RouteId[] = ["craft", "craftPlain", "craftMix", "buy21", "buy23", "buyFinished"];
 const isRoute = (v: unknown): v is RouteId => typeof v === "string" && (ROUTES as readonly string[]).includes(v);
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);

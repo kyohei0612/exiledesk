@@ -65,6 +65,12 @@ const payOfRow = (i: number): string => { const x = pays.value[i]; return x ? pa
 /** 費用合計の下の 1 行 (通貨ごとの要る個数) */
 const payTotal = computed(() => payTotalText(pays.value));
 /** 出品なしの行 (A-34): 売値は「値段不明」、売上は足さない */
+/**
+ * 売れた物の行の下の小さな字「4 個できるが、原石代 (3.33 神) の方が高いので売らない」(出来るのに売らない時だけ。12-27 オーナー → ブラック 274)。
+ * 出ない時も同じ長さの字を場所だけ取って隠す (値段を打って出たり消えたりしても表が動かない、12-25「入力しても１ｍｍもずれないでほしい」)
+ */
+const uncutUnit = computed(() => E.rows.value.find((r) => r.key === "uncut20")?.unit ?? null);
+const unsoldText = (q: number): string => tr(`${tidyMoney(String(q))} 個できるが、原石代 (${amt(uncutUnit.value)}) の方が高いので売らない`, `${tidyMoney(String(q))} made, but the uncut gem (${amt(uncutUnit.value)}) costs more, so not sold`);
 const noPrice = (slot: string): boolean => (g.unlisted.value as Record<string, boolean | undefined>)[slot] === true;
 /** 使った数の欄を空にしたら 0 (オーナー 12-22「空欄は0とする」)。期待値に戻すのは × だけ */
 /** 行の注の「空欄は期待 … × 回数」は Web では成り立たない (空欄は 0) ので落とす。期待の数は「1 回の数」の列に出ている (注の文はアプリと一緒の ledger-rows.ts) */
@@ -142,7 +148,7 @@ function onSoldOut(key: SoldKey, ev: FocusEvent): void {
           </thead>
           <tbody>
             <tr v-for="s in E.sales.value" :key="s.qtyKey">
-              <td>{{ s.label }}</td>
+              <td>{{ s.label }}<div v-if="s.slot !== 'other'" class="vw-dim" :class="{ 'vw-keep-hidden': !s.unsold }" :data-vaal-unsold="s.slot">{{ unsoldText(s.unsold?.qty ?? 0) }}</div></td>
               <td class="vw-num" :data-k="tr('売値', 'Price')"><MoneyCell v-if="s.slot === 'other'" :value="s.price" :hand="s.hand" :label="s.label" :ui="`vaal-ledger-price=${s.qtyKey}`" :reset-text="tr('値段に戻す', 'Reset')" @set="(ex, t) => v.setSale(s.eachKey, ex, t)" @reset="L.setEach(s.eachKey, null)" /><span v-else class="vw-mat-v vw-cellm"><span class="vw-mat-n">{{ noPrice(s.slot) ? tr("値段不明", "No price") : amt(s.price) }}</span><button type="button" class="vw-lnk" :data-ui="`vaal-ledger-price=${s.qtyKey}:edit`" :title="tr('値段は上の 1 か所で直す (直すと上の答えも収支も一緒に変わる)', 'Prices are edited in one place above (the estimate and the ledger both follow)')" @click="v.goEditAbove(s.eachKey)">{{ tr("上で直す", "Edit above") }}</button></span></td>
               <td />
               <td class="vw-num whitespace-nowrap" :data-k="tr('売れた数', 'Sold')" @focusout="onSoldOut(s.qtyKey, $event)">

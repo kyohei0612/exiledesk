@@ -3,7 +3,7 @@
   B-3 (オーナー 12-22「これで」) の ● 答えの段。値段の段のすぐ下で、値段・回数・前提を触るとすぐ数字が変わる。中は 選んだ道 (既定は最も得) の名前と大きな数字だけ
   (オーナー 12-22「ここも情報過多みずらい」「注目する所はしっかり強調で大きく」)。大きな数字は ② で選んだ回数 (か予算) でやった時の収支の期待値 (経費を引いた後)、
   下の 1 行にその回数で完成品が何個できる見込みか (12-22「10回やって完成１つなのか２つなのかもわからんし」)。
-  答えのすぐ下に 比べる量 (回数 / 予算)・道・表示通貨 (CompareRow.vue、答えを見ながら触れる)。
+  答えのすぐ下に道の一覧 (RouteList.vue、名前と収支の期待値、押すと選ぶ。12-27 オーナー「非表示にする必要ない」)、その下に 比べる量 (回数 / 予算)・道・表示通貨 (CompareRow.vue、答えを見ながら触れる)。
   費用・率・結果の内訳・ほかの道の札は下の「▸ 他の結果も見る」(RouteMore.vue)。ジェムの値段 3 つがそろうまで答えは待ちの字 (v.resultsOpen)
 -->
 <script setup lang="ts">
@@ -14,6 +14,7 @@ import { cantText, expLabel, isBase, overBudget, shortReason, unlistedOf } from 
 import { fair } from "./one-unit";
 import type { VaalWeb } from "./use-vaal-web";
 import CompareRow from "./CompareRow.vue";
+import RouteList from "./RouteList.vue";
 
 const props = defineProps<{ v: VaalWeb }>();
 const c = computed(() => props.v.chosen.value);
@@ -62,6 +63,8 @@ const unlisted = computed(() => (c.value?.r.ok ? unlistedOf(c.value) : ""));
       </template>
       <p v-else class="vw-dim">{{ cantText(c.r) }}</p>
     </div>
+    <!-- 道はどれも隠さずいつも並べる (オーナー 12-27「非表示にする必要ない」、RouteList.vue) -->
+    <RouteList v-if="open && c" :v="v" />
     <CompareRow :v="v" />
   </section>
 </template>

@@ -4,7 +4,7 @@
  *
  * 経路の計算 (model-routes) は値段が 1 つでも欠けると段の確率 (stage) を持たないので、収支の数が 0 のまま出ていた。
  * 数は確率だけで決まるので、欠けた時はここで前提 (CorruptParams) から段を作る。賭けるかどうかは値段で決まるので、
- * 値段が無い間は経路の名前どおり (自作 = 当たったら結晶で賭ける、自作で賭けない = 賭けない) とする。
+ * 値段が無い間は経路の名前どおり (自作 = 当たったら結晶で賭ける、自作で賭けない = 賭けない、レベル +1 は売り 23% は結晶 = 23% だけ賭ける) とする。
  * 完成品を買う経路は「1 回 = 完成品 1 個」(段の確率で表せないので、ここで足す)。
  */
 import { atRun, clamp01, crystalHitLevel, crystalHitQuality, expectedCounts, normalizedVaal, runMaterialCounts, type CorruptParams, type RouteId, type RouteResult, type StageProbs } from "./model";
@@ -17,15 +17,17 @@ function stageOf(id: RouteId, p: CorruptParams, r: RouteResult | undefined): Sta
   const none = { pLevel21: 0, pQuality23: 0, pJunk: 0, gambleLevel21: false, hitFromLevel21: 0, gambleQuality23: false, hitFromQuality23: 0, survive, uncutForFinished: false, uncutForLevel21: false, uncutForQuality23: false };
   switch (id) {
     case "craft":
-    case "craftPlain": {
+    case "craftPlain":
+    case "craftMix": {
       const v = normalizedVaal(p);
       const pLevel21 = v.level / 2;
       const pQuality23 = v.quality / Math.max(2, Math.round(p.qualitySteps));
       const gamble = id === "craft";
+      const gambleQ = id !== "craftPlain"; // craftMix は品質 23% だけ賭ける (12-27)
       return {
         ...none, pLevel21, pQuality23, pJunk: 1 - pLevel21 - pQuality23,
         gambleLevel21: r?.gambleAfterLevel ?? gamble, hitFromLevel21: crystalHitQuality(p),
-        gambleQuality23: r?.gambleAfterQuality ?? gamble, hitFromQuality23: crystalHitLevel(p),
+        gambleQuality23: r?.gambleAfterQuality ?? gambleQ, hitFromQuality23: crystalHitLevel(p),
         uncutForFinished: true, uncutForLevel21: true, uncutForQuality23: true,
       };
     }

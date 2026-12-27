@@ -1,5 +1,5 @@
 /**
- * model-routes.ts — 4 つの経路の組み立て (自作 / 賭けない自作 / 21 を買う / 23% を買う / 完成品を買う)
+ * model-routes.ts — 6 つの経路の組み立て (自作 / 賭けない自作 / レベル +1 は売り 23% は結晶の自作 / 21 を買う / 23% を買う / 完成品を買う)
  *
  * 2026-09-21 に model.ts (601 行) から切り出した。中身は変えていない。
  * 外から使う時は今まで通り `./model` から読む (model.ts がまとめて出している)。
@@ -29,6 +29,8 @@ export function routeLabel(id: RouteId): string {
     // 12-22 オーナー「自作して完成品を売る と 自作して品質23％orレベル+1を売る にそれぞれ変えてくれ」
     case "craft": return tr("自作して完成品を売る", "Self-craft and sell finished gems");
     case "craftPlain": return tr("自作して品質 23% かレベル +1 を売る", "Self-craft and sell 23% quality or level +1");
+    // 12-27 オーナー「期待値的に品質23％がプラ１の値段よりやすいならさ、コラプトかけする道のが絶対期待値収支高い」→「たてて」
+    case "craftMix": return tr("自作して、レベル +1 は売り、品質 23% は結晶", "Self-craft, sell level +1, Crystallised Corruption on 23% quality");
     case "buy21": return tr("レベル 21 を買って結晶", "Buy level 21 + Crystallised Corruption");
     case "buy23": return tr("品質 23% を買って結晶", "Buy 23% quality + Crystallised Corruption");
     case "buyFinished": return tr("完成品を買う (基準)", "Buy finished (baseline)");
@@ -100,9 +102,10 @@ function finish(
  * 自作経路。`plain` = false は「自作して完成品を売る」: ヴァールでレベル +1 か品質 23% が出たら**必ず**結晶で賭ける
  * (12-22 オーナー。前は「止めて売る / 賭ける」の良い方を採っていたので、賭けない時は plain と同じ数になり道の違いが見えなかった)。
  * `plain` = true は「自作して品質 23% かレベル +1 を売る」: 賭けずにそのまま売る。
+ * `plain` = "mix" は「自作して、レベル +1 は売り、品質 23% は結晶」: レベル +1 はそのまま売り、品質 23% だけ必ず結晶で賭ける (12-27、A-31)。
  * 原石代は「売る物」にだけ掛かる (壊れた物・売らない物には掛からない)。
  */
-function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = false, sockets: SocketPlan = 5, no: Unlisted = {}): RouteResult {
+function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain: boolean | "mix" = false, sockets: SocketPlan = 5, no: Unlisted = {}): RouteResult {
   // 2 ソケットで売る時は宝飾職人のオーブ (完全) を使わない (A-31s。原石のジェムは最初から 2 ソケットという推定)
   const usesJeweller = sockets !== 2;
   const missing: string[] = [];
@@ -114,10 +117,11 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
   if (s.level21 == null && !no.level21) missing.push(tr("売値: レベル 21", "Sell price: Level 21"));
   if (s.quality23 == null && !no.quality23) missing.push(tr("売値: 品質 23%", "Sell price: 23% quality"));
   if (s.finished == null && !no.finished) missing.push(tr("売値: 完成品", "Sell price: finished"));
-  if (!plain && m.crystal == null) missing.push(crystalMissingLabel());
+  if (plain !== true && m.crystal == null) missing.push(crystalMissingLabel());
+  const id: RouteId = plain === "mix" ? "craftMix" : plain ? "craftPlain" : "craft";
   const base: RouteResult = {
-    id: plain ? "craftPlain" : "craft",
-    label: routeLabel(plain ? "craftPlain" : "craft"),
+    id,
+    label: routeLabel(id),
     ok: false,
     upfront: 0,
     ev: 0,
@@ -151,8 +155,8 @@ function craftRoute(m: MaterialPrices, s: SalePrices, p: CorruptParams, plain = 
   // レベル +1 / 品質 23% が出た後: 完成品を売る道は必ず結晶で賭ける、売る道は賭けずにそのまま売る (12-22 オーナー)
   const hitQ = crystalHitQuality(p);
   const hitL = crystalHitLevel(p);
-  const gambleAfterLevel = !plain;
-  const gambleAfterQuality = !plain;
+  const gambleAfterLevel = plain === false;
+  const gambleAfterQuality = plain !== true; // "mix" は品質 23% だけ賭ける
 
   const pLevelUp = v.level / 2;
   const pQualityTop = v.quality / steps;
@@ -305,7 +309,7 @@ function buyFinishedRoute(s: SalePrices, no: Unlisted = {}): RouteResult {
  * @param no 出品なしの印 (A-34、Web だけ)。その物を買う道は外し、作って売る道では値段不明の行にする (収支に足さない)
  */
 export function evaluateRoutes(m: MaterialPrices, s: SalePrices, p: CorruptParams, buy?: SalePrices, sockets: SocketPlan = 5, no: Unlisted = {}): RouteResult[] {
-  return [craftRoute(m, s, p, false, sockets, no), craftRoute(m, s, p, true, sockets, no), buy21Route(m, s, p, buy, no), buy23Route(m, s, p, buy, no), buyFinishedRoute(s, no)];
+  return [craftRoute(m, s, p, false, sockets, no), craftRoute(m, s, p, true, sockets, no), craftRoute(m, s, p, "mix", sockets, no), buy21Route(m, s, p, buy, no), buy23Route(m, s, p, buy, no), buyFinishedRoute(s, no)];
 }
 
 /**
