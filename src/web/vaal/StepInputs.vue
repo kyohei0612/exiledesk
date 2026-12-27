@@ -13,7 +13,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import { tr } from "../../i18n/lang";
 import NumStep from "../../components/NumStep.vue";
 import { currencyJa, fmtNum, rateOf, type DisplayCurrency } from "../../state/display-currency";
-import { MATERIAL_DATA_KEY, type NamedMaterial } from "../../views/gem-corrupt/material-names";
+import { MATERIAL_DATA_KEY, materialDataName, type NamedMaterial } from "../../views/gem-corrupt/material-names";
 import { currencyHoverOf } from "../../services/currency/currency-hover";
 import { pct } from "../../views/gem-corrupt/ui";
 import { crystalHitLevel } from "../../views/gem-corrupt/model";
@@ -201,7 +201,7 @@ const handCount = computed(() => mats.value.filter((m) => m.hand != null).length
         <label>{{ tr("品質 (1〜23% を引き直す)", "Quality (re-rolled 1–23%)") }}</label><input v-model.number="g.params.value.vaalQuality" type="number" min="0" @change="fitParam('vaalQuality', 0)" step="0.05" class="num" />
         <label>{{ tr("ソケット ±1", "Sockets ±1") }}</label><input v-model.number="g.params.value.vaalSockets" type="number" min="0" @change="fitParam('vaalSockets', 0)" step="0.05" class="num" />
         <label>{{ tr("品質の引き直しの数 (1〜23%)", "Quality re-roll outcomes (1–23%)") }}<small>{{ tr("品質の系統に当たると 1〜23% の何通りから引き直すか。23% になるのはそのうち 1 通り (幅は実物、均等は推定)", "How many values quality is re-rolled from (1–23%); only one of them is 23% (the range is observed, even odds are an estimate)") }}</small></label><input v-model.number="g.params.value.qualityRolls" type="number" min="2" @change="fitParam('qualityRolls', 2)" step="1" class="num" />
-        <label>{{ tr("破壊される確率", "Destroy chance") }}<small>{{ tr("品質 23% に結晶を打った時。残ればレベル ±1 が半々 (ソケット・品質は動かない)、レベル +1 の完成品は 残る率 × 1/2 (実物 26 個で見た形、半々は推定)", "For Crystallised Corruption on 23% quality. If it survives, level goes ±1 half each (sockets and quality never change); the level +1 finished gem is survive × 1/2 (seen on 26 real gems, the halves are an estimate)") }}</small></label><input v-model.number="g.params.value.crystalDestroy" type="number" min="0" max="1" @change="fitParam('crystalDestroy', 0, 1)" step="0.05" class="num" />
+        <label>{{ tr("破壊される確率", "Destroy chance") }}<small>{{ tr("品質 23% に結晶を打った時。残ればレベル ±1 が半々 (ソケット・品質は動かない)、レベル +1 の完成品は 残る率 × 1/2 (実物 26 個で見た形、半々は推定)", `For ${materialDataName("crystal")} on 23% quality. If it survives, level goes ±1 half each (sockets and quality never change); the level +1 finished gem is survive × 1/2 (seen on 26 real gems, the halves are an estimate)`) }}</small></label><input v-model.number="g.params.value.crystalDestroy" type="number" min="0" max="1" @change="fitParam('crystalDestroy', 0, 1)" step="0.05" class="num" />
         <label>{{ tr("外れた生存品の価値", "Leftover value") }}<small>{{ tr("当たりを外して残ったジェム (レベル −1・品質 22% 以下など) を、元の値段の何割で売れるとみるか (0.5 = 半値、既定 0 = 売らない)", "Share of the original price a missed-but-surviving gem (level −1, quality 22% or less, etc.) still sells for (0.5 = half, default 0 = unsold)") }}</small></label><input v-model.number="g.params.value.leftoverFraction" type="number" min="0" max="1" @change="fitParam('leftoverFraction', 0, 1)" step="0.05" class="num" />
         <p class="vw-dim col-span-2">{{ tr("確率は公開されていないので推定。重みは比 (足して 1 でなくてよい) · ジェムごとに覚える", "Odds are not public, so these are estimates. Weights are ratios · kept per gem") }} · {{ tr("外れ", "Miss") }} {{ pct(g.vaalP.value.junk) }}</p>
         <button type="button" class="vw-lnk col-span-2 justify-self-start" data-ui="vaal-prem-reset" @click="g.resetParams">{{ tr("既定に戻す", "Reset") }}</button>

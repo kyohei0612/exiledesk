@@ -36,7 +36,7 @@ describe("売るソケット 5 / 2 (A-31s)", () => {
     const five = evaluateRoutes(m, s, DEFAULT_PARAMS);
     const two = evaluateRoutes(m, s, DEFAULT_PARAMS, undefined, 2);
     expect(evaluateRoutes(m, s, DEFAULT_PARAMS, undefined, 5)).toEqual(five);
-    expect(five.map((r, i) => r.upfront - two[i].upfront)).toEqual([m.perfectJeweller, m.perfectJeweller, 0, 0, 0]);
+    expect(five.map((r, i) => r.upfront - two[i].upfront)).toEqual([m.perfectJeweller, m.perfectJeweller, 0, 0]); // 道は 4 本 (自作 2・23% を買う・完成品を買う、12-27)
   });
 
   it("2 は宝飾職人の相場が無くても自作を計算できる (5 は不足)", () => {
