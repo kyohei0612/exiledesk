@@ -61,6 +61,9 @@ def main() -> None:
 
     from build_all import load  # noqa: PLC0415
     from voice_ab import FIX_A  # noqa: PLC0415
+    from accent_fix import fix as fix_accent  # noqa: PLC0415
+
+    JOINED: dict[str, list[str]] = {}
     from poe2tube.audio.voicevox import VoicevoxClient  # noqa: PLC0415
     from poe2tube.script.model import Line  # noqa: PLC0415
 
@@ -72,7 +75,7 @@ def main() -> None:
         """流して読む声 (句読点の間と前後の無音を短く)。数値はキャッシュの鍵に入れる。"""
 
         def cache_path(self, line: Line) -> Path:
-            key = json.dumps([line.spoken, self.style_of(line), self.speed, "flow", PAUSE, EDGE, STOP], ensure_ascii=False)
+            key = json.dumps([line.spoken, self.style_of(line), self.speed, "flow", PAUSE, EDGE, STOP, "join1"], ensure_ascii=False)  # join1 = accent_fix で句をつなぐ (12-28)
             return CACHE_DIR / f"{line.speaker}_{hashlib.sha256(key.encode()).hexdigest()[:20]}.wav"
 
         def synthesize(self, line: Line) -> Path:
@@ -90,6 +93,10 @@ def main() -> None:
             frames, params = [], None
             for i, part in enumerate(sentences(line.spoken)):
                 q = self._post("/audio_query", params={"text": part, "speaker": style}).json()
+                aps, joined = fix_accent(q["accent_phrases"])  # 1 つの言葉が割れる句をつなぐ (accent_fix.py)
+                if joined:
+                    q["accent_phrases"] = self._post("/mora_data", params={"speaker": style}, json_body=aps).json()
+                    JOINED.setdefault(line.text, []).extend(joined)
                 q["pauseLengthScale"] = PAUSE
                 q["prePhonemeLength"] = q["postPhonemeLength"] = EDGE
                 q["speedScale"] = speed
@@ -120,6 +127,9 @@ def main() -> None:
             p = vv.synthesize(ln)
             rows.append({"wav": p.relative_to(HERE.parents[4] / "video").as_posix(), "sec": round(wav_sec(p), 3), "spoken": ln.spoken})
         out[s.id] = rows
+        for r, (_, text, _) in zip(rows, s.lines):
+            if text in JOINED:
+                r["joined"] = JOINED[text]
         log(f"声 {s.id} 済み ({len(rows)} 行、{sum(float(r['sec']) for r in rows):.1f} 秒)")
     import os  # noqa: PLC0415
 

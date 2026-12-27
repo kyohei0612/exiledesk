@@ -47,10 +47,10 @@ def row_glow(row: tuple[int, int, int, int], color: str, **kw) -> str:
 
 S1_VAAL = S("3-01-vaal", "", "3-1", "3-1", lambda w: [
     # 頭: 大きな「③」と題 → 天秤のジェム選び・売値の 3 行・予算の欄
-    big("③", 0, 110, 1920, size=240, color="#c9a95a", t=0.0, out_L=0, out_o=w(0, "ジェムを選んで", -0.4), se="chapter"),
-    big("ヴァールの天秤", 0, 480, 1920, size=110, t=0.2, out_L=0, out_o=w(0, "ジェムを選んで", -0.4), se="none"),
+    big("③", 0, 110, 1920, size=240, color="#c9a95a", t=0.0, out_L=0, out_o=w(0, "ジェムを選んで", -0.7), se="chapter"),
+    big("ヴァールの天秤", 0, 480, 1920, size=110, t=0.2, out_L=0, out_o=w(0, "ジェムを選んで", -0.7), se="none"),
     chip("③ ヴァールの天秤", 60, 50, "#3a3022", fg="#ffe27a", size=30, L=0, o=w(0, "ジェムを選んで", -0.1), fx="fade", d=0.3, se="none"),
-    shot(FULL, GEM_BOX, 100, 140, 1200, note="", L=0, o=w(0, "ジェムを選んで"), fx="up", se="none"),
+    shot(FULL, GEM_BOX, 100, 140, 1200, note="", L=0, o=w(0, "ジェムを選んで", -0.5), fx="up", se="none"),
     chip("ジェムを選ぶ", 1340, 150, GOLD, size=40, L=0, o=w(0, "ジェムを選んで", 0.1)),
     shot(FULL, PRICE_BOX, 100, 250, 1200, L=0, o=w(0, "レベル 21"), fx="up", se="none"),
     box("売値を 3 つ", 1340, 300, 500, size=44, sub="レベル 21・品質 23%・完成品", L=0, o=w(0, "レベル 21", 0.1), fx="up"),
@@ -60,7 +60,7 @@ S1_VAAL = S("3-01-vaal", "", "3-1", "3-1", lambda w: [
 
 S2_ROUTES = S("3-02-routes", "", "3-2", "3-2b", lambda w: [
     head3(),
-    shot(FULL, ROUTE_BOX, RX, RY, RW, L=0, o=w(0, "3 つの道", -0.6), fx="up", se="plaque"),
+    shot(FULL, ROUTE_BOX, RX, RY, RW, t=0.2, fx="up", se="plaque")  # 頭から (12-28 頭が空になる所の直し),
     chip("3 つの道 (もうかる順)", RX, 545, GOLD, size=40, L=0, o=w(0, "もうかる順")),
     P('<div style="font-size:26px;font-weight:700;color:#b8a888;line-height:1.4">この例は品質 23% が 0 個<br>→ 上の 2 つは同じ +6.1 神</div>',
       640, 542, L=0, o=w(0, "もうかる順", 0.4), fx="fade", d=0.4, se="none"),

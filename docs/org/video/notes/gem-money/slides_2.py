@@ -3,7 +3,7 @@
 - 2-1 は大きな「②」と題 → 5 つの札が左から並ぶ (⑤ 仕上げは少し離す)。
 - 2-2〜2-5・2-8 は章 6 (slides_6.py) のゲームの画面を模した作り物の形を写した物: 左にスタッシュ (素材の束、使うと消える)、
   真ん中に大きな 1 個とジェムの説明の窓、右に 5 つの手順の札 (今の手順が光る)。カーソルがオーブを持ってスタッシュから飛び → 光る
-  → 説明の窓の値が変わる。1 個のジェム (スパーク) に順に打つ: 安い原石 (レベル 17) → ジェム (2 ソケット、オーナー 12-28)
+  → 説明の窓の値が変わる。1 個のジェム (スパーク) に順に打つ: 安い原石 (レベル 18) → ジェム (2 ソケット、オーナー 12-28)
   → 品質 0% → 20% → ソケット 2 → 5 → コラプト済 → 仕上げの原石 (レベル 20) で 20 + 1 = 21。
 - 本物の画面の写しやゲームの UI の絵は使わない (枠・マス・窓は全部ここで描いた物)。アイテムのアイコンだけ手元の PoE2 の物。
 """
@@ -23,7 +23,7 @@ BX, BY, BS = 740, 150, 200
 TX, TY, TW = 680, 400, 540
 ROW_Y = {"lv": TY + 92, "q": TY + 144, "so": TY + 196, "co": TY + 248}
 # スタッシュの 1 段目: (アイコン, 左上の数, 右下の札)
-MATS = [(UNCUT, "", "Lv17"), (PRISM, "4", ""), (JEWEL, "", ""), (VAAL, "", ""), (UNCUT, "", "Lv20")]
+MATS = [(UNCUT, "", "Lv18"), (PRISM, "4", ""), (JEWEL, "", ""), (VAAL, "", ""), (UNCUT, "", "Lv20")]
 # 右の 5 つの手順の札: (番号, 手順, 素材の名前, アイコン)
 STEPS = [("①", "ジェムを作る", "安い原石", UNCUT), ("②", "品質を上げる", "宝石細工師のプリズム", PRISM),
          ("③", "ソケットを増やす", "宝飾職人のオーブ (完全)", JEWEL), ("④", "コラプトする", "ヴァールオーブ", VAAL),
@@ -175,12 +175,12 @@ S2_MAKE = S("2-02-make", "", "2-2", "2-3", lambda w: [
     step_glow(0, t=0.0, out_L=1, out_o=0.0),
     step_glow(1, L=1, o=0.0),
     slot(t=0.0, fx="fade", d=0.3, se="none", out_L=0, out_o=w(0, "作るの", -0.2)),
-    chip("安い原石 (レベル 17)", *CHIP_TOP, GOLD, size=30, L=0, o=w(0, "安い", -0.2), out_L=1, out_o=0.0),
+    chip("安い原石 (レベル 18)", *CHIP_TOP, GOLD, size=30, L=0, o=w(0, "安い", -0.2), out_L=1, out_o=0.0),
     cursor(UNCUT, cell_xy(0), 0, w(0, "原石を使って", -0.5), w(0, "作るの", -0.1)),
     flash(GOLD, 0, w(0, "作るの", -0.3)),
     big_gem(L=0, o=w(0, "作るの", -0.2), fx="fade", d=0.4, se="none"),
     tooltip(L=0, o=w(0, "作るの", 0.0), fx="fade", d=0.3, se="none"),
-    value("17", "lv", L=0, o=w(0, "作るの", 0.1)),
+    value("18", "lv", L=0, o=w(0, "作るの", 0.1)),
     value("0%", "q", L=0, o=w(0, "作るの", 0.1), out_L=1, out_o=w(1, "20%", 0.05)),
     value("● ●", "so", GOLD, L=0, o=w(0, "作るの", 0.1)),
     chip("原石 → ジェム 1 つ", *CHIP_LOW, GOLD, size=34, L=0, o=w(0, "作るの", 0.3), out_L=1, out_o=0.0),
@@ -206,7 +206,7 @@ def base(lv: str, lv_color: str = "#f0e2bd", lv_out: tuple[int, float] | None = 
 
 # 2-4・2-5 ③ 宝飾職人のオーブ (完全) → ソケット 2 → 5、④ ヴァールオーブ → コラプト済
 S2_ORBS = S("2-04-orbs", "", "2-4", "2-5", lambda w: [
-    *base("17", so="", co=False),
+    *base("18", so="", co=False),
     value("● ●", "so", GOLD, t=0.0, out_L=0, out_o=w(0, "5 個", 0.05)),
     mat(2, out_L=0, out_o=w(0, "5 個", 0.0)),
     mat(3, out_L=1, out_o=w(1, "コラプトして", 0.0)),
@@ -258,7 +258,7 @@ S2_BOXES = S("2-06-boxes", "", "2-6", "2-7", lambda w: [
 
 # 2-8 ⑤ 仕上げ: レベル +1 の 1 個にスキルジェムの原石 (レベル20) → 20 + 1 = 21 → 出品
 S2_FINISH = S("2-08-finish", "", "2-8", "2-8", lambda w: [
-    *base("18 (+1)", GREEN, lv_out=(0, w(0, "ジェムのレベル", -0.2))),
+    *base("19 (+1)", GREEN, lv_out=(0, w(0, "ジェムのレベル", -0.2))),
     mat(4, out_L=0, out_o=w(0, "ジェムのレベル", -0.3)),
     step_glow(4, GREEN, t=0.0),
     chip("当たり ＝ レベル +1 の 1 個", *CHIP_TOP, GREEN, size=30, L=0, o=w(0, "レベル +1", -0.2), out_L=0, out_o=w(0, "そこに", -0.3)),
@@ -329,7 +329,7 @@ S2_KANSEI = S("2-11-kansei", "", "2-11", "2-12", lambda w: [
 ])
 
 
-# 2-13 「レベル +1 → 仕上げて売る」「品質 23% → 結晶」の 2 本の矢印 → 「⑤ 計算の章で」
+# 2-13 「レベル +1 → 仕上げて売る」「品質 23% → 結晶」の 2 本の矢印 → 「章 5 で計算」(ブラック 12-28、手順の ⑤ と取り違えないように)
 def route(key: str, frm: str, to: str, color: str, y: int, **kw) -> str:
     return P(f'<div style="width:1400px;box-sizing:border-box;display:flex;align-items:center;gap:30px;padding:18px 34px;border-left:14px solid {color};'
              f'border-radius:16px;background:rgba(20,16,11,.92);box-shadow:0 0 26px #000">'
@@ -343,7 +343,7 @@ S2_SPLIT = S("2-13-split", "", "2-13", "2-13", lambda w: [
     chip("完成品 ＝ たいてい いちばん高い", 260, 70, GOLD, size=40, t=0.1, fx="up", d=0.4, se="none"),
     route(GEM, "レベル +1", "仕上げて売る", GREEN, 200, L=0, o=w(0, "分ける", -0.8), fx="left", d=0.5),
     route(CRYS, "品質 23%", "結晶", BLUE, 400, L=0, o=w(0, "分ける", -0.3), fx="left", d=0.5),
-    chip("⑤ 計算の章で", 260, 640, GOLD, size=56, L=0, o=w(0, "計算の章", -0.3), se="plaque"),
+    chip("章 5 で計算", 260, 640, GOLD, size=56, L=0, o=w(0, "計算の章", -0.3), se="plaque"),
 ])
 
 SLIDES = [S2_STEPS, S2_MAKE, S2_ORBS, S2_BOXES, S2_FINISH, S2_SAVE, S2_KANSEI, S2_SPLIT]

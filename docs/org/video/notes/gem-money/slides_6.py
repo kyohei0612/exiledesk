@@ -144,7 +144,7 @@ def flash(color: str, L: int, o: float) -> str:
              BX - 40, BY - 40, L=L, o=o, fx="pop", d=0.3, out_L=L, out_o=o + 0.5, se="plaque", ok="打った光", style="z-index:5")
 
 
-def base(lv: str = "17", q: str = "0%", so: str = "● ●") -> list[str]:
+def base(lv: str = "18", q: str = "0%", so: str = "● ●") -> list[str]:
     """ゲームの画面の土台 (スタッシュ・持ち物・大きな 1 個・説明の窓と今の値)。t=0 から出ている"""
     return [stash(), inventory(), big_gem(t=0.0, fx="fade", d=0.3, se="none"), tooltip(t=0.0, fx="fade", d=0.3, se="none"),
             value(lv, "lv", t=0.0, fx="fade", d=0.3)]
@@ -166,7 +166,7 @@ S6_GEMS = S("6-10-gems", "", "6-10", "6-10", lambda w: [
     *stay(2), *stay(3), *stay(4),
     big_gem(L=0, o=w(0, "段ごと", -0.3), fx="pop", d=0.4),
     tooltip(L=0, o=w(0, "段ごと", -0.1), fx="fade", d=0.3, se="none"),
-    value("17", "lv", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
+    value("18", "lv", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
     value("0%", "q", L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3, out_L=0, out_o=w(0, "20%", 0.05)),
     value("● ●", "so", GOLD, L=0, o=w(0, "段ごと", 0.0), fx="fade", d=0.3),
     # プリズムを持って打つ → 品質 20%
@@ -238,7 +238,7 @@ S10_FINISH = S("6-15-finish", "", "6-15", "6-17", lambda w: [
     # 6-17 仕上げ: 大きな 1 個に原石 (レベル 20) → レベル 21、残りは早送り
     big_gem(L=1, o=w(1, "今回の主役", 0.2), fx="pop", d=0.4),
     tooltip(L=1, o=w(1, "今回の主役", 0.25), fx="fade", d=0.3, se="none"),
-    value("18 (+1)", "lv", GREEN, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3, out_L=2, out_o=w(2, "レベル 21", 0.05)),
+    value("19 (+1)", "lv", GREEN, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3, out_L=2, out_o=w(2, "レベル 21", 0.05)),
     value("+20%", "q", GREEN, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3),
     value("● ● ● ● ●", "so", GOLD, L=1, o=w(1, "今回の主役", 0.35), fx="fade", d=0.3),
     P('<div style="width:480px;font-size:34px;font-weight:900;color:#ff5a4a">コラプト済</div>', TX + 30, ROW_Y["co"] - 2,
@@ -297,7 +297,7 @@ S1_READY = S("6-02-ready", "", "6-2", "6-4", lambda w: [
     chip("今日は 3 晩ぶんを まとめて見せる", 140, 720, BLUE, size=34, L=2, o=w(2, "まとめて")),
 ])
 
-BUY = [("gem_uncut_skill", "スキルジェムの原石 (レベル17)", "安い低レベルの原石", "55", "2.53 神"),
+BUY = [("gem_uncut_skill", "スキルジェムの原石 (レベル18)", "安い低レベルの原石", "55", "2.53 神"),
        ("gemcutter", "宝石細工師のプリズム", "品質を 20% に (1 個に 4 個)", "220", "2.18 神"),
        ("jeweller_perfect", "宝飾職人のオーブ (完全)", "ソケットを 5 個に", "55", "22.44 神"),
        ("vaal", "ヴァールオーブ", "コラプト", "55", "0.77 神"),
