@@ -1,0 +1,50 @@
+{
+ "6-10-gems": [
+  {
+   "wav": "cache/voice/metan_7fcb285326f12100397d.wav",
+   "sec": 6.629,
+   "spoken": "能力値がそろったら、55個全部をジェムに変えて、段ごとにまとめてコネるの。まずは全部の品質を20%に。"
+  }
+ ],
+ "6-11-orbs": [
+  {
+   "wav": "cache/voice/metan_fde94906dfccb3dd5e49.wav",
+   "sec": 3.531,
+   "spoken": "全部に宝飾職人のオーブ(完全)を打って、ソケットを5個に。"
+  },
+  {
+   "wav": "cache/voice/metan_4a49acaf585119048ff2.wav",
+   "sec": 3.002,
+   "spoken": "そして全部にヴァールオーブ。最後にまとめて確認よ。"
+  }
+ ],
+ "6-13-boxes": [
+  {
+   "wav": "cache/voice/metan_1d8b7c5458d6ae9ba3c1.wav",
+   "sec": 2.997,
+   "spoken": "この例だと、レベルプラス1が6個、失敗品が49個。"
+  },
+  {
+   "wav": "cache/voice/metan_342e828a2ce728d32c00.wav",
+   "sec": 3.701,
+   "spoken": "品質23%は平均0.6個だから、この例では出なかったわ。"
+  }
+ ],
+ "6-15-finish": [
+  {
+   "wav": "cache/voice/zundamon_7bce6affc2cf4ae01ece.wav",
+   "sec": 1.685,
+   "spoken": "出なくても大丈夫なのだ？"
+  },
+  {
+   "wav": "cache/voice/metan_78c96efb498db728cd08.wav",
+   "sec": 6.452,
+   "spoken": "大丈夫。出たら超ラッキー、その時は計算の章のとおり結晶ね。今回の主役は、レベルプラス1の6個よ。"
+  },
+  {
+   "wav": "cache/voice/metan_2db27d356484927c8123.wav",
+   "sec": 9.838,
+   "spoken": "次は仕上げ。当たりの6個にだけ、レベル20の原石を使うの。プラス1が付いているから、全部レベル21になるわ。ここでも、能力値が足りる装備に付け替えてね。"
+  }
+ ]
+}

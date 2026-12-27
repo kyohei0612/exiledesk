@@ -5,7 +5,8 @@ README 6 の解説系の型 = scripts/thumbs/end_craft_materials_2_panels.py の
 アイコンは元の大きさ (108px、video/assets/icons_hd/、extract-icons.mjs --hd) から (ブラック 12-27「64px を引き伸ばさず」)。
 キャラ = ずんだもんが原石を抱えて眠そうに笑う (ブラック 12-27、オーナーに見せて決める)。言葉は台本 (script-all.md) とジンのデータの名前。
 
-使い方: video/.venv/Scripts/python.exe -I thumb.py   → video/output/gem_money_thumb_a.jpg
+使い方: video/.venv/Scripts/python.exe -I thumb.py [a|b]   → video/output/gem_money_thumb_<a|b>.jpg (と幅 320px の _320.jpg)
+A = 5 列 + 真ん中にずんだもん。B = 4 列 (結晶なし) を左、右にずんだもん、字が 1 つも隠れない (ブラック 12-27)
 """
 
 from __future__ import annotations
@@ -72,23 +73,64 @@ def title(canvas: Image.Image) -> None:
     d.text((W // 2, H - 110), TITLE, font=P.font(size), fill="white", anchor="mm", stroke_width=12, stroke_fill=(20, 10, 10))
 
 
-def main() -> None:
-    rng = random.Random(20261227)
-    canvas = P.panels(rng, W)
+COLUMNS_B = P.COLUMNS[:4]  # B: 結晶の列は外す (4 回に 1 回は品質 23% の後だけの率、ブラック 12-27)
+COLUMNS_B[2] = ("jeweller_perfect", "宝飾職人", "[5ソケット]に", (170, 110, 40))
+
+
+def zzz(d: ImageDraw.ImageDraw, x: int, y: int) -> None:
+    """眠そうな Zzz (x, y = いちばん小さい z)"""
+    for i, (dx, dy, s) in enumerate([(0, 0, 40), (45, -35, 52), (95, -80, 64)]):
+        d.text((x + dx, y + dy), "z" if i < 2 else "Z", font=P.font(s), fill=(200, 230, 255), anchor="mm", stroke_width=5, stroke_fill=(20, 20, 40))
+
+
+def gem_art(size: int) -> Image.Image:
+    im = Image.open(VIDEO / "assets" / "icons_hd" / "gem_uncut_skill.png").convert("RGBA").resize((size, size), Image.LANCZOS)
+    return glow(im, (190, 230, 255), 18)
+
+
+def variant_a() -> Image.Image:
+    """A: 5 列を全幅、真ん中にずんだもん (宝飾職人の帯が隠れる)"""
+    canvas = P.panels(random.Random(20261227), W)
     z = fit(zundamon_sleepy(), 560, 700)
     z = z.crop((0, 0, z.width, int(z.height * 0.62)))  # 胸から上
     z = glow(z, (255, 255, 255), 7)
-    zx, zy = (W - z.width) // 2, H - z.height + 10
-    canvas.alpha_composite(z, (zx, zy))
-    gem = glow(Image.open(VIDEO / "assets" / "icons_hd" / "gem_uncut_skill.png").convert("RGBA").resize((216, 216), Image.LANCZOS), (190, 230, 255), 18)
+    zy = H - z.height + 10
+    canvas.alpha_composite(z, ((W - z.width) // 2, zy))
+    gem = gem_art(216)
     canvas.alpha_composite(gem, (W // 2 - gem.width // 2, H - 330))  # 胸に抱えた原石 (108px の 2 倍まで)
-    d = ImageDraw.Draw(canvas)  # 眠そうな Zzz
-    for i, (dx, dy, s) in enumerate([(120, 70, 40), (165, 35, 52), (215, -10, 64)]):
-        d.text((W // 2 + dx, zy + dy), "z" if i < 2 else "Z", font=P.font(s), fill=(200, 230, 255), anchor="mm", stroke_width=5, stroke_fill=(20, 20, 40))
+    zzz(ImageDraw.Draw(canvas), W // 2 + 120, zy + 70)
     title(canvas)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    canvas.filter(ImageFilter.SHARPEN).convert("RGB").save(OUT, quality=92)
-    print(OUT, file=sys.stderr)
+    return canvas
+
+
+def variant_b() -> Image.Image:
+    """B: 4 列 (結晶なし) を左に寄せ、右にずんだもん。帯・説明・題字・顔・原石が重ならない"""
+    P.COLUMNS = COLUMNS_B
+    P.DESC_FONT, P.OVERFLOW = 40, 1.0  # 「5ソケットに」「20回コネる」を 1 行に
+    left = 940  # 4 列 × 235
+    canvas = P.panels(random.Random(20261227), left)
+    top_of_title = H - 175  # 題字の上の端のあたり
+    z = fit(zundamon_sleepy(), W - left - 10, 1000)
+    z = z.crop((0, 0, z.width, int(z.height * 0.5)))  # 胸から上 (原石を抱える所まで)
+    z = glow(z, (255, 255, 255), 7)
+    zx, zy = left + (W - left - z.width) // 2, top_of_title - z.height - 6
+    canvas.alpha_composite(z, (zx, zy))
+    gem = gem_art(150)
+    canvas.alpha_composite(gem, (zx + z.width // 2 - gem.width // 2, top_of_title - gem.height - 4))
+    zzz(ImageDraw.Draw(canvas), zx + z.width - 170, zy + 70)
+    title(canvas)
+    return canvas
+
+
+def main() -> None:
+    which = sys.argv[1] if len(sys.argv) > 1 else "a"
+    canvas = {"a": variant_a, "b": variant_b}[which]()
+    out = OUT.with_name(f"gem_money_thumb_{which}.jpg")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    canvas.filter(ImageFilter.SHARPEN).convert("RGB").save(out, quality=92)
+    small = OUT.with_name(f"gem_money_thumb_{which}_320.jpg")  # 縮めた時の見え方 (幅 320px)
+    canvas.convert("RGB").resize((320, 180), Image.LANCZOS).save(small, quality=92)
+    print(out, small, file=sys.stderr)
 
 
 if __name__ == "__main__":

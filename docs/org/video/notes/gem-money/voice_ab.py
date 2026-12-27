@@ -8,7 +8,7 @@ B = 「ふりがな」の欄のひらがなをそのまま渡す。
 行ごとの声は video/cache/voice/ に溜まる (同じ文・同じ数値は作り直さない)。章を 1 本につないだ wav は
 video/cache/gem-money/ch<N>-A.wav・ch<N>-B.wav (聞き比べ用)、照らした結果は voice-ab-ch<N>.md。
 
-使い方: video/.venv/Scripts/python.exe -I voice_ab.py [章の番号、既定 2] [--dry = 照らすだけで声は作らない]
+使い方: video/.venv/Scripts/python.exe -I voice_ab.py [章の番号、既定 2] [--dry = 照らすだけで声は作らない] [--a = A だけ作る (全章、オーナー 12-27「A」)]
 """
 
 from __future__ import annotations
@@ -29,8 +29,19 @@ SPEED, PAUSE, EDGE, STOP, GAP = 1.25, 0.5, 0.05, 0.25, 0.25
 STYLE = {"z": 3, "m": 2}  # ずんだもん 3・めたん 2 (ノーマル)
 SPEAKER = {"z": "zundamon", "m": "metan"}
 
-# A の直し: 台詞の字 → 読ませる字 (ふりがなと違って読まれた所だけ。1 回目の --dry の結果から足す)
-FIX_A: dict[str, str] = {}
+# A の直し: 台詞の字 → 読ませる字 (ふりがなと違って読まれた所だけ。全章の --dry の結果から足した、12-27)。
+# 辞書 (normalize_speech) に通す前の台詞の字に当てる正規表現。この動画だけの言い換えで reading.py は触らない
+FIX_A: dict[str, str] = {
+    r"(?<![0-9])4 晩": "よばん",  # 3-4b ヨンバン と読まれた
+    r"poe\.ninja": "ぽえにんじゃ",  # 4-2 ポオニンジャ と読まれた
+    r"コラプト済": "コラプトずみ",  # 4-4 コラプトスミ
+    r"(?<![0-9])8 回": "ハチ回",  # 5-3 ハッカイ と読まれた。ひらがなの「はちかい」は「は (助詞) / ちかい」に割れる (accent_check.py)
+    r"当たる率": "あたるりつ",  # 5-17 トオタル
+    r"得ね": "とくね",  # 6-19 エネ
+    r"(?<![0-9])6 神": "ろっかみ",  # 6-20・6-29 ロクカミ
+    r"夜ごと": "よるごと",  # 6-25 ヨゴト
+    r"開ける": "ひらける",  # 7-7 アケル
+}
 
 _ROW = {c: v for v, cs in {"ア": "アカガサザタダナハバパマヤャラワァヴ", "イ": "イキギシジチヂニヒビピミリィ", "ウ": "ウクグスズツヅヌフブプムユュルゥ",
         "エ": "エケゲセゼテデネヘベペメレェ", "オ": "オコゴソゾトドノホボポモヨョロヲォ"}.items() for c in cs}
@@ -73,6 +84,7 @@ def load(ch: str) -> list[tuple[str, str, str, str]]:
 def diff(want: str, got: str, loose: bool = True) -> str:
     """違う所だけを「期待 → 読み」で並べる (前後 2 字を添える)。loose = 助詞の は・へ (ふりがなは字のまま「は」「へ」、読みは ワ・エ) を同じと見る"""
     a, b = norm(want), norm(got)
+    a, b = (s.replace("ヅ", "ズ").replace("ヂ", "ジ") for s in (a, b))  # 同じ音 (つづける = ツズケル と出る)
     if loose:
         a, b = (s.replace("ハ", "ワ").replace("ヘ", "エ") for s in (a, b))
     out = []
@@ -87,7 +99,7 @@ def main() -> None:
     from poe2tube.script.reading import normalize_speech  # noqa: PLC0415
 
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    ch, dry = (args[0] if args else "2"), "--dry" in sys.argv
+    ch, dry, only_a = (args[0] if args else "2"), "--dry" in sys.argv, "--a" in sys.argv
     vv = VoicevoxClient(speed=SPEED)
     vv.ensure_engine()
     post = vv._post  # noqa: SLF001
@@ -131,9 +143,10 @@ def main() -> None:
         want = kata(furi)
         sp = normalize_speech(flow(text))
         before = diff(want, kana_of(sp, who))
-        fixed = sp
+        raw = flow(text)
         for w, r in FIX_A.items():
-            fixed = fixed.replace(w, r)
+            raw = re.sub(w, r, raw)
+        fixed = normalize_speech(raw)
         after = diff(want, kana_of(fixed, who)) if fixed != sp else before
         left += bool(after)
         bdiff = diff(kana_of(fixed, who), kana_of(flow(furi), who), loose=False)
@@ -146,7 +159,7 @@ def main() -> None:
     if dry:
         return
     OUT.mkdir(parents=True, exist_ok=True)
-    for tag, texts in (("A", a_texts), ("B", b_texts)):
+    for tag, texts in (("A", a_texts),) if only_a else (("A", a_texts), ("B", b_texts)):
         frames, params = [], None
         for who, text in texts:
             with wave.open(str(speak(text, who))) as w:
