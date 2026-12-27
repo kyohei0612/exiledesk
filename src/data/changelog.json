@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.56",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤の素材の費用を、カオスと神のうち今安く買える方の値段で計算するようにしました。素材と収支に「払い カオス 635 個」のように要る通貨の個数も出ます。原石はレベル 15〜20 で一番安い物を選び、天秤の中の単位はカオスと神だけにしました。",
+    "en": "Vaal Scales now prices each material in Chaos or Divine, whichever is cheaper right now, and shows how many of that currency you need next to the usual total. Uncut gems use the cheapest of levels 15 to 20, and the page now uses only Chaos and Divine."
+   }
+  ]
+ },
+ {
   "v": "1.0.55",
   "date": "2026-12-26",
   "items": [
@@ -796,18 +808,6 @@
     "area": "",
     "text": "コスメティックの一覧の値段と入手方法の札を公式ショップに合わせ、同じ名前の物を見分けやすくしました",
     "en": "Updated price and source labels in the Cosmetics list to match the official shop, and made items that share a name easier to tell apart"
-   }
-  ]
- },
- {
-  "v": "1.0.16",
-  "date": "2026-12-16",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "コスメティックの一覧で、札の無かった約 300 件に入手方法の札 (無料・チャレンジ報酬・ヴォールトパス・配布・限定販売など) を付けました",
-    "en": "Added source labels (Free, Challenge reward, Vault Pass, Promo, Limited and more) to about 300 items in the Cosmetics list that had none"
    }
   ]
  }

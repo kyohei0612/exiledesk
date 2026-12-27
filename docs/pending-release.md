@@ -6,7 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
-| ヴァールの天秤の素材の費用をカオスと神の安い方で・要る個数と適正の 2 つ・高貴を出さない (A-33・U-49g・E-09、スイッチ無し、見た目 OK オーナー 12-27)。Web と server/live (相場の表に pays) の両方、アプリは出さない | a23536769 | ヴァールの天秤の素材の費用を、カオスと神のうち今安く買える方の値段で計算するようにしました。素材と収支に「払い カオス 635 個」のように要る通貨の個数も出ます。原石はレベル 15〜20 で一番安い物を選び、天秤の中の単位はカオスと神だけにしました。 | Vaal Scales now prices each material in Chaos or Divine, whichever is cheaper right now, and shows how many of that currency you need next to the usual total. Uncut gems use the cheapest of levels 15 to 20, and the page now uses only Chaos and Divine. |
+| ヴァールの天秤の素材の費用をカオスと神の安い方で・要る個数と適正の 2 つ・高貴を出さない (A-33・U-49g・E-09、スイッチ無し、見た目 OK オーナー 12-27)。Web と server/live (相場の表に pays) の両方、アプリは出さない | a23536769・3074c9035 | ヴァールの天秤の素材の費用を、カオスと神のうち今安く買える方の値段で計算するようにしました。素材と収支に「払い カオス 635 個」のように要る通貨の個数も出ます。原石はレベル 15〜20 で一番安い物を選び、天秤の中の単位はカオスと神だけにしました。 | Vaal Scales now prices each material in Chaos or Divine, whichever is cheaper right now, and shows how many of that currency you need next to the usual total. Uncut gems use the cheapest of levels 15 to 20, and the page now uses only Chaos and Divine. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)

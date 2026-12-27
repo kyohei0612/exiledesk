@@ -1,4 +1,7 @@
 {
+  "1.0.56": [
+    "Vaal Scales now prices each material in Chaos or Divine, whichever is cheaper right now, and shows how many of that currency you need next to the usual total. Uncut gems use the cheapest of levels 15 to 20, and the page now uses only Chaos and Divine."
+  ],
   "1.0.55": [
     "Renamed the emulator's save button to \"Saved items\", so it's easier to find the list of items you've saved."
   ],
