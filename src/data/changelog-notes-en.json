@@ -1,4 +1,7 @@
 {
+  "1.0.59": [
+    "The Vaal Scales ledger now has an \"Other costs\" field. Enter what you spent on gear, rings and anything else in Chaos or Divine, and it is taken off your profit. It starts at 0, is remembered per gem, and is saved to history."
+  ],
   "1.0.58": [
     "Vaal Scales now uses about a 10% chance for a Vaal Orb to give 23% quality. The previous 1.1% was wrong and did not match real results. The answer also splits your budget into what to buy first and what to keep for hits, so you can plan for crystals and finishing Uncut Gems."
   ],
