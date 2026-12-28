@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| フォージマーク 3 品 (クリムゾンアイアン・緋色の皮・朱色の皮) はアイテムレベル 64 まで (E-43、見た目 OK オーナー 12-28「おｋ」、スイッチ無し) | cc949a67c・e468a0bf6 | フォージマークのクリムゾンアイアン・緋色の皮・朱色の皮は、アイテムレベル 64 までの品にだけ使えるようにしました (poe2db に合わせました)。 | Crimson Iron, Scarlet Hide and Vermilion Gold can now only be used on items up to Item Level 64 (matching poe2db). |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
