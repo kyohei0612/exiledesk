@@ -82,12 +82,20 @@ export const pendingMarks = (item: StageItem): StageMod[] => allMods(item).filte
 /** 選んだ MOD の側で MOD レベルを見るか (S4) */
 const levelOnChosen = (r: MarkRow): boolean => r.minModLevel != null && markRules().bloodMinLevelOn === "chosen";
 
-/** 印を付けられる MOD (B8: 固定・未発現でない。S3: 冒涜。ブラッドマークはサフィックスだけ・S4 の MOD レベル)。印の付いた MOD も入る (もう一度選ぶと外れる) */
+/** 品のアイテムレベルが素材の上限 (maxItemLevel、フォージマークの 3 品 = 64) を超える時の札。超えなければ null */
+const overLevel = (item: StageItem, r: MarkRow): string | null =>
+  r.maxItemLevel != null && item.itemLevel > r.maxItemLevel ? tr(`アイテムレベル ${r.maxItemLevel} までの品にだけ使える`, `Maximum Item Level ${r.maxItemLevel}`) : null;
+
+/**
+ * 印を付けられる MOD (B8: 固定・未発現でない。S3: 冒涜。ブラッドマークはサフィックスだけ・S4 の MOD レベル)。印の付いた MOD も入る (もう一度選ぶと外れる)。
+ * アイテムレベルが上限を超える品は、印の付いた MOD (外すだけ) に絞る = 上限の前に付けた印が待っている品 (保存した品) でも外せる (ブラック 274 12-28)
+ */
 export const markTargets = (item: StageItem, key: string): StageMod[] => {
   const r = markOf(key);
   if (!r) return [];
   const rules = markRules();
-  return allMods(item).filter((m) => !m.fractured && !m.unrevealed && (rules.markDesecratedTarget || !m.desecrated)
+  const unmarkOnly = !!overLevel(item, r);
+  return allMods(item).filter((m) => !m.fractured && !m.unrevealed && (!unmarkOnly || !!m.mark) && (rules.markDesecratedTarget || !m.desecrated)
     && (!r.suffixOnly || m.side === "suffix") && (!levelOnChosen(r) || m.modLevel >= r.minModLevel!)
     // アップグレードはふつうの MOD の段を上げる物なので、エッセンス・クラフトで付いた MOD には付けない (段の数え方が違う、差の紙の 0 節)
     && (r.mark !== "upgrade" || !m.crafted));
@@ -99,7 +107,9 @@ export function markBlock(item: StageItem, key: string): string | null {
   if (!r) return tr("この手は無い", "Unknown currency");
   if (item.rarity !== "rare") return tr("レアにだけ使える", "Can only be used on a Rare item");
   if (!inAny(item.cls.category, r.groups)) return tr("この部位には使えない", "Can't be used on this item class");
-  if (r.maxItemLevel != null && item.itemLevel > r.maxItemLevel) return tr(`アイテムレベル ${r.maxItemLevel} までの品にだけ使える`, `Maximum Item Level ${r.maxItemLevel}`);
+  // 上限を超える品は止める。ただし印が待っている品は外すだけ通す (markTargets が印の付いた MOD に絞る)
+  const over = overLevel(item, r);
+  if (over && !markTargets(item, key).length) return over;
   // 小瓶は付く MOD が MOD レベル 65 以上の保証 = アイテムレベル 65 未満の品には付く MOD が無い (オーナー 12-09、公開日にゲームで確かめる)
   if (r.mark === "bloodmark" && r.minModLevel != null && item.itemLevel < r.minModLevel) return tr(`アイテムレベル ${r.minModLevel} 以上の品にだけ使える`, `Requires Item Level ${r.minModLevel}+`);
   // 付くのはブラッド MOD だけなので、poe2db の部位の頁に表の無い部位 (矢筒・バックラー・フォーカス・セプターなど) には付く物が無いので使えない (E-43、オーナー 12-18「使えなくする」)
@@ -158,7 +168,7 @@ export function applyMark(data: PatchData, item: StageItem, key: string, rng: ()
   // 選ぶ前は打てる扱い (棚の判定 = 打つ前に分かる条件だけ、useReason)。打つ時は画面が選んだ MOD を渡す
   if (!remove) return skipRandom(item, tr("印を付ける MOD を選ぶ", "Choose a modifier to mark"));
   const old = markTargets(item, key).find((m) => m.modId === remove || m.modId.endsWith(`/${remove}`) || m.family === remove);
-  if (!old) return skip(item, tr("選んだ MOD には印を付けられない", "The chosen modifier can't be marked"));
+  if (!old) return skip(item, overLevel(item, r) ?? tr("選んだ MOD には印を付けられない", "The chosen modifier can't be marked"));
   const rules = markRules();
   if (old.mark) {
     const plain: StageMod = { ...old };
