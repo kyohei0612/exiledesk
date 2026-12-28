@@ -9,7 +9,7 @@
  *
  *   node scripts/check-gem-math.mjs
  */
-import { mkdtempSync, readdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { LIGHT as FAV_N } from "./check-gem-fav.mjs";
 // 速さ (12-28): A-36 お気に入りの札 (下の終わり) は 1 件ごとにバンドルを読み直して重い (1 本で 23 秒)。同じ件 (0〜99・種固定) を子の node 6 本に分けて始めに走らせ、下の照らしと並べる
-const dir = mkdtempSync(join(tmpdir(), "gemmath-")); // 子の束 (gemfav-) もこの中に作らせる (TEMP)
+const dir = mkdtempSync(join(tmpdir(), "gemmath-")); process.on("exit", () => { try { rmSync(dir, { recursive: true, force: true }); } catch { /* 消せなくても結果は変えない */ } }); // 子の束 (gemfav-) もこの中に作らせる (TEMP)。自分の dir だけ終わり・落ちた時に消す (12-28、子は下で待ってから終わる)
 const FAV = fileURLToPath(new URL("./check-gem-fav.mjs", import.meta.url)), FAV_PER = Math.ceil(FAV_N / 6), favT0 = Date.now();
 const favKids = Array.from({ length: Math.ceil(FAV_N / FAV_PER) }, (_, k) => new Promise((res) => { // 1 本 = check-gem-fav の単独の子 (--batch from to repo → 1 行の JSON)
   const c = spawn(process.execPath, [FAV, "--batch", String(k * FAV_PER), String(Math.min(FAV_N, (k + 1) * FAV_PER)), process.cwd()], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, TEMP: dir, TMP: dir } }); let out = "", err = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (err += d)); c.on("close", (code) => res({ code, out, err })); }));
