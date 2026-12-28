@@ -19,8 +19,10 @@ export function markHelp(key: string): string[] {
   const whereEn = (/left click (?:an? )?(.+?) to apply/i.exec(r.text)?.[1] ?? "").replace(/^rare /i, "");
   const per = rules.markMaxPerReforge;
   const lim = per == null ? tr("印の数に上限は無い", "No limit on the number of marks") : tr(`印は ${per} つまで`, `Up to ${per} marks`);
-  const use = tr(`使える時: レアの${where}${rules.markOnFractured ? "" : "・固定 (フラクチャー) の MOD が無い品"}${r.mark === "bloodmark" && r.minModLevel != null ? `・アイテムレベル ${r.minModLevel} 以上` : ""}`,
-    `Usable: Rare ${whereEn}${rules.markOnFractured ? "" : " / no Fractured mod yet"}${r.mark === "bloodmark" && r.minModLevel != null ? ` / Item Level ${r.minModLevel}+` : ""}`);
+  // アイテムレベルの上限 (フォージマークの 3 品 = 64、poe2db 12-28 の品の頁。止めは apply-mark.ts の markBlock と同じ表の値)
+  const maxLv = r.maxItemLevel != null ? tr(`・アイテムレベル ${r.maxItemLevel} まで`, ` / Item Level up to ${r.maxItemLevel}`) : "";
+  const use = tr(`使える時: レアの${where}${rules.markOnFractured ? "" : "・固定 (フラクチャー) の MOD が無い品"}${r.mark === "bloodmark" && r.minModLevel != null ? `・アイテムレベル ${r.minModLevel} 以上` : ""}${maxLv}`,
+    `Usable: Rare ${whereEn}${rules.markOnFractured ? "" : " / no Fractured mod yet"}${r.mark === "bloodmark" && r.minModLevel != null ? ` / Item Level ${r.minModLevel}+` : ""}${maxLv}`);
   if (r.mark === "upgrade") return [use, tr(`MOD を選び印を付ける (エッセンス・クラフトで付いた MOD は除く)。${lim}`, `Pick a modifier to mark (not essence / crafted ones). ${lim}`),
     tr("リフォージベンチで印の MOD の**段が 1 つ上がり、固定 (フラクチャー) になる** (アイテムレベルまで)", "At the Reforging Bench the marked mod's **tier goes up by one and it becomes Fractured** (up to the item level)")];
   const floor = r.minModLevel != null ? tr(`**MOD レベル ${r.minModLevel} 以上**の段から`, `from tiers of **Modifier Level ${r.minModLevel}+**`) : "";

@@ -17,7 +17,7 @@
     "weapon",
     "quiver"
    ],
-   "maxItemLevel": null,
+   "maxItemLevel": 64,
    "minModLevel": null,
    "suffixOnly": false,
    "text": "Applies a Forgemark in place of a modifier of your choice on a Weapon or Quiver\nRight click this item then left click a weapon or quiver to apply it.",
@@ -94,7 +94,7 @@
     "armour",
     "belt"
    ],
-   "maxItemLevel": null,
+   "maxItemLevel": 64,
    "minModLevel": null,
    "suffixOnly": false,
    "text": "Applies a Forgemark in place of a modifier of your choice on an Armour or Belt\nRight click this item then left click an armour or belt to apply it.",
@@ -138,7 +138,7 @@
    "groups": [
     "ringAmulet"
    ],
-   "maxItemLevel": null,
+   "maxItemLevel": 64,
    "minModLevel": null,
    "suffixOnly": false,
    "text": "Applies a Forgemark in place of a modifier of your choice on an Amulet or Ring\nRight click this item then left click an amulet or ring to apply it.",
@@ -263,14 +263,17 @@
  },
  "notes": [
   "Crimson Iron: 日本語名がクライアント「クリムゾンアイアン」・12-09 の公式の札「クリムゾン・アイアン」で違う → クライアント",
+  "Crimson Copper (Sanguar Resin): poe2db 12-28 の品の頁に「Maximum Item Level 35」があるが入れない (poe2db の誤りの恐れ、ゲームで確かめる待ち。オーナー 12-28「64 だけ」)",
+  "Crimson Leather (Sanguar Thread): poe2db 12-28 の品の頁に「Maximum Item Level 35」があるが入れない (poe2db の誤りの恐れ、ゲームで確かめる待ち。オーナー 12-28「64 だけ」)",
   "Scarlet Hide: 日本語名がクライアント「緋色の皮」・12-09 の公式の札「深紅の皮」で違う → クライアント",
   "Vermilion Gold: 日本語名がクライアント「朱色の皮」・12-09 の公式の札「朱色の金」で違う → クライアント",
+  "Crimson Silver (Sanguar Oil): poe2db 12-28 の品の頁に「Maximum Item Level 35」があるが入れない (poe2db の誤りの恐れ、ゲームで確かめる待ち。オーナー 12-28「64 だけ」)",
   "Bloodvial of Komaki: 説明「on Weapon」と右クリックの文「weapon or quiver」が食い違う → 右クリックの文の部位 (weapon・quiver)",
   "Bloodvial of Eldra: 説明「on Armour Item」と右クリックの文「armour or belt」が食い違う → 右クリックの文の部位 (armour・belt)",
   "Bloodvial of Sevira: 説明「on Amulet or Belt」と右クリックの文「amulet or ring」が食い違う → 右クリックの文の部位 (ringAmulet)",
-  "最高アイテムレベル 64 (12-09 の公式の札) は poe2db の品の頁・Forgemarks の頁・クライアントの説明のどれにも無いので入れない",
+  "最高アイテムレベル 64 は poe2db 12-28 の品の頁 (クリムゾンアイアン・緋色の皮・朱色の皮) で入れた (オーナー 12-28「64 だけ たてて」。12-11 の写し・Forgemarks の頁・クライアントの説明には無かった)",
   "ブラッドマークの MOD レベル 65 以上は poe2db に無い (12-09 の公式の札の「最低モッドレベル: 65」のまま)。付くブラッド MOD は poe2db の部位ごとの bloodmark の表 (blood-mods.ts、重みは仮置き、12-14)",
-  "アップグレードフォージマーク (サングアの樹脂・サングアの糸・サングアのオイル) は「リフォージ台で MOD の段を上げる」(品の頁の文)。フォージマークの 1 つなので Forgemarks の頁どおり固定になる (オーナー 12-11「固定だねフォージマークするって書いてあるからな」)。MOD レベル・アイテムレベルの条件は品の頁・Forgemarks の頁・クライアントの文のどれにも無い (35 はグレーターの MOD レベルの下限)",
-  "12-24: アップグレードの 3 品の日本語名を poe2db jp 12-24 の品の頁 (Sanguar_Resin・Thread・Oil) に合わせた (クリムゾンカッパー → サングアの樹脂・深紅の皮 → サングアの糸・深紅の銀 → サングアのオイル)。build-marks-db-100.mjs は前の表 marks-100.json が無く回らないので、名前の 3 か所だけ手で直した"
+  "アップグレードフォージマーク (サングアの樹脂・サングアの糸・サングアのオイル) は「リフォージ台で MOD の段を上げる」(品の頁の文)。フォージマークの 1 つなので Forgemarks の頁どおり固定になる (オーナー 12-11「固定だねフォージマークするって書いてあるからな」)。MOD レベルの条件は品の頁・Forgemarks の頁・クライアントの文のどれにも無い。アイテムレベルは poe2db 12-28 の品の頁に「Maximum Item Level 35」が出たが入れない (上の 3 行、ゲームで確かめる待ち)",
+  "12-24: アップグレードの 3 品の日本語名を poe2db jp 12-24 の品の頁 (Sanguar_Resin・Thread・Oil) に合わせた (クリムゾンカッパー → サングアの樹脂・深紅の皮 → サングアの糸・深紅の銀 → サングアのオイル)。build-marks-db-100.mjs は前の表 marks-100.json が無く回らないので、名前の 3 か所だけ手で直した (12-28 に台本を直して回るようにした。名前はクライアントの表と同じ)"
  ]
 }
