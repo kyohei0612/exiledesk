@@ -15,3 +15,8 @@
   - 公開・ショート・X はまだ (オーナーの次の OK の後)。
 - **12-28 公開にした** (オーナー 12-28「おｋ公開後ショート作っておｋ」、set_privacy.py で status だけ)。読み直し: public・11:36・題とサムネはそのまま。
 - **12-28 ショートを作った** (オーナー 12-28「おｋ公開後ショート作っておｋ」)。video/output/gem_money-short.mp4 (45.8 秒) と _phone.mp4。台本 short-script.md (12 行、実践編の 1 晩)・絵 slides_short.py・説明文 description-short.md・投稿情報 video/data/publish/gem_money-short.json (private のまま)。上げはオーナーが見てからの別の OK。
+- **12-28 ショートを公開で上げた** (オーナー 12-28「公開して」、ブラック 274 の印の後に --execute を 1 回)。https://youtube.com/shorts/D9Au5ni8yPY
+  - 先に 9-3 の字幕の折れを直した: 「全部に宝飾職人のオー / ブ(完全)を打って、」→「全部に / 宝飾職人のオーブ(完全)を打って、」(compose.py の short_rows。カタカナ・英数字・かっこの中では折らず、「の」も品名の中なので折らない)。ほかの 21 の字幕に言葉の途中の折れは無し。声・長さ (45.83 秒)・絵は同じ。
+  - YouTube 側で読み直した: public・ja・題・説明文の頭 (README 9 の段・本編の URL)・PT46S・embeddable と publicStatsViewable が true。同じ題の上げは 1 本だけ。
+  - 関連動画に本編 k3Bbe0ZrsVc を Studio で付けた (オーナー 12-28「おｋ　ならショートは関連つけてくれスタジオ開いてある」)。開き直して残っているのを見た。ほかの欄は触っていない。
+  - X には送っていない。案は x-post-short.md。

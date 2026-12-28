@@ -195,11 +195,47 @@ def short_telop(img, ln) -> None:  # noqa: ANN001
     color = (46, 160, 67) if ln.speaker == "zundamon" else (214, 90, 160)
     d.rounded_rectangle((x0, y0, x1, y1), 32, fill=(255, 255, 255, 255), outline=color, width=6)
     pill(img, (x0 + 30, y0 - 28), "ずんだもん" if ln.speaker == "zundamon" else "四国めたん", color, size=30)
-    rows = wrap_text(tight_spaces(ln.text), 13)
+    rows = short_rows(wrap_text(tight_spaces(ln.text), 13))
     step = 74
     top = (y0 + y1) // 2 - step * (len(rows) - 1) // 2
     for i, row in enumerate(rows):
         draw_emphasis_text(img, row, ((x0 + x1) // 2, top + i * step), x1 - x0 - 70, 52)
+
+
+def _mid_word(text: str, k: int) -> bool:
+    """k 字目の前で折ると、言葉の途中になるか (カタカナの並び・英数字の並び・かっこの中)"""
+    if not 0 < k < len(text):
+        return False
+    a, b = text[k - 1], text[k]
+
+    def kata(ch: str) -> bool:
+        return "ァ" <= ch <= "ヺ" or ch == "ー"
+
+    def word(ch: str) -> bool:
+        return ch.isascii() and (ch.isalnum() or ch in "+-%.")
+
+    if (kata(a) or a == "ー") and (kata(b) or b in "(（"):
+        return True
+    if word(a) and word(b):
+        return True
+    return text[:k].count("(") + text[:k].count("（") > text[:k].count(")") + text[:k].count("）")
+
+
+def short_rows(rows: list[str]) -> list[str]:
+    """2 行の字幕の折り目が言葉の途中 (「宝飾職人のオー / ブ(完全)」) なら、真ん中に近い句読点か助詞の後へずらす
+    (ブラック 12-28「品名の途中で折れない形に。入らなければ字を少し小さく」。長くなった行は draw_emphasis_text が縮める)。"""
+    if len(rows) != 2:
+        return rows
+    text = rows[0] + rows[1]
+    if not _mid_word(text, len(rows[0])):
+        return rows
+    cuts = [i + 1 for i, c in enumerate(text[:-1]) if c in "、。！？はがをにでもへと" and 3 <= i + 1 <= len(text) - 3
+            and not _mid_word(text, i + 1) and text[i + 1] not in "、。！？」』" and not ("ぁ" <= text[i + 1] <= "ゖ" and c not in "、。！？")]
+    if not cuts:
+        return rows
+    fit = [i for i in cuts if max(i, len(text) - i) <= 18]  # 18 字までは draw_emphasis_text が少し縮めて入れる
+    k = min(fit) if fit else min(cuts, key=lambda i: max(i, len(text) - i))  # 前の方の区切り (「全部に / 宝飾職人のオーブ(完全)を打って、」。「の」は品名の中なので折らない)
+    return [text[:k], text[k:]]
 
 
 LONG = 26 if SHORT else 48  # これより長い台詞は字幕を分け、声の進みに合わせて出す。ショートは 13 字 x 2 行の箱に収まる 26 字まで (3 行だと箱からはみ出す)
