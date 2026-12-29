@@ -1,8 +1,8 @@
 /**
  * 1.0 のフォージマーク・ブラッドマーク、スイッチ client100 の間 (本番、12-12 から) の決まり (E-43 の client100 の行、apply-mark.ts の DB = marks-db-100.json)。
- * 素材 17 品・アイテムレベルの上限なし・1 回のリフォージの前の印の数の上限なし・グレーター / パーフェクトは付く MOD のレベルの下限 35 / 50・アップグレードの印は段を 1 つ上げる。
+ * 素材 17 品・クリムゾンアイアン・緋色の皮・朱色の皮はアイテムレベル 64 までの品にだけ (12-28、ほかは上限なし)・1 回のリフォージの前の印の数の上限なし・グレーター / パーフェクトは付く MOD のレベルの下限 35 / 50・アップグレードの印は段を 1 つ上げる。
  * 12-09 の仮の表 (marks-100.json、client100 無し) は tests/marks-100.test.ts。
- * オーナー 12-16「OKで進めて」(テストの直しの OK、ブラック 272 経由)、ジン部長 jin-10-data
+ * オーナー 12-16「OKで進めて」(テストの直しの OK、ブラック 272 経由)、ジン部長 jin-10-data。上限の行の直しはオーナー 12-29「ここでだひて」(ブラック 274)
  */
 import { describe, expect, it, vi } from "vitest";
 vi.hoisted(() => { process.env.CLIENT100 = "1"; });
@@ -28,8 +28,10 @@ describe("1.0 の印 (client100 = poe2db 1.0 の表)", () => {
     expect(markKeys()).toContain("mark:Bloodvial of Sevira");
     expect(markRules()).toMatchObject({ markMaxPerItem: null, markMaxPerReforge: null, markOnFractured: false, markApplyAt: "bench" });
   });
-  it("フォージマークにアイテムレベルの上限は無い (64 の上限は poe2db・クライアントのどこにも無い)", () => {
-    expect(markBlock(spear(82), "mark:Crimson Iron")).toBeNull();
+  it("クリムゾンアイアンはアイテムレベル 64 までの品にだけ (poe2db 12-28 の Maximum Item Level)・サングインアイアンは 65 でも打てる", () => {
+    expect(markBlock(spear(64), "mark:Crimson Iron")).toBeNull();
+    expect(markBlock(spear(65), "mark:Crimson Iron")).toMatch(/64/);
+    expect(markBlock(spear(65), "mark:Sanguine Iron")).toBeNull();
   });
   it("1 回のリフォージの前の印の数に上限は無い・印ごとに固定が 1 つ・リフォージの後は固定があるので印を付けられない", () => {
     let it4 = spear(60, ["LocalPhysicalDamagePercent", "LocalColdDamage", "LocalIncreasedAttackSpeed", "LocalAccuracyRating"]);
