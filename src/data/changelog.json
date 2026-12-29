@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.60",
+  "date": "2026-12-29",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "フォージマークのクリムゾンアイアン・緋色の皮・朱色の皮は、アイテムレベル 64 までの品にだけ使えるようにしました (poe2db に合わせました)。",
+    "en": "Crimson Iron, Scarlet Hide and Vermilion Gold can now only be used on items up to Item Level 64 (matching poe2db)."
+   }
+  ]
+ },
+ {
   "v": "1.0.59",
   "date": "2026-12-28",
   "items": [
@@ -337,7 +349,7 @@
  },
  {
   "v": "1.0.40",
-  "date": "2026-12-23",
+  "date": "2026-12-28",
   "items": [
    {
     "kind": "",
@@ -349,7 +361,7 @@
  },
  {
   "v": "1.0.39",
-  "date": "2026-12-23",
+  "date": "2026-12-28",
   "items": [
    {
     "kind": "",
@@ -772,36 +784,6 @@
     "area": "",
     "text": "異界の池の手袋の特殊 MOD で英語のまま出ていた 5 行を日本語にしました",
     "en": "Fixed 5 lines of Otherworldly gloves special mods that were still in English in Japanese"
-   }
-  ]
- },
- {
-  "v": "1.0.20",
-  "date": "2026-12-17",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "シミュレーターとデイリーの木で、1.0 の城塞の素材 17 品 (アップグレード 3 品・フォージマーク 10 品・血の小瓶 4 品) を手に使えるようにしました。フォージマークはリフォージの手として外れ MOD を指定でき、血の小瓶ではブラッド MOD を完成形の狙いにできます",
-    "en": "The Simulator and Daily trees can now use 17 version 1.0 Citadel materials (3 upgrades, 10 Forgemarks, 4 Bloodvials). Forgemarks work as reforge hands where you pick the unwanted mods, and Bloodvials let you aim at Blood mods in the finished item"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "「今の MOD を取引所で検索」で、ブラッド MOD などが検索できなかった問題を直しました (取引所の MOD の表を 1.0 に取り直しました)",
-    "en": "Fixed \"Search current mods on the trade site\" not finding Blood mods and others (the trade stat table was refreshed for 1.0)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "「今の MOD を取引所で検索」に、今の品のベースの種類とアイテムカテゴリーも入るようにしました",
-    "en": "\"Search current mods on the trade site\" now also fills in the item's base type and item category"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ルーン・ソウルコア・アイドルの効き目をバージョン 1.0 の値にしました (例: 砂漠・氷河・嵐のルーンのワンド・スタッフ 14%、ヴィゾマのソウルコア 20%)",
-    "en": "Runes, Soul Cores and Idols now use their version 1.0 values (e.g. Desert/Glacial/Storm Rune 14% on wands and staves, Soul Core of Vizoma 20%)"
    }
   ]
  }
