@@ -33,8 +33,8 @@ import { fetchTwitch, fetchTwitchAvatars, getAppToken, twitchChannels } from "./
 import { fetchYoutube, fetchYoutubeAvatars, type Latest, youtubeChannels } from "./youtube";
 import { getImage, MAX_IMAGES, notifyImagesDiscord, parseImages, pruneImages, saveImages } from "./feedback-images";
 import { allowIp, allowTreeStop, FEEDBACK_ID_RE, isTreeStopBug, getFeedback, getReplies, listFeedback, notifyDiscord, parseFeedback, versionTag, saveFeedback, saveReply, type Feedback } from "./feedback";
-import { DATASET, parseBatch, sql, usersBetween, writeEvents } from "./events";
-import { dayLogs, saveLog } from "./logs";
+import { DATASET, parseBatch, sql, writeEvents } from "./events";
+import { dayLogs, saveLog, visitsBetween } from "./logs";
 import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
 import { DISCORD_CRON, pullDiscord, pullDiscordNow } from "./discord";
@@ -332,23 +332,22 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
 }
 
 /**
- * 訪問者の数 (画面の「本日の訪問者」。2026-10-11 オーナー「1 時間ごとに 9 時からの累積」、10-15 から訪問の回数 = 同じ人の 2 回目も数える)。1 時間おきの cron で 1 回だけ数えて KV に置き、
+ * 訪問者の数 (画面の「本日の訪問者」。2026-10-11 オーナー「1 時間ごとに 9 時からの累積」、10-15 から訪問の回数 = 同じ人の 2 回目も数える。12-29 から数える元は D1 の記録、Y-61)。1 時間おきの cron で 1 回だけ数えて KV に置き、
  * 画面は /boot.json に乗せて受け取る (来た人ごとにサーバーへ聞かない)。昨日の分は日が変わった時に 1 回だけ数える。書くのは 1 時間に 1 回
  */
 const VISITORS_KEY = "visitors";
 interface Visitors { today: number; since: string; at: string; yesterday: number | null; yesterdayFor: string | null }
 async function updateVisitors(env: Env, now = new Date()): Promise<void> {
-  if (!env.CF_ANALYTICS_TOKEN) return;
   const y = yesterdayJst(now, true);
   const floor = env.STATS_SINCE ?? "";
   const since = y.since < floor ? floor : y.since;
   const prev = (await env.LIVE.get(VISITORS_KEY, "json")) as Visitors | null;
-  const today = await usersBetween(env, since, now.toISOString(), fetch, "visits");
+  const today = await visitsBetween(env, since, now.toISOString());
   if (today == null) return;
   let yesterday = prev?.yesterdayFor === y.since ? prev.yesterday : null;
   if (yesterday == null) {
     const ys = new Date(new Date(y.since).getTime() - 86400e3).toISOString();
-    yesterday = await usersBetween(env, ys < floor ? floor : ys, y.since, fetch, "visits");
+    yesterday = await visitsBetween(env, ys < floor ? floor : ys, y.since);
   }
   await env.LIVE.put(VISITORS_KEY, JSON.stringify({ today, since: y.since, at: now.toISOString(), yesterday, yesterdayFor: y.since } satisfies Visitors));
 }

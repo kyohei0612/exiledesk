@@ -29,6 +29,16 @@ export async function saveLog(env: Env, text: string, country: string, now = new
   return "ok";
 }
 
+/** その間に届いた訪問の数 (Y-61、画面の「本日の訪問者」)。visit の記録の件数 = 開くたびに 1 回、同じ人の 2 回目も数える (12-29 オーナー「同じ人2回でも2訪問」)。便は 1 時間分をまとめて来るので、便の sid では数えない。day の索引で日を絞ってから at で切る。読めなければ null */
+export async function visitsBetween(env: Env, since: string, until: string): Promise<number | null> {
+  if (!env.LOGS) return null;
+  try {
+    const r = await env.LOGS.prepare(`SELECT coalesce(sum((length(body) - length(replace(body, '"k":"visit"', ''))) / 11), 0) AS n FROM logs WHERE day >= ? AND day <= ? AND at >= ? AND at < ? AND app = 'web' AND body LIKE '%"k":"visit"%'`)
+      .bind(jstDay(new Date(since)), jstDay(new Date(until)), since, until).first<{ n: number }>();
+    return r ? Number(r.n) : null;
+  } catch (e) { console.warn("visitsBetween:", String(e).slice(0, 160)); return null; }
+}
+
 /** その日のまとまりを JSONL で (1 行 1 まとまり。受け取った時刻と国を頭に足す) */
 export async function dayLogs(env: Env, day: string): Promise<string> {
   if (!env.LOGS) return "";
