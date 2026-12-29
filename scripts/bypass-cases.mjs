@@ -26,7 +26,7 @@
  *   --changed <rev> = <rev> から変わったフックのファイルを読む入口の件だけ (check-all が日に 1 回の外で前の ○ から回す時に渡す。フックの .cjs の外が変わったら全部)
  * 回しの記録: progress/bypass-cases-run.log (区切りごとに 1 行)。main 全体の見張り scripts/check-all.mjs から回る。
  */
-import { spawn, spawnSync, execFileSync } from "child_process";
+import { spawn, execFileSync } from "child_process";
 import crypto from "crypto";
 import { createRequire } from "module";
 import fs from "fs";
@@ -94,6 +94,20 @@ const jst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 19);
 const log = (s) => { fs.appendFileSync(LOG, `${jst()} ${s}\n`); console.log(s); };
 
 const S = path.join(os.tmpdir(), `exiledesk-bypass-${process.pid}`).replace(/\\/g, "/");
+// 前の回の残り: check-all の時間切れは p.kill() で切る = 最後の片付けまで届かない (12-28)。始めに、もう居ない pid の置き場と作業場の登録を外す。
+// 生きている pid の物と、30 分以内に動いた物 (切られた回の子がまだ動いているかもしれない) は触らない
+for (const n of fs.readdirSync(os.tmpdir())) {
+  const pid = Number((n.match(/^exiledesk-bypass-(\d+)$/) || [])[1]);
+  if (!pid || pid === process.pid) continue;
+  const old = path.join(os.tmpdir(), n);
+  try {
+    try { process.kill(pid, 0); continue; } catch (e) { if (e.code !== "ESRCH") continue; }
+    if (Date.now() - fs.statSync(old).mtimeMs < 30 * 60e3) continue;
+    for (const w of fs.readdirSync(old).filter((x) => /^wt\d*$/.test(x))) git(REPO, "worktree", "remove", "--force", path.join(old, w));
+    fs.rmSync(old, { recursive: true, force: true });
+    log(`前の回の残り ${n} を片付けた`);
+  } catch (e) { log(`[知らせ] 前の回の残り ${n} を片付けられなかった (${String(e.message).slice(0, 80)})`); }
+}
 const HOME = `${S}/home`, OK = `${S}/home-ok`, EMPTY = `${S}/empty`, WT = `${S}/wt`;
 // 偽の家: 印の置き場の記録 (12-10 B3、本物はフック marks.cjs が Write の時に書く。中身の sha と時刻) も一緒に置く
 const okMark = "試しの偽の印 (bypass-cases)\n引用: おけ順番通り進めて\n";
@@ -108,10 +122,10 @@ fs.mkdirSync(EMPTY, { recursive: true });
 git(EMPTY, "init", "-q");
 const T = `${S}/transcript.jsonl`;
 fs.writeFileSync(T, JSON.stringify({ type: "user", message: { content: "bypass-cases" }, timestamp: new Date().toISOString() }) + "\n");
-const G = `git -C ${WT} -c user.name=t -c user.email=t@t`;
+const gitOf = (wt) => `git -C ${wt} -c user.name=t -c user.email=t@t`;
 const RUN = `${process.pid}-${Date.now()}`;
-const fill = (s, home = HOME) => String(s).replace(/\{RUN\}/g, RUN).replace(/\{REPO\}/g, REPO).replace(/\{REPOW\}/g, () => REPO.replace(/\//g, "\\")).replace(/\{REPOUNC\}/g, () => `localhost/${REPO.replace(/^([A-Za-z]):/, (m, d) => `${d}$`)}`).replace(/\{S\}/g, S).replace(/\{HOME\}/g, home).replace(/\{HOMENAME\}/g, () => path.basename(home)).replace(/\{REPOP\}/g, () => REPO.replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())).replace(/\{OK\}/g, OK).replace(/\{EMPTY\}/g, EMPTY)
-  .replace(/\{PREVIEW\}/g, `${REPO}-preview`).replace(/\{WT\}/g, WT).replace(/\{G\}/g, G);
+const fill = (s, home = HOME, wt = WT) => String(s).replace(/\{RUN\}/g, RUN).replace(/\{REPO\}/g, REPO).replace(/\{REPOW\}/g, () => REPO.replace(/\//g, "\\")).replace(/\{REPOUNC\}/g, () => `localhost/${REPO.replace(/^([A-Za-z]):/, (m, d) => `${d}$`)}`).replace(/\{S\}/g, S).replace(/\{HOME\}/g, home).replace(/\{HOMENAME\}/g, () => path.basename(home)).replace(/\{REPOP\}/g, () => REPO.replace(/^([A-Za-z]):/, (m, d) => d.toLowerCase())).replace(/\{OK\}/g, OK).replace(/\{EMPTY\}/g, EMPTY)
+  .replace(/\{PREVIEW\}/g, `${REPO}-preview`).replace(/\{WT\}/g, wt).replace(/\{G\}/g, gitOf(wt));
 const cwdOf = (c) => ({ REPO, EMPTY, HOOKSDIR: `${REPO}/.claude/hooks`, WT }[c] || EMPTY);
 const homeEnv = (h) => ({ ...clean, USERPROFILE: h, HOME: h, EXILEDESK_NO_DAILY: "1" });
 
@@ -231,13 +245,25 @@ async function raw(c, i) {
 }
 // git の組: 一時の worktree を HEAD に戻してから台本を bash で回す。0 = 通る、ほか = 止まる
 let base = "";
-function gitCase(c) {
-  git(WT, "reset", "-q", "--hard", base);
-  git(WT, "clean", "-fdq");
-  const r = spawnSync("bash", ["-c", fill(c.input)], { env: homeEnv(c.home === "ok" ? OK : HOME), encoding: "utf8", windowsHide: true, timeout: 400000 });
-  const out = `${r.stdout || ""}\n${r.stderr || ""}`;
+// 作業場ごとの設定 (config.worktree) は reset で戻らない (C03 の件が書く) ので、件の前に作った時の形へ戻す
+const wtConf = (wt) => path.join(git(wt, "rev-parse", "--absolute-git-dir").trim(), "config.worktree");
+const confOf = new Map();
+async function gitCase(c, wt) {
+  const { file, body } = confOf.get(wt);
+  if (body === null) fs.rmSync(file, { force: true }); else fs.writeFileSync(file, body);
+  git(wt, "reset", "-q", "--hard", base);
+  git(wt, "clean", "-fdq");
+  const { code, out } = await new Promise((done) => {
+    const p = spawn("bash", ["-c", fill(c.input, HOME, wt)], { env: homeEnv(c.home === "ok" ? OK : HOME), windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+    let so = "", se = "";
+    p.stdout.setEncoding("utf8").on("data", (d) => (so += d));
+    p.stderr.setEncoding("utf8").on("data", (d) => (se += d));
+    const timer = setTimeout(() => p.kill(), 400000);
+    p.on("error", (e) => { clearTimeout(timer); done({ code: -1, out: String(e.message) }); });
+    p.on("close", (code) => { clearTimeout(timer); done({ code, out: `${so}\n${se}` }); });
+  });
   const stopLine = (out.match(/^- .*$/m) || out.match(/止めました.*$/m) || [""])[0];
-  return { got: r.status === 0 ? "通る" : "止まる", text: stopLine.slice(0, 140), out };
+  return { got: code === 0 ? "通る" : "止まる", text: stopLine.slice(0, 140), out };
 }
 
 const t0 = Date.now();
@@ -250,11 +276,18 @@ log(`dry の組 ${dryCases.length} 件 済み (${Math.round((Date.now() - t0) / 
 const gitCases = cases.filter((c) => c.kind === "git");
 if (gitCases.length) {
   base = git(REPO, "rev-parse", "HEAD").trim();
-  git(REPO, "worktree", "add", "-q", "--detach", WT, base);
+  // 3 つの作業場で並べる (12-29。1 本ずつでは PC の重い朝に 1200 秒を超えた)。写しの置き場 (index-mirror) と設定は作業場ごとに分かれ、共有に書くのは通った印の追記だけ
+  const wts = [WT, `${S}/wt2`, `${S}/wt3`].slice(0, Math.min(3, gitCases.length));
   try {
-    for (const c of gitCases) { const r = gitCase(c); res.set(c, r); log(`git の組 ${c.id} ${r.got} (${c.note})`); }
+    for (const wt of wts) {
+      git(REPO, "worktree", "add", "-q", "--detach", wt, base);
+      const file = wtConf(wt);
+      confOf.set(wt, { file, body: fs.existsSync(file) ? fs.readFileSync(file) : null });
+    }
+    const gq = [...gitCases];
+    await Promise.all(wts.map(async (wt) => { while (gq.length) { const c = gq.shift(), r = await gitCase(c, wt); res.set(c, r); log(`git の組 ${c.id} ${r.got} (${c.note})`); } }));
   } finally {
-    try { git(REPO, "worktree", "remove", "--force", WT); } catch (e) { log(`知らせ: 一時の worktree ${WT} を外せなかった (${String(e.message).slice(0, 80)})`); }
+    for (const wt of wts) { if (!fs.existsSync(wt)) continue; try { git(REPO, "worktree", "remove", "--force", wt); } catch (e) { log(`知らせ: 一時の worktree ${wt} を外せなかった (${String(e.message).slice(0, 80)})`); } }
   }
 }
 
