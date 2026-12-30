@@ -31,6 +31,8 @@ const HEIGHT = 128;
 
 const extra = JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/extra-bases.json"), "utf8"));
 const stage = JSON.parse(readFileSync(resolve(ROOT, "src/services/craft-stage/stage-bases.json"), "utf8")).bases;
+const priceKeys = JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/price-keys.json"), "utf8"));
+const essenceKeys = JSON.parse(readFileSync(resolve(ROOT, "src/services/htc/essence-keys.json"), "utf8"));
 const want = new Set([
   ...Object.keys(extra.baseInfo).filter((n) => !/^(Runeforged|Runemastered|Runefather's) /.test(n) && !n.startsWith("[DNT]")),
   ...Object.entries(stage).filter(([, v]) => v.cls === "LifeFlask" || v.cls === "ManaFlask").map(([n]) => n),
@@ -42,6 +44,10 @@ const want = new Set([
   ...B.filter((b) => /^Metadata\/Items\/TowerAugment\//.test(b.Id ?? "")).map((b) => b.Name),
   // ウェイストーン 16 ティア (2026-12-26 オーナー「ウェイストーン画像なくない？」、M-16d。絵は Art/2DItems/Maps/EndgameMaps/EndgameMap<ティア>.dds)
   ...B.filter((b) => /^Metadata\/Items\/Maps\/MapKeyTier\d+$/.test(b.Id ?? "")).map((b) => b.Name),
+  // 棚のカレンシー・骨・お告げ・エッセンス・カタリスト (2026-12-30 オーナー「シンプルに画像がはてなマーク」: スマホで assets.poe.ninja が届かず棚の絵が全部「?」。
+  // 自分のサイトから出す、U-13)。上級・完全は同じ絵 (印は棚の部品が重ねる)
+  ...["currency", "bones", "omens"].flatMap((g) => Object.values(priceKeys[g]).map((x) => x.en)),
+  ...Object.values(essenceKeys.keys).map((x) => x.en),
 ]);
 // 同じ名前の行が複数ある (旧版・イベント品) ので、先に見つけた絵のある行を使う
 const dds = new Map();
@@ -51,7 +57,7 @@ for (const b of B) {
   if (f) dds.set(b.Name, f);
 }
 const loader = await loaders.FileLoader.create(new loaders.CachingBundleLoader(new loaders.SteamBundleLoader(STEAM)));
-rmSync(OUT, { recursive: true, force: true });
+// フォルダは消さずに上書き (手で置いた絵 = 下の Currency_Forge_* を作り直しで消さない、2026-12-30)
 mkdirSync(OUT, { recursive: true });
 const tmp = join(tmpdir(), "exiledesk-base-art");
 mkdirSync(tmp, { recursive: true });

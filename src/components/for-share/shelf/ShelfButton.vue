@@ -15,6 +15,7 @@ import { isTouchOnly } from "../../../utils/use-phone";
 import { hoverStack } from "../../../state/hover-stack";
 import { afterPointerMoves } from "../../../utils/pointer-moved";
 import { iconOfKey, nameOfKey, priceOfKey } from "../../../state/for-share/craft-stage-shelf";
+import { imgOk, markBroken } from "../../../utils/broken-img";
 import { displayCurrency } from "../../../state/display-currency";
 import { toCss } from "../../../utils/zoom";
 import { shelfTag } from "../../../state/for-share/craft-stage-help";
@@ -193,7 +194,7 @@ onBeforeUnmount(holdCancel);
     <!-- 2026-10-10 オーナー「サイズも小さくしておｋ、ちょっと大きい」: PC は枠 68 → 56px、絵 52 → 42px -->
     <span class="g-slot relative grid place-items-center" :class="[bare ? 'size-11' : 'size-[52px] pcv:size-[56px]', on ? 'on' : '', on && omen ? 'stage-omen-on' : '']">
       <span v-if="bars" data-tier-bars :data-bars="bars" aria-hidden="true" class="pointer-events-none absolute z-[1] flex" :class="bare ? 'bottom-[3px] right-[3px] gap-[2px]' : 'bottom-1 right-1 gap-[2.5px]'"><i v-for="n in bars" :key="n" class="block rounded-[1px] bg-[#f1e3b4] shadow-[0_0_0_1px_rgba(0,0,0,0.75)]" :class="bare ? 'h-[10px] w-[2.5px]' : 'h-3 w-[3px]'" /></span>
-      <img v-if="iconOf(k)" :src="iconOf(k)" alt="" class="object-contain" :class="bare ? 'h-[34px] w-[34px]' : 'h-9 w-9 pcv:h-[42px] pcv:w-[42px]'" draggable="false" />
+      <img v-if="imgOk(iconOf(k))" :src="iconOf(k)" alt="" @error="markBroken(iconOf(k))" class="object-contain" :class="bare ? 'h-[34px] w-[34px]' : 'h-9 w-9 pcv:h-[42px] pcv:w-[42px]'" draggable="false" />
       <span v-else class="grid h-9 w-9 place-items-center rounded bg-white/10 text-[16px]">◎</span>
     </span>
     <span v-if="!bare" class="mt-0.5 flex min-h-[2.5em] items-start justify-center leading-tight"><span class="line-clamp-2 vo:line-clamp-none text-center [overflow-wrap:anywhere] [word-break:keep-all]"><template v-for="(p, i) in nameParts(shownName)" :key="i"><wbr v-if="i" />{{ p }}</template></span></span>

@@ -19,6 +19,7 @@ function watchPointer(): void {
 
 <script setup lang="ts">
 import { usePhoneShape } from "../../../utils/phone-shape";
+import { imgOk, markBroken } from "../../../utils/broken-img";
 
 defineProps<{ /** 持っている物の絵 (null・空なら出さない) */ src?: string | null }>();
 const phone = usePhoneShape();
@@ -27,9 +28,10 @@ watchPointer();
 
 <template>
   <img
-    v-if="src && !phone"
+    v-if="imgOk(src) && !phone"
     :src="src"
     alt=""
+    @error="markBroken(src)"
     data-rec-part="held-icon"
     class="pointer-events-none fixed z-[200] h-10 w-10 object-contain drop-shadow-[0_0_6px_rgba(250,204,21,0.8)]"
     :style="{ left: `${last.x + 8}px`, top: `${last.y + 8}px` }"

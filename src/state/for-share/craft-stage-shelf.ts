@@ -176,8 +176,10 @@ export function priceOfKey(key: string, item: StageItem | null): number {
   if (p <= 0 && isRune(key) && isLegacyRune(runeEnNow(runeNameOf(key)))) return marketStore.items.value.find((x) => x.Text === LEGACY_SOURCE)?.CurrentPrice ?? 0;
   return p;
 }
-/** アイコン: 相場の行の絵。ルーンは相場に無い物もあるのでクライアントから書き出した絵 (rune-art) を先に */
-/** アイコン: ルーンはルーンの絵、クライアントから取り出した 128px の絵があればそれ (頭蓋骨・液化した感情、2026-10-11)、無ければ相場の 64px */
+/**
+ * アイコン: ルーンはルーンの絵、クライアントから取り出した 128px の絵 (base-art。棚のカレンシー・骨・お告げ・エッセンス・カタリストはみなここ、U-13)、
+ * どちらにも無い物だけ相場の 64px (assets.poe.ninja。届かない時は棚の部品が絵を消す、utils/broken-img.ts)
+ */
 export const iconOfKey = (key: string, item: StageItem | null): string => (isSpam(key) ? iconOfKey(spamIconKey(key), item) : null) ?? (isRune(key) ? runeArt(runeNameOf(key)) : null) ?? baseArt(enOf(key, item)) ?? row(key, item)?.IconUrl ?? "";
 /** 英語名から絵 (iconOfKey と同じ順: クライアントの絵 → 相場の絵)。MOD 名の札の同一ファミリーのエッセンスの行 (U-12q2) */
 export const iconOfEn = (en: string): string => baseArt(en) ?? marketStore.items.value.find((x) => x.Text === en)?.IconUrl ?? "";
