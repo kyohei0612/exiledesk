@@ -6,6 +6,7 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 棚のカレンシー・お告げ・骨・エッセンス・カタリストなど 231 品の絵を自分のサイトから出し、読めない絵の「?」を出さない (U-13、見た目 OK・出し オーナー 12-31「だして」、スイッチ無し) | 8145c1283 | スマホなどで、棚のカレンシーやお告げの画像が「?」になることがあったのを直しました。画像はすべてこのサイトから読み込みます。 | Fixed currency and omen images on the shelf sometimes showing as "?" (mainly on phones). All shelf images now load from this site. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
