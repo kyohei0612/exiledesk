@@ -61,7 +61,7 @@
 | U-10e | 印 | src/components/for-share/item/StageItemCard.vue:range・src/web/release-flags.ts:RELEASED |
 | U-12p | 印 | scripts/shared-ui-table.mjs:(頭)・src/components/for-share/item/StageItemCard.vue:look・src/components/for-share/mod-list/ModSrcIcon.vue:(頭)・src/components/for-share/mod-list/mod-source-table.ts:(頭)・src/components/for-share/mod-list/mod-source-table.ts:TAB_GLOW ほか 8 |
 | U-34 | 印 | src/components/for-share/mod-list/ModTable.vue:props・src/components/for-share/mod-list/ModTable.vue:top |
-| U-13 | 印 | scripts/build-base-art-from-client.mjs:want・src/components/for-share/shelf/CurrencyShelf.vue:shelfWhy・src/components/for-share/shelf/CurrencyShelf.vue:essBlocked・src/components/for-share/shelf/CurrencyShelf.vue:<template>・src/state/for-share/craft-stage-shelf.ts:iconOfKey ほか 1 |
+| U-13 | 印 | scripts/build-base-art-from-client.mjs:want・src/components/for-share/shelf/CurrencyShelf.vue:sec・src/components/for-share/shelf/CurrencyShelf.vue:shelfWhy・src/components/for-share/shelf/CurrencyShelf.vue:essBlocked・src/components/for-share/shelf/CurrencyShelf.vue:<template> ほか 5 |
 | U-13a | 印 | src/components/decor/GameItemCard.vue:props・src/components/for-share/shelf/ShelfButton.vue:infoOn・src/components/for-share/shelf/ShelfButton.vue:<template> |
 | U-13b | 印 | src/components/for-share/shelf/ShelfButton.vue:shownName |
 | U-13c | 印 | src/components/for-share/shelf/HeldOmens.vue:<template> |
@@ -98,7 +98,7 @@
 | U-37c | 印 | scripts/admin/announce.mjs:(頭)・src/web/AnnounceAsk.vue:<template>・src/web/PostNoticeAsk.vue:<template>・src/web/PressPopups.vue:<template>・src/web/announce.ts:(頭) ほか 1 |
 | U-38 | 印 | src/utils/no-context-menu.ts:TYPING・src/views/craft-stage/CraftStage.vue:s・src/web/WebApp.vue:StageRecipesPage・src/web/main.ts:(頭) |
 | U-39 | 印 | scripts/shared-ui-table.mjs:(頭)・src/views/daily/DailyPage.vue:<template>・src/views/simulator/StageRecipesPage.vue:<template>・src/views/simulator/tree/SimTreePage.vue:<template>・src/web/footer-pages-table.ts:FooterAt |
-| U-70 | 印 | src/web/release-flags-list.ts:FLAGS |
+| U-70 | 印 | src/components/for-share/shelf/shelf-unusable.ts:(頭)・src/web/release-flags-list.ts:FLAGS |
 | U-71 | 印 | src/web/release-flags.ts:(頭) |
 | U-72 | 口 | src/web/release-flags-list.ts:FLAGS |
 | U-73 | 口 | — |

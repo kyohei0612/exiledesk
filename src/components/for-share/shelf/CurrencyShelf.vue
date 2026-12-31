@@ -18,6 +18,8 @@ import { GAP_X, GAP_Y } from "../../../utils/anchor-place";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useDismiss } from "../../../utils/use-dismiss";
 import ShelfButton from "./ShelfButton.vue";
+import ShelfUnusableToggle from "./ShelfUnusableToggle.vue";
+import { unusableShown, unusableToggleOn } from "./shelf-unusable";
 import StageOmenTune from "./StageOmenTune.vue";
 import Disclosure from "../../ui/Disclosure.vue";
 import { useShelf } from "../../../state/for-share/shelf-context";
@@ -61,9 +63,11 @@ function placeAnchor(): void {
   if (btn?.parentElement?.hasAttribute("data-ess-keys")) btn = btn.parentElement;
   const grid = btn?.parentElement;
   if (!btn || !grid) { dropHolder(); return; }
+  let h = holder.value;
+  // 測る間は欄を外す (欄が行を切ったままだと、後から足した札 = 「使えない物も表示」の灰色が持った物の行に並ばず次の行へ押された。12-31)
+  if (h?.parentElement === grid && h.nextElementSibling) h.remove();
   const kids = [...grid.children].filter((c): c is HTMLElement => c instanceof HTMLElement && !c.hasAttribute("data-held-row"));
   const last = kids.filter((c) => Math.abs(c.offsetTop - btn!.offsetTop) < 4).pop() ?? btn;
-  let h = holder.value;
   if (h && h.previousElementSibling === last) return; // 同じ所 (差し込んで大きさが変わった時の呼び直し)
   if (!h) {
     h = document.createElement("div");
@@ -121,11 +125,6 @@ const runes = computed(() => runesFor(craftStage.item.value).map((g) => ({ ...g,
  * (2026-10-10 オーナー「その他ルーンってとこにやっぱ表示しておくか、使用可能には表示せず、悪さできそうだし色々」: 効果の増加で数値が伸びるため)
  */
 const otherRunes = computed(() => runesFor(craftStage.item.value).map((g) => ({ ...g, keys: g.keys.filter((k) => !CRAFT_RUNE_KEYS.includes(k)) })).filter((g) => g.keys.length));
-/**
- * 「今のアイテムには使えない物」は畳める (2026-10-08 オーナー「使わないカレンシー閉じてもいいしな畳む」)。
- * PC もスマホも畳んだ状態が既定 (2026-10-09 オーナー「使えないものはデフォで畳んでてくれ、これは手で打つ奴も」)
- */
-const unusableOpen = ref(false);
 /** ソケット: 今の数 / 熟練工の上限、はめたルーンの数 */
 const sockets = computed(() => {
   const it = craftStage.item.value;
@@ -142,16 +141,20 @@ const essences = computed(() => essenceShelf(craftStage.data.value, craftStage.i
 /** 先頭に出すルーン (棚の文脈の runeFirst、シミュの使用ルーン) */
 const first = computed(() => craftStage.runeFirst?.() ?? []);
 const notFirst = (k: string): boolean => !first.value.includes(k);
-const usableAll = computed(() => {
+type Sec = { label: string; keys: string[]; off: string[]; kind?: string; fold?: boolean };
+const usableAll = computed((): Sec[] => {
   const it = craftStage.item.value;
   void craftStage.omens.value;
   // ここもお告げ抜きで (掛けたままのお告げのせいで打てない物を消さず、ボタンに理由を出す。2026-10-10)
   const ok = (k: string): boolean => !(craftStage.usableBare ?? craftStage.usable)(k);
-  const sec = (label: string, keys: string[], kind?: string): { label: string; keys: string[]; kind?: string; fold?: boolean } => ({ label, keys: keys.filter((k) => ok(k) && !craftStage.hidden?.(k)), kind });
+  // off = 「使えない物も表示」(U-13、12-31) を入れている間だけ、打てない物 (灰色で節の後ろ)。節の数 (n) は keys だけ
+  const sec = (label: string, keys: string[], kind?: string): Sec => { const seen = keys.filter((k) => !craftStage.hidden?.(k)); return { label, keys: seen.filter(ok), off: unusableShown.value ? seen.filter((k) => !ok(k)) : [], kind }; };
+  const essOk = (g: { keys: string[] }): boolean => g.keys.some((k) => ok(k) && !craftStage.hidden?.(k));
+  const blocked = new Set(essBlocked.value.map((b) => b.id));
   return [
     sec(tr("オーブ・骨", "Orbs & Abyssal Bones"), [...ORBS.flatMap((g) => g.keys), ...bonesFor(it), ...markShelf().flatMap((g) => g.keys), ...tabletShelf(it).flatMap((g) => g.keys), ...waystoneShelf(it).flatMap((g) => g.keys)]),
-    // エッセンスは種類ごとに 1 つ (押すと段を出す)。どれかの段が使えれば出す (2026-10-10 オーナー「レッサー・グレーター・パーフェクトは 1 つに集約」)
-    { label: tr("エッセンス", "Essences"), keys: essences.value.filter((g) => g.keys.some((k) => ok(k) && !craftStage.hidden?.(k))).map((g) => g.kind), kind: "essence-families" } as { label: string; keys: string[]; kind?: string; fold?: boolean },
+    // エッセンスは種類ごとに 1 つ (押すと段を出す)。どれかの段が使えれば出す (2026-10-10 オーナー「レッサー・グレーター・パーフェクトは 1 つに集約」)。灰色 + 理由の種類 (essBlocked) は off に入れない
+    { label: tr("エッセンス", "Essences"), keys: essences.value.filter(essOk).map((g) => g.kind), off: unusableShown.value ? essences.value.filter((g) => !essOk(g) && !blocked.has(g.kind) && g.keys.some((k) => !craftStage.hidden?.(k))).map((g) => g.kind) : [], kind: "essence-families" } as Sec,
     // 液化した感情 (デリリウム、ジュエル。2026-10-11): そのジュエルで使える物だけ (古代の版は時を失ったジュエル)
     sec(tr("液化した感情 (デリリウム)", "Liquid Emotions (Delirium)"), emotionKeysFor(it)),
     // シミュの完成形の使用ルーン (hand E20) はルーンの節の先頭に。ほかの節からは外す
@@ -160,8 +163,8 @@ const usableAll = computed(() => {
     ...(hasSockets.value ? runes.value.map((g) => sec(g.label, g.keys.filter(notFirst), g.kind)) : []),
     // 「使用可能」だけの時は、クラフトに関わらない物を 4 つの節に分けて一番下に (どれも最初は畳む。2026-10-10 オーナー
     // 「ルーン (クラフトルーン以外)・遺産・ソウルコア・アイドルはたたんで」)。ルーンは段をまとめて 1 つ (押すとレッサー〜パーフェクト)
-    ...(!props.full && hasSockets.value ? otherSecs.value.map((x) => ({ ...sec(x.label, x.keys.filter(notFirst), x.kind), fold: true })) : []),
-  ].filter((x) => x.keys.length);
+    ...(!props.full && hasSockets.value ? otherSecs.value.map((x) => ({ ...sec(x.label, x.keys.filter(notFirst), x.kind), off: [], fold: true })) : []),
+  ].filter((x) => x.keys.length || x.off.length);
 });
 const usableCount = computed(() => usableAll.value.reduce((a, x) => a + x.keys.length, 0));
 /**
@@ -317,10 +320,13 @@ const TABS = computed(() => (!props.full ? [] : [
 
     <!-- 使用可能 (実験): 今のアイテムに打てる物だけを種類ごとに -->
     <div v-if="tab === 'usable'" class="space-y-2">
-      <div v-for="sec in usableAll.filter((x) => !x.fold)" :key="sec.kind ?? sec.label">
+      <!-- 切り替え「使えない物も表示」は一番上の節の見出しの行の右端 (行を足さない。節が無い時は「使える物はありません」の行、畳みの節だけの時だけ 1 行。U-13、12-31) -->
+      <p v-if="unusableToggleOn && usableAll.length && usableAll.every((x) => x.fold)" class="mb-0.5 flex text-[10px]"><ShelfUnusableToggle /></p>
+      <div v-for="(sec, si) in usableAll.filter((x) => !x.fold)" :key="sec.kind ?? sec.label">
         <p class="mb-0.5 flex items-center gap-2 text-[10px]">
           <span class="opacity-60">{{ sec.label }} ({{ secItems(sec).length }})</span>
           <Disclosure v-if="sec.fold" :open="foldOpen(sec.kind ?? '')" class="text-[10px]" @update:open="toggleFold(sec.kind ?? '')" />
+          <ShelfUnusableToggle v-if="si === 0" />
         </p>
         <!-- PC は升目で横幅いっぱいに均等に (右に空きを残さない。2026-10-11 オーナー「間空くぐらいなら調整して」) -->
         <div v-if="!sec.fold || foldOpen(sec.kind ?? '')" class="flex flex-wrap gap-1.5 vo:gap-x-1.5 pcv:grid pcv:grid-cols-[repeat(auto-fill,minmax(84px,1fr))] pcv:justify-items-center">
@@ -342,6 +348,8 @@ const TABS = computed(() => (!props.full ? [] : [
           <template v-else>
             <ShelfButton v-for="k in sec.keys" :key="k" :k="k" @pick="emit('hold', $event)" />
           </template>
+          <!-- 「使えない物も表示」の間だけ: 打てない物を打てる物の後ろに灰色で。押しても持たない、理由は乗せた時・長押しのカード (useReason)。エッセンスは種類ごとに普通の段 -->
+          <ShelfButton v-for="k in sec.off" :key="'off' + k" :k="isGroup(sec) ? groupRep(k) : k" data-shelf-off class="cursor-not-allowed" />
         </div>
       </div>
       <p v-for="w in shelfWhy" :key="w.label" data-shelf-why class="text-[11px] leading-snug text-[var(--exile-color-text-secondary)]">{{ w.label }}: {{ w.reason }}</p>
@@ -373,7 +381,7 @@ const TABS = computed(() => (!props.full ? [] : [
           </div>
         </div>
       </div>
-      <p v-if="!usableAll.length" class="text-[12px] opacity-50">{{ tr("今のアイテムに使える物はありません", "Nothing usable on this item") }}</p>
+      <p v-if="!usableCount" class="flex items-center gap-2 text-[12px]"><span class="opacity-50">{{ tr("今のアイテムに使える物はありません", "Nothing usable on this item") }}</span><ShelfUnusableToggle v-if="!usableAll.length" class="text-[10px]" /></p>
       <div v-if="$slots.held && !holder && !anchor" class="mt-2" data-held-box><slot name="held" /></div>
     </div>
 
@@ -388,19 +396,13 @@ const TABS = computed(() => (!props.full ? [] : [
         <p v-if="!orbSplit.usable.length" class="text-[12px] opacity-50">{{ tr("今のアイテムに使える物はありません", "Nothing usable on this item") }}</p>
       </div>
       <div v-if="$slots.held && !holder && !anchor" class="mt-2" data-held-box><slot name="held" /></div>
-      <template v-if="orbSplit.unusable.length">
-        <!-- 2026-10-10 動きの揃え 3: 開く / たたむ は Disclosure に -->
-        <div class="mb-1 mt-3 border-t border-white/10 pt-2 vo:flex vo:min-h-10 vo:items-center">
-          <Disclosure v-model:open="unusableOpen" :rest="orbSplit.unusable.reduce((a, g) => a + g.keys.length, 0)" class="text-[11px]">{{ tr("今のアイテムには使えない物", "Not usable on this item") }} ·</Disclosure>
+      <!-- 今のアイテムに使えない物は「使えない物も表示」の間だけ線の下に灰色で (前の畳みは 12-31 にこの切り替えへ。押しても持たない、U-13) -->
+      <p v-if="unusableToggleOn && orbSplit.unusable.length" class="mb-1 mt-3 flex border-t border-white/10 pt-2 text-[10px]"><ShelfUnusableToggle /></p>
+      <div v-if="unusableShown && orbSplit.unusable.length" class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
+        <div v-for="g in orbSplit.unusable" :key="'x' + g.kind" class="flex flex-wrap gap-1.5 vo:contents">
+          <ShelfButton v-for="k in g.keys" :key="k" :k="k" data-shelf-off class="cursor-not-allowed" />
         </div>
-        <div v-if="unusableOpen" class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
-          <template v-for="g in orbSplit.unusable" :key="'x' + g.kind">
-            <div class="flex flex-wrap gap-1.5 vo:contents">
-              <ShelfButton v-for="k in g.keys" :key="k" :k="k" @pick="emit('hold', $event)" />
-            </div>
-          </template>
-        </div>
-      </template>
+      </div>
     </div>
 
     <div v-else-if="tab === 'essence'" class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
