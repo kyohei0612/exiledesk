@@ -1,4 +1,7 @@
 {
+  "1.0.61": [
+    "Fixed currency and omen images on the shelf sometimes showing as \"?\" (mainly on phones). All shelf images now load from this site."
+  ],
   "1.0.60": [
     "Crimson Iron, Scarlet Hide and Vermilion Gold can now only be used on items up to Item Level 64 (matching poe2db)."
   ],

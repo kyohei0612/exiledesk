@@ -1,5 +1,17 @@
 [
  {
+  "v": "1.0.61",
+  "date": "2026-12-31",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "スマホなどで、棚のカレンシーやお告げの画像が「?」になることがあったのを直しました。画像はすべてこのサイトから読み込みます。",
+    "en": "Fixed currency and omen images on the shelf sometimes showing as \"?\" (mainly on phones). All shelf images now load from this site."
+   }
+  ]
+ },
+ {
   "v": "1.0.60",
   "date": "2026-12-29",
   "items": [
@@ -748,42 +760,6 @@
     "area": "",
     "text": "英語の画面で、アップグレードの素材 3 品の名前を Sanguar Resin / Thread / Oil にしました",
     "en": "In the English UI, the 3 upgrade materials are now named Sanguar Resin / Thread / Oil"
-   }
-  ]
- },
- {
-  "v": "1.0.21",
-  "date": "2026-12-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "杖・スタッフで、火・冷気・雷・混沌・物理のダメージやスペルレベルの MOD が付いていると、別の属性の着火・凍結・感電などの状態異常の MOD が付かなくなる決まりを 1.0 の表で正しく効かせました (確率が変わります)",
-    "en": "On wands and staves, having an elemental/physical damage or spell level mod now correctly blocks the matching other-element ailment mods (ignite, freeze, shock, etc.) using the version 1.0 table (odds change)"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "デイリーの貼り付けで、日本語で貼った 1.0 の MOD も読めるようにしました",
-    "en": "Daily paste now also reads version 1.0 mods pasted in Japanese"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD の並び順・錯乱のエッセンスのノータブルの候補・ジェム (日本語名の抜け 12 個を含む)・カレンシー取引所の品を 1.0 の内容にしました",
-    "en": "Mod ordering, Essence of Delirium notable candidates, gems (including 12 missing Japanese names) and Currency Exchange items now use version 1.0 data"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "MOD 一覧で、束ねた行の「付いている」「完成形」の札がその MOD の文の後ろに出るようにしました",
-    "en": "In the mod list, the \"on item\" and \"finished form\" tags of grouped rows now appear after the mod text"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "異界の池の手袋の特殊 MOD で英語のまま出ていた 5 行を日本語にしました",
-    "en": "Fixed 5 lines of Otherworldly gloves special mods that were still in English in Japanese"
    }
   ]
  }
