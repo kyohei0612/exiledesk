@@ -3,9 +3,18 @@
  *
  * 表はサーバー (server/live/src/market/ninja.ts) が毎時 15 分に poe.ninja から作り、/ranking.json で配る 1 つだけ。
  * アプリのランキング (views/currency/ninja-economy.ts)・Web のランキング・相場ストア (state/market-store.ts) はみなこの形を読む。
- * Tauri の物を読まない (Web の束にも入る)。形はサーバーの同じ名前の型と 1 対 1
+ * Tauri の物を読まない (Web の束にも入る。絵の読み先 asset-packs は Web では素の /<pack>/ を返すだけ)。形はサーバーの同じ名前の型と 1 対 1
  */
 import type { CurrencyItem, League, PayOption } from "../../api/poe2scout";
+import { baseArt } from "../../components/art/base-art";
+import { runeArt } from "../../components/art/rune-art";
+
+/**
+ * 相場の品の絵 (E-07、オーナー 01-01 の OK)。棚と同じ順: ルーンの絵 → クライアントの絵 → どちらにも無い物だけ表の外の絵 (assets.poe.ninja)。
+ * 自分のサイトの絵なので iPhone・4G でも届く (12-30 の「?」)。アプリで画像パックがまだ無い時は自前が null になり、外の絵で出す。
+ * 相場の表・詳細・ヴァールの作り方 (IconUrl)・ランキング (icon)・神・カオス・高貴の絵はみなここを通る
+ */
+export const marketArtOf = (en: string, outer: string): string => runeArt(en) ?? baseArt(en) ?? outer;
 
 export interface NinjaRow {
   id: string;
@@ -45,13 +54,13 @@ export interface NinjaEconomy {
 export function ninjaMarket(e: NinjaEconomy): { leagues: League[]; items: CurrencyItem[] } {
   const league: League = {
     Value: e.league, IsCurrent: true, DivinePrice: e.exalted, ChaosDivinePrice: e.chaos,
-    BaseCurrencyApiId: "exalted", BaseCurrencyText: "Exalted Orb", BaseCurrencyIconUrl: e.icons.exalted,
-    ExaltedCurrencyText: "Exalted Orb", ExaltedCurrencyIconUrl: e.icons.exalted,
-    DivineCurrencyText: "Divine Orb", DivineCurrencyIconUrl: e.icons.divine,
-    ChaosCurrencyText: "Chaos Orb", ChaosCurrencyIconUrl: e.icons.chaos,
+    BaseCurrencyApiId: "exalted", BaseCurrencyText: "Exalted Orb", BaseCurrencyIconUrl: marketArtOf("Exalted Orb", e.icons.exalted),
+    ExaltedCurrencyText: "Exalted Orb", ExaltedCurrencyIconUrl: marketArtOf("Exalted Orb", e.icons.exalted),
+    DivineCurrencyText: "Divine Orb", DivineCurrencyIconUrl: marketArtOf("Divine Orb", e.icons.divine),
+    ChaosCurrencyText: "Chaos Orb", ChaosCurrencyIconUrl: marketArtOf("Chaos Orb", e.icons.chaos),
   };
   // ItemId は poe2scout の番号でないので 0 (取引所のペアのレートは引かない、services/trade2/exchange)
-  const items: CurrencyItem[] = e.rows.map((r) => ({ ItemId: 0, CategoryApiId: r.type, Text: r.name, Name: null, Type: null, ApiId: r.id, CurrentPrice: r.divine * e.exalted, IconUrl: r.image, ...paysOf(r, e) }));
+  const items: CurrencyItem[] = e.rows.map((r) => ({ ItemId: 0, CategoryApiId: r.type, Text: r.name, Name: null, Type: null, ApiId: r.id, CurrentPrice: r.divine * e.exalted, IconUrl: marketArtOf(r.name, r.image), ...paysOf(r, e) }));
   return { leagues: [league], items };
 }
 

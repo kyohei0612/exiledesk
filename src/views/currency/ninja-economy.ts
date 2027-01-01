@@ -11,7 +11,7 @@
  */
 import { exchangeSubJaOf } from "../../i18n/currency-exchange";
 import type { BestPay, ItemTrend, RankedItem } from "../../api/poe2scout";
-import type { NinjaEconomy } from "../../services/market/ninja-table";
+import { marketArtOf, type NinjaEconomy } from "../../services/market/ninja-table";
 // 表の形と相場ストアの形の関数は services/market/ninja-table.ts (Web と同じ物、E-07)
 export { ninjaMarket, type NinjaEconomy, type NinjaRow } from "../../services/market/ninja-table";
 import { shownGroupOf } from "./ninja-categories";
@@ -43,7 +43,7 @@ export function ninjaRanked(e: NinjaEconomy): RankedItem[] {
         ? { currency: r.maxCurrency, perUnit: 1 / r.maxRate, exalted: (div / r.maxRate) * e.exalted }
         : null;
       return {
-        apiId: r.id, itemId: i + 1, text: r.name, icon: r.image, categoryApiId: r.type, groupId: shownGroupOf(r.name, r.type) ?? `n:${r.type}`, subJa: exchangeSubJaOf(r.name),
+        apiId: r.id, itemId: i + 1, text: r.name, icon: marketArtOf(r.name, r.image), categoryApiId: r.type, groupId: shownGroupOf(r.name, r.type) ?? `n:${r.type}`, subJa: exchangeSubJaOf(r.name),
         exaltedPrice: r.divine * e.exalted, divinePrice: r.divine, chaosPrice: r.divine * e.chaos, bestPay: pay, bestPayAny: pay,
       };
     })
