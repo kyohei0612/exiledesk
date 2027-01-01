@@ -38,6 +38,7 @@ import { PAGES_ON, ROUTES_MAX, basePage, baseUnpicked, openRoutes } from "../../
 import { openSharedRecipe, simEmuNote } from "../../state/for-share/sim-links";
 import StageAimPicker from "./StageAimPicker.vue";
 import CurrencyShelf from "../../components/for-share/shelf/CurrencyShelf.vue";
+import ShelfUnusableToggle from "../../components/for-share/shelf/ShelfUnusableToggle.vue";
 import StageHistory from "./StageHistory.vue";
 import StageSaves from "./StageSaves.vue";
 import StageWaystoneRewards from "./StageWaystoneRewards.vue";
@@ -380,12 +381,16 @@ function pickMode(m: typeof s.mode.value): void {
           <p class="g-sec-head">
             <b class="g-sec-title">{{ tr("カレンシー", "Currency") }}</b>
             <!-- スマホは持っている物を下の帯で見せるので、見出しの札は出さない (オーナー 11-10「この欄もないし」) -->
-            <span v-if="s.held.value && !phone" class="whitespace-nowrap rounded-full bg-amber-500/20 px-2 text-amber-200">{{ tr("持っている", "Holding") }}: {{ nameOf(s.held.value) }}</span>
-            <span v-else-if="!s.held.value" class="g-sec-sub whitespace-nowrap">{{ tr("押して持つ → アイテムを押す", "Click to hold → click the item") }}</span>
-            <span v-for="o in s.omens.value" :key="o" class="cursor-pointer whitespace-nowrap rounded-full bg-violet-500/20 px-2 text-violet-200 max-md:px-3 max-md:py-1.5" :title="tr('押すと外す', 'Click to remove')" @click="s.toggleOmen(o)">{{ nameOf(o) }} ×</span><button v-if="PAGES_ON && s.mode.value === 'hand' && !courseHidesEmulator && s.item.value" type="button" data-routes-open class="g-btn sm ml-auto" :title="tr(`狙う MOD を ${ROUTES_MAX} つまで選んで (どれか 1 つ付けば当たり)、増強とカオスのどちらのスパムが一番安く着くかを比べる`, `Pick up to ${ROUTES_MAX} target mods (any one is a hit) and compare which spam (augment / chaos) gets there cheapest`)" @click="openRoutes">{{ tr("スパムシミュレーター", "Spam simulator") }}</button>
+            <span v-if="!s.held.value" class="g-sec-sub whitespace-nowrap">{{ tr("押して持つ → アイテムを押す", "Click to hold → click the item") }}</span>
+            <!-- PC は「持っている」とお告げの札を折り返さない入れ物に入れ、足りない時だけ縮めて「…」(乗せると全部、× は残す)。見出しを折り返して棚をずらさない (オーナー「1mm もずれないでほしい」、U-13)。
+                 お告げ 2 つ以上は縮めすぎないよう下限 280px (1280 は前と同じ折り返し)。スマホは contents で今のまま -->
+            <span data-head-chips class="max-md:contents md:flex md:min-w-0 md:flex-1 md:items-center md:gap-2" :class="s.omens.value.length >= 2 ? 'md:min-w-[280px]' : ''">
+              <span v-if="s.held.value && !phone" class="flex min-w-0 whitespace-nowrap rounded-full bg-amber-500/20 px-2 text-amber-200" :title="`${tr('持っている', 'Holding')}: ${nameOf(s.held.value)}`"><span class="truncate">{{ tr("持っている", "Holding") }}: {{ nameOf(s.held.value) }}</span></span>
+              <span v-for="o in s.omens.value" :key="o" class="flex cursor-pointer whitespace-nowrap rounded-full bg-violet-500/20 px-2 text-violet-200 max-md:px-3 max-md:py-1.5 md:min-w-0" :title="`${nameOf(o)} — ${tr('押すと外す', 'Click to remove')}`" @click="s.toggleOmen(o)"><span class="md:truncate">{{ nameOf(o) }}</span><span class="shrink-0">&nbsp;×</span></span>
+            </span><span class="ml-auto flex shrink-0 items-center gap-2"><ShelfUnusableToggle place="head" /><button v-if="PAGES_ON && s.mode.value === 'hand' && !courseHidesEmulator && s.item.value" type="button" data-routes-open class="g-btn sm" :title="tr(`狙う MOD を ${ROUTES_MAX} つまで選んで (どれか 1 つ付けば当たり)、増強とカオスのどちらのスパムが一番安く着くかを比べる`, `Pick up to ${ROUTES_MAX} target mods (any one is a hit) and compare which spam (augment / chaos) gets there cheapest`)" @click="openRoutes">{{ tr("スパムシミュレーター", "Spam simulator") }}</button></span>
           </p>
-          <!-- M-07 見出しの右の「スパムシミュレーター」(openRoutes)・M-10 押して持つ (hold) -->
-          <CurrencyShelf @hold="hold">
+          <!-- M-07 見出しの右の「スパムシミュレーター」(openRoutes)、その左隣に棚の「使えない物も表示」(U-13)・M-10 押して持つ (hold) -->
+          <CurrencyShelf toggle-outside @hold="hold">
             <!-- 棚の中の「神〜ヴァールオーブ」の段の下に出る (置き場は CurrencyShelf が決める。上に出すと持っているカレンシーがずれる、オーナー 2026-10-04) -->
             <template v-if="heldOmens.length" #held>
               <HeldOmens mod-list @mod-list="toModList" />
