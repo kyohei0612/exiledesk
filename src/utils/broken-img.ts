@@ -31,10 +31,22 @@ export function startBrokenImgGuard(): void {
     img.removeAttribute(READY);
     markBroken(img.currentSrc || img.getAttribute("src"));
   }, true);
-  // 同じ <img> の src が替わった時 (部品の使い回し): 次の絵が読めるまでは印を外す (読み込み待ちのまま残らない)
+  const loaded = (img: HTMLImageElement): boolean => img.complete && img.naturalWidth > 0;
+  const mark = (img: HTMLImageElement): void => { if (loaded(img)) img.setAttribute(READY, ""); else img.removeAttribute(READY); };
+  // ① 同じ <img> の src が替わった時 (部品の使い回し): 次の絵が読めるまでは印を外す (読み込み待ちのまま残らない)
+  // ② ページの外で読み終えてから足された <img> (Suspense・KeepAlive の外に置かれていた間・先に読んだ絵を後から足す): load が document を通らないので、足された時に読めていれば印
+  //    足された節の中の img は getElementsByTagName (その場で数える生きた一覧) で引き、img の無い節は 1 回の確かめで済ませる (棚・木で節が多く足されても重くしない)
   new MutationObserver((list) => {
-    for (const m of list) { const img = m.target; if (img instanceof HTMLImageElement && !(img.complete && img.naturalWidth > 0)) img.removeAttribute(READY); }
-  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["src", "srcset"] });
+    for (const m of list) {
+      if (m.type === "attributes") { if (m.target instanceof HTMLImageElement) mark(m.target); continue; }
+      for (const n of m.addedNodes) {
+        if (n instanceof HTMLImageElement) { if (loaded(n)) n.setAttribute(READY, ""); continue; }
+        if (!(n instanceof Element) || !n.firstElementChild) continue;
+        const imgs = n.getElementsByTagName("img");
+        for (let i = 0; i < imgs.length; i++) if (!imgs[i].hasAttribute(READY) && loaded(imgs[i])) imgs[i].setAttribute(READY, "");
+      }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src", "srcset"] });
   // 見張りより前に読み終えていた物
   for (const img of Array.from(document.images)) if (img.complete && img.naturalWidth > 0) img.setAttribute(READY, "");
 }

@@ -324,3 +324,4 @@
 - オーナー 01-01「機械チェックで画像をURLで表示してるとこ調べて」→ 案に「たてて」。同じ日のスマホの写真で相場の表の絵が神・カオス・高貴も含め全部「?」か空の枠 (poe.ninja が 1 枚も届かない)
 - 棚は 12-30 に絵ごと消す形 (imgOk)。ほかの画面は部品ごとに @error を足さず、Web の入口の見張り 1 か所 (document の load / error を capture で聞き、読めた <img> に印。印の無い物は visibility:hidden) にした。src が替われば次が読めるまで隠す
 - 自前の絵の無い相場の品 178 (原石・系譜のサポートジェム・フラグメントなど) はクライアントから base-art へ足した (build-base-art-from-client.mjs に相場の控えの名前を足す)。Sanguar Thread・Resin・Oil はクライアントに絵が無く外の絵のまま
+- 01-01 続き (ブラック 274 の読み): ページの外で読み終えてから足された <img> (Suspense・KeepAlive・先に読んだ絵) は load が document を通らず見えないままになる穴。足された節 (childList) の中の img も、読めていれば印を付ける形に
