@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| シェアの絵: スパムのカードのロゴが切れない・1.0 の絵のベースなど 146 の絵を足す (Y-35、見た目 OK オーナー 01-01「おけすすめて」、スイッチ無し) | 763b103d6・08a9e6d1e | シェア画像で、装備の絵が抜けることや、左上のロゴが切れることがあったのを直しました。 | Fixed shared images sometimes missing the item art or cutting off the logo. |
+| スマホで数の範囲とカッコの途中で折り返さない・説明の吹き出しが画面の下で切れない (U-42・U-16、見た目 OK オーナー 01-01「おけすすめて」、スイッチ無し) | 7e16804aa | スマホで、MOD の数値が途中で改行されることや、「?」の説明が画面の下で切れることがあったのを直しました。 | Fixed mod values breaking across lines and "?" help text getting cut off at the bottom of the screen on phones. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
