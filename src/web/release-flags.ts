@@ -18,8 +18,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   "uniqueWeb",
   // 1.0.29 Web にカレンシー相場のタブ ?page=market (marketWeb、9647238a8・6e7e7a515、U-49h・A-19)。読み先は本番の /ranking.json (サーバーを先に出して 200 を確かめた後)。オーナー 12-21「天秤以外は出しておk」、ブラック 272。vaalGemWeb (ヴァールの天秤) は閉じたまま (オーナーの動作の確認待ち)
   // 1.0.34 Web にヴァールの天秤 (vaalGemWeb、U-49g・A-30〜A-36、2e7e8fbb3・5e6197d11・dd234383b)。オーナー 12-21「たてて」、ブラック 272
-  "vaalGemWeb",
-  "marketWeb",
+  // (vaalGemWeb・marketWeb は 01-01 に道を片付けて名前を消した、G-56)
   // 1.0.20 エミュの「今の MOD を取引所で検索」に今の品のベースの種類とアイテムカテゴリーを入れる (tradeBaseType、dcd2fdf84・dbb92a479)。オーナー 12-17「見た目おk」「出して たてて」
   "tradeBaseType",
   // 1.0.22 シミュの木で城塞の素材を混ぜるリフォージの手 (fortressMix、173f16bae・b4da2092f・bd2e70ed1・ba4dcaf68)・エミュの棚のカードの MOD レベルの帯を骨と城塞の素材にも (levelLine、8a31ac1e3)。オーナー 12-18「おｋ」「出して たてて」、ブラック 272
@@ -27,7 +26,7 @@ const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
   // 1.0.12 エミュの「今の MOD を取引所で検索」で入らなかった MOD の知らせ (tradeDropNote、feb03fe44・943d77e1e)・MOD の文の中のスキル名の破線と札 (skillWords、30743afc2)・スキルの札をゲームの並びに (gemCardGame、2186fa253)。オーナー 12-16「OK」「出して」、ブラック 272
   // (tradeDropNote・skillWords・gemCardGame は 12-18 に道を片付けて名前を消した、G-56)
   // 1.0.8 MOD 一覧のタブを出どころの色の石の札に・ブラッド MOD の名前と札 (modTabStone、d72b02912・17f101d50・b3cbdb97a)・言葉の破線の説明をすぐ (modWordFast)。オーナー 12-15「確認したから出しておｋ」、ブラック 271
-  "modTabStone",
+  // (modTabStone は 01-01 に道を片付けて名前を消した、G-56)
   // (modWordFast は 12-18 に道を片付けて名前を消した、G-56)
   // 1.0.7 MOD 一覧の文の言葉の破線と説明の札・「スキルを付与」の行のスキルの絵と札 (modWords、2593e70f5)。オーナー 12-15「出して」、ブラック 271
   // (modWords は 12-18 に道を片付けて名前を消した、G-56)
