@@ -6,6 +6,8 @@
 
 | 物 | コミット | 更新内容 (日本語) | 更新内容 (英語) |
 |---|---|---|---|
+| 棚に「使えない物も表示」の切り替え (要望 470f833d、U-13・M-07、見た目 OK オーナー 01-01「デザイン案おけ」、スイッチ shelfUnusable = 出しの中で RELEASED に足す) | 7c439e311・f9a183849・a9d29fd82・3304771ab | エミュレーターとシミュレーターの棚に「使えない物も表示」を足しました。オンにすると、今のアイテムに使えないカレンシーなども灰色で並び、使えない理由を見られます。 | Added "Show unusable" to the shelf in the emulator and simulator. Turn it on to also list items you can't use on the current item, grayed out, with the reason why. |
+| 相場・ユニーク・ヴァールの作り方・記事・シェアの絵を自分のサイトから出し、読めない絵の「?」と空の枠を出さない (U-13・E-07・A-19b・A-11・P-26・Y-35、オーナー 01-01「たてて」、スイッチ無し) | ead4cb136・192427d84・f2c89d2d5・2d0a5272c・9590299d3・c8b129b05・22e0a8be3・c1a4224b6 | スマホなどで、カレンシー相場などの画像が「?」になることがあったのを直しました。レシピのシェア画像で神のオーブの絵が抜けていたのも直しました。 | Fixed images on the currency prices page and elsewhere sometimes showing as "?" (mainly on phones). Also fixed the missing Divine Orb icon in shared recipe images. |
 
 チュートリアルのコースは合格した物から出す: `StageCourses.vue` の `RELEASED` に id を足す (開発版も本番と同じ表示、手元の dev だけ全部)。
 数えの始まり = v0.1.711 (`pnpm check:release-tidy` が、ここから後の版に「済み」の行があるかを数える。それより前で行の無い版は git の履歴の release の commit が記録)
