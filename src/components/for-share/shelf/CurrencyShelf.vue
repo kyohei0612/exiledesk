@@ -36,7 +36,9 @@ type ShelfTab = "usable" | "orb" | "essence" | "rune" | "omen";
  * inlineHeld: お告げの欄を持った札に重ねて浮かせず、タブの下に並べて出す (シミュレーターの打ち方。上に出ると「この手にする」の行に重なって押せなかった。
  * 2026-10-19 テスト走行)。エミュレーターは今まで通り重ねる
  */
-const props = withDefaults(defineProps<{ initialTab?: ShelfTab; full?: boolean; inlineHeld?: boolean }>(), { initialTab: "usable", full: false, inlineHeld: false });
+const props = withDefaults(defineProps<{ initialTab?: ShelfTab; full?: boolean; inlineHeld?: boolean; /** 切り替え「使えない物も表示」は棚の外 (エミュの見出しのスパムシミュレーターの左隣、CraftStage) に置く。棚の中には出さない (U-13) */ toggleOutside?: boolean }>(), { initialTab: "usable", full: false, inlineHeld: false, toggleOutside: false });
+/** 棚の中に切り替えを出すか (シミュの手の棚) */
+const toggleIn = computed(() => unusableToggleOn && !props.toggleOutside);
 const craftStage = useShelf();
 /** 名前は棚のアイテムで引く (シミュの棚は箱の見本。2026-10-24) */
 const nameOf = (k: string): string => nameOfKey(k, craftStage.item.value);
@@ -320,13 +322,13 @@ const TABS = computed(() => (!props.full ? [] : [
 
     <!-- 使用可能 (実験): 今のアイテムに打てる物だけを種類ごとに -->
     <div v-if="tab === 'usable'" class="space-y-2">
-      <!-- 切り替え「使えない物も表示」は一番上の節の見出しの行の右端 (行を足さない。節が無い時は「使える物はありません」の行、畳みの節だけの時だけ 1 行。U-13、12-31) -->
-      <p v-if="unusableToggleOn && usableAll.length && usableAll.every((x) => x.fold)" class="mb-0.5 flex text-[10px]"><ShelfUnusableToggle /></p>
+      <!-- 切り替え「使えない物も表示」はエミュは見出しのスパムシミュレーターの左隣 (toggleOutside)、シミュの手の棚は一番上の節の見出しの行の右端 (行を足さない。節が無い時は「使える物はありません」の行、畳みの節だけの時だけ 1 行。U-13、12-31) -->
+      <p v-if="toggleIn && usableAll.length && usableAll.every((x) => x.fold)" class="mb-0.5 flex text-[10px]"><ShelfUnusableToggle /></p>
       <div v-for="(sec, si) in usableAll.filter((x) => !x.fold)" :key="sec.kind ?? sec.label">
         <p class="mb-0.5 flex items-center gap-2 text-[10px]">
           <span class="opacity-60">{{ sec.label }} ({{ secItems(sec).length }})</span>
           <Disclosure v-if="sec.fold" :open="foldOpen(sec.kind ?? '')" class="text-[10px]" @update:open="toggleFold(sec.kind ?? '')" />
-          <ShelfUnusableToggle v-if="si === 0" />
+          <ShelfUnusableToggle v-if="si === 0 && toggleIn" />
         </p>
         <!-- PC は升目で横幅いっぱいに均等に (右に空きを残さない。2026-10-11 オーナー「間空くぐらいなら調整して」) -->
         <div v-if="!sec.fold || foldOpen(sec.kind ?? '')" class="flex flex-wrap gap-1.5 vo:gap-x-1.5 pcv:grid pcv:grid-cols-[repeat(auto-fill,minmax(84px,1fr))] pcv:justify-items-center">
@@ -381,7 +383,7 @@ const TABS = computed(() => (!props.full ? [] : [
           </div>
         </div>
       </div>
-      <p v-if="!usableCount" class="flex items-center gap-2 text-[12px]"><span class="opacity-50">{{ tr("今のアイテムに使える物はありません", "Nothing usable on this item") }}</span><ShelfUnusableToggle v-if="!usableAll.length" class="text-[10px]" /></p>
+      <p v-if="!usableCount" class="flex items-center gap-2 text-[12px]"><span class="opacity-50">{{ tr("今のアイテムに使える物はありません", "Nothing usable on this item") }}</span><ShelfUnusableToggle v-if="!usableAll.length && toggleIn" /></p>
       <div v-if="$slots.held && !holder && !anchor" class="mt-2" data-held-box><slot name="held" /></div>
     </div>
 
@@ -397,7 +399,7 @@ const TABS = computed(() => (!props.full ? [] : [
       </div>
       <div v-if="$slots.held && !holder && !anchor" class="mt-2" data-held-box><slot name="held" /></div>
       <!-- 今のアイテムに使えない物は「使えない物も表示」の間だけ線の下に灰色で (前の畳みは 12-31 にこの切り替えへ。押しても持たない、U-13) -->
-      <p v-if="unusableToggleOn && orbSplit.unusable.length" class="mb-1 mt-3 flex border-t border-white/10 pt-2 text-[10px]"><ShelfUnusableToggle /></p>
+      <p v-if="toggleIn && orbSplit.unusable.length" class="mb-1 mt-3 flex border-t border-white/10 pt-2 text-[10px]"><ShelfUnusableToggle /></p>
       <div v-if="unusableShown && orbSplit.unusable.length" class="flex flex-wrap gap-x-4 gap-y-2 vo:gap-x-1.5">
         <div v-for="g in orbSplit.unusable" :key="'x' + g.kind" class="flex flex-wrap gap-1.5 vo:contents">
           <ShelfButton v-for="k in g.keys" :key="k" :k="k" data-shelf-off class="cursor-not-allowed" />
