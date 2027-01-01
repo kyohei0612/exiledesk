@@ -13,6 +13,7 @@ import { ref, shallowRef } from "vue";
 import { WEB_API_BASE } from "../../web/config";
 import { jaTypeName, jaUniqueName } from "../../i18n/item-names-ja";
 import { lang, tr } from "../../i18n/lang";
+import { uniqueArt } from "../../services/assets/unique-art";
 
 /** サーバーの行 (server/live/src/market/uniques.ts の UniqueRow と同じ形) */
 export interface UniqueMod { t: string; o?: 1 }
@@ -42,6 +43,8 @@ export interface UniqueShown extends UniqueRow {
   divinePrice: number;
   chaosPrice: number;
   exaltedPrice: number;
+  /** カードで描く絵の大きさ (自前の絵の時だけ。外の絵は絵そのものの大きさで null) */
+  iconSize: { w: number; h: number } | null;
 }
 
 /** poe.ninja の種類 → 左の分類の名前 (並びもこの順)。ゲームの取引所のアイテムカテゴリーの言い方 */
@@ -91,10 +94,46 @@ const PART_TYPES: readonly (readonly string[])[] = [
   ["UniqueWeapons", "UniqueAccessories", "UniqueCharms", "UniqueTablets"],
 ];
 
+/** 外の絵 (web.poecdn.com の /gen/image/<base64 の JSON>/…) の大きさ = 品のマス × 47px。URL の中の JSON の w・h から読む。読めない時は null */
+export function cellSizeOf(url: string): { w: number; h: number } | null {
+  const m = /\/gen\/image\/([^/]+)\//.exec(url);
+  if (!m) return null;
+  try {
+    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    const j = (JSON.parse(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4))) as unknown[])[2] as { w?: unknown; h?: unknown; scale?: unknown } | undefined;
+    const w = Number(j?.w), h = Number(j?.h);
+    return w > 0 && h > 0 && (j?.scale ?? 1) === 1 ? { w: w * 47, h: h * 47 } : null;
+  } catch {
+    return null;
+  }
+}
+/** カードの絵の高さの上限 (UniqueHoverCard.vue の max-h-36 と同じ) */
+const CARD_ART_MAX = 144;
+
+/**
+ * 絵 (A-19b。棚の絵と同じ順、01-01 オーナー「たてて」): 自前の絵 (uniqueArt、クライアントの絵) → 無い物だけサーバーの行の外の絵。
+ * 自前にするのは外の絵のマス数が読める物だけで、カードは外の絵と同じ大きさ (マス × 47px、高さ 144px まで) で描く (iconSize)。
+ * 同じ名前で絵の違う行 (Grand Spectrum の 3 色など) は外の絵のまま。アプリで画像パックがまだ無い時も外の絵 (パックが来たら替わる)
+ */
+function artOf(r: UniqueRow, looks: Map<string, Set<string>>): { icon: string; iconSize: { w: number; h: number } | null } {
+  const own = (looks.get(r.name)?.size ?? 0) <= 1 ? uniqueArt(r.name) : null;
+  const cell = own ? cellSizeOf(r.icon) : null;
+  if (!own || !cell) return { icon: r.icon, iconSize: null };
+  const k = Math.min(1, CARD_ART_MAX / cell.h);
+  return { icon: own, iconSize: { w: Math.round(cell.w * k), h: Math.round(cell.h * k) } };
+}
+
 export function shownOf(t: UniqueTable): UniqueShown[] {
   const en = lang.value === "en";
+  const looks = new Map<string, Set<string>>();
+  for (const r of t.rows) {
+    const s = looks.get(r.name) ?? new Set<string>();
+    s.add(r.icon.replace(/^.*\//, ""));
+    looks.set(r.name, s);
+  }
   return t.rows.map((r) => ({
     ...r,
+    ...artOf(r, looks),
     nameShown: en ? r.name : jaUniqueName(r.name),
     baseShown: en ? r.base : r.base ? jaTypeName(r.base) : "",
     divinePrice: r.divine,

@@ -71,7 +71,7 @@ const flavour = computed(() => (card.value.flav ? say(card.value.flav).split(/\r
 <template>
   <GameItemCard :show="true" :x="x" :y="y" :name="row.nameShown" :sub="row.baseShown || row.base" tone="unique" :layer-key="layerKey" :pinned="pinned" :z="z">
     <p v-if="kindLine" class="g-dim text-[12px] mb-1">{{ kindLine }}</p>
-    <img v-if="row.icon" :src="row.icon" :alt="row.name" class="mx-auto max-h-36 object-contain mb-2" referrerpolicy="no-referrer" />
+    <img v-if="row.icon" :src="row.icon" :alt="row.name" class="mx-auto max-h-36 object-contain mb-2" :style="row.iconSize ? { width: `${row.iconSize.w}px`, height: `${row.iconSize.h}px` } : undefined" referrerpolicy="no-referrer" />
     <p v-for="(p, i) in properties" :key="'p' + i" class="g-dim">
       <template v-if="p.label">{{ p.label }}: </template><span class="g-white">{{ p.value }}</span>
     </p>
