@@ -1,4 +1,8 @@
 {
+  "1.0.62": [
+    "Added \"Show unusable\" to the shelf in the emulator and simulator. Turn it on to also list items you can't use on the current item, grayed out, with the reason why.",
+    "Fixed images on the currency prices page and elsewhere sometimes showing as \"?\" (mainly on phones). Also fixed the missing Divine Orb icon in shared recipe images."
+  ],
   "1.0.61": [
     "Fixed currency and omen images on the shelf sometimes showing as \"?\" (mainly on phones). All shelf images now load from this site."
   ],

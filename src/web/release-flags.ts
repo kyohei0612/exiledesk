@@ -12,6 +12,8 @@ export type Flag = keyof typeof FLAGS;
 
 /** OK が出て本番にも入れた物 = 本番で開いているページの正 Y-14 (ここに 1 行足す。R-02 = 出していない UI はスイッチの下、足すのはオーナーの「出して」の後) */
 const RELEASED: ReadonlySet<Flag> = new Set<Flag>([
+  // 1.0.62 棚に「使えない物も表示」(shelfUnusable、7c439e311・f9a183849・a9d29fd82・3304771ab、U-13・M-07、要望 470f833d)。オーナー 01-01「出して たてて」、ブラック 274
+  "shelfUnusable",
   // 1.0.46 Web のカレンシー相場にタブ「ユニーク」(uniqueWeb、c910fb944・af7427614、A-19・A-19b)。読み先は本番の /uniques.json (サーバー server/live を先に出して 8 種・559 行を確かめた)。オーナー 12-24「おけ」「おいてだして」
   "uniqueWeb",
   // 1.0.29 Web にカレンシー相場のタブ ?page=market (marketWeb、9647238a8・6e7e7a515、U-49h・A-19)。読み先は本番の /ranking.json (サーバーを先に出して 200 を確かめた後)。オーナー 12-21「天秤以外は出しておk」、ブラック 272。vaalGemWeb (ヴァールの天秤) は閉じたまま (オーナーの動作の確認待ち)

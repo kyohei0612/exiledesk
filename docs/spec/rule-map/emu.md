@@ -21,7 +21,7 @@
 | M-06b | 印 | src/state/emulator/to-daily.ts:(頭)・src/views/craft-stage/StageSettings.vue:TO_DAILY_ON・src/views/craft-stage/StageSettings.vue:<template> |
 | M-06c | 印 | src/state/craft-stage.ts:play・src/state/craft-stage.ts:startWith・src/state/emulator/post-slot.ts:(頭)・src/views/craft-stage/use-stage-base.ts:handNoBase |
 | M-06d | 印 | src/state/for-share/sim-links.ts:simEmuNote・src/state/for-share/sim-links.ts:openEmuWithGoals・src/views/craft-stage/CraftStage.vue:toModList・src/views/craft-stage/CraftStage.vue:<template> |
-| M-07 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
+| M-07 | 印 | src/views/craft-stage/CraftStage.vue:<template>・src/web/release-flags.ts:RELEASED |
 | M-10 | 印 | src/views/craft-stage/CraftStage.vue:hold・src/views/craft-stage/CraftStage.vue:<template> |
 | M-11 | 印 | src/views/craft-stage/CraftStage.vue:<template> |
 | M-12 | 印 | src/views/craft-stage/CraftStage.vue:HELD_KEEP |
