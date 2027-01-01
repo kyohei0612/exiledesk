@@ -48,6 +48,9 @@ const want = new Set([
   // 自分のサイトから出す、U-13)。上級・完全は同じ絵 (印は棚の部品が重ねる)
   ...["currency", "bones", "omens"].flatMap((g) => Object.values(priceKeys[g]).map((x) => x.en)),
   ...Object.values(essenceKeys.keys).map((x) => x.en),
+  // 相場の表の品 (原石・系譜のサポートジェム・フラグメント・謎の鍵など。2027-01-01 オーナーのスマホで相場の絵が全部「?」か空の枠 = poe.ninja が届かない。
+  // 名前は手元の控え public/ranking-fallback.json、ブラック 274 の頼み)。クライアントに無い物 (Sanguar の 3 品) は外の絵のまま
+  ...JSON.parse(readFileSync(resolve(ROOT, "public/ranking-fallback.json"), "utf8")).rows.map((x) => x.name),
 ]);
 // 同じ名前の行が複数ある (旧版・イベント品) ので、先に見つけた絵のある行を使う
 const dds = new Map();

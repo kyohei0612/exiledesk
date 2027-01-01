@@ -10,6 +10,7 @@ import { applyNoLogParam, noLog } from "../utils/no-log";
 import { initRecParts } from "../utils/rec-mode";
 import { markFlags } from "./release-flags";
 import { startNoContextMenu } from "../utils/no-context-menu";
+import { startBrokenImgGuard } from "../utils/broken-img";
 // 入っているスイッチを <html> に印 (CSS だけの直しの出し分け。描く前に)
 markFlags();
 import { page, pageTitle, startPages } from "./page";
@@ -32,6 +33,8 @@ if (import.meta.env.DEV) startDevLog(() => page.value);
 // 相場は相場ストアの既定の読み口 (/ranking.json → 控え /ranking-fallback.json、engine.md の相場の節) で入る。/boot.json からは読まない (12-21)
 // ブラウザの右クリックのメニューを出さない (文字を打つ欄は残す、U-38)
 startNoContextMenu();
+// 読めない外の絵の「?」を全画面で出さない (場所の大きさは残す。utils/broken-img.ts、U-13)
+startBrokenImgGuard();
 createApp(WebApp).mount("#app");
 // タブの題は言語に合わせる (web.html の題は日本語の既定。2026-10-10 英語の巡回で見つかった)
 // ページ (使い方・コツ・コース) ごとに題を変える (web/page.ts)
