@@ -131,10 +131,11 @@ export function readSnapshot(): Snapshot | null {
     snap.ranking = snap.ranking.map((r) => ({ ...r, icon: marketArtOf(r.text, r.icon) }));
     snap.leagues = (snap.leagues ?? []).map((l) => ({
       ...l,
-      BaseCurrencyIconUrl: marketArtOf(l.BaseCurrencyText, l.BaseCurrencyIconUrl),
-      ExaltedCurrencyIconUrl: marketArtOf("Exalted Orb", l.ExaltedCurrencyIconUrl),
-      DivineCurrencyIconUrl: marketArtOf("Divine Orb", l.DivineCurrencyIconUrl),
-      ChaosCurrencyIconUrl: marketArtOf("Chaos Orb", l.ChaosCurrencyIconUrl),
+      // 名前は控えの欄から (古い控えに欄が無ければ "" = 外の絵のまま)
+      BaseCurrencyIconUrl: marketArtOf(l.BaseCurrencyText ?? "", l.BaseCurrencyIconUrl),
+      ExaltedCurrencyIconUrl: marketArtOf(l.ExaltedCurrencyText ?? "", l.ExaltedCurrencyIconUrl),
+      DivineCurrencyIconUrl: marketArtOf(l.DivineCurrencyText ?? "", l.DivineCurrencyIconUrl),
+      ChaosCurrencyIconUrl: marketArtOf(l.ChaosCurrencyText ?? "", l.ChaosCurrencyIconUrl),
     }));
     return snap;
   } catch {
