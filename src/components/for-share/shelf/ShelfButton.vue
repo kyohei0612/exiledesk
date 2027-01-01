@@ -27,6 +27,7 @@ import { omenBlock, omenTag as omenTagOf, parseKey } from "../../../services/cra
 import { tr } from "../../../i18n/lang";
 import { cardStopped, MAINT_WORD } from "../../../web/maint";
 import ModalShell from "../../ui/ModalShell.vue";
+import KeepWrap from "../../ui/KeepWrap.vue";
 import StageCurrencyCard from "../../../views/craft-stage/StageCurrencyCard.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -36,7 +37,7 @@ const props = defineProps<{ k: string; omen?: boolean; label?: string; nobadge?:
 const emit = defineEmits<{ pick: [key: string] }>();
 /**
  * 名前を折る所: 「の」の後ろと「(」の前だけ (日本語はどこでも折れて「ヒネコラの髪 / 束」になっていた。2026-10-18 オーナーの UI 点検)。
- * 折れる所が無くて入らない時は、どこでも折る (overflow-wrap: anywhere)
+ * 折れる所が無くて入らない時は、どこでも折る (overflow-wrap: anywhere)。カッコの中 (上級) は 1 かたまり (KeepWrap、iPhone の Chrome で「(」/「上級)」と折れていた 2027-01-01)
  */
 const nameParts = (s: string): string[] => s.split(/(?<=の)|(?= \()/);
 
@@ -197,7 +198,7 @@ onBeforeUnmount(holdCancel);
       <img v-if="imgOk(iconOf(k))" :src="iconOf(k)" alt="" @error="markBroken(iconOf(k))" class="object-contain" :class="bare ? 'h-[34px] w-[34px]' : 'h-9 w-9 pcv:h-[42px] pcv:w-[42px]'" draggable="false" />
       <span v-else class="grid h-9 w-9 place-items-center rounded bg-white/10 text-[16px]">◎</span>
     </span>
-    <span v-if="!bare" class="mt-0.5 flex min-h-[2.5em] items-start justify-center leading-tight"><span class="line-clamp-2 vo:line-clamp-none text-center [overflow-wrap:anywhere] [word-break:keep-all]"><template v-for="(p, i) in nameParts(shownName)" :key="i"><wbr v-if="i" />{{ p }}</template></span></span>
+    <span v-if="!bare" class="mt-0.5 flex min-h-[2.5em] items-start justify-center leading-tight"><span class="line-clamp-2 vo:line-clamp-none text-center [overflow-wrap:anywhere] [word-break:keep-all]"><template v-for="(p, i) in nameParts(shownName)" :key="i"><wbr v-if="i" /><KeepWrap :text="p" /></template></span></span>
     <span v-if="corner" class="absolute right-0.5 top-0.5 rounded bg-black/60 px-1 text-[9px] text-amber-200 vo:text-[10px]">{{ corner }}</span>
     <span v-if="badge && badgeShown" class="absolute rounded bg-black/60 px-1" :class="[badge[2], bare ? 'right-0 top-0 whitespace-nowrap text-[8px] leading-[1.3]' : 'right-0.5 top-0.5 text-[9px] vo:text-[10px]']">{{ tr(badge[1][0], badge[1][1]) }}</span>
     <!-- 止めた札の札 (乗せた時だけ。灰色にしない、U-37b ②) -->

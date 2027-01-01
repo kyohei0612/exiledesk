@@ -34,7 +34,7 @@ import { TIER } from "../../../state/for-share/tier-word";
 import { isPhoneShape } from "../../../utils/phone-shape";
 import { shownModText } from "./base-values";
 import { modRangeInline, modRangeTail } from "./mod-range";
-import { isGenesisModId } from "../mod-list/mod-source";
+import { isGenesisModId } from "../mod-list/mod-source"; import KeepWrap from "../../ui/KeepWrap.vue"; // 数の範囲・カッコの中で折らない (急がない残り 1)
 
 /**
  * minH: 枠の最低の高さ (px)。動画モードの撮影用で、一番長い時の高さを確保して中身は上詰めにする (手ごとに枠が伸び縮みしない)。
@@ -350,7 +350,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
           <span class="shrink-0 text-left leading-tight text-white/45" :class="[tightTier ? 'text-[10px]' : 'text-[11px]', t.ranges.length ? (tightTier ? 'min-w-6' : 'min-w-7') : tightTier ? 'w-6' : 'w-7']">{{ tr("暗黙", "Impl.") }}<span v-if="t.ranges.length" class="block whitespace-nowrap text-[10px] tabular-nums text-white/40">[{{ rangeLabel(t.ranges) }}]</span></span>
           <!-- 入らなければ字を縮めて 1 行、10px でも入らなければ語の切れ目で折る (fit-text.ts、10-26 夜オーナー) -->
           <span v-fit-text="fitOn" class="min-w-0 flex-1 text-center text-rarity-magic">
-            <span :title="t.boosted ? tr('品質で伸びた数値', 'Boosted by quality') : undefined">{{ t.text }}</span>
+            <span :title="t.boosted ? tr('品質で伸びた数値', 'Boosted by quality') : undefined"><KeepWrap :text="t.text" /></span>
             <span v-for="g in t.tags" :key="g" class="ml-1.5 whitespace-nowrap rounded px-1.5 py-px align-middle text-[10px] not-italic" :class="TAG_STYLE[g]!.cls">{{ tagLabel(g) }}</span>
           </span>
           <!-- 暗黙はティアが無いので、値を範囲の中で上下するボタン (MOD の行の ↓ の位置。2026-10-12 オーナー) -->
@@ -420,7 +420,7 @@ useDismiss(() => fracOpen.value, [() => fracEl.value], () => { fracOpen.value = 
             <!-- 未発現も消える候補ならオレンジ (削減のお告げは未発現を MOD レベル 1 で数える E-33。11-06 オーナー「なら冒涜未発現もオレンジになるはず」) -->
             <span v-else-if="r.m.unrevealed" data-unrevealed class="font-sans tracking-wider" :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : 'text-stage-unrevealed [text-shadow:0_0_6px_rgba(140,220,80,0.75)]'" :title="r.text">{{ UNREVEALED_GLYPHS }}</span>
             <span v-else-if="r.shown" :class="isDoomed(r.m) ? 'font-bold text-stage-doomed' : ''" :title="tr('素の値 (上乗せを抜いた値)。小さい数字は品質・効果・聖別で盛った値', 'Base value (without boosts). The small number is the boosted value')">{{ r.text }}<span data-boosted-value class="ml-1 text-[10px] tabular-nums text-stage-boost">({{ r.shown }})</span></span>
-            <span v-else :class="[isDoomed(r.m) ? 'font-bold text-stage-doomed' : '']" :title="r.boosted ? tr(`品質で伸びた数値 (素は ${modText(r.m)})`, `Boosted by quality (base: ${modText(r.m)})`) : undefined">{{ r.inl ?? r.text }}</span>
+            <span v-else :class="[isDoomed(r.m) ? 'font-bold text-stage-doomed' : '']" :title="r.boosted ? tr(`品質で伸びた数値 (素は ${modText(r.m)})`, `Boosted by quality (base: ${modText(r.m)})`) : undefined"><KeepWrap :text="r.inl ?? r.text" /></span>
             <span v-if="r.range && !tagOf(r.m)?.replace && !r.m.unrevealed" data-mod-range class="ml-1 whitespace-nowrap text-[0.85em] tabular-nums opacity-60" :title="tr(`この${TIER}の幅`, 'Range of this tier')">{{ r.range }}</span>
             <span v-if="tagOf(r.m)?.after" data-row-tag-after class="ml-1.5 whitespace-nowrap align-middle font-sans text-[12px] font-bold not-italic" :style="{ color: `rgb(${tagOf(r.m)!.after!.rgb})`, textShadow: `0 0 6px rgba(${tagOf(r.m)!.after!.rgb},0.7)` }" :title="tagOf(r.m)!.after!.title">{{ tagOf(r.m)!.after!.text }}</span>
             <span v-if="look(r.m).tag" class="whitespace-nowrap align-middle text-[10px] opacity-80" :class="modsOnly ? 'st-mo-tag ml-1' : 'ml-1.5'">{{ look(r.m).tag }}</span>
