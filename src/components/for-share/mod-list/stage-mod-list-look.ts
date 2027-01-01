@@ -7,7 +7,6 @@ import { tr } from "../../../i18n/lang";
 import { nameOfKey } from "../../../state/for-share/craft-stage-shelf";
 import { jewelEmotionJa } from "../../../services/htc/patch";
 import { runeToneOf } from "../../../services/craft-stage/mod-list";
-import { flag } from "../../../web/release-flags";
 
 /** エッセンスの段の名前 (英語) → 日本語 */
 const ESS_JA = new Map(Object.values(ESSENCE_KEYS).map((k) => [k.en, k.ja]));
@@ -79,8 +78,8 @@ export function sectionNote(g: string, rune: boolean, jewel: boolean): { short: 
   if (own) return { short: tr("重みはゲーム非公表。コミュニティのデータの目安", "Weights aren't published. Community estimates"), detail: own };
   if (jewel) return { short: tr("重みはゲーム非公表。全部同じ重みの仮", "Weights aren't published. All equal (placeholder)"), detail: jewelWeightNote() };
   if (g === "normal") return { short: tr("重みはゲーム非公表。poe2db の推定", "Weights aren't published. poe2db estimates"), detail: normalWeightNote() };
-  // ブラッド MOD (スイッチ modTabStone の下。見出しの名前を短くして断りはこの札へ、オーナー 12-15「他もと一緒で」)
-  if (g === "blood" && flag("modTabStone")) return { short: tr("重みはゲーム非公表。全部 1000 の仮", "Weights aren't published. All 1000 (placeholder)"), detail: bloodWeightNote() };
+  // ブラッド MOD (見出しの名前を短くして断りはこの札へ、オーナー 12-15「他もと一緒で」)
+  if (g === "blood") return { short: tr("重みはゲーム非公表。全部 1000 の仮", "Weights aren't published. All 1000 (placeholder)"), detail: bloodWeightNote() };
   return null;
 }
 /**

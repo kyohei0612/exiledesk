@@ -31,7 +31,7 @@ import { track } from "./track";
 import { arriveKind, backNav, remember } from "./page-memo";
 import { REC } from "../utils/rec-mode";
 import { holdLeave } from "../state/simulator/tree-room";
-import { postOf, postPage, postQuery, postTitle } from "./post-page"; import { closeExtraPages, tabScreenOf, vaalPage } from "./vaal-page"; import { applyMarket, marketPage, marketQuery } from "./market-page"; import { flag } from "./release-flags";
+import { postOf, postPage, postQuery, postTitle } from "./post-page"; import { closeExtraPages, tabScreenOf, vaalPage } from "./vaal-page"; import { applyMarket, marketPage, marketQuery } from "./market-page";
 
 /** コスメティック = PoE2 で使える PoE1 のスキンの一覧のページ (?page=skins、views/skins/SkinsPage.vue はスキン部長。2026-10-25 オーナー)。開発版だけ (スイッチ skins) */
 export const skinsPage = ref(false);
@@ -288,9 +288,9 @@ export function openSkinsPage(): void {
 }
 /** スキンの一覧のページを閉じてクラフトへ戻る */
 export function closeSkinsPage(): void { skinsPage.value = false; }
-/** ヴァールの天秤 (Web) のページを開く (上のタブの「ヴァールの天秤」、スイッチ vaalGemWeb。U-49g)。閉じるのは vaal-page.ts */
+/** ヴァールの天秤 (Web) のページを開く (上のタブの「ヴァールの天秤」、U-49g)。閉じるのは vaal-page.ts */
 export function openVaalPage(): void { leaveThen("page=vaal", () => { s.hold(null); leaveSubPages(); vaalPage.value = true; }); }
-/** 相場のページを開く (上のタブの「カレンシー相場」、スイッチ marketWeb。U-49h)。閉じるのは market-page.ts */
+/** 相場のページを開く (上のタブの「カレンシー相場」、U-49h)。閉じるのは market-page.ts */
 export function openMarketPage(): void { leaveThen("page=market", () => { s.hold(null); leaveSubPages(); marketPage.value = true; }); }
 /** デイリーのページを閉じてクラフトへ戻る (クラフト画面は隠していただけなので、前の状態のまま) */
 export function closeDailyPage(): void { dailyPage.value = null; }
@@ -406,7 +406,7 @@ function apply(p: string): void {
     if (d) { dailyPage.value = d; return; }
     dailyPage.value = null;
     if (p === "page=skins") { skinsPage.value = true; return; }
-    vaalPage.value = p === "page=vaal" && flag("vaalGemWeb"); marketPage.value = applyMarket(p); if (vaalPage.value || marketPage.value) return;
+    vaalPage.value = p === "page=vaal"; marketPage.value = applyMarket(p); if (vaalPage.value || marketPage.value) return;
     postPage.value = postOf(p); if (postPage.value) return;
     skinsPage.value = false; closeExtraPages();
     if (p.startsWith("course=")) {
