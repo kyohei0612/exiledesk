@@ -23,15 +23,18 @@ function divBlock(html, start) {
 /** 品の札 (newItemPopup) を全部。{ cls, name, lines } */
 export function popups(html) {
   const out = [];
-  const re = /<div class="newItemPopup([^"]*)"/g;
+  // class の前にほかの属性が付いても拾う (2026-12-31 から `<div realm="poe2" class="newItemPopup …">`)。
+  // id の付いた札 (id="craftPopup") は前から拾っていないので今までどおり外す
+  const re = /<div((?:\s+(?!id=|class=)[\w:-]+(?:="[^"]*")?)*)\s+class="newItemPopup([^"]*)"/g;
+  const flavour = /<div\b[^>]*?\sclass="FlavourText/;
   let m;
   while ((m = re.exec(html))) {
     const block = divBlock(html, m.index);
     // 札の味の文 (FlavourText) は行に入れない (効き目の比べに混ざる)
-    let body = block, fi;
-    while ((fi = body.indexOf('<div class="FlavourText')) >= 0) body = body.slice(0, fi) + body.slice(fi + divBlock(body, fi).length);
+    let body = block, fm;
+    while ((fm = flavour.exec(body))) body = body.slice(0, fm.index) + body.slice(fm.index + divBlock(body, fm.index).length);
     const lines = textLines(body);
-    out.push({ cls: m[1].trim().split(/\s+/).filter((c) => /Popup$/.test(c)).join(" "), name: lines[0] ?? "", lines: lines.slice(1) });
+    out.push({ cls: m[2].trim().split(/\s+/).filter((c) => /Popup$/.test(c)).join(" "), name: lines[0] ?? "", lines: lines.slice(1) });
     re.lastIndex = m.index + block.length;
   }
   return out;
