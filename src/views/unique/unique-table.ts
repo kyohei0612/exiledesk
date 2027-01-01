@@ -107,6 +107,15 @@ export function cellSizeOf(url: string): { w: number; h: number } | null {
     return null;
   }
 }
+/**
+ * 自前の絵と外の絵で形 (縦横の比) の違う品 = 見た目が違うので外の絵のまま (01-01、本番の /uniques.json 573 行と
+ * public/unique-art/ の寸法を突き合わせた 24 品。例: Matsya は外 2×4 マス・自前 33×128、フラスコは外が縦・自前が横)
+ */
+const OTHER_SHAPE = new Set([
+  "Rathpith Globe", "Serpent's Lesson", "Deathrattle", "Effigy of Cruelty", "Apep's Supremacy", "Threaded Light", "Carrion Call", "The Eternal Spark",
+  "Lavianga's Spirits", "Cradle of Blood", "Uhtred's Chalice", "Melting Maelstrom", "Olroth's Resolve", "Opportunity", "Blood of the Warrior",
+  "Runeseeker's Call", "Matsya", "Pillar of the Caged God", "Nazir's Judgement", "The Blood Thorn", "The Sentry", "Collapsing Horizon", "Duality", "Ako's Answer",
+]);
 /** カードの絵の高さの上限 (UniqueHoverCard.vue の max-h-36 と同じ) */
 const CARD_ART_MAX = 144;
 
@@ -116,7 +125,7 @@ const CARD_ART_MAX = 144;
  * 同じ名前で絵の違う行 (Grand Spectrum の 3 色など) は外の絵のまま。アプリで画像パックがまだ無い時も外の絵 (パックが来たら替わる)
  */
 function artOf(r: UniqueRow, looks: Map<string, Set<string>>): { icon: string; iconSize: { w: number; h: number } | null } {
-  const own = (looks.get(r.name)?.size ?? 0) <= 1 ? uniqueArt(r.name) : null;
+  const own = (looks.get(r.name)?.size ?? 0) <= 1 && !OTHER_SHAPE.has(r.name) ? uniqueArt(r.name) : null;
   const cell = own ? cellSizeOf(r.icon) : null;
   if (!own || !cell) return { icon: r.icon, iconSize: null };
   const k = Math.min(1, CARD_ART_MAX / cell.h);

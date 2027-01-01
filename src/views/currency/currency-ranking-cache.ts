@@ -14,6 +14,7 @@ import { jaCategory } from "../../i18n/categories-ja";
 import { lang } from "../../i18n/lang";
 import { baseArt } from "../../components/art/base-art";
 import { runeArt } from "../../components/art/rune-art";
+import { marketArtOf } from "../../services/market/ninja-table";
 
 export interface CategoryDisplay {
   id: string;
@@ -126,6 +127,15 @@ export function readSnapshot(): Snapshot | null {
       localStorage.removeItem(CACHE_KEY);
       return null;
     }
+    // 控えの絵は保存した時の URL (前は外の絵) のまま。読む時に相場と同じ順 (自前 → 外) に通し直す (E-07、01-01)
+    snap.ranking = snap.ranking.map((r) => ({ ...r, icon: marketArtOf(r.text, r.icon) }));
+    snap.leagues = (snap.leagues ?? []).map((l) => ({
+      ...l,
+      BaseCurrencyIconUrl: marketArtOf(l.BaseCurrencyText, l.BaseCurrencyIconUrl),
+      ExaltedCurrencyIconUrl: marketArtOf("Exalted Orb", l.ExaltedCurrencyIconUrl),
+      DivineCurrencyIconUrl: marketArtOf("Divine Orb", l.DivineCurrencyIconUrl),
+      ChaosCurrencyIconUrl: marketArtOf("Chaos Orb", l.ChaosCurrencyIconUrl),
+    }));
     return snap;
   } catch {
     /* 壊れていたら無視して普通に取得する */
