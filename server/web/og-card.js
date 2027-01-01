@@ -88,6 +88,22 @@ const T = (c, ja, en) => (c.en ? en : ja);
 const rankWord = (c, r) => (r <= 50 ? T(c, `上位 ${r}%`, `top ${r}%`) : T(c, `下位 ${Math.max(1, 100 - r)}%`, `bottom ${Math.max(1, 100 - r)}%`));
 const luck = (c, r) => (r <= 10 ? T(c, "かなりの強運", "very lucky") : r <= 50 ? T(c, "運がいい方", "lucky") : r <= 90 ? T(c, "運が悪い方", "unlucky") : T(c, "かなりの沼", "very unlucky"));
 const fmt = (n) => n.toLocaleString("en-US");
+/** 字の幅の見積もり (em)。漢字かなは 1、英数はやや広めに見て、はみ出さない側に寄せる */
+const emOf = (s) => [...s].reduce((n, ch) => n + (ch.codePointAt(0) >= 0x2e80 ? 1 : ch === " " ? 0.28 : ch === "·" ? 0.32 : /[A-Z]/.test(ch) ? 0.68 : 0.58), 0);
+/**
+ * ロゴの横の字 (head) をロゴの右の残り (room) に 1 行で収める。ロゴは縮めない (2027-01-01 オーナー: 「スパムシミュレーター · 増強スパム · 上級」で EXILEDESK が切れ、横の字が 2 行に折れた)。
+ * まず字を小さく (min まで)、それでも入らなければ頭の「… · 」を 1 つずつ省く (省いた分は og:description に残る)
+ */
+export function fitHead(head, room = 294, max = 28, min = 20) {
+  let t = head;
+  for (;;) {
+    const px = Math.min(max, Math.floor(room / Math.max(1, emOf(t))));
+    if (px >= min) return { t, px };
+    const i = t.indexOf(" · ");
+    if (i < 0) return { t, px: min };
+    t = t.slice(i + 3);
+  }
+}
 
 function titleOf(c) {
   if (c.uses == null) return "ExileDesk";
@@ -170,6 +186,7 @@ async function cardImage(url, env, c) {
   const logo = await dataUrl(env, url, "/web/icon-192.png");
   const r = c.rank;
   const head = c.head ?? T(c, "カオススパム計算機", "Chaos spam calculator");
+  const headFit = fitHead(head);
   const hit = c.uses != null ? fmt(c.uses) : "?";
   const hitTail = T(c, " 回目で付いた！", " uses to hit!");
   const luckLine = r == null ? "" : c.place ? T(c, `${c.people + 1} 人中 ${c.place} 位`, `#${c.place} of ${c.people + 1}`) : T(c, `${c.people} 人中 ${rankWord(c, r)} の運`, `${rankWord(c, r)} luck of ${c.people}`);
@@ -202,9 +219,9 @@ async function cardImage(url, env, c) {
   ${r != null && r <= 10 ? `<div style="display:flex;position:absolute;left:18px;top:18px;width:1164px;height:594px;border:2px solid rgba(184,115,51,0.75)"></div><div style="display:flex;position:absolute;left:26px;top:26px;width:1148px;height:578px;border:1px solid rgba(184,115,51,0.35)"></div>` : ""}
   <div style="display:flex;flex-direction:column;position:absolute;left:70px;top:36px;width:650px">
     <div style="display:flex;align-items:flex-end">
-      ${logo ? `<img src="${logo}" width="54" height="54" style="margin-right:12px;margin-bottom:2px" />` : ""}
-      <span style="font-family:${cinzel ? "Cinzel" : "Noto Sans JP"};font-size:44px;font-weight:${cinzel ? 600 : 800};letter-spacing:3px;background-image:linear-gradient(180deg, #fff3cf 0%, #f0cf86 38%, #b8873c 62%, #7a5320 100%);background-clip:text;color:transparent">EXILEDESK</span>
-      <span style="font-size:28px;font-weight:500;color:#b9a98a;margin-left:16px;margin-bottom:6px">${esc(head)}</span>
+      ${logo ? `<img src="${logo}" width="54" height="54" style="flex-shrink:0;margin-right:12px;margin-bottom:2px" />` : ""}
+      <span style="flex-shrink:0;font-family:${cinzel ? "Cinzel" : "Noto Sans JP"};font-size:44px;font-weight:${cinzel ? 600 : 800};letter-spacing:3px;background-image:linear-gradient(180deg, #fff3cf 0%, #f0cf86 38%, #b8873c 62%, #7a5320 100%);background-clip:text;color:transparent">EXILEDESK</span>
+      <span style="font-size:${headFit.px}px;font-weight:500;color:#b9a98a;margin-left:16px;margin-bottom:${Math.round(headFit.px * 6 / 28)}px;white-space:nowrap;overflow:hidden">${esc(headFit.t)}</span>
     </div>
     <span style="font-size:30px;font-weight:800;color:#f3e3b5;margin-top:14px">${esc(c.baseName)}</span>
     <span style="font-size:${c.mods.length > 26 ? 24 : 28}px;font-weight:800;color:#8f8fff;margin-top:4px;line-height:1.3">${esc(c.mods)}</span>
