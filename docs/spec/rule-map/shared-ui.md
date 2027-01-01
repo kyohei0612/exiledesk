@@ -88,7 +88,7 @@
 | U-28 | 印 | src/components/for-share/TurnSideways.vue:turn・src/utils/tab-arrive.ts:TabName・src/views/craft-stage/use-tab-fresh.ts:(頭)・src/views/simulator/tree/use-sim-tab-fresh.ts:(頭)・src/web/LeaveConfirm.vue:<template> ほか 2 |
 | U-29 | 口 | — |
 | U-30 | 印 | src/components/ui/Disclosure.vue:<template> |
-| U-31 | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:iM・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/open-shape.ts:OpenShape・src/views/gem-corrupt/ui.ts:TYPE_HERE_CLASS ほか 8 |
+| U-31 | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:marketTab・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/open-shape.ts:OpenShape・src/views/gem-corrupt/ui.ts:TYPE_HERE_CLASS ほか 8 |
 | U-32 | 印 | src/utils/keep-place.ts:scrollSectionTop |
 | U-33 | 印 | src/views/daily/paste-log.ts:(頭)・src/views/simulator/tree/tree-dev-log.ts:(頭)・src/web/dev-log.ts:(頭)・src/web/main.ts:(頭) |
 | U-35 | 印 | scripts/visual-guard-scope.mjs:IGNORE・src/web/ForceUpdateAsk.vue:<template>・src/web/PressPopups.vue:<template>・src/web/WebApp.vue:<template>・src/web/force-update.ts:(頭) ほか 2 |
@@ -120,7 +120,7 @@
 | U-49f | 印 | scripts/build-blog-pages.mjs:FRAME_CSS・scripts/check-emu-frame.mjs:(頭)・src/style.css:<style>・src/styles/emu-frame.css:<style>・src/web/look-mark.ts:EMU_FRAME |
 | U-49g | 印 | scripts/check-vaal-look.mjs:(頭)・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/material-use.ts:(頭)・src/web/MarketWebPage.vue:(頭)・src/web/WebApp.vue:VaalWebPage ほか 33 |
 | U-49h | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:pageTs・src/web/MarketWebPage.vue:(頭)・src/web/WebApp.vue:MarketPage・src/web/look-mark.ts:FORGE_PAGES ほか 5 |
-| U-49i | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:iM・src/web/look-mark.ts:FORGE_PAGES |
+| U-49i | 印 | scripts/check-vaal-look.mjs:(頭)・scripts/check-vaal-look.mjs:marketTab・src/web/look-mark.ts:FORGE_PAGES |
 | U-50 | 印 | src/components/for-share/mod-list/use-name-tip.ts:(頭)・src/styles/vaal-web.css:<style> |
 | U-51 | 印 | src/components/for-share/shelf/CurrencyShelf.vue:foldFlip・src/views/craft-stage/StageBasePicker.vue:<template>・src/views/daily/daily-skin.css:<style> |
 | U-52 | 印 | src/web/WebApp.vue:<template> |

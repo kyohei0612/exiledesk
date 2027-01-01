@@ -8,7 +8,7 @@
 //   ⑧ U1T (12-21): 上のタブ「計算 / お気に入り / 履歴」(VaalWebPage.vue)・タブと段の札は付いて来る (.vw-sticky が sticky)・覚える所はジェム部長の口 vaal-memory だけ (src/web/vaal に localStorage を書かない)
 //   ⑤ 収支の使った数も売れた数も既定は期待値 (r.auto・s.auto、12-23 オーナー「デフォで期待値通りの結果を表示」)、数え方は ledger-exact.ts (帳簿の切り上げた単価 L.ledgerRows の unit・L.ledgerTotals を使わない)。答えの前はジェムの値段だけ (素材・前提は StepInputs.vue、12-23)
 //   ⑥ src/web/vaal/ のファイルは 500 行まで
-// U-49h 相場のタブ (Web) のつなぎ: ⑦ スイッチ marketWeb の下で ?page=market・上のタブ「相場」(ヴァールの天秤の左)・中身はアプリの CurrencyRanking を embedded で (app.md の相場の節)
+// U-49h 相場のタブ (Web) のつなぎ: ⑦ ?page=market・?page=market-unique (スイッチ marketWeb の分かれ道は 01-01 に片付けた)・上のタブ「相場」(ヴァールの天秤の左)・中身はアプリの CurrencyRanking を embedded で (app.md の相場の節)
 // U-31 入れる印: ⑪ まだ打っていない欄は破線の縁 + 「ここに入れる」、触る前の既定の予算は覚えない
 // U-49i コスメのページも印: ⑨ look-mark.ts の FORGE_PAGES に page=skins (天秤・相場と同じ。赤の差し色 data-vaal-web は付けない)
 // 使い方: node scripts/check-vaal-look.mjs   (落ちたら exit 1)
@@ -88,9 +88,14 @@ for (const [f, t] of Object.entries(src)) if (/localStorage/.test(t)) bad.push(`
 
 // ⑦ U-49h
 const pageTs = read("src/web/page.ts"), tabs = read("src/components/for-share/ModeTabs.vue"), mw = read("src/web/MarketWebPage.vue");
-if (!pageTs.includes("marketPage.value = applyMarket(p)") || !read("src/web/market-page.ts").includes('if (!flag("marketWeb") || (p !== "page=market" && p !== "page=market-unique")) return false;') || !pageTs.includes("export function openMarketPage")) bad.push("U-49h ⑦ page.ts に page=market の開き方 (スイッチ marketWeb) が無い");
+// 01-01 にスイッチ marketWeb の分かれ道を片付けた (G-56): applyMarket はスイッチ無しで page=market・page=market-unique を受け、上のタブ「相場」もスイッチ無し
+const marketTs = read("src/web/market-page.ts");
+const applyBody = marketTs.slice(marketTs.indexOf("export function applyMarket"), marketTs.indexOf("export function applyMarket") + 400);
+if (!pageTs.includes("marketPage.value = applyMarket(p)") || !marketTs.includes("export function applyMarket") || !applyBody.includes('if ((p !== "page=market" && p !== "page=market-unique")) return false;') || !pageTs.includes("export function openMarketPage")) bad.push("U-49h ⑦ page.ts・market-page.ts に page=market / page=market-unique の開き方 (applyMarket・openMarketPage) が無い");
 const iM = tabs.indexOf('data-mode-tab="market"'), iV = tabs.indexOf('data-mode-tab="vaal"');
-if (iM < 0 || iV < 0 || iM > iV || !tabs.includes("flag('marketWeb')")) bad.push("U-49h ⑦ 上のタブ「相場」がヴァールの天秤の左に無い (スイッチ marketWeb の下)");
+const marketTab = iM < 0 ? "" : tabs.slice(tabs.lastIndexOf("<button", iM), tabs.indexOf("</button>", iM));
+if (iM < 0 || iV < 0 || iM > iV || !marketTab.includes("openMarketPage()")) bad.push("U-49h ⑦ 上のタブ「相場」がヴァールの天秤の左に無い / 押して openMarketPage を開かない");
+if (/flag\(\s*["'](marketWeb|vaalGemWeb)["']\s*\)/.test(tabs + marketTs + pageTs)) bad.push("U-49h ⑦ 片付けたスイッチ marketWeb / vaalGemWeb をまだ見ている (名前は release-flags から消えた)");
 if (!mw.includes(`<CurrencyRanking embedded :unique-on="flag('uniqueWeb')" v-model:tab="marketTab" />`) || !mw.includes("closeMarketPage")) bad.push("U-49h ⑦ MarketWebPage.vue が CurrencyRanking を embedded で置いていない / 戻るが無い");
 
 // ⑨ U-49i
