@@ -334,45 +334,50 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
 
 /**
  * 訪問者の数 (画面の「本日の訪問者」。2026-10-11 オーナー「1 時間ごとに 9 時からの累積」、10-15 から訪問の回数 = 同じ人の 2 回目も数える。12-29 から数える元は D1 の記録、Y-61)。1 時間おきの cron で 1 回だけ数えて KV に置き、
- * 画面は /boot.json に乗せて受け取る (来た人ごとにサーバーへ聞かない)。昨日の分は日が変わった時に 1 回だけ数える。書くのは 1 時間に 1 回
+ * 画面は /boot.json に乗せて受け取る (来た人ごとにサーバーへ聞かない)。昨日の分は日が変わった時に 1 回だけ数える。書くのは 1 時間に 1 回 (見張りの材料の鍵 visitors-watch と合わせて 2 回、Y-44b)
  */
 const VISITORS_KEY = "visitors";
-// 訪問の急な減りの見張り (Y-44b、visit-watch.ts) の材料も同じ KV の行に置く (書きは今までどおり 1 時間に 1 回): ph = 昨日・一昨日・7 日前の 1 時間ごと (日が変わった時に 1 回だけ数える)、
-// cum = 今日の毎時に配った数、warned = 控えた日 (同じ日は 1 回だけ)
+interface Visitors { today: number; since: string; at: string; yesterday: number | null; yesterdayFor: string | null }
+/**
+ * 訪問の急な減りの見張り (Y-44b、visit-watch.ts) の材料は別の鍵に置く (visitors の行は /boot.json が誰にでもそのまま配るので、5 つの欄のまま)。
+ * ph = 昨日・一昨日・7 日前の 1 時間ごと (日が変わった時に 1 回だけ数える)、cum = 今日の毎時に配った帯の数、warned = 控えた日 (同じ日は 1 回だけ)。書きは 1 時間に 1 回
+ */
+const VISITORS_WATCH_KEY = "visitors-watch";
 const PAST_DAYS = [1, 2, 7];
-interface Visitors { today: number; since: string; at: string; yesterday: number | null; yesterdayFor: string | null; ph?: Array<number[] | null>; cum?: Array<number | null>; warned?: string | null }
+interface VisitorsWatch { for: string; ph: Array<number[] | null>; cum: Array<number | null>; warned: string | null }
 export async function updateVisitors(env: Env, now = new Date(), count: (since: string, until: string) => Promise<number | null> = (s, u) => visitsBetween(env, s, u)): Promise<void> {
   const y = yesterdayJst(now, true);
   const floor = env.STATS_SINCE ?? "";
   const since = y.since < floor ? floor : y.since;
   const prev = (await env.LIVE.get(VISITORS_KEY, "json")) as Visitors | null;
   const today = await count(since, now.toISOString());
-  const same = prev?.yesterdayFor === y.since;
-  let ph = same ? prev?.ph : undefined;
+  // 帯の数を先に置く (見張りが落ちても帯は止めない)
+  if (today != null) {
+    let yesterday = prev?.yesterdayFor === y.since ? prev.yesterday : null;
+    if (yesterday == null) {
+      const ys = new Date(new Date(y.since).getTime() - 86400e3).toISOString();
+      yesterday = await count(ys < floor ? floor : ys, y.since);
+    }
+    await env.LIVE.put(VISITORS_KEY, JSON.stringify({ today, since: y.since, at: now.toISOString(), yesterday, yesterdayFor: y.since } satisfies Visitors));
+  }
+  // 比べる「今日」は帯に配る数 (today が読めない時は帯が止まるので、それも控える)
+  await watchVisitors(env, now, y.since, today).catch((e) => console.warn("visitors-watch:", String(e).slice(0, 160)));
+}
+async function watchVisitors(env: Env, now: Date, day: string, today: number | null): Promise<void> {
+  const prev = (await env.LIVE.get(VISITORS_WATCH_KEY, "json")) as VisitorsWatch | null;
+  const same = prev?.for === day;
+  let ph = same ? prev.ph : undefined;
   if (!ph || !ph[0]) {
-    const day = Date.parse(y.since);
-    ph = await Promise.all(PAST_DAYS.map((n) => visitsByHour(env, new Date(day - n * 86400e3).toISOString())));
+    const d = Date.parse(day);
+    ph = await Promise.all(PAST_DAYS.map((n) => visitsByHour(env, new Date(d - n * 86400e3).toISOString())));
   }
-  const yh = ph[0] ?? null;
-  let yesterday = same ? prev.yesterday : null;
-  if (yesterday == null) {
-    const ys = new Date(new Date(y.since).getTime() - 86400e3).toISOString();
-    yesterday = yh && ys >= floor ? yh.reduce((n, v) => n + v, 0) : await count(ys < floor ? floor : ys, y.since);
-  }
-  const hours = (now.getTime() - Date.parse(y.since)) / 3600e3;
-  const cum = same ? [...(prev?.cum ?? [])] : [];
+  const hours = (now.getTime() - Date.parse(day)) / 3600e3;
+  const cum = same ? [...prev.cum] : [];
   if (today != null) cum[Math.floor(hours)] = today;
   const cumOut = Array.from({ length: cum.length }, (_, i) => cum[i] ?? null);
-  // 比べる「今日」は帯に配る数 (today が読めない時は帯が止まるので、それも控える)
-  const warn = prev?.warned === y.since ? null : visitDrop({ today, hours, cum: cumOut, past: ph });
-  if (warn) await alert(env, `visits:${y.since.slice(0, 10)}`, warn, fetch, now);
-  const warned = warn ? y.since : (prev?.warned ?? null);
-  if (today == null) {
-    // 帯の数は前のまま (今までどおり)。控えた日だけ残す
-    if (warn && prev) await env.LIVE.put(VISITORS_KEY, JSON.stringify({ ...prev, warned } satisfies Visitors));
-    return;
-  }
-  await env.LIVE.put(VISITORS_KEY, JSON.stringify({ today, since: y.since, at: now.toISOString(), yesterday, yesterdayFor: y.since, ph, cum: cumOut, warned } satisfies Visitors));
+  const warn = prev?.warned === day ? null : visitDrop({ today, hours, cum: cumOut, past: ph });
+  if (warn) await alert(env, `visits:${day.slice(0, 10)}`, warn, fetch, now);
+  await env.LIVE.put(VISITORS_WATCH_KEY, JSON.stringify({ for: day, ph, cum: cumOut, warned: warn ? day : (prev?.warned ?? null) } satisfies VisitorsWatch));
 }
 
 export default {

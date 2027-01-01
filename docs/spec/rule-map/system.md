@@ -47,7 +47,7 @@
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
 | Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |
 | Y-44 | 印 | server/live/src/gates.ts:Num・server/live/src/monitor.ts:ALERT_TTL |
-| Y-44b | 印 | server/live/src/index.ts:PAST_DAYS・server/live/src/logs.ts:visitsByHour・server/live/src/visit-watch.ts:(頭)・tests/visit-watch.test.ts:(頭) |
+| Y-44b | 印 | server/live/src/index.ts:VISITORS_KEY・server/live/src/index.ts:VISITORS_WATCH_KEY・server/live/src/logs.ts:visitsByHour・server/live/src/visit-watch.ts:(頭)・tests/visit-watch.test.ts:(頭) |
 | Y-45 | 印 | scripts/daily-roll.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:dailyLine・server/live/src/ai-review.ts:(頭) |
 | Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT・scripts/report-inflow.mjs:(頭) |
 | Y-46 | 印 | scripts/admin/discord-req.mjs:(頭)・server/live/src/discord.ts:(頭)・server/live/src/discord.ts:DISCORD_CRON・server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num ほか 2 |
