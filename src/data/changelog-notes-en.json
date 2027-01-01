@@ -1,4 +1,8 @@
 {
+  "1.0.63": [
+    "Fixed shared images sometimes missing the item art or cutting off the logo.",
+    "Fixed mod values breaking across lines and \"?\" help text getting cut off at the bottom of the screen on phones."
+  ],
   "1.0.62": [
     "Added \"Show unusable\" to the shelf in the emulator and simulator. Turn it on to also list items you can't use on the current item, grayed out, with the reason why.",
     "Fixed images on the currency prices page and elsewhere sometimes showing as \"?\" (mainly on phones). Also fixed the missing Divine Orb icon in shared recipe images."
