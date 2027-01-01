@@ -6,13 +6,14 @@
 // 割合・費用はサーバーで回さない (Y-01): シェアを押した時に画面が POST /r/new に一緒に送った card (recipe-share.js) を D1 の recipe_shares.card から読む。card の無い古い行は名前とベースだけ
 import { WEB_LIMITS } from "./limits.js";
 import { ImageResponse } from "workers-og";
-import { dataUrl, esc, font, pngSize } from "./og-card.js";
+import { dataUrl, esc, font, orbArt, orbOf, pngSize } from "./og-card.js";
 
 const MAX_MODS = WEB_LIMITS.recipeCardMods.v, SHOW_MODS = 4; // Y-35 (limits.js)
 const num = (v, max) => { const n = Number(v); return v != null && v !== "" && Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
 const str = (v, n) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
 
 /** 画面から来た card を読める形だけにする (変な値は捨てる)。何も残らなければ null。D1 にはこの結果の JSON を置く */
+const DIVINE_ART = "Currency_CurrencyModValues";
 export function cleanCard(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const c = {};
@@ -26,7 +27,8 @@ export function cleanCard(raw) {
   const p = num(raw.p, 100); if (p != null) c.p = Math.round(p * 10) / 10;
   const n = num(raw.n, 100000); if (n != null && n >= 1) c.n = Math.round(n);
   const cost = num(raw.c, 1e7); if (cost != null) c.c = Math.round(cost * 100) / 100;
-  if (typeof raw.o === "string" && /^https:\/\/web\.poecdn\.com\/[^"'<>\s]{1,400}$/.test(raw.o)) c.o = raw.o;
+  // o = 神聖のオーブの絵 (Y-35)。自分の絵の名前 (画面の /base-art/<名>.webp から) か古い poecdn の URL (og-card.js の orbOf)
+  const o = orbOf(raw.o); if (o) c.o = o;
   // s (手の数) は 10-28 に絵から外した (オーナー「手は意味わかんないから無くしていい」)。送られても捨てる
   return Object.keys(c).length ? c : null;
 }
@@ -152,7 +154,8 @@ export async function recipeCardImage(url, env, c) {
     dataUrl(env, url, "/og-art/_ui-ihead-rare-m.png"),
     dataUrl(env, url, "/og-art/_ui-ihead-rare-r.png"),
     dataUrl(env, url, "/og-art/_ui-isep-rare.png"),
-    c.orb ? dataUrl(env, c.orb) : Promise.resolve(null),
+    // 費用はいつも神なので、o が無くても自分の神の絵 (前は poecdn の URL の時だけ出て、画面が自分の絵を送るようになってから抜けていた)
+    orbArt(env, url, c.orb, DIVINE_ART),
     ...(TI.corners ? ["tl", "tr", "bl", "br"].map((n) => dataUrl(env, url, `/og-art/_ui-sel-${n}.png`)) : [null, null, null, null]),
   ]);
   const kicker = T(c, "クラフトレシピ", "Craft recipe");

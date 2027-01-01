@@ -38,7 +38,7 @@
 | Y-32b | 印 | src/views/daily/daily-share.ts:SHARE_TAGS_JA |
 | Y-33 | 印 | scripts/keep-prev-assets.mjs:(頭) |
 | Y-34 | 印 | src/web/pwa.ts:(頭) |
-| Y-35 | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-card.js:(頭)・server/web/recipe-card.js:MAX_MODS・server/web/recipe-share.js:(頭)・server/web/recipe-share.js:ID ほか 2 |
+| Y-35 | 印 | server/web/limits.js:WEB_LIMITS・server/web/og-card.js:OWN_ORB・server/web/recipe-card.js:(頭)・server/web/recipe-card.js:MAX_MODS・server/web/recipe-card.js:o ほか 4 |
 | Y-35b | 印 | server/web/limits.js:WEB_LIMITS・server/web/recipe-share.js:ID |
 | Y-40 | 印 | scripts/poe2db-daily.mjs:checkMarket・server/live/src/index.ts:one |
 | Y-41 | 印 | scripts/build-market-fallback.mjs:(頭)・scripts/dev-ranking-fallback.mjs:(頭)・src/services/market/ranking.ts:(頭) |

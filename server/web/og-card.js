@@ -9,8 +9,32 @@ import { ImageResponse } from "workers-og";
 import { readDaily, dailySharePage, dailyCardImage } from "./daily-card.js";
 import { readBox, boxCardImage } from "./box-card.js";
 
-const CHAOS_ICON = "https://web.poecdn.com//gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/c0ca392a78/CurrencyRerollRare.png";
 const PEOPLE = 100;
+
+/**
+ * Y-35 カードのカレンシーの絵は自分の絵 (public/og-art の png = base-art の webp を png にした物。satori は WebP を読めない)。
+ * 外の CDN (web.poecdn.com) は読めない時があるので、来た URL からも自分の絵を先に探す (ブラック 274、2027-01-01)。
+ * o に来るのは画面の iconOf: Web は /base-art/<名>.webp、アプリは画像パックの URL (… base-art%5C<名>.webp)、古い画面・パックの無いアプリは poecdn の URL
+ */
+const OWN_ORB = /base-art(?:\/|\\|%2F|%5C)([A-Za-z0-9_]{1,80})\.webp$/i;
+const CDN_ORB = /^https:\/\/web\.poecdn\.com\/[^"'<>\s]{1,400}$/;
+/** 受けた o → 自分の絵の名前 (og-art の <名>) か poecdn の URL。どちらでもなければ null */
+export function orbOf(o) {
+  if (typeof o !== "string") return null;
+  const own = OWN_ORB.exec(o)?.[1];
+  if (own) return own;
+  if (/^[A-Za-z0-9_]{1,80}$/.test(o)) return o;
+  return CDN_ORB.test(o) ? o : null;
+}
+/** カレンシーの絵の data URL。自分の絵 → (古い poecdn の URL なら) 同じ名前の自分の絵 → その URL → 既定の自分の絵 (fallback = og-art の <名>) */
+export async function orbArt(env, url, o, fallback) {
+  const cdn = o && o.startsWith("https://");
+  const name = cdn ? `Currency_${/\/([A-Za-z0-9_]{1,80})\.png$/.exec(o)?.[1] ?? ""}` : o;
+  return (name && name !== "Currency_" ? await dataUrl(env, url, `/og-art/${name}.png`) : null)
+    ?? (cdn ? await dataUrl(env, o) : null)
+    ?? (fallback ? await dataUrl(env, url, `/og-art/${fallback}.png`) : null);
+}
+export const CHAOS_ART = "Currency_CurrencyRerollRare";
 
 /** 文字の中身を HTML に入れる時のエスケープ */
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -55,7 +79,7 @@ function readCard(get) {
     head: get("h") ? cut(get("h"), 40) : null,
     people: num(get("p"), 1000) || PEOPLE,
     place: num(get("q"), 1001) || null,
-    orb: /^https:\/\/web\.poecdn\.com\/[^"'<>\s]{1,400}$/.test(get("o") ?? "") ? get("o") : null,
+    orb: orbOf(get("o")),
   };
 }
 
@@ -141,7 +165,7 @@ async function cardImage(url, env, c) {
   const k = size ? Math.min(2.4, 380 / size.w, 440 / size.h) : 1;
   const aw = size ? Math.round(size.w * k) : 300, ah = size ? Math.round(size.h * k) : 300;
   const ax = 930 - aw / 2, ay = 290 - ah / 2;
-  const orb = await dataUrl(env, c.orb ?? CHAOS_ICON);
+  const orb = await orbArt(env, url, c.orb, CHAOS_ART);
   // 左上のロゴはサイトの上の帯と同じ (アプリのアイコン + Cinzel の金の EXILEDESK)。前は Noto Sans の平たい字だった (2026-10-18 オーナー「旧エグザイルデスクじゃね？のっぺりしてる」)
   const logo = await dataUrl(env, url, "/web/icon-192.png");
   const r = c.rank;
