@@ -108,8 +108,9 @@ export function cellSizeOf(url: string): { w: number; h: number } | null {
   }
 }
 /**
- * 自前の絵と外の絵で形 (縦横の比) の違う品 = 見た目が違うので外の絵のまま (01-01、本番の /uniques.json 573 行と
- * public/unique-art/ の寸法を突き合わせた 24 品。例: Matsya は外 2×4 マス・自前 33×128、フラスコは外が縦・自前が横)
+ * 自前の絵と外の絵で形 (縦横の比) の違う品。絵は自前のまま (外の絵が届かない端末でも出す方が先、ブラック 274 01-01) で、
+ * カードだけ外のマス数に合わせず自前の絵そのものの比で描く (01-01、本番の /uniques.json 573 行と public/unique-art/ の寸法を
+ * 突き合わせた 24 品。例: Matsya は外 2×4 マス・自前 33×128、フラスコは外が縦・自前が横)
  */
 const OTHER_SHAPE = new Set([
   "Rathpith Globe", "Serpent's Lesson", "Deathrattle", "Effigy of Cruelty", "Apep's Supremacy", "Threaded Light", "Carrion Call", "The Eternal Spark",
@@ -121,13 +122,15 @@ const CARD_ART_MAX = 144;
 
 /**
  * 絵 (A-19b。棚の絵と同じ順、01-01 オーナー「たてて」): 自前の絵 (uniqueArt、クライアントの絵) → 無い物だけサーバーの行の外の絵。
- * 自前にするのは外の絵のマス数が読める物だけで、カードは外の絵と同じ大きさ (マス × 47px、高さ 144px まで) で描く (iconSize)。
+ * カードは外の絵と同じ大きさ (マス × 47px、高さ 144px まで) で描く (iconSize)。形の違う品 (OTHER_SHAPE) と外のマス数が読めない物は
+ * 自前の絵そのものの大きさ (長い辺 128px、max-h-36 の中) で描く (iconSize なし)。
  * 同じ名前で絵の違う行 (Grand Spectrum の 3 色など) は外の絵のまま。アプリで画像パックがまだ無い時も外の絵 (パックが来たら替わる)
  */
 function artOf(r: UniqueRow, looks: Map<string, Set<string>>): { icon: string; iconSize: { w: number; h: number } | null } {
-  const own = (looks.get(r.name)?.size ?? 0) <= 1 && !OTHER_SHAPE.has(r.name) ? uniqueArt(r.name) : null;
-  const cell = own ? cellSizeOf(r.icon) : null;
-  if (!own || !cell) return { icon: r.icon, iconSize: null };
+  const own = (looks.get(r.name)?.size ?? 0) <= 1 ? uniqueArt(r.name) : null;
+  if (!own) return { icon: r.icon, iconSize: null };
+  const cell = OTHER_SHAPE.has(r.name) ? null : cellSizeOf(r.icon);
+  if (!cell) return { icon: own, iconSize: null };
   const k = Math.min(1, CARD_ART_MAX / cell.h);
   return { icon: own, iconSize: { w: Math.round(cell.w * k), h: Math.round(cell.h * k) } };
 }
