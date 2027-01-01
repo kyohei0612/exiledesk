@@ -2,7 +2,7 @@
  * cur.js — 記事の本文のカレンシー名に名前と動きの札を付ける (記事編集長、2026-12-06、post.md P-26)。
  * scripts/build-blog-pages.mjs が /blog/cur.js に写す。運営の記事 (<article>) と人の記事 (<article class="ugc">、/blog/u-mine.js が読み込む) の両方。
  * 中身 /blog/cur-<言語>.json は scripts/_blog-cur-data.mjs (ジンのデータ currency-hover-{ja,en}.json の名前と説明だけ)。
- * 名前は点線の下線と前に小さな絵 (相場の絵、オーナー 12-06 夜「アイコンも付けてくれ分かりづらい」)。マウスを乗せる・押す (スマホ)・Tab で札、外を押す・Esc で閉じる。本文は JS 無しでもそのまま読める。
+ * 名前は点線の下線と前に小さな絵 (自分のサイトの /base-art/ の絵、オーナー 12-06 夜「アイコンも付けてくれ分かりづらい」。読めない絵は外す)。マウスを乗せる・押す (スマホ)・Tab で札、外を押す・Esc で閉じる。本文は JS 無しでもそのまま読める。
  */
 (function () {
   var art = document.querySelector("article");
@@ -22,6 +22,8 @@
     });
     var texts = [];
     for (var t = walk.nextNode(); t; t = walk.nextNode()) texts.push(t);
+    // 読めなかった絵は外す (壊れた絵の「?」を出さない)。名前の字はそのまま
+    var drop = function () { var s = this.getAttribute("src"); rows.forEach(function (r) { if (r[3] === s) r[3] = ""; }); this.remove(); };
     var found = 0;
     texts.forEach(function (t) {
       var s = t.nodeValue, m, last = 0, frag = null;
@@ -36,7 +38,7 @@
         w.setAttribute("aria-haspopup", "dialog");
         w.setAttribute("data-cur", String(byName[m[1]]));
         var ic = rows[byName[m[1]]][3];
-        if (ic) { var im = document.createElement("img"); im.className = "curi"; im.src = ic; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; w.appendChild(im); }
+        if (ic) { var im = document.createElement("img"); im.className = "curi"; im.src = ic; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.onerror = drop; w.appendChild(im); }
         w.appendChild(document.createTextNode(m[0]));
         frag.appendChild(w);
         last = m.index + m[0].length;
@@ -74,7 +76,7 @@
       card.setAttribute("role", "dialog");
       card.setAttribute("aria-label", r[0][0]);
       var head = el("b", r[0][0]);
-      if (r[3]) { var hi = document.createElement("img"); hi.src = r[3]; hi.alt = ""; head.insertBefore(hi, head.firstChild); }
+      if (r[3]) { var hi = document.createElement("img"); hi.onerror = drop; hi.src = r[3]; hi.alt = ""; head.insertBefore(hi, head.firstChild); }
       card.appendChild(head);
       r[1].forEach(function (line) { card.appendChild(el("p", line)); });
       (r[2] || []).forEach(function (g) {

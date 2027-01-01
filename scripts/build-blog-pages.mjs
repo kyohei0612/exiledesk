@@ -21,7 +21,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bundleEntry } from "./_bundle-ts.mjs";
 import { titleCard } from "./_blog-og.mjs";
-import { curData, curIcons } from "./_blog-cur-data.mjs";
+import { curData } from "./_blog-cur-data.mjs";
 import { thumbJs } from "./_blog-thumb-build.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -346,7 +346,7 @@ cpSync(resolve(ROOT, "scripts/_blog-client.js"), resolve(OUT, "blog", "blog.js")
 // 記事の中のカレンシー名に名前と動きの札 (P-26): /blog/cur.js・/blog/cur-{ja,en}.json。運営の記事は頭の <script>、人の記事は u-mine.js が読み込む
 {
   cpSync(resolve(ROOT, "scripts/_blog-cur.js"), resolve(OUT, "blog", "cur.js"));
-  const cur = curData(ROOT, await curIcons(ROOT));
+  const cur = curData(ROOT);
   for (const l of ["ja", "en"]) writeFileSync(resolve(OUT, "blog", `cur-${l}.json`), JSON.stringify(cur[l]));
   // 人の記事の読むページ (web の Worker が描く) には u-mine.js の後ろから読み込む (Worker を変えずに済む)
   writeFileSync(resolve(OUT, "blog", "u-mine.js"), `${readFileSync(resolve(OUT, "blog", "u-mine.js"), "utf8")}\n(function () { var s = document.createElement("script"); s.src = "/blog/cur.js"; s.defer = true; document.head.appendChild(s); })();\n`);
