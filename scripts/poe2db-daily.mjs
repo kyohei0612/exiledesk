@@ -29,6 +29,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { argOf } from "./_poe2db-common.mjs";
+import { popups } from "./_poe2db-card.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -84,6 +85,7 @@ function dailyLine() {
   if (rec.crawlExit != null && rec.crawlExit !== 0) bad.push(`取り exit ${rec.crawlExit}`);
   if (!rec.sum && !rec.crashed) bad.push("diff.json が無い");
   if (rec.sum?.failed > 0) bad.push(`取れなかった頁 ${rec.sum.failed}`);
+  if (rec.sum?.noCard?.bad) bad.push(`札の読めない頁 ${rec.sum.noCard.now}${rec.sum.noCard.prev != null ? ` (前 ${rec.sum.noCard.prev})` : ""}`);
   const mk = rec.market?.alerts.length ? `・相場 ⚠ ${rec.market.alerts.length}` : "";
   if (bad.length) return `poe2db × (${MD} ${bad.join("・")}${rec.notice ? `、${rec.notice}` : ""})${mk}`;
   const n = rec.sum.total;
@@ -94,7 +96,7 @@ function dailyLine() {
 /**
  * progress/poe2db-daily-last.json の形:
  * { date, finishedAt (ISO), finishedLocal ("MM-DD HH:MM"), ok, crawlExit (--no-crawl は null), diffTotal (diff.json が無ければ null),
- *   failedPages, cantCompare, market: { league, ageH, items, alerts[] } | null, notice (置き場 | null), line, running? }
+ *   failedPages, cantCompare, noCardPages: { now, pages, prev, bad } | null, market: { league, ageH, items, alerts[] } | null, notice (置き場 | null), line, running? }
  * running = { date, startedAt } は回っている最中だけ (始めに前の回の中身へ足し、終わりに消える)。
  */
 function writeLast() {
@@ -109,6 +111,7 @@ function writeLast() {
     diffTotal: rec.sum ? rec.sum.total : null,
     failedPages: rec.sum ? rec.sum.failed : null,
     cantCompare: rec.sum ? rec.sum.cantCompare : null,
+    noCardPages: rec.sum?.noCard ?? null,
     market: rec.market ? { league: rec.market.league, ageH: rec.market.ageH, items: rec.market.items, alerts: rec.market.alerts } : null,
     notice: rec.notice,
     line,
@@ -166,7 +169,38 @@ export function summarizeDiff(dir) {
   if (man) lines.push(`- 取り: 品 ${man.counts?.items ?? Object.keys(man.items ?? {}).length}・取れなかった頁 ${failed}・無い頁 ${notFound}`);
   const match = lastLine(resolve(ROOT, dir, "logs/5-match.log"));
   if (match) lines.push(`- ${match} (match.md)`);
-  return { total, cantCompare, failed, prevDates: [...prevDates].map((p) => p.match(/\d{4}-\d{2}-\d{2}/)?.[0]).filter(Boolean), lines };
+  const noCard = noCardCheck(dir, diff.items?.prev);
+  if (noCard) lines.push(`- 札の読めない品の頁: 今 ${noCard.now}/${noCard.pages}${noCard.prev != null ? `・前 ${noCard.prev}` : ""}${noCard.bad ? " ⚠ 頁の形が変わった? (読み手 _poe2db-card.mjs を見る)" : ""}`);
+  return { total, cantCompare, failed, noCard, prevDates: [...prevDates].map((p) => p.match(/\d{4}-\d{2}-\d{2}/)?.[0]).filter(Boolean), lines };
+}
+
+/**
+ * 品の頁で札 (newItemPopup) が 1 枚も読めない頁の数 (2027-01-01)。
+ * 12-31 に頁の開きタグが変わって読み手が 1780 頁中 1760 頁で札を拾えなくなり、前の日と比べた差が膨らんだ
+ * (docs/org/emulator/notes/2027-01-01-poe2db-reader-fix.md)。前も今も読めない日は差 0 で ○ になってしまうので、
+ * 差とは別に「今が前より NO_CARD_JUMP 頁以上多い」か「品の頁の NO_CARD_RATE を超える」で × にする (12-30 までは 0)。
+ */
+const NO_CARD_JUMP = 20;
+const NO_CARD_RATE = 0.05;
+function countNoCard(crawlDir) {
+  const man = readJson(resolve(ROOT, crawlDir, "manifest.json"));
+  if (!man?.items) return null;
+  let none = 0, pages = 0;
+  for (const it of Object.values(man.items)) {
+    const p = it?.file && resolve(DC, it.file);
+    if (!p || !existsSync(p)) continue;
+    pages++;
+    if (popups(readFileSync(p, "utf8")).length === 0) none++;
+  }
+  return { none, pages };
+}
+function noCardCheck(dir, prevDate) {
+  const now = countNoCard(dir);
+  if (!now || !now.pages) return null;
+  const pd = String(prevDate ?? "").match(/\d{4}-\d{2}-\d{2}/)?.[0];
+  const prev = pd ? countNoCard(`data-cache/poe2db-crawl-${pd}`) : null;
+  const bad = (prev ? now.none - prev.none >= NO_CARD_JUMP : false) || now.none > now.pages * NO_CARD_RATE;
+  return { now: now.none, pages: now.pages, prev: prev ? prev.none : null, bad };
 }
 
 // ---- 3. 相場のリーグ (/ranking.json だけ) ----
@@ -278,6 +312,7 @@ async function main() {
   else {
     if (sum.cantCompare) alerts.push("前の写しと比べられない所がある (diff.md を見る)");
     if (sum.failed > 0) alerts.push(`取れなかった頁 ${sum.failed} (次の日の差が膨らむので manifest.json の failed を見る)`);
+    if (sum.noCard?.bad) alerts.push(`札の読めない品の頁 ${sum.noCard.now}/${sum.noCard.pages} (前 ${sum.noCard.prev ?? "-"})。頁の形が変わって読み手 scripts/_poe2db-card.mjs が札を拾えていない疑い。差の数は当てにならない`);
   }
   if (rec.crawlExit) alerts.push(`poe2db-crawl-all が exit ${rec.crawlExit}`);
   const diffTotal = sum?.total ?? 0;

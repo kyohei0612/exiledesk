@@ -15,7 +15,7 @@
  *   (cd data-cache/client-export-art && npx pathofexile-dat) && node scripts/build-base-art-from-client.mjs
  */
 import * as loaders from "../node_modules/pathofexile-dat/dist/cli/bundle-loaders.js";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -111,7 +111,14 @@ Object.assign(map, {
   "Crimson Iron": "Currency_Forge_CrimsonIron", "Scarlet Hide": "Currency_Forge_ScarletHide", "Vermilion Gold": "Currency_Forge_VermilionGold",
   "Bloodvial of Komaki": "Currency_Forge_BloodvialKomaki", "Bloodvial of Eldra": "Currency_Forge_BloodvialEldra", "Bloodvial of Rithva": "Currency_Forge_BloodvialRithva",
 });
-writeFileSync(resolve(ROOT, "src/components/art/base-art.json"), JSON.stringify(map, null, 1) + "\n");
+// 今の表にあってクライアントの表に名前が無い物 (1.0 で名前が替わった・消えた旧版のベース = Armoured Vest・Sword Spear ほか 15、
+// 2027-01-01 ジン) は、絵のファイルが残っていれば今の行を残す (作り直しで今ある絵を表から消さない)
+const ART = resolve(ROOT, "src/components/art/base-art.json");
+const before = existsSync(ART) ? JSON.parse(readFileSync(ART, "utf8")) : {};
+const kept = Object.entries(before).filter(([n, id]) => !map[n] && existsSync(join(OUT, `${id}.webp`)));
+for (const [n, id] of kept) map[n] = id;
+if (kept.length) console.log(`クライアントに無いので今の行を残した: ${kept.length} (${kept.slice(0, 8).map(([n]) => n).join(", ")})`);
+writeFileSync(ART, JSON.stringify(map, null, 1) + "\n");
 const missing = [...want].filter((n) => !map[n]);
 console.log(`DDS の形式: ${[...formats].map(([k, v]) => `${k || "旧形式"}=${v}`).join(" ")}`);
 console.log(`ベース ${Object.keys(map).length} / ${want.size} 件、絵 ${done.size} 枚 (失敗 ${fail}、絵の無いベース ${missing.length}${missing.length ? ": " + missing.slice(0, 8).join(", ") : ""})`);
