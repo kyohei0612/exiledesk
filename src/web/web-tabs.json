@@ -4,8 +4,8 @@
     { "stop": "emu", "tab": "hand", "word": "エミュ", "ja": "エミュレーター", "en": "Emulator", "sub": "エミュの画面・スパムシミュ", "flag": null, "page": null, "screen": null },
     { "stop": "sim", "tab": "sim", "word": "シミュ", "ja": "シミュレーター", "en": "Simulator", "sub": "シミュレーターの木", "flag": null, "page": null, "screen": null },
     { "stop": "daily", "tab": "daily", "word": "デイリー", "ja": "デイリー", "en": "Daily", "sub": "クラフトチャレンジ", "flag": null, "page": null, "screen": null },
-    { "stop": "market", "tab": "market", "word": "相場", "ja": "カレンシー相場", "en": "Currency Market", "sub": "相場のページ", "flag": "marketWeb", "page": "page=market", "screen": "market" },
-    { "stop": "vaal", "tab": "vaal", "word": "天秤", "ja": "ヴァールの天秤", "en": "Vaal Scales", "sub": "ジェムコラプトの賭け", "flag": "vaalGemWeb", "page": "page=vaal", "screen": "vaal" },
+    { "stop": "market", "tab": "market", "word": "相場", "ja": "カレンシー相場", "en": "Currency Market", "sub": "相場のページ", "flag": null, "page": "page=market", "screen": "market" },
+    { "stop": "vaal", "tab": "vaal", "word": "天秤", "ja": "ヴァールの天秤", "en": "Vaal Scales", "sub": "ジェムコラプトの賭け", "flag": null, "page": "page=vaal", "screen": "vaal" },
     { "stop": "skins", "tab": "skins", "word": "コスメ", "ja": "コスメティック", "en": "Cosmetics", "sub": "PoE1 のスキンの一覧", "flag": null, "page": "page=skins", "screen": "skins" }
   ]
 }
