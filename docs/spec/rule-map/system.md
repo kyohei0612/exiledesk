@@ -5,7 +5,7 @@
 
 ## 数え
 
-- 紙の行 98 (印 78・口 20・表 0)。印のある行 86・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
+- 紙の行 99 (印 79・口 20・表 0)。印のある行 87・**紙だけ (印なのにコードの印が無い) 0**・**コードだけ (紙に無い行の名前) 0 か所 0 種類**
 
 ## 行
 
@@ -47,6 +47,7 @@
 | Y-43b | 印 | server/live/src/feedback.ts:MAX_TEXT・server/live/src/feedback.ts:Limited・server/live/src/feedback.ts:TREE_STOP_BURST・server/live/src/gates.ts:Num・server/live/src/index.ts:limited ほか 5 |
 | Y-43c | 印 | scripts/admin/fake.mjs:seedFeedback・scripts/admin/read.mjs:WATCH_MIN・server/live/src/feedback.ts:ID_KEY |
 | Y-44 | 印 | server/live/src/gates.ts:Num・server/live/src/monitor.ts:ALERT_TTL |
+| Y-44b | 印 | server/live/src/index.ts:PAST_DAYS・server/live/src/logs.ts:visitsByHour・server/live/src/visit-watch.ts:(頭)・tests/visit-watch.test.ts:(頭) |
 | Y-45 | 印 | scripts/daily-roll.mjs:(頭)・scripts/poe2db-daily.mjs:(頭)・scripts/poe2db-daily.mjs:dailyLine・server/live/src/ai-review.ts:(頭) |
 | Y-45b | 印 | scripts/post-ai-review.mjs:LIMIT・scripts/report-inflow.mjs:(頭) |
 | Y-46 | 印 | scripts/admin/discord-req.mjs:(頭)・server/live/src/discord.ts:(頭)・server/live/src/discord.ts:DISCORD_CRON・server/live/src/discord.ts:MAX_CALLS・server/live/src/gates.ts:Num ほか 2 |

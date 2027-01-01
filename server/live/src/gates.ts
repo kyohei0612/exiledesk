@@ -30,6 +30,12 @@ export const LIMITS = {
   // 異常の控え (monitor.ts)
   alertOnceSec: { v: 6 * 3600, unit: "秒", rule: "Y-44", what: "異常の控え: 同じ物を 1 回だけ控える間" },
   alertKeepSec: { v: 2 * 86400, unit: "秒", rule: "Y-44", what: "異常の控え (KV alertlog:) を残す" },
+  // 訪問の急な減り (visit-watch.ts)。線は 10-19〜12-31 の 74 日の記録で 0 回になる所 (前日比だけだと急に伸びた日の次の日に鳴った)
+  visitDropFromHours: { v: 3, unit: "時間", rule: "Y-44b", what: "訪問の急な減り: 9:00 から見始めるまで" },
+  visitDropRatio: { v: 0.5, unit: "倍", rule: "Y-44b", what: "訪問の急な減り: 今日ここまでが相手 (昨日・一昨日・7 日前の同じ時刻までの真ん中) のこれ未満で控える" },
+  visitDropMinBase: { v: 100, unit: "訪問", rule: "Y-44b", what: "訪問の急な減り: 相手がこれ未満の時は比べない" },
+  visitZeroHours: { v: 3, unit: "時間", rule: "Y-44b", what: "訪問の途切れ: 直近のこの間が 0 件で控える" },
+  visitZeroMinBase: { v: 20, unit: "訪問", rule: "Y-44b", what: "訪問の途切れ: 相手の同じ間がこれ未満の時は見ない" },
   // D1 の整理 (logs-prune.ts)
   logsLimitBytes: { v: 4e8, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: これを超えたら" },
   logsTargetBytes: { v: 3.6e8, unit: "バイト", rule: "Y-66", what: "D1 の記録の整理: ここまで下げる" },

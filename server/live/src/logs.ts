@@ -39,6 +39,25 @@ export async function visitsBetween(env: Env, since: string, until: string): Pro
   } catch (e) { console.warn("visitsBetween:", String(e).slice(0, 160)); return null; }
 }
 
+/**
+ * 訪問の数を 1 時間ごと (since から 24 本、UTC の時で切る。9:00 JST = 0:00 UTC なので日の境と揃う)。数え方は visitsBetween と同じ。
+ * 訪問の急な減りの相手 (Y-44b、visit-watch.ts) に、日が変わった時に昨日と 7 日前の分を 1 回だけ数える。読めなければ null
+ */
+export async function visitsByHour(env: Env, since: string): Promise<number[] | null> {
+  if (!env.LOGS) return null;
+  const s = Date.parse(since), until = new Date(s + 86400e3).toISOString();
+  try {
+    const r = await env.LOGS.prepare(`SELECT substr(at, 1, 13) AS h, coalesce(sum((length(body) - length(replace(body, '"k":"visit"', ''))) / 11), 0) AS n FROM logs WHERE day >= ? AND day <= ? AND at >= ? AND at < ? AND app = 'web' AND body LIKE '%"k":"visit"%' GROUP BY h`)
+      .bind(jstDay(new Date(since)), jstDay(new Date(until)), since, until).all<{ h: string; n: number }>();
+    const out = Array.from({ length: 24 }, () => 0);
+    for (const row of r.results ?? []) {
+      const i = Math.floor((Date.parse(`${row.h}:00:00Z`) - s) / 3600e3);
+      if (i >= 0 && i < 24) out[i] += Number(row.n);
+    }
+    return out;
+  } catch (e) { console.warn("visitsByHour:", String(e).slice(0, 160)); return null; }
+}
+
 /** その日のまとまりを JSONL で (1 行 1 まとまり。受け取った時刻と国を頭に足す) */
 export async function dayLogs(env: Env, day: string): Promise<string> {
   if (!env.LOGS) return "";

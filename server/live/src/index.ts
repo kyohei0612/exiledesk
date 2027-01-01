@@ -34,7 +34,8 @@ import { fetchYoutube, fetchYoutubeAvatars, type Latest, youtubeChannels } from 
 import { getImage, MAX_IMAGES, notifyImagesDiscord, parseImages, pruneImages, saveImages } from "./feedback-images";
 import { allowIp, allowTreeStop, FEEDBACK_ID_RE, isTreeStopBug, getFeedback, getReplies, listFeedback, notifyDiscord, parseFeedback, versionTag, saveFeedback, saveReply, type Feedback } from "./feedback";
 import { DATASET, parseBatch, sql, writeEvents } from "./events";
-import { dayLogs, saveLog, visitsBetween } from "./logs";
+import { dayLogs, saveLog, visitsBetween, visitsByHour } from "./logs";
+import { visitDrop } from "./visit-watch";
 import { pruneLogsDaily } from "./logs-prune";
 import { alert, reqLog, yesterdayJst } from "./monitor";
 import { DISCORD_CRON, pullDiscord, pullDiscordNow } from "./discord";
@@ -336,20 +337,42 @@ async function handle(req: Request, env: Env, ctx: ExecutionContext, url: URL): 
  * 画面は /boot.json に乗せて受け取る (来た人ごとにサーバーへ聞かない)。昨日の分は日が変わった時に 1 回だけ数える。書くのは 1 時間に 1 回
  */
 const VISITORS_KEY = "visitors";
-interface Visitors { today: number; since: string; at: string; yesterday: number | null; yesterdayFor: string | null }
-async function updateVisitors(env: Env, now = new Date()): Promise<void> {
+// 訪問の急な減りの見張り (Y-44b、visit-watch.ts) の材料も同じ KV の行に置く (書きは今までどおり 1 時間に 1 回): ph = 昨日・一昨日・7 日前の 1 時間ごと (日が変わった時に 1 回だけ数える)、
+// cum = 今日の毎時に配った数、warned = 控えた日 (同じ日は 1 回だけ)
+const PAST_DAYS = [1, 2, 7];
+interface Visitors { today: number; since: string; at: string; yesterday: number | null; yesterdayFor: string | null; ph?: Array<number[] | null>; cum?: Array<number | null>; warned?: string | null }
+export async function updateVisitors(env: Env, now = new Date(), count: (since: string, until: string) => Promise<number | null> = (s, u) => visitsBetween(env, s, u)): Promise<void> {
   const y = yesterdayJst(now, true);
   const floor = env.STATS_SINCE ?? "";
   const since = y.since < floor ? floor : y.since;
   const prev = (await env.LIVE.get(VISITORS_KEY, "json")) as Visitors | null;
-  const today = await visitsBetween(env, since, now.toISOString());
-  if (today == null) return;
-  let yesterday = prev?.yesterdayFor === y.since ? prev.yesterday : null;
+  const today = await count(since, now.toISOString());
+  const same = prev?.yesterdayFor === y.since;
+  let ph = same ? prev?.ph : undefined;
+  if (!ph || !ph[0]) {
+    const day = Date.parse(y.since);
+    ph = await Promise.all(PAST_DAYS.map((n) => visitsByHour(env, new Date(day - n * 86400e3).toISOString())));
+  }
+  const yh = ph[0] ?? null;
+  let yesterday = same ? prev.yesterday : null;
   if (yesterday == null) {
     const ys = new Date(new Date(y.since).getTime() - 86400e3).toISOString();
-    yesterday = await visitsBetween(env, ys < floor ? floor : ys, y.since);
+    yesterday = yh && ys >= floor ? yh.reduce((n, v) => n + v, 0) : await count(ys < floor ? floor : ys, y.since);
   }
-  await env.LIVE.put(VISITORS_KEY, JSON.stringify({ today, since: y.since, at: now.toISOString(), yesterday, yesterdayFor: y.since } satisfies Visitors));
+  const hours = (now.getTime() - Date.parse(y.since)) / 3600e3;
+  const cum = same ? [...(prev?.cum ?? [])] : [];
+  if (today != null) cum[Math.floor(hours)] = today;
+  const cumOut = Array.from({ length: cum.length }, (_, i) => cum[i] ?? null);
+  // 比べる「今日」は帯に配る数 (today が読めない時は帯が止まるので、それも控える)
+  const warn = prev?.warned === y.since ? null : visitDrop({ today, hours, cum: cumOut, past: ph });
+  if (warn) await alert(env, `visits:${y.since.slice(0, 10)}`, warn, fetch, now);
+  const warned = warn ? y.since : (prev?.warned ?? null);
+  if (today == null) {
+    // 帯の数は前のまま (今までどおり)。控えた日だけ残す
+    if (warn && prev) await env.LIVE.put(VISITORS_KEY, JSON.stringify({ ...prev, warned } satisfies Visitors));
+    return;
+  }
+  await env.LIVE.put(VISITORS_KEY, JSON.stringify({ today, since: y.since, at: now.toISOString(), yesterday, yesterdayFor: y.since, ph, cum: cumOut, warned } satisfies Visitors));
 }
 
 export default {
