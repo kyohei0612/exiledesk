@@ -41,12 +41,12 @@ function onClear(): void {
         <span class="vw-dim">{{ tr("押すと前回の値段で開く", "Opens with your last prices") }}</span>
       </div>
       <p v-if="!recentRows.length" class="vw-dim">{{ tr("まだありません。計算のタブでジェムを選ぶと、ここに並びます。", "Nothing yet. Gems you pick in Calculate appear here.") }}</p>
-      <table v-else class="vw-tbl vw-tbl-h">
+      <table v-else class="vw-tbl vw-tbl-h vw-tbl-recent">
         <tbody>
           <tr v-for="r in recentRows" :key="r.en">
             <td><button type="button" data-ui="vaal-hist-gem" class="vw-gem-btn" @click="props.v.openGem(r.gem!)">{{ nameOf(r.gem!) }}</button></td>
             <td class="vw-dim">{{ fmtWhen(r.at) }}</td>
-            <td class="vw-num">
+            <td class="vw-num vw-hist-acts">
               <button type="button" class="vw-lnk" data-ui="vaal-hist-open" @click="props.v.openGem(r.gem!)">{{ tr("開く", "Open") }}</button>
               <button type="button" class="vw-star" :class="{ on: isFav(r.en) }" :title="tr('お気に入り', 'Favorite')" data-ui="vaal-hist-fav" @click="toggleFav(r.en)">{{ isFav(r.en) ? "★" : "☆" }}</button>
             </td>
@@ -63,7 +63,7 @@ function onClear(): void {
       <p v-if="!rows.length" class="vw-dim">{{ tr("まだありません。「収支をつける」で「この収支を履歴に残す」を押すと、ここに並びます。", "Nothing yet. Press “Save to history” in Track results to keep a result here.") }}</p>
       <template v-else>
         <div class="overflow-x-auto">
-          <table class="vw-tbl vw-tbl-h">
+          <table class="vw-tbl vw-tbl-h vw-tbl-saved">
             <thead>
               <tr><th>{{ byGem ? tr("最後", "Last") : tr("日", "Date") }}</th><th>{{ byGem ? tr("ジェム", "Gem") : tr("ジェム · 道", "Gem · route") }}</th><th>{{ tr("回数", "Tries") }}</th><th>{{ tr("収支", "Profit") }}</th><th v-if="!byGem" /></tr>
             </thead>
@@ -71,8 +71,8 @@ function onClear(): void {
               <tr v-for="r in rows" :key="r.id">
                 <td class="vw-dim">{{ fmtWhen(r.at, false) }}</td>
                 <td>{{ gemOf(r.en) ? nameOf(gemOf(r.en)!) : r.en }}<div class="vw-dim">{{ routeLabel(r.route) }}<template v-if="r.sockets === 2"> · {{ tr("2 ソケット", "2 sockets") }}</template><template v-if="r.otherCost"> · {{ tr("その他経費", "Other costs") }} {{ tidyMoney(`${r.otherCost.v} ${currencyJa(r.otherCost.c)}`) }}</template></div></td>
-                <td class="vw-num">{{ r.attempts }}</td>
-                <td class="vw-num" :class="evClass(r.profit)">{{ pl(r.profit) }}</td>
+                <td class="vw-num" :data-k="tr('回数', 'Tries')">{{ r.attempts }}</td>
+                <td class="vw-num" :data-k="tr('収支', 'Profit')" :class="evClass(r.profit)">{{ pl(r.profit) }}</td>
                 <td class="vw-num"><button type="button" class="vw-x" :title="tr('この行を消す', 'Remove')" data-ui="vaal-hist-remove" @click="removeHistory(r.id)">×</button></td>
               </tr>
             </tbody>
@@ -80,15 +80,15 @@ function onClear(): void {
               <tr v-for="s in sum.byGem" :key="s.en">
                 <td class="vw-dim">{{ fmtWhen(s.lastAt, false) }}</td>
                 <td>{{ gemOf(s.en) ? nameOf(gemOf(s.en)!) : s.en }}<div class="vw-dim">{{ s.count }} {{ tr("回の記録", "records") }}</div></td>
-                <td class="vw-num">{{ s.attempts }}</td>
-                <td class="vw-num" :class="evClass(s.profit)">{{ pl(s.profit) }}</td>
+                <td class="vw-num" :data-k="tr('回数', 'Tries')">{{ s.attempts }}</td>
+                <td class="vw-num" :data-k="tr('収支', 'Profit')" :class="evClass(s.profit)">{{ pl(s.profit) }}</td>
               </tr>
             </tbody>
             <tbody>
               <tr class="vw-tot">
                 <td>{{ tr("合計", "Total") }}</td><td>{{ sum.count }} {{ tr("回の記録", "records") }}</td>
-                <td class="vw-num">{{ sum.attempts }}</td>
-                <td class="vw-num" :class="evClass(sum.profit)">{{ pl(sum.profit) }}</td><td v-if="!byGem" />
+                <td class="vw-num" :data-k="tr('回数', 'Tries')">{{ sum.attempts }}</td>
+                <td class="vw-num" :data-k="tr('収支', 'Profit')" :class="evClass(sum.profit)">{{ pl(sum.profit) }}</td><td v-if="!byGem" />
               </tr>
             </tbody>
           </table>

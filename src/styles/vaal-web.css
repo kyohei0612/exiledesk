@@ -392,3 +392,29 @@
 /* 収支の下の大きな数は幅を先に取る (数の桁で横の説明が動き、折り返しが替わっていた) */
 [data-vaal-web] .vw-sum > div:nth-of-type(1) { flex: 0 0 13rem; }
 [data-vaal-web] .vw-sum > div:nth-of-type(2) { flex: 0 0 10rem; }
+/* 01-02 オーナー (アプリ 1.0.41 の前の照らし): 見た目だけ。値段や数を打っても高さと幅は変わらない (中身の行数は今まで通り) */
+/* 5 収支の表: 同じ行の名前・数・欄を 1 行目の字の並びでそろえる (下の小さな行は場所を取ったまま下に付く)。スマホは札の組み替えなので効かない */
+[data-vaal-web] .vw-tbl-fixed td { vertical-align: baseline; }
+/* 3 「▾ 閉じる」「▸ 直す」は折らない */
+[data-vaal-web] .vw-sum-btn { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 767px) {
+  /* 1 最近見たジェム: 名前の下の行に 日時 (左) と 開く・☆ (右) を 1 行で */
+  [data-vaal-web] .vw-tbl-recent tbody td.vw-hist-acts { flex-direction: row; align-items: center; justify-content: flex-end; }
+  /* 2 残した収支: 見出しの行 (日だけが出ていた) は出さず、回数・収支は札の小見出し (data-k)。列の幅は行と合計でそろえる */
+  [data-vaal-web] .vw-tbl-saved thead { display: none; }
+  [data-vaal-web] .vw-tbl-saved tbody tr { grid-template-columns: minmax(0, 1fr) 3rem 5rem 1.25rem; }
+  [data-vaal-web] .vw-tbl-saved tbody td.vw-num { align-items: flex-end; text-align: right; }
+  [data-vaal-web] .vw-tbl-saved tbody td:nth-child(5)::before { margin-bottom: 2px; font-size: 11px; content: "\00a0"; } /* × を数の行にそろえる (小見出しと同じ高さを空ける) */
+  [data-vaal-web] .vw-tbl-saved tbody tr.vw-tot { grid-template-columns: minmax(0, 1fr) 3rem 5rem 1.25rem; }
+  [data-vaal-web] .vw-tbl-saved tr.vw-tot td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  [data-vaal-web] .vw-tbl-saved tr.vw-tot td:nth-child(2) { grid-column: 1; grid-row: 2; color: var(--exile-color-text-tertiary); font-weight: 400; }
+  [data-vaal-web] .vw-tbl-saved tr.vw-tot td:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+  [data-vaal-web] .vw-tbl-saved tr.vw-tot td:nth-child(4) { grid-column: 3; grid-row: 1 / span 2; }
+  /* 4 他の結果の表: 棒を細く・列の見出しは折ってよい形にして、結果の名前に幅を譲る */
+  [data-vaal-web] .vw-out { font-size: 11px; }
+  [data-vaal-web] .vw-out .vw-pbar { width: 20px; }
+  [data-vaal-web] .vw-out th { font-size: 11px; white-space: normal; }
+  [data-vaal-web] .vw-out th, [data-vaal-web] .vw-out td { padding-left: 6px; }
+  [data-vaal-web] .vw-out:not(.vw-out-s) th:nth-child(3) { width: 2.75rem; } /* 回数の列 (見出しは 2 行に折れてよい) */
+  [data-vaal-web] .vw-out:not(.vw-out-s) th:nth-child(4) { width: 4.25rem; } /* 収支の分の列 */
+}
