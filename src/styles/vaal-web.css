@@ -418,3 +418,9 @@
   [data-vaal-web] .vw-out:not(.vw-out-s) th:nth-child(3) { width: 2.75rem; } /* 回数の列 (見出しは 2 行に折れてよい) */
   [data-vaal-web] .vw-out:not(.vw-out-s) th:nth-child(4) { width: 4.25rem; } /* 収支の分の列 */
 }
+/* 01-02 ブラック: 幅 392 以下のジェムの値段の行は、欄 + 単位 + 「ここに入れる」の場所で札の右へはみ出していた (360 の日本語で 30px)。
+   「ここに入れる / ここで直す」は欄の下 (出品なし・トレードへの行の空いた左) に重ね、場所を取らない (出ても消えても何も動かない)。393 からは今まで通り */
+@media (max-width: 392px) {
+  [data-vaal-web] .vw-row .vw-moneyin { position: relative; }
+  [data-vaal-web] .vw-row .vw-moneyin > .vw-slot { position: absolute; top: 100%; left: 0; margin-top: 10px; }
+}
