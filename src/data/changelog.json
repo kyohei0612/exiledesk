@@ -1,5 +1,23 @@
 [
  {
+  "v": "1.0.64",
+  "date": "2027-01-02",
+  "items": [
+   {
+    "kind": "",
+    "area": "",
+    "text": "カレンシー相場の表で、「取引の推奨」が途中で折れないようにし、分類の名前が切れないようにしました",
+    "en": "The currency price table no longer breaks \"Trade in\" values across lines, and category names are no longer cut off"
+   },
+   {
+    "kind": "",
+    "area": "",
+    "text": "ヴァールの天秤で、スマホの表や値段の箱のはみ出しと、値段を入れた時に箱の高さが変わるのを直しました",
+    "en": "Vaal Scales: fixed tables and price boxes overflowing on phones, and a box changing height while you enter prices"
+   }
+  ]
+ },
+ {
   "v": "1.0.63",
   "date": "2027-01-01",
   "items": [
@@ -712,36 +730,6 @@
     "area": "",
     "text": "ルーンフォージ版のベースの暗黙を 1.0 に合わせました",
     "en": "Updated the Rune Forge version's base implicits to 1.0"
-   }
-  ]
- },
- {
-  "v": "1.0.24",
-  "date": "2026-12-18",
-  "items": [
-   {
-    "kind": "",
-    "area": "",
-    "text": "ユニーク「Seven-League Step」を追加しました。記事の投稿の後に「X にポスト」を出すようにしました",
-    "en": "Added the unique Seven-League Step. After posting an article, the Post on X button is now always shown"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "1.0 の部位で、エッセンスの追加ダメージがルーンの上の数値に乗るようにしました",
-    "en": "On 1.0 item classes, an Essence's added damage now scales with the rune bonus"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "取引所の検索で、29 個の MOD が違う MOD を探していたのを直しました",
-    "en": "Fixed trade search: 29 modifiers were searching for the wrong modifier"
-   },
-   {
-    "kind": "",
-    "area": "",
-    "text": "ベルトのチャームスロットの暗黙 (固定の行) を 12 本に戻しました",
-    "en": "Restored the Charm Slots implicit on 12 belt bases"
    }
   ]
  }

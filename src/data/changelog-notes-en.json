@@ -1,4 +1,8 @@
 {
+  "1.0.64": [
+    "The currency price table no longer breaks \"Trade in\" values across lines, and category names are no longer cut off",
+    "Vaal Scales: fixed tables and price boxes overflowing on phones, and a box changing height while you enter prices"
+  ],
   "1.0.63": [
     "Fixed shared images sometimes missing the item art or cutting off the logo.",
     "Fixed mod values breaking across lines and \"?\" help text getting cut off at the bottom of the screen on phones."
