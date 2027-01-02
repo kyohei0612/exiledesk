@@ -38,7 +38,7 @@
 | A-30 | 印 | src/web/release-flags.ts:RELEASED・src/web/vaal/VaalAppPage.vue:<template>・src/web/vaal/VaalWebPage.vue:<template>・src/web/vaal/use-vaal-web.ts:(頭) |
 | A-31 | 印 | scripts/check-gem-math.mjs:r・scripts/check-gem-math.mjs:byId・scripts/check-gem-math.mjs:most・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/ledger-stage.ts:ledgerCounts ほか 19 |
 | A-31s | 印 | scripts/check-gem-fav.mjs:DIMS・scripts/check-gem-math-reset.mjs:q2・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/gem-list.ts:SOCKET_PLANS・src/views/gem-corrupt/gem-sockets.ts:(頭) ほか 26 |
-| A-31b | 印 | scripts/check-gem-math.mjs:byId・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:buy23・src/web/vaal/StepPrices.vue:b23 |
+| A-31b | 印 | scripts/check-gem-math.mjs:byId・src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:(頭)・src/views/gem-corrupt/useGemCorrupt.ts:buy23・src/web/vaal/StepPrices.vue:b23Kind |
 | A-32 | 印 | scripts/check-gem-math.mjs:P5・scripts/check-gem-math.mjs:byId・src/views/gem-corrupt/buy23-line.ts:(頭)・src/views/gem-corrupt/model-probs.ts:qualityTopShare・src/views/gem-corrupt/model-probs.ts:crystalHitLevel ほか 4 |
 | A-33 | 印 | scripts/check-gem-math.mjs:byId・server/live/src/market/ninja.ts:(頭)・server/live/src/market/ninja.ts:PAY_IDS・server/live/src/market/ninja.ts:NinjaRow・server/live/src/market/ninja.ts:payRows ほか 43 |
 | A-34 | 印 | src/styles/vaal-web.css:<style>・src/views/gem-corrupt/buy23-line.ts:buy23Line・src/views/gem-corrupt/gem-sources.ts:(頭)・src/views/gem-corrupt/gem-sources.ts:GemSaleApi・src/views/gem-corrupt/model-counts.ts:outcomeCounts ほか 32 |

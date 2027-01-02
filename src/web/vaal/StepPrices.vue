@@ -97,15 +97,28 @@ const none = (k: SaleKey): boolean => g.unlisted.value[k] === true;
  * 品質 23% を買って結晶の境目 (A-31b、オーナー 12-25「両方作る」の案 A)。23% の行の下に 1 行。
  * 「境目 8.13 神 (これより安ければ買って結晶で黒字) · 今 5 神 = 安い」。23% か完成品が空・出品なしの時は出さない (g.buy23 が null)
  */
+const b23Kind = (k: "cheap" | "near" | "high"): string => (k === "cheap" ? tr("安い", "cheap") : k === "near" ? tr("ほぼ境目", "near the line") : tr("高い", "expensive"));
+/** 境目の 1 行の字 (line = 境目の字・無ければ null = 境目なし、price = 今の 23% の字) */
+function b23Line(line: string | null, price: string, kind: string): string {
+  const cc = materialDataName("crystal");
+  const head = line != null
+    ? tr(`境目 ${line} (これより安ければ買って結晶で黒字)`, `Break-even ${line} (cheaper = buying + ${cc} pays)`)
+    : tr("境目なし (いくらで買っても買って結晶は赤字)", `No break-even (buying + ${cc} loses at any price)`);
+  return `${head} · ${tr(`今 ${price} = ${kind}`, `now ${price} = ${kind}`)}`;
+}
 const b23 = computed(() => {
   const b = g.buy23.value;
   if (!b) return null;
-  const kind = b.kind === "cheap" ? tr("安い", "cheap") : b.kind === "near" ? tr("ほぼ境目", "near the line") : tr("高い", "expensive");
-  const cc = materialDataName("crystal");
-  const head = b.line > 0
-    ? tr(`境目 ${fair(b.line)} (これより安ければ買って結晶で黒字)`, `Break-even ${fair(b.line)} (cheaper = buying + ${cc} pays)`)
-    : tr("境目なし (いくらで買っても買って結晶は赤字)", `No break-even (buying + ${cc} loses at any price)`);
-  return { text: `${head} · ${tr(`今 ${fair(b.price)} = ${kind}`, `now ${fair(b.price)} = ${kind}`)}`, cls: `is-${b.kind}` };
+  return { text: b23Line(b.line > 0 ? fair(b.line) : null, fair(b.price), b23Kind(b.kind)), cls: `is-${b.kind}` };
+});
+/**
+ * 境目の字が出ても消えても・安い / 高いが替わっても 23% の箱の高さを変えない (オーナー「入力しても１ｍｍもずれないでほしい」、01-02 ブラック):
+ * 一番長くなる字 (数は 4 桁 + 小数 + カオス、種類は一番長い「ほぼ境目」) を見せずに同じ升に重ね、その行数を先に取る (vw-slot)
+ */
+const b23Sizers = computed(() => {
+  const w = tr("9,999.99 カオス", "9,999.99 chaos");
+  const k = b23Kind("near");
+  return [b23Line(w, w, k), b23Line(null, w, k)];
 });
 /** 要約の数は読む字 (欄は換算のずれだけ消した 9 桁のまま)。高貴で打った値を神で出すと「8.99703557 神」と出ていた (12-22 総当たり2、I と同じ形) */
 const shortNum = (x: number | null): string => (x == null ? "—" : tidyMoney(String(shownNum(x))));
@@ -142,7 +155,7 @@ const sumText = computed(() =>
     </div>
     <div class="vw-rows">
       <div v-for="row in SALE_ROWS" :key="row.key" class="vw-row" :class="{ 'vw-jumped': jumped === row.key }" :data-vaal-sale-row="row.key">
-        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small><component :is="v.app.row" v-if="v.app?.row" :v="v" :row-key="row.key" /><small v-if="row.key === 'quality23'" class="vw-b23" :class="b23 ? b23.cls : 'vw-keep-hidden'" :aria-hidden="!b23" data-vaal-buy23>{{ b23 ? b23.text : "\u00a0" }}</small></div>
+        <div class="vw-row-l">{{ row.label }}<small>{{ row.condition }} · {{ socketCondition(g.sockets.value) }}</small><component :is="v.app.row" v-if="v.app?.row" :v="v" :row-key="row.key" /><small v-if="row.key === 'quality23'" class="vw-b23 vw-slot" :class="b23?.cls" data-vaal-buy23><span v-for="(t, i) in b23Sizers" :key="i" class="vw-keep-hidden" aria-hidden="true">{{ t }}</span><span :class="{ 'vw-keep-hidden': !b23 }" :aria-hidden="!b23">{{ b23 ? b23.text : "\u00a0" }}</span></small></div>
         <label><span class="sr-only">{{ row.label }} {{ tr("の値段", "price") }}</span><span class="vw-moneyin" :class="{ 'vw-need': needOf(row.key) }"><NumStep v-model="saleModel[row.key].value" width="w-28" placeholder-text="—" /><!-- 10 桁でも端が切れない幅 (w-24 = 82px で切れた、12-22 3 回目の確かめ) --><UnitPick :model-value="curOf(row.key)" :ui="`vaal-sale-cur=${row.key}`" :label="`${row.label} ${tr('の単位', 'currency')}`" @update:model-value="setSaleCur(row.key, $event)" /><span class="vw-slot" :aria-hidden="!needOf(row.key) && jumped !== row.key"><b class="vw-need-tag" :class="{ 'vw-keep-hidden': !needOf(row.key) }">{{ tr("ここに入れる", "Type here") }}</b><b class="vw-need-tag" :class="{ 'vw-keep-hidden': needOf(row.key) || jumped !== row.key }">{{ tr("ここで直す", "Edit here") }}</b></span></span></label><!-- まだ入っていない値段は入れる印 (U-31、打った値段は覚えて普通の見た目) --><!-- 欄の名前は label で包んで付ける (③ UX の 12) -->
         <span class="vw-row-acts">
         <button type="button" class="vw-trade vw-none" :class="{ on: none(row.key) }" :aria-pressed="none(row.key)" :data-ui="`vaal-sale-none=${row.key}`" :title="tr('トレードに 1 件も無い時に押す。買う道は外し、作る道ではできても売れない物として数える (値段を打つと外れる)', 'Press when there are none on trade. Routes that buy it are left out; when you make one it counts as unsellable (typing a price clears this)')" @click="g.setSaleNone?.(row.key, !none(row.key))">{{ tr("出品なし", "Not listed") }}</button>

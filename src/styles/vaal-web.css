@@ -424,3 +424,5 @@
   [data-vaal-web] .vw-row .vw-moneyin { position: relative; }
   [data-vaal-web] .vw-row .vw-moneyin > .vw-slot { position: absolute; top: 100%; left: 0; margin-top: 10px; }
 }
+/* 01-02 ブラック: 品質 23% の境目の 1 行は、一番長い字の行数を先に取る (StepPrices.vue の b23Sizers を同じ升に重ねる)。打っても箱の高さが変わらない */
+[data-vaal-web] .vw-row-l small.vw-b23.vw-slot { display: grid; }
