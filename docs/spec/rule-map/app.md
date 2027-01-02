@@ -24,7 +24,7 @@
 | A-15 | 印 | src/components/currency/RankingTable.vue:<template>・src/views/currency/currency-ranking-cache.ts:(頭) |
 | A-16 | 印 | src/services/market/ninja-table.ts:NinjaEconomy・src/views/CurrencyRanking.vue:errorJa・src/views/CurrencyRanking.vue:<template> |
 | A-17 | 印 | src/api/poe2scout/history.ts:ItemTrend・src/components/currency/RankingTable.vue:props・src/views/currency/PriceDetail.vue:props・src/views/currency/ninja-economy.ts:(頭)・src/views/currency/price-history.ts:(頭) ほか 3 |
-| A-17b | 印 | server/live/src/market/uniques.ts:(頭)・src/components/currency/RankingTable.vue:props・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:selected・src/views/CurrencyRanking.vue:<template> ほか 7 |
+| A-17b | 印 | server/live/src/market/uniques.ts:(頭)・src/components/currency/RankingTable.vue:props・src/components/currency/RankingTable.vue:<template>・src/main.ts:(頭)・src/views/CurrencyRanking.vue:selected ほか 9 |
 | A-17c | 印 | scripts/check-app-unique.mjs:(頭)・src/components/currency/CategorySidebar.vue:props・src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:emit・src/components/currency/RankingTable.vue:onStar ほか 10 |
 | A-18 | 印 | src/api/poe2scout/rank.ts:RankedItem・src/components/currency/CategorySidebar.vue:<template>・src/i18n/categories-ja.ts:jaCategory・src/services/market/ninja-table.ts:NinjaRow・src/views/currency/currency-ranking-cache.ts:(頭) ほか 8 |
 | A-19 | 印 | src/components/currency/CategorySidebar.vue:<template>・src/components/currency/RankingTable.vue:JA・src/components/currency/RankingTable.vue:<template>・src/views/CurrencyRanking.vue:props・src/views/CurrencyRanking.vue:<template> ほか 7 |

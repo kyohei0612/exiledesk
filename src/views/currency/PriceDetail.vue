@@ -67,7 +67,10 @@ const note = computed(() =>
     ? tr("毎時の値段 (poe.ninja の値を ExileDesk のサーバーが毎時に貯めた物)。", "Hourly price (poe.ninja values stored hourly by the ExileDesk server).")
     : fromServer.value
       ? tr("日ごとの値段 (poe.ninja の値を ExileDesk のサーバーが日ごとに貯めた物)。", "Daily price (poe.ninja values stored daily by the ExileDesk server).")
-      : tr("日ごとの値段 (poe.ninja の 7 日の線)。48 時間はサーバーに推移が貯まってから。", "Daily price (poe.ninja 7-day line). 48 hours after the server has collected the history."),
+      : series.value["48h"] !== null
+        // 48 時間の札がもう押せる時は「貯まってから」を出さない (2027-01-01 ブラック 274 の急がない残り 3、A-17b)
+        ? tr("日ごとの値段 (poe.ninja の 7 日の線)。", "Daily price (poe.ninja 7-day line).")
+        : tr("日ごとの値段 (poe.ninja の 7 日の線)。48 時間はサーバーに推移が貯まってから。", "Daily price (poe.ninja 7-day line). 48 hours after the server has collected the history."),
 );
 const rec = computed(() => props.item.bestPay ?? null);
 /** 見出しの倍率は選んだ期間の物: 48 時間は線の最初と最後から、7 日は表の 7 日の変化 (要望 a2f0b28e: 48 時間でも「7 日」のままだった) */
