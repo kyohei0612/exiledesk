@@ -90,8 +90,9 @@ const btnIdle ="text-[var(--exile-color-text-secondary)] hover:bg-white/[0.04] h
       >
         <img v-if="cat.icon" :src="cat.icon" :alt="cat.id" class="w-6 h-6 object-contain shrink-0" loading="lazy" />
         <span v-else class="w-6 h-6 inline-flex items-center justify-center text-base">·</span>
-        <span class="truncate">{{ label(cat.id) }}</span>
-        <span class="ml-auto text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ cat.count }}</span>
+        <!-- 名前は切らない (Web の字の詰めで「エクスペディシ…」と切れていた、01-02)。言葉の途中では折らず、足りない分は数が右の余白へ寄り、英語の長い名前は語の間で 2 行 -->
+        <span class="leading-tight [word-break:keep-all]">{{ label(cat.id) }}</span>
+        <span class="ml-auto shrink-0 text-[10px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ cat.count }}</span>
       </button>
       </template>
     </nav>

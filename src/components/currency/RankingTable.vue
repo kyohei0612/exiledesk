@@ -73,16 +73,17 @@ function iconOf(c: Cur): string {
 
 <template>
   <!-- 枠は持たない (カレンシーランキングの右の 1 つの枠の中) -->
-  <div class="g-plain overflow-hidden">
+  <!-- 表の置き場の幅 (@container) が全部の列の入る幅 (@max-[W]) より狭い時だけ、順位と 7 日の線を出さず名前を折って値段・取引の推奨に譲る (推移の欄を開いたアプリ 1440・1280 など。01-02、A-13) -->
+  <div class="g-plain overflow-hidden @container">
     <table class="w-full text-base">
       <thead class="bg-[var(--exile-color-bg-surface)] text-xs uppercase tracking-wider text-[var(--exile-color-text-secondary)]">
         <tr>
-          <th class="text-left px-3 py-3 whitespace-nowrap max-sm:hidden">#</th>
+          <th class="text-left px-3 py-3 whitespace-nowrap max-sm:hidden @max-[660px]:hidden">#</th>
           <th class="text-left px-3 py-3 whitespace-nowrap max-sm:px-2">{{ tr("アイテム", "Item") }}</th>
           <th class="text-right px-3 py-3 whitespace-nowrap max-sm:px-1">{{ tr("値段", "Price") }}</th>
           <th class="text-right px-3 py-3 whitespace-nowrap max-sm:px-1" :title="tr('一番よく取引される通貨 (poe.ninja)', 'The currency it is traded for most (poe.ninja)')">{{ tr("取引の推奨", "Trade in") }}</th>
           <!-- スマホは 7 日の線を出さない (幅が足りない、A-19) -->
-          <th class="text-right px-3 py-3 whitespace-nowrap max-sm:hidden">{{ tr("過去7日間", "Last 7 days") }}</th>
+          <th class="text-right px-3 py-3 whitespace-nowrap max-sm:hidden @max-[660px]:hidden">{{ tr("過去7日間", "Last 7 days") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -95,9 +96,9 @@ function iconOf(c: Cur): string {
           :class="[i % 2 ? 'bg-white/[0.025]' : '', openId === p.apiId ? '!bg-[var(--exile-color-bg-elevated)]' : '']"
           @click="emit('select', p)"
         >
-          <td class="px-3 py-3 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap max-sm:hidden">{{ i + 1 }}</td>
-          <td class="px-3 py-3 whitespace-nowrap max-sm:px-2 max-sm:whitespace-normal">
-            <div class="flex items-center gap-2 whitespace-nowrap max-sm:whitespace-normal">
+          <td class="px-3 py-3 text-[var(--exile-color-text-secondary)] tabular-nums whitespace-nowrap max-sm:hidden @max-[660px]:hidden">{{ i + 1 }}</td>
+          <td class="px-3 py-3 whitespace-nowrap max-sm:px-2 max-sm:whitespace-normal @max-[660px]:whitespace-normal">
+            <div class="flex items-center gap-2 whitespace-nowrap max-sm:whitespace-normal @max-[660px]:whitespace-normal">
               <!-- ★ お気に入り (A-17c、形と言葉はヴァールの天秤の ★ にそろえる) -->
               <button
                 type="button"
@@ -128,15 +129,18 @@ function iconOf(c: Cur): string {
           </td>
           <!-- 取引の推奨: 一番よく取引される通貨 (A-13) -->
           <td class="px-2 py-3 text-right max-sm:px-1">
-            <div v-if="cells.get(p.apiId)!.rec" class="flex items-center justify-end gap-1 text-xs tabular-nums text-[var(--exile-color-text-secondary)]" :title="tr(`${cells.get(p.apiId)!.rec!.label}で一番よく取引されている (poe.ninja、1 個あたりの値段)`, `Traded for ${cells.get(p.apiId)!.rec!.label} most often (poe.ninja, price each)`)">
-              <!-- いつも「数字/個」の形 (51.4/個 カオス)。オーナー 2026-09-26「/個にしようか、数字の後」 -->
-              <span>{{ fmt(cells.get(p.apiId)!.rec!.value) }}{{ tr("/個", "/ea") }}</span>
-              <img v-if="iconOf(cells.get(p.apiId)!.rec!.cur)" :src="iconOf(cells.get(p.apiId)!.rec!.cur)" :alt="cells.get(p.apiId)!.rec!.label" class="w-4 h-4 object-contain" loading="lazy" />
-              <span>{{ cells.get(p.apiId)!.rec!.label }}</span>
+            <div v-if="cells.get(p.apiId)!.rec" class="flex flex-wrap items-center justify-end gap-x-1 text-xs tabular-nums text-[var(--exile-color-text-secondary)]" :title="tr(`${cells.get(p.apiId)!.rec!.label}で一番よく取引されている (poe.ninja、1 個あたりの値段)`, `Traded for ${cells.get(p.apiId)!.rec!.label} most often (poe.ninja, price each)`)">
+              <!-- いつも「数字/個」の形 (51.4/個 カオス)。オーナー 2026-09-26「/個にしようか、数字の後」。
+                   「13.4/個」と「(絵) カオス」はそれぞれ途中で折らない。幅が足りない時だけ 2 つの間で 2 行にする (01-02 オーナー「おけすすめて」、先に譲るのは名前の側) -->
+              <span class="whitespace-nowrap">{{ fmt(cells.get(p.apiId)!.rec!.value) }}{{ tr("/個", "/ea") }}</span>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap">
+                <img v-if="iconOf(cells.get(p.apiId)!.rec!.cur)" :src="iconOf(cells.get(p.apiId)!.rec!.cur)" :alt="cells.get(p.apiId)!.rec!.label" class="w-4 h-4 object-contain" loading="lazy" />
+                <span>{{ cells.get(p.apiId)!.rec!.label }}</span>
+              </span>
             </div>
             <div v-else class="text-xs text-[var(--exile-color-text-tertiary)]" :title="tr('神・カオス・高貴以外の通貨でよく取引されている', 'Mostly traded for a currency other than div, c or ex')">—</div>
           </td>
-          <td class="px-2 py-3 max-sm:hidden">
+          <td class="px-2 py-3 max-sm:hidden @max-[660px]:hidden">
             <Sparkline v-if="rowTrend(p) && rowTrend(p)!.spark.length >= 2" :trend="rowTrend(p)!" class="gap-2" />
             <div v-else class="text-right text-xs text-[var(--exile-color-text-tertiary)] pr-1">—</div>
           </td>
