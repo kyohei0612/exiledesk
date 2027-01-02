@@ -156,14 +156,14 @@ const cards = () => [
           <span class="text-[11px] text-[var(--exile-color-text-secondary)] tabular-nums">{{ visible.length }} 件</span>
         </div>
       </div>
-      <!-- 7 日間: 日付を選ぶ (その日の時間帯グラフになる)。見た目はタブで揃える (前は選んだ日だけ別の見た目)。売れていない日は「—」 -->
+      <!-- 7 日間: 日付を選ぶ (その日の時間帯グラフになる)。見た目はタブで揃える (前は選んだ日だけ別の見た目)。売れていない日は「—」。選んだ日の字は上の帯のタブ (TabBar) と同じ明るい字 + 黒い影 (A-01) -->
       <div v-if="period === '7d'" class="flex flex-wrap gap-1.5 mb-3">
         <button
           v-for="d in days7"
           :key="d.start"
           type="button"
           class="g-tab !min-h-[44px] !px-3 !flex-col !items-start !gap-0 leading-tight"
-          :class="d.start === activeDay ? 'on' : ''"
+          :class="d.start === activeDay ? 'on !text-[var(--exile-color-brand-1)] ![-webkit-text-stroke:0] ![text-shadow:0_1px_1px_#000,0_0_4px_rgba(0,0,0,0.85)]' : ''"
           @click="selectedDay = d.start"
         >
           <span class="text-[12px]">{{ d.label }}</span>

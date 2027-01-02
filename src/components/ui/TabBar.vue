@@ -64,9 +64,10 @@ const emit = defineEmits<{ "update:modelValue": [id: string] }>();
       :title="t.hint"
       :disabled="disabled"
       class="g-tab !inline-flex !min-h-[32px] gap-1.5 whitespace-nowrap !text-[13px] disabled:cursor-not-allowed"
-      :class="modelValue === t.id ? 'on' : ''"
+      :class="modelValue === t.id ? 'on !text-[var(--exile-color-brand-1)] ![-webkit-text-stroke:0] ![text-shadow:0_1px_1px_#000,0_0_4px_rgba(0,0,0,0.85)]' : ''"
       @click="emit('update:modelValue', t.id)"
     >
+      <!-- 選んだ札の字は金の地に明るい字 + 黒い影 (前の暗い字は金の地と差が 2.7 で読めない、オーナー 01-02、A-01)。太さ・大きさは変えない (札の幅が動く) -->
       <!-- タブの文字記号 (☉ 🜏 ◎ …) は出さない (2026-10-09 UI 見直し: 字体で形がばらばら。ゲームの倉庫のタブと同じく文字だけ) -->
       <span>{{ t.label }}</span>
     </button>

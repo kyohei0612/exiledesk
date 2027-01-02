@@ -11,7 +11,7 @@
 
 | 行 | 種類 | 印の場所 |
 |---|---|---|
-| A-01 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/startup.rs:<rust>・src/App.vue:(頭)・src/components/LeftSidebar.vue:(頭)・src/composables/useKeyboardShortcuts.ts:NAV_BY_DIGIT |
+| A-01 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/startup.rs:<rust>・src/App.vue:(頭)・src/components/LeftSidebar.vue:(頭)・src/components/ui/TabBar.vue:<template> ほか 2 |
 | A-02 | 印 | src-tauri/src/lib.rs:<rust>・src-tauri/src/settings.rs:<rust>・src/components/useAppUpdater.ts:(頭)・src/components/useAppUpdater.ts:PERIODIC_CHECK_MS・src/components/useAppUpdater.ts:dismiss |
 | A-03 | 印 | src/App.vue:useKeyboardShortcuts・src/components/AssetPackToast.vue:<template> |
 | A-04 | 印 | src-tauri/src/app_log.rs:<rust> |
